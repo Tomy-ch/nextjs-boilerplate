@@ -517,6 +517,7 @@
 "vrt/lib/a11y-rules.ts" = "2026-10-12"
 "vrt/lib/a11y-rules.test.ts" = "2026-10-12"
 "docs-viewer/package.json" = "2026-10-21"
+
 "src/features/admin/campaigns/list/distribution-status.ts" = "2026-10-12"
 "src/features/admin/campaigns/list/form-names.ts" = "2026-10-12"
 "src/features/admin/campaigns/list/form-state.ts" = "2026-10-12"
@@ -1008,3 +1009,7 @@
 "src/features/admin/users/coupon-new/issue-summary.test.ts" = "2026-10-25"
 "src/features/admin/users/coupon-new/use-issue-values.test.ts" = "2026-10-25"
 "src/features/admin/users/coupon-new/recipient.test.ts" = "2026-10-25"
+
+".claude/skills/triage-nextjs-security/SKILL.md" = "2026-11-29"
+".claude/skills/triage-nextjs-security/prompts/audit-nextjs-security.md" = "2026-11-29"
+".claude/agents/nextjs-security-auditor.md" = "2026-11-29"
