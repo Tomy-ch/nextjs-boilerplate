@@ -9,15 +9,15 @@ Codex-specific repository configuration lives here. [`AGENTS.md`](../AGENTS.md) 
 | `config.toml` | Project-scoped Codex defaults for a trusted checkout. It does not carry credentials, personal model choices, or MCP settings. |
 | `agents/` | Project-scoped role definitions used by Codex skills. Add roles as the skills that call them are ported. |
 | `hooks.json` | Project lifecycle hooks, when a workflow needs them. A hook that only advises does not enforce a prohibition. |
-| `rules/` | Command execution policy, separate from prose instructions. Add rules under IM-37. |
+| `rules/` | Command execution policy, separate from prose instructions. |
 
 The corresponding Claude Code configuration is documented in [`.claude/README.md`](../.claude/README.md). Skills are ported by meaning through [`sync-ai`](../.claude/skills/sync-ai/SKILL.md), not copied as directories.
 
 ## Configuration loading
 
-Codex CLI 0.172.0 reads `.codex/config.toml` in a trusted project. It ignores project-local configuration, hooks, and rules when the project is untrusted. Command-line overrides and higher-priority managed settings can change the effective values. Check the effective configuration in the Codex session in which it matters; the presence of this file alone is not proof of enforcement.
+Codex CLI reads `.codex/config.toml` in a trusted project. It ignores project-local configuration, hooks, and rules when the project is untrusted. Command-line overrides and higher-priority managed settings can change the effective values. Start a new Codex CLI session in this checkout and run `/debug-config` to inspect the enabled configuration layers in precedence order and the source of policy requirements. Run `/status` to inspect the active approval policy and writable roots. The presence of this file alone is not proof of enforcement.
 
-`config.toml` keeps repository defaults narrow. Personal authentication, providers, model preferences, and MCP connections belong to the user's Codex configuration. Runtime, build, tests, and required CI checks remain independent of Codex ([ADR 0162](../docs/adr/0162-application-independence-from-ai.md)).
+`config.toml` keeps repository defaults narrow. It does not set a sandbox mode, so a user's read-only setting remains effective unless a higher-priority setting overrides it. Personal authentication, providers, model preferences, and MCP connections belong to the user's Codex configuration. Runtime, build, tests, and required CI checks remain independent of Codex ([ADR 0162](../docs/adr/0162-application-independence-from-ai.md)).
 
 ## Writing assets
 
