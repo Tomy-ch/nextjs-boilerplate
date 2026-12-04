@@ -1,0 +1,27 @@
+# `.codex/`
+
+Codex-specific repository configuration lives here. [`AGENTS.md`](../AGENTS.md) remains the common operating contract for coding agents. [`.agents/README.md`](../.agents/README.md) assigns repository Codex skills to `.agents/skills/`; they are not stored in this directory.
+
+## Layout
+
+| Path | Responsibility |
+| --- | --- |
+| `config.toml` | Project-scoped Codex defaults for a trusted checkout. It does not carry credentials, personal model choices, or MCP settings. |
+| `agents/` | Project-scoped role definitions used by Codex skills. Add roles as the skills that call them are ported. |
+| `hooks.json` | Project lifecycle hooks, when a workflow needs them. A hook that only advises does not enforce a prohibition. |
+| `rules/` | Command execution policy, separate from prose instructions. Add rules under IM-37. |
+
+The corresponding Claude Code configuration is documented in [`.claude/README.md`](../.claude/README.md). Skills are ported by meaning through [`sync-ai`](../.claude/skills/sync-ai/SKILL.md), not copied as directories.
+
+## Configuration loading
+
+Codex CLI 0.172.0 reads `.codex/config.toml` in a trusted project. It ignores project-local configuration, hooks, and rules when the project is untrusted. Command-line overrides and higher-priority managed settings can change the effective values. Check the effective configuration in the Codex session in which it matters; the presence of this file alone is not proof of enforcement.
+
+`config.toml` keeps repository defaults narrow. Personal authentication, providers, model preferences, and MCP connections belong to the user's Codex configuration. Runtime, build, tests, and required CI checks remain independent of Codex ([ADR 0162](../docs/adr/0162-application-independence-from-ai.md)).
+
+## Writing assets
+
+- Add a skill under `.agents/skills/<name>/` using a Codex-native workflow and the semantic transfer contract from `sync-ai`.
+- Add a role under `agents/` only when a skill needs it. Keep its instructions narrow and read-only; the calling skill owns writes and user decisions.
+- Keep command prohibitions in `rules/` and verify both a prohibited example and an allowed example with Codex's execution-policy checker.
+- Do not put agent tooling on the path of `pnpm build`, `pnpm test`, or required CI checks.

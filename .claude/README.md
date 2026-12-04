@@ -2,6 +2,8 @@
 
 Holds the configuration assets for Claude Code.
 
+Codex-specific configuration is documented in [`.codex/README.md`](../.codex/README.md); repository Codex skills live under `.agents/skills/` as [`.agents/README.md`](../.agents/README.md) specifies.
+
 | Path | Contents |
 | --- | --- |
 | `skills/` | Skills this repository authors and maintains. Launched with `/<slug>` ([ADR 0154](../docs/adr/0154-claude-skills-operations.md) / [0155](../docs/adr/0155-claude-skills-development.md)). Placement, naming, frontmatter, and required sections are owned by the ADRs; "`skills/` — Common Shape the ADRs Do Not Set" below describes the rest that existing skills keep consistent |
