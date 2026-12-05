@@ -3,7 +3,7 @@
 Holds **agent assets that are not assistant configuration**. The files here are not meant to be read through
 — they are state that a machine writes and a machine reads back.
 
-`.claude/` / `.cursor/` / `.gemini/` are where the **configuration** handed to each assistant lives.
+`.claude/` / `.codex/` / `.cursor/` / `.gemini/` are where the **configuration** handed to each assistant lives.
 What lives here is not configuration but **the results of work** — records a machine writes and leaves for the next machine that reads them.
 The two differ in reader and in lifetime. Configuration stays; a record disappears on the day the question it answered closes. Mixing them in one place means
 that removing a record touches the configuration along with it.
@@ -71,6 +71,7 @@ The correspondence with the Claude side (`.claude/skills/`) is kept not by copyi
 The procedure is owned by the [`sync-ai`](../.claude/skills/sync-ai/SKILL.md) skill, and the handoff to Codex is done by
 [`scripts/sync-ai/`](../scripts/sync-ai/). The writer is the receiving Codex; Claude does not
 write here.
+The project-specific Codex settings and agent roles are documented in [`.codex/README.md`](../.codex/README.md).
 
 <!-- boilerplate-only:begin -->
 ## `purity-sweep/`

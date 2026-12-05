@@ -183,6 +183,7 @@ make help                       # 全 make ターゲットとその説明
 - [.github/workflows/README.md](.github/workflows/README.ja.md) — CI / CD のワークフロー定義
 - [docs-viewer/README.md](docs-viewer/README.ja.md) — ドキュメントポータルのビューアー
 - [.claude/README.md](.claude/README.ja.md) — Claude Code 向けの設定資産（スキル / エージェント / 権限境界 / 外部スキル）
+- [.codex/README.md](.codex/README.md) — Codex の設定、エージェントの役割の置き場、リポジトリのスキルとの境界
 
 ## スタック
 

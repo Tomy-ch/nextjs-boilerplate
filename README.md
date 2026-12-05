@@ -199,6 +199,7 @@ Start here and follow the link that owns your topic.
 - [.github/workflows/README.md](.github/workflows/README.md) — the CI / CD workflow definitions
 - [docs-viewer/README.md](docs-viewer/README.md) — the viewer for the documentation portal
 - [.claude/README.md](.claude/README.md) — configuration assets for Claude Code (skills / agents / permission boundaries / external skills)
+- [.codex/README.md](.codex/README.md) — Codex configuration, role placement, and the boundary with repository skills
 
 ## Stack
 
