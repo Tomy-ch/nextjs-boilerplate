@@ -197,7 +197,7 @@ overrides:
 verifyDepsBeforeRun: error
 
 # mise.toml[SSOT] と同じ Node.js 版を依存の engine 判定にも使う。
-nodeVersion: 24.14.1
+nodeVersion: 24.23.0
 # Node.js の対応範囲外を宣言する依存の導入を拒否する。
 engineStrict: true
 
