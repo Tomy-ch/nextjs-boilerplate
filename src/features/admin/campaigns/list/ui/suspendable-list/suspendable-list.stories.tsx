@@ -82,6 +82,9 @@ export const Suspended: Story = {
   args: { suspendAction: succeeding },
   play: async ({ canvasElement }) => {
     await suspend(canvasElement);
+    const canvas = within(canvasElement);
+    await canvas.findByText("すでに配ったクーポンは無効にならず、受け取った人はそのまま使えます。");
+    canvas.getByRole("button", { name: "SPRING2026 の操作" }).focus();
   },
 };
 
@@ -90,5 +93,8 @@ export const Conflicted: Story = {
   args: { suspendAction: rejecting },
   play: async ({ canvasElement }) => {
     await suspend(canvasElement);
+    const canvas = within(canvasElement);
+    await canvas.findByText(`SPRING2026 は${SUSPEND_CONFLICT_MESSAGE}`);
+    canvas.getByRole("button", { name: "SPRING2026 の操作" }).focus();
   },
 };

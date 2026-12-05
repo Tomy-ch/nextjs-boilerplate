@@ -325,6 +325,9 @@ export const RejectedCondition: Story = {
   play: async ({ canvasElement }) => {
     await openConfirmation(canvasElement);
     await submitDiscontinue();
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText("値引き率は受け付けられませんでした。入力し直してください。");
+    within(dialog).getByRole("button", { name: "廃番にする" }).focus();
   },
 };
 
@@ -366,6 +369,9 @@ export const Unavailable: Story = {
   play: async ({ canvasElement }) => {
     await openConfirmation(canvasElement);
     await submitDiscontinue();
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText(/現在サービスを利用できません/);
+    within(dialog).getByRole("button", { name: "廃番にする" }).focus();
   },
 };
 
