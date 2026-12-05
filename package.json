@@ -109,7 +109,7 @@
     "@commitlint/cli": "21.2.4",
     "@commitlint/types": "21.2.3",
     "@faker-js/faker": "10.6.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.62.0",
     "@storybook/addon-a11y": "10.6.9",
     "@storybook/addon-docs": "10.6.9",
     "@storybook/nextjs-vite": "10.6.9",
