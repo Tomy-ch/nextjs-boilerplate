@@ -94,6 +94,11 @@ Before implementing any change:
 
 Steps 1 and 2 are not optional. **A rule you did not read still binds the change.**
 
+Keep the original task active when the user corrects the approach or asks for status. Apply the
+correction, then continue the authorized work. A reported result does not finish a task while a next
+step remains: perform that step without waiting for another instruction to proceed. Stop only when
+the objective is complete or *Where You May Stop* requires a human decision.
+
 **The implementation itself writes no comments, and a separate pass decides which ones the change
 earned.** A comment produced while generating code is a by-product of generating it, never a judgment
 that the declaration needed one — and a model that writes prose for free produces that by-product at
