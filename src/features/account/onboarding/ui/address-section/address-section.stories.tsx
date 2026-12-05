@@ -52,6 +52,7 @@ export const Completed: Story = {
     await userEvent.type(canvas.getByLabelText("郵便番号"), "220-0012");
     await userEvent.click(canvas.getByRole("button", { name: "住所を検索" }));
     await canvas.findByText(/補完しました/);
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   },
 };
 
@@ -63,5 +64,6 @@ export const NotFound: Story = {
     await userEvent.type(canvas.getByLabelText("郵便番号"), "999-9999");
     await userEvent.click(canvas.getByRole("button", { name: "住所を検索" }));
     await canvas.findByText(/見つかりませんでした/);
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   },
 };
