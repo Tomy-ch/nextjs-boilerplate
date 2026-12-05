@@ -51,6 +51,7 @@ export const Shipped: Story = {
   },
   play: async ({ canvasElement }) => {
     await shipAll(canvasElement, "3 件を発送しました。");
+    within(canvasElement).getByRole("button", { name: "この便をまとめて発送" }).focus();
   },
 };
 
