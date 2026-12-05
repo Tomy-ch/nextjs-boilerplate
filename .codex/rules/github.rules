@@ -1,13 +1,13 @@
 prefix_rule(
     pattern = ["gh", "api"],
-    decision = "forbidden",
-    justification = "API の任意の書き込みを避け、対象を限定した gh サブコマンドを使う",
+    decision = "prompt",
+    justification = "API のメソッドと対象を確認する",
 )
 
 prefix_rule(
     pattern = ["gh", "pr", "merge"],
-    decision = "forbidden",
-    justification = "PR のマージは Codex から実行しない",
+    decision = "prompt",
+    justification = "PR のマージ前に対象と検証結果を確認する",
 )
 
 prefix_rule(

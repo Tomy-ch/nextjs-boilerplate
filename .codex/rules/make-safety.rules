@@ -1,4 +1,10 @@
 prefix_rule(
+    pattern = ["make"],
+    decision = "prompt",
+    justification = "ターゲットと追加引数をすべて確認する",
+)
+
+prefix_rule(
     pattern = ["make", [
         "setup-repo",
         "ai-setup-repo",
@@ -52,6 +58,8 @@ prefix_rule(
         "ai-baseline-push",
         "egress-apply",
         "ai-egress-apply",
+        "pages-delivery-apply",
+        "ai-pages-delivery-apply",
         "e2e-retake",
         "ai-e2e-retake",
         "closed-loop-send",
@@ -61,16 +69,4 @@ prefix_rule(
     ]],
     decision = "prompt",
     justification = "ブランチ、GitHub、共有資産の変更前に対象と影響を確認する",
-)
-
-prefix_rule(
-    pattern = ["make", ["help", "base-branch", "load-status"]],
-    decision = "allow",
-    justification = "状態を表示するターゲットは読み取りのみである",
-)
-
-prefix_rule(
-    pattern = ["make", "-s", "base-branch"],
-    decision = "allow",
-    justification = "ベースブランチ名を読み取る",
 )
