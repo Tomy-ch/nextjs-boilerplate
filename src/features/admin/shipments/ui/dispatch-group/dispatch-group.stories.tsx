@@ -63,6 +63,7 @@ export const PartiallyShipped: Story = {
   },
   play: async ({ canvasElement }) => {
     await shipAll(canvasElement, "2 件を発送しました。1 件はいまの状況では発送できませんでした。");
+    within(canvasElement).getByRole("button", { name: "この便をまとめて発送" }).focus();
   },
 };
 
@@ -74,5 +75,6 @@ export const Refused: Story = {
   },
   play: async ({ canvasElement }) => {
     await shipAll(canvasElement, SHIPMENT_CONFLICT_MESSAGE);
+    within(canvasElement).getByRole("button", { name: "この便をまとめて発送" }).focus();
   },
 };

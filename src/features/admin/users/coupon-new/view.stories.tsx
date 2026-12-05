@@ -339,5 +339,10 @@ export const ResendConflicted: Story = {
     ),
   },
   globals: { viewport: { value: "desktop", isRotated: false } },
-  play: openAndSubmit,
+  play: async ({ canvasElement }) => {
+    await openAndSubmit({ canvasElement });
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText(ISSUE_RESEND_CONFLICT_MESSAGE);
+    within(dialog).getByRole("button", { name: "発行する" }).focus();
+  },
 };

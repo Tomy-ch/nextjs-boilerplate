@@ -227,6 +227,9 @@ export const Withdrawn: Story = {
   play: async ({ canvasElement }) => {
     await openWithdrawDialog(canvasElement, "山田 太郎");
     await submitWithdraw();
+    const canvas = within(canvasElement);
+    await canvas.findByText(/進行中の購入の取消と在庫の戻し/);
+    canvas.getByRole("button", { name: "山田 太郎 の操作" }).focus();
   },
 };
 
@@ -241,6 +244,9 @@ export const WithdrawConflicted: Story = {
   play: async ({ canvasElement }) => {
     await openWithdrawDialog(canvasElement, "山田 太郎");
     await submitWithdraw();
+    const canvas = within(canvasElement);
+    await canvas.findByText(`山田 太郎 は${WITHDRAW_CONFLICT_MESSAGE}`);
+    canvas.getByRole("button", { name: "山田 太郎 の操作" }).focus();
   },
 };
 
