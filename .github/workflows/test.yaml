@@ -158,7 +158,7 @@ jobs:
       # coverage shortfall rather than as the test that actually broke.
       - name: Hand the recorded run to the collecting job
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-blob-${{ matrix.shard }}
           path: tmp/test-blob/
@@ -175,7 +175,7 @@ jobs:
       # travels with the status file.
       - name: Hand over the exit code this machine returned
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-shard-status-${{ matrix.shard }}
           path: tmp/test-shard-status/
