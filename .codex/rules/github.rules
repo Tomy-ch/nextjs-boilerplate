@@ -1,0 +1,89 @@
+prefix_rule(
+    pattern = ["gh", "api"],
+    decision = "prompt",
+    justification = "API のメソッドと対象を確認する",
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", "merge"],
+    decision = "prompt",
+    justification = "PR のマージ前に対象と検証結果を確認する",
+)
+
+prefix_rule(
+    pattern = ["gh", ["issue", "repo", "release", "cache", "gist", "run", "secret", "variable", "ssh-key", "gpg-key"], "delete"],
+    decision = "forbidden",
+    justification = "GitHub 上の資産を Codex から削除しない",
+)
+
+prefix_rule(
+    pattern = ["gh", "repo", "archive"],
+    decision = "forbidden",
+    justification = "リポジトリのアーカイブは Codex から行わない",
+)
+
+prefix_rule(
+    pattern = ["gh", "workflow", "disable"],
+    decision = "forbidden",
+    justification = "GitHub Actions の無効化は Codex から行わない",
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", ["create", "edit", "close", "comment", "review", "ready", "reopen", "update-branch"]],
+    decision = "prompt",
+    justification = "PR の変更は対象と内容を確認してから行う",
+)
+
+prefix_rule(
+    pattern = ["gh", "issue", ["create", "edit", "close", "comment", "reopen", "transfer", "lock", "unlock"]],
+    decision = "prompt",
+    justification = "Issue の変更は対象と内容を確認してから行う",
+)
+
+prefix_rule(
+    pattern = ["gh", "run", ["cancel", "rerun"]],
+    decision = "prompt",
+    justification = "CI の実行状態を変える前に対象を確認する",
+)
+
+prefix_rule(
+    pattern = ["gh", "workflow", "run"],
+    decision = "prompt",
+    justification = "Workflow の起動前に対象と入力を確認する",
+)
+
+prefix_rule(
+    pattern = ["gh", "repo", ["create", "fork"]],
+    decision = "prompt",
+    justification = "リポジトリを作成する前に公開範囲と所有者を確認する",
+)
+
+prefix_rule(
+    pattern = ["gh", "release", ["create", "edit", "upload"]],
+    decision = "prompt",
+    justification = "リリースの公開内容を確認してから変更する",
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", ["view", "list", "diff", "checks", "status"]],
+    decision = "allow",
+    justification = "PR の状態と差分を読み取る",
+)
+
+prefix_rule(
+    pattern = ["gh", "issue", ["view", "list"]],
+    decision = "allow",
+    justification = "Issue を読み取る",
+)
+
+prefix_rule(
+    pattern = ["gh", "run", ["view", "list"]],
+    decision = "allow",
+    justification = "CI の状態を読み取る",
+)
+
+prefix_rule(
+    pattern = ["gh", "repo", "view"],
+    decision = "allow",
+    justification = "リポジトリの情報を読み取る",
+)

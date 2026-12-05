@@ -59,6 +59,9 @@ export const Confirmed: Story = {
   args: { deliverAction: succeeding },
   play: async ({ canvasElement }) => {
     await confirmFirst(canvasElement);
+    const canvas = within(canvasElement);
+    await canvas.findByText(/を配達済みにしました/);
+    canvas.getAllByRole("button", { name: "配達済みにする" })[0]?.focus();
   },
 };
 
@@ -67,5 +70,8 @@ export const Conflicted: Story = {
   args: { deliverAction: rejecting },
   play: async ({ canvasElement }) => {
     await confirmFirst(canvasElement);
+    const canvas = within(canvasElement);
+    await canvas.findByText(DELIVERY_CONFLICT_MESSAGE);
+    canvas.getAllByRole("button", { name: "配達済みにする" })[0]?.focus();
   },
 };

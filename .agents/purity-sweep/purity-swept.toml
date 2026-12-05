@@ -1009,7 +1009,12 @@
 "src/features/admin/users/coupon-new/issue-summary.test.ts" = "2026-10-25"
 "src/features/admin/users/coupon-new/use-issue-values.test.ts" = "2026-10-25"
 "src/features/admin/users/coupon-new/recipient.test.ts" = "2026-10-25"
-
 ".claude/skills/triage-nextjs-security/SKILL.md" = "2026-11-29"
 ".claude/skills/triage-nextjs-security/prompts/audit-nextjs-security.md" = "2026-11-29"
 ".claude/agents/nextjs-security-auditor.md" = "2026-11-29"
+"CODEX.md" = "2026-12-04"
+".codex/hooks.json" = "2026-12-04"
+".codex/hooks/load-codex-instructions.sh" = "2026-12-04"
+".codex/rules/local-safety.rules" = "2026-12-04"
+".codex/rules/make-safety.rules" = "2026-12-04"
+".codex/rules/github.rules" = "2026-12-04"

@@ -268,7 +268,12 @@ export const SuspendConfirm: Story = {
 export const Suspended: Story = {
   args: { children: list({ suspendAction: succeeding }) },
   globals: { viewport: { value: "desktop", isRotated: false } },
-  play: suspend,
+  play: async ({ canvasElement }) => {
+    await suspend({ canvasElement });
+    const canvas = within(canvasElement);
+    await canvas.findByText("すでに配ったクーポンは無効にならず、受け取った人はそのまま使えます。");
+    canvas.getByRole("button", { name: `${TARGET_CODE} の操作` }).focus();
+  },
 };
 
 /** 既に停止されていて拒まれた状態（409）。確認は閉じ、拒まれた理由が一覧の上に残る。 */
@@ -279,7 +284,12 @@ export const SuspendConflicted: Story = {
     }),
   },
   globals: { viewport: { value: "desktop", isRotated: false } },
-  play: suspend,
+  play: async ({ canvasElement }) => {
+    await suspend({ canvasElement });
+    const canvas = within(canvasElement);
+    await canvas.findByText(`${TARGET_CODE} は${SUSPEND_CONFLICT_MESSAGE}`);
+    canvas.getByRole("button", { name: `${TARGET_CODE} の操作` }).focus();
+  },
 };
 
 /** 停止の送信がそのほかの理由で失敗した状態。分類ごとの既定の文言が一覧の上に残る。 */
@@ -293,7 +303,12 @@ export const SuspendFailed: Story = {
     }),
   },
   globals: { viewport: { value: "desktop", isRotated: false } },
-  play: suspend,
+  play: async ({ canvasElement }) => {
+    await suspend({ canvasElement });
+    const canvas = within(canvasElement);
+    await canvas.findByText(getDefaultErrorMeta(ErrorKind.UNAVAILABLE).message);
+    canvas.getByRole("button", { name: `${TARGET_CODE} の操作` }).focus();
+  },
 };
 
 /** 長いコード。表は自分の領域の中で折り返し、画面そのものは横へあふれない。 */

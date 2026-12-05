@@ -82,5 +82,6 @@ export const Failed: Story = {
 
     await userEvent.click(first);
     await canvas.findByText("注文を確定できませんでした");
+    canvas.getAllByRole("button", { name: "注文を確定する" })[0]?.focus();
   },
 };
