@@ -292,6 +292,9 @@ export const Rejected: Story = {
   play: async ({ canvasElement }) => {
     await openConfirmation(canvasElement);
     await submitCampaign();
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText(/入力内容を受け付けられませんでした/);
+    within(dialog).getByRole("button", { name: "定義する" }).focus();
   },
 };
 

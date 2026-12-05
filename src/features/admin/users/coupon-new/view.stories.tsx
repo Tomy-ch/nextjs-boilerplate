@@ -318,7 +318,12 @@ export const Unavailable: Story = {
     ),
   },
   globals: { viewport: { value: "desktop", isRotated: false } },
-  play: openAndSubmit,
+  play: async ({ canvasElement }) => {
+    await openAndSubmit({ canvasElement });
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText(/ただいま処理できません/);
+    within(dialog).getByRole("button", { name: "発行する" }).focus();
+  },
 };
 
 /** 同じ鍵の前回の発行がまだ処理中だった。欄を止めたまま、確認の中に出す。 */

@@ -91,7 +91,12 @@ export const InProgress: Story = {
       }),
     );
   },
-  play: claim("WELCOME-2026"),
+  play: async (context) => {
+    await claim("WELCOME-2026")(context);
+    const canvas = within(context.canvasElement);
+    await canvas.findByText(/受け取りの処理が終わっていません/);
+    canvas.getByLabelText("キャンペーンコード").focus();
+  },
 };
 
 /** 一時的に受け取れない。結果が分かるまでコードを書き換えさせない。 */
