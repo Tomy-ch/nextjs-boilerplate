@@ -181,7 +181,12 @@ export const Conflicted: Story = {
   },
   globals: { viewport: { value: "desktop", isRotated: false } },
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "更新する" }));
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "更新する" }));
+    await canvas.findByText(
+      "この商品は別の人が更新しました。読み込み直して、最新の内容に対して編集し直してください。",
+    );
+    canvas.getByRole("button", { name: "更新する" }).focus();
   },
 };
 
