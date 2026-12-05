@@ -61,5 +61,6 @@ export const DiscardFailed: Story = {
 
     await userEvent.click(canvas.getByRole("button", { name: "session を捨てる" }));
     await canvas.findByText("session を捨てられませんでした");
+    canvas.getByRole("button", { name: "session を捨てる" }).focus();
   },
 };

@@ -60,5 +60,6 @@ export const Failed: Story = {
 
     await userEvent.click(canvas.getByRole("button", { name: /カートに追加/ }));
     await canvas.findByText("カートに追加できませんでした");
+    canvas.getByRole("button", { name: /カートに追加/ }).focus();
   },
 };

@@ -53,6 +53,7 @@ async function searchAddress({ canvasElement }: { canvasElement: HTMLElement }):
 
   await userEvent.click(canvas.getByRole("button", { name: "住所を検索" }));
   await canvas.findByText(/補完しました|見つかりませんでした/);
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 }
 
 const meta = {

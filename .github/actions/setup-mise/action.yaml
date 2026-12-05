@@ -37,7 +37,7 @@ runs:
         path: ${{ steps.paths.outputs.binary }}
         # The digest is part of the key so a version bump can never reuse an older
         # entry, and a re-pinned digest invalidates the cache on its own.
-        key: mise-${{ runner.os }}-${{ runner.arch }}-2026.7.12-dad54e0b
+        key: mise-${{ runner.os }}-${{ runner.arch }}-2026.11.10-b603a4f4
 
     # Downloading the release asset directly rather than piping the install script:
     # a retried pipe feeds whatever arrived before the failure straight into the
@@ -45,8 +45,8 @@ runs:
     - name: Install and verify the mise binary
       shell: bash
       env:
-        MISE_VERSION: 2026.7.12
-        MISE_SHA256: dad54e0b843908324282b8673f9c0ebc3a4da0c49ad2da309a49bfbc918ba180
+        MISE_VERSION: 2026.11.10
+        MISE_SHA256: b603a4f48563fc379a794d9ea2cf9f709ed276c9141068604cb0c59fa3e674a9
         BIN_DIR: ${{ steps.paths.outputs.bin }}
         BINARY: ${{ steps.paths.outputs.binary }}
       run: |
