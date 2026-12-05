@@ -1,0 +1,89 @@
+prefix_rule(
+    pattern = [["rm", "rmdir", "unlink"]],
+    decision = "forbidden",
+    justification = "削除する場合は対象を確認し、ファイル編集ツールで変更する",
+)
+
+prefix_rule(
+    pattern = ["git", ["rebase", "checkout", "clean", "filter-branch", "gc", "prune", "restore", "update-ref"]],
+    decision = "forbidden",
+    justification = "履歴の書き換えと作業ツリーの破棄を避け、AGENTS.md の Git Rules に従う",
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "作業ツリーを破棄せず、必要な復旧は保持する内容を確認して行う",
+)
+
+prefix_rule(
+    pattern = ["git", "commit", "--amend"],
+    decision = "forbidden",
+    justification = "既存コミットを改変せず、新しいコミットを積む",
+)
+
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "prompt",
+    justification = "コミットの内容と引数を確認する",
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["--force", "--force-with-lease", "-f"]],
+    decision = "forbidden",
+    justification = "force push は禁止。通常の push は PR 手順で確認する",
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "push 先と差分を確認してから実行する",
+)
+
+prefix_rule(
+    pattern = ["git", "switch", ["-f", "--force", "-C", "--discard-changes"]],
+    decision = "forbidden",
+    justification = "作業ツリーや既存ブランチを破棄する切替を行わない",
+)
+
+prefix_rule(
+    pattern = ["git", "switch", ["production", "develop", "staging"]],
+    decision = "forbidden",
+    justification = "保護ブランチに直接切り替えず、機能ブランチで作業する",
+)
+
+prefix_rule(
+    pattern = ["git", "switch"],
+    decision = "prompt",
+    justification = "切替先が保護ブランチでないことを確認する",
+)
+
+prefix_rule(
+    pattern = ["git", "branch", ["-d", "-D", "--delete"]],
+    decision = "forbidden",
+    justification = "ブランチの削除は Codex から行わない",
+)
+
+prefix_rule(
+    pattern = ["git", "stash", ["drop", "clear"]],
+    decision = "forbidden",
+    justification = "共有 stash の内容を破棄しない",
+)
+
+prefix_rule(
+    pattern = ["git", "tag", ["-d", "--delete"]],
+    decision = "forbidden",
+    justification = "タグを削除しない",
+)
+
+prefix_rule(
+    pattern = ["git", "merge", "--abort"],
+    decision = "forbidden",
+    justification = "競合の分類を保持し、resolve-merge の手順へ渡す",
+)
+
+prefix_rule(
+    pattern = ["git", "remote", "remove"],
+    decision = "forbidden",
+    justification = "remote の削除は Codex から行わない",
+)

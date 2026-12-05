@@ -70,6 +70,7 @@ export const Rejected: Story = {
 
     await userEvent.click(canvas.getByRole("button", { name: "この内容で入る" }));
     await canvas.findByText("session を発行できませんでした");
+    canvas.getByRole("button", { name: "この内容で入る" }).focus();
   },
 };
 

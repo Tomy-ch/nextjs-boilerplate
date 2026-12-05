@@ -179,5 +179,7 @@ export const Rejected: Story = {
     await userEvent.selectOptions(canvas.getByLabelText("状態"), "在庫あり");
     await userEvent.click(canvas.getByRole("button", { name: "確認" }));
     await userEvent.click(canvas.getByRole("button", { name: "登録する" }));
+    await canvas.findByText("登録できませんでした");
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   },
 };

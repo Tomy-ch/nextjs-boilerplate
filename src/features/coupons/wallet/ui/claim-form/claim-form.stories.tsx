@@ -91,7 +91,12 @@ export const InProgress: Story = {
       }),
     );
   },
-  play: claim("WELCOME-2026"),
+  play: async (context) => {
+    await claim("WELCOME-2026")(context);
+    const canvas = within(context.canvasElement);
+    await canvas.findByText(/受け取りの処理が終わっていません/);
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  },
 };
 
 /** 一時的に受け取れない。結果が分かるまでコードを書き換えさせない。 */
@@ -104,7 +109,12 @@ export const Unavailable: Story = {
       }),
     );
   },
-  play: claim("WELCOME-2026"),
+  play: async (context) => {
+    await claim("WELCOME-2026")(context);
+    const canvas = within(context.canvasElement);
+    await canvas.findByText("現在サービスを利用できません。しばらくしてから再試行してください。");
+    canvas.getByRole("button", { name: "受け取る" }).focus();
+  },
 };
 
 /** 解けない送信。入力を直しても通らないので、読み込み直しへ導く。 */

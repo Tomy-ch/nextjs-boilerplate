@@ -304,7 +304,12 @@ export const Rejected: Story = {
     ),
   },
   globals: { viewport: { value: "desktop", isRotated: false } },
-  play: openAndSubmit,
+  play: async ({ canvasElement }) => {
+    await openAndSubmit({ canvasElement });
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText(/入力内容を受け付けられませんでした/);
+    within(dialog).getByRole("button", { name: "発行する" }).focus();
+  },
 };
 
 /** 結果が定まらない失敗。欄を止め、同じ内容の再送だけを受け付ける。 */
@@ -318,7 +323,12 @@ export const Unavailable: Story = {
     ),
   },
   globals: { viewport: { value: "desktop", isRotated: false } },
-  play: openAndSubmit,
+  play: async ({ canvasElement }) => {
+    await openAndSubmit({ canvasElement });
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText(/ただいま処理できません/);
+    within(dialog).getByRole("button", { name: "発行する" }).focus();
+  },
 };
 
 /** 同じ鍵の前回の発行がまだ処理中だった。欄を止めたまま、確認の中に出す。 */
@@ -329,5 +339,10 @@ export const ResendConflicted: Story = {
     ),
   },
   globals: { viewport: { value: "desktop", isRotated: false } },
-  play: openAndSubmit,
+  play: async ({ canvasElement }) => {
+    await openAndSubmit({ canvasElement });
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText(ISSUE_RESEND_CONFLICT_MESSAGE);
+    within(dialog).getByRole("button", { name: "発行する" }).focus();
+  },
 };
