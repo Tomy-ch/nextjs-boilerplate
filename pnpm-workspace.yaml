@@ -76,6 +76,21 @@ overrides:
   # 親や兄弟を消す hook でも event handler が残る。3.4.17 で 2 件とも塞がれた。
   # mermaid の宣言は ^3.4.12 で 3.4.17 はその内側。mermaid が 3.4.17 以上を要求したら撤去する。
   "dompurify@<3.4.17": ">=3.4.17 <4"
+  # @joshwooding/vite-plugin-react-docgen-typescript (Storybook が引く) の推移的依存。
+  # GHSA-3g3m-2fjr-6pw4 / GHSA-qxr8-q827-836c (moderate): 14.0.6 で塞ぐ。
+  # 上流の宣言 ^13.0.1 の範囲外。Storybook のビルドと VRT で組み合わせを検証する。
+  # @joshwooding/vite-plugin-react-docgen-typescript が 14.0.6 以上を要求したら撤去する。
+  "glob@>=13 <14.0.6": ">=14.0.6 <15"
+  # mermaid と markdownlint-cli2 > markdownlint > micromark-extension-math の推移的依存。
+  # GHSA-238p-pmpm-9mq7 (low): prototype pollution により trust 制限を迂回する。
+  # 上流の宣言 ^0.16.45 / ^0.16.0 の範囲外。docs-viewer のビルドと Markdown lint で検証する。
+  # 両方の親が 0.18.2 以上を要求したら撤去する。
+  "katex@<0.18.2": ">=0.18.2 <0.19"
+  # typedoc (orval 経由) の推移的依存。API 型の生成時にしか走らない。
+  # GHSA-g3hv-75wg-m249 / GHSA-c859-jr93-m5j4 (moderate): 11.0.8 で塞ぐ。
+  # 上流の宣言 ^10.2.5 の範囲外。API 型の生成と lint で組み合わせを検証する。
+  # typedoc が 11.0.8 以上を要求したら撤去する。
+  "minimatch@>=10 <11.0.8": ">=11.0.8 <12"
   # minimatch (glob 経由で Storybook の依存、typescript-eslint、eslint が引く) の推移的依存。
   # GHSA-cchq-frgv-rjh5 (high): 展開の中間結果に上限が無く、短い入力で処理が止まらなくなる。
   # GHSA-6j4f-fj2g-mc7p / GHSA-qhr7-859c-m2p7 (high): カンマ区切りと入れ子の波括弧の再帰に上限が
