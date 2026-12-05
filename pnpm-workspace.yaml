@@ -74,8 +74,14 @@ overrides:
   # GHSA-cg2g-xh64-v4q7 (critical): SAFE_FOR_TEMPLATES が、shadow root へ付けた内容の中で分割された
   # テンプレート式を取り残す。GHSA-mrv2-3pqr-j5jr (high): GHSA-p98j-92pf-mc4p の修正が不完全で、
   # 親や兄弟を消す hook でも event handler が残る。3.4.17 で 2 件とも塞がれた。
-  # mermaid の宣言は ^3.4.12 で 3.4.17 はその内側。mermaid が 3.4.17 以上を要求したら撤去する。
-  "dompurify@<3.4.17": ">=3.4.17 <4"
+  # GHSA-qm7q-q8h9-jg8q (moderate) / GHSA-hrxw-jjj6-2g2j (high): 3.4.17 に残る XSS を
+  # 3.5.0 で塞ぐ。mermaid の宣言 ^3.3.3 の内側。mermaid が 3.5.0 以上を要求したら撤去する。
+  "dompurify@<3.5.0": ">=3.5.0 <4"
+  # @joshwooding/vite-plugin-react-docgen-typescript (Storybook が引く) の推移的依存。
+  # GHSA-3g3m-2fjr-6pw4 (moderate): 13.0.7 で塞ぐ。親の宣言 ^13.0.1 の内側。
+  # GHSA-qxr8-q827-836c は 14 系が必要で、別途判断する。
+  # 親が 13.0.7 以上を要求したら撤去する。
+  "glob@>=13 <13.0.7": ">=13.0.7 <14"
   # minimatch (glob 経由で Storybook の依存、typescript-eslint、eslint が引く) の推移的依存。
   # GHSA-cchq-frgv-rjh5 (high): 展開の中間結果に上限が無く、短い入力で処理が止まらなくなる。
   # GHSA-6j4f-fj2g-mc7p / GHSA-qhr7-859c-m2p7 (high): カンマ区切りと入れ子の波括弧の再帰に上限が
@@ -191,6 +197,15 @@ overrides:
   # 25.13.0 以降は zod 4 系の chromium-bidi 157.0.8090-0 を引く (trustPolicyExclude を参照)。
   # lighthouse の宣言は ^25.3.0 で 25.13.0 はその内側。lighthouse が 25.13.0 以上を要求したら撤去する。
   "puppeteer-core@>=25 <25.13.0": ">=25.13.0 <26"
+  # @dotenvx/dotenvx (shadcn CLI の推移的依存) の推移的依存。配信物には入らない。
+  # GHSA-3f7j-7jwc-fxfj (high) / GHSA-7648-jmwf-vw7j (moderate) /
+  # GHSA-4vjg-vx72-qq4g (low): 5.33.16 で塞ぐ。宣言 ^5.22.11 の内側。
+  # @dotenvx/dotenvx が 5.33.16 以上を要求したら撤去する。
+  "systeminformation@<5.33.16": ">=5.33.16 <6"
+  # storybook の推移的依存。Storybook の開発時にだけ走る。
+  # GHSA-37g9-w4hg-h9qr (high): 8.23.0 で塞ぐ。宣言 ^8.21.1 の内側。
+  # storybook が 8.23.0 以上を要求したら撤去する。
+  "ws@>=8 <8.23.0": ">=8.23.0 <9"
 
 # 依存状態が lockfile と一致しないままスクリプトを実行しない。
 # 例外は base-branch / base-merge の 2 つだけ（.makefiles/github/operation/release-branch.mk）。
