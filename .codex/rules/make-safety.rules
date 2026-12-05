@@ -10,8 +10,8 @@ prefix_rule(
         "ai-setup-repo",
         "setup-remove-licensed-scanners",
         "ai-setup-remove-licensed-scanners",
-        "setup-remove-boilerplate-only",
-        "ai-setup-remove-boilerplate-only",
+        "setup-remove-boilerplate-only",  # boilerplate-only:line
+        "ai-setup-remove-boilerplate-only",  # boilerplate-only:line
         "setup-remove-sample",
         "ai-setup-remove-sample",
         "labels-delete-all",
