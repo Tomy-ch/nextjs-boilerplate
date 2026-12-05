@@ -66,7 +66,12 @@ export const None: Story = {
 
 /** 取り消しが成立した状態。確認は閉じ、知らせだけが残る。 */
 export const Canceled: Story = {
-  play: confirm("キャンセルする"),
+  play: async (context) => {
+    await confirm("キャンセルする")(context);
+    await within(context.canvasElement).findByText("キャンセルを受け付けました");
+    const dialog = await within(document.body).findByRole("alertdialog");
+    within(dialog).getByRole("button", { name: "キャンセルする" }).focus();
+  },
 };
 
 /**

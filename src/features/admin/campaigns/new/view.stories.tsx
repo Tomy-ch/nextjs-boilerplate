@@ -312,5 +312,8 @@ export const Unavailable: Story = {
   play: async ({ canvasElement }) => {
     await openConfirmation(canvasElement);
     await submitCampaign();
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText(/ただいま処理できません/);
+    within(dialog).getByRole("button", { name: "定義する" }).focus();
   },
 };
