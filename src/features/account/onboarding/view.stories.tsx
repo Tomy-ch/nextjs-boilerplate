@@ -75,6 +75,7 @@ async function searchAddress(canvasElement: HTMLElement, postalCode: string): Pr
   await userEvent.type(canvas.getByLabelText("郵便番号"), postalCode);
   await userEvent.click(canvas.getByRole("button", { name: "住所を検索" }));
   await canvas.findByText(/補完しました|見つかりませんでした|使えません/);
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 }
 
 /**
