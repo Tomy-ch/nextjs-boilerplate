@@ -166,6 +166,8 @@ export const Rejected: Story = {
   globals: { viewport: { value: "desktop", isRotated: false } },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "更新する" }));
+    await within(canvasElement).findByText("更新できませんでした");
+    (document.activeElement as HTMLElement | null)?.blur();
   },
 };
 

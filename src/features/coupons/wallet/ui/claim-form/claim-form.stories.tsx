@@ -95,7 +95,7 @@ export const InProgress: Story = {
     await claim("WELCOME-2026")(context);
     const canvas = within(context.canvasElement);
     await canvas.findByText(/受け取りの処理が終わっていません/);
-    canvas.getByLabelText("キャンペーンコード").focus();
+    (document.activeElement as HTMLElement | null)?.blur();
   },
 };
 
