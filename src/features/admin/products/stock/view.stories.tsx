@@ -208,7 +208,10 @@ export const RejectedQuantity: Story = {
   args: { adjustAction: rejectingQuantity },
   globals: { viewport: { value: "desktop", isRotated: false } },
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "在庫を更新" }));
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "在庫を更新" }));
+    await canvas.findByText("1 以上の整数を入力してください。");
+    canvas.getByRole("button", { name: "在庫を更新" }).focus();
   },
 };
 
@@ -219,7 +222,10 @@ export const Conflicted: Story = {
   },
   globals: { viewport: { value: "desktop", isRotated: false } },
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "在庫を更新" }));
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "在庫を更新" }));
+    await canvas.findByText("現在の状態ではこの操作を実行できません。");
+    canvas.getByRole("button", { name: "在庫を更新" }).focus();
   },
 };
 
@@ -233,7 +239,10 @@ export const Unavailable: Story = {
   },
   globals: { viewport: { value: "desktop", isRotated: false } },
   play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "在庫を更新" }));
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "在庫を更新" }));
+    await canvas.findByText("現在サービスを利用できません。しばらくしてから再試行してください。");
+    canvas.getByRole("button", { name: "在庫を更新" }).focus();
   },
 };
 

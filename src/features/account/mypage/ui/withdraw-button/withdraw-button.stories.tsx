@@ -66,5 +66,7 @@ export const Failed: Story = {
       }),
     );
     await canvas.findByText("退会できませんでした");
+    const dialog = await within(document.body).findByRole("alertdialog");
+    within(dialog).getByRole("button", { name: "退会する" }).focus();
   },
 };

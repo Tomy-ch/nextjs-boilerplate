@@ -97,6 +97,7 @@ export const Rejected: Story = {
     await userEvent.click(canvas.getByRole("radio", { name: firstCouponName() }));
     await userEvent.click(canvas.getByRole("button", { name: "注文を確定する" }));
     await canvas.findByText("このクーポンは使えなくなりました。選び直してください。");
+    canvas.getByRole("button", { name: "注文を確定する" }).focus();
   },
 };
 
@@ -124,5 +125,6 @@ export const OutcomeOpen: Story = {
     await canvas.findByText(
       "前回の確定の結果が分かるまで、クーポンは選び直せません。同じ内容でもう一度確定してください。",
     );
+    canvas.getByRole("button", { name: "注文を確定する" }).focus();
   },
 };
