@@ -167,7 +167,7 @@ export const Rejected: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "更新する" }));
     await within(canvasElement).findByText("更新できませんでした");
-    (document.activeElement as HTMLElement | null)?.blur();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   },
 };
 

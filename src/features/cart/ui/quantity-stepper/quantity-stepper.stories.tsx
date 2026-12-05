@@ -66,5 +66,6 @@ export const Failed: Story = {
       canvas.getByRole("button", { name: `${EARPHONE_LINE.name} を 1 つ増やす` }),
     );
     await canvas.findByText("数量を変更できませんでした");
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   },
 };
