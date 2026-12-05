@@ -85,5 +85,10 @@ export const CancelConflicted: Story = {
       }),
     );
   },
-  play: confirm("キャンセルする"),
+  play: async (context) => {
+    await confirm("キャンセルする")(context);
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText("この注文はすでに発送されているため、キャンセルできません。");
+    within(dialog).getByRole("button", { name: "キャンセルする" }).focus();
+  },
 };
