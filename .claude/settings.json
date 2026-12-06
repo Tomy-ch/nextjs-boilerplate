@@ -86,6 +86,7 @@
       "Bash(git switch *)",
       "Bash(gh pr view *)",
       "Bash(gh pr list *)",
+      "Bash(gh search prs *)",
       "Bash(gh pr diff *)",
       "Bash(gh pr checks *)",
       "Bash(gh pr merge *)",

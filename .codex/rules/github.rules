@@ -87,3 +87,9 @@ prefix_rule(
     decision = "allow",
     justification = "リポジトリの情報を読み取る",
 )
+
+prefix_rule(
+    pattern = ["gh", "search", "prs"],
+    decision = "allow",
+    justification = "プルリクエストを検索する",
+)

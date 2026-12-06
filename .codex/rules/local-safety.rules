@@ -87,3 +87,15 @@ prefix_rule(
     decision = "forbidden",
     justification = "remote の削除は Codex から行わない",
 )
+
+prefix_rule(
+    pattern = ["git", "ls-remote", "--heads", "origin"],
+    decision = "allow",
+    justification = "origin のリモートブランチを照会する",
+)
+
+prefix_rule(
+    pattern = ["git", "diff", "--cached", "--shortstat"],
+    decision = "allow",
+    justification = "ステージ済みの変更量を確認する",
+)
