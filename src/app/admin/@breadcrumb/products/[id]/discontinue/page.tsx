@@ -1,8 +1,22 @@
+import { Suspense } from "react";
+
 import { AdminProductDiscontinueBreadcrumbContent } from "@/features/admin/products/discontinue/breadcrumb-content";
 import { toProductId } from "@/model/product/product";
 
 /** 商品を廃番にする画面の slot。 */
-export default async function AdminProductDiscontinueBreadcrumb({
+export default function AdminProductDiscontinueBreadcrumb({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <AdminProductDiscontinueBreadcrumbData params={params} />
+    </Suspense>
+  );
+}
+
+async function AdminProductDiscontinueBreadcrumbData({
   params,
 }: {
   params: Promise<{ id: string }>;
