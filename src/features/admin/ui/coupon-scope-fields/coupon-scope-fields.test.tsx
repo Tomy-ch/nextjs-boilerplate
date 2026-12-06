@@ -70,7 +70,7 @@ function kindGroup(): HTMLElement {
 }
 
 function productTrigger(): HTMLElement {
-  return screen.getByRole("button", { name: "商品" });
+  return screen.getByRole("button", { name: /^商品 / });
 }
 
 async function openProducts(): Promise<HTMLElement> {
@@ -101,7 +101,7 @@ describe("CouponScopeFields", () => {
     renderFields();
 
     expect(screen.queryByRole("combobox", { name: "カテゴリ" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "商品" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^商品 / })).not.toBeInTheDocument();
   });
 
   // ----- 全商品のとき -----
@@ -110,7 +110,7 @@ describe("CouponScopeFields", () => {
 
     expect(screen.getByRole("radio", { name: "全商品" })).toBeChecked();
     expect(screen.queryByRole("combobox", { name: "カテゴリ" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "商品" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^商品 / })).not.toBeInTheDocument();
   });
 
   // ----- カテゴリのとき -----
@@ -121,7 +121,7 @@ describe("CouponScopeFields", () => {
 
     expect(category).toHaveValue("6ee63e95-89fc-4b63-8b1c-3f22d06d3b03");
     expect(category).toHaveAttribute("name", "scopeCategoryId");
-    expect(screen.queryByRole("button", { name: "商品" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^商品 / })).not.toBeInTheDocument();
   });
 
   it("カテゴリを選ぶと、他の値を保ったまま選んだカテゴリを伝える", async () => {

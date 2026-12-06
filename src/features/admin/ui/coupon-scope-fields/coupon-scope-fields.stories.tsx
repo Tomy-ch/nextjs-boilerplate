@@ -37,7 +37,7 @@ function Holder(props: CouponScopeFieldsProps) {
  * @param canvasElement - story の canvas
  */
 async function openProducts(canvasElement: HTMLElement) {
-  await userEvent.click(within(canvasElement).getByRole("button", { name: "商品" }));
+  await userEvent.click(within(canvasElement).getByRole("button", { name: /^商品 / }));
   await within(document.body).findByRole("dialog");
 }
 

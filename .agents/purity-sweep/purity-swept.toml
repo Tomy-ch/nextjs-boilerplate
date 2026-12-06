@@ -1028,3 +1028,5 @@
 "src/features/cart/ui/header-drawer/header-drawer.test.tsx" = "2026-12-06"
 "src/components/design-system/navigation/pagination/pagination.tsx" = "2026-12-06"
 "src/components/design-system/navigation/pagination/pagination.test.tsx" = "2026-12-06"
+"src/components/design-system/form/combobox-client/combobox-client.stories.tsx" = "2026-12-06"
+"src/features/admin/users/coupon-new/view.test.tsx" = "2026-12-06"
