@@ -11,6 +11,9 @@ minimumReleaseAge: 10080
 # 項目は `name@version` で書き、直上のコメントに理由と、窓が明ける日（YYYY-MM-DD）を添える。
 # 週次の棚卸し（make suppression-expiry）が宣言単位で読み、どちらか欠けていれば落ちる。
 minimumReleaseAgeExclude:
+  # GHSA-3924-r96c-gp9w (low) の修正版。lint と開発用 CLI で走り、配信物には入らない。
+  # /supply-chain-triage は LOW。窓が明けた翌日の 2026-12-09 に外す。
+  - "minimatch@11.0.10"
   # GHSA-ghv9-86vm-4v8m (critical) / GHSA-m6qr-m48x-3xhh /
   # GHSA-w3gc-668g-rf8f (high) の修正版。lint と開発用 CLI で走り、配信物には入らない。
   # /supply-chain-triage は 2/12 LOW (発行者は継続、tarball の全9ファイルが上流 v7 ブランチの
@@ -73,9 +76,15 @@ overrides:
   "katex@<0.18.2": ">=0.18.2 <0.19"
   # typedoc (orval 経由) の推移的依存。API 型の生成時にしか走らない。
   # GHSA-g3hv-75wg-m249 / GHSA-c859-jr93-m5j4 (moderate): 11.0.8 で塞ぐ。
+  # GHSA-3924-r96c-gp9w (low): 11.0.10 で塞ぐ。
   # 上流の宣言 ^10.2.5 の範囲外。API 型の生成と lint で組み合わせを検証する。
-  # typedoc が 11.0.8 以上を要求したら撤去する。
-  "minimatch@>=10 <11.0.8": ">=11.0.8 <12"
+  # typedoc が 11.0.10 以上を要求したら撤去する。
+  "minimatch@>=10 <11": ">=11.0.10 <12"
+  # eslint / typescript-eslint / glob (Storybook と Lighthouse 経由) の推移的依存。
+  # GHSA-3924-r96c-gp9w (low): __proto__ を含む options が共有キャッシュの照合結果を変える。
+  # 11.0.10 で塞ぐ。
+  # 親の宣言 ^11.0.1 / ^11.0.5 の内側。親が 11.0.10 以上を要求したら撤去する。
+  "minimatch@>=11 <11.0.10": ">=11.0.10 <12"
   # minimatch (glob 経由で Storybook の依存、typescript-eslint、eslint が引く) の推移的依存。
   # GHSA-cchq-frgv-rjh5 (high): 展開の中間結果に上限が無く、短い入力で処理が止まらなくなる。
   # GHSA-6j4f-fj2g-mc7p / GHSA-qhr7-859c-m2p7 (high): カンマ区切りと入れ子の波括弧の再帰に上限が

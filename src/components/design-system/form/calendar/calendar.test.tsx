@@ -2,10 +2,11 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { CalendarDay } from "react-day-picker";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
-import { Calendar } from "./calendar";
+import { Calendar, CalendarDayButton } from "./calendar";
 
 const calendarMonth = new Date(2026, 7, 1);
 
@@ -60,7 +61,18 @@ describe("Calendar", () => {
 });
 
 describe("CalendarDayButton", () => {
-  it("日付ごとに、その日を data 属性として持つ button を描画する", () => {
+  it("読み上げ名を受け取らなければ、表示した日だけを操作名にする", () => {
+    const day = new CalendarDay(calendarMonth, calendarMonth);
+    render(
+      <CalendarDayButton day={day} modifiers={{}}>
+        1
+      </CalendarDayButton>,
+    );
+
+    expect(screen.getByRole("button", { name: "1" })).toHaveAttribute("data-day", "2026-08-01");
+  });
+
+  it("日付ごとに、その日の data 属性と読み上げ名を持つ button を描画する", () => {
     render(<Calendar defaultMonth={calendarMonth} mode="single" />);
 
     const dayButtons = screen
@@ -69,6 +81,14 @@ describe("CalendarDayButton", () => {
 
     expect(dayButtons.length).toBeGreaterThan(0);
     expect(dayButtons[0]?.getAttribute("data-day")).not.toBe("");
+    expect(screen.getByRole("button", { name: "1Saturday, August 1st, 2026" })).toHaveAttribute(
+      "data-day",
+      "2026-08-01",
+    );
+    expect(screen.getByRole("button", { name: "2Sunday, August 2nd, 2026" })).toHaveAttribute(
+      "data-day",
+      "2026-08-02",
+    );
   });
 
   it("選択した日を単独選択として印を付ける", () => {

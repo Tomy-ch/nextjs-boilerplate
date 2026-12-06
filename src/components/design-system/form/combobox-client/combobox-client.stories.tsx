@@ -5,9 +5,8 @@ import { userEvent, within } from "storybook/test";
 import { Label } from "../label/label";
 import { ComboboxClient, type ComboboxClientOption } from "./combobox-client";
 
-/** 候補は開かないと現れない。開閉状態を props で渡せないため、trigger を押して開く。 */
 async function openCombobox({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> {
-  await userEvent.click(within(canvasElement).getByRole("button", { name: "都道府県" }));
+  await userEvent.click(within(canvasElement).getByRole("button", { name: /^都道府県 / }));
 }
 
 /** 絞り込み入力は Portal の中に出るため、canvas ではなく document から探す。 */

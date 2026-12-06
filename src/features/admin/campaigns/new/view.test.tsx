@@ -204,7 +204,7 @@ describe("AdminCampaignCreateView", () => {
     expect(screen.queryByRole("textbox", { name: "値引き額（ドル）" })).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: "値引き率（%）" })).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "カテゴリ" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "商品" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^商品 / })).not.toBeInTheDocument();
   });
 
   it("結果の定まらない送信が無いうちは、欄を止めず、止めた理由も出さない", () => {
@@ -524,7 +524,7 @@ describe("AdminCampaignCreateView", () => {
     renderView(action);
     await fillAll();
     await userEvent.click(screen.getByRole("radio", { name: "特定の商品" }));
-    await userEvent.click(screen.getByRole("button", { name: "商品" }));
+    await userEvent.click(screen.getByRole("button", { name: /^商品 / }));
     await userEvent.click(await screen.findByRole("option", { name: "ワイヤレスイヤホン" }));
     const dialog = await openConfirmation();
 

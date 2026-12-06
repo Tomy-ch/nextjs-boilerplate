@@ -42,7 +42,14 @@ export function CartHeaderDrawer({ cart }: CartHeaderDrawerProps) {
   return (
     <Drawer direction="right" onOpenChange={setOpen} open={isOpen}>
       <DrawerTrigger asChild>
-        <Button aria-label="カートを開く" size="sm" type="button" variant="ghost">
+        <Button
+          aria-label={
+            cart.lines.length === 0 ? "カートを開く" : `カート ${cart.lines.length} 点を開く`
+          }
+          size="sm"
+          type="button"
+          variant="ghost"
+        >
           <CartCount count={cart.lines.length} />
         </Button>
       </DrawerTrigger>

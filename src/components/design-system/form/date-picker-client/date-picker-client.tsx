@@ -96,7 +96,9 @@ export function DatePickerClient({
       <Popover onOpenChange={setOpen} open={open}>
         <PopoverTrigger asChild>
           <Button
-            aria-label="日付を選択"
+            aria-label={
+              selectedDate === undefined ? "日付を選択" : `${formatDate(selectedDate)}の日付を選択`
+            }
             className="w-full justify-between"
             disabled={disabled}
             type="button"

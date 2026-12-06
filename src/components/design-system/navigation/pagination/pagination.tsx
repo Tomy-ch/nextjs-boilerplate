@@ -161,7 +161,7 @@ function PaginationStep({
  * 一つ前のページへ戻る操作。
  *
  * @remarks
- * 既定のアクセシブルな名前は「前のページ」で、`children` を渡すと見た目だけが差し替わる。
+ * 既定のアクセシブルな名前は「前へ（前のページ）」で、`children` を渡すと見た目だけが差し替わる。
  * 名前も変える場合は `aria-label` を明示する。先頭ページで押せなくする制御は呼び出し元が持つ。
  *
  * @param props - {@link PaginationLink} の props。
@@ -169,7 +169,7 @@ function PaginationStep({
  * @see Storybook `Navigation/Pagination`
  */
 export function PaginationPrevious({
-  "aria-label": ariaLabel = "前のページ",
+  "aria-label": ariaLabel = "前へ（前のページ）",
   children,
   ...props
 }: PaginationStepProps) {
@@ -189,7 +189,7 @@ export function PaginationPrevious({
  * 一つ次のページへ進む操作。
  *
  * @remarks
- * 既定のアクセシブルな名前は「次のページ」で、`children` を渡すと見た目だけが差し替わる。
+ * 既定のアクセシブルな名前は「次へ（次のページ）」で、`children` を渡すと見た目だけが差し替わる。
  * 名前も変える場合は `aria-label` を明示する。最終ページで押せなくする制御は呼び出し元が持つ。
  *
  * @param props - {@link PaginationLink} の props。
@@ -197,7 +197,7 @@ export function PaginationPrevious({
  * @see Storybook `Navigation/Pagination`
  */
 export function PaginationNext({
-  "aria-label": ariaLabel = "次のページ",
+  "aria-label": ariaLabel = "次へ（次のページ）",
   children,
   ...props
 }: PaginationStepProps) {
