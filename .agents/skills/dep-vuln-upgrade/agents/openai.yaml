@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dep Vuln Upgrade"
+  short_description: "Update npm packages named by a security advisory"
+  default_prompt: "$dep-vuln-upgrade を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

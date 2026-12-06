@@ -1,0 +1,4 @@
+interface:
+  display_name: "Context Map Audit"
+  short_description: "Check a feature context map against its actual contact points"
+  default_prompt: "$context-map-audit を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

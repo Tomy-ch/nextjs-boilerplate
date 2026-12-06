@@ -1,0 +1,4 @@
+interface:
+  display_name: "New Env"
+  short_description: "公開範囲と所有者を確認し、挿入箇所を特定して承認済みの計画を反映する"
+  default_prompt: "$new-env を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

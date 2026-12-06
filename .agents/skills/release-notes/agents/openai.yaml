@@ -1,0 +1,4 @@
+interface:
+  display_name: "Release Notes"
+  short_description: "Draft Japanese release notes from the selected Git range"
+  default_prompt: "$release-notes を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

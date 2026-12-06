@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repo Ops"
+  short_description: "観測した症状を手順書と突き合わせ、担当設定を確認し、失敗したコマンドで復旧を検証する"
+  default_prompt: "$repo-ops を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

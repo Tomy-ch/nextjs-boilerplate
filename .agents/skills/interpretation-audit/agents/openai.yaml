@@ -1,0 +1,4 @@
+interface:
+  display_name: "Interpretation Audit"
+  short_description: "前提を明示し、原典とリポジトリ内の解釈を読み、各組を分類して宣言済みの差異を台帳と照合する"
+  default_prompt: "$interpretation-audit を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

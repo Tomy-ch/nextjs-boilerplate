@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify Spec"
+  short_description: "各ルートと入力を確定し、範囲を検証役に渡して結果を集約する"
+  default_prompt: "$verify-spec を使って、対象と条件を確認し、リポジトリの手順を進めてください。"
