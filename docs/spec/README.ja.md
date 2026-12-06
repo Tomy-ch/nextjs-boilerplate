@@ -89,6 +89,7 @@ route group は URL に現れないため、括弧を外した名前で置きま
 | `/admin/shipments` | [`screen`](route/admin/shipments/page.screen.ja.md) / [`function`](route/admin/shipments/page.function.ja.md) <!-- sample:line --> |
 | `/admin/users` | [`screen`](route/admin/users/page.screen.ja.md) / [`function`](route/admin/users/page.function.ja.md) <!-- sample:line --> |
 | `/admin/users/[id]/coupons/new` | [`screen`](<route/admin/users/[id]/coupons/new/page.screen.ja.md>) / [`function`](<route/admin/users/[id]/coupons/new/page.function.ja.md>) <!-- sample:line --> |
+| `/admin/coupons/bulk-issue` | [`screen`](route/admin/coupons/bulk-issue/page.screen.ja.md) / [`function`](route/admin/coupons/bulk-issue/page.function.ja.md) <!-- sample:line --> |
 | `/admin/campaigns` | [`screen`](route/admin/campaigns/page.screen.ja.md) / [`function`](route/admin/campaigns/page.function.ja.md) <!-- sample:line --> |
 | `/admin/campaigns/new` | [`screen`](route/admin/campaigns/new/page.screen.ja.md) / [`function`](route/admin/campaigns/new/page.function.ja.md) <!-- sample:line --> |
 | `auth` 外枠 | [`screen`](route/auth/layout.screen.ja.md) |

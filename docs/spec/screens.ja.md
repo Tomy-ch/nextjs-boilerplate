@@ -53,7 +53,7 @@ EC サンプルの画面と API の対応表。サンプルのバックエンド
 | U13 | お問い合わせ | `GET /v1/inquiries/me/messages` / `POST /v1/inquiries/me/messages` / `POST /v1/inquiries/me/stream-ticket` / `GET /v1/streams/{destination}` | サポートとのやり取り。ユーザーごとに 1 件で、最初の投稿が問い合わせを作る | **届いた 1 通が取り直しを待たずに出る唯一の画面**。初期表示は RSC が履歴を取り、その応答が返す `streamCursor` を購読の開始位置に渡す。購読はブラウザーが backend の SSE へ直接繋ぎ、資格情報は BFF が発券する短命 ticket を query に載せる。送信は Server Action + `Idempotency-Key` で、届いた 1 通は購読ではなく取り直した canonical に現れる。`APP_API_MODE=mock` では発券の取得エンドポイントが発券を断り、購読を持たない姿で止まる（表示と送信は動く） |
 | U14 | クーポン | `GET /v1/users/me/coupons` / `POST /v1/campaigns/claims` | 保有クーポンを状態つきで見る。キャンペーンコードで 1 枚受け取る | U11 とは独立したルート。**状態（未使用 / 使用済み / 期限切れ / 利用開始前）は画面側で決める** —— 3 つの時刻を現在時刻と突き合わせる。契約は状態を返さない。受け取りの証拠は一覧に 1 行増えることだけなので、受け取り欄と一覧を同じ画面に置く。受け取れない理由はすべて区別のない 1 種類の `422` で届く。`Idempotency-Key` はフォームが持ち、応答が受け取りを確定させたら作り直す。`409`（同じキーが処理中）では保つ |
 
-### admin 側(12)
+### admin 側(13)
 
 | # | 画面 | 使用 API | ざっくり仕様 | フロント実装上の注意 |
 | --- | --- | --- | --- | --- |
@@ -69,6 +69,7 @@ EC サンプルの画面と API の対応表。サンプルのバックエンド
 | A10 | 問い合わせの対応 | `GET /v1/inquiries/{inquiryId}/messages` / `POST /v1/inquiries/{inquiryId}/messages` / `POST /v1/inquiries/feed/stream-ticket` | 1 件のやり取りを読み、回答する | **会話そのものを購読できない** —— 契約が持つ購読のエンドポイントは「自分の問い合わせ」と「更新フィード」の 2 つで、運営が任意の 1 件を直接購読するエンドポイントが無い。フィードが開いている 1 件の更新を伝えたときに canonical を取り直す。右へ寄るのは運営の発言で、ユーザー側とは「自分」が入れ替わる。誰の問い合わせかは履歴が返さないため、一覧の行と突き合わせる |
 | A11 | 商品の廃番 | `GET /v1/products/{productId}`(`includeUnpublished=true`) / `GET /v1/products/{productId}/discontinue-impact` / `GET /v1/purchases`(`productId` + `includeOtherUsers=true` + 進行中の `statusCodes`) / `POST /v1/products/{productId}/discontinue` | 影響を見積もり、代替クーポンの条件を受け、確認を挟んで商品 1 件を廃番にする | **見積もりは結果ではない** —— ロックを取らず返した時点で古くなるため、何が起きたかは実行の応答から出し、その件数は応答にしか無い。進行中の購入が残っている間は実行を差し出さず、代わりにその購入を並べる。409 は見積もりの後に進行中の購入が入ったということで、画面を取り直す。値引き率は decimal 文字列なので、数として持ち回らない。既に廃番の商品は廃番になった日時だけを出す |
 | A12 | キャンペーン一覧 | `GET /v1/campaigns`(`page` / `perPage`) / `POST /v1/campaigns/{campaignId}/suspend` | すべてのキャンペーンを配布の状態と残数で並べ、確認を挟んで配布を停止する | 契約は状態を返さない。停止済み・配布前・配布中・期間外は、サーバーで読んだ「今」に対して停止を先に判定し、期間は開始を含み終了を含まない。残数は `totalLimit` から `issuedCount` を引いた値。停止は停止済みの行を除くすべての行に差し出し、確認では配ったクーポンは有効のままであることを伝える。1 つの画面が多くの対象を持つため、idempotency key は開いた確認ごとに 1 つ作る。409 は既に停止済みということで、成功のときと同じく 409 の後も一覧を取り直す |
+| A13 | クーポン一括発行 | `GET /v1/products/categories` / `POST /v1/coupons/bulk-issue` | 退会していない全利用者へ同じ条件のクーポンを 1 枚ずつ発行する | 受給者は選べない。確認で取り消せない配布であることを示す。結果不明の再送は同じ Idempotency-Key と条件を保ち、409 は人数上限の確定した拒否と読む。結果に受給者数と発行枚数を出し、0 人も示す。 <!-- sample:line --> |
 
 ### サイト情報・開発用の画面(4)
 

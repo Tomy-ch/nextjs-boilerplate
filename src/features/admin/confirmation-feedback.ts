@@ -1,5 +1,17 @@
 import type { ActionState, FieldErrors } from "@/model/action-state";
 
+/** 確認の外で直す欄を名指しした結果か、成功なら確認を閉じる。
+ * @typeParam TState - 送信結果の型
+ * @param state - 送信結果
+ * @returns 確認を閉じる結果なら true
+ */
+export function closesConfirmation<TState extends ActionState<unknown>>(state: TState): boolean {
+  return (
+    state.status === "success" ||
+    (state.status === "error" && Object.keys(state.fieldErrors ?? {}).length > 0)
+  );
+}
+
 /**
  * 確認の中に出す失敗の文言を返す。
  *
