@@ -105,3 +105,39 @@ prefix_rule(
     decision = "allow",
     justification = "アプリをビルドし、UI、Markdown、レンダリング方式を検査する",
 )
+
+prefix_rule(
+    pattern = [["pwd", "ls", "wc", "basename", "dirname"]],
+    decision = "allow",
+    justification = "作業パス、ファイル一覧、件数を確認する",
+)
+
+prefix_rule(
+    pattern = [["fd", "eza", "tokei"], "--"],
+    decision = "allow",
+    justification = "オプションを確定してから検索語や対象パスを渡す",
+)
+
+prefix_rule(
+    pattern = ["eza", "-la", "--"],
+    decision = "allow",
+    justification = "隠しファイルを含む詳細一覧を表示する",
+)
+
+prefix_rule(
+    pattern = ["bat", "--no-config", "--paging=never", "--"],
+    decision = "allow",
+    justification = "設定ファイルとページャーを使わずファイルを表示する",
+)
+
+prefix_rule(
+    pattern = ["rg", "--no-config", "--"],
+    decision = "allow",
+    justification = "指定したパターンを検索する",
+)
+
+prefix_rule(
+    pattern = ["rg", "--no-config", "--files", "--"],
+    decision = "allow",
+    justification = "検索対象のファイルを列挙する",
+)
