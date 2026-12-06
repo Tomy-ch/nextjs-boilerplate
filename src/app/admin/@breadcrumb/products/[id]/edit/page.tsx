@@ -1,12 +1,22 @@
+import { Suspense } from "react";
+
 import { AdminProductEditBreadcrumbContent } from "@/features/admin/products/edit/breadcrumb-content";
 import { toProductId } from "@/model/product/product";
 
 /** 商品を編集する画面の slot。 */
-export default async function AdminProductEditBreadcrumb({
+export default function AdminProductEditBreadcrumb({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  return (
+    <Suspense fallback={null}>
+      <AdminProductEditBreadcrumbData params={params} />
+    </Suspense>
+  );
+}
+
+async function AdminProductEditBreadcrumbData({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   return <AdminProductEditBreadcrumbContent id={toProductId(id)} />;
