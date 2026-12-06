@@ -6,8 +6,8 @@ prefix_rule(
 
 prefix_rule(
     pattern = ["gh", "pr", "merge"],
-    decision = "prompt",
-    justification = "PR のマージ前に対象と検証結果を確認する",
+    decision = "allow",
+    justification = "承認された PR マージを実行する",
 )
 
 prefix_rule(
@@ -77,7 +77,7 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["gh", "run", ["view", "list"]],
+    pattern = ["gh", "run", ["view", "list", "watch"]],
     decision = "allow",
     justification = "CI の状態を読み取る",
 )
