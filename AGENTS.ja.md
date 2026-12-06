@@ -228,7 +228,7 @@ canonical から書き直す生成ビューである（[`docs/README.ja.md`](doc
 エージェントの設定は、そのエージェント自身であっても触ってはならず、変更にはユーザーの明示的な指示を要する。**その保守は例外ではなく標準経路に含まれる** —— それを所有するスキル（スキルとエージェント定義は `manage-skill`、ミラーペアは `canonicalize-doc`）を通して到達し、そのスキルの起動が指示を供給する。エージェント自身の発意では決して行わない。
 
 - Claude Code: `.claude/`（`.claude/skills/` / `.claude/settings.json` / `.claude/settings.local.json` など）
-- OpenAI Codex CLI: `.agents/skills/`
+- OpenAI Codex CLI: `.codex/`（`.codex/skills/` は `CODEX.md` に従ってパスから読み込む）
 - Cursor: `.cursor/`（`.cursor/rules/*.mdc` を含む）/ `.cursorrules`
 - GitHub Copilot: `.github/copilot-instructions.md` / `.github/instructions/` / `.github/prompts/`
 - Gemini CLI / Code Assist: `.gemini/` / `GEMINI.md`

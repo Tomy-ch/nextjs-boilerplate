@@ -277,9 +277,9 @@ Update the row when an existing skill's coverage materially changes.
 
 ## Step 7. Offer the port to Codex
 
-Codex reads its own copy of a skill from `.agents/skills/<name>/`, and nothing carries a change there
+Codex reads its own copy of a skill from `.codex/skills/<name>/`, and nothing carries a change there
 by itself. After Step 6, for a new or materially changed skill that is not Claude-only, **offer**
-`/sync-ai` with this skill as the source — only when `.agents/skills/<name>/` already exists or the
+`/sync-ai` with this skill as the source — only when `.codex/skills/<name>/` already exists or the
 user wants a Codex copy. Ask with `AskUserQuestion`; never start it on your own, because its Codex
 handoff runs a separate paid agent that writes to the working tree.
 

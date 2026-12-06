@@ -8,6 +8,12 @@
 
 フィードバックや進捗報告の後にタスクをどう続けるかは、[`AGENTS.md` の Task Execution Protocol](AGENTS.md#task-execution-protocol) と [Where You May Stop](AGENTS.md#where-you-may-stop) が定めています。
 
+## リポジトリのスキル
+
+リポジトリの Codex スキルの正本は、Codex のプロジェクト設定と同じ `.codex/skills/<name>/` に置きます。スキルファイルやスキルディレクトリへのリンクを `.agents/` に置かないでください。そこには共有する機械可読の作業記録を置きます。
+
+Codex CLI は `.codex/skills/` からリポジトリのスキルを自動検出しません。タスクに必要なスキルは、該当する `SKILL.md` をパスで読み、このセッションでその手順に従ってください。ローカル手順内の `$name` は `.codex/skills/name/SKILL.md` を読み込んで適用する意味であり、Codex のスキル選択欄に登録済みであることは意味しません。利用前に参照先の資産を確認し、手動読込を自動検出と報告しないでください。
+
 プロジェクトのフックが有効で信頼されている場合、`SessionStart` フックがこの参照を渡します。フックは補助的なもので、コマンドをブロックしません。`.codex/rules/` にあるプロジェクトのコマンドルールは、信頼されたチェックアウトでサンドボックス外の実行に適用されます。新しい Codex CLI セッションで `/debug-config` と `/status` を使い、有効な設定を確認してください。
 
 ## make の実行

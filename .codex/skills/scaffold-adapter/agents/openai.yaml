@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scaffold Adapter"
+  short_description: "Create a server adapter from a fetched contract"
+  default_prompt: "$scaffold-adapter を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

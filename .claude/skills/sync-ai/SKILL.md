@@ -3,7 +3,7 @@ name: sync-ai
 usage-class: situational
 description: >-
   Port one changed skill between Claude Code (`.claude/skills/<name>/`) and Codex
-  (`.agents/skills/<name>/`) as a one-way semantic port, never a raw copy — one side is authoritative for the
+  (`.codex/skills/<name>/`) as a one-way semantic port, never a raw copy — one side is authoritative for the
   run, a transfer contract is written, and the receiving side authors the target in its own idioms:
   `/manage-skill` for Claude, a headless `codex exec` handoff for Codex. Use it after creating or materially
   updating a skill that should exist on both sides, and on 「スキルを Codex に移植して」「Codex 側と同期して」「sync-ai」.
@@ -27,7 +27,7 @@ A Japanese reference translation of this skill is available at `SKILL.ja.md` in 
 
 - A skill under `.claude/skills/<name>/` was created or materially changed, and it is not
   Claude-only — port it to Codex.
-- A skill under `.agents/skills/<name>/` changed and the Claude side should follow — port it to
+- A skill under `.codex/skills/<name>/` changed and the Claude side should follow — port it to
   Claude.
 - Someone asks to synchronize, migrate, port, or compare one skill across Claude and Codex.
 
@@ -48,7 +48,7 @@ State these in every report where they apply; do not paper over them.
   Codex-side `sync-ai` and no handoff that starts Claude headlessly exist, so the Codex → Claude
   direction runs only from a Claude session that reads the Codex copy as its source.
 - **The Codex receiver may have no authoring workflow of its own.** The script checks whether
-  `.agents/skills/manage-skill/SKILL.md` exists and tells Codex either to use it or to author the <!-- skill-lint-ignore -->
+  `.codex/skills/manage-skill/SKILL.md` exists and tells Codex either to use it or to author the <!-- skill-lint-ignore -->
   target directly in Codex's native skill format and say so in its report. In the second case no
   receiving-side convention check ran; the report says that.
 - **`codex` is not installed by anything this repository runs.** When it is not on `PATH` the script
@@ -60,8 +60,8 @@ Confirm exactly one skill name and one direction with `AskUserQuestion`, putting
 `$ARGUMENTS` forward as the recommended option rather than adopting it silently:
 
 ```text
-source: .claude/skills/<name>/  → target: .agents/skills/<name>/
-source: .agents/skills/<name>/  → target: .claude/skills/<name>/
+source: .claude/skills/<name>/  → target: .codex/skills/<name>/
+source: .codex/skills/<name>/  → target: .claude/skills/<name>/
 ```
 
 Never infer the direction from file mtimes. If both copies changed since they last matched, stop and
@@ -95,7 +95,7 @@ file layout), because the receiver may have no workflow of its own that knows th
 creates or updates the target in place, applies this repository's frontmatter and body rules, and
 syncs `SKILL.ja.md`.
 
-**For a Codex target** (`.agents/skills/<name>/`), confirm with `AskUserQuestion` before starting
+**For a Codex target** (`.codex/skills/<name>/`), confirm with `AskUserQuestion` before starting
 Codex — it runs a separate paid agent that writes to the working tree. Then:
 
 ```sh
@@ -103,8 +103,8 @@ pnpm exec tsx scripts/sync-ai tmp/skills/sync-ai/<name>-contract.md
 ```
 
 The script keeps the invocation posture in one place: `codex exec --sandbox workspace-write` with
-`.agents/` added to the writable roots, the prompt on stdin, and a child-operation preamble — no
-questions, no other agent, writes confined to `.agents/skills/<name>/` and `tmp/`. Read
+`.codex/skills/` added to the writable roots, the prompt on stdin, and a child-operation preamble — no
+questions, no other agent, writes confined to `.codex/skills/<name>/` and `tmp/`. Read
 `scripts/sync-ai/handoff.ts` before changing a flag.
 
 **The recursion bound is the lease, not the preamble.** The script takes

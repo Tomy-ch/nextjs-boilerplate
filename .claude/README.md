@@ -2,7 +2,7 @@
 
 Holds the configuration assets for Claude Code.
 
-Codex-specific configuration is documented in [`.codex/README.md`](../.codex/README.md); repository Codex skills live under `.agents/skills/` as [`.agents/README.md`](../.agents/README.md) specifies.
+Codex-specific configuration and skill sources are documented in [`.codex/README.md`](../.codex/README.md). Repository Codex skills live under `.codex/skills/` and are loaded explicitly as [`CODEX.md`](../CODEX.md) describes.
 
 | Path | Contents |
 | --- | --- |

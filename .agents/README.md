@@ -10,7 +10,6 @@ that removing a record touches the configuration along with it.
 
 | Path | Contents |
 | --- | --- |
-| `skills/` | OpenAI Codex CLI skills. `AGENTS.md` assigns this location. See below |
 | `purity-sweep/` | The purity-sweep ledger and its lookup hook. See below <!-- boilerplate-only:line --> |
 | `closed-loop/` | Marks for development windows. See below |
 | `doc-router/` | Names the document that governs the path about to be edited. See below |
@@ -60,18 +59,6 @@ and a fourth one takes the same shape.
   `mv`'d within the same directory.
 - **Each file states its own schema and how to add to it in its header.** It is not repeated here — a reader who needs the schema
   already has that file open, and writing it twice drifts.
-
-## `skills/`
-
-**Not a record but configuration handed to an assistant.** It is an exception to the line drawn above (configuration in each assistant's
-directory, records here): the location is assigned to OpenAI Codex CLI by *Agent configuration file protection* in `AGENTS.md`.
-Being configuration, its lifetime follows configuration rather than records — it is not deleted when a question closes.
-
-The correspondence with the Claude side (`.claude/skills/`) is kept not by copying the directory but by porting one skill at a time by meaning.
-The procedure is owned by the [`sync-ai`](../.claude/skills/sync-ai/SKILL.md) skill, and the handoff to Codex is done by
-[`scripts/sync-ai/`](../scripts/sync-ai/). The writer is the receiving Codex; Claude does not
-write here.
-The project-specific Codex settings and agent roles are documented in [`.codex/README.md`](../.codex/README.md).
 
 <!-- boilerplate-only:begin -->
 ## `purity-sweep/`

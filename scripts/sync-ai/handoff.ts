@@ -1,7 +1,7 @@
 import path from "node:path";
 
 /** Codex 側のスキルの置き場（リポジトリ相対）。 */
-export const CODEX_SKILLS_DIR = ".agents/skills";
+export const CODEX_SKILLS_DIR = ".codex/skills";
 
 /** Codex 側でスキルを作成・更新する手順の置き場（リポジトリ相対）。 */
 export const CODEX_RECEIVER_WORKFLOW = `${CODEX_SKILLS_DIR}/manage-skill/SKILL.md`;
@@ -30,14 +30,14 @@ export function resolveContractPath(repoRoot: string, candidate: string): string
  * `codex exec` へ渡す引数。
  *
  * @remarks
- * 受け手の書き込み先 `.agents/` へ書けるかを sandbox の既定に委ねないため、`workspace-write` の
+ * 受け手の書き込み先 `.codex/skills/` へ書けるかを sandbox の既定に委ねないため、`workspace-write` の
  * まま書き込み可能な root を 1 つ足します。プロンプトは標準入力（`-`）から渡します。
  *
  * @param repoRoot - リポジトリの絶対パス
  * @returns `codex` に続ける引数の並び
  */
 export function codexExecArgs(repoRoot: string): string[] {
-  const writableRoot = path.join(repoRoot, path.dirname(CODEX_SKILLS_DIR));
+  const writableRoot = path.join(repoRoot, CODEX_SKILLS_DIR);
 
   return [
     "exec",
@@ -83,7 +83,7 @@ Constraints for this run, because you are the receiver rather than an interactiv
   or a second opinion from another agent, stop and report it as a follow-up for the human
   who started this chain to decide.
 - Write only under \`${CODEX_SKILLS_DIR}/<name>/\` for the single skill the contract names, and under \`tmp/\`.
-  Do not touch anything else under \`.agents/\`.
+  Do not touch anything else under \`.codex/\`.
 - Do not commit, push, or delete the source skill.
 - Report which items you ported, adapted, or omitted, and any intent Codex cannot express.
 

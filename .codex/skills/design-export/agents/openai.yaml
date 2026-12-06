@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design Export"
+  short_description: "Build and deliver the design-system bundle"
+  default_prompt: "$design-export を使って、対象と条件を確認し、リポジトリの手順を進めてください。"
