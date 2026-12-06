@@ -84,7 +84,7 @@ what is looked at is what actually runs, including the inside of that script.
 ## What Goes in `allow` and `ask`
 
 `allow` means only "the machine does not stop it", and is no basis for skipping confirmation ([0154](../docs/adr/0154-claude-skills-operations.md)
-places the governance of outward actions in the skill's own confirmation step, not in permissions). Four kinds are listed, and anything for which you cannot say which one applies is not listed.
+places the governance of outward actions in the skill's own confirmation step, not in permissions). The table lists the general categories. One named exception, `gh pr merge`, lets the agent execute a merge the user has authorized without a second tool prompt.
 
 | Kind | Criterion | Examples |
 | --- | --- | --- |

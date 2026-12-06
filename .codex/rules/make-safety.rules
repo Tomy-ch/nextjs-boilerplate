@@ -1,72 +1,204 @@
-prefix_rule(
-    pattern = ["make"],
-    decision = "prompt",
-    justification = "ターゲットと追加引数をすべて確認する",
-)
+checked_targets = [
+    "ai-a11y",
+    "ai-actionlint",
+    "ai-actions-comment-secret-lint",
+    "ai-actions-mise-pin-lint",
+    "ai-actions-pin-check",
+    "ai-actions-required-check-lint",
+    "ai-actions-shellcheck",
+    "ai-actions-zizmor",
+    "ai-api-gen-check",
+    "ai-audit",
+    "ai-bearer-sarif",
+    "ai-bearer-scan",
+    "ai-build-storybook",
+    "ai-closed-loop-report",
+    "ai-closed-loop-send-dry",
+    "ai-commitlint",
+    "ai-e2e",
+    "ai-e2e-build",
+    "ai-e2e-maintenance",
+    "ai-e2e-metadata",
+    "ai-egress-check",
+    "ai-gate-scripts-test",
+    "ai-gate-test-full",
+    "ai-gate-typecheck",
+    "ai-images-pin-check",
+    "ai-issue-field-lint",
+    "ai-lighthouse-gate",
+    "ai-lighthouse-merge",
+    "ai-opengrep-rules",
+    "ai-osv-scan",
+    "ai-osv-scan-release",
+    "ai-sast",
+    "ai-sast-sarif",
+    "ai-scripts-test",
+    "ai-scripts-test-cached",
+    "ai-secret-scan",
+    "ai-secret-scan-history",
+    "ai-shellcheck",
+    "ai-suppression-expiry",
+    "ai-test-cached",
+    "ai-test-failures",
+    "ai-test-full",
+    "ai-test-merge",
+    "ai-test-shards-verify",
+    "ai-tools-cooldown-audit",
+    "ai-tools-cooldown-check",
+    "ai-trivy-fs",
+    "ai-trivy-fs-release",
+    "ai-version-stamp-check",
+    "ai-vrt",
+    "ai-vrt-gate",
+]
 
 prefix_rule(
-    pattern = ["make", [
-        "setup-repo",
-        "ai-setup-repo",
-        "setup-remove-licensed-scanners",
-        "ai-setup-remove-licensed-scanners",
-        "setup-remove-boilerplate-only",  # boilerplate-only:line
-        "ai-setup-remove-boilerplate-only",  # boilerplate-only:line
-        "setup-remove-sample",
-        "ai-setup-remove-sample",
-        "labels-delete-all",
-        "ai-labels-delete-all",
-        "baseline-prune",
-        "ai-baseline-prune",
-    ]],
+    pattern = ["make", checked_targets],
+    decision = "allow",
+    justification = "検査、テスト、ビルドを単一ターゲットで実行する",
+)
+
+shards = ["SHARD=1/4", "SHARD=2/4", "SHARD=3/4", "SHARD=4/4"]
+
+prefix_rule(
+    pattern = ["make", "ai-test-shard", shards],
+    decision = "allow",
+    justification = "CI と同じ4分割でテストを1区画ずつ実行する",
+)
+
+destructive_targets = [
+    "setup-repo",
+    "ai-setup-repo",
+    "setup-remove-licensed-scanners",
+    "ai-setup-remove-licensed-scanners",
+    "setup-remove-boilerplate-only",  # boilerplate-only:line
+    "ai-setup-remove-boilerplate-only",  # boilerplate-only:line
+    "setup-remove-sample",
+    "ai-setup-remove-sample",
+    "labels-delete-all",
+    "ai-labels-delete-all",
+    "baseline-prune",
+    "ai-baseline-prune",
+]
+
+prefix_rule(
+    pattern = ["make", destructive_targets],
     decision = "forbidden",
     justification = "広範囲の削除やリポジトリ初期化は Codex から実行しない",
 )
 
+release_tags = [
+    "tag-patch",
+    "ai-tag-patch",
+    "tag-minor",
+    "ai-tag-minor",
+    "tag-major",
+    "ai-tag-major",
+]
+
 prefix_rule(
-    pattern = ["make", [
-        "tag-patch",
-        "ai-tag-patch",
-        "tag-minor",
-        "ai-tag-minor",
-        "tag-major",
-        "ai-tag-major",
-    ]],
+    pattern = ["make", release_tags],
     decision = "forbidden",
     justification = "リリースタグの作成は Codex から実行しない",
 )
 
+confirmation_targets = [
+    "actions-pin-apply",
+    "ai-actions-pin-apply",
+    "actions-pin-resolve",
+    "ai-actions-pin-resolve",
+    "api-fetch",
+    "ai-api-fetch",
+    "api-gen",
+    "ai-api-gen",
+    "base-merge",
+    "ai-base-merge",
+    "baseline-sync",
+    "ai-baseline-sync",
+    "clean-ai-logs",
+    "ai-clean-ai-logs",
+    "e2e-update",
+    "ai-e2e-update",
+    "gh-login",
+    "ai-gh-login",
+    "images-pin-apply",
+    "ai-images-pin-apply",
+    "images-pin-resolve",
+    "ai-images-pin-resolve",
+    "install-tools",
+    "ai-install-tools",
+    "review-clean",
+    "ai-review-clean",
+    "setup-replace-license-copyright",
+    "ai-setup-replace-license-copyright",
+    "setup-replace-repository-reference",
+    "ai-setup-replace-repository-reference",
+    "version-stamp",
+    "ai-version-stamp",
+    "version-stamp-commit",
+    "ai-version-stamp-commit",
+    "vrt-retake",
+    "ai-vrt-retake",
+    "vrt-update",
+    "ai-vrt-update",
+    "branch-patch",
+    "ai-branch-patch",
+    "branch-minor",
+    "ai-branch-minor",
+    "branch-major",
+    "ai-branch-major",
+    "hotfix-patch",
+    "ai-hotfix-patch",
+    "branch-protection-apply",
+    "ai-branch-protection-apply",
+    "labels-create-default",
+    "ai-labels-create-default",
+    "setup-baseline-store",
+    "ai-setup-baseline-store",
+    "setup-baseline-app",
+    "ai-setup-baseline-app",
+    "baseline-push",
+    "ai-baseline-push",
+    "egress-apply",
+    "ai-egress-apply",
+    "pages-delivery-apply",
+    "ai-pages-delivery-apply",
+    "e2e-retake",
+    "ai-e2e-retake",
+    "closed-loop-send",
+    "ai-closed-loop-send",
+    "closed-loop-weekly-consolidate",
+    "ai-closed-loop-weekly-consolidate",
+]
+
 prefix_rule(
-    pattern = ["make", [
-        "branch-patch",
-        "ai-branch-patch",
-        "branch-minor",
-        "ai-branch-minor",
-        "branch-major",
-        "ai-branch-major",
-        "hotfix-patch",
-        "ai-hotfix-patch",
-        "branch-protection-apply",
-        "ai-branch-protection-apply",
-        "labels-create-default",
-        "ai-labels-create-default",
-        "setup-baseline-store",
-        "ai-setup-baseline-store",
-        "setup-baseline-app",
-        "ai-setup-baseline-app",
-        "baseline-push",
-        "ai-baseline-push",
-        "egress-apply",
-        "ai-egress-apply",
-        "pages-delivery-apply",
-        "ai-pages-delivery-apply",
-        "e2e-retake",
-        "ai-e2e-retake",
-        "closed-loop-send",
-        "ai-closed-loop-send",
-        "closed-loop-weekly-consolidate",
-        "ai-closed-loop-weekly-consolidate",
-    ]],
+    pattern = ["make", confirmation_targets],
     decision = "prompt",
     justification = "ブランチ、GitHub、共有資産の変更前に対象と影響を確認する",
+)
+
+restricted_targets = destructive_targets + release_tags
+
+prefix_rule(
+    pattern = ["make", checked_targets, restricted_targets],
+    decision = "forbidden",
+    justification = "検査の後ろに削除やリリースのターゲットを追加しない",
+)
+
+prefix_rule(
+    pattern = ["make", "ai-test-shard", shards, restricted_targets],
+    decision = "forbidden",
+    justification = "分割テストの後ろに削除やリリースのターゲットを追加しない",
+)
+
+prefix_rule(
+    pattern = ["make", checked_targets, confirmation_targets],
+    decision = "prompt",
+    justification = "追加した操作には個別の確認が必要",
+)
+
+prefix_rule(
+    pattern = ["make", "ai-test-shard", shards, confirmation_targets],
+    decision = "prompt",
+    justification = "追加した操作には個別の確認が必要",
 )
