@@ -160,8 +160,8 @@ describe("AdminCampaignResults", () => {
 
     render(await renderResults());
 
-    expect(screen.getByRole("button", { name: "前のページ" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "次のページ" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "前へ（前のページ）" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "次へ（次のページ）" })).toBeDisabled();
   });
 
   // ----- 空のとき -----

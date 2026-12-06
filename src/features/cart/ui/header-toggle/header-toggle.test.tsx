@@ -18,6 +18,7 @@ describe("CartHeaderToggle", () => {
     render(<CartHeaderToggle count={2} />);
 
     expect(screen.getByText("2")).toBeVisible();
+    expect(screen.getByRole("button", { name: "カート 2 点を開く" })).toBeVisible();
   });
 
   it("閉じているとき、開く操作として読める", () => {

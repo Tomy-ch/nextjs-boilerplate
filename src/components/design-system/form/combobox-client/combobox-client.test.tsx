@@ -75,21 +75,23 @@ describe("ComboboxClient", () => {
   it("開くまで候補一覧を表示しない", () => {
     render(<Fixture />);
 
-    expect(screen.getByRole("button", { name: "都道府県" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^都道府県 / })).toBeInTheDocument();
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
   it("未選択のときは placeholder を表示し、hidden input は空になる", () => {
     const { container } = render(<Fixture />);
 
-    expect(screen.getByRole("button", { name: "都道府県" })).toHaveTextContent("選択してください");
+    expect(screen.getByRole("button", { name: "都道府県 選択してください" })).toHaveTextContent(
+      "選択してください",
+    );
     expect(container.querySelector("input[name='prefecture']")).toHaveValue("");
   });
 
   it("選択済みの値に対応する label を trigger へ表示する", () => {
     render(<Fixture defaultValue="kanagawa" />);
 
-    expect(screen.getByRole("button", { name: "都道府県" })).toHaveTextContent("神奈川県");
+    expect(screen.getByRole("button", { name: "都道府県 神奈川県" })).toHaveTextContent("神奈川県");
   });
 
   it("選択中の値が候補から外れると、trigger は placeholder に戻り、hidden input には値が残る", () => {
@@ -104,14 +106,16 @@ describe("ComboboxClient", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "都道府県" })).toHaveTextContent("選択してください");
+    expect(screen.getByRole("button", { name: /^都道府県 / })).toHaveTextContent(
+      "選択してください",
+    );
     expect(container.querySelector("input[name='prefecture']")).toHaveValue("kanagawa");
   });
 
   it("trigger は combobox ではなく popover を開く button として公開する", () => {
     render(<Fixture />);
 
-    const trigger = screen.getByRole("button", { name: "都道府県" });
+    const trigger = screen.getByRole("button", { name: /^都道府県 / });
 
     expect(trigger).not.toHaveAttribute("role", "combobox");
     expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -120,7 +124,7 @@ describe("ComboboxClient", () => {
   it("開くと絞り込み入力と候補一覧を表示する", async () => {
     render(<Fixture />);
 
-    await userEvent.click(screen.getByRole("button", { name: "都道府県" }));
+    await userEvent.click(screen.getByRole("button", { name: /^都道府県 / }));
 
     expect(screen.getByRole("combobox", { name: "都道府県" })).toBeInTheDocument();
     expect(screen.getAllByRole("option")).toHaveLength(3);
@@ -128,7 +132,7 @@ describe("ComboboxClient", () => {
 
   it("入力すると label で候補を絞り込む", async () => {
     render(<Fixture />);
-    await userEvent.click(screen.getByRole("button", { name: "都道府県" }));
+    await userEvent.click(screen.getByRole("button", { name: /^都道府県 / }));
 
     await userEvent.type(screen.getByRole("combobox", { name: "都道府県" }), "神奈川");
 
@@ -138,7 +142,7 @@ describe("ComboboxClient", () => {
 
   it("一致する候補が無いときは空の文言を表示する", async () => {
     render(<Fixture />);
-    await userEvent.click(screen.getByRole("button", { name: "都道府県" }));
+    await userEvent.click(screen.getByRole("button", { name: /^都道府県 / }));
 
     await userEvent.type(screen.getByRole("combobox", { name: "都道府県" }), "該当なし");
 
@@ -155,7 +159,7 @@ describe("ComboboxClient", () => {
         options={OPTIONS}
       />,
     );
-    await userEvent.click(screen.getByRole("button", { name: "都道府県" }));
+    await userEvent.click(screen.getByRole("button", { name: /^都道府県 / }));
 
     await userEvent.type(screen.getByRole("combobox", { name: "都道府県" }), "該当なし");
 
@@ -174,7 +178,7 @@ describe("ComboboxClient", () => {
         options={OPTIONS}
       />,
     );
-    await userEvent.click(screen.getByRole("button", { name: "都道府県" }));
+    await userEvent.click(screen.getByRole("button", { name: /^都道府県 / }));
 
     await userEvent.type(screen.getByRole("combobox", { name: "都道府県" }), "神奈川");
 
@@ -184,18 +188,19 @@ describe("ComboboxClient", () => {
 
   it("候補を選ぶと hidden input へ値を入れて閉じる", async () => {
     const { container } = render(<Fixture />);
-    await userEvent.click(screen.getByRole("button", { name: "都道府県" }));
+    await userEvent.click(screen.getByRole("button", { name: /^都道府県 / }));
 
     await userEvent.click(screen.getByRole("option", { name: "神奈川県" }));
 
     expect(container.querySelector("input[name='prefecture']")).toHaveValue("kanagawa");
+    expect(screen.getByRole("button", { name: "都道府県 神奈川県" })).toBeInTheDocument();
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
   it("選択中の候補にだけ選択済みの印を出す", async () => {
     render(<Fixture defaultValue="kanagawa" />);
 
-    await userEvent.click(screen.getByRole("button", { name: "都道府県" }));
+    await userEvent.click(screen.getByRole("button", { name: /^都道府県 / }));
 
     expect(screen.getByRole("option", { name: "神奈川県" }).querySelector("svg")).not.toBeNull();
     expect(screen.getByRole("option", { name: "東京都" }).querySelector("svg")).toBeNull();
@@ -204,7 +209,7 @@ describe("ComboboxClient", () => {
 
   it("選択を呼び出し元へ通知し、制御 component として反映できる", async () => {
     render(<ControlledFixture />);
-    await userEvent.click(screen.getByRole("button", { name: "都道府県" }));
+    await userEvent.click(screen.getByRole("button", { name: /^都道府県 / }));
 
     await userEvent.click(screen.getByRole("option", { name: "神奈川県" }));
 
@@ -221,7 +226,7 @@ describe("ComboboxClient", () => {
         options={OPTIONS}
       />,
     );
-    await userEvent.click(screen.getByRole("button", { name: "都道府県" }));
+    await userEvent.click(screen.getByRole("button", { name: /^都道府県 / }));
 
     await userEvent.click(screen.getByRole("option", { name: "神奈川県" }));
 
@@ -234,7 +239,7 @@ describe("ComboboxClient", () => {
   it("誤りの説明と誤りの印を trigger へ結び付ける", () => {
     render(<DescribedByFixture />);
 
-    const trigger = screen.getByRole("button", { name: "都道府県" });
+    const trigger = screen.getByRole("button", { name: /^都道府県 / });
 
     expect(trigger).toHaveAttribute("aria-invalid", "true");
     expect(trigger).toHaveAccessibleDescription("都道府県を選んでください。");
@@ -243,7 +248,7 @@ describe("ComboboxClient", () => {
   it("誤りを渡さなければ、trigger は誤りの印を持たない", () => {
     render(<ComboboxClient aria-label="都道府県" name="prefecture" options={OPTIONS} />);
 
-    expect(screen.getByRole("button", { name: "都道府県" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: /^都道府県 / })).toHaveAttribute(
       "aria-invalid",
       "false",
     );
@@ -259,7 +264,7 @@ describe("ComboboxClient", () => {
         options={OPTIONS}
       />,
     );
-    await userEvent.click(screen.getByRole("button", { name: "都道府県" }));
+    await userEvent.click(screen.getByRole("button", { name: /^都道府県 / }));
 
     await userEvent.click(screen.getByRole("option", { name: "大阪府" }));
 
@@ -269,28 +274,30 @@ describe("ComboboxClient", () => {
   it("trigger を無効にできる", () => {
     render(<ComboboxClient aria-label="都道府県" disabled name="prefecture" options={OPTIONS} />);
 
-    expect(screen.getByRole("button", { name: "都道府県" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^都道府県 / })).toBeDisabled();
   });
 
   it("aria-labelledby でも trigger と popover の名前になる", async () => {
     render(<LabelledByFixture />);
 
-    await userEvent.click(screen.getByRole("button", { name: "都道府県" }));
+    await userEvent.click(screen.getByRole("button", { name: "都道府県 選択してください" }));
 
     expect(screen.getByRole("dialog", { name: "都道府県" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("option", { name: "神奈川県" }));
+    expect(screen.getByRole("button", { name: "都道府県 神奈川県" })).toBeInTheDocument();
   });
 
   it("aria-label が無ければ、絞り込み入力の名前は searchPlaceholder になる", async () => {
     render(<LabelledByFixture />);
 
-    await userEvent.click(screen.getByRole("button", { name: "都道府県" }));
+    await userEvent.click(screen.getByRole("button", { name: /^都道府県 / }));
 
     expect(screen.getByRole("combobox", { name: "検索" })).toBeInTheDocument();
   });
 
   it("開いた状態で a11y 自動検査に違反しない", async () => {
     const { baseElement } = render(<Fixture />);
-    await userEvent.click(screen.getByRole("button", { name: "都道府県" }));
+    await userEvent.click(screen.getByRole("button", { name: /^都道府県 / }));
 
     const result = await axe(baseElement, {
       rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
