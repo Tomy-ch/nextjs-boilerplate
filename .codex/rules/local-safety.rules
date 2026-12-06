@@ -99,3 +99,9 @@ prefix_rule(
     decision = "allow",
     justification = "ステージ済みの変更量を確認する",
 )
+
+prefix_rule(
+    pattern = ["pnpm", ["check:classes", "check:tokens", "check:ui", "lint:md"]],
+    decision = "allow",
+    justification = "クラス名、デザイントークン、UI、Markdown を検査する",
+)
