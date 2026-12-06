@@ -6,7 +6,7 @@
 
 Claude Code 向けの設定資産を置く。
 
-Codex 固有の設定は [`.codex/README.md`](../.codex/README.md) に記載する。リポジトリの Codex スキルは、[`.agents/README.md`](../.agents/README.md) の指定に従い `.agents/skills/` に置く。
+Codex 固有の設定とスキルの正本は [`.codex/README.md`](../.codex/README.md) に記載する。リポジトリの Codex スキルは `.codex/skills/` に置き、[`CODEX.md`](../CODEX.md) に従って明示的に読み込む。
 
 | パス | 中身 |
 | --- | --- |

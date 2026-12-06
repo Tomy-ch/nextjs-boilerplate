@@ -13,20 +13,20 @@ const CONTRACT = "# 転送契約\n\n- name: example\n";
 
 describe("codexExecArgs", () => {
   // ----- 正常系 -----
-  it("workspace-write のまま .agents を書き込み可能な root へ足し、プロンプトを標準入力から読む", () => {
+  it("workspace-write のまま .codex を書き込み可能な root へ足し、プロンプトを標準入力から読む", () => {
     expect(codexExecArgs("/repo")).toEqual([
       "exec",
       "--sandbox",
       "workspace-write",
       "-c",
-      'sandbox_workspace_write.writable_roots=["/repo/.agents"]',
+      'sandbox_workspace_write.writable_roots=["/repo/.codex"]',
       "-",
     ]);
   });
 
   it("パスが引用符とバックスラッシュを含んでも、root の値を 1 つの文字列として閉じる", () => {
     expect(codexExecArgs('/a"b\\c')).toContain(
-      'sandbox_workspace_write.writable_roots=["/a\\"b\\\\c/.agents"]',
+      'sandbox_workspace_write.writable_roots=["/a\\"b\\\\c/.codex"]',
     );
   });
 });

@@ -1,6 +1,6 @@
 # `.codex/`
 
-Codex-specific repository configuration lives here. [`AGENTS.md`](../AGENTS.md) remains the common operating contract for coding agents. [`.agents/README.md`](../.agents/README.md) assigns repository Codex skills to `.agents/skills/`; they are not stored in this directory.
+Codex-specific repository configuration and skill sources live here. [`AGENTS.md`](../AGENTS.md) remains the common operating contract for coding agents. [`CODEX.md`](../CODEX.md) defines how to load local skills explicitly.
 
 ## Layout
 
@@ -8,6 +8,7 @@ Codex-specific repository configuration lives here. [`AGENTS.md`](../AGENTS.md) 
 | --- | --- |
 | `config.toml` | Project-scoped Codex defaults for a trusted checkout. It does not carry credentials, personal model choices, or MCP settings. |
 | `agents/` | Project-scoped role definitions used by Codex skills. Add roles as the skills that call them are ported. |
+| `skills/` | Repository Codex skill sources. Read each `SKILL.md` by path; Codex CLI does not auto-discover this location. |
 | `hooks.json` | Project lifecycle hooks, when a workflow needs them. A hook that only advises does not enforce a prohibition. |
 | `rules/` | Command execution policy, separate from prose instructions. |
 
@@ -21,7 +22,7 @@ Codex CLI reads `.codex/config.toml` in a trusted project. It ignores project-lo
 
 ## Writing assets
 
-- Add a skill under `.agents/skills/<name>/` using a Codex-native workflow and the semantic transfer contract from `sync-ai`.
+- Add a skill under `skills/<name>/` using a Codex-native workflow and the semantic transfer contract from `sync-ai`. Do not place skills under `.agents/`.
 - Add a role under `agents/` only when a skill needs it. Keep its instructions narrow and read-only; the calling skill owns writes and user decisions.
 - Keep command prohibitions in `rules/` and verify both a prohibited example and an allowed example with Codex's execution-policy checker.
 - Do not put agent tooling on the path of `pnpm build`, `pnpm test`, or required CI checks.

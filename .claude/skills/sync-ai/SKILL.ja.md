@@ -9,7 +9,7 @@
 ## 利用シーン
 
 - `.claude/skills/<name>/` のスキルを新規作成した、または大きく変更した。Claude 専用ではない —— Codex へ移植する。
-- `.agents/skills/<name>/` のスキルが変わり、Claude 側を追従させたい —— Claude へ移植する。
+- `.codex/skills/<name>/` のスキルが変わり、Claude 側を追従させたい —— Claude へ移植する。
 - Claude と Codex の間で 1 つのスキルを同期・移行・移植・比較するよう頼まれた。
 
 ## このスキルを使わないケース
@@ -24,7 +24,7 @@
 該当するものは毎回の報告で述べる。覆い隠さない。
 
 - **Codex からは実行を始められない。** ここに在る handoff は Claude → Codex（`scripts/sync-ai/`）だけである。Codex 側の `sync-ai` も、Claude を非対話で起動する handoff も存在しないため、Codex → Claude の向きは、Codex 側のコピーを送信元として読む Claude のセッションからしか走らない。
-- **Codex の受信側が自分の作成手順を持たないことがある。** スクリプトは `.agents/skills/manage-skill/SKILL.md` の有無を確かめ、在ればそれを使うよう、無ければ Codex ネイティブのスキル形式で直接書いてその旨を報告に残すよう Codex に告げる。<!-- skill-lint-ignore --> 後者の場合、受信側の規約検査は走っていない。報告にそう書く。
+- **Codex の受信側が自分の作成手順を持たないことがある。** スクリプトは `.codex/skills/manage-skill/SKILL.md` の有無を確かめ、在ればそれを使うよう、無ければ Codex ネイティブのスキル形式で直接書いてその旨を報告に残すよう Codex に告げる。<!-- skill-lint-ignore --> 後者の場合、受信側の規約検査は走っていない。報告にそう書く。
 - **`codex` は、このリポジトリが走らせるどの手順も導入しない。** `PATH` に無ければスクリプトは 4 で終わり、実行はその所見を持って止まる。
 
 ## Step 0. 向きと単位を確定する
@@ -32,8 +32,8 @@
 スキル名 1 つと向き 1 つを `AskUserQuestion` で確定する。`$ARGUMENTS` の値は黙って採らず、推奨の選択肢として出す。
 
 ```text
-source: .claude/skills/<name>/  → target: .agents/skills/<name>/
-source: .agents/skills/<name>/  → target: .claude/skills/<name>/
+source: .claude/skills/<name>/  → target: .codex/skills/<name>/
+source: .codex/skills/<name>/  → target: .claude/skills/<name>/
 ```
 
 向きをファイルの mtime から推定しない。前回一致して以降に両方のコピーが変わっていたら、止まってどちらが canonical かを尋ねる。
@@ -52,13 +52,13 @@ Codex が受信側のとき、契約は何も尋ねられない**非対話**の�
 
 **Claude が受信側**（`.claude/skills/<name>/`）の場合は、契約を渡して `/manage-skill` を起動する。受信側をその場で作成・更新し、このリポジトリの frontmatter と本文の規則を当て、`SKILL.ja.md` を同期する。
 
-**Codex が受信側**（`.agents/skills/<name>/`）の場合は、Codex を起動する前に `AskUserQuestion` で確認する —— 作業ツリーへ書き込む、別の有料エージェントを走らせるためである。そのうえで次を実行する。
+**Codex が受信側**（`.codex/skills/<name>/`）の場合は、Codex を起動する前に `AskUserQuestion` で確認する —— 作業ツリーへ書き込む、別の有料エージェントを走らせるためである。そのうえで次を実行する。
 
 ```sh
 pnpm exec tsx scripts/sync-ai tmp/skills/sync-ai/<name>-contract.md
 ```
 
-スクリプトは起動の姿勢を 1 箇所に置く。`codex exec --sandbox workspace-write` に、書き込み可能な root として `.agents/` を足し、プロンプトは標準入力から渡し、子操作としての前置きを付ける —— 質問しない、別のエージェントを起動しない、書き込みは `.agents/skills/<name>/` と `tmp/` に限る。フラグを変える前に `scripts/sync-ai/handoff.ts` を読む。
+スクリプトは起動の姿勢を 1 箇所に置く。`codex exec --sandbox workspace-write` に、書き込み可能な root として `.codex/` を足し、プロンプトは標準入力から渡し、子操作としての前置きを付ける —— 質問しない、別のエージェントを起動しない、書き込みは `.codex/skills/<name>/` と `tmp/` に限る。フラグを変える前に `scripts/sync-ai/handoff.ts` を読む。
 
 **再帰の上限を与えるのは前置きではなくリースである。** スクリプトは Codex を起動する前に `tmp/skills/sync-ai/.handoff.lock` を取り、既に保持されていれば拒否する。よって再び handoff しようとした受信側は、連鎖を深めるのではなく追い返される。指示は無視され得るし、無視した連鎖は両方のエージェントに費用を払わせながら回り続ける。
 

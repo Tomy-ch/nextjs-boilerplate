@@ -76,7 +76,7 @@ IM-29 では `readme-review` の基準が go の英語見出しを前提にし�
 | IM-34 | `.agents/` の器 | A | — | IM-35 | 未着手 |
 | IM-04 | Codex 側の基盤(スキルの置き場 / config.toml / スコープ規約) | B | — | IM-35 | 作業中(issue #739) |
 | IM-05 | `sync-ai` + handoff スクリプト | B | — | IM-04 のスキルの置き場 | **着地**(#658。Claude → Codex の片方向) |
-| IM-06 | `.agents/skills/` へのスキル一括ミラー | B | — | IM-05 | 未着手 |
+| IM-06 | `.codex/skills/` へのスキル一括ミラー | B | — | IM-05 | 作業中 |
 | IM-37 | `CODEX.md` + `.codex/rules/*.rules`(実行禁止ルール) | B | — | IM-04 | 未着手 |
 | IM-38 | `skill-lint` の Claude ↔ Codex parity 検査 | A | — | IM-06 | 未着手 |
 | **W3: ローカル品質ゲート**(v1 Phase 1 併走) | | | | | |
@@ -241,7 +241,7 @@ v1 計画に受け皿がある項目は、その PR 定義へ書き足す内容�
 - **輸入元**: `.agents/README.md`(+ `.ja.md`)
 - **主な変更先**: `.agents/README.md`(+ `.ja.md`)、[AGENTS.md](../../AGENTS.md) の「Agent configuration file protection」節
 - **輸入する線引き**: 置くのは「次の run が読む、コミット済みの共有機械可読状態」だけ。アシスタントへの指示(= ベンダ設定)、run ごとの再開状態(= 当該スキルの `tmp/`)、1 ベンダの契約に紐づくものは置かない。ピン用ロックファイル(`.github/actions-pin.toml`)は概念的には同種だが、マニフェストの隣に置くほうがツールの参照位置と一致するため移さない
-- **翻案メモ**: go 側は Codex を `.codex/` に置いて `.agents/` を成果物専用にしているが、[AGENTS.md](../../AGENTS.md) は Codex CLI のスキルの置き場を `.agents/skills/` に割り当てている。器はこれを、成果物と並ぶ唯一の設定として抱える(`.agents/README.md` の `skills/` 節)
+- **翻案メモ**: Codex の設定とスキルは `.codex/` に置き、`.agents/` は共有する機械可読状態の置き場に限る。Codex CLI は `.codex/skills/` を自動検出しないため、[CODEX.md](../../CODEX.md) が明示的な読み込みを定める
 - **完了条件**: `.agents/README.md` が置き場の線引きを持ち、`.claude/` の README と相互参照する。AI Modification Scope に成果物ディレクトリとしての扱いが現れる
 - **依存**: IM-35
 
@@ -251,37 +251,37 @@ v1 計画に受け皿がある項目は、その PR 定義へ書き足す内容�
   1. **統制の判断基準**(go ADR-0008 相当) — 外部の呼称(「harness engineering」等)への準拠を宣言せず、リポジトリ自身の検査可能な性質へ揃える。統制は「明確な指示」「判定可能なものは機械強制」「判定不能なものは独立にレビューできるシグナル」のいずれかを備えること。決定可能な性質はツールで gate し、読解判断は finder → verifier のレビュー形で扱う
   2. **恒久的なエージェント状態の置き場**(go ADR-0009 相当) — 進行ログをリポジトリ状態として積まない。記述文書を変える発見はその README / `docs/` へ返し、統治文書との衝突は人へ上げる。run ごとの状態は当該スキルの ignored な `tmp/` に閉じ、`.agents/` へは移さず、スキル間で再開形式を統一しない
   3. **多モデル敵対レビューの根拠**(go ADR-0090 相当) — 実装者 ≠ レビュアー / finder → verifier の二段という現行 `impl-review` / `test-review` の前提が、本リポジトリでは ADR に無い
-- **注意**: [AGENTS.md](../../AGENTS.md) の Codex 置き場(`.agents/skills/`)と IM-34 の器の衝突も、ここで同時に決着させる
+- **注意**: Codex のスキルを `.agents/` へ混ぜず、`.codex/skills/` に置く
 - **完了条件**: 上記 3 点について「ADR を立てる / 既存 ADR へ追補する / 採らない」が決まり、決めた形が反映されている
 - **依存**: なし(IM-34 / IM-36 / IM-37 のブロック元)
-- **状態**: **決着**。統制の判断基準は [0144](../adr/0144-decision-enforcement-pairing.md) と [0157](../adr/0157-inspection-declaration-discipline.md)、finder → verifier のレビュー構造は [0155](../adr/0155-claude-skills-development.md) が持つ。恒久的なエージェント状態を一律の置き場へ集める判断は採らない。閉ループの記録は [0160](../adr/0160-agent-environment-loop.md)、各スキルの一時状態はその手順が置き場を定め、共有すべき機械可読状態だけを `.agents/` に置く。別のワークフロー間で同じ状態を読み書きする必要が生じたら、共通 ADR と置き場を再検討する。Codex スキルだけは [AGENTS.md](../../AGENTS.md) の既存指定を優先し、`.agents/skills/` に置く
+- **状態**: **決着**。統制の判断基準は [0144](../adr/0144-decision-enforcement-pairing.md) と [0157](../adr/0157-inspection-declaration-discipline.md)、finder → verifier のレビュー構造は [0155](../adr/0155-claude-skills-development.md) が持つ。恒久的なエージェント状態を一律の置き場へ集める判断は採らない。閉ループの記録は [0160](../adr/0160-agent-environment-loop.md)、各スキルの一時状態はその手順が置き場を定め、共有すべき機械可読状態だけを `.agents/` に置く。別のワークフロー間で同じ状態を読み書きする必要が生じたら、共通 ADR と置き場を再検討する。Codex スキルは `.codex/skills/` に置く
 
 #### IM-04: Codex 側の基盤
 
 - **目的**: Codex CLI 側の運用契約を置く器を作る
 - **輸入元**: `.codex/README.md`(+ `.ja.md`)、`.codex/config.toml`
-- **置き場**: Codex のスキルは [AGENTS.md](../../AGENTS.md) が割り当てる `.agents/skills/` に置く。go 側の `.codex/skills/` は採らない。線引きは `.agents/README.md` の `skills/` 節が持つ
+- **置き場**: Codex のスキルは `.codex/skills/` に置く。Codex CLI の自動検出先ではないため、[CODEX.md](../../CODEX.md) の手順で明示的に読み込む。`.agents/` にスキルを置かない
 - **翻案メモ**: 現行 Codex CLI は信頼済みプロジェクトの `.codex/config.toml` を読む。gbp の旧版 CLI に基づく「記録された意図」という説明は採らない。個人設定(MCP / 認証)は `~/.codex/` へ置く。ツール実行系の記述を Go/Docker から pnpm / mise へ差し替える
 - **完了条件**: Codex 側の運用契約が Claude 側 `.claude/README.md` と鏡像の構成で存在し、両者が互いを参照する
 - **依存**: IM-35(置き場の線引き)
-- **状態**: **作業中**(issue #739)。スキルの置き場は `.agents/skills/` に決着し、`.codex/config.toml` と運用契約の README を追加中
+- **状態**: **着地**(issue #739)。スキルは `.codex/skills/`、設定と役割は `.codex/` に置く
 
 #### IM-05: `sync-ai` + handoff スクリプト
 
 - **目的**: 片方の環境で更新したスキルを、もう片方へ**セマンティックに**移植する。生ディレクトリコピーを禁じ、受け側に翻案させる(Claude 側は `manage-skill`)
 - **輸入元**: `.claude/skills/sync-ai/`(+ `scripts/handoff-to-codex.sh`)
 - **主な変更先**: `.claude/skills/sync-ai/SKILL.md`(+ `.ja.md`)、`scripts/sync-ai/`
-- **翻案メモ**: 中身は言語非依存でほぼ無翻案。**再帰防止の機構は必須輸入** — `tmp/skills/sync-ai/.handoff.lock` の `mkdir` アトミックなリース + TTL 3600s、非対話 CLI 起動、Codex sandbox の writable roots への `.agents/` 追加。handoff スクリプトは §0 の原則に従い `*.sh` から `scripts/sync-ai/` へ変換した — リースは `fs.mkdirSync` の失敗判定で等価に再現できるため、この変換で再帰防止の要件は落ちない。Codex 側から Claude を非対話で起動する `handoff-to-claude` と、Codex 側の `sync-ai` は採らない。Codex → Claude の向きは、Codex の写しを送信元として読む Claude のセッションから走らせる
+- **翻案メモ**: 中身は言語非依存でほぼ無翻案。**再帰防止の機構は必須輸入** — `tmp/skills/sync-ai/.handoff.lock` の `mkdir` アトミックなリース + TTL 3600s、非対話 CLI 起動、Codex sandbox の writable roots への `.codex/` 追加。handoff スクリプトは §0 の原則に従い `*.sh` から `scripts/sync-ai/` へ変換した — リースは `fs.mkdirSync` の失敗判定で等価に再現できるため、この変換で再帰防止の要件は落ちない。Codex 側から Claude を非対話で起動する `handoff-to-claude` と、Codex 側の `sync-ai` は採らない。Codex → Claude の向きは、Codex の写しを送信元として読む Claude のセッションから走らせる
 - **完了条件**: Claude → Codex のハンドオフが完走し、受け側にネイティブな形でスキルが生成される。同時起動でリースが効き再帰しない
-- **依存**: IM-04 のスキルの置き場(`.agents/skills/`)
+- **依存**: IM-04 のスキルの置き場(`.codex/skills/`)
 - **状態**: **着地**(#658)。`codex` の導入はしない —— `PATH` に無ければ `scripts/sync-ai` が終了コード 4 で止まり、スキルは所見として報告する
 
-#### IM-06: `.agents/skills/` へのスキル一括ミラー
+#### IM-06: `.codex/skills/` へのスキル一括ミラー
 
 - **目的**: 既存資産を Codex 側へ展開し、二重運用を成立させる
-- **主な変更先**: `.agents/skills/*/`
-- **翻案メモ**: **IM-05 の `sync-ai` で 1 資産ずつ駆動する**(手コピーしない)。エージェント定義の Codex 側の置き場は IM-04 で決める(`AGENTS.md` が割り当てるのはスキルの置き場だけである)。`full-verify` は `prompts/` と `scripts/run.sh` を同梱する
-- **完了条件**: `.claude/skills/` の Claude 専用でない全スキルに対応する `.agents/skills/` 資産が存在し、`tool-map` が両環境を棚卸しできる
+- **主な変更先**: `.codex/skills/*/`
+- **翻案メモ**: **IM-05 の `sync-ai` で 1 資産ずつ駆動する**(手コピーしない)。エージェント定義は `.codex/agents/` に置く。`full-verify` は `prompts/` と `scripts/run.sh` を同梱する。Codex 側はスキルをパスで読む
+- **完了条件**: `.claude/skills/` の Claude 専用でない全スキルに対応する `.codex/skills/` 資産が存在し、`tool-map` が両環境を棚卸しできる
 - **依存**: IM-05
 
 #### IM-37: `CODEX.md` + `.codex/rules/*.rules`
@@ -298,7 +298,7 @@ v1 計画に受け皿がある項目は、その PR 定義へ書き足す内容�
 - **目的**: スキルが片方の環境にだけ着地する事故を機械で捕まえる。本リポジトリの `skill-lint` は frontmatter / 対訳ペア / 参照の実在性までを持ち、環境間の対応は見ていない
 - **輸入元**: `scripts/skill-lint/checks.ts` の parity 検査と `PLATFORM_ONLY_SKILLS`
 - **主な変更先**: `scripts/skill-lint/`
-- **輸入する 3 点**: (1) `.claude/skills/<name>/` ⇔ `.agents/skills/<name>/` の**存在のみ**の相互検査(エージェント定義の対応は IM-04 が Codex 側の置き場を決めてから足す)。(2) 意図的に片側のみのスキルは**理由付きの宣言**を必須とし、理由が空のエントリと、両側(または両側とも不在)へ変わったのに残っているエントリを fail させる — 例外リストが例外より長生きしないようにする。(3) 本文の対応は検査しない(`sync-ai` はセマンティックな移植であり、恒久的な差異が正常)
+- **輸入する 3 点**: (1) `.claude/skills/<name>/` ⇔ `.codex/skills/<name>/` の**存在のみ**の相互検査(エージェント定義の対応は IM-04 が Codex 側の置き場を決めてから足す)。(2) 意図的に片側のみのスキルは**理由付きの宣言**を必須とし、理由が空のエントリと、両側(または両側とも不在)へ変わったのに残っているエントリを fail させる — 例外リストが例外より長生きしないようにする。(3) 本文の対応は検査しない(`sync-ai` はセマンティックな移植であり、恒久的な差異が正常)
 - **注意**: エージェントには例外の抜け穴を作らない。片側だけに置く実例が現に無いためで、必要になってから機構を足す
 - **完了条件**: 片側にだけスキルを置くと `pnpm lint:md` が落ちる。理由の無い例外エントリも落ちる
 - **依存**: IM-06

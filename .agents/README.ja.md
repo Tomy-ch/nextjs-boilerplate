@@ -14,7 +14,6 @@
 
 | パス | 中身 |
 | --- | --- |
-| `skills/` | OpenAI Codex CLI のスキル。置き場は `AGENTS.md` が割り当てる。下記 |
 | `purity-sweep/` | 純化パスの台帳と照会フック。下記 <!-- boilerplate-only:line --> |
 | `closed-loop/` | 開発のウィンドウの打刻。下記 |
 | `doc-router/` | 編集しようとしているパスを統べる文書の名指し。下記 |
@@ -64,19 +63,6 @@
   同一ディレクトリ内で `mv` する。
 - **各ファイルは自身のスキーマと足し方をヘッダーで述べる。** ここには再掲しない —— スキーマが
   要る読み手はすでにそのファイルを開いており、二重に書けば drift する。
-
-## `skills/`
-
-**記録ではなく、アシスタントへ渡す設定**である。上の線引き（設定は各アシスタントの
-ディレクトリ、記録はここ）の例外で、置き場は `AGENTS.md` の *Agent configuration file protection* が
-OpenAI Codex CLI に割り当てている。設定なので、寿命は記録ではなく設定の側に従う —— 問いが閉じても
-消さない。
-
-Claude 側（`.claude/skills/`）との対応は、ディレクトリのコピーではなく 1 スキルずつの意味的な移植で
-取る。手順は [`sync-ai`](../.claude/skills/sync-ai/SKILL.ja.md) スキルが持ち、Codex への引き渡しは
-[`scripts/sync-ai/`](../scripts/sync-ai/) が行う。書くのは受け手の Codex であって、Claude はここへ
-書かない。
-プロジェクト固有の Codex 設定とエージェントの役割は [`.codex/README.md`](../.codex/README.md) に記載する。
 
 <!-- boilerplate-only:begin -->
 ## `purity-sweep/`
