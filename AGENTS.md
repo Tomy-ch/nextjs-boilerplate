@@ -226,7 +226,7 @@ By default, AI agents may modify code only in the following scope. All other pat
 An agent's configuration must not be touched even by that agent itself; modification requires an explicit user instruction. **Maintaining them is part of the standard path, not an exception** — it is reached through the skill that owns it (`manage-skill` for a skill or agent definition, `canonicalize-doc` for a translation pair), and invoking that skill supplies the instruction. Never on an agent's own initiative.
 
 - Claude Code: `.claude/` (`.claude/skills/` / `.claude/settings.json` / `.claude/settings.local.json`, etc.)
-- OpenAI Codex CLI: `.agents/skills/`
+- OpenAI Codex CLI: `.codex/` (`.codex/skills/` is loaded by path as `CODEX.md` describes)
 - Cursor: `.cursor/` (including `.cursor/rules/*.mdc`) / `.cursorrules`
 - GitHub Copilot: `.github/copilot-instructions.md` / `.github/instructions/` / `.github/prompts/`
 - Gemini CLI / Code Assist: `.gemini/` / `GEMINI.md`

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scaffold Slice"
+  short_description: "Build a feature data path from a contract"
+  default_prompt: "$scaffold-slice を使って、対象と条件を確認し、リポジトリの手順を進めてください。"
