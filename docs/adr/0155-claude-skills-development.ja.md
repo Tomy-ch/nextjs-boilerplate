@@ -46,6 +46,7 @@ Accepted
 
 | Slug | 役割 | カバー範囲 |
 | --- | --- | --- |
+| `triage-nextjs-security` | Next.js の攻撃経路トリアージ | ユーザーが選んだモデルでソースを編集しない `nextjs-security-auditor` サブエージェントを動かし、攻撃者が操作できる入力から Next.js 固有の境界を通って被害に至る経路を追う。使い捨てのローカルバックエンドがあれば、バックエンドと live 接続のフロントエンドを起動し、回数を制限して実際の応答も確認する。実装の有無、アドバイザリのバージョン状態、攻撃経路の判定を分け、修正済みの過去事例も回帰・設定レビューの対象に残す。差分レビューは `impl-review`、依存の修正は `dep-vuln-upgrade` が担当する |
 | `canonicalize-doc` | EN / JA ペア同期 | canonical 英ドキュメントと日本語翻訳の同期 / 新規作成 |
 | `sync-readme` | README ↔ ディスク同期 | 単一 README の記述を実ディレクトリ状態に合わせて更新。子ディレクトリの README は digest + 参照リンクのみ |
 | `readme-review` | README の portal 価値評価 | 単一 README を `docs/portal/manifest.yaml` 登録基準で採点 |
@@ -78,9 +79,13 @@ Accepted
 
 ## subagent パターン
 
-`impl-review` / `full-verify` / `back-prop` / `arch-check` / `verify-spec` は **複数の subagent を組み合わせる構造** を持つ。
+`impl-review` / `full-verify` / `back-prop` / `arch-check` / `verify-spec` は複数の subagent を組み合わせる。`triage-nextjs-security` は調査をユーザーが選んだ 1 体の subagent に委託する。
 
 ```text
+triage-nextjs-security (orchestrator)
+ └─ nextjs-security-auditor (選択したモデル) ← .claude/agents/nextjs-security-auditor.md
+     (ソースを編集しない攻撃経路監査と使い捨てのローカル環境での確認。基準は skills/triage-nextjs-security/prompts/audit-nextjs-security.md が SSOT)
+
 impl-review (orchestrator)
  ├─ adversarial-reviewer (per lens)   ← .claude/agents/adversarial-reviewer.md
  │   ├─ correctness 観点

@@ -42,6 +42,7 @@ Summary:
 
 | Slug | Role | Coverage |
 | --- | --- | --- |
+| `triage-nextjs-security` | Next.js attack-path triage | A user-selected model runs the source-read-only `nextjs-security-auditor` subagent, tracing attacker-controlled input through Next.js-specific boundaries to impact. When a disposable local backend is available, it starts the backend and live-connected frontend for bounded runtime checks. The audit separates implementation presence, advisory version status, and attack-path verdicts, retaining fixed historical patterns for regression and configuration review. Diff review remains with `impl-review`; dependency patches remain with `dep-vuln-upgrade` |
 | `canonicalize-doc` | EN / JA pair sync | Syncing / newly creating a canonical English document and its Japanese translation |
 | `sync-readme` | README ↔ disk sync | Updates the contents of a single README to match the actual directory state. Child directories' READMEs get only a digest + reference link |
 | `readme-review` | Evaluating a README's portal value | Grades a single README against the registration criteria of `docs/portal/manifest.yaml` |
@@ -74,9 +75,13 @@ New additions only when they fit the intent of this ADR (the definition of devel
 
 ## Subagent Pattern
 
-`impl-review` / `full-verify` / `back-prop` / `arch-check` / `verify-spec` have **a structure that combines several subagents**.
+`impl-review` / `full-verify` / `back-prop` / `arch-check` / `verify-spec` combine several subagents. `triage-nextjs-security` delegates its investigation to one user-selected subagent.
 
 ```text
+triage-nextjs-security (orchestrator)
+ └─ nextjs-security-auditor (selected model) ← .claude/agents/nextjs-security-auditor.md
+     (source-read-only attack-path audit and disposable local runtime checks; criteria SSOT: skills/triage-nextjs-security/prompts/audit-nextjs-security.md)
+
 impl-review (orchestrator)
  ├─ adversarial-reviewer (per lens)   ← .claude/agents/adversarial-reviewer.md
  │   ├─ correctness lens
