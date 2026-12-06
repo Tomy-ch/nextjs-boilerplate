@@ -48,36 +48,35 @@ export async function bulkIssueCouponsAction(
 
     const kind = findAppError(error)?.kind;
 
-    if (kind === ErrorKind.CONFLICT) {
-      return failedActionState({
-        formError: "受給対象の利用者が一括発行の上限を超えています。発行は行われていません。",
-        kind,
-      });
+    switch (kind) {
+      case ErrorKind.CONFLICT:
+        return failedActionState({
+          formError: "受給対象の利用者が一括発行の上限を超えています。発行は行われていません。",
+          kind,
+        });
+      case ErrorKind.NOT_FOUND: {
+        const fieldErrors = bulkIssueMissingScopeErrors(parsed.draft.scope);
+
+        return fieldErrors === null
+          ? failedActionState({
+              formError: "対象が見つかりませんでした。発行は行われていません。",
+              kind,
+            })
+          : failedActionState({ formError: null, fieldErrors, kind });
+      }
+      case ErrorKind.VALIDATION: {
+        const fieldErrors = bulkIssueValidationErrors(error);
+
+        return Object.keys(fieldErrors).length === 0
+          ? failedActionState({
+              formError:
+                "入力内容を受け付けられませんでした。値引き・対象・有効期限を確認してください。",
+              kind,
+            })
+          : failedActionState({ formError: null, fieldErrors, kind });
+      }
+      default:
+        return actionStateFromError(error);
     }
-
-    if (kind === ErrorKind.NOT_FOUND) {
-      const fieldErrors = bulkIssueMissingScopeErrors(parsed.draft.scope);
-
-      return fieldErrors === null
-        ? failedActionState({
-            formError: "対象が見つかりませんでした。発行は行われていません。",
-            kind,
-          })
-        : failedActionState({ formError: null, fieldErrors, kind });
-    }
-
-    if (kind === ErrorKind.VALIDATION) {
-      const fieldErrors = bulkIssueValidationErrors(error);
-
-      return Object.keys(fieldErrors).length === 0
-        ? failedActionState({
-            formError:
-              "入力内容を受け付けられませんでした。値引き・対象・有効期限を確認してください。",
-            kind,
-          })
-        : failedActionState({ formError: null, fieldErrors, kind });
-    }
-
-    return actionStateFromError(error);
   }
 }
