@@ -9,3 +9,9 @@ The project `SessionStart` hook supplies this pointer when project hooks are ena
 ## Running make
 
 Invoke `make` with exactly one target per tool call, including `ai-` targets. For example, run `make ai-actionlint` and `make ai-shellcheck` in separate calls. Request any required approval for each target and its arguments. Never append another target or use a Make variable or option to run an additional operation under the first target's approval.
+
+## Command arguments and approvals
+
+Keep options and environment variables with the command that consumes them. For example, set a Vitest worker limit on the test invocation when needed. For a normal push, use `git push origin <branch>` with its hooks enabled and read the tool output directly.
+
+When a one-off invocation needs a specific environment override or log redirection, request approval for that invocation. Avoid proposing a permanent rule tied to a branch name or a temporary log path.
