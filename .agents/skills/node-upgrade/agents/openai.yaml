@@ -1,0 +1,4 @@
+interface:
+  display_name: "Node Upgrade"
+  short_description: "Upgrade the pinned Node.js runtime"
+  default_prompt: "$node-upgrade を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

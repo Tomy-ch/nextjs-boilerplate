@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scaffold Route"
+  short_description: "Create an app entry point"
+  default_prompt: "$scaffold-route を使って、対象と条件を確認し、リポジトリの手順を進めてください。"
