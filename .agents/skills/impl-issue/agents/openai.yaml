@@ -1,0 +1,4 @@
+interface:
+  display_name: "Impl Issue"
+  short_description: "Carry a GitHub issue through its approved delivery milestone"
+  default_prompt: "$impl-issue を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

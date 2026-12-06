@@ -1,0 +1,4 @@
+interface:
+  display_name: "Full Verify"
+  short_description: "Verify architecture and implementation against agreed decisions"
+  default_prompt: "$full-verify を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Triage Nextjs Security"
+  short_description: "対象のデプロイ範囲を確定し、設定・コード・既存テスト結果・一次アドバイザリを照合する"
+  default_prompt: "$triage-nextjs-security を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

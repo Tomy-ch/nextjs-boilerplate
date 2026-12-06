@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repo Truth"
+  short_description: "Answer repository questions with primary-source evidence"
+  default_prompt: "$repo-truth を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

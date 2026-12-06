@@ -1,0 +1,4 @@
+interface:
+  display_name: "Canonicalize Doc"
+  short_description: "Synchronize English documents and Japanese mirrors"
+  default_prompt: "$canonicalize-doc を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

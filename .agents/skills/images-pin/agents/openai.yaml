@@ -1,0 +1,4 @@
+interface:
+  display_name: "Images Pin"
+  short_description: ".makefiles/README.md の管理対象イメージの節とリゾルバーを読む"
+  default_prompt: "$images-pin を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

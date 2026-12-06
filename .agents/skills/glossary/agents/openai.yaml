@@ -1,0 +1,4 @@
+interface:
+  display_name: "Glossary"
+  short_description: "Reconcile feature vocabulary with the maintained glossary"
+  default_prompt: "$glossary を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

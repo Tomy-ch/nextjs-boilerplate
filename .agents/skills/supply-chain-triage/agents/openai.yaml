@@ -1,0 +1,4 @@
+interface:
+  display_name: "Supply Chain Triage"
+  short_description: "Assess provenance and release signals for a flagged artifact"
+  default_prompt: "$supply-chain-triage を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

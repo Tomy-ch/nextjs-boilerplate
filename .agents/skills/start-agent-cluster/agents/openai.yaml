@@ -1,0 +1,4 @@
+interface:
+  display_name: "Start Agent Cluster"
+  short_description: "独立した作業を割り当て、各ワーカーの設定と成果を確認する"
+  default_prompt: "$start-agent-cluster を使って並行作業を統括してください。"
