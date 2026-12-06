@@ -72,9 +72,9 @@ IM-29 では `readme-review` の基準が go の英語見出しを前提にし�
 | IM-36 | `settle-comments` + コメント在庫の管轄ゲート | B | — | IM-34, P3-9 | 未着手 |
 | **W2: AI 環境二重運用**(受け皿なし / 即着手可) | | | | | |
 | IM-03 | `manage-skill` 移植 | A | — | なし | 完了(issue #39) |
-| IM-35 | AI 運用の判断を ADR として持つかの決定 | C | — | なし。IM-34 / IM-04 の前 | 未着手 |
+| IM-35 | AI 運用の判断を ADR として持つかの決定 | C | — | なし。IM-34 / IM-04 の前 | 決着(既存 ADR と手順に割り当て) |
 | IM-34 | `.agents/` の器 | A | — | IM-35 | 未着手 |
-| IM-04 | Codex 側の基盤(スキルの置き場 / config.toml / スコープ規約) | B | — | IM-35 | 一部完了(スキルの置き場は `.agents/skills/` に決着) |
+| IM-04 | Codex 側の基盤(スキルの置き場 / config.toml / スコープ規約) | B | — | IM-35 | 作業中(issue #739) |
 | IM-05 | `sync-ai` + handoff スクリプト | B | — | IM-04 のスキルの置き場 | **着地**(#658。Claude → Codex の片方向) |
 | IM-06 | `.agents/skills/` へのスキル一括ミラー | B | — | IM-05 | 未着手 |
 | IM-37 | `CODEX.md` + `.codex/rules/*.rules`(実行禁止ルール) | B | — | IM-04 | 未着手 |
@@ -254,16 +254,17 @@ v1 計画に受け皿がある項目は、その PR 定義へ書き足す内容�
 - **注意**: [AGENTS.md](../../AGENTS.md) の Codex 置き場(`.agents/skills/`)と IM-34 の器の衝突も、ここで同時に決着させる
 - **完了条件**: 上記 3 点について「ADR を立てる / 既存 ADR へ追補する / 採らない」が決まり、決めた形が反映されている
 - **依存**: なし(IM-34 / IM-36 / IM-37 のブロック元)
+- **状態**: **決着**。統制の判断基準は [0144](../adr/0144-decision-enforcement-pairing.md) と [0157](../adr/0157-inspection-declaration-discipline.md)、finder → verifier のレビュー構造は [0155](../adr/0155-claude-skills-development.md) が持つ。恒久的なエージェント状態を一律の置き場へ集める判断は採らない。閉ループの記録は [0160](../adr/0160-agent-environment-loop.md)、各スキルの一時状態はその手順が置き場を定め、共有すべき機械可読状態だけを `.agents/` に置く。別のワークフロー間で同じ状態を読み書きする必要が生じたら、共通 ADR と置き場を再検討する。Codex スキルだけは [AGENTS.md](../../AGENTS.md) の既存指定を優先し、`.agents/skills/` に置く
 
 #### IM-04: Codex 側の基盤
 
 - **目的**: Codex CLI 側の運用契約を置く器を作る
 - **輸入元**: `.codex/README.md`(+ `.ja.md`)、`.codex/config.toml`
 - **置き場**: Codex のスキルは [AGENTS.md](../../AGENTS.md) が割り当てる `.agents/skills/` に置く。go 側の `.codex/skills/` は採らない。線引きは `.agents/README.md` の `skills/` 節が持つ
-- **翻案メモ**: `config.toml` は codex-cli がプロジェクト設定を読まないため**「記録された意図」**である旨を go 側同様に明記する。個人設定(MCP / 認証)は `~/.codex/` へ置く分離方針も踏襲。ツール実行系の記述を Go/Docker から pnpm / mise へ差し替える
+- **翻案メモ**: 現行 Codex CLI は信頼済みプロジェクトの `.codex/config.toml` を読む。gbp の旧版 CLI に基づく「記録された意図」という説明は採らない。個人設定(MCP / 認証)は `~/.codex/` へ置く。ツール実行系の記述を Go/Docker から pnpm / mise へ差し替える
 - **完了条件**: Codex 側の運用契約が Claude 側 `.claude/README.md` と鏡像の構成で存在し、両者が互いを参照する
 - **依存**: IM-35(置き場の線引き)
-- **状態**: **一部完了**。スキルの置き場は `.agents/skills/` に決着し、`.agents/README.md` が `sync-ai` を指す。`config.toml` と運用契約の README は未着手
+- **状態**: **作業中**(issue #739)。スキルの置き場は `.agents/skills/` に決着し、`.codex/config.toml` と運用契約の README を追加中
 
 #### IM-05: `sync-ai` + handoff スクリプト
 

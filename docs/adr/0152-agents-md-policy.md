@@ -188,7 +188,7 @@ This is done in the same change as the immutable switch of [0140](0140-documenta
 
 ### Enforcement and what it does not reach
 
-- **`permissions.deny` works only for Claude Code.** Codex / Copilot / Gemini have no equivalent declaration format, and there the prose of AGENTS.md is the only protection. Not mechanizable
+- **`permissions.deny` works only for Claude Code.** Codex has a project execution policy for command prefixes, but this repository has not yet configured its Codex rules. That policy cannot replace Claude's `Edit(...)` path rules or decide whether a command's effects violate a semantic boundary. Until Codex rules are added, `AGENTS.md` is its only repository-level protection for those operations. Prose — **partly mechanizable**: command spellings can be rejected by Codex rules, while path effects and semantic constraints require separate mechanisms or human judgment
 - **A `deny` on `Edit` does not reach rewrites through `Bash` (`sed` / heredoc).** Blocking them needs a `deny` that looks for the path inside Bash's arguments, but where the path appears in the arguments is not fixed, and it cannot be written as a prefix-match declaration. Not mechanizable
 - **That `settings.json` matches this ADR's final form** can be written as a check that compares the table above with the JSON. Not implemented
 

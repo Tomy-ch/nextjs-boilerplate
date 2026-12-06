@@ -6,6 +6,8 @@
 
 Claude Code 向けの設定資産を置く。
 
+Codex 固有の設定は [`.codex/README.md`](../.codex/README.md) に記載する。リポジトリの Codex スキルは、[`.agents/README.md`](../.agents/README.md) の指定に従い `.agents/skills/` に置く。
+
 | パス | 中身 |
 | --- | --- |
 | `skills/` | 本リポジトリが著作・保守するスキル。`/<slug>` で起動する（[ADR 0154](../docs/adr/0154-claude-skills-operations.ja.md) / [0155](../docs/adr/0155-claude-skills-development.ja.md)）。配置・命名・frontmatter・必須のセクションは ADR が持ち、下の「`skills/` —— ADR が定めない共通形」は既存のスキルが揃えている残りを述べる |
