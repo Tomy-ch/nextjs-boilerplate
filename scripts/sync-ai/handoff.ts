@@ -30,14 +30,14 @@ export function resolveContractPath(repoRoot: string, candidate: string): string
  * `codex exec` へ渡す引数。
  *
  * @remarks
- * 受け手の書き込み先 `.codex/` へ書けるかを sandbox の既定に委ねないため、`workspace-write` の
+ * 受け手の書き込み先 `.codex/skills/` へ書けるかを sandbox の既定に委ねないため、`workspace-write` の
  * まま書き込み可能な root を 1 つ足します。プロンプトは標準入力（`-`）から渡します。
  *
  * @param repoRoot - リポジトリの絶対パス
  * @returns `codex` に続ける引数の並び
  */
 export function codexExecArgs(repoRoot: string): string[] {
-  const writableRoot = path.join(repoRoot, path.dirname(CODEX_SKILLS_DIR));
+  const writableRoot = path.join(repoRoot, CODEX_SKILLS_DIR);
 
   return [
     "exec",

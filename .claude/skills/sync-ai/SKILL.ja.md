@@ -58,7 +58,7 @@ Codex が受信側のとき、契約は何も尋ねられない**非対話**の�
 pnpm exec tsx scripts/sync-ai tmp/skills/sync-ai/<name>-contract.md
 ```
 
-スクリプトは起動の姿勢を 1 箇所に置く。`codex exec --sandbox workspace-write` に、書き込み可能な root として `.codex/` を足し、プロンプトは標準入力から渡し、子操作としての前置きを付ける —— 質問しない、別のエージェントを起動しない、書き込みは `.codex/skills/<name>/` と `tmp/` に限る。フラグを変える前に `scripts/sync-ai/handoff.ts` を読む。
+スクリプトは起動の姿勢を 1 箇所に置く。`codex exec --sandbox workspace-write` に、書き込み可能な root として `.codex/skills/` を足し、プロンプトは標準入力から渡し、子操作としての前置きを付ける —— 質問しない、別のエージェントを起動しない、書き込みは `.codex/skills/<name>/` と `tmp/` に限る。フラグを変える前に `scripts/sync-ai/handoff.ts` を読む。
 
 **再帰の上限を与えるのは前置きではなくリースである。** スクリプトは Codex を起動する前に `tmp/skills/sync-ai/.handoff.lock` を取り、既に保持されていれば拒否する。よって再び handoff しようとした受信側は、連鎖を深めるのではなく追い返される。指示は無視され得るし、無視した連鎖は両方のエージェントに費用を払わせながら回り続ける。
 

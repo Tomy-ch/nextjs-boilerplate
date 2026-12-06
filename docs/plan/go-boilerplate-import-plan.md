@@ -271,7 +271,7 @@ v1 計画に受け皿がある項目は、その PR 定義へ書き足す内容�
 - **目的**: 片方の環境で更新したスキルを、もう片方へ**セマンティックに**移植する。生ディレクトリコピーを禁じ、受け側に翻案させる(Claude 側は `manage-skill`)
 - **輸入元**: `.claude/skills/sync-ai/`(+ `scripts/handoff-to-codex.sh`)
 - **主な変更先**: `.claude/skills/sync-ai/SKILL.md`(+ `.ja.md`)、`scripts/sync-ai/`
-- **翻案メモ**: 中身は言語非依存でほぼ無翻案。**再帰防止の機構は必須輸入** — `tmp/skills/sync-ai/.handoff.lock` の `mkdir` アトミックなリース + TTL 3600s、非対話 CLI 起動、Codex sandbox の writable roots への `.codex/` 追加。handoff スクリプトは §0 の原則に従い `*.sh` から `scripts/sync-ai/` へ変換した — リースは `fs.mkdirSync` の失敗判定で等価に再現できるため、この変換で再帰防止の要件は落ちない。Codex 側から Claude を非対話で起動する `handoff-to-claude` と、Codex 側の `sync-ai` は採らない。Codex → Claude の向きは、Codex の写しを送信元として読む Claude のセッションから走らせる
+- **翻案メモ**: 中身は言語非依存でほぼ無翻案。**再帰防止の機構は必須輸入** — `tmp/skills/sync-ai/.handoff.lock` の `mkdir` アトミックなリース + TTL 3600s、非対話 CLI 起動、Codex sandbox の writable roots への `.codex/skills/` 追加。handoff スクリプトは §0 の原則に従い `*.sh` から `scripts/sync-ai/` へ変換した — リースは `fs.mkdirSync` の失敗判定で等価に再現できるため、この変換で再帰防止の要件は落ちない。Codex 側から Claude を非対話で起動する `handoff-to-claude` と、Codex 側の `sync-ai` は採らない。Codex → Claude の向きは、Codex の写しを送信元として読む Claude のセッションから走らせる
 - **完了条件**: Claude → Codex のハンドオフが完走し、受け側にネイティブな形でスキルが生成される。同時起動でリースが効き再帰しない
 - **依存**: IM-04 のスキルの置き場(`.codex/skills/`)
 - **状態**: **着地**(#658)。`codex` の導入はしない —— `PATH` に無ければ `scripts/sync-ai` が終了コード 4 で止まり、スキルは所見として報告する

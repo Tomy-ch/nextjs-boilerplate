@@ -103,7 +103,7 @@ pnpm exec tsx scripts/sync-ai tmp/skills/sync-ai/<name>-contract.md
 ```
 
 The script keeps the invocation posture in one place: `codex exec --sandbox workspace-write` with
-`.codex/` added to the writable roots, the prompt on stdin, and a child-operation preamble — no
+`.codex/skills/` added to the writable roots, the prompt on stdin, and a child-operation preamble — no
 questions, no other agent, writes confined to `.codex/skills/<name>/` and `tmp/`. Read
 `scripts/sync-ai/handoff.ts` before changing a flag.
 
