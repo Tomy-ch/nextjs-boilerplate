@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test Review"
+  short_description: "Review how tests cover the behavior of a change"
+  default_prompt: "$test-review を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

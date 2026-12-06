@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scaffold Test"
+  short_description: "Generate unit tests for selected presentation-layer symbols"
+  default_prompt: "$scaffold-test を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

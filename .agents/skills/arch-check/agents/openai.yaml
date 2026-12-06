@@ -1,0 +1,4 @@
+interface:
+  display_name: "Arch Check"
+  short_description: "Audit kernel responsibilities against each layer README"
+  default_prompt: "$arch-check を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

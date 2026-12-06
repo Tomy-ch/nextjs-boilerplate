@@ -1,0 +1,4 @@
+interface:
+  display_name: "Context Map"
+  short_description: "Document how a feature translates data at its boundaries"
+  default_prompt: "$context-map を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Commit"
+  short_description: "Group local changes into scoped commits with Japanese subjects"
+  default_prompt: "$commit を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

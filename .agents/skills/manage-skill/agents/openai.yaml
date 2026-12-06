@@ -1,0 +1,4 @@
+interface:
+  display_name: "Manage Skill"
+  short_description: "Create or revise a repository-local Codex skill"
+  default_prompt: "$manage-skill を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

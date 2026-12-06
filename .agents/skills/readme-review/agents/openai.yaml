@@ -1,0 +1,4 @@
+interface:
+  display_name: "Readme Review"
+  short_description: "対象全体を読み、該当する各基準に根拠を添えて採点する"
+  default_prompt: "$readme-review を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

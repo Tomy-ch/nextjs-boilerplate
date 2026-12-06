@@ -1,0 +1,4 @@
+interface:
+  display_name: "New Issue"
+  short_description: "Trace a reported behavior before drafting or filing an issue"
+  default_prompt: "$new-issue を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

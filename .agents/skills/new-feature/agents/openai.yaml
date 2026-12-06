@@ -1,0 +1,4 @@
+interface:
+  display_name: "New Feature"
+  short_description: "Build a new Next.js screen from a confirmed direction"
+  default_prompt: "$new-feature を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

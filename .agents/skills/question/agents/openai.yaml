@@ -1,0 +1,4 @@
+interface:
+  display_name: "Question"
+  short_description: "Resolve an ambiguous request and route it to its owning workflow"
+  default_prompt: "$question を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

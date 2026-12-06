@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scaffold Integration Test"
+  short_description: "境界を特定し、契約からケースを導いて書き込み前に計画を確認する"
+  default_prompt: "$scaffold-integration-test を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

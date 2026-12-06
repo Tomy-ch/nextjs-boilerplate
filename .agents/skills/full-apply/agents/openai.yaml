@@ -1,0 +1,4 @@
+interface:
+  display_name: "Full Apply"
+  short_description: "Apply approved findings from a completed repository verification"
+  default_prompt: "$full-apply を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

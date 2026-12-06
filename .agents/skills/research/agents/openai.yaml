@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research"
+  short_description: "Evaluate options for an open design question"
+  default_prompt: "$research を使って、対象と条件を確認し、リポジトリの手順を進めてください。"
