@@ -101,7 +101,7 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["pnpm", ["check:classes", "check:tokens", "check:ui", "lint:md"]],
+    pattern = ["pnpm", ["build", "check:classes", "check:tokens", "check:ui", "lint:md", "render-mode"]],
     decision = "allow",
-    justification = "クラス名、デザイントークン、UI、Markdown を検査する",
+    justification = "アプリをビルドし、UI、Markdown、レンダリング方式を検査する",
 )
