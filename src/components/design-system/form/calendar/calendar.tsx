@@ -191,6 +191,8 @@ function Calendar({
  * @param props - `react-day-picker` の `DayButton` の props。
  */
 function CalendarDayButton({
+  "aria-label": ariaLabel,
+  children,
   className,
   day,
   modifiers,
@@ -224,7 +226,10 @@ function CalendarDayButton({
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+      {ariaLabel === undefined ? null : <span className="sr-only">{ariaLabel}</span>}
+    </Button>
   );
 }
 

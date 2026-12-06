@@ -38,12 +38,11 @@ describe("CartHeaderAction", () => {
     const user = userEvent.setup();
 
     render(<CartHeaderAction cart={CART} />);
-    await user.click(screen.getByRole("button", { name: "カートを開く" }));
+    await user.click(screen.getByRole("button", { name: `カート ${CART.lines.length} 点を開く` }));
 
-    expect(screen.getByRole("button", { name: "カートを閉じる" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
+    expect(
+      screen.getByRole("button", { name: `カート ${CART.lines.length} 点を閉じる` }),
+    ).toHaveAttribute("aria-expanded", "true");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -53,7 +52,7 @@ describe("CartHeaderAction", () => {
     useMediaQuery.mockReturnValue(true);
 
     render(<CartHeaderAction cart={CART} />);
-    await user.click(screen.getByRole("button", { name: /カートを開く/ }));
+    await user.click(screen.getByRole("button", { name: /カート.*開く/ }));
 
     expect(await screen.findByRole("dialog")).toBeVisible();
   });

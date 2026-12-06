@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useId, useState } from "react";
 
 import { cn } from "@/components/cn";
 import { CheckIcon, ChevronsUpDownIcon } from "@/components/icon";
@@ -64,7 +64,7 @@ export type ComboboxClientProps = {
    * @defaultValue `"該当する候補がありません"`
    */
   emptyMessage?: string;
-  /** trigger のアクセシブルな名前。 */
+  /** trigger の名前に表示中の値と組み合わせるフィールド名。 */
   "aria-label"?: string;
   /** trigger の名前を外の要素から参照する場合の id。 */
   "aria-labelledby"?: string;
@@ -134,8 +134,10 @@ export function ComboboxClient({
   const [open, setOpen] = useState(false);
   const [selectedValue, setSelectedValue] = useState(defaultValue ?? "");
   const [search, setSearch] = useState("");
+  const valueId = useId();
   const currentValue = value ?? selectedValue;
   const selectedOption = options.find((option) => option.value === currentValue);
+  const visibleValue = selectedOption?.label ?? placeholder;
 
   const handleSelect = useCallback(
     (option: ComboboxClientOption) => {
@@ -163,15 +165,22 @@ export function ComboboxClient({
             // 二重になると `aria-controls` の関連付けも競合する。開閉は Radix が `aria-expanded` に反映する。
             aria-describedby={ariaDescribedBy}
             aria-invalid={ariaInvalid}
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledBy}
+            aria-label={
+              ariaLabelledBy === undefined && ariaLabel ? `${ariaLabel} ${visibleValue}` : undefined
+            }
+            aria-labelledby={
+              ariaLabelledBy === undefined ? undefined : `${ariaLabelledBy} ${valueId}`
+            }
             className={cn("w-full justify-between font-normal", className)}
             disabled={disabled}
             type="button"
             variant="outline"
           >
-            <span className={cn(selectedOption === undefined && "text-muted-foreground")}>
-              {selectedOption?.label ?? placeholder}
+            <span
+              className={cn(selectedOption === undefined && "text-muted-foreground")}
+              id={valueId}
+            >
+              {visibleValue}
             </span>
             <ChevronsUpDownIcon aria-hidden="true" className="size-4 text-muted-foreground" />
           </Button>

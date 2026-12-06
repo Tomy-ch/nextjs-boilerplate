@@ -48,22 +48,25 @@ describe("OffsetPagination", () => {
   it("先頭では、前へを link にせず押せない状態で残す", () => {
     renderPagination(1, 4);
 
-    expect(screen.queryByRole("link", { name: "前のページ" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "前のページ" })).toBeDisabled();
+    expect(screen.queryByRole("link", { name: "前へ（前のページ）" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "前へ（前のページ）" })).toBeDisabled();
   });
 
   it("末尾では、次へを link にせず押せない状態で残す", () => {
     renderPagination(4, 4);
 
-    expect(screen.queryByRole("link", { name: "次のページ" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "次のページ" })).toBeDisabled();
+    expect(screen.queryByRole("link", { name: "次へ（次のページ）" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "次へ（次のページ）" })).toBeDisabled();
   });
 
   it("途中では前後のどちらへも進める", () => {
     renderPagination(2, 4);
 
-    expect(screen.getByRole("link", { name: "前のページ" })).toHaveAttribute("href", LIST_PATH);
-    expect(screen.getByRole("link", { name: "次のページ" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "前へ（前のページ）" })).toHaveAttribute(
+      "href",
+      LIST_PATH,
+    );
+    expect(screen.getByRole("link", { name: "次へ（次のページ）" })).toHaveAttribute(
       "href",
       `${LIST_PATH}?page=3`,
     );
@@ -72,8 +75,8 @@ describe("OffsetPagination", () => {
   it("1 ページしかなければ、前後のどちらも押せない", () => {
     renderPagination(1, 1);
 
-    expect(screen.getByRole("button", { name: "前のページ" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "次のページ" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "前へ（前のページ）" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "次へ（次のページ）" })).toBeDisabled();
   });
 
   it("離れた範囲は省略の印で畳む", () => {

@@ -27,11 +27,14 @@ export function CartHeaderToggle({ count }: CartHeaderToggleProps) {
   const isOpen = useCartStore((state) => state.isOpen);
   const setOpen = useCartStore((state) => state.setOpen);
   const toggle = useCallback(() => setOpen(!isOpen), [isOpen, setOpen]);
+  const actionLabel = isOpen ? "閉じる" : "開く";
+  const accessibleName =
+    count === 0 ? `カートを${actionLabel}` : `カート ${count} 点を${actionLabel}`;
 
   return (
     <Button
       aria-expanded={isOpen}
-      aria-label={isOpen ? "カートを閉じる" : "カートを開く"}
+      aria-label={accessibleName}
       onClick={toggle}
       size="sm"
       type="button"

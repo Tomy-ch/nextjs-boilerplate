@@ -45,8 +45,14 @@ describe("Pagination", () => {
     render(<Fixture />);
     expect(screen.getByRole("navigation", { name: "ページネーション" })).toBeVisible();
     expect(screen.getByRole("link", { name: "2" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "前のページ" })).toHaveAttribute("href", "?page=1");
-    expect(screen.getByRole("link", { name: "次のページ" })).toHaveAttribute("href", "?page=3");
+    expect(screen.getByRole("link", { name: "前へ（前のページ）" })).toHaveAttribute(
+      "href",
+      "?page=1",
+    );
+    expect(screen.getByRole("link", { name: "次へ（次のページ）" })).toHaveAttribute(
+      "href",
+      "?page=3",
+    );
   });
 
   it("省略記号の代替テキストを支援技術へ残す", () => {
@@ -79,9 +85,12 @@ describe("Pagination", () => {
       </Pagination>,
     );
 
-    expect(screen.queryByRole("link", { name: "前のページ" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "前のページ" })).toBeDisabled();
-    expect(screen.getByRole("link", { name: "次のページ" })).toHaveAttribute("href", "?page=2");
+    expect(screen.queryByRole("link", { name: "前へ（前のページ）" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "前へ（前のページ）" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "次へ（次のページ）" })).toHaveAttribute(
+      "href",
+      "?page=2",
+    );
   });
 
   it("行き先が無くても要素は残り、位置が動かない", () => {
@@ -166,30 +175,36 @@ describe("PaginationLink", () => {
 });
 
 describe("PaginationPrevious", () => {
-  it("遷移先があれば「前のページ」という名前の link にする", () => {
+  it("遷移先があれば「前へ」を含む名前の link にする", () => {
     render(<PaginationPrevious href="?page=1" />);
 
-    expect(screen.getByRole("link", { name: "前のページ" })).toHaveAttribute("href", "?page=1");
+    expect(screen.getByRole("link", { name: "前へ（前のページ）" })).toHaveAttribute(
+      "href",
+      "?page=1",
+    );
   });
 
   it("遷移先が無ければ押せない操作にする", () => {
     render(<PaginationPrevious />);
 
-    expect(screen.getByRole("button", { name: "前のページ" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "前へ（前のページ）" })).toBeDisabled();
   });
 });
 
 describe("PaginationNext", () => {
-  it("遷移先があれば「次のページ」という名前の link にする", () => {
+  it("遷移先があれば「次へ」を含む名前の link にする", () => {
     render(<PaginationNext href="?page=3" />);
 
-    expect(screen.getByRole("link", { name: "次のページ" })).toHaveAttribute("href", "?page=3");
+    expect(screen.getByRole("link", { name: "次へ（次のページ）" })).toHaveAttribute(
+      "href",
+      "?page=3",
+    );
   });
 
   it("遷移先が無ければ押せない操作にする", () => {
     render(<PaginationNext />);
 
-    expect(screen.getByRole("button", { name: "次のページ" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "次へ（次のページ）" })).toBeDisabled();
   });
 });
 

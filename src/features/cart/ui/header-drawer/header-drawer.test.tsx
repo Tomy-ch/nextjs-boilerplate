@@ -24,7 +24,7 @@ describe("CartHeaderDrawer", () => {
   it("閉じているとき、引き手だけを出す", () => {
     render(<CartHeaderDrawer cart={CART} />);
 
-    expect(screen.getByRole("button", { name: /カートを開く/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /カート.*開く/ })).toBeVisible();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -32,13 +32,22 @@ describe("CartHeaderDrawer", () => {
     render(<CartHeaderDrawer cart={CART} />);
 
     expect(screen.getByText(String(CART.lines.length))).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: `カート ${CART.lines.length} 点を開く` }),
+    ).toBeVisible();
+  });
+
+  it("空のカートでは引き手の名前に点数を含めない", () => {
+    render(<CartHeaderDrawer cart={EMPTY_CART} />);
+
+    expect(screen.getByRole("button", { name: "カートを開く" })).toBeVisible();
   });
 
   it("押すと中身を開く", async () => {
     const user = userEvent.setup();
 
     render(<CartHeaderDrawer cart={CART} />);
-    await user.click(screen.getByRole("button", { name: /カートを開く/ }));
+    await user.click(screen.getByRole("button", { name: /カート.*開く/ }));
 
     const dialog = await screen.findByRole("dialog");
 

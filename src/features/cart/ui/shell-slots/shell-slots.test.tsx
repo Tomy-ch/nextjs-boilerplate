@@ -48,7 +48,9 @@ describe("CartHeaderSlot", () => {
   it("カートの入口を出す", async () => {
     render(await CartHeaderSlot());
 
-    expect(screen.getByRole("button", { name: "カートを閉じる" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: `カート ${CART.lines.length} 点を閉じる` }),
+    ).toBeVisible();
   });
 
   it("カートを読めなかったときは何も出さない", async () => {

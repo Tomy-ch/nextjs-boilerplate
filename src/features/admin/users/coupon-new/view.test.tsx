@@ -159,7 +159,7 @@ function categoryField(): HTMLElement {
 }
 
 function productField(): HTMLElement {
-  return screen.getByRole("button", { name: "商品" });
+  return screen.getByRole("button", { name: /^商品 / });
 }
 
 async function pickProduct(name: string) {
