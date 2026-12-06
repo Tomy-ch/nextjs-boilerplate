@@ -5,6 +5,9 @@ description: "Draft Japanese release notes from the selected Git range."
 
 # Release Notes
 
-Confirm the starting tag and version, inspect the commits and changes, check for an existing file and preview the note before writing.
-
-Follow the [repository procedure](../../../.claude/skills/release-notes/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Confirm the remote starting tag and new version.
+2. Refuse to overwrite an existing `.github/release/<version>.md`.
+3. Inspect the complete commit range, diff and dependency changes and compare the existing release-note format.
+4. Group user-visible changes, fixes, compatibility impact and verification instructions; distinguish internal tooling.
+5. Preview the Japanese note, obtain approval, write and format it, then verify the version, range and paths.
+6. Publishing a release is a separate action.

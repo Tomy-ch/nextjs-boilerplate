@@ -5,6 +5,8 @@ description: "Update npm packages named by a security advisory."
 
 # Dep Vuln Upgrade
 
-Trace direct pins and transitive overrides through pnpm. Prefer the smallest fixed version and preserve quarantine and trust decisions.
-
-Follow the [repository procedure](../../../.claude/skills/dep-vuln-upgrade/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. For each advisory identify affected versions, the dependency path and smallest fixed release within the major.
+2. Resolve direct dependencies through their exact package.json pin, transitive ones through an override compatible with the parent range.
+3. Check the package-manager age and trust controls; send flagged candidates to $supply-chain-triage.
+4. Ask separately about major jumps, out-of-range overrides, suppressions and policy exemptions.
+5. Regenerate the lockfile, verify resolved versions and rerun the advisory check.

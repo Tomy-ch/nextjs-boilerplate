@@ -5,6 +5,8 @@ description: "Evaluate options for an open design question."
 
 # Research
 
-Check for an existing decision or comparable mechanism first. Agree on evaluation axes and state what evidence would change the recommendation.
-
-Follow the [repository procedure](../../../.claude/skills/research/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Read the owning ADR and design index first to determine whether the choice is still open.
+2. Look for an equivalent mechanism and explicit constraints before comparing alternatives.
+3. Agree on evaluation axes, compare feasible options using primary sources, and identify assumptions and reversal conditions.
+4. Return a recommendation and the specific decision a human must make.
+5. A research request changes no repository policy.

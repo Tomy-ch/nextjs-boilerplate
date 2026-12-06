@@ -5,6 +5,8 @@ description: "Answer factual questions about the current repository from primary
 
 # Repo Truth
 
-Read the owning index and primary source. Cite the actual path and distinguish an undefined rule from an incomplete search.
-
-Follow the [repository procedure](../../../.claude/skills/repo-truth/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Classify the question as behavior, rule, rationale, procedure, vocabulary or history.
+2. Start with the index that owns that concern and follow it to the current canonical file, implementation, gate or Git change.
+3. Check whether two authorities conflict.
+4. Answer with exact paths, observed facts, inference and the search frontier.
+5. Say undefined only after exhausting the owning source; otherwise state what remains unverified.

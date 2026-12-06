@@ -5,6 +5,9 @@ description: "Create or synchronize an English canonical document and its Japane
 
 # Canonicalize Doc
 
-Confirm the pair or bulk list and direction. Apply ADR 0140 and reproduce heading structure, links and code literally where required.
-
-Follow the [repository procedure](../../../.claude/skills/canonicalize-doc/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Confirm the exact pair(s) and direction in one question.
+2. Check ADR 0140's exclusions and generated attributes.
+3. Read only the approved pairs, preserve code, tables and heading levels, and resolve links from each output directory.
+4. Keep YAML on the English canonical; give the Japanese mirror its prescribed three-line note linking back.
+5. For AGENTS only the mirror may be written by this skill.
+6. Compare headings and links and run Markdown formatting on the changed paths.

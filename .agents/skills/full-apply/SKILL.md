@@ -5,6 +5,9 @@ description: "Apply approved findings from a completed repository verification."
 
 # Full Apply
 
-Validate the report and ledger, reconcile each finding with current source and record the actual result at the chosen stopping point.
-
-Follow the [repository procedure](../../../.claude/skills/full-apply/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Read `architecture.md`, `mod_*.md` and any `_index.md` and `working.md` from the selected reviews directory (default tmp/reviews).
+2. Confirm scope, minimum severity, stopping granularity and dry-run.
+3. Order remaining findings Critical through Low, verify each against current code and defer ambiguous design decisions with a reason.
+4. Apply related approved findings together, verify the affected behavior, and use $commit only within the agreed scope.
+5. After verification record the finding, outcome and actual commit in `working.md` and its module report.
+6. On resume reconcile both with Git before selecting the next finding.

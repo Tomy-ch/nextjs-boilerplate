@@ -5,6 +5,9 @@ description: "Update GitHub Actions references using the repository's release-ag
 
 # Actions Pin
 
-Inventory the actions, review major-version inputs, confirm the selected tags, then resolve, apply and check the pins.
-
-Follow the [repository procedure](../../../.claude/skills/actions-pin/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Read the workflow and composite action references together with .github/actions-pin.toml.
+2. Default to the current major and a 14-day window.
+3. For each target major prefer an aged moving major tag, then its newest aged exact release, otherwise hold.
+4. Compare upstream inputs on major changes and present the tag, SHA, age and reason per action.
+5. After approval edit the version comments and run the actions-pin-resolve, actions-pin-apply and actions-pin-check targets through the repository AI wrappers.
+6. Investigate moved tags individually before considering an exception.

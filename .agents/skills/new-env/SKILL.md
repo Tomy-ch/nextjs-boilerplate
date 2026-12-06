@@ -5,6 +5,8 @@ description: "Introduce a typed environment setting in the configuration kernel.
 
 # New Env
 
-Confirm its visibility and owner, map each insertion point and apply only the approved plan. Keep server values out of the client graph.
-
-Follow the [repository procedure](../../../.claude/skills/new-env/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Confirm name, purpose, server/client visibility, type, default, validation and values per environment.
+2. Inspect env/README.md and the schemas under src/config for the matching purpose.
+3. Use placeholders for secrets and reject a secret behind NEXT_PUBLIC_.
+4. Update the supported environment files and their table; if consumed by the app, update its purpose schema, typed accessor and environment wiring together.
+5. Check missing/invalid values and run the relevant config tests, typecheck and build.

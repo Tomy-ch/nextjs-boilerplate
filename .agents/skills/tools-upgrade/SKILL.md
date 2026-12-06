@@ -5,6 +5,9 @@ description: "Review and update tools pinned in mise.toml."
 
 # Tools Upgrade
 
-Resolve each backend's quarantine window, present candidate versions, confirm the exact set and verify approved changes against the live pins.
-
-Follow the [repository procedure](../../../.claude/skills/tools-upgrade/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Read every [tools] entry in mise.toml, retaining its backend and exact key.
+2. Resolve that backend's cooldown from the owning security policy and confirm any override.
+3. Compare installed, pinned and latest eligible releases using upstream release dates; separate held and unresolved tools with reasons.
+4. Present the exact update set for approval, change version literals only, then install only approved versions when authorized.
+5. Verify resolution and executable versions.
+6. Treat an update to mise itself separately.

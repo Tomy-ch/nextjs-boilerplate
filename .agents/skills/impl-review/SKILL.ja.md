@@ -4,8 +4,14 @@
 
 # Impl Review
 
-実装者から独立したレビュー担当を選び、観点ごとに調査して残った所見を検証する。実行時確認と外部投稿の承認は統括が担う。
+1. reviewStartedAt を記録し、ベース・先端・実装者を特定する。
+2. 異なる利用可能な Codex モデルに正しさ・セキュリティ・構造・凝集度・実行時差異を一観点ずつ割り当てる。
+3. モデルの保証が変われば型設計も加える。
+4. CI 結果を一度取得し共有する。
+5. 重複を除き、呼び出し元と反例を用いて各主張を独立検証する。
+6. 統括が必要に応じて許可されたローカル環境でビルドとリクエスト時の振る舞いを確認する。
+7. 確定・可能性・反証済み・未検証を位置・影響・根拠とともに区別する。
+8. 外部投稿前に確認し、ローカル限定指定を守る。
+9. レビュー中はソースを変更しない。
 
-入力、判断、使用する資料、検証は[リポジトリ手順](../../../.claude/skills/impl-review/SKILL.md)に従う。相対リンクはそのファイルから解決し、確認は現在の会話で行う。連鎖するスキルは利用可能な Codex 版を使い、必須の機能が使えない場合は依存する作業に進む前に該当箇所を伝える。
-
-この手順で使う Codex ロールは [adversarial-reviewer](../../../.codex/agents/adversarial-reviewer.toml), [review-verifier](../../../.codex/agents/review-verifier.toml), [type-design-reviewer](../../../.codex/agents/type-design-reviewer.toml)。該当する担当に範囲・入力・根拠を渡す。承認と書き込みは統括が担い、独立レビューとして報告する前に担当者の独立性を確認する。
+この手順で使う Codex ロールは [adversarial-reviewer](../../../.codex/agents/adversarial-reviewer.toml), [review-verifier](../../../.codex/agents/review-verifier.toml), [type-design-reviewer](../../../.codex/agents/type-design-reviewer.toml)。該当する担当に範囲・入力・根拠を渡す。承認と書き込みは統括が担い、独立レビューとして報告する前に担当者の独立性を確認する。 独立性が任意の調査は、リンク先のロール定義を現在のセッションで順に適用できる。独立レビューが必須なら実際の Codex ワーカーを確認し、確保できない場合は次の段階に進む前に明示する。

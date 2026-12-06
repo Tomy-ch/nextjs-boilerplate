@@ -5,6 +5,8 @@ description: "Reconcile feature vocabulary with the maintained glossary."
 
 # Glossary
 
-Read the baseline before extracting candidate terms. Classify each discrepancy and confirm the intended term before writing.
-
-Follow the [repository procedure](../../../.claude/skills/glossary/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Read docs/spec/glossary.md and the canonical screen specs in scope.
+2. Compare usage with definitions and verify each pointer.
+3. Report missing terms, unused rows, broken pointers and double definitions separately.
+4. Ask which term or definition to keep when meaning is ambiguous.
+5. Apply approved changes to the glossary and synchronize its mirror; leave backend vocabulary with its contract.

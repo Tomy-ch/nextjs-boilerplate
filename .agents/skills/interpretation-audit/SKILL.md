@@ -5,6 +5,8 @@ description: "Compare a documented architectural interpretation with its origina
 
 # Interpretation Audit
 
-Fix the premise, read the original and local interpretation, classify each pairing and record declared deviations against the local ledger.
-
-Follow the [repository procedure](../../../.claude/skills/interpretation-audit/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Resolve the requested rows in docs/reference/upstream-interpretations.md.
+2. Read the cited upstream primary source and the current local decision, stating versions, applicability and the premise before each verdict.
+3. Classify each as No difference, Undeclared difference or Declared deviation.
+4. Preserve inaccessible sources as unverified.
+5. Update the ledger and mirror for verified rows; leave a decision about changing local policy to its owner.

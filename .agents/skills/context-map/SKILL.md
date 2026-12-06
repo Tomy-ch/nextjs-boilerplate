@@ -5,6 +5,8 @@ description: "Document how a feature translates data at its boundaries."
 
 # Context Map
 
-Trace contact points in source, derive translation from the dependency matrix and ask the owner to resolve ambiguous ownership.
-
-Follow the [repository procedure](../../../.claude/skills/context-map/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Read docs/design/context-map.md and the selected features.
+2. Trace each actual counterpart from the consuming code through its adapter to the contract.
+3. Count by counterpart, cite both sides, and derive whether translation is required from architecture.ts.
+4. Ask the user about organizational ownership the code cannot establish.
+5. Update only the map, keep unknown ownership explicit, then synchronize its mirror with $canonicalize-doc.

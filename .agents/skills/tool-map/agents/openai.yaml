@@ -1,4 +1,4 @@
 interface:
   display_name: "Tool Map"
-  short_description: "作業ツリーの .agents/skills/*/SKILL.md と .codex/agents/*.toml を列挙し、名前・"
+  short_description: "Codex のスキルとロールを列挙し、呼び出し関係と未解決の参照を確認する"
   default_prompt: "$tool-map を使って、対象と条件を確認し、リポジトリの手順を進めてください。"

@@ -4,6 +4,6 @@
 
 # Interpretation Audit
 
-前提を明示し、原典とリポジトリ内の解釈を読み、各組を分類して宣言済みの差異を台帳と照合する。
-
-入力、判断、使用する資料、検証は[リポジトリ手順](../../../.claude/skills/interpretation-audit/SKILL.md)に従う。相対リンクはそのファイルから解決し、確認は現在の会話で行う。連鎖するスキルは利用可能な Codex 版を使い、必須の機能が使えない場合は依存する作業に進む前に該当箇所を伝える。
+1. docs/reference/upstream-interpretations.md の対象行を決め、上流の一次資料と現在の決定を読み、版・適用条件・前提を先に示す。
+2. No difference、Undeclared difference、Declared deviation に分類し、資料が取得できない行は未確認とする。
+3. 確認できた行の台帳と訳を更新し、方針変更の判断は担当者に委ねる。

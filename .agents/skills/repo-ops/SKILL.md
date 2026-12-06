@@ -5,6 +5,9 @@ description: "Diagnose a failed repository command, hook or local toolchain setu
 
 # Repo Ops
 
-Match the observed symptom to the local runbook, inspect the owning configuration and verify the recovery with the failing command.
-
-Follow the [repository procedure](../../../.claude/skills/repo-ops/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Capture the failing command, exit status, worktree and exact diagnostic.
+2. For a version mismatch compare executable resolution with mise.toml; for pnpm install compare the importer, lockfile and package-manager pin; for a hook read .lefthook.yaml and the complete named gate log.
+3. For a port collision identify the owning worktree and choose an unused explicit port.
+4. Inspect the relevant Make target in .makefiles/README.md.
+5. Apply the narrow recovery, rerun the original operation, and report what is still blocked.
+6. Confirm installations and any exceptional hook bypass separately.

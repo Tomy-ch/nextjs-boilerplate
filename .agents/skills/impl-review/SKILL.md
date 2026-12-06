@@ -5,8 +5,13 @@ description: "Review an implementation diff for correctness and architectural or
 
 # Impl Review
 
-Select a reviewer independent of the implementer, pass one lens per finder and verify surviving findings. The coordinator owns runtime checks and approval before posting.
+1. Mark reviewStartedAt; resolve base, head and implementer.
+2. Select a different available Codex reviewer model and pass one read-only lens for correctness, security, architecture, cohesion or runtime gaps; add type design for changed model guarantees.
+3. Give reviewers a single known CI verdict.
+4. Deduplicate claims and independently challenge each against callers and counterexamples.
+5. The coordinator checks relevant builds and request-time behavior in an isolated local instance when authorized.
+6. Distinguish confirmed, plausible, refuted and untested, with file, line, impact and evidence.
+7. Confirm external posting; honor local-only requests.
+8. Do not change source during the review.
 
-Follow the [repository procedure](../../../.claude/skills/impl-review/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
-
-Codex roles for this procedure: [adversarial-reviewer](../../../.codex/agents/adversarial-reviewer.toml), [review-verifier](../../../.codex/agents/review-verifier.toml), [type-design-reviewer](../../../.codex/agents/type-design-reviewer.toml). Pass the selected scope, inputs and evidence to the relevant role. The coordinator retains approvals and writes. Verify required reviewer independence before reporting an independent review.
+Codex roles for this procedure: [adversarial-reviewer](../../../.codex/agents/adversarial-reviewer.toml), [review-verifier](../../../.codex/agents/review-verifier.toml), [type-design-reviewer](../../../.codex/agents/type-design-reviewer.toml). Pass the selected scope, inputs and evidence to the relevant role. The coordinator retains approvals and writes. Verify required reviewer independence before reporting an independent review. Use the linked role instructions in the current session for sequential inspections when independence is optional. If a stage requires an independent reviewer, verify the actual Codex worker and disclose an unavailable reviewer before proceeding.

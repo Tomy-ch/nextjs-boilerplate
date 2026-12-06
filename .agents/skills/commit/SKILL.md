@@ -5,6 +5,10 @@ description: "Group local changes into scoped commits with Japanese subjects."
 
 # Commit
 
-Inspect the real index and working tree after formatting. Confirm grouping, handle hooks in their prescribed order, and verify the resulting commits.
-
-Follow the [repository procedure](../../../.claude/skills/commit/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Run pnpm fix, then inspect the current branch, HEAD, index, unstaged and untracked files, merge state and the branch's PR status.
+2. Stop on a protected branch or unfinished Git operation.
+3. Respect staged-only and dry-run scopes.
+4. Propose groups by intent, list the hooks from .lefthook.yaml and get approval.
+5. Stage explicit paths per group, use an allowed commitlint prefix and Japanese subject.
+6. For the repository split-commit procedure use git commit --no-verify, then verify the resulting commits and remaining changes.
+7. Leave the push to $submit-pr.

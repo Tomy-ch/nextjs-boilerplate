@@ -5,6 +5,7 @@ description: "Check a feature context map against its actual contact points."
 
 # Context Map Audit
 
-Enumerate entries on both sides and report discrepancies with evidence. Leave ownership decisions with the user.
-
-Follow the [repository procedure](../../../.claude/skills/context-map-audit/SKILL.md) for the inputs, decision points, resources and verification. Resolve its relative references from that file. Ask confirmation questions in the current conversation. For a chained skill, use its Codex entry when available. If a required capability is unavailable, identify the blocked step before continuing dependent work.
+1. Independently enumerate counterparts in code and in docs/design/context-map.md.
+2. Report a contact without an edge, an edge without a reachable counterpart, or translation inconsistent with architecture.ts.
+3. Cite searched paths for absent edges, separate sample-only contacts and list unchecked areas.
+4. Ownership remains open whenever the map cannot establish it.
