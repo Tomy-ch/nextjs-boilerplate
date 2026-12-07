@@ -158,7 +158,6 @@ function toDocumentContext(traceparent: string | undefined): Context {
  * @remarks
  * 既定の名前は方式だけ（`GET`）で、どの経路への要求かを持ちません。集約の単位にするためにパスを
  * 足し、**クエリは名前に載せません**（理由は[同区画の README](README.md)）。
- * クエリを含む URL は既定の計装が属性の `url.full` へ残すので、1 件ずつ辿るときはそちらを読みます。
  *
  * @param span - 名づける対象の span
  * @param request - 計装が渡す要求。`fetch` の呼び出し引数

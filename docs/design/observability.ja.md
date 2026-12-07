@@ -76,7 +76,7 @@ SSR からブラウザーの取得、その先のバックエンドまでが 1 �
 5. **ブラウザー側の計装** —— `Telemetry` が mount した後、`adapters/client/telemetry/browser-tracer.ts` を**動的 import** で読み、`startBrowserTracing(traceparent)` を呼ぶ。`WebTracerProvider` を登録し、`FetchInstrumentation` で **`fetch` すべて**（BFF への取得も、router が遷移と先読みで出す RSC の要求も）を span にする
 6. **親の決め方** —— **ブラウザーは自分の trace を始めない。** `DocumentRootContextManager` が「何も囲まれていない文脈」のときだけ、配られた `traceparent` の文脈を返す。`fetch` を包む計装は呼ばれた時点の有効な文脈から親を取るので、これで全部の要求が画面を組んだ要求の子になる
 7. **中継** —— ブラウザーの span は `BatchSpanProcessor` → `relayExporter` で OTLP JSON に直列化され、`navigator.sendBeacon` で同一オリジンの `/api/telemetry/traces` へ送られる。画面が `hidden` になる直前に `forceFlush` する
-8. **collector へ** —— `adapters/server/telemetry/browser-traces.ts` がエンベロープの形だけ検証し、`service.name` を上書きし、伏せる属性を censor へ置き換えてから、サーバー側の設定が知る collector の `/v1/traces` へ **読み替えずに** POST する
+8. **collector へ** —— `adapters/server/telemetry/browser-traces.ts` がエンベロープの形を検証し、`service.name` を上書きし、span 属性の伏せ字処理をしてから collector の `/v1/traces` へ POST する
 
 `traceparent` が渡らない実行（静的生成された画面）では 6 の文脈が `ROOT_CONTEXT` になり、ブラウザー側で新しい trace が始まる。これは仕様であって欠陥ではない —— 親にできる要求がそもそも無い。
 
@@ -89,7 +89,7 @@ SSR からブラウザーの取得、その先のバックエンドまでが 1 �
 | エンドポイント | 受けるもの | 契約の出所 | 受け側 |
 | --- | --- | --- | --- |
 | `POST /api/telemetry` | このリポジトリが決めた形の報告（Web Vitals / 例外）。型は `adapters/http/telemetry-report.ts` | このリポジトリ | `browser-telemetry.ts` が zod で検証し、signal へ載せ替える |
-| `POST /api/telemetry/traces` | OTLP の `resourceSpans` そのもの | OTel | `browser-traces.ts` がエンベロープだけ検証し、読み替えずに転送する |
+| `POST /api/telemetry/traces` | OTLP の `resourceSpans` | OTel | `browser-traces.ts` がエンベロープを検証し、中継の伏せ字処理をして転送する |
 
 2 つに分けるのは中身が違うからではなく、**契約の出所が違う**からである。片方はこちらの都合で変えられ、もう片方は変えられない。
 
@@ -149,7 +149,7 @@ trace のエンドポイントはさらに 2 つを持つ。**`service.name` の
 
 **名前で伏せ、値の形は見ない。** span 側で掛けるのが中継なのは、そこが全部を通る唯一の場所だからである —— ブラウザー側で掛けても送信者は差し替えられる。
 
-query は落とさない。秘匿すべき値を query に載せていること自体が誤りで、trace で伏せても守るものが無い。ただし **span 名には載せない** —— これは秘匿ではなく集約の要求で、条件が要求ごとに違うので名前に含めると同じ経路が別の名前へ散る。ブラウザー側は `nameByPath` が `<method> <pathname>` に名前を付け直し、`url.path` を属性に置く。query を含む URL はデフォルトの計装が `url.full` に残すので、1 件ずつ辿るときはそちらを読む。
+ブラウザー側では、`nameByPath` が span の名前を `<method> <pathname>` に変え、`url.path` を設定する。fetch の計装は `url.full` にクエリを含めて BFF へ span を送る。中継は [0081](../adr/0081-observability-logging.ja.md) のブラウザーテレメトリ規則に沿って、collector へ送る前にその属性からクエリを除く。
 
 ## vendor SDK が内層に無いこと
 

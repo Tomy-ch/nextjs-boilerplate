@@ -10,9 +10,9 @@ import { ErrorKind } from "@/errors/error-kind";
 /**
  * ブラウザが作った span を OTLP へ中継する。
  *
- * 隣の口（`../route.ts`）が受けるのはこのリポジトリが決めた形の報告で、ここが受けるのは
- * **OTLP そのもの**です。読み替えずに collector へ渡します（口を分ける理由は
- * [README](../../README.md) の `telemetry/traces/` の行）。
+ * 隣の口（`../route.ts`）はこのリポジトリが決めた形の報告を受けます。ここは OTLP を受け、
+ * collector への送信を `forwardTraceExport` に委ねます。口を分ける理由は
+ * [README](../../README.md) の `telemetry/traces/` の行にあります。
  *
  * ブラウザは collector の endpoint を知りません。送り先はこの口で、資格情報が要る構成でもそれを
  * 載せるのはサーバー側です。
