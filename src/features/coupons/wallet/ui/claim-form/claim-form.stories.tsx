@@ -126,7 +126,12 @@ export const Malformed: Story = {
       }),
     );
   },
-  play: claim("WELCOME-2026"),
+  play: async (context) => {
+    await claim("WELCOME-2026")(context);
+    const canvas = within(context.canvasElement);
+    await canvas.findByText("受け取りを受け付けられませんでした。画面を読み込み直してください。");
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  },
 };
 
 /** スマホ幅。入力欄と操作を縦に積む。 */
