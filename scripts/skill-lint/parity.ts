@@ -79,11 +79,9 @@ export function checkParity(
         message: "例外の理由と解除条件が必要です",
       });
     }
-    const present =
-      exception.side === "claude" ? claude.has(exception.name) : codex.has(exception.name);
-    const opposite =
-      exception.side === "claude" ? codex.has(exception.name) : claude.has(exception.name);
-    if (!present || opposite) {
+    const [owned, opposite]: [Set<string>, Set<string>] =
+      exception.side === "claude" ? [claude, codex] : [codex, claude];
+    if (!owned.has(exception.name) || opposite.has(exception.name)) {
       findings.push({
         kind,
         name: exception.name,
