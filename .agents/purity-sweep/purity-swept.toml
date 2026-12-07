@@ -1075,3 +1075,4 @@
 "e2e/journeys/bulk-coupon-issue.spec.ts" = "2026-12-07"
 "src/features/admin/users/coupon-new/issue-feedback.ts" = "2026-12-07"
 "src/features/admin/users/coupon-new/view.tsx" = "2026-12-07"
+"scripts/baseline-store/index.ts" = "2026-12-07"

@@ -190,7 +190,12 @@ export const TooManyRecipients: Story = {
       }),
     ),
   },
-  play: async ({ canvasElement }) => submit(canvasElement),
+  play: async ({ canvasElement }) => {
+    await submit(canvasElement);
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText(/受給対象の利用者が一括発行の上限を超えています/);
+    within(dialog).getByRole("button", { name: "全員へ発行する" }).focus();
+  },
 };
 
 export const ScopeMissing: Story = {
@@ -231,5 +236,10 @@ export const Unavailable: Story = {
       }),
     ),
   },
-  play: async ({ canvasElement }) => submit(canvasElement),
+  play: async ({ canvasElement }) => {
+    await submit(canvasElement);
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText(/ただいま処理できません/);
+    within(dialog).getByRole("button", { name: "全員へ発行する" }).focus();
+  },
 };
