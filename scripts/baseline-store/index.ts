@@ -115,6 +115,12 @@ function push(branch: string | undefined): void {
 
   const target = branch ?? git(["rev-parse", "--abbrev-ref", "HEAD"]);
   const ref = snapshotRefName(target);
+  const destination = `refs/heads/${ref}`;
+  const createOnly = process.env["BASELINE_CREATE_ONLY"] === "1";
+  const existing = store(["ls-remote", "--refs", "origin", destination]);
+  if (createOnly && existing !== "") {
+    fail(`基準画像の保存先 ${ref} は既に存在します。`);
+  }
   const before = store(["rev-parse", "HEAD"]);
 
   store(["add", "--all"]);
@@ -133,7 +139,13 @@ function push(branch: string | undefined): void {
   store(["fetch", "--quiet", "--depth", "1", "origin", root]);
   store(["reset", "--soft", "FETCH_HEAD"]);
   store(["commit", "--quiet", "-m", `Test: ${target} の基準画像を撮り直す`]);
-  store(["push", "--quiet", "--force", "origin", `HEAD:refs/heads/${ref}`]);
+  store([
+    "push",
+    "--quiet",
+    ...(existing === "" ? [] : ["--force"]),
+    "origin",
+    `HEAD:${destination}`,
+  ]);
 
   git(["add", SUBMODULE_PATH]);
 

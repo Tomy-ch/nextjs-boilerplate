@@ -51,6 +51,7 @@ outer frame's promises are held by [the `admin` layout](../../../docs/spec/route
 | `/admin/shipments` | [`screen`](../../../docs/spec/route/admin/shipments/page.screen.md) / [`function`](../../../docs/spec/route/admin/shipments/page.function.md) |
 | `/admin/users` | [`screen`](../../../docs/spec/route/admin/users/page.screen.md) / [`function`](../../../docs/spec/route/admin/users/page.function.md) |
 | `/admin/users/[id]/coupons/new` | [`screen`](<../../../docs/spec/route/admin/users/[id]/coupons/new/page.screen.md>) / [`function`](<../../../docs/spec/route/admin/users/[id]/coupons/new/page.function.md>) |
+| `/admin/coupons/bulk-issue` | [`screen`](../../../docs/spec/route/admin/coupons/bulk-issue/page.screen.md) / [`function`](../../../docs/spec/route/admin/coupons/bulk-issue/page.function.md) |
 | `/admin/campaigns` | [`screen`](../../../docs/spec/route/admin/campaigns/page.screen.md) / [`function`](../../../docs/spec/route/admin/campaigns/page.function.md) |
 | `/admin/campaigns/new` | [`screen`](../../../docs/spec/route/admin/campaigns/new/page.screen.md) / [`function`](../../../docs/spec/route/admin/campaigns/new/page.function.md) |
 
@@ -80,6 +81,7 @@ Server Actions live in the app layer; the reason is under Action Return Contract
 | `PostProductsDiscontinue` | Discontinuing a product and issuing replacement coupons | An app-layer Action |
 | `DeleteUsersDetail` | Closing a user's account | An app-layer Action |
 | `PostCoupons` | Issuing one coupon to one user. On a `404` the Action rereads the recipient through `GetUsersDetail` to tell the recipient from the scope target | An app-layer Action |
+| `PostCouponsBulkIssue` | Issuing one coupon to every user who has not withdrawn; the Action maps the recipient limit and missing scope target to the screen | An app-layer Action |
 | `PostCampaigns` | Defining a campaign | An app-layer Action |
 | `PostCampaignsSuspend` | Suspending a campaign's distribution | An app-layer Action |
 
@@ -283,7 +285,7 @@ defines or issues a coupon asks for.
 | `users/coupon-new/use-issue-values.ts` | Binds `use-coupon-form-values.ts` to this screen's fields and judgment. The view empties the values once an issue succeeds |
 | `users/coupon-new/parse-issue-form.ts` | Reading the submitted recipient, coupon, idempotency key and confirmation signal |
 | `users/coupon-new/issue-rejection.ts` | Maps the fields the connection target named onto this screen's input fields, and tells a lost recipient from a lost scope target on a `404` |
-| `users/coupon-new/issue-feedback.ts` | Which result closes the confirmation, and whether the recipient was lost |
+| `users/coupon-new/issue-feedback.ts` | Tells whether the recipient was lost; the view uses `confirmation-feedback.ts` for the shared confirmation close rule |
 | `users/coupon-new/issue-summary.ts` | The values and the read-back the confirmation and the issued result show |
 | `users/coupon-new/recipient.ts` | The recipient's shape handed to the client: only the items the screen shows, copied out of the tainted user |
 | `users/coupon-new/page-content.tsx` | Fetching the recipient and the categories a scope can choose. An absent recipient becomes `notFound()` |
@@ -295,6 +297,13 @@ defines or issues a coupon asks for.
 | `users/coupon-new/ui/issued-result/` | What was issued and to whom. A place that remains after the confirmation closes; offers issuing another and going back to the list |
 | `users/coupon-new/ui/unavailable-recipient/` | The recipient cannot receive: closed at load, or lost when sending. Only the way back to the list |
 | `users/coupon-new/ui/skeleton/` | The screen loading UI |
+| `coupons/bulk-issue/issue-rules.ts` `coupons/bulk-issue/parse-issue-form.ts` | Reads discount, scope and required expiry for the same validation before sending and in the Server Action; requires confirmation and an idempotency key |
+| `coupons/bulk-issue/issue-rejection.ts` | Maps backend validation and missing scope targets to input fields |
+| `coupons/bulk-issue/issue-summary.ts` | The submitted fields and the terms repeated in confirmation and the result |
+| `coupons/bulk-issue/page-content.tsx` | Fetches categories for the scope choices |
+| `coupons/bulk-issue/view.tsx` | Holds the form, confirmation, idempotency key and result; locks terms while an outcome is uncertain |
+| `coupons/bulk-issue/breadcrumb-content.tsx` | The promotion hierarchy for the route |
+| `coupons/bulk-issue/ui/` | The confirmation, issuance result and loading skeleton |
 | `campaigns/list/query.ts` | The campaign list URL contract (page number) and the key name |
 | `campaigns/list/read-location.ts` | Reading the list URL back into a location. Receives the upper bound from the caller |
 | `campaigns/list/page-size.ts` | How many items one page lists |
@@ -365,6 +374,7 @@ drawn: the user-facing screen for viewing one product comes from `products`' `fa
 | `discontinueProductAction` | Same as above | `DiscontinueProductState` | **Stays, has the screen refetched with `refresh()`, and returns what the execution reported** | A conflict (in-progress purchases) is told apart and also has the screen refetched. Fields the connection target named go to their input fields |
 | `withdrawUserAction` | `src/app/admin/users/actions.ts` | `WithdrawUserState` | **Does not make the list refetch** | A conflict is told apart, and shown in a place that remains after the confirmation closes |
 | `issueUserCouponAction` | `src/app/admin/users/actions.ts` | `IssueCouponState` | **Stays on the screen** and refetches nothing; the screen shows what was issued | A lost recipient replaces the form; a lost scope target goes to its field; fields the connection target named go to their input fields; a `409` is read as a request under the same key still in progress and keeps the inputs held; anything else is shown in the confirmation |
+| `bulkIssueCouponsAction` | `src/app/admin/coupons/actions.ts` | `BulkIssueState` | **Stays on the screen** and reports the backend's recipient and coupon counts | A `409` is a settled recipient-limit refusal; a missing scope target goes to its field; an uncertain outcome holds the inputs and key for an identical retry |
 | `createCampaignAction` | `src/app/admin/campaigns/actions.ts` | `CreateCampaignState` | Has the list refetched, then `redirect` to it | A code already used (conflict) goes to the code field — except a conflict on a resend while the outcome is open, which is shown in the confirmation with the inputs still held; fields the connection target named go to their input fields; anything else is shown in the confirmation. While the outcome is open the inputs are held |
 | `suspendCampaignAction` | `src/app/admin/campaigns/actions.ts` | `SuspendCampaignState` | Stays on the list and has it refetched with `refresh()` | An already suspended campaign (conflict) is told apart and also has the list refetched; shown in a place that remains after the confirmation closes |
 

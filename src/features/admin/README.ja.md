@@ -40,6 +40,7 @@
 | `/admin/shipments` | [`screen`](../../../docs/spec/route/admin/shipments/page.screen.ja.md) / [`function`](../../../docs/spec/route/admin/shipments/page.function.ja.md) |
 | `/admin/users` | [`screen`](../../../docs/spec/route/admin/users/page.screen.ja.md) / [`function`](../../../docs/spec/route/admin/users/page.function.ja.md) |
 | `/admin/users/[id]/coupons/new` | [`screen`](<../../../docs/spec/route/admin/users/[id]/coupons/new/page.screen.ja.md>) / [`function`](<../../../docs/spec/route/admin/users/[id]/coupons/new/page.function.ja.md>) |
+| `/admin/coupons/bulk-issue` | [`screen`](../../../docs/spec/route/admin/coupons/bulk-issue/page.screen.ja.md) / [`function`](../../../docs/spec/route/admin/coupons/bulk-issue/page.function.ja.md) |
 | `/admin/campaigns` | [`screen`](../../../docs/spec/route/admin/campaigns/page.screen.ja.md) / [`function`](../../../docs/spec/route/admin/campaigns/page.function.ja.md) |
 | `/admin/campaigns/new` | [`screen`](../../../docs/spec/route/admin/campaigns/new/page.screen.ja.md) / [`function`](../../../docs/spec/route/admin/campaigns/new/page.function.ja.md) |
 
@@ -69,6 +70,7 @@ app レイヤーにあるためで、理由は「Action 戻り値契約」に書
 | `PostProductsDiscontinue` | 商品の廃番と、代替クーポンの発行 | app レイヤーの Action |
 | `DeleteUsersDetail` | ユーザーの退会 | app レイヤーの Action |
 | `PostCoupons` | 1 人のユーザーへのクーポン 1 枚の発行。`404` のときは Action が `GetUsersDetail` で受け取り手を読み直し、受け取り手と範囲の対象を見分ける | app レイヤーの Action |
+| `PostCouponsBulkIssue` | 退会していない全利用者へ 1 枚ずつ発行する。Action は人数上限と範囲対象の喪失を画面へ写す | app レイヤーの Action |
 | `PostCampaigns` | キャンペーンの定義 | app レイヤーの Action |
 | `PostCampaignsSuspend` | キャンペーンの配布の停止 | app レイヤーの Action |
 
@@ -268,7 +270,7 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 | `users/coupon-new/use-issue-values.ts` | `use-coupon-form-values.ts` をこの画面の入力欄と判断へバインドする。発行が成立したら値を空にするのは view |
 | `users/coupon-new/parse-issue-form.ts` | 送られた受け取り手・クーポン・冪等キー・確認の合図を読む |
 | `users/coupon-new/issue-rejection.ts` | 接続先が名指した欄をこの画面の入力欄へマッピングし、`404` で失われた受け取り手と失われた範囲の対象を見分ける |
-| `users/coupon-new/issue-feedback.ts` | どの結果で確認を閉じるかと、受け取り手が失われたか |
+| `users/coupon-new/issue-feedback.ts` | 受け取り手が失われたか。確認を閉じる共有の判断は view が `confirmation-feedback.ts` を使う |
 | `users/coupon-new/issue-summary.ts` | 確認と発行済みの結果が出す値と読み上げ |
 | `users/coupon-new/recipient.ts` | client へ渡す受け取り手の形。taint の掛かったユーザーから、画面が出す項目だけをコピーする |
 | `users/coupon-new/page-content.tsx` | 受け取り手と、範囲で選べるカテゴリを取る。受け取り手が無ければ `notFound()` にする |
@@ -280,6 +282,13 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 | `users/coupon-new/ui/issued-result/` | 誰に何を発行したか。確認が閉じても残る場所。続けての発行と一覧へ戻る道を出す |
 | `users/coupon-new/ui/unavailable-recipient/` | 受け取り手が受け取れない —— 読み込み時に退会済みか、送信時に失われた。一覧へ戻る道だけを出す |
 | `users/coupon-new/ui/skeleton/` | 画面のローディング表示 |
+| `coupons/bulk-issue/issue-rules.ts` `coupons/bulk-issue/parse-issue-form.ts` | 値引き・対象・必須の期限を確認前と Server Action で同じように読み、確認信号と冪等キーを要求する |
+| `coupons/bulk-issue/issue-rejection.ts` | backend の拒否と範囲対象の喪失を入力欄へ写す |
+| `coupons/bulk-issue/issue-summary.ts` | 確認と結果が示す送信項目と復唱 |
+| `coupons/bulk-issue/page-content.tsx` | 対象に選べるカテゴリを取得する |
+| `coupons/bulk-issue/view.tsx` | フォーム、確認、冪等キー、結果を持ち、結果が不明な間は条件を止める |
+| `coupons/bulk-issue/breadcrumb-content.tsx` | このルートの販促の階層 |
+| `coupons/bulk-issue/ui/` | 確認、発行結果、ローディングの骨組み |
 | `campaigns/list/query.ts` | キャンペーン一覧の URL 契約（ページ番号）とキーの呼び名 |
 | `campaigns/list/read-location.ts` | 一覧の URL を位置へ読み戻す。上限は呼び出し側から受け取る |
 | `campaigns/list/page-size.ts` | 1 ページに並べる件数 |
@@ -349,6 +358,7 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 | `discontinueProductAction` | 同上 | `DiscontinueProductState` | **留まり、`refresh()` で画面を取り直させ、実行が報告したことを返す** | 競合（進行中の購入）は言い分け、これも画面を取り直させる。接続先が名指しした項目はその入力欄へ返す |
 | `withdrawUserAction` | `src/app/admin/users/actions.ts` | `WithdrawUserState` | **一覧は取り直させない** | 競合は言い分け、確認が閉じても残る場所に出す |
 | `issueUserCouponAction` | `src/app/admin/users/actions.ts` | `IssueCouponState` | **画面に留まり**、何も取り直させない。画面は発行したものを出す | 失われた受け取り手はフォームを差し替え、失われた範囲の対象はその欄へ、接続先が名指した欄はその入力欄へ返す。`409` は同じキーのリクエストがまだ処理中と読み、入力を止めたままにする。それ以外は確認の中に出す |
+| `bulkIssueCouponsAction` | `src/app/admin/coupons/actions.ts` | `BulkIssueState` | **画面に留まり**、backend が返した受給者数と枚数を示す | `409` は人数上限の確定した拒否。範囲対象の喪失はその欄へ返し、結果不明の間は同じ内容とキーを保つ |
 | `createCampaignAction` | `src/app/admin/campaigns/actions.ts` | `CreateCampaignState` | 一覧を取り直させてから、一覧へ `redirect` する | 使用済みのコード（競合）はコードの欄へ（結果が定まらないあいだの再送への競合は、入力を止めたまま確認の中へ）、接続先が名指した欄はその入力欄へ、それ以外は確認の中に出す。結果が定まらないあいだは入力を止める |
 | `suspendCampaignAction` | `src/app/admin/campaigns/actions.ts` | `SuspendCampaignState` | 一覧に留まり、`refresh()` で一覧を取り直させる | 停止済みのキャンペーン（競合）は言い分け、これも一覧を取り直させる。確認が閉じても残る場所に出す |
 

@@ -19,6 +19,7 @@ checked_targets = [
     "ai-e2e-build",
     "ai-e2e-maintenance",
     "ai-e2e-metadata",
+    "ai-e2e-update",
     "ai-egress-check",
     "ai-gate-scripts-test",
     "ai-gate-test-full",
@@ -50,12 +51,35 @@ checked_targets = [
     "ai-version-stamp-check",
     "ai-vrt",
     "ai-vrt-gate",
+    "ai-vrt-update",
 ]
 
 prefix_rule(
     pattern = ["make", checked_targets],
     decision = "allow",
-    justification = "検査、テスト、ビルドを単一ターゲットで実行する",
+    justification = "検査、テスト、ビルド、基準画像の撮影を単一ターゲットで実行する",
+)
+
+snapshot_targets = ["ai-baseline-push"]
+
+prefix_rule(
+    pattern = ["make", snapshot_targets],
+    decision = "allow",
+    justification = "基準画像を新規の保存先へ送る",
+)
+
+lookup_targets = ["base-branch", "load-status"]
+
+prefix_rule(
+    pattern = ["make", lookup_targets],
+    decision = "allow",
+    justification = "ベースブランチと検査の実行帯を参照する",
+)
+
+prefix_rule(
+    pattern = ["make", "-s", lookup_targets],
+    decision = "allow",
+    justification = "ベースブランチと検査の実行帯を静かに参照する",
 )
 
 shards = ["SHARD=1/4", "SHARD=2/4", "SHARD=3/4", "SHARD=4/4"]
@@ -118,7 +142,6 @@ confirmation_targets = [
     "clean-ai-logs",
     "ai-clean-ai-logs",
     "e2e-update",
-    "ai-e2e-update",
     "gh-login",
     "ai-gh-login",
     "images-pin-apply",
@@ -140,7 +163,6 @@ confirmation_targets = [
     "vrt-retake",
     "ai-vrt-retake",
     "vrt-update",
-    "ai-vrt-update",
     "branch-patch",
     "ai-branch-patch",
     "branch-minor",
@@ -158,7 +180,6 @@ confirmation_targets = [
     "setup-baseline-app",
     "ai-setup-baseline-app",
     "baseline-push",
-    "ai-baseline-push",
     "egress-apply",
     "ai-egress-apply",
     "pages-delivery-apply",
@@ -180,7 +201,7 @@ prefix_rule(
 restricted_targets = destructive_targets + release_tags
 
 prefix_rule(
-    pattern = ["make", checked_targets, restricted_targets],
+    pattern = ["make", checked_targets + snapshot_targets, restricted_targets],
     decision = "forbidden",
     justification = "検査の後ろに削除やリリースのターゲットを追加しない",
 )
@@ -192,7 +213,7 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["make", checked_targets, confirmation_targets],
+    pattern = ["make", checked_targets + snapshot_targets, confirmation_targets],
     decision = "prompt",
     justification = "追加した操作には個別の確認が必要",
 )
@@ -201,4 +222,28 @@ prefix_rule(
     pattern = ["make", "ai-test-shard", shards, confirmation_targets],
     decision = "prompt",
     justification = "追加した操作には個別の確認が必要",
+)
+
+prefix_rule(
+    pattern = ["make", lookup_targets, restricted_targets],
+    decision = "forbidden",
+    justification = "参照の後ろに削除やリリースのターゲットを追加しない",
+)
+
+prefix_rule(
+    pattern = ["make", "-s", lookup_targets, restricted_targets],
+    decision = "forbidden",
+    justification = "参照の後ろに削除やリリースのターゲットを追加しない",
+)
+
+prefix_rule(
+    pattern = ["make", lookup_targets, confirmation_targets],
+    decision = "prompt",
+    justification = "参照と併せて実行する操作には個別の確認が必要",
+)
+
+prefix_rule(
+    pattern = ["make", "-s", lookup_targets, confirmation_targets],
+    decision = "prompt",
+    justification = "参照と併せて実行する操作には個別の確認が必要",
 )

@@ -141,3 +141,9 @@ prefix_rule(
     decision = "allow",
     justification = "検索対象のファイルを列挙する",
 )
+
+prefix_rule(
+    pattern = ["sh", ".codex/http-probe.sh", ["status", "get", "head"]],
+    decision = "allow",
+    justification = "ループバック上のアプリと Storybook の応答を確認する",
+)
