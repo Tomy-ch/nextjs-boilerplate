@@ -77,7 +77,7 @@ or filter it down to a character set that cannot form markup before passing it (
 | Workflow | File | Job name | Contents |
 | --- | --- | --- | --- |
 | Lint | `lint.yaml` | `lint` | Checks the whole repository except Markdown with biome (full profile) (scope is `files.includes` in `biome.json`) |
-| Markdown Lint | `md-lint.yaml` | `md-lint` | Runs markdownlint + mermaid diagram syntax + semantic checks of `.claude/**` (`skill-lint`) |
+| Markdown Lint | `md-lint.yaml` | `md-lint` | Runs markdownlint + mermaid diagram syntax + Claude instruction checks and Claude/Codex definition parity (`skill-lint`) |
 | Typecheck | `typecheck.yaml` | `typecheck` | Checks types with `tsc --noEmit` |
 | Test | `test.yaml` | `test` | Runs Vitest for the application itself (`src` / `docs-viewer` / `tokens` / `mocks`) with a 100% coverage hard gate, and octocov reports coverage, diff, and run time to the PR |
 | Scripts Check | `scripts-check.yaml` | `scripts-check` | Runs Vitest for the helper scripts (`scripts/**`) at 100% coverage, and applies the export-to-describe 1:1 gate across the whole repository |

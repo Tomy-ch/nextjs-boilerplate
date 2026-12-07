@@ -1076,3 +1076,5 @@
 "src/features/admin/users/coupon-new/issue-feedback.ts" = "2026-12-07"
 "src/features/admin/users/coupon-new/view.tsx" = "2026-12-07"
 "scripts/baseline-store/index.ts" = "2026-12-07"
+"scripts/skill-lint/parity.ts" = "2026-12-07"
+"scripts/skill-lint/parity.test.ts" = "2026-12-07"
