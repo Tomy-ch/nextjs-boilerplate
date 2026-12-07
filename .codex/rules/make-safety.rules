@@ -58,6 +58,20 @@ prefix_rule(
     justification = "検査、テスト、ビルドを単一ターゲットで実行する",
 )
 
+lookup_targets = ["base-branch", "load-status"]
+
+prefix_rule(
+    pattern = ["make", lookup_targets],
+    decision = "allow",
+    justification = "ベースブランチと検査の実行帯を参照する",
+)
+
+prefix_rule(
+    pattern = ["make", "-s", lookup_targets],
+    decision = "allow",
+    justification = "ベースブランチと検査の実行帯を静かに参照する",
+)
+
 shards = ["SHARD=1/4", "SHARD=2/4", "SHARD=3/4", "SHARD=4/4"]
 
 prefix_rule(
@@ -201,4 +215,28 @@ prefix_rule(
     pattern = ["make", "ai-test-shard", shards, confirmation_targets],
     decision = "prompt",
     justification = "追加した操作には個別の確認が必要",
+)
+
+prefix_rule(
+    pattern = ["make", lookup_targets, restricted_targets],
+    decision = "forbidden",
+    justification = "参照の後ろに削除やリリースのターゲットを追加しない",
+)
+
+prefix_rule(
+    pattern = ["make", "-s", lookup_targets, restricted_targets],
+    decision = "forbidden",
+    justification = "参照の後ろに削除やリリースのターゲットを追加しない",
+)
+
+prefix_rule(
+    pattern = ["make", lookup_targets, confirmation_targets],
+    decision = "prompt",
+    justification = "参照と併せて実行する操作には個別の確認が必要",
+)
+
+prefix_rule(
+    pattern = ["make", "-s", lookup_targets, confirmation_targets],
+    decision = "prompt",
+    justification = "参照と併せて実行する操作には個別の確認が必要",
 )
