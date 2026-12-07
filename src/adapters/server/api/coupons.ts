@@ -5,15 +5,17 @@ import type { z } from "zod";
 
 import { getLogger, reportQuietly } from "@/logging/logging.server";
 import { type CartCoupon, type HeldCoupon, toCouponId } from "@/model/coupon/coupon";
+import type { CouponBulkIssueDraft, CouponBulkIssueResult } from "@/model/coupon/coupon-bulk-issue";
 import type { CouponIssueDraft } from "@/model/coupon/coupon-issue-draft";
 import type { UserId } from "@/model/user/user";
 
 import {
   GetCartsMeCouponsResponse,
   GetUsersMeCouponsResponse,
+  PostCouponsBulkIssueResponse,
   PostCouponsResponse,
 } from "../../gen/api/endpoints.zod";
-import type { CouponsPostRequest } from "../../gen/api/model";
+import type { CouponBulkIssuePostRequest, CouponsPostRequest } from "../../gen/api/model";
 import { IDEMPOTENCY_KEY_HEADER } from "../http/request";
 import { getUserScopedClient } from "../http/user-scoped-client";
 import { toCouponDiscount, toCouponDiscountInput } from "./coupon-discount";
@@ -146,4 +148,34 @@ export async function issueCoupon(
     idempotent: true,
     schema: PostCouponsResponse,
   });
+}
+
+/** 全利用者への一括発行を送信し、backend が確定した件数と日時を返す。
+ * @param draft - 共通して発行するクーポンの条件
+ * @param idempotencyKey - 同じ発行の再送を識別するキー
+ * @returns 発行日時、期限、受給者数と発行枚数
+ */
+export async function bulkIssueCoupons(
+  draft: CouponBulkIssueDraft,
+  idempotencyKey: string,
+): Promise<CouponBulkIssueResult> {
+  const wire = await getUserScopedClient().request({
+    path: "/v1/coupons/bulk-issue",
+    method: "POST",
+    headers: { [IDEMPOTENCY_KEY_HEADER]: idempotencyKey },
+    body: {
+      discount: toCouponDiscountInput(draft.discount),
+      scope: toCouponScopeInput(draft.scope),
+      expiresAt: draft.expiresAt.toISOString(),
+    } satisfies CouponBulkIssuePostRequest,
+    idempotent: true,
+    schema: PostCouponsBulkIssueResponse,
+  });
+
+  return {
+    issuedAt: wire.issuedAt,
+    expiresAt: wire.expiresAt,
+    recipientCount: wire.recipientCount,
+    issuedCouponCount: wire.issuedCouponCount,
+  };
 }
