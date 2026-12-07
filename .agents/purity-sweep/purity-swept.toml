@@ -1078,3 +1078,4 @@
 "scripts/baseline-store/index.ts" = "2026-12-07"
 "scripts/skill-lint/parity.ts" = "2026-12-07"
 "scripts/skill-lint/parity.test.ts" = "2026-12-07"
+".codex/http-probe.sh" = "2026-12-08"
