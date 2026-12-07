@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-// エージェントへの指示面 —— `.claude/**` のスキル / エージェント定義と、その頂点に在る `AGENTS.md`
-// —— を意味的に検査する lint スクリプト。対訳の構造の検査だけは、追跡されている全 `*.ja.md` に及ぶ。
+// `.claude/**` の指示と `AGENTS.md` を検査し、`parity.ts` で `.codex/**` の定義名との対応を調べる。
+// 対訳の構造の検査だけは、追跡されている全 `*.ja.md` に及ぶ。
 // markdownlint は体裁しか見ず、書いてある内容が実態と合っているかは見ない。
 // スキル定義はエージェントの挙動を決める指示書であり、腐った参照はそのまま誤った手順の実行につながる。
 //
@@ -20,6 +20,7 @@ import {
   parseFrontmatterKeys,
   splitFrontmatter,
 } from "./document-structure.js";
+import { checkParity, checkSkillEntryPoints, PARITY_EXCEPTIONS } from "./parity.js";
 import {
   expandBraces,
   isTooComplex,
@@ -45,6 +46,8 @@ const REPO_ROOT = process.cwd();
 const CLAUDE_DIR = ".claude";
 const SKILLS_DIR = path.join(CLAUDE_DIR, "skills");
 const AGENTS_DIR = path.join(CLAUDE_DIR, "agents");
+const CODEX_SKILLS_DIR = path.join(".codex", "skills");
+const CODEX_AGENTS_DIR = path.join(".codex", "agents");
 
 // ファイル索引・参照検査から外すディレクトリ（VCS 内部 / 外部依存 / 生成物 / 実行時成果物）。
 const EXCLUDE_DIRS = new Set([".git", "node_modules", ".next", "tmp", "graphify-out"]);
@@ -86,13 +89,14 @@ const MAX_LINE_LENGTH = 4096;
  *
  * @remarks
  * **緑は「同期済み」ではない。**ここが見ているのは形（frontmatter の鍵、対訳の見出し列の 1:1、
- * 参照するパスと make ターゲットの実在）であって、中身ではありません。黙って通すと、**形が
+ * Claude/Codex の定義名、参照するパスと make ターゲットの実在）であって、中身ではありません。黙って通すと、**形が
  * 揃っているだけの対訳と、通るはずの無い手順が「検査済み」として並びます**。
  *
  * 撤去条件は、その形を機械で見られるようになった時点。見られないなら、ここに残す。
  */
 const UNCHECKED = [
   "対訳が canonical と同じことを言っているか（見出しの列は 1:1 でも、中身は乖離しうる）",
+  "Claude と Codex の手順・意味が一致するか（名前の対応だけを検査）",
   "本文の手順が実際に通るか",
   "消えた節や見出しを指したままの参照",
 ];
@@ -612,8 +616,18 @@ function checkReferences(rel: string): void {
   }
 }
 
+/**
+ * Claude の設定下にある Markdown を列挙する。
+ *
+ * @returns 存在する検査対象のリポジトリ相対パス。
+ */
 function collectClaudeMarkdown(): string[] {
   const out: string[] = [];
+  /**
+   * 対象ディレクトリ内の Markdown を収集する。
+   *
+   * @param dir 走査するディレクトリ。
+   */
   const walk = (dir: string) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const abs = path.join(dir, entry.name);
@@ -628,17 +642,32 @@ function collectClaudeMarkdown(): string[] {
     }
   };
   const abs = path.join(REPO_ROOT, CLAUDE_DIR);
-  if (!fs.existsSync(abs)) {
-    console.error(
-      `✘ skill-lint: ${CLAUDE_DIR}/ が見つかりません（リポジトリルートで実行してください）`,
-    );
-    process.exit(2);
-  }
+  if (!fs.existsSync(abs)) return [];
   walk(abs);
   return out.sort();
 }
 
 const skillDirs = listDirs(SKILLS_DIR);
+const inspectAgentAssets = fs.existsSync(path.join(REPO_ROOT, CLAUDE_DIR));
+const codexSkillDirs = inspectAgentAssets ? listDirs(CODEX_SKILLS_DIR) : [];
+if (inspectAgentAssets) {
+  for (const finding of checkParity("skill", skillDirs, codexSkillDirs, PARITY_EXCEPTIONS)) {
+    const directory = finding.side === "claude" ? SKILLS_DIR : CODEX_SKILLS_DIR;
+    report(path.join(directory, finding.name), 1, "parity", finding.message);
+  }
+  for (const finding of checkSkillEntryPoints(
+    "codex",
+    codexSkillDirs,
+    (name) =>
+      fs
+        .statSync(path.join(REPO_ROOT, CODEX_SKILLS_DIR, name, "SKILL.md"), {
+          throwIfNoEntry: false,
+        })
+        ?.isFile() === true,
+  )) {
+    report(path.join(CODEX_SKILLS_DIR, finding.name), 1, "structure", finding.message);
+  }
+}
 for (const name of skillDirs) {
   const canonicalRel = path.join(SKILLS_DIR, name, "SKILL.md");
   if (!fs.existsSync(path.join(REPO_ROOT, canonicalRel))) {
@@ -655,6 +684,30 @@ const agentFiles = fs.existsSync(path.join(REPO_ROOT, AGENTS_DIR))
       .filter((name) => name.endsWith(".md") && !isMirror(name))
       .sort()
   : [];
+const codexAgentFiles =
+  inspectAgentAssets && fs.existsSync(path.join(REPO_ROOT, CODEX_AGENTS_DIR))
+    ? fs
+        .readdirSync(path.join(REPO_ROOT, CODEX_AGENTS_DIR))
+        .filter(
+          (name) =>
+            name.endsWith(".toml") &&
+            fs
+              .statSync(path.join(REPO_ROOT, CODEX_AGENTS_DIR, name), { throwIfNoEntry: false })
+              ?.isFile() === true,
+        )
+        .sort()
+    : [];
+if (inspectAgentAssets) {
+  for (const finding of checkParity(
+    "agent",
+    agentFiles.map((file) => file.replace(/\.md$/, "")),
+    codexAgentFiles.map((file) => file.replace(/\.toml$/, "")),
+    PARITY_EXCEPTIONS,
+  )) {
+    const directory = finding.side === "claude" ? AGENTS_DIR : CODEX_AGENTS_DIR;
+    report(path.join(directory, finding.name), 1, "parity", finding.message);
+  }
+}
 for (const file of agentFiles) {
   const rel = path.join(AGENTS_DIR, file);
   checkFrontmatter(rel, readFile(rel), file.replace(/\.md$/, ""));
