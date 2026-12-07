@@ -14,6 +14,7 @@ const meta = {
   parameters: {
     layout: "centered",
     docs: {
+      story: { inline: false, iframeHeight: 240 },
       description: {
         component: [
           "商品をカートへ入れる操作です。**カートの中身はバックエンドが持ち**、入った結果は同じ往復で描き直される脇の領域と header の点数に現れます。",

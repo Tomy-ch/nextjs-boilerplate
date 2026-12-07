@@ -15,6 +15,7 @@ const meta = {
   parameters: {
     layout: "centered",
     docs: {
+      story: { inline: false, iframeHeight: 180 },
       description: {
         component: [
           "明細 1 行の数量を動かす操作です。押した先の数量をそのまま送るため、",
