@@ -12,6 +12,7 @@ path=$3
 
 case "$port" in
     ''|*[!0123456789]*) exit 2 ;;
+    *) ;;
 esac
 if [ "${#port}" -gt 5 ] || [ "$port" -lt 1 ] || [ "$port" -gt 65535 ]; then
     exit 2
