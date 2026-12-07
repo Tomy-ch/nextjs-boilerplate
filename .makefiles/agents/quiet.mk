@@ -15,7 +15,7 @@ AI_LOG_DIR ?= tmp/ai-logs
 # （明示ルールがパターンルールより優先されるので壊れはしないが、読み手が迷う）。
 ai-%:
 	@mkdir -p $(AI_LOG_DIR)
-	@$(MAKE) --no-print-directory $* >$(AI_LOG_DIR)/$*.txt 2>&1; \
+	@$(MAKE) --no-print-directory $* $(if $(filter baseline-push,$*),BASELINE_CREATE_ONLY=1) >$(AI_LOG_DIR)/$*.txt 2>&1; \
 	status=$$?; \
 	if [ $$status -ne 0 ]; then \
 		echo "$(AI_LOG_DIR)/$*.txt を読んでください（make $* が exit $$status で失敗）"; \

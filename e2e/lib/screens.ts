@@ -211,6 +211,12 @@ export const SCREENS: readonly ScreenDeclaration[] = [
     signedIn: "admin",
   },
   {
+    route: "/admin/coupons/bulk-issue",
+    name: "admin-coupon-bulk-issue",
+    path: "/admin/coupons/bulk-issue",
+    signedIn: "admin",
+  },
+  {
     route: "/admin/inquiries",
     name: "admin-inquiries",
     path: "/admin/inquiries",

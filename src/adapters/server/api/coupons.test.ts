@@ -238,6 +238,7 @@ async function loadIssueCoupon() {
   const [module, errors] = await Promise.all([import("./coupons"), import("@/errors/app-error")]);
 
   return {
+    bulkIssueCoupons: module.bulkIssueCoupons,
     issueCoupon: module.issueCoupon,
     kindOfIssue: async (run: () => Promise<unknown>): Promise<string | undefined> => {
       try {
@@ -321,5 +322,52 @@ describe("issueCoupon", () => {
     await expect(kindOfIssue(() => issueCoupon(RECIPIENT, issueDraft, "key"))).resolves.toBe(
       ErrorKind.VALIDATION,
     );
+  });
+});
+
+describe("bulkIssueCoupons", () => {
+  const bulkUrl = `${COUPONS_URL}/bulk-issue`;
+  const draft = {
+    discount: issueDraft.discount,
+    scope: issueDraft.scope,
+    expiresAt: issueDraft.expiresAt,
+  };
+  const response = {
+    issuedAt: "2026-10-01T00:00:00Z",
+    expiresAt: "2026-12-31T14:59:59Z",
+    recipientCount: 1204,
+    issuedCouponCount: 1204,
+  };
+
+  it("同一条件と冪等キーを送って人数、枚数、日時を返す", async () => {
+    const requests = serveWrite("post", bulkUrl, response);
+    const { bulkIssueCoupons } = await loadIssueCoupon();
+
+    await expect(bulkIssueCoupons(draft, "bulk-key")).resolves.toEqual(response);
+    await expect(requests[0]?.json()).resolves.toEqual({
+      discount: { kind: "rate", value: "0.15", maxAmount: 2000 },
+      scope: { kind: "all", targetId: null },
+      expiresAt: "2026-12-31T14:59:59.000Z",
+    });
+    expect(requests[0]?.headers.get("Idempotency-Key")).toBe("bulk-key");
+  });
+
+  it("受給者0人の応答を0人と0枚のまま返す", async () => {
+    serveWrite("post", bulkUrl, { ...response, recipientCount: 0, issuedCouponCount: 0 });
+    const { bulkIssueCoupons } = await loadIssueCoupon();
+    await expect(bulkIssueCoupons(draft, "bulk-key")).resolves.toMatchObject({
+      recipientCount: 0,
+      issuedCouponCount: 0,
+    });
+  });
+
+  it.each([
+    { status: 404, kind: ErrorKind.NOT_FOUND },
+    { status: 409, kind: ErrorKind.CONFLICT },
+    { status: 422, kind: ErrorKind.VALIDATION },
+  ])("HTTP $status を $kind のまま返す", async ({ status, kind }) => {
+    serveStatus("post", bulkUrl, status);
+    const { bulkIssueCoupons, kindOfIssue } = await loadIssueCoupon();
+    await expect(kindOfIssue(() => bulkIssueCoupons(draft, "bulk-key"))).resolves.toBe(kind);
   });
 });

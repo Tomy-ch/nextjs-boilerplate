@@ -33,6 +33,8 @@ export const ADMIN_CAMPAIGN_LIST_PATH = "/admin/campaigns";
 /** キャンペーンを定義する画面のパス。 */
 export const ADMIN_CAMPAIGN_NEW_PATH = `${ADMIN_CAMPAIGN_LIST_PATH}/new`;
 
+export const ADMIN_BULK_ISSUE_PATH = "/admin/coupons/bulk-issue";
+
 /** 商品を作る画面のパス。 */
 export const ADMIN_PRODUCT_NEW_PATH = `${ADMIN_PRODUCT_LIST_PATH}/new`;
 

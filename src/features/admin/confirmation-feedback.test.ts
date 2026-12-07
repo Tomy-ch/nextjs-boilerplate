@@ -8,7 +8,7 @@ import {
   succeededActionState,
 } from "@/model/action-state";
 
-import { failuresOf, fieldMessagesOf } from "./confirmation-feedback";
+import { closesConfirmation, failuresOf, fieldMessagesOf } from "./confirmation-feedback";
 
 type Field = "name" | "note";
 
@@ -25,6 +25,18 @@ function failed(options: { formError?: string | null; fieldErrors?: FieldErrors<
 function closesOnFieldErrors(state: State): boolean {
   return state.status === "error" && Object.keys(state.fieldErrors ?? {}).length > 0;
 }
+
+describe("closesConfirmation", () => {
+  it("成功と欄を名指しした拒否で閉じる", () => {
+    expect(closesConfirmation(succeeded)).toBe(true);
+    expect(closesConfirmation(failed({ fieldErrors: { name: ["訂正"] } }))).toBe(true);
+  });
+
+  it("全体の拒否と未送信では閉じない", () => {
+    expect(closesConfirmation(failed({ formError: "混雑" }))).toBe(false);
+    expect(closesConfirmation(idle)).toBe(false);
+  });
+});
 
 describe("failuresOf", () => {
   // ----- 正常系 -----
