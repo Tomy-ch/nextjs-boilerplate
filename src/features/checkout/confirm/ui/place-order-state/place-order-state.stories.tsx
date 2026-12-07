@@ -40,6 +40,7 @@ const meta = {
   parameters: {
     layout: "padded",
     docs: {
+      story: { inline: false, iframeHeight: 420 },
       description: {
         component: [
           "確定の送信状態を、画面に 1 つだけ置く器です。**同じ集計を 2 か所に描く**（脇に貼り付く姿と下端の帯）",
