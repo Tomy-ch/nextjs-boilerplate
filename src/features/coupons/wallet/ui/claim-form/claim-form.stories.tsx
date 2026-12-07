@@ -130,7 +130,7 @@ export const Malformed: Story = {
     await claim("WELCOME-2026")(context);
     const canvas = within(context.canvasElement);
     await canvas.findByText("受け取りを受け付けられませんでした。画面を読み込み直してください。");
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    canvas.getByRole("button", { name: "受け取る" }).focus();
   },
 };
 
