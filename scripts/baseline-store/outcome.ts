@@ -97,9 +97,10 @@ function composeImageTable(input: RetakeOutcomeInput): string[] {
     const before = unpaired.has(path)
       ? "前が無い"
       : `[前](https://github.com/${input.storeRepository}/blob/${input.before}/${path})`;
+    const classification = isReported(path) ? "比較で報告済み" : "全数撮影に伴う変更";
 
     return input.fullRetake
-      ? `| \`${path}\` | ${isReported(path) ? "比較で報告済み" : "全数撮影に伴う変更"} | ${before} | ${after} |`
+      ? `| \`${path}\` | ${classification} | ${before} | ${after} |`
       : `| \`${path}\` | ${before} | ${after} |`;
   });
   const headings = input.fullRetake
