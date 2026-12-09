@@ -72,7 +72,7 @@ This follows, in request order, how SSR, the browser's fetches and the backend b
 5. **Browser-side instrumentation** — after `Telemetry` mounts, it loads `adapters/client/telemetry/browser-tracer.ts` with a **dynamic import** and calls `startBrowserTracing(traceparent)`. It registers a `WebTracerProvider` and, with `FetchInstrumentation`, turns **every `fetch`** (fetches to the BFF, and the RSC requests the router issues for navigation and prefetching) into spans
 6. **Choosing the parent** — **the browser does not start its own trace.** `DocumentRootContextManager` returns the context of the handed-over `traceparent` only when "nothing encloses the context". The instrumentation wrapping `fetch` takes its parent from the active context at call time, so every request becomes a child of the request that built the screen
 7. **Relay** — browser spans are serialized to OTLP JSON by `BatchSpanProcessor` → `relayExporter` and sent with `navigator.sendBeacon` to the same-origin `/api/telemetry/traces`. `forceFlush` runs just before the screen becomes `hidden`
-8. **On to the collector** — `adapters/server/telemetry/browser-traces.ts` validates only the shape of the envelope, overwrites `service.name`, replaces redacted attributes with the censor value, and then POSTs **without reinterpreting** to the `/v1/traces` of the collector the server-side configuration knows
+8. **On to the collector** — `adapters/server/telemetry/browser-traces.ts` validates the shape of the envelope, overwrites `service.name`, redacts span attributes, and POSTs to the collector's `/v1/traces`
 
 In an execution where no `traceparent` is handed over (a statically generated screen), the context in 6 becomes `ROOT_CONTEXT` and a new trace starts in the browser. This is by design, not a defect — there is no request that could be the parent in the first place.
 
@@ -85,7 +85,7 @@ The browser is not allowed to call the collector directly, so a same-origin Rout
 | Endpoint | What it receives | Source of the contract | Receiving side |
 | --- | --- | --- | --- |
 | `POST /api/telemetry` | Reports in a shape this repository decided (Web Vitals / exceptions). The type is `adapters/http/telemetry-report.ts` | This repository | `browser-telemetry.ts` validates with zod and moves it onto a signal |
-| `POST /api/telemetry/traces` | OTLP `resourceSpans` as is | OTel | `browser-traces.ts` validates only the envelope and forwards without reinterpreting |
+| `POST /api/telemetry/traces` | OTLP `resourceSpans` | OTel | `browser-traces.ts` validates the envelope and applies relay redaction before forwarding |
 
 They are split in two not because the contents differ but because **the sources of the contracts differ**. One can be changed for this side's convenience; the other cannot.
 
@@ -145,7 +145,7 @@ The table of names to redact is **one: `REDACTED_FIELD_NAMES` in `src/logging/lo
 
 **Redact by name, ignore the shape of the value.** The span side applies it at the relay because that is the only place everything passes through — applying it in the browser would still leave the sender able to swap it out.
 
-The query is not dropped. Putting a value that must be kept secret into the query is itself the mistake, and redacting it in the trace protects nothing. However, **it is not put into the span name** — this is not a secrecy requirement but an aggregation one: conditions differ per request, so including them in the name scatters one path across different names. On the browser side, `nameByPath` renames to `<method> <pathname>` and puts `url.path` in an attribute. The default instrumentation keeps the URL including the query in `url.full`, so read that when tracing individual requests.
+On the browser side, `nameByPath` renames spans to `<method> <pathname>` and sets `url.path`. The fetch instrumentation includes the query in `url.full` when it sends the span to the BFF. Before export to the collector, the relay strips the query from that attribute under the browser telemetry rule in [0081](../adr/0081-observability-logging.md).
 
 ## No Vendor SDK in the Inner Layers
 

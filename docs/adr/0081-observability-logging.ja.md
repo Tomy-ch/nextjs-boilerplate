@@ -34,8 +34,9 @@ logging は **抽象 `Logger` interface(ctx-native・実装ライブラリを隠
 - resource attribute は **公式 semconv のみ**(`service.name` / `deployment.environment.name` / `service.version` 等)。custom / vendor-specific キーを typed config に入れない
 - W3C `TraceContext` + `Baggage` を伝播規約とする(サービス境界越えの trace 伝播)。外向き `fetch` への注入先は **backend API の origin に限定**し、IdP など別の接続先へ `Baggage` を渡さない
 - **span にもログと同じ redaction を掛ける**(上記 1 の PII / token / password 規則は span 属性と span 名の双方に及ぶ)。
-- **query 文字列は span から落とさない。** 秘匿すべき値を query へ載せていること自体が誤りであり、そこに置いた時点でブラウザーの履歴・リファラー・経路上のアクセスログへ残っている。trace で伏せても守るものが無く、代わりに「どの条件のリクエストが遅いか」を追えなくする。
-- **span 名には query を載せない。** これは秘匿ではなく**集約**の要求である —— 条件はリクエストごとに違うので、名前に含めると同じ経路のリクエストが別の名前へ散り、名前を単位にした集計が成り立たなくなる。条件そのものは属性(`url.full` / `url.query`)に残るので、1 件ずつ辿るときは読める。
+- **サーバー側の span は、個別のリクエストを調査できるよう属性（`url.full` / `url.query`）にクエリを残す。** URL はアクセスログやリファラーにも渡りうるため、秘匿すべき値はリクエスト URL に載せない。
+- **span 名からクエリを除く。** 同じ経路へのリクエストを同じ名前で集約するためである。
+- **BFF 中継は、ブラウザーが作った span の `url.full` からクエリを除いて OTLP へ送る。** ブラウザーのリクエストには、collector での診断に不要な利用者の入力値が入りうる。経路は span 名と `url.path` で調査できる。
 
 ### 3. シグナル別 config gating
 
@@ -54,7 +55,7 @@ logging は **抽象 `Logger` interface(ctx-native・実装ライブラリを隠
 
 - **サーバー側(Node runtime)**: 上記 1〜4 の pino + otel-js 相当を適用。serverless では長寿命 exporter を前提にせず、リクエスト境界での flush / OTLP 送信を基本とする
 - **ブラウザー側テレメトリは BFF 中継を seam とする**: クライアントで計測した値は **`/api/*`(BFF)経由でサーバーへ送り、サーバー側で OTLP export** する(ブラウザーから直接 SaaS / collector へ送らない)。これは [0030](0030-environment-variable-management.ja.md) の「secret を `NEXT_PUBLIC_` に出さない」「BFF runtime config」と整合し、vendor lock-in も避ける。vendor SDK を使う場合も、ブラウザー→SaaS の直送でなく **自ドメイン `/api/*` 経由のリレー**でこの seam を保つ
-- **ブラウザー側も OTel の SDK で計装する**: ブラウザーは自分で span を作り、それを上記の中継へ流す。中継が受けるのは OTLP そのもので、サーバーは読み替えずに collector へ渡す。**送り先だけがブラウザーから見えない** —— collector の endpoint も資格情報もサーバー側に留まり、seam は変わらない。ブラウザーは自分の trace を始めず、サーバーが配った `traceparent` を親に取る(これが無いと、ブラウザー発の記録は中継リクエストの span に紐づき、測定が起きていないリクエストと親子になる)。**計装は最初のレンダリングの後に読み込む** —— 計測のための資材を初期の読み込みへ載せると、測っている当のものを悪くする
+- **ブラウザー側も OTel の SDK で計装する。** ブラウザーは span を作り、上記の中継へ流す。中継は OTLP を受け取り、属性に中継の規則を適用して collector へ渡す。collector の endpoint と資格情報はサーバー側に留める。ブラウザーは自分の trace を始めず、サーバーが配った `traceparent` を親に取る(これが無いと、ブラウザー発の記録は中継リクエストの span に紐づき、測定が起きていないリクエストと親子になる)。**計装は最初のレンダリングの後に読み込む** —— 計測のための資材を初期の読み込みへ載せると、測っている当のものを悪くする
 
 ### 6. 観測性バックエンド = OTLP/OTel(vendor-neutral・vendor SDK 非同梱)
 

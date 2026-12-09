@@ -23,7 +23,7 @@
 | [`route-pattern.ts`](route-pattern.ts) | `unit` | パスから route の型を復元する |
 | [`browser-tracer.ts`](browser-tracer.ts) | `unit` | OTel の provider と計装を組み立てて登録する。実送信は SDK が持つ |
 
-**span の名前にクエリを含めません。** 要求ごとに条件が違うため、含めると同じ経路への要求が別の名前へ散ります（[0082](../../../../docs/adr/0082-client-observability.ja.md)）。クエリを含む URL はデフォルトの計装が `url.full` 属性へ残すため、1 件ずつ辿るときはそちらを読みます。
+**span の名前にクエリを含めません。** 要求ごとに条件が違うため、含めると同じ経路への要求が別の名前へ散ります（[0082](../../../../docs/adr/0082-client-observability.ja.md)）。既定の計装は、BFF へ span を送るときに `url.full` にクエリを含めます。中継は collector へ送る前に [0081](../../../../docs/adr/0081-observability-logging.ja.md) のブラウザー span の伏せ字規則を適用します。
 
 ## 受け入れるもの
 

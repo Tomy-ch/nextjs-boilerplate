@@ -23,7 +23,7 @@ is done by OTel's instrumentation; the code in this directory holds only assembl
 | [`route-pattern.ts`](route-pattern.ts) | `unit` | Restores the route pattern from a path |
 | [`browser-tracer.ts`](browser-tracer.ts) | `unit` | Assembles and registers the OTel provider and instrumentation. The SDK does the actual sending |
 
-**Span names do not include the query.** Conditions differ per request, so including them scatters requests to the same route across different names ([0082](../../../../docs/adr/0082-client-observability.md)). The default instrumentation keeps the URL including the query in the `url.full` attribute, so read that when tracing individual requests.
+**Span names do not include the query.** Conditions differ per request, so including them scatters requests to the same route across different names ([0082](../../../../docs/adr/0082-client-observability.md)). The default instrumentation includes the query in `url.full` when sending the span to the BFF. The relay applies the browser span redaction rule in [0081](../../../../docs/adr/0081-observability-logging.md) before collector export.
 
 ## What Belongs Here
 

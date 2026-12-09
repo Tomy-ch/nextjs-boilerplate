@@ -5,6 +5,7 @@ import {
   ATTR_EXCEPTION_TYPE,
   ATTR_HTTP_RESPONSE_STATUS_CODE,
   ATTR_SERVICE_NAME,
+  ATTR_URL_FULL,
 } from "@opentelemetry/semantic-conventions";
 import { z } from "zod";
 
@@ -48,8 +49,7 @@ export type TraceExport = z.infer<typeof TraceExport>;
  * 中継が受け取った本体を、OTLP の封筒として検証する。
  *
  * @remarks
- * 中身の span までは見ません。読み替えずにそのまま collector へ渡すので、**この境界が確かめるのは
- * 封筒の形と大きさだけ**です。span の妥当性は受け取る collector が判断します。
+ * 中継が扱うエンベロープの形を確かめます。OTLP としての span の妥当性は collector が判断します。
  *
  * @param value - 読み込まれた本体
  * @returns OTLP の封筒に見えない本体では `undefined`
@@ -113,7 +113,7 @@ function reportFailure(fields: LogFields): void {
 }
 
 /**
- * 伏せる名前を持つ span の属性を censor へ置き換える。
+ * collector に渡す前に、ブラウザ span の属性から伏せる情報を除く。
  *
  * @remarks
  * **ここで掛けるのは、ここが全部を通る唯一の場所だからです。** ブラウザ側で掛けても、送信者は
@@ -122,11 +122,8 @@ function reportFailure(fields: LogFields): void {
  * **名前の表は `logging` が持ちます。** ログと span へ同じ redaction を掛けるので、表が 2 つに
  * 割れると片方だけが緩みます。
  *
- * **値の中身は見ません。** 上流や第三者が組んだ URL の中まで洗い出すことは表現層の設計目標に
- * 入れていません。名前で持ち回っている限り効き、そうでないものは元の設計が誤っています。
- *
  * @param traces - 伏せる対象を含みうる OTLP 封筒
- * @returns 伏せる名前の属性を censor へ置き換えた OTLP 封筒
+ * @returns 伏せ字と URL クエリの除去を適用した OTLP 封筒
  */
 function redactAttributes(traces: TraceExport): TraceExport {
   return {
@@ -137,7 +134,9 @@ function redactAttributes(traces: TraceExport): TraceExport {
         ...scopeSpan,
         spans: scopeSpan.spans?.map((item) => ({
           ...item,
-          attributes: item.attributes?.map(censorSecret),
+          attributes: item.attributes?.map((spanAttribute) =>
+            redactUrlQuery(censorSecret(spanAttribute)),
+          ),
         })),
       })),
     })),
@@ -154,6 +153,30 @@ function censorSecret(item: z.infer<typeof attribute>): z.infer<typeof attribute
   return REDACTED_FIELD_NAMES.includes(item.key.toLowerCase())
     ? { ...item, value: { stringValue: REDACTED } }
     : item;
+}
+
+/**
+ * span の `url.full` からクエリだけを除く。
+ *
+ * @param item - 検査する OTLP 属性
+ * @returns URL が文字列ならクエリを除いた属性、それ以外は元の属性
+ */
+function redactUrlQuery(item: z.infer<typeof attribute>): z.infer<typeof attribute> {
+  const { value } = item;
+  if (
+    item.key !== ATTR_URL_FULL ||
+    typeof value !== "object" ||
+    value === null ||
+    !("stringValue" in value) ||
+    typeof value.stringValue !== "string"
+  ) {
+    return item;
+  }
+
+  return {
+    ...item,
+    value: { ...value, stringValue: value.stringValue.replace(/^([^?#]*)\?[^#]*/, "$1") },
+  };
 }
 
 /**

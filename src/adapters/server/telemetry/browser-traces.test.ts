@@ -168,6 +168,70 @@ describe("forwardTraceExport", () => {
     });
   });
 
+  it.each([
+    [
+      "https://example.test/api/addresses?postalCode=000-0000",
+      "https://example.test/api/addresses",
+    ],
+    ["https://example.test/api/a%3Fb?q=1#view", "https://example.test/api/a%3Fb#view"],
+    ["https://example.test/api/addresses?", "https://example.test/api/addresses"],
+    ["https://example.test/api/addresses", "https://example.test/api/addresses"],
+    [
+      "https://example.test/api/addresses#view?tab=1",
+      "https://example.test/api/addresses#view?tab=1",
+    ],
+  ])("ブラウザ span の URL %s からクエリだけを除いて転送する", async (url, expected) => {
+    const fetchImpl = stubFetch(200);
+    const addressSpan = { ...span, name: "GET /api/addresses" };
+    const pathAttribute = { key: "url.path", value: { stringValue: "/api/addresses" } };
+    const attributes = [
+      { key: "url.full", value: { stringValue: url } },
+      pathAttribute,
+      { key: "token", value: { stringValue: "fixture" } },
+    ];
+
+    await forwardTraceExport({
+      resourceSpans: [{ scopeSpans: [{ spans: [{ ...addressSpan, attributes }] }] }],
+    });
+
+    expect(sentBody(fetchImpl)).toMatchObject({
+      resourceSpans: [
+        {
+          scopeSpans: [
+            {
+              spans: [
+                {
+                  ...addressSpan,
+                  attributes: [
+                    { key: "url.full", value: { stringValue: expected } },
+                    pathAttribute,
+                    { key: "token", value: { stringValue: "[REDACTED]" } },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+  });
+
+  it.each([null, { intValue: "12" }, { stringValue: 12 }, undefined])(
+    "文字列の URL を持たない属性の形を保つ",
+    async (value) => {
+      const fetchImpl = stubFetch(200);
+      const attributes = [value === undefined ? { key: "url.full" } : { key: "url.full", value }];
+
+      await forwardTraceExport({
+        resourceSpans: [{ scopeSpans: [{ spans: [{ ...span, attributes }] }] }],
+      });
+
+      expect(sentBody(fetchImpl)).toMatchObject({
+        resourceSpans: [{ scopeSpans: [{ spans: [{ ...span, attributes }] }] }],
+      });
+    },
+  );
+
   it("ブラウザが名乗った service 名を捨てる", async () => {
     const fetchImpl = stubFetch(200);
 
