@@ -51,6 +51,12 @@ export type RetakeOutcomeInput = {
   readonly after: string;
   /** 置き場のリポジトリ（`owner/name`）。 */
   readonly storeRepository: string;
+  /** 全数撮影なら true。 */
+  readonly fullRetake: boolean;
+  /** 比較レポートに載った `テーマ/story id` のカンマ区切り。 */
+  readonly reportedStories: string;
+  /** 比較レポートに載った `帯/画面名` のカンマ区切り。 */
+  readonly reportedScreens: string;
 };
 
 /** カンマ区切りを、空を落として配列に読む。 */
@@ -64,21 +70,50 @@ function toList(value: string): string[] {
  * @remarks
  * 前が無い画像は、初めて置かれたか、改名で移ってきたかのどちらかです。存在しない位置への
  * リンクを並べると、押した人には「壊れている」としか見えません。
+ *
+ * @param input - 撮り直しの結果と比較レポートの対象
+ * @returns 前後の画像リンクと、全数撮影時の報告区分を含む表
  */
 function composeImageTable(input: RetakeOutcomeInput): string[] {
   const paths = toList(input.images);
   const unpaired = new Set(toList(input.unpaired));
-  const rows = paths.slice(0, IMAGE_ROW_LIMIT).map((path) => {
+  const reportedStories = new Set(toList(input.reportedStories));
+  const reportedScreens = new Set(toList(input.reportedScreens));
+  /**
+   * 画像が同じテーマまたは帯で比較レポートに載ったかを判定する。
+   *
+   * @param path - 置き場からの画像パス
+   * @returns 比較で報告された画像なら true
+   */
+  const isReported = (path: string): boolean => {
+    const target = path.slice(path.indexOf("/") + 1, -4);
+    return path.startsWith("screen/") ? reportedScreens.has(target) : reportedStories.has(target);
+  };
+  const ordered = input.fullRetake
+    ? [...paths.filter((path) => !isReported(path)), ...paths.filter(isReported)]
+    : paths;
+  const rows = ordered.slice(0, IMAGE_ROW_LIMIT).map((path) => {
     const after = `[後](https://github.com/${input.storeRepository}/blob/${input.after}/${path})`;
     const before = unpaired.has(path)
       ? "前が無い"
       : `[前](https://github.com/${input.storeRepository}/blob/${input.before}/${path})`;
+    const classification = isReported(path) ? "比較で報告済み" : "全数撮影に伴う変更";
 
-    return `| \`${path}\` | ${before} | ${after} |`;
+    return input.fullRetake
+      ? `| \`${path}\` | ${classification} | ${before} | ${after} |`
+      : `| \`${path}\` | ${before} | ${after} |`;
   });
-  const table = ["### 動いた画像", "", "| 画像 | 前 | 後 |", "| --- | --- | --- |", ...rows].join(
-    "\n",
-  );
+  const headings = input.fullRetake
+    ? ["| 画像 | 区分 | 前 | 後 |", "| --- | --- | --- | --- |"]
+    : ["| 画像 | 前 | 後 |", "| --- | --- | --- |"];
+  const reportedCount = paths.filter(isReported).length;
+  const summary = input.fullRetake
+    ? [
+        `比較で報告済み ${reportedCount} 枚 / 全数撮影に伴う変更 ${paths.length - reportedCount} 枚`,
+        "",
+      ]
+    : [];
+  const table = ["### 動いた画像", "", ...summary, ...headings, ...rows].join("\n");
 
   if (paths.length <= IMAGE_ROW_LIMIT) {
     return [table];
@@ -128,6 +163,12 @@ function composeReviewSection(input: RetakeOutcomeInput): string[] {
  */
 export function composeRetakeOutcome(input: RetakeOutcomeInput): string {
   const blocks = [`🎞️ 基準画像を ${input.count} 枚撮り直しました (${input.sha})。`];
+
+  if (input.fullRetake) {
+    blocks.push(
+      "全数撮影です。表の「比較で報告済み」は読めた比較レポートに載った画像、「全数撮影に伴う変更」は載っていない画像です。比較レポートを取得または読み取れなかった種類も後者に含みます。承認前に両方の画素を確認してください。",
+    );
+  }
 
   // 呼ぶ側も同じ集合で弾いているが、それに頼らない。**関門はこのモジュールが持ちます** ——
   // 集合を 1 つに保つ意味は、呼び忘れた面が出ないことにあるので、自分が呼ばなければ同じこと

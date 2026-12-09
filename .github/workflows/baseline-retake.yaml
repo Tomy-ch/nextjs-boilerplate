@@ -333,16 +333,39 @@ jobs:
         id: report
         if: >-
           steps.gate.outputs.deferred == 'false' &&
-          steps.mode.outputs.mode == 'reported' &&
+          steps.mode.outputs.mode != 'none' &&
           steps.trigger.outputs.stories == 'true'
         env:
           GH_TOKEN: ${{ steps.api-token.outputs.token || secrets.GITHUB_TOKEN }}
           RUN_ID: ${{ github.event.workflow_run.id }}
+          MODE: ${{ steps.mode.outputs.mode }}
         run: |
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name vrt-report --dir tmp/vrt || {
             echo "reason=VRT に差分の報告がありません。artifact の保持期限が切れているか、落ちた原因が比較以外です。" >> "$GITHUB_OUTPUT"
-            exit 1
+            if [ "$MODE" = 'reported' ]; then exit 1; fi
           }
+
+      - name: Download the full retake comparison
+        if: >-
+          steps.gate.outputs.deferred == 'false' &&
+          steps.mode.outputs.mode == 'full'
+        env:
+          GH_TOKEN: ${{ steps.api-token.outputs.token || secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          STORIES: ${{ steps.trigger.outputs.stories }}
+        run: |
+          if [ "$STORIES" = 'true' ]; then
+            run_id="$(gh api \
+              "repos/$GITHUB_REPOSITORY/actions/workflows/e2e.yaml/runs?head_sha=${HEAD_SHA}&status=completed&per_page=1" \
+              --jq '.workflow_runs[0].id // empty')" || run_id=""
+          else
+            run_id="$RUN_ID"
+          fi
+
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name e2e-report --dir tmp/e2e || true
+          fi
 
       # Screens are bounded by the same rule as stories: what was reported is what may
       # be retaken. The report belongs to the E2E run for this commit, which is the run
@@ -668,6 +691,7 @@ jobs:
           SCREENS_PENDING: ${{ steps.screens.outputs.pending }}
           SCREENS_ABSENT: ${{ steps.screens.outputs.absent }}
           HEAD_REF: ${{ steps.pr.outputs.head_ref }}
+          MODE: ${{ steps.mode.outputs.mode }}
           # What actually moved, not what was asked for — the same set the count above is
           # taken from, so the images the comment counts and the ones it opens agree.
           STORIES: ${{ steps.push-store.outputs.stories }}

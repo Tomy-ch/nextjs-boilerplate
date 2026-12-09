@@ -13,6 +13,9 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
 import { retakenTargets } from "../../baseline/lib/targets.js";
+import { collectFailedScreens } from "../e2e/report.js";
+import { errorMessage } from "../lib/error-message.js";
+import { collectFailures } from "../vrt/report.js";
 import { composeRetakeOutcome } from "./outcome.js";
 import {
   formatPrunePlan,
@@ -60,13 +63,11 @@ function main(argv: readonly string[]): void {
 }
 
 /**
- * 撮り直しの結果を出す。
- *
- * 値を引数ではなく環境変数から取るのは、workflow の出力をそのまま渡すため。1 つずつ引数へ
- * 並べ替えると、増やしたときに渡し忘れた 1 つが空文字として通る。
+ * 撮り直し結果と、読めた比較レポートから承認用の文面を出す。
  */
 function printOutcome(): void {
   const value = (name: string): string => process.env[name] ?? "";
+  const fullRetake = value("MODE") === "full";
 
   process.stdout.write(
     composeRetakeOutcome({
@@ -84,8 +85,39 @@ function printOutcome(): void {
       before: value("BEFORE"),
       after: value("AFTER"),
       storeRepository: value("STORE_REPOSITORY"),
+      fullRetake,
+      reportedStories: fullRetake
+        ? reportedFrom("tmp/vrt/report.json", (json) =>
+            collectFailures(json)
+              .map(({ theme, id }) => `${theme}/${id}`)
+              .join(","),
+          )
+        : "",
+      reportedScreens: fullRetake
+        ? reportedFrom("tmp/e2e/report.json", (json) =>
+            collectFailedScreens(json)
+              .map(({ band, name }) => `${band}/${name}`)
+              .join(","),
+          )
+        : "",
     }),
   );
+}
+
+/**
+ * 比較レポートを読み、読めなければ理由を標準エラーに出して空文字を返す。
+ *
+ * @param file - 比較レポートのパス
+ * @param select - レポートから報告済み対象を取り出す関数
+ * @returns 報告済み対象のカンマ区切り、または空文字
+ */
+function reportedFrom(file: string, select: (json: string) => string): string {
+  try {
+    return select(readFileSync(file, "utf8"));
+  } catch (error) {
+    console.error(`比較レポートを読めません: ${file}: ${errorMessage(error)}`);
+    return "";
+  }
 }
 
 function printSnapshotRef(branch: string | undefined): void {
