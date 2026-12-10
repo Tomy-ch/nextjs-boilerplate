@@ -1,7 +1,7 @@
 prefix_rule(
     pattern = ["gh", "api"],
-    decision = "prompt",
-    justification = "API のメソッドと対象を確認する",
+    decision = "forbidden",
+    justification = "読み取りは検証済みの gh-read.sh、更新は個別の gh サブコマンドを使う",
 )
 
 prefix_rule(

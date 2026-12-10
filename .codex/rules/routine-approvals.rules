@@ -1,0 +1,49 @@
+# Fixed-argument entry points validate the complete invocation. Prefix rules alone
+# would also approve extra arguments appended after the matching command.
+prefix_rule(
+    pattern = ["git", ["status", "rev-parse", "rev-list", "merge-base", "ls-files", "check-ignore"]],
+    decision = "allow",
+    justification = "出力先を指定しない Git の参照を許可する",
+)
+
+prefix_rule(
+    pattern = ["git", ["add", "fetch", "diff", "log", "ls-remote", "show", "branch"]],
+    decision = "prompt",
+    justification = "出力先、参照先、変更対象または引数を確認する",
+)
+
+prefix_rule(
+    pattern = ["git", "worktree", "add"],
+    decision = "prompt",
+    justification = "既存ブランチを変えない引数と作成先を確認する",
+)
+
+prefix_rule(
+    pattern = ["git", "worktree", "list"],
+    decision = "allow",
+    justification = "作業用 worktree を一覧表示する",
+)
+
+prefix_rule(
+    pattern = ["sh", ".codex/scripts/git-switch-new.sh"],
+    decision = "prompt",
+    justification = "スクリプトの実体と作業ディレクトリを確認する",
+)
+
+prefix_rule(
+    pattern = ["lefthook", "run", ["pre-commit", "pre-push"]],
+    decision = "prompt",
+    justification = "フック定義と作業ディレクトリを確認する",
+)
+
+prefix_rule(
+    pattern = ["sh", ".codex/scripts/make-ai.sh"],
+    decision = "prompt",
+    justification = "スクリプトの実体と作業ディレクトリを確認する",
+)
+
+prefix_rule(
+    pattern = ["sh", ".codex/scripts/gh-read.sh"],
+    decision = "prompt",
+    justification = "スクリプトの実体と作業ディレクトリを確認する",
+)
