@@ -58,7 +58,7 @@ production  ←(merge)  staging  ←(merge)  develop  ←(merge)  release/vX.Y.Z
 
 ## 保護ブランチ
 
-`.github/settings/branch-protection.json` で対象 (`production` / `staging` / `develop` / `release/**` / `hotfix/**`) に対し、以下を機械的に強制している。
+リポジトリへ適用された `.github/settings/branch-protection.json` は、対象 (`production` / `staging` / `develop` / `release/**` / `hotfix/**`) に対して以下を機械的に強制する。
 
 | ルール | 内容 |
 | --- | --- |
@@ -73,6 +73,8 @@ production  ←(merge)  staging  ←(merge)  develop  ←(merge)  release/vX.Y.Z
 | 許可される merge 戦略 | `merge` (merge commit) / `squash` |
 
 これらは「リポジトリが拒否するから守る」のではなく **「運用としてもこの方針が正しいから設定で固めている」** という建付け。設定を緩める変更は本 ADR の改訂と同期させる。
+
+上流テンプレートリポジトリの GitHub 上の ruleset は配布する設定と異なる。この例外は [boilerplate 限定の規約](../get-started/boilerplate-only-conventions.ja.md#単独メンテナーのブランチ保護) に記録する。 <!-- boilerplate-only:line -->
 
 ## ブランチ命名規則
 

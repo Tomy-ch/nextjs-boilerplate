@@ -376,7 +376,7 @@ the discipline is here because it binds every turn.
   there, not from a copy.
 - **PR titles are Japanese**, and the body fills `概要` / `変更内容` / `動作確認方法` from
   [`.github/pull_request_template.md`](.github/pull_request_template.md). Merge commit is the default
-  strategy; a push to an existing PR auto-dismisses prior approvals, so request re-review after one.
+  strategy. When the target repository's protection dismisses approvals after a push, request re-review.
 
 ## Language Rules
 

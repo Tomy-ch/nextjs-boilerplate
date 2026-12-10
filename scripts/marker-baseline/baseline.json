@@ -34,6 +34,8 @@
   "docs/README.md": 4,
   "docs/adr/0140-documentation-operations.ja.md": 2,
   "docs/adr/0140-documentation-operations.md": 2,
+  "docs/adr/0150-git-workflow.ja.md": 1,
+  "docs/adr/0150-git-workflow.md": 1,
   "docs/adr/0152-agents-md-policy.ja.md": 3,
   "docs/adr/0152-agents-md-policy.md": 3,
   "docs/adr/0153-ci-configuration.ja.md": 1,

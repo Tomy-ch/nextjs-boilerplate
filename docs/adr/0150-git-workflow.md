@@ -54,7 +54,7 @@ production  ←(merge)  staging  ←(merge)  develop  ←(merge)  release/vX.Y.Z
 
 ## Protected Branches
 
-`.github/settings/branch-protection.json` mechanically enforces the following on its targets (`production` / `staging` / `develop` / `release/**` / `hotfix/**`).
+When applied to a repository, `.github/settings/branch-protection.json` mechanically enforces the following on its targets (`production` / `staging` / `develop` / `release/**` / `hotfix/**`).
 
 | Rule | Content |
 | --- | --- |
@@ -69,6 +69,8 @@ production  ←(merge)  staging  ←(merge)  develop  ←(merge)  release/vX.Y.Z
 | Allowed merge strategies | `merge` (merge commit) / `squash` |
 
 These are framed not as "followed because the repository refuses otherwise" but as **"locked in by settings because this policy is also right as an operating practice"**. A change that loosens the settings is synchronized with a revision of this ADR.
+
+The upstream template repository's live ruleset differs from the distributed settings; [boilerplate-only conventions](../get-started/boilerplate-only-conventions.md#solo-maintainer-branch-protection) records the exception. <!-- boilerplate-only:line -->
 
 ## Branch Naming Rules
 
