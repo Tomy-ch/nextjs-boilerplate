@@ -20,7 +20,9 @@ Fetch `origin` and resolve the live release branch before starting implementatio
 
 Use the repository's `commit` and `submit-pr` skills for commits and pull requests. A normal push to the task's feature branch follows those procedures. The confirmation after amending an existing PR branch, the prohibition on history rewriting, and protected-branch rules remain in `AGENTS.md`. When an existing PR needs its base, use its `baseRefName`; do not infer a replacement release branch.
 
-Use `sh .codex/scripts/git-switch-new.sh BRANCH [START_POINT]` when a new branch must be created in the current worktree. It rejects options and extra arguments. For a separate worktree, use `git worktree add` with an explicit branch and start point.
+Use `sh .codex/scripts/git-switch-new.sh BRANCH [START_POINT]` when a new branch must be created in the current worktree. It rejects options and extra arguments. For a separate worktree, use `git worktree add -b BRANCH PATH START_POINT` to create a new branch. This form is allowed by the command rules; other worktree creation forms are not auto-approved by this rule.
+
+For routine Git operations, `git add -- PATH`, `git diff -- PATH`, `git diff --cached -- PATH`, `git log -- PATH`, and `git show -- PATH` end option parsing before path arguments. The rules allow these forms and the listed Git lookups. Use the repository's commit and PR procedures for commits and pushes.
 
 ## Running make
 
@@ -34,6 +36,6 @@ When a one-off invocation needs a specific environment override or log redirecti
 
 Pass the target directory as the execution tool's `workdir` and invoke an approved command in the argument order matched by its rule. Do not prepend `env`, shell wrappers, or assignments when that changes the matched prefix. If the sandbox denies an expected command, inspect the actual invocation and loaded rules before retrying; do not widen permissions or move worktrees merely to avoid the denial.
 
-Use `sh .codex/scripts/gh-read.sh api-get <path>` for a GitHub REST GET, or `graphql-query <query>` for a named read-only query. The script rejects sensitive paths and mutation terms. Inspect the response because issue and PR bodies can contain user-written sensitive material. Direct `gh api` is prohibited by the project rules.
+The rules allow ordinary `gh` read commands for PRs, issues, runs, workflows, releases, repository details, and search. Use `sh .codex/scripts/gh-read.sh api-get <path>` for a GitHub REST GET, or `graphql-query <query>` for a named read-only query. The script rejects sensitive paths and mutation terms. Inspect the response because issue and PR bodies can contain user-written sensitive material. Direct `gh api` is prohibited by the project rules.
 
 Starting task-owned services, checking their loopback endpoints through `.codex/http-probe.sh`, and stopping them are one runtime-verification sequence when the implementation is authorized. If the sandbox blocks a required socket or loopback request, request the smallest tool escalation that covers the check. If escalation is rejected, do not switch tools to evade it.

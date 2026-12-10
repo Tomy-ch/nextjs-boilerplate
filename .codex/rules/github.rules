@@ -5,6 +5,12 @@ prefix_rule(
 )
 
 prefix_rule(
+    pattern = ["gh", "auth", "status"],
+    decision = "prompt",
+    justification = "--show-token が付いていないことを確認する",
+)
+
+prefix_rule(
     pattern = ["gh", "pr", "merge"],
     decision = "allow",
     justification = "承認された PR マージを実行する",
@@ -89,7 +95,19 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["gh", "search", "prs"],
+    pattern = ["gh", "workflow", ["list", "view"]],
     decision = "allow",
-    justification = "プルリクエストを検索する",
+    justification = "Workflow の状態と定義を読み取る",
+)
+
+prefix_rule(
+    pattern = ["gh", "release", ["list", "view"]],
+    decision = "allow",
+    justification = "Release の状態を読み取る",
+)
+
+prefix_rule(
+    pattern = ["gh", "search", ["prs", "issues", "repos", "code"]],
+    decision = "allow",
+    justification = "GitHub 上の対象を検索する",
 )

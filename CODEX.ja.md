@@ -24,7 +24,9 @@ Codex CLI は `.codex/skills/` のスキルを自動検出しない。タスク�
 
 コミットとプルリクエストには、リポジトリの `commit` と `submit-pr` スキルを使う。タスクの feature ブランチへの通常の push は、その手順に従う。既存 PR ブランチで amend した後の確認、履歴書き換えの禁止、保護ブランチのルールは `AGENTS.md` が定める。既存 PR のベースが必要なら `baseRefName` を使い、別の release ブランチを推測しない。
 
-現在の worktree で新しいブランチが必要なら、`sh .codex/scripts/git-switch-new.sh BRANCH [START_POINT]` を使う。オプションや余分な引数は拒否する。別の worktree を作る場合は、ブランチと開始点を明示して `git worktree add` を使う。
+現在の worktree で新しいブランチが必要なら、`sh .codex/scripts/git-switch-new.sh BRANCH [START_POINT]` を使う。オプションや余分な引数は拒否する。別の worktree を作る場合は、`git worktree add -b BRANCH PATH START_POINT` で新しいブランチを作る。この形式はコマンドルールで許可され、ほかの worktree 作成形式はこのルールでは自動許可されない。
+
+通常の Git 操作では、`git add -- PATH`、`git diff -- PATH`、`git diff --cached -- PATH`、`git log -- PATH`、`git show -- PATH` により、パス引数の前にオプションの解釈を終える。ルールはこれらの形式と列挙した Git の参照を許可する。コミットと push にはリポジトリの commit と PR の手順を使う。
 
 ## make の実行
 
@@ -38,6 +40,6 @@ Codex CLI は `.codex/skills/` のスキルを自動検出しない。タスク�
 
 実行ツールの `workdir` に対象ディレクトリを渡し、承認ルールに一致する引数順でコマンドを直接呼ぶ。先頭に `env`、シェルラッパー、代入を付けて一致する prefix を変えない。sandbox が許可されるはずのコマンドを拒否した場合は、再試行前に実際の呼び出しと読み込まれたルールを調べる。拒否を避けるだけのために権限を広げたり、worktree を移したりしない。
 
-GitHub の REST GET には `sh .codex/scripts/gh-read.sh api-get <path>` を使い、名前付きの読み取り専用 query には `graphql-query <query>` を使う。スクリプトは機密情報に関わるパスと mutation の語を拒否する。Issue や PR の本文にはユーザーが書いた機密情報が含まれうるため、応答は確認して扱う。プロジェクトルールは直接の `gh api` を禁止する。
+ルールは、PR、Issue、run、workflow、release、リポジトリ情報、検索に関する通常の `gh` 読み取りコマンドを許可する。GitHub の REST GET には `sh .codex/scripts/gh-read.sh api-get <path>` を使い、名前付きの読み取り専用 query には `graphql-query <query>` を使う。スクリプトは機密情報に関わるパスと mutation の語を拒否する。Issue や PR の本文にはユーザーが書いた機密情報が含まれうるため、応答は確認して扱う。プロジェクトルールは直接の `gh api` を禁止する。
 
 実装の承認がある場合、タスクが所有するサービスの起動、`.codex/http-probe.sh` による loopback endpoint の確認、停止は一連の動作確認として扱う。sandbox が必要な socket や loopback リクエストをブロックした場合は、その確認を行える最小限のツール権限昇格を求める。昇格が却下されたら、別のツールに切り替えて回避しない。

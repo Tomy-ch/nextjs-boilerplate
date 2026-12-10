@@ -7,15 +7,25 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["git", ["add", "fetch", "diff", "log", "ls-remote", "show", "branch"]],
-    decision = "prompt",
-    justification = "出力先、参照先、変更対象または引数を確認する",
+    pattern = ["git", ["add", "diff", "log", "show"], "--"],
+    decision = "allow",
+    justification = "オプションを終えてからパスを指定する通常の Git 操作を許可する",
+    match = ["git diff -- src/app/page.tsx"],
+    not_match = ["git diff --output=/tmp/diff.patch"],
 )
 
 prefix_rule(
-    pattern = ["git", "worktree", "add"],
-    decision = "prompt",
-    justification = "既存ブランチを変えない引数と作成先を確認する",
+    pattern = ["git", "diff", "--cached", "--"],
+    decision = "allow",
+    justification = "ステージ済みの差分を確認する",
+)
+
+prefix_rule(
+    pattern = ["git", "worktree", "add", "-b"],
+    decision = "allow",
+    justification = "新規ブランチを作る worktree を追加する",
+    match = ["git worktree add -b feature/example /tmp/example origin/release/v0.9.0"],
+    not_match = ["git worktree add -B feature/example /tmp/example origin/release/v0.9.0"],
 )
 
 prefix_rule(

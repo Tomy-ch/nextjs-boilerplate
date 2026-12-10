@@ -25,7 +25,7 @@ Codex CLI は、信頼済みプロジェクトの `.codex/config.toml` を読み
 
 `config.toml` は `workspace-write`、`on-request` の承認、ログインシェルの無効化、workspace sandbox 内のネットワークアクセスを設定する。`/tmp` は暗黙の書き込み可能ルートから除外する。リポジトリのツールが一時 socket を作るため、`TMPDIR` が指すディレクトリは書き込み可能なままにする。優先順位の高い管理設定やコマンドラインからの上書きによって、実際のポリシーは変わりうる。個人の認証、プロバイダー、モデルの選択、MCP 接続は、ユーザーの Codex 設定が受け持つ。ランタイム、ビルド、テスト、必須の CI チェックは Codex に依存しない（[ADR 0162](../docs/adr/0162-application-independence-from-ai.md)）。
 
-コマンドルールは sandbox 外での実行を分類するもので、sandbox 内のファイルシステム権限を広げない。`rules/routine-approvals.rules` は限定した Git の参照と worktree の一覧を許可する。worktree の作成、フック、引数を固定したスクリプト、コミット、push、直接の Make 呼び出しには確認を求める。prefix rule では workdir と末尾の引数をすべて検証できないためである。ルール変更後は `codex execpolicy check` で許可例と禁止例の両方を検査する。チェッカーが評価するのは渡したファイルであり、セッションの信頼状態と管理要件は別に評価される。
+コマンドルールは sandbox 外での実行を分類するもので、sandbox 内のファイルシステム権限を広げない。`rules/routine-approvals.rules` は Git の参照、オプションを終えた後のパス操作、worktree の一覧と新規ブランチ用の `git worktree add -b` を許可する。`rules/github.rules` は通常の GitHub 読み取りコマンドを許可する。フック、引数を固定したスクリプト、コミット、push、直接の Make 呼び出しには確認を求める。prefix rule では workdir と末尾の引数をすべて検証できないためである。直接の `make <target>` を許可すると、後続のターゲットやオプションも許可される。ルール変更後は `codex execpolicy check` で許可例と禁止例の両方を検査する。チェッカーが評価するのは渡したファイルであり、セッションの信頼状態と管理要件は別に評価される。
 
 各スクリプトは引数全体を検証する。`scripts/make-ai.sh` は選定した非破壊的な `ai-` チェックを一つ、または `help`、`load-status`、`base-branch` の参照を受け付ける。`scripts/git-switch-new.sh` は有効な feature、bugfix、hotfix ブランチ名と任意の開始点を受け付ける。`scripts/gh-read.sh` は REST リクエストを GET に固定し、機密情報に関わるパスと GraphQL の mutation を拒否する。プロジェクトルールは直接の `gh api` を禁止する。実行手順は [`CODEX.md`](../CODEX.md) を参照する。
 
