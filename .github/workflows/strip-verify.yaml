@@ -44,7 +44,7 @@ jobs:
   # than redoing it — and the redo keeps each machine's tree provably the one its own
   # strip produced.
   strip-verify-shard:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
 
@@ -131,7 +131,7 @@ jobs:
     # Not a bare `always()`: this context is not required, so a cancelled run has nothing it
     # owes the pull request (`test.yaml` states the other side).
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
 

@@ -167,7 +167,7 @@ overrides:
   "postcss-selector-parser@>=7 <7.1.6": ">=7.1.6 <8"
   # css-select が引く開発用の推移的依存。GHSA-2xp8-p559-r942 / GHSA-4x64-245j-54h4 /
   # GHSA-9j36-46c5-8qff を 8.1.0 で塞ぐ。親の宣言 ^8.0.0 の内側。親が 8.1.0 以上を要求したら撤去する。
-  "css-what@<8.1.0": ">=8.1.0 <9"
+  "css-what@>=8 <8.1.0": ">=8.1.0 <9"
   # @tiptap/pm ほか prosemirror の各パッケージが引く。リッチテキストの編集面で browser 上を走る。
   # GHSA-c8x8-7fp4-3x9w (high): 攻撃者が用意した HTML を貼り付けると、編集面のある window で
   # スクリプトが走る。宣言は最も狭い @tiptap/pm でも ^1.41.9 で 1.42.3 はその内側。

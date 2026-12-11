@@ -34,7 +34,7 @@ jobs:
       (github.event.action != 'labeled' || github.event.label.name == 'implementation-task')
       && (contains(github.event.issue.labels.*.name, 'implementation-task')
       || contains(github.event.issue.body, '### 対象 ADR'))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read

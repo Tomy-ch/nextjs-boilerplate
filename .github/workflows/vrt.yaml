@@ -55,7 +55,7 @@ jobs:
   # Asked once, for every job below. Deciding it per shard would be four answers to one
   # question, and `vrt` would need a fifth to know whether the others were even asked.
   vrt-scope:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -116,7 +116,7 @@ jobs:
   vrt-shard:
     needs: vrt-scope
     if: needs.vrt-scope.outputs.relevant == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: read
@@ -299,7 +299,7 @@ jobs:
     # Not `always()`: reading a cancelled run as a failure is the condition's responsibility to
     # avoid (README.md, concurrency). A superseded run has no business leaving a red comment.
     if: '!cancelled()'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -568,7 +568,7 @@ jobs:
   vrt-comment:
     if: always() && github.event_name == 'pull_request'
     needs: vrt
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pull-requests: write

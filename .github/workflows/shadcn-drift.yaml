@@ -29,7 +29,7 @@ concurrency:
 jobs:
   shadcn-manifest:
     # The ledger check runs for every trigger. It needs no network.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Harden the runner
@@ -74,7 +74,7 @@ jobs:
   upstream:
     # The upstream check is skipped on pull requests. See the note at the top of this file.
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Harden the runner
