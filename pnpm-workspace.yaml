@@ -132,6 +132,9 @@ overrides:
   # otlp-grpc-exporter-base の宣言は ^1.14.3 で 1.14.5 はその内側。
   # @opentelemetry/otlp-grpc-exporter-base が 1.14.5 以上を要求したら撤去する。
   "@grpc/grpc-js@>=1.14.0 <1.14.5": ">=1.14.5 <2"
+  # @grpc/proto-loader が引く実行時の推移的依存。GHSA-85hq-9rm8-3w8q / GHSA-vr58-973w-rrxh を 7.6.6 で塞ぐ。
+  # 親の宣言 ^7.5.5 の内側。親が 7.6.6 以上を要求したら撤去する。
+  "protobufjs@>=7 <7.6.6": ">=7.6.6 <8"
   # express-rate-limit（shadcn CLI > @modelcontextprotocol/sdk が引く）の推移的依存。
   # GHSA-2vr4-cq9g-pvrc / GHSA-rpw4-54j3-4h4q (moderate): NAT64 のローカル用範囲と fe80::/10 の
   # リンクローカルを取りこぼし、SSRF や信頼境界の迂回を許す。
@@ -162,6 +165,9 @@ overrides:
   # GHSA-rj75-hqrm-r3gf (moderate): `.a.a.a…` のような平たいセレクタの解析がクラス数に対して二次で伸びる。
   # shadcn の宣言は ^7.1.0 で 7.1.6 はその内側。shadcn が 7.1.6 以上を要求したら撤去する。
   "postcss-selector-parser@>=7 <7.1.6": ">=7.1.6 <8"
+  # css-select が引く開発用の推移的依存。GHSA-2xp8-p559-r942 / GHSA-4x64-245j-54h4 /
+  # GHSA-9j36-46c5-8qff を 8.1.0 で塞ぐ。親の宣言 ^8.0.0 の内側。親が 8.1.0 以上を要求したら撤去する。
+  "css-what@<8.1.0": ">=8.1.0 <9"
   # @tiptap/pm ほか prosemirror の各パッケージが引く。リッチテキストの編集面で browser 上を走る。
   # GHSA-c8x8-7fp4-3x9w (high): 攻撃者が用意した HTML を貼り付けると、編集面のある window で
   # スクリプトが走る。宣言は最も狭い @tiptap/pm でも ^1.41.9 で 1.42.3 はその内側。
