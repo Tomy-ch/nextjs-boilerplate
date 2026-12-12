@@ -39,7 +39,7 @@ concurrency:
 jobs:
   # Asked once, for every job below — the reason is `vrt.yaml`'s `vrt-scope`.
   test-scope:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -93,7 +93,7 @@ jobs:
   test-shard:
     needs: test-scope
     if: needs.test-scope.outputs.relevant == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
 
@@ -189,7 +189,7 @@ jobs:
     # job that never starts reports nothing, and a required context that never arrives blocks
     # the merge forever.
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pull-requests: write

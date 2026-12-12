@@ -56,38 +56,38 @@ checked_targets = [
 
 prefix_rule(
     pattern = ["make", checked_targets],
-    decision = "allow",
-    justification = "検査、テスト、ビルド、基準画像の撮影を単一ターゲットで実行する",
+    decision = "prompt",
+    justification = "追加ターゲットや変数がないことを確認する",
 )
 
 snapshot_targets = ["ai-baseline-push"]
 
 prefix_rule(
     pattern = ["make", snapshot_targets],
-    decision = "allow",
-    justification = "基準画像を新規の保存先へ送る",
+    decision = "prompt",
+    justification = "保存先と追加の引数を確認する",
 )
 
 lookup_targets = ["base-branch", "load-status"]
 
 prefix_rule(
     pattern = ["make", lookup_targets],
-    decision = "allow",
-    justification = "ベースブランチと検査の実行帯を参照する",
+    decision = "prompt",
+    justification = "追加ターゲットや変数がないことを確認する",
 )
 
 prefix_rule(
     pattern = ["make", "-s", lookup_targets],
-    decision = "allow",
-    justification = "ベースブランチと検査の実行帯を静かに参照する",
+    decision = "prompt",
+    justification = "追加ターゲットや変数がないことを確認する",
 )
 
 shards = ["SHARD=1/4", "SHARD=2/4", "SHARD=3/4", "SHARD=4/4"]
 
 prefix_rule(
     pattern = ["make", "ai-test-shard", shards],
-    decision = "allow",
-    justification = "CI と同じ4分割でテストを1区画ずつ実行する",
+    decision = "prompt",
+    justification = "分割指定と追加ターゲットを確認する",
 )
 
 destructive_targets = [

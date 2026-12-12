@@ -144,6 +144,6 @@ prefix_rule(
 
 prefix_rule(
     pattern = ["sh", ".codex/http-probe.sh", ["status", "get", "head"]],
-    decision = "allow",
-    justification = "ループバック上のアプリと Storybook の応答を確認する",
+    decision = "prompt",
+    justification = "スクリプトの実体と作業ディレクトリを確認する",
 )

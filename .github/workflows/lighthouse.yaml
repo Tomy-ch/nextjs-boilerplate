@@ -84,7 +84,7 @@ jobs:
   # Asked once, for every job below (header: "The decision to measure is asked once"); the
   # answer decides whether any machine starts at all.
   plan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -217,7 +217,7 @@ jobs:
   lighthouse-shard:
     needs: plan
     if: needs.plan.outputs.run == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read
@@ -323,7 +323,7 @@ jobs:
     # already. `test.yaml` keeps a bare `always()` because its context is required and an
     # absent report blocks the merge forever; this one is not required.
     if: ${{ !cancelled() && needs.lighthouse-shard.result != 'cancelled' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read

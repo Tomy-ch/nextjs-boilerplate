@@ -1,1 +1,14 @@
+# Codex loads this project configuration after the project is trusted.
+# Detailed command and path constraints remain canonical in AGENTS.md.
+
+sandbox_mode = "workspace-write"
 approval_policy = "on-request"
+allow_login_shell = false
+
+[sandbox_workspace_write]
+exclude_slash_tmp = true
+exclude_tmpdir_env_var = false
+network_access = true
+
+[features]
+multi_agent = true

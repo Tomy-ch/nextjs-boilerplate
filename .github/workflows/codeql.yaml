@@ -34,7 +34,7 @@ concurrency:
 
 jobs:
   codeql:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # 30, because `security-extended` runs longer than the default suite.
     timeout-minutes: 30
     permissions:
