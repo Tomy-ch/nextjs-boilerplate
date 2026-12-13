@@ -150,6 +150,13 @@ module ([0159](../docs/adr/0159-script-structure.md)). On top of that, these are
   participates, creating an unreachable branch. Splitting an expression, as in take the contents of the brackets, check whether it is the target,
   look at what follows, lets each part be read once from the front.
 
+## Reading corrections in a development window
+
+[`closed-loop`](closed-loop/summarize.ts) gives the model excerpts of human messages and the reason each was selected.
+It omits the preceding AI reply. The prompt tells the model that a correction marker alone cannot establish what
+the person was correcting. It asks the model to report an AI misreading and assign `ai-misread` only when the
+available evidence shows what the AI misunderstood.
+
 ## Gates That Walk the Whole Repository
 
 `scripts/*.gate.test.ts` put the decision in `lib/`, and the gate carries only the scan and type resolution. They have no subject,

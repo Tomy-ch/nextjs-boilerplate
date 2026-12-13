@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { selectCandidates } from "./candidates";
 import type { Observation } from "./observation";
 import {
   BODY_SECTIONS,
@@ -62,6 +63,30 @@ describe("buildPrompt", () => {
 
   it("読み取れないことを書かせない指示を含む", () => {
     expect(buildPrompt(OBSERVATION, [])).toContain("読み取れないことは書かない");
+  });
+
+  it("是正の候補に直前の AI の返答を添えず、選出理由だけで訂正の対象を推測させない", () => {
+    const candidates = selectCandidates([
+      { at: 10, kind: "assistant", text: "青のままでよいですか" },
+      { at: 20, kind: "prompt", text: "違う、緑にして" },
+    ]);
+    const prompt = buildPrompt(OBSERVATION, candidates);
+
+    expect(prompt).toContain("`是正`\n  > 違う、緑にして");
+    expect(prompt).not.toContain("青のままでよいですか");
+    expect(prompt).toContain("直前の AI の返答は含まない");
+    expect(prompt).toContain("「是正」という選出理由だけで訂正の対象を推測しない");
+  });
+
+  it("AI の読み違いの記載と分類に具体的な根拠を求める", () => {
+    const prompt = buildPrompt(OBSERVATION, [{ at: 10, reason: "是正", text: "違うよ" }]);
+
+    expect(prompt).toContain(
+      "AI が何を読み違えたかを根拠から特定できる場合だけ、「AI の読み違い」に記載し、ai-misread に分類する",
+    );
+    expect(prompt).toContain(
+      "特定できなければ「AI の読み違い」は「該当なし」とし、ai-misread を付けない。",
+    );
   });
 
   // ----- 異常系 -----
