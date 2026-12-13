@@ -56,8 +56,17 @@ concurrency:
 
 jobs:
   a11y:
+    name: axe (${{ matrix.pair }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: ${{ matrix.pair == 0 && 30 || 65 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: >-
+          ${{ fromJSON(github.event_name == 'pull_request'
+          && github.event.pull_request.head.repo.full_name == github.repository
+          && github.head_ref == 'feature/240-a11y-workers-benchmark'
+          && '[1,2,3,4,5]' || '[0]') }}
     permissions:
       contents: read
       # Only for the branch issue a failure off a pull request raises; the reporting of a
@@ -69,7 +78,7 @@ jobs:
       # Standing down is a success for the comment: nothing is created on a quiet PR,
       # and an earlier FAIL comment is overwritten by the stand-down body instead of
       # being left beside a green check.
-      status: ${{ steps.a11y.outputs.status || 'success' }}
+      status: ${{ steps.a11y.outputs.status || (steps.standdown.outcome == 'success' && 'success' || '') }}
 
     # A step's `if` cannot read `secrets`, only `env`. The app id is not a secret.
     env:
@@ -108,6 +117,7 @@ jobs:
 
       - name: Decide whether this event has to run axe now
         id: trigger
+        if: matrix.pair == 0
         uses: ./.github/actions/check-trigger
         with:
           label: run-a11y
@@ -132,15 +142,67 @@ jobs:
             .gemini/*
 
       - name: Setup mise and the pinned tools
-        if: steps.scope.outputs.relevant == 'true'
+        if: matrix.pair > 0 || steps.scope.outputs.relevant == 'true'
         uses: ./.github/actions/setup-mise
         with:
           tools: core:node aqua:pnpm/pnpm
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install dependencies
-        if: steps.scope.outputs.relevant == 'true'
+        if: matrix.pair > 0 || steps.scope.outputs.relevant == 'true'
         uses: ./.github/actions/setup-deps
+
+      - name: Compare both worker counts on one Storybook build
+        if: matrix.pair > 0
+        shell: bash
+        env:
+          PAIR: ${{ matrix.pair }}
+        run: |
+          set -euo pipefail
+          make build-storybook
+          export RUNNER_UID RUNNER_GID
+          RUNNER_UID=$(id -u)
+          RUNNER_GID=$(id -g)
+          order=(100 200)
+          if (( PAIR % 2 == 0 )); then order=(200 100); fi
+          failed=0
+          for percent in "${order[@]}"; do
+            dir="tmp/benchmark/$percent"
+            mkdir -p "$dir"
+            code=0
+            docker compose -f docker-compose.dev-tools.yml run --rm -T browser_runner \
+              ./node_modules/.bin/playwright test vrt/a11y.spec.ts --workers="$percent%" \
+              2>&1 | tee "$dir/run.log" || code=$?
+            echo "$code" > "$dir/exit-code"
+            if [[ -d tmp/vrt ]]; then mv tmp/vrt "$dir/report"; fi
+            if (( code != 0 )); then failed=1; fi
+          done
+
+          for percent in "${order[@]}"; do
+            dir="tmp/benchmark/$percent"
+            jq -e --argjson pair "$PAIR" --argjson percent "$percent" \
+              --argjson exitCode "$(cat "$dir/exit-code")" '
+              {pair: $pair, percent: $percent, exitCode: $exitCode,
+               workers: .config.metadata.actualWorkers, stats: .stats}
+            ' "$dir/report/report.json" | tee "$dir/summary.json"
+          done
+          jq -es '
+            all(.[]; .workers > 0 and .stats.duration > 0 and .stats.expected > 0
+              and .stats.flaky == 0 and .stats.unexpected == 0 and .stats.skipped == 0)
+            and .[0].stats.expected == .[1].stats.expected
+            and .[1].workers == 2 * .[0].workers
+          ' tmp/benchmark/{100,200}/summary.json
+          exit "$failed"
+
+      - name: Upload both measurements
+        if: always() && matrix.pair > 0
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: a11y-pair-${{ matrix.pair }}-${{ github.run_attempt }}
+          path: tmp/benchmark/
+          retention-days: 7
+          if-no-files-found: error
+
       - name: Restore the last verified input state
         if: steps.scope.outputs.relevant == 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -198,7 +260,7 @@ jobs:
       # to be written here too.
       - name: Note that axe did not run
         id: standdown
-        if: steps.scope.outputs.relevant != 'true'
+        if: matrix.pair == 0 && steps.scope.outputs.relevant != 'true'
         shell: bash
         env:
           # Compared in the shell rather than interpolated into it. Why the two stand-down
@@ -291,7 +353,7 @@ jobs:
       # is absent (README § PR Comments).
       - name: Mint a token for the issue
         id: api-token
-        if: env.BASELINE_APP_ID != ''
+        if: matrix.pair == 0 && env.BASELINE_APP_ID != ''
         continue-on-error: true
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
         with:
@@ -318,7 +380,8 @@ jobs:
   # Holds no secret beyond `GITHUB_TOKEN`, matching how `vrt.yaml` splits reporting
   # from the job that produces the body.
   a11y-comment:
-    if: always() && github.event_name == 'pull_request'
+    name: a11y
+    if: ${{ !cancelled() }}
     needs: a11y
     runs-on: ubuntu-24.04
     permissions:
@@ -358,6 +421,7 @@ jobs:
 
       - name: Download the comment body
         id: body
+        if: github.event_name == 'pull_request' && needs.a11y.outputs.title != ''
         continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -375,3 +439,7 @@ jobs:
           title: ${{ needs.a11y.outputs.title }}
           body-file: /tmp/a11y-comment/a11y-full.log
           details-summary: 'axe log'
+
+      - name: Require every axe job to succeed
+        if: always() && needs.a11y.result != 'success'
+        run: exit 1
