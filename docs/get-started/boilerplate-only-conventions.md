@@ -72,6 +72,10 @@ The general form is held by [`docs/playbook.md`](../playbook.md#do-not-pre-run-t
 **only one of degree** — here several worktrees share one host, so the gates multiply rather than queue.
 With a single working tree, pre-running is cheap and this deviation disappears.
 
+## Solo-maintainer branch protection
+
+The upstream template repository has one maintainer, who cannot approve their own pull requests. Its live GitHub branch-protection ruleset therefore requires zero approving reviews and does not require approval of the last push or dismiss earlier approvals on push. Pull requests, required status checks, and resolution of review threads remain required. This exception applies only to the upstream repository's live settings; the distributed `.github/settings/branch-protection.json` still requires one approval and is applied when a new repository is set up. Setup deletes this document, so the upstream exception does not become a rule of the new repository.
+
 ## Recount after adding a removal marker
 
 For the `sample` / `boilerplate-only` removal markers, **the real ones that are meant to fire** and **examples that illustrate

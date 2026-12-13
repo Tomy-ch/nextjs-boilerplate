@@ -1081,6 +1081,7 @@
 "scripts/baseline-store/outcome.ts" = "2026-12-08"
 "scripts/baseline-store/outcome.test.ts" = "2026-12-08"
 ".codex/http-probe.sh" = "2026-12-08"
+"docs/get-started/boilerplate-only-conventions.md" = "2026-12-10"
 "CODEX.ja.md" = "2026-12-10"
 ".codex/README.md" = "2026-12-10"
 ".codex/README.ja.md" = "2026-12-10"

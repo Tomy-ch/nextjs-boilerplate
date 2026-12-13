@@ -371,8 +371,8 @@ worktree は `make review-clean` が片付ける —— Ctrl-C では消えず�
   [`commitlint.config.ts`](commitlint.config.ts) が `commit-msg` hook を通して検証する —— コピーではなく
   そちらを読む。
 - **PR のタイトルは日本語**で、本文は [`.github/pull_request_template.md`](.github/pull_request_template.md)
-  の `概要` / `変更内容` / `動作確認方法` を埋める。デフォルトのマージ戦略はマージコミット。既存 PR への push は
-  過去の approve を自動で無効化するので、push 後は再レビューを依頼する。
+  の `概要` / `変更内容` / `動作確認方法` を埋める。デフォルトのマージ戦略はマージコミット。
+  対象リポジトリの保護設定が push 後に承認を無効化する場合は、再レビューを依頼する。
 
 ## 言語ルール
 
