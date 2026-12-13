@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { aggregate, median, readMetrics } from "./metrics";
+import { aggregate, measureWithRetry, median, readMetrics } from "./metrics";
 
 /** LHR の、判定に要る部分だけを組み立てる。 */
 function lhr(values: { lcp?: number; cls?: number; tbt?: number } = {}): Record<string, unknown> {
@@ -59,6 +59,85 @@ describe("readMetrics", () => {
 
   it("LHR の形そのものが違えば落ちる", () => {
     expect(() => readMetrics({})).toThrow();
+  });
+});
+
+describe("measureWithRetry", () => {
+  const traceError = {
+    ...lhr(),
+    runtimeError: { code: "NO_NAVSTART", message: "起点がありません" },
+  };
+  const otherError = { ...lhr(), runtimeError: { code: "NO_FCP", message: "NO_NAVSTART" } };
+
+  it("初回が成功したらその値を返し、再試行しない", async () => {
+    const attempt = vi.fn(async () => readMetrics(lhr()));
+    const onRetry = vi.fn();
+
+    await expect(measureWithRetry(attempt, onRetry)).resolves.toEqual(readMetrics(lhr()));
+    expect(attempt).toHaveBeenCalledTimes(1);
+    expect(onRetry).not.toHaveBeenCalled();
+  });
+
+  it("トレース以外の失敗も一度は再試行する", async () => {
+    const attempt = vi
+      .fn(async () => readMetrics(lhr()))
+      .mockRejectedValueOnce(new Error("起動失敗"));
+    const onRetry = vi.fn();
+
+    await expect(measureWithRetry(attempt, onRetry)).resolves.toEqual(readMetrics(lhr()));
+    expect(attempt).toHaveBeenCalledTimes(2);
+    expect(onRetry).toHaveBeenCalledExactlyOnceWith(new Error("起動失敗"));
+  });
+
+  it("NO_NAVSTART が二度続いたときだけ三度目を測り、成功した指標だけを返す", async () => {
+    const success = lhr({ lcp: 2345 });
+    const reports = [traceError, traceError, success];
+    const attempt = vi.fn(async () => readMetrics(reports.shift()));
+    const onRetry = vi.fn();
+
+    await expect(measureWithRetry(attempt, onRetry)).resolves.toEqual(readMetrics(success));
+    expect(attempt).toHaveBeenCalledTimes(3);
+    expect(onRetry).toHaveBeenCalledTimes(2);
+  });
+
+  it("NO_NAVSTART が二度続いた後に別の原因で失敗したら三度目の例外をそのまま返す", async () => {
+    const lastFailure = new Error("ブラウザが終了しました");
+    const attempt = vi
+      .fn(async () => readMetrics(traceError))
+      .mockImplementationOnce(async () => readMetrics(traceError))
+      .mockImplementationOnce(async () => readMetrics(traceError))
+      .mockRejectedValueOnce(lastFailure);
+    const onRetry = vi.fn();
+
+    await expect(measureWithRetry(attempt, onRetry)).rejects.toBe(lastFailure);
+    expect(attempt).toHaveBeenCalledTimes(3);
+    expect(onRetry).toHaveBeenCalledTimes(2);
+  });
+
+  it("三度とも起点を失ったら失敗を隠さず符牒と説明を残す", async () => {
+    const attempt = vi.fn(async () => readMetrics(traceError));
+    const onRetry = vi.fn();
+
+    await expect(measureWithRetry(attempt, onRetry)).rejects.toThrow(
+      "NO_NAVSTART 起点がありません",
+    );
+    expect(attempt).toHaveBeenCalledTimes(3);
+    expect(onRetry).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    { name: "初回の符牒が違う", reports: [otherError, traceError], reason: "NO_NAVSTART 起点" },
+    { name: "再試行の符牒が違う", reports: [traceError, otherError], reason: "NO_FCP NO_NAVSTART" },
+    { name: "両方とも別の失敗", reports: [otherError, otherError], reason: "NO_FCP NO_NAVSTART" },
+    { name: "初回の結果が無い", reports: [undefined, traceError], reason: "NO_NAVSTART 起点" },
+    { name: "再試行の結果が壊れた", reports: [traceError, {}], reason: "requestedUrl" },
+  ])("$name ときは二度目の失敗で打ち切る", async ({ reports, reason }) => {
+    const attempt = vi.fn(async () => readMetrics(reports.shift()));
+    const onRetry = vi.fn();
+
+    await expect(measureWithRetry(attempt, onRetry)).rejects.toThrow(reason);
+    expect(attempt).toHaveBeenCalledTimes(2);
+    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });
 
