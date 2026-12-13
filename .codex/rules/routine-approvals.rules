@@ -1,0 +1,59 @@
+# Fixed-argument entry points validate the complete invocation. Prefix rules alone
+# would also approve extra arguments appended after the matching command.
+prefix_rule(
+    pattern = ["git", ["status", "rev-parse", "rev-list", "merge-base", "ls-files", "check-ignore"]],
+    decision = "allow",
+    justification = "出力先を指定しない Git の参照を許可する",
+)
+
+prefix_rule(
+    pattern = ["git", ["add", "diff", "log", "show"], "--"],
+    decision = "allow",
+    justification = "オプションを終えてからパスを指定する通常の Git 操作を許可する",
+    match = ["git diff -- src/app/page.tsx"],
+    not_match = ["git diff --output=/tmp/diff.patch"],
+)
+
+prefix_rule(
+    pattern = ["git", "diff", "--cached", "--"],
+    decision = "allow",
+    justification = "ステージ済みの差分を確認する",
+)
+
+prefix_rule(
+    pattern = ["git", "worktree", "add", "-b"],
+    decision = "allow",
+    justification = "新規ブランチを作る worktree を追加する",
+    match = ["git worktree add -b feature/example /tmp/example origin/release/v0.9.0"],
+    not_match = ["git worktree add -B feature/example /tmp/example origin/release/v0.9.0"],
+)
+
+prefix_rule(
+    pattern = ["git", "worktree", "list"],
+    decision = "allow",
+    justification = "作業用 worktree を一覧表示する",
+)
+
+prefix_rule(
+    pattern = ["sh", ".codex/scripts/git-switch-new.sh"],
+    decision = "prompt",
+    justification = "スクリプトの実体と作業ディレクトリを確認する",
+)
+
+prefix_rule(
+    pattern = ["lefthook", "run", ["pre-commit", "pre-push"]],
+    decision = "prompt",
+    justification = "フック定義と作業ディレクトリを確認する",
+)
+
+prefix_rule(
+    pattern = ["sh", ".codex/scripts/make-ai.sh"],
+    decision = "prompt",
+    justification = "スクリプトの実体と作業ディレクトリを確認する",
+)
+
+prefix_rule(
+    pattern = ["sh", ".codex/scripts/gh-read.sh"],
+    decision = "prompt",
+    justification = "スクリプトの実体と作業ディレクトリを確認する",
+)

@@ -36,7 +36,7 @@ jobs:
     # The action reads the comparison between a PR's base and head, which a manual run
     # has no way to supply.
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read

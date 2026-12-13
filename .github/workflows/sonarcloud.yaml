@@ -50,7 +50,7 @@ concurrency:
 
 jobs:
   preflight:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -105,7 +105,7 @@ jobs:
   sonarcloud:
     needs: preflight
     if: ${{ needs.preflight.outputs.configured == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
@@ -265,7 +265,7 @@ jobs:
   sonarcloud-report:
     needs: [preflight, sonarcloud]
     if: ${{ always() && needs.preflight.outputs.configured == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -352,7 +352,7 @@ jobs:
   unconfigured-notice:
     needs: preflight
     if: ${{ needs.preflight.outputs.configured == 'false' && github.event_name == 'pull_request' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
