@@ -157,8 +157,8 @@ async function runOnce(
 ): Promise<MetricValues> {
   return measureWithRetry(
     () => runOnceStrict(target, run, cookies),
-    (cause) => {
-      console.error(`↻ ${target.name} の ${run} 回目を引き直します（${errorMessage(cause)}）`);
+    () => {
+      console.error(`↻ ${target.name} の ${run} 回目を引き直します`);
     },
   );
 }
