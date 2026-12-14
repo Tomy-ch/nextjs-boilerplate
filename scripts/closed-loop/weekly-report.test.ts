@@ -76,10 +76,13 @@ describe("reportWeekly", () => {
     expect(lines.some((line) => line.includes("再発なし（判定はまだ早い）"))).toBe(true);
   });
 
-  it("待ちが上回る窓を挙げる", () => {
+  it("マージまでの経過時間がほかの観測区間の合計を上回る窓を挙げる", () => {
     const lines = reportOf([issueOf(1)], { waiting: [1, 2] });
 
-    expect(lines.some((line) => line.includes("待ちが実装の時間を上回る窓: #1 #2"))).toBe(true);
+    expect(lines).toContain(
+      "PR 公開からマージまでの経過時間が、ほかの観測区間の合計を上回る窓: #1 #2",
+    );
+    expect(lines).toContain("  レビューからマージまでの進め方を確認する目安");
   });
 
   it("窓ごとの実測を並べる", () => {
@@ -94,7 +97,9 @@ describe("reportWeekly", () => {
       }),
     ]);
 
-    expect(lines.some((line) => line.includes("失敗10.0% 中断3 待ち10 分"))).toBe(true);
+    expect(lines.some((line) => line.includes("失敗10.0% 中断3 PR 公開からマージまで 10 分"))).toBe(
+      true,
+    );
   });
 
   // ----- 異常系 -----
@@ -113,7 +118,7 @@ describe("reportWeekly", () => {
   it("観測できていない値を「—」で出す", () => {
     const lines = reportOf([issueOf(1)]);
 
-    expect(lines.some((line) => line.includes("失敗— 中断— 待ち—"))).toBe(true);
+    expect(lines.some((line) => line.includes("失敗— 中断— PR 公開からマージまで —"))).toBe(true);
   });
 
   it("反復と単発を書き分ける", () => {

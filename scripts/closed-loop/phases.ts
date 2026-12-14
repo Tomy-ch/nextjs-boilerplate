@@ -25,7 +25,7 @@ export type Anomaly = {
 };
 
 /**
- * 打刻が並ぶべき順序。
+ * 打刻の一覧と、PR 公開前にレビューを始める場合の順序。
  *
  * @remarks
  * 区間はこの並びの**隣り合う打刻のうち、実際に在るもの同士**で作ります。存在しない打刻を
@@ -86,14 +86,38 @@ export function markAt(window: WindowMarks, name: string): number | null {
 }
 
 /**
+ * PR 公開とレビューの前後関係を反映した段の順序を返す。
+ *
+ * @param window - 最初の PR 公開とレビュー開始を読み取る窓。
+ * @returns 区間と順序の所見に共通して使う打刻の並び。
+ * @remarks
+ * PR 公開後にレビューを始める手順もあります。同じ秒の打刻には既定の順序を使います。
+ */
+function phaseOrder(window: WindowMarks): readonly string[] {
+  const pr = markAt(window, "prOpenedAt");
+  const review = markAt(window, "reviewStartedAt");
+
+  if (pr === null || review === null || pr >= review) {
+    return MARK_ORDER;
+  }
+
+  return MARK_ORDER.with(MARK_ORDER.indexOf("reviewStartedAt"), "prOpenedAt").with(
+    MARK_ORDER.indexOf("prOpenedAt"),
+    "reviewStartedAt",
+  );
+}
+
+/**
  * 隣り合う打刻のあいだの区間を並べる。
  *
+ * @param window - 区間を作る窓。
+ * @returns 打刻間の経過秒数を持つ区間。
  * @remarks
  * **在る打刻同士だけ**を繋ぎます。途中の打刻が無い窓では、その前後が 1 つの区間になります ——
  * どの段でそれだけ掛かったのかは言えないので、区間の名前が `from → to` を持ちます。
  */
 export function toPhases(window: WindowMarks): readonly Phase[] {
-  const present = MARK_ORDER.flatMap((name) => {
+  const present = phaseOrder(window).flatMap((name) => {
     const at = markAt(window, name);
 
     return at === null ? [] : [{ name, at }];
@@ -122,13 +146,16 @@ export function toPhases(window: WindowMarks): readonly Phase[] {
 /**
  * 窓の所見を挙げる。
  *
+ * @param window - 打刻の順序と有無を調べる窓。
+ * @returns 打刻から判定した所見。
  * @remarks
  * 打刻だけで決まるものに限ります。「なぜ時間が掛かったか」は打刻からは出ないので、ここは
- * 触れません。
+ * 触れません。レビューは見送れるため、レビュー開始の打刻が無くても段の欠落には含めません。
  */
 export function toAnomalies(window: WindowMarks): readonly Anomaly[] {
   const found: Anomaly[] = [];
-  const stamped = MARK_ORDER.filter((name) => markAt(window, name) !== null);
+  const order = phaseOrder(window);
+  const stamped = order.filter((name) => markAt(window, name) !== null);
 
   // 窓の開閉そのものは段の境界ではない。それしか無い窓は「飛ばした」のではなく、
   // 何も起きなかった窓である。両者を同じ所見にすると、後者が段の数ぶんの雑音を出す。
@@ -144,7 +171,7 @@ export function toAnomalies(window: WindowMarks): readonly Anomaly[] {
 
   let previous: { name: string; at: number } | null = null;
 
-  for (const name of MARK_ORDER) {
+  for (const name of order) {
     const at = markAt(window, name);
 
     if (at === null) {
@@ -167,16 +194,16 @@ export function toAnomalies(window: WindowMarks): readonly Anomaly[] {
   // **範囲は「窓が開いてから、最後に越えた境界まで」である。**終端を closedAt に取ると、
   // 到達しなかった先の段まで「飛んだ」に数えてしまう —— PR を出す前に閉じた窓は、
   // merge を飛ばしたのではなく、そこまで進まなかっただけである。
-  const firstStamped = MARK_ORDER.findIndex((name) => markAt(window, name) !== null);
-  const lastCrossed = MARK_ORDER.findLastIndex(
+  const firstStamped = order.findIndex((name) => markAt(window, name) !== null);
+  const lastCrossed = order.findLastIndex(
     (name) => crossed.includes(name) && markAt(window, name) !== null,
   );
   const missing =
     crossed.length === 0
       ? []
-      : MARK_ORDER.slice(firstStamped + 1, lastCrossed).filter(
-          (name) => markAt(window, name) === null,
-        );
+      : order
+          .slice(firstStamped + 1, lastCrossed)
+          .filter((name) => name !== "reviewStartedAt" && markAt(window, name) === null);
 
   // 任意の段（`OPTIONAL_MARKS`）しか欠けていない窓は所見にしない。欠けが必須の段へ及んだ
   // ときだけ、任意の段も含めて何が刻まれなかったかを並べる。
