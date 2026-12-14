@@ -5,6 +5,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
@@ -35,7 +36,7 @@ import {
 } from "./budget";
 import { buildChromeFlags, buildLighthouseArgs } from "./command";
 import { collectMeasureInputs, measureInputsHash } from "./measure-inputs";
-import { aggregate, readMetrics } from "./metrics";
+import { aggregate, measureWithRetry, readMetrics } from "./metrics";
 import { planScreens, planTargets, type Target } from "./plan";
 import { renderFloor, renderReport } from "./report";
 import { parseCookiePairs } from "./session";
@@ -141,26 +142,35 @@ async function issueSessionCookies(
 }
 
 /**
- * 画面を 1 回測り、LHR を置き場へ書き出して指標を返す。落ちたら 1 度だけ引き直す。
+ * 画面の中央値に使う 1 回分を測る。再試行の条件は `measureWithRetry` が決める。
  *
+ * @param target - 計測する画面。
+ * @param run - 中央値を求めるための試行番号。再試行でも同じ番号を使う。
  * @param cookies - 開く前にブラウザへ置く cookie。
+ * @returns 成功した 1 回分の LCP / CLS / TBT。
+ * @throws 再試行を使い切っても計測できなかった場合。
  */
 async function runOnce(
   target: Target,
   run: number,
   cookies: readonly BrowserCookie[],
 ): Promise<MetricValues> {
-  try {
-    return await runOnceStrict(target, run, cookies);
-  } catch (cause) {
-    console.error(`↻ ${target.name} の ${run} 回目を引き直します（${errorMessage(cause)}）`);
-
-    return await runOnceStrict(target, run, cookies);
-  }
+  return measureWithRetry(
+    () => runOnceStrict(target, run, cookies),
+    () => {
+      console.error(`↻ ${target.name} の ${run} 回目を引き直します`);
+    },
+  );
 }
 
 /**
  * 引き直さずに 1 回だけ測る。
+ *
+ * @param target - 計測する画面。
+ * @param run - LHR のファイル名に使う試行番号。
+ * @param cookies - 開く前にブラウザへ置く cookie。
+ * @returns 今回の LHR から読み取った LCP / CLS / TBT。
+ * @throws ブラウザの準備や計測に失敗した場合、または有効な指標が揃わなかった場合。
  *
  * @remarks
  * **ブラウザはこちらで立ち上げ、Lighthouse には繋ぎ先だけを渡します。** CLI へ渡せるのは要求
@@ -168,9 +178,8 @@ async function runOnce(
  * ここでは選びません —— 版は lockfile の `@playwright/test` が決め、実体を入れるのは
  * `make lighthouse` の手前の段です。
  *
- * ブラウザ側がトレースの起点を取りこぼすこと（`NO_NAVSTART`）が一定の確率であり、これは
- * 測っている木とは無関係に起きます。**1 度だけ引き直すのは、続けて 2 度落ちるなら木の側の
- * 問題だから**です。無制限に引き直すと、常に落ちる変更が待ち時間だけ伸ばして緑になりません。
+ * 再試行では同じ出力先を使います。Lighthouse が LHR を書く前に終了しても、前回の失敗を
+ * 今回の再試行の根拠にしないよう、起動前にその試行の古い LHR を取り除きます。
  */
 async function runOnceStrict(
   target: Target,
@@ -187,6 +196,7 @@ async function runOnceStrict(
 
   try {
     await putCookies(browser.wsUrl, cookies);
+    rmSync(output, { force: true });
     result = spawnSync(
       process.execPath,
       buildLighthouseArgs(LIGHTHOUSE_CLI, target, output, browser.port),
@@ -203,11 +213,17 @@ async function runOnceStrict(
     throw new Error(`${target.url} の計測を起動できませんでした`, { cause: result.error });
   }
 
+  if (result.status === null || !existsSync(output)) {
+    throw new Error(`${target.url} の計測結果がありません（終了コード ${String(result.status)}）`);
+  }
+
+  const metrics = readMetrics(JSON.parse(readFileSync(output, "utf8")));
+
   if (result.status !== 0) {
     throw new Error(`${target.url} の計測が失敗しました（終了コード ${String(result.status)}）`);
   }
 
-  return readMetrics(JSON.parse(readFileSync(output, "utf8")));
+  return metrics;
 }
 
 /**
