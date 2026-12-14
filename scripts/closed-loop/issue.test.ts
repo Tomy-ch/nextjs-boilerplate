@@ -54,10 +54,24 @@ describe("renderIssueBody", () => {
   });
 
   it("打刻の所見を並べる", () => {
-    // 必須の段（commitAt / reviewStartedAt）を飛ばして PR まで進んだ窓。
     const body = bodyOf(windowOf({ openedAt: [0], prOpenedAt: [120], closedAt: [240] }));
 
     expect(body).toContain("**段が飛んでいる**");
+  });
+
+  it("公開後レビューを時系列で表示し、順序の所見を出さない", () => {
+    const body = bodyOf(
+      windowOf({
+        openedAt: [0],
+        commitAt: [20],
+        prOpenedAt: [40],
+        reviewStartedAt: [113],
+        closedAt: [150],
+      }),
+    );
+
+    expect(body).toContain("| prOpenedAt → reviewStartedAt | 73 秒 |");
+    expect(body).toContain("打刻の所見なし");
   });
 
   it("読解が在れば、その節を並べる", () => {

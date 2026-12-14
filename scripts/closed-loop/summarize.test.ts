@@ -65,6 +65,31 @@ describe("buildPrompt", () => {
     expect(buildPrompt(OBSERVATION, [])).toContain("読み取れないことは書かない");
   });
 
+  it("窓の終了と PR の状態を区別し、区間から作業時間や開始前の作業を推測させない", () => {
+    const prompt = buildPrompt(
+      {
+        ...OBSERVATION,
+        phases: [
+          { from: "openedAt", to: "commitAt", sec: 0 },
+          { from: "commitAt", to: "prOpenedAt", sec: 192 },
+          { from: "prOpenedAt", to: "closedAt", sec: 11_353 },
+        ],
+      },
+      [],
+    );
+
+    expect(prompt).toContain("段 openedAt → commitAt: 0 秒");
+    expect(prompt).toContain("段 prOpenedAt → closedAt: 11353 秒");
+    expect(prompt).toContain(
+      [
+        "- closedAt は開発の窓の終了を表す。PR のクローズやマージは closedAt から判断しない。",
+        "  prOpenedAt は PR の公開、mergedAt はマージを表す。打刻が無ければ、それだけで未実施とは判断しない。",
+        "  区間の秒数は打刻間の経過時間であり、その段で実際に作業した時間として扱わない。",
+        "  0 秒は秒単位の打刻が同じ値だったことを表す。窓が開く前に作業したとは判断しない。",
+      ].join("\n"),
+    );
+  });
+
   it("是正の候補に直前の AI の返答を添えず、選出理由だけで訂正の対象を推測させない", () => {
     const candidates = selectCandidates([
       { at: 10, kind: "assistant", text: "青のままでよいですか" },

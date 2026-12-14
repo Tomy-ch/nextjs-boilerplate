@@ -96,14 +96,37 @@ export function failureRate(observation: Observation): number | undefined {
 }
 
 /**
- * PR が開いてからマージされるまでの秒。観測できなければ `undefined`。
+ * PR 公開からマージまでの経過時間を取り出す。
  *
+ * @param observation - PR 公開、マージ、その間のレビュー開始を区間として持つ観測。
+ * @returns 開始と終了をつなげる場合は経過秒数、観測できない場合は `undefined`。
  * @remarks
- * 実装の時間と並べて出すために、段から待ちだけを取り出します（{@link waitDominated}）。
+ * 直接の区間を保存した過去の観測からも同じ経過時間を読み取れます。
  */
 export function mergeWaitSec(observation: Observation): number | undefined {
-  return observation.phases.find((phase) => phase.from === "prOpenedAt" && phase.to === "mergedAt")
-    ?.sec;
+  const { phases } = observation;
+  const direct = phases.find((phase) => phase.from === "prOpenedAt" && phase.to === "mergedAt");
+
+  if (direct !== undefined) {
+    return direct.sec;
+  }
+
+  const index = phases.findIndex(
+    (phase) => phase.from === "prOpenedAt" && phase.to === "reviewStartedAt",
+  );
+  const beforeReview = phases[index];
+  const afterReview = phases[index + 1];
+
+  if (
+    beforeReview === undefined ||
+    afterReview?.from !== "reviewStartedAt" ||
+    afterReview.to !== "mergedAt" ||
+    Math.min(beforeReview.sec, afterReview.sec) < 0
+  ) {
+    return undefined;
+  }
+
+  return beforeReview.sec + afterReview.sec;
 }
 
 /**
@@ -161,11 +184,12 @@ export function clusterIssues(
 }
 
 /**
- * 待ちが実装の時間を上回っている窓。
+ * PR 公開からマージまでの経過時間が、ほかの区間の合計を上回る窓を挙げる。
  *
+ * @param issues - 打刻間の区間を含むフィードバック Issue。
+ * @returns 該当する窓の Issue 番号を昇順で並べた一覧。
  * @remarks
- * 「PR が早く上がってもマージが遅ければ意味がない」を機械的に言い直したものです。ここに載る
- * 窓は**実装を速くしても縮まない**ので、改善の向きが他と違います。
+ * 比較するのは打刻間の経過時間です。公開後にレビューが始まった場合も、その区間はマージまでの時間に含めます。
  */
 export function waitDominated(issues: readonly FeedbackIssue[]): readonly number[] {
   return issues
@@ -176,11 +200,27 @@ export function waitDominated(issues: readonly FeedbackIssue[]): readonly number
         return false;
       }
 
-      const work = issue.observation.phases
-        .filter((phase) => phase.to !== "mergedAt")
-        .reduce((sum, phase) => sum + Math.max(phase.sec, 0), 0);
+      const { phases } = issue.observation;
+      const otherElapsed = phases.reduce((sum, phase, index) => {
+        if (
+          phase.to === "mergedAt" ||
+          (phase.from === "prOpenedAt" && phase.to === "reviewStartedAt")
+        ) {
+          return sum;
+        }
 
-      return wait > work;
+        const next = phases[index + 1];
+        const legacyOverlap =
+          phase.to === "reviewStartedAt" &&
+          next?.from === "reviewStartedAt" &&
+          next.to === "prOpenedAt"
+            ? Math.min(next.sec, 0)
+            : 0;
+
+        return sum + Math.max(phase.sec + legacyOverlap, 0);
+      }, 0);
+
+      return wait > otherElapsed;
     })
     .map((issue) => issue.number)
     .sort((a, b) => a - b);

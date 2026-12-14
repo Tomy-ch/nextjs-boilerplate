@@ -98,7 +98,7 @@ function perWindowLines(issues: readonly FeedbackIssue[]): readonly string[] {
         `  #${issue.number} ${issue.observation.windowId}` +
         `  失敗${percent(rate)}` +
         ` 中断${issue.observation.interrupts ?? "—"}` +
-        ` 待ち${wait === undefined ? "—" : humanize(wait)}`
+        ` PR 公開からマージまで ${wait === undefined ? "—" : humanize(wait)}`
       );
     }),
   ];
@@ -116,8 +116,10 @@ export type WeeklyInput = {
 };
 
 /**
- * 週次の報告。
+ * 週次の報告を組み立てる。
  *
+ * @param input - 期間内の所見と集計結果。
+ * @returns 週次報告の各行。
  * @remarks
  * **読めなかった issue の数を必ず出します。**人が本文を書き換えた 1 件で週次全体を落とさない
  * 代わりに、落とした量は見えている必要があります。
@@ -140,8 +142,8 @@ export function reportWeekly(input: WeeklyInput): readonly string[] {
     ...(input.waiting.length > 0
       ? [
           "",
-          `待ちが実装の時間を上回る窓: ${issueRefs(input.waiting)}`,
-          "  実装を速くしても縮まない。レビューとマージの経路を見ること",
+          `PR 公開からマージまでの経過時間が、ほかの観測区間の合計を上回る窓: ${issueRefs(input.waiting)}`,
+          "  レビューからマージまでの進め方を確認する目安",
         ]
       : []),
     ...perWindowLines(input.issues),

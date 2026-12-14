@@ -40,6 +40,33 @@ describe("toPhases", () => {
     ]);
   });
 
+  it("PR 公開後にレビューを始めた窓では、公開からレビューまでの区間を作る", () => {
+    expect(
+      toPhases(windowOf({ prOpenedAt: [100], reviewStartedAt: [173], mergedAt: [200] })),
+    ).toEqual([
+      {
+        name: "prOpenedAt → reviewStartedAt",
+        from: "prOpenedAt",
+        to: "reviewStartedAt",
+        seconds: 73,
+      },
+      { name: "reviewStartedAt → mergedAt", from: "reviewStartedAt", to: "mergedAt", seconds: 27 },
+    ]);
+  });
+
+  it("PR 公開前のレビューと同じ秒に打刻されたレビューは、既定の順序で並べる", () => {
+    for (const review of [90, 100]) {
+      expect(toPhases(windowOf({ reviewStartedAt: [review], prOpenedAt: [100] }))).toEqual([
+        {
+          name: "reviewStartedAt → prOpenedAt",
+          from: "reviewStartedAt",
+          to: "prOpenedAt",
+          seconds: 100 - review,
+        },
+      ]);
+    }
+  });
+
   // ----- 異常系 -----
   it("打刻が 1 つなら区間を作らない", () => {
     expect(toPhases(windowOf({ openedAt: [0] }))).toEqual([]);
@@ -57,6 +84,24 @@ describe("toAnomalies", () => {
       toAnomalies(windowOf({ openedAt: [0], implStartedAt: [10], commitAt: [20], closedAt: [30] })),
     ).toEqual([]);
   });
+
+  it.each([{ review: [173] }, { review: [] }])(
+    "レビューが公開後または省略された窓 $review は所見を出さない",
+    ({ review }) => {
+      expect(
+        toAnomalies(
+          windowOf({
+            openedAt: [0],
+            commitAt: [30],
+            prOpenedAt: [100],
+            reviewStartedAt: review,
+            mergedAt: [200],
+            closedAt: [220],
+          }),
+        ),
+      ).toEqual([]);
+    },
+  );
 
   // ----- 異常系 -----
   it("開いたままの窓を挙げる", () => {
@@ -85,12 +130,18 @@ describe("toAnomalies", () => {
     ).toContainEqual({ kind: "順序が逆", detail: "implStartedAt が openedAt より早い（60 秒）" });
   });
 
+  it("公開後レビューの窓でも、マージとレビューの逆転は報告する", () => {
+    expect(
+      toAnomalies(windowOf({ prOpenedAt: [100], reviewStartedAt: [173], mergedAt: [170] })),
+    ).toContainEqual({ kind: "順序が逆", detail: "mergedAt が reviewStartedAt より早い（3 秒）" });
+  });
+
   it("刻まれた範囲の途中で飛んだ段を挙げる", () => {
     expect(
       toAnomalies(windowOf({ openedAt: [0], prOpenedAt: [50], closedAt: [60] })),
     ).toContainEqual({
       kind: "段が飛んでいる",
-      detail: "刻まれていない: planApprovedAt / implStartedAt / commitAt / reviewStartedAt",
+      detail: "刻まれていない: planApprovedAt / implStartedAt / commitAt",
     });
   });
 
