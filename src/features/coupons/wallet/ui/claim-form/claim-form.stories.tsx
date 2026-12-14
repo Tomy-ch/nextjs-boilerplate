@@ -54,7 +54,12 @@ export const EmptySubmitted: Story = {
 
 /** 受け取りが成立した。入力が片付き、toast で知らせる。 */
 export const Claimed: Story = {
-  play: claim("WELCOME-2026"),
+  play: async (context) => {
+    await claim("WELCOME-2026")(context);
+    const canvas = within(context.canvasElement);
+    await canvas.findByText("クーポンを受け取りました");
+    canvas.getByRole("button", { name: "受け取る" }).focus();
+  },
 };
 
 /** 送信中。文言を保ったまま、操作の印だけを差し替える。 */
@@ -77,7 +82,12 @@ export const Rejected: Story = {
       }),
     );
   },
-  play: claim("NOT-A-CODE"),
+  play: async (context) => {
+    await claim("NOT-A-CODE")(context);
+    const canvas = within(context.canvasElement);
+    await canvas.findByText("このコードでは受け取れません。コードを確かめてください。");
+    canvas.getByRole("button", { name: "受け取る" }).focus();
+  },
 };
 
 /** 受け取りが処理中と返った（409）。結果が分かるまでコードを書き換えさせず、同じコードでの送り直しを促す。 */
