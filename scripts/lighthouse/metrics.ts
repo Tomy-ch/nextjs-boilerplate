@@ -24,10 +24,48 @@ const lhrSchema = z.object({
   audits: z.record(z.string(), z.unknown()),
 });
 
+class MissingNavigationStart extends Error {}
+
+/**
+ * 失敗した計測を一度やり直す。トレースの起点を二度続けて失ったときだけ、もう一度測る。
+ *
+ * @param attempt - その試行の LHR を `readMetrics` で読む単発の計測。
+ * @param onRetry - 再試行に進むたびに直前の失敗を受け取る。
+ * @returns 成功した 1 回分の指標。
+ * @throws 再試行の上限に達した場合は最後の例外をそのまま送出する。
+ */
+export async function measureWithRetry(
+  attempt: () => Promise<MetricValues>,
+  onRetry: (cause: unknown) => void,
+): Promise<MetricValues> {
+  let firstFailure: unknown;
+
+  try {
+    return await attempt();
+  } catch (cause) {
+    firstFailure = cause;
+    onRetry(cause);
+  }
+
+  try {
+    return await attempt();
+  } catch (cause) {
+    if (
+      !(firstFailure instanceof MissingNavigationStart && cause instanceof MissingNavigationStart)
+    ) {
+      throw cause;
+    }
+
+    onRetry(cause);
+    return attempt();
+  }
+}
+
 /**
  * LHR から指標を取り出す。
  *
  * @param lhr - Lighthouse が返した結果。
+ * @returns 中央値を求める前の 1 回分の LCP / CLS / TBT。
  * @throws 計測そのものが失敗していた場合と、指標が欠けていた場合。
  *
  * @remarks
@@ -38,9 +76,9 @@ export function readMetrics(lhr: unknown): MetricValues {
   const parsed = lhrSchema.parse(lhr);
 
   if (parsed.runtimeError !== undefined) {
-    throw new Error(
-      `${parsed.requestedUrl} の計測が失敗しました: ${parsed.runtimeError.code} ${parsed.runtimeError.message}`,
-    );
+    const { code, message } = parsed.runtimeError;
+    const detail = `${parsed.requestedUrl} の計測が失敗しました: ${code} ${message}`;
+    throw code === "NO_NAVSTART" ? new MissingNavigationStart(detail) : new Error(detail);
   }
 
   const read = (key: MetricKey): number => {

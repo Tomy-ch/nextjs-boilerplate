@@ -380,7 +380,7 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/setup-deps
       - name: Collect what every machine measured
-        if: needs.plan.outputs.run == 'true'
+        if: needs.plan.outputs.run == 'true' && needs.lighthouse-shard.result == 'success'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           path: tmp/lighthouse/
@@ -396,7 +396,16 @@ jobs:
         if: needs.plan.outputs.run == 'true'
         continue-on-error: true
         shell: bash
+        env:
+          SHARD_RESULT: ${{ needs.lighthouse-shard.result }}
         run: |
+          if [ "$SHARD_RESULT" != success ]; then
+            echo '分割計測が完了しませんでした。実行ページで失敗した lighthouse-shard のログを確認してください。' \
+              | tee /tmp/lighthouse-full.log
+            echo "status=failure" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           set +e
 
           make lighthouse-merge 2>&1 | tee /tmp/lighthouse-full.log
@@ -431,7 +440,7 @@ jobs:
              [ -s /tmp/lighthouse-table.md ]; then
             echo 'has-table=true' >> "$GITHUB_OUTPUT"
           else
-            echo '計測が表を出す前に落ちました。ジョブのログを見てください。' > /tmp/lighthouse-table.md
+            echo '計測結果の表がありません。lighthouse-shard と lighthouse のログを確認してください。' > /tmp/lighthouse-table.md
             echo 'has-table=false' >> "$GITHUB_OUTPUT"
           fi
 
@@ -497,7 +506,7 @@ jobs:
           fi
 
           cat <<'NOTE' > /tmp/lighthouse-note.md
-          `lighthouse-lhr` artifact に、画面ごと・試行ごとの結果 (LHR) が入っています。
+          `lighthouse-lhr-<台番号>` artifact がある場合は、出力済みの画面ごと・試行ごとの結果 (LHR) が入っています。
           <https://googlechrome.github.io/lighthouse/viewer/> へ落とすと読めます。
 
           手元で測り直すなら `make lighthouse` です。
