@@ -106,9 +106,9 @@ function kindsOf(lastLine: string): readonly FindingKind[] | null {
 /**
  * 読解を求める問いを組み立てる。
  *
- * @remarks
- * **「読み取れないことは書かない」を最初に置きます。**埋めること自体が目的になると、根拠の
- * 無い所見が週次の数に入り、**スコアが観測ではなく作文を順位づけ始めます**。
+ * @param observation - 窓の打刻と記録から集計した値
+ * @param candidates - 選出理由を添えた人の発話の抜粋
+ * @returns 観測値と候補、所見の書き方をまとめたプロンプト
  */
 export function buildPrompt(observation: Observation, candidates: readonly Candidate[]): string {
   const lines: string[] = [
@@ -160,6 +160,10 @@ export function buildPrompt(observation: Observation, candidates: readonly Candi
     "書き方:",
     "- 読み取れないことは書かない。候補に根拠が無い節は「該当なし」とだけ書く。",
     "  埋めるために推測すると、この issue が後で集計されたとき根拠の無い所見が数に入る。",
+    "- 候補は人の発話の抜粋で、直前の AI の返答は含まない。",
+    "  「是正」という選出理由だけで訂正の対象を推測しない。",
+    "  AI が何を読み違えたかを根拠から特定できる場合だけ、「AI の読み違い」に記載し、ai-misread に分類する。",
+    "  特定できなければ「AI の読み違い」は「該当なし」とし、ai-misread を付けない。",
     "- 根拠には、どの段・どの数・どの打刻に基づくかを書く。PR / コミット / issue の番号は参照してよい。",
     "  **セッションの記録の逐語を引用しないこと。**この issue は公開の場へ出るので、記録そのものは外へ出せない。",
     "  候補の内容は、逐語ではなく自分の言葉で言い直すこと。",
