@@ -21,7 +21,7 @@ operation を呼ぶか、そこから導かれる分類と接続口、寿命を�
 ## このスキルを使わないとき
 
 - **契約の変更。** 契約はバックエンドのものであり、`openapi/` は取得して固定するだけで、生成物は手で直さない
-  （[ADR 0072](../../../docs/adr/0072-api-type-generation.ja.md)）。Step 0 が operation の在否を確かめ、無ければ
+  （[ADR 0038](../../../docs/adr/0038-api-type-generation.ja.md)）。Step 0 が operation の在否を確かめ、無ければ
   引き渡す。
 - **既存の adapter モジュールへの関数の追加** —— そのモジュールを編集する。生成器は既に在るパスを拒み、
   このスキルはそれを迂回しない。
@@ -75,7 +75,7 @@ operation を呼ぶか、そこから導かれる分類と接続口、寿命を�
 | 分類と接続口 | README の分類のセクションを、operation の `security` と、応答が主体で変わるかに当てる |
 | 要求の `allowAnonymous` | README の資格情報のセクションを、operation の `security` に当てる |
 | 寿命（`use cache`・profile 名・tag）か、寿命なし | README の寿命のセクションと、`next.config.ts` が宣言する profile |
-| 結果の taint | README の taint のセクションと、表示用の型が運ぶ項目についての ADR 0112 の分類 |
+| 結果の taint | README の taint のセクションと、表示用の型が運ぶ項目についての ADR 0056 の分類 |
 | 表示用の型と写し | Step 0 の表示用の型と、生成された応答の型 |
 | URL の予算 | operation が条件を query に載せるときの、README の URL の予算のセクション |
 

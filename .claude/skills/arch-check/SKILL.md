@@ -136,7 +136,7 @@ the named kernels with their full file lists.
 ## Step 2 — Settle the static verdict once
 
 Save the gate output under `tmp/arch-check/` (gitignored) and pass its path, so no auditor reads it
-through a filter that drops rows ([0157](../../../docs/adr/0157-inspection-declaration-discipline.md)).
+through a filter that drops rows ([0076](../../../docs/adr/0076-inspection-declaration-discipline.md)).
 
 - **PR's Lint result.** The `Lint` workflow ([`.github/workflows/lint.yaml`](../../../.github/workflows/lint.yaml))
   runs `pnpm lint:ci` — biome, ESLint and `pnpm check:architecture` — and upserts its full log as a PR

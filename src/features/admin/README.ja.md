@@ -448,27 +448,27 @@ header も失われた素の画面になります。
 **`shipments/` と `inquiries/` は自分の README に自分の分を持ちます。** ここに挙げるのは
 この slice 全体（分析・商品・ユーザーと、それらが共有するコンポーネント）が依存しているものです。
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。カーネルへ上げてよいものの線
-- [0023](../../../docs/adr/0023-stores-kernel.ja.md) — client 状態カーネルの受入基準。1 画面の状態を上げない線
-- [0027](../../../docs/adr/0027-directory-structure.ja.md) — 物理配置と co-location。画面ごとにディレクトリを作り、その中を性質で分ける
-- [0028](../../../docs/adr/0028-naming-convention.ja.md) — 命名規約。フォーム項目とファイルの綴り
-- [0029](../../../docs/adr/0029-type-design-discipline.ja.md) — 判別可能 union と境界での parse。条件のコピーを画面に作らない
-- [0040](../../../docs/adr/0040-routing-rendering-strategy.ja.md) — レンダリング戦略。境界の粒度と client アイランドの切り方
-- [0051](../../../docs/adr/0051-styling-system.ja.md) — デザイントークンとバンドごとの出し分け
-- [0052](../../../docs/adr/0052-ui-component-policy.ja.md) — UI コンポーネントの方針。器の選び方と icon の閉じ方
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。ダイアログ・シート・入力のシーム
-- [0060](../../../docs/adr/0060-state-management.ja.md) — 状態の置き場。入力途中を誰が持つか
-- [0062](../../../docs/adr/0062-form-input-validation.ja.md) — 入力検証の UX。判定の正はバックエンドに置く
-- [0063](../../../docs/adr/0063-mutation-result-notification.ja.md) — 送信結果の伝え方。一覧の外へ出す知らせ
-- [0070](../../../docs/adr/0070-backend-role-separation.ja.md) — バックエンドとの責務線。集計と状態の意味を画面で決めない
-- [0073](../../../docs/adr/0073-pagination-fetch-boundary.ja.md) — ページ送り / 増分取得の境界。条件を URL に載せる
-- [0079](../../../docs/adr/0079-auth-frontend-seam.ja.md) — 認証の前面のシーム。導線の出し分けと確定認可の関係
-- [0080](../../../docs/adr/0080-error-handling.ja.md) — エラーの扱い。`error` 境界を管理面に置く理由
-- [0090](../../../docs/adr/0090-testing-strategy.ja.md) — レイヤー別のテスト責務。`feature` / `component` / `unit` の使い分け
-- [0091](../../../docs/adr/0091-test-verification-methods.ja.md) — 検証の方法。a11y の自動検査
-- [0100](../../../docs/adr/0100-accessibility-target.ja.md) — アクセシビリティの目標水準。色だけで区別させない
-- [0101](../../../docs/adr/0101-performance-budget.ja.md) — 性能予算。client のバンドルに何を載せるか
-- [0120](../../../docs/adr/0120-locale-aware-formatting.ja.md) — 日付・数値の書式
+- [0008](../../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。カーネルへ上げてよいものの線
+- [0010](../../../docs/adr/0010-stores-kernel.ja.md) — client 状態カーネルの受入基準。1 画面の状態を上げない線
+- [0014](../../../docs/adr/0014-directory-structure.ja.md) — 物理配置と co-location。画面ごとにディレクトリを作り、その中を性質で分ける
+- [0015](../../../docs/adr/0015-naming-convention.ja.md) — 命名規約。フォーム項目とファイルの綴り
+- [0016](../../../docs/adr/0016-type-design-discipline.ja.md) — 判別可能 union と境界での parse。条件のコピーを画面に作らない
+- [0019](../../../docs/adr/0019-routing-rendering-strategy.ja.md) — レンダリング戦略。境界の粒度と client アイランドの切り方
+- [0026](../../../docs/adr/0026-styling-system.ja.md) — デザイントークンとバンドごとの出し分け
+- [0027](../../../docs/adr/0027-ui-component-policy.ja.md) — UI コンポーネントの方針。器の選び方と icon の閉じ方
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。ダイアログ・シート・入力のシーム
+- [0032](../../../docs/adr/0032-state-management.ja.md) — 状態の置き場。入力途中を誰が持つか
+- [0034](../../../docs/adr/0034-form-input-validation.ja.md) — 入力検証の UX。判定の正はバックエンドに置く
+- [0035](../../../docs/adr/0035-mutation-result-notification.ja.md) — 送信結果の伝え方。一覧の外へ出す知らせ
+- [0036](../../../docs/adr/0036-backend-role-separation.ja.md) — バックエンドとの責務線。集計と状態の意味を画面で決めない
+- [0039](../../../docs/adr/0039-pagination-fetch-boundary.ja.md) — ページ送り / 増分取得の境界。条件を URL に載せる
+- [0045](../../../docs/adr/0045-auth-frontend-seam.ja.md) — 認証の前面のシーム。導線の出し分けと確定認可の関係
+- [0046](../../../docs/adr/0046-error-handling.ja.md) — エラーの扱い。`error` 境界を管理面に置く理由
+- [0049](../../../docs/adr/0049-testing-strategy.ja.md) — レイヤー別のテスト責務。`feature` / `component` / `unit` の使い分け
+- [0050](../../../docs/adr/0050-test-verification-methods.ja.md) — 検証の方法。a11y の自動検査
+- [0051](../../../docs/adr/0051-accessibility-target.ja.md) — アクセシビリティの目標水準。色だけで区別させない
+- [0052](../../../docs/adr/0052-performance-budget.ja.md) — 性能予算。client のバンドルに何を載せるか
+- [0058](../../../docs/adr/0058-locale-aware-formatting.ja.md) — 日付・数値の書式
 
 ## 商品編集の器（tabs）
 

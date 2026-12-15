@@ -6,7 +6,7 @@ test-requirement: [unit, integration]
 
 The handling of responses and bodies shared by the request boundary in `server/`, and the per-target connection points.
 
-**This directory does not declare the import ceiling.** Boundaries are declared at an element's root, and the root of the element containing this directory is [`adapters/`](../../README.md) ([0021](../../../../docs/adr/0021-frontend-responsibility.md)).
+**This directory does not declare the import ceiling.** Boundaries are declared at an element's root, and the root of the element containing this directory is [`adapters/`](../../README.md) ([0008](../../../../docs/adr/0008-frontend-responsibility.md)).
 
 ## Differences from the Parent
 
@@ -63,7 +63,7 @@ are added here, only those modules go back to `integration`.
 **Each target can be given different values** (by replacing the `ResilienceProfile`). This is because how much degradation is tolerable
 varies with the target's nature; when one default is not enough, add profiles.
 
-The basis for choosing the values is held by [0071](../../../../docs/adr/0071-bff-api-integration.md).
+The basis for choosing the values is held by [0037](../../../../docs/adr/0037-bff-api-integration.md).
 
 ## Related ADRs
 
@@ -71,10 +71,10 @@ The decisions this compartment's code depends on. **Comments do not point at ADR
 ([docs/rules.md](../../../../docs/rules.md#comments)). The list for the whole layer is held by the
 [parent README](../../README.md).
 
-- [0080](../../../../docs/adr/0080-error-handling.md) — The failure classification, its mapping to status, and the text shown in responses
-- [0071](../../../../docs/adr/0071-bff-api-integration.md) — The fetch wrapper's responsibilities, and the timeout / retry / breaker values
-- [0112](../../../../docs/adr/0112-data-classification-cache-boundary.md) — The fetch endpoint's classification (`public` / `user-scoped`), and the checkpoint for caching and credentials
-- [0079](../../../../docs/adr/0079-auth-frontend-seam.md) — Only the request boundary builds credentials
-- [0077](../../../../docs/adr/0077-bff-abuse-protection-boundary.md) — The minimal defence (type and size) for an endpoint that requires no authentication
-- [0075](../../../../docs/adr/0075-file-upload-seam.md) — Handling requests whose body is a byte sequence
-- [0090](../../../../docs/adr/0090-testing-strategy.md) — Per-layer verification responsibilities (the range the `integration` declaration covers)
+- [0046](../../../../docs/adr/0046-error-handling.md) — The failure classification, its mapping to status, and the text shown in responses
+- [0037](../../../../docs/adr/0037-bff-api-integration.md) — The fetch wrapper's responsibilities, and the timeout / retry / breaker values
+- [0056](../../../../docs/adr/0056-data-classification-cache-boundary.md) — The fetch endpoint's classification (`public` / `user-scoped`), and the checkpoint for caching and credentials
+- [0045](../../../../docs/adr/0045-auth-frontend-seam.md) — Only the request boundary builds credentials
+- [0043](../../../../docs/adr/0043-bff-abuse-protection-boundary.md) — The minimal defence (type and size) for an endpoint that requires no authentication
+- [0041](../../../../docs/adr/0041-file-upload-seam.md) — Handling requests whose body is a byte sequence
+- [0049](../../../../docs/adr/0049-testing-strategy.md) — Per-layer verification responsibilities (the range the `integration` declaration covers)

@@ -5,7 +5,7 @@
 # .storybook
 
 コンポーネントカタログ（Storybook）の設定と、カタログ自身が持つ判定の置き場
-（[0054](../docs/adr/0054-ui-catalog-storybook.ja.md)）。story そのものはコンポーネントの隣に置き、ここには
+（[0029](../docs/adr/0029-ui-catalog-storybook.ja.md)）。story そのものはコンポーネントの隣に置き、ここには
 置かない。例外は**対象が特定のコンポーネントではなく、公開面や SSOT の全件であるインベントリ**で、design token のインベントリ
 [`design-token.stories.tsx`](design-token.stories.tsx) とアイコンのインベントリ
 [`icon.stories.tsx`](icon.stories.tsx) をここに持つ（配置の根拠は
@@ -40,9 +40,9 @@
   カタログの build は CI の中で最も多く回る対象（vrt / a11y / storybook-build / docs の配信）で、
   デフォルトのままだとそのたびに外へ出る。送る相手はこのリポジトリのユーザーではなくテンプレートとして配られた先の
   CI であり、送る値も送り先もテンプレートから作った側が選んだものではない
-  （[0010](../docs/adr/0010-standards-and-non-lockin.ja.md) は外部への送信をデフォルトで無効にしておく）
+  （[0005](../docs/adr/0005-standards-and-non-lockin.ja.md) は外部への送信をデフォルトで無効にしておく）
 - **横取り用の service worker は設定の読み込み時に依存から `public/` へコピーする。** 起動コマンドに
-  持たせない理由は [0054](../docs/adr/0054-ui-catalog-storybook.ja.md)。コピーした実体は追跡しない
+  持たせない理由は [0029](../docs/adr/0029-ui-catalog-storybook.ja.md)。コピーした実体は追跡しない
   （[`public/README.md`](public/README.ja.md)）
 - 配信は `staticDirs` でアプリの `public/` とカタログの `public/` を並べる。**どちらも配信の根から
   見える**ので、名前がぶつかるとどちらが出るかが配信の順序に依存する
@@ -59,7 +59,7 @@
   `data-theme` を外した状態そのものであり、デフォルトの系統は `:root` 側に出ているため、デフォルト値を属性として
   書くのではなく無い状態を作る
 - **横断 Provider は story ごとではなく、全 story 共通の decorator として、実アプリが layout shell へ
-  mount するのと同じ位置に置く**（[0026](../docs/adr/0026-layout-shell-mount.ja.md)）。story ごとに包む形に
+  mount するのと同じ位置に置く**（[0013](../docs/adr/0013-layout-shell-mount.ja.md)）。story ごとに包む形に
   すると、包み忘れた story はコンポーネントではなく Storybook のエラー画面をレンダリングし、それがベースライン画像として承認され
   うる
 - **story の例外は `lib/story-error-boundary` が受け止める**（判断は同 component の doc）。decorator は
@@ -70,11 +70,11 @@
   ページは同じページの story を同時にレンダリングするため、戻さないと隣の story が別の story の戻り値を出す。
   `fn(impl)` で与えた実装まで戻るので、差し替え先のデフォルトの応答が復帰する
 - **同一オリジンの `/api/*` は全 story 共通の `loaders` で横取りを立ててからレンダリングする**。story 側で
-  `fetch` を差し替えない（[0054](../docs/adr/0054-ui-catalog-storybook.ja.md)）
+  `fetch` を差し替えない（[0029](../docs/adr/0029-ui-catalog-storybook.ja.md)）
 - **`parameters.nextjs.appDirectory` は `true`。** このリポジトリは App Router のみを使い、
   `useRouter` などの navigation hook は App Router の context が無いと throw する
 - `parameters.a11y.test` は `error`。panel は手元の確認用で、合否を負うのは vrt と同じコンテナーで走る
-  axe（[0054](../docs/adr/0054-ui-catalog-storybook.ja.md) / [0091](../docs/adr/0091-test-verification-methods.ja.md)）
+  axe（[0029](../docs/adr/0029-ui-catalog-storybook.ja.md) / [0050](../docs/adr/0050-test-verification-methods.ja.md)）
 - sidebar の並び（`storySort`）と `tags: ["autodocs"]` の根拠は
   [`src/components/README.md`](../src/components/README.ja.md)「Storybook の表示規約」が持つ
 
@@ -101,7 +101,7 @@ story と設定の両方から読む、判定を持つ module の置き場。1 �
 | module | 持つ判断 |
 | --- | --- |
 | `sample-asset` | カタログが配るアセットの綴りを公開する**唯一の場所**。story はここからしか URL を読まないので、アセットを改名しても直す場所が 1 つで済む。ルート絶対で書くのは、配信の根へコピーされるアセットを story 側の位置に依らず指すため |
-| `pending-action` | 決して解決しない送信先。**送信中の姿を撮る story だけが使う。** `useFormStatus` は送信の完了で畳むので、すぐ返る送信先では撮る前に終わっている。差し替えのデフォルトはあくまで解決済みの成功で（[0054](../docs/adr/0054-ui-catalog-storybook.ja.md)）、留めるのは主題が送信中そのものであるときに限る |
+| `pending-action` | 決して解決しない送信先。**送信中の姿を撮る story だけが使う。** `useFormStatus` は送信の完了で畳むので、すぐ返る送信先では撮る前に終わっている。差し替えのデフォルトはあくまで解決済みの成功で（[0029](../docs/adr/0029-ui-catalog-storybook.ja.md)）、留めるのは主題が送信中そのものであるときに限る |
 | `story-error-boundary` | story のレンダリング・操作で投げられた例外を、その場の 1 枚として見せる。黙らせるためではなく、スタックトレースの赤い画面を説明に替えるためのもので、**起きたことは残す**（文言・`data-story-error`・console）。server の無いカタログで Server Action が `config` の読み込みに落ちるときの受け止め先でもある |
 | `unhandled-request` | 横取りされなかったリクエストを警告と数えるか。**報せるのは `/api/*` だけ** —— カタログ自身のアセットとドキュメントの取得まで警告にすると、開くたびに本物の見落としが埋もれる |
 | `contrast` | 2 色のコントラスト比（WCAG の定義）。**合否を決める値ではない。** a11y の合否を負うのは axe で、ここが出すのは配色を見る人が地との差を読み取るための数値。`rgb()` の数値の並びだけを読み、`color-mix()` や名前の色は「読めなかった」として `null` を返す |

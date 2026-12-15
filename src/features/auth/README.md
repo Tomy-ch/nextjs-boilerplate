@@ -18,7 +18,7 @@ The login screen slice. It holds only the path that "starts authentication".
 
 - Authentication itself (the round trip with the IdP, token exchange, session creation). All of it is held by the
   `/api/auth/*` Route Handlers and `adapters/server/auth`
-- Email and password input fields. **In this setup** the IdP's screen receives the credentials, so they never pass through this screen. [0079](../../../docs/adr/0079-auth-frontend-seam.md) decides to **place the input surface on the owning screen**, and this slice has not reached that point yet
+- Email and password input fields. **In this setup** the IdP's screen receives the credentials, so they never pass through this screen. [0045](../../../docs/adr/0045-auth-frontend-seam.md) decides to **place the input surface on the owning screen**, and this slice has not reached that point yet
 - Reading the session (the screen does not know whether the user is authenticated; `verifySession()` and `proxy.ts` judge that)
 
 ## Routes and Contracts
@@ -79,14 +79,14 @@ the URL is rewritten without a request going out.
 
 ## What Sits Alongside
 
-- Protected-route checks and the redirect when unauthenticated are in [`src/proxy.ts`](../../proxy.ts) for screen requests. A Server Action call passes it and redirects on its own with `loginPath` ([0043](../../../docs/adr/0043-middleware-policy.md))
+- Protected-route checks and the redirect when unauthenticated are in [`src/proxy.ts`](../../proxy.ts) for screen requests. A Server Action call passes it and redirects on its own with `loginPath` ([0022](../../../docs/adr/0022-middleware-policy.md))
 - The authentication round trip is in [`src/app/api/auth/`](../../app/api/auth)
 - Definitive authorization is in [`adapters/server/auth`](../../adapters/server/auth)
 
 ## Related ADRs
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. What is lent to other features goes out through `facade/`
-- [0025](../../../docs/adr/0025-app-layer-elements.md) — The elements of the app layer. A Route Handler may draw only as far as a feature's `facade/`
-- [0027](../../../docs/adr/0027-directory-structure.md) — Physical layout and co-location. With one screen, no screen directory in between
-- [0043](../../../docs/adr/0043-middleware-policy.md) — The role of the entry point (proxy). It holds protected-route checks and where unauthenticated users are sent
-- [0079](../../../docs/adr/0079-auth-frontend-seam.md) — The frontend seam of authentication. Holds no credentials and hands the IdP round trip to the Route Handler
+- [0008](../../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. What is lent to other features goes out through `facade/`
+- [0012](../../../docs/adr/0012-app-layer-elements.md) — The elements of the app layer. A Route Handler may draw only as far as a feature's `facade/`
+- [0014](../../../docs/adr/0014-directory-structure.md) — Physical layout and co-location. With one screen, no screen directory in between
+- [0022](../../../docs/adr/0022-middleware-policy.md) — The role of the entry point (proxy). It holds protected-route checks and where unauthenticated users are sent
+- [0045](../../../docs/adr/0045-auth-frontend-seam.md) — The frontend seam of authentication. Holds no credentials and hands the IdP round trip to the Route Handler

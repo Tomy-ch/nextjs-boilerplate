@@ -273,7 +273,7 @@ jobs:
           **rule を切って通さないでください。** 無効化を置けるのは
           `vrt/lib/a11y-rules.ts` の宣言だけで、条件は「取り除けない上流の実装が原因で、かつ実際には
           到達できない」ことです。「いまは直せない」は理由になりません。spec や story の側で
-          `rules: { ... }` を書いて黙らせる道はありません (ADR 0100 / 0157)。
+          `rules: { ... }` を書いて黙らせる道はありません (ADR 0051 / 0076)。
           NOTE
 
           # Degrades to a fixed body rather than failing: the step that raises the issue does

@@ -22,7 +22,7 @@ The prefecture is a plain select. The options are static and fixed in number, so
 ## How Errors Are Shown
 
 **Errors appear when focus leaves. While focused, it only acts in the direction of clearing the display**
-(reward early, punish late; [0062](../../../../../adr/0062-form-input-validation.md)).
+(reward early, punish late; [0034](../../../../../adr/0034-form-input-validation.md)).
 
 | Operation | Display |
 | --- | --- |
@@ -43,12 +43,12 @@ There is no loading text (with a fast response it would swap with the result and
 ## Submission Result
 
 Even on success the screen does not move; a toast reports it. It is a save that stays in the form's context
-([0063](../../../../../adr/0063-mutation-result-notification.md)).
+([0035](../../../../../adr/0035-mutation-result-notification.md)).
 
 ## Breadcrumbs
 
 `マイページ > プロフィール編集` is placed. It has an ancestor that cannot be reached in one step from the global nav
-([0026](../../../../../adr/0026-layout-shell-mount.md)).
+([0013](../../../../../adr/0013-layout-shell-mount.md)).
 
 ## Checking in the Catalog
 

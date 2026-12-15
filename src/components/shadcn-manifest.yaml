@@ -1451,8 +1451,8 @@ components:
   async-operation-state:
     kind: not-adopted
     reason: >-
-      列挙した項目すべてに既存の owner がある。pending は ADR 0061 の `useFormStatus`、retry は
-      `ApiErrorAlert`、undo と完了通知は `Toaster` の `ToastAction`、cancel は ADR 0071 の
+      列挙した項目すべてに既存の owner がある。pending は ADR 0033 の `useFormStatus`、retry は
+      `ApiErrorAlert`、undo と完了通知は `Toaster` の `ToastAction`、cancel は ADR 0037 の
       `AbortSignal` が持つ。中核の optimistic update は client hook であり、`components` は
       `capabilities` を import できないため、この層には置けない。
     revisitWhen: >-

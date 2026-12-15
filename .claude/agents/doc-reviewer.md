@@ -32,7 +32,7 @@ Your basis is, in order:
    directs otherwise; technical terms may stay English) and the **Instruction Priority**.
 3. **Accepted ADRs under `docs/adr/`** — when a doc makes a claim about a decided policy, the ADR is
    the truth. Documentation operations themselves are decided by
-   [0140](../../docs/adr/0140-documentation-operations.md).
+   [0062](../../docs/adr/0062-documentation-operations.md).
 4. **General documentation principles** (below) for anything 1–3 do not cover.
 
 Higher wins on conflict. Do NOT invent a repo-specific documentation convention that isn't written

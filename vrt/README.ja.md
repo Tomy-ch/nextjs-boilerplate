@@ -400,12 +400,12 @@ a11y の検査も同じ幅で見る。宣言された幅でしか出ない違反
 `make a11y` は [`a11y.spec.ts`](a11y.spec.ts) を、撮影と同じコンテナー・同じ story の列挙・同じ除外・同じ
 viewport・同じテーマで回し、axe を掛ける。追加のランナーを入れずに「a11y の自動検査を story に効かせる」
 を満たす経路であり、**実ブラウザーであることが本質** —— jsdom にはレンダリングも色計算も無く、色コントラストは
-実レンダリングでしか出ない。方針（検査の範囲・無効化の条件）は [0091](../docs/adr/0091-test-verification-methods.ja.md)
+実レンダリングでしか出ない。方針（検査の範囲・無効化の条件）は [0050](../docs/adr/0050-test-verification-methods.ja.md)
 の a11y 自動検査の組み込みが持ち、ここは機構だけを書く。宣言の実体は [`lib/a11y-rules.ts`](lib/a11y-rules.ts)。
 
 **範囲は適合目標を axe のタグへマッピングしたもの**（`CONFORMANCE_TAGS`）。axe はデフォルトで目標の外側（`best-practice`
 など）まで回すので、宣言しないと掲げていない水準を全 story ぶん評価する。目標を引き上げるなら
-[0100](../docs/adr/0100-accessibility-target.ja.md) を先に変える。
+[0051](../docs/adr/0051-accessibility-target.ja.md) を先に変える。
 
 **タグで範囲を宣言すると、axe がデフォルトで無効にしているルールまで走る。** axe はタグに一致するものをデフォルトの
 可否に関わらず有効にするため、範囲を絞る宣言が同時に別のルールを増やす。その増分を打ち消す宣言
@@ -683,9 +683,9 @@ origin なしとして拒む。そのため標準モジュールだけの静的�
 
 ## 関連する ADR
 
-- [0051](../docs/adr/0051-styling-system.ja.md) — 動きを止めて初期状態で撮る根拠
-- [0053](../docs/adr/0053-ui-component-interaction-seam.ja.md) — dropdown の menu を modal とする決定（`aria-hidden-focus` の宣言の根拠）
-- [0054](../docs/adr/0054-ui-catalog-storybook.ja.md) — a11y の自動検査を story に効かせる
-- [0090](../docs/adr/0090-testing-strategy.ja.md) — レイヤー別責務と、`visual` が宣言を持たない扱い
-- [0091](../docs/adr/0091-test-verification-methods.ja.md) — story 単位の比較と、実行環境の固定
-- [0100](../docs/adr/0100-accessibility-target.ja.md) — 適合目標（WCAG 2.x レベル AA）
+- [0026](../docs/adr/0026-styling-system.ja.md) — 動きを止めて初期状態で撮る根拠
+- [0028](../docs/adr/0028-ui-component-interaction-seam.ja.md) — dropdown の menu を modal とする決定（`aria-hidden-focus` の宣言の根拠）
+- [0029](../docs/adr/0029-ui-catalog-storybook.ja.md) — a11y の自動検査を story に効かせる
+- [0049](../docs/adr/0049-testing-strategy.ja.md) — レイヤー別責務と、`visual` が宣言を持たない扱い
+- [0050](../docs/adr/0050-test-verification-methods.ja.md) — story 単位の比較と、実行環境の固定
+- [0051](../docs/adr/0051-accessibility-target.ja.md) — 適合目標（WCAG 2.x レベル AA）

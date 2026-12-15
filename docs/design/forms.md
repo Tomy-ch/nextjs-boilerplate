@@ -1,6 +1,6 @@
 # Reading Input and Submission
 
-This document explains **end to end** what happens from the moment text enters an input field, through the Server Action returning a result, to that result appearing on screen. The submission mechanism belongs to [ADR 0061](../adr/0061-form-mutation-ux.md), the two tiers of validation to [ADR 0062](../adr/0062-form-input-validation.md), how results are shown to [ADR 0063](../adr/0063-mutation-result-notification.md), the input-state library to [ADR 0060](../adr/0060-state-management.md), and the path for file attachments to [ADR 0075](../adr/0075-file-upload-seam.md). The rules enforced day to day are in [`docs/rules.md`](../rules.md#forms).
+This document explains **end to end** what happens from the moment text enters an input field, through the Server Action returning a result, to that result appearing on screen. The submission mechanism belongs to [ADR 0033](../adr/0033-form-mutation-ux.md), the two tiers of validation to [ADR 0034](../adr/0034-form-input-validation.md), how results are shown to [ADR 0035](../adr/0035-mutation-result-notification.md), the input-state library to [ADR 0032](../adr/0032-state-management.md), and the path for file attachments to [ADR 0041](../adr/0041-file-upload-seam.md). The rules enforced day to day are in [`docs/rules.md`](../rules.md#forms).
 
 What this page holds is **the background needed to read them** and **where in the implementation each thing lives**. It makes no copy of the rules. When in doubt, the ADR wins.
 
@@ -77,7 +77,7 @@ Because of this property, input takes one of three shapes.
 
 When using rhf, the wiring is as follows.
 
-- **`useForm`'s `resolver` is `standardSchemaResolver`.** Display validation schemas are written in `zod/mini` ([ADR 0029](../adr/0029-type-design-discipline.md)), so `zodResolver`, which requires `zod` types, cannot connect. `zod/mini` implements Standard Schema, so connect through the standard side's entry
+- **`useForm`'s `resolver` is `standardSchemaResolver`.** Display validation schemas are written in `zod/mini` ([ADR 0016](../adr/0016-type-design-discipline.md)), so `zodResolver`, which requires `zod` types, cannot connect. `zod/mini` implements Standard Schema, so connect through the standard side's entry
 - **Give `defaultValues` to every field.** A field that is `undefined` is treated as uncontrolled, and on the first submission the field itself is missing. If there is no value yet, put an empty string
 - **`mode: "onTouched"`.** This setting re-checks, on every change, a field that has lost focus once; `reValidateMode` only takes effect after submit
 
@@ -90,7 +90,7 @@ When using rhf, the wiring is as follows.
 
 **What is authoritative is the display validation re-run on the Server Action side.** The browser-side judgment exists to answer immediately, and the sender can replace it. The same schema runs on both sides to keep the judgment and the messages in one place, not because the browser side is trusted.
 
-**When using a contract-derived limit in the browser, import the constant, not the generated schema.** `src/adapters/gen/api/limits.ts` copies only the constants from the generated artifacts that do not reference zod, and the client imports only this. Importing the schema itself ships the generated artifacts for every endpoint to the browser ([ADR 0072](../adr/0072-api-type-generation.md)).
+**When using a contract-derived limit in the browser, import the constant, not the generated schema.** `src/adapters/gen/api/limits.ts` copies only the constants from the generated artifacts that do not reference zod, and the client imports only this. Importing the schema itself ships the generated artifacts for every endpoint to the browser ([ADR 0038](../adr/0038-api-type-generation.md)).
 
 **A rejection where the connection target names a field is mapped into the same shape as display validation.** The `details` the contract returns hold only field names and no reason, so the message can only be written in the form 「〈項目名〉は受け付けられませんでした」 ("〈field name〉 was not accepted"). Names that do not correspond to an input field on this screen are discarded — using them as keys creates a "there is a field error" state whose message appears nowhere. The destination of the mapping is `fieldErrors` in `ActionState`, so the screen can show it the same way without knowing whether it was rejected before sending or by the connection target.
 
@@ -98,7 +98,7 @@ When using rhf, the wiring is as follows.
 
 ### When to Show Errors
 
-**Running** validation and **whether to show** its result are separate concerns. A hook that holds only the latter (`use-error-visibility.ts` in the sample) caps a focused field at "the message that was showing when it received focus". Fixed, it disappears; not fixed, the message does not change; and no **new** error appears while focused. rhf's settings alone cannot satisfy this ([ADR 0062](../adr/0062-form-input-validation.md) explains why the rhf settings fall short).
+**Running** validation and **whether to show** its result are separate concerns. A hook that holds only the latter (`use-error-visibility.ts` in the sample) caps a focused field at "the message that was showing when it received focus". Fixed, it disappears; not fixed, the message does not change; and no **new** error appears while focused. rhf's settings alone cannot satisfy this ([ADR 0034](../adr/0034-form-input-validation.md) explains why the rhf settings fall short).
 
 The required marker is derived from the schema. If you judge by passing an empty string through the schema to see whether it fails, rather than listing fields, you cannot end up with a marker that remains after the rule was relaxed.
 
@@ -125,7 +125,7 @@ Neither generates the `id`. Placing the same form twice in one document would du
 
 **The signal for what to show is `kind`, not the message.** "On a conflict, add a path to reload" is judged by `state.kind === ErrorKind.CONFLICT`. The message may change freely; adding dynamic elements to it does not make the path disappear.
 
-When to use which means belongs to [ADR 0063](../adr/0063-mutation-result-notification.md). Where each one lives is below.
+When to use which means belongs to [ADR 0035](../adr/0035-mutation-result-notification.md). Where each one lives is below.
 
 | Means | Component | Notes |
 | --- | --- | --- |
@@ -155,13 +155,13 @@ Not every change needs a key. **An operation that sends a setting (an absolute v
 
 The criterion for **whether to insert a confirmation** belongs to [`docs/rules.md`](../rules.md#forms). When one is inserted, the shape is "a `form` inside an `AlertDialog`": a signal that the confirmation was passed (one hidden field) is put on the submission, and the Server Action also stops on the absence of that signal. Even if the screen checks before the press, the premise can change after the check.
 
-**Submission failures come in two kinds.** Failures where the action **returns** `error`, and failures where the call itself **rejects** (disconnection, exceeding the body limit, 5xx); the latter cannot be received as a return value. Via `<form action>`, a reject reaches the nearest error boundary (`error.tsx`; [ADR 0080](../adr/0080-error-handling.md)). When the action is **called directly without going through a form** (such as a file sent the moment it is chosen), unless the caller receives it with `try / catch`, that submission lingers in a state that is neither in progress nor failed.
+**Submission failures come in two kinds.** Failures where the action **returns** `error`, and failures where the call itself **rejects** (disconnection, exceeding the body limit, 5xx); the latter cannot be received as a return value. Via `<form action>`, a reject reaches the nearest error boundary (`error.tsx`; [ADR 0046](../adr/0046-error-handling.md)). When the action is **called directly without going through a form** (such as a file sent the moment it is chosen), unless the caller receives it with `try / catch`, that submission lingers in a state that is neither in progress nor failed.
 
 **Preventing navigation away** is split between two components: [`app-starter/unload-guard`](../../src/components/app-starter/unload-guard/README.md) (reload, closing the tab, going to an external site) and [`app-starter/navigation-guard`](../../src/components/app-starter/navigation-guard/README.md) (`Link`s beneath it), and **neither can block the browser's back / forward**.
 
 ## The File Attachment Endpoint
 
-The receiving endpoint is **a single Server Action** ([ADR 0075](../adr/0075-file-upload-seam.md)).
+The receiving endpoint is **a single Server Action** ([ADR 0041](../adr/0041-file-upload-seam.md)).
 There is no relay endpoint under `/api/*` that receives the body, and the shape where the browser sends directly to a signed URL is not adopted either.
 
 The Server Action receives the `File`, and the fetch wrapper in `adapters/server` sends it with the `multipart:` option
@@ -209,7 +209,7 @@ On the feature side, every feature has files with the same division of roles. **
 
 | Role | File |
 | --- | --- |
-| Server Action | `features/<name>/actions.ts`. **Anything that needs to assert the principal is `app/**/actions.ts`** (because `features` cannot reach `adapters/server/auth`; [ADR 0025](../adr/0025-app-layer-elements.md)). In that case the screen receives the submit target through props |
+| Server Action | `features/<name>/actions.ts`. **Anything that needs to assert the principal is `app/**/actions.ts`** (because `features` cannot reach `adapters/server/auth`; [ADR 0012](../adr/0012-app-layer-elements.md)). In that case the screen receives the submit target through props |
 | The return-value type | `form-state.ts`. Closes `ActionState<T, TField>` over the screen's field names |
 | `FormData` field names | `form-names.ts` / `form-fields.ts`. The sending and reading sides use the same spelling |
 | Parsing `FormData` | `parse-*-form.ts`. Re-runs display validation and returns `fieldErrors` or the settled value |
@@ -301,12 +301,12 @@ A Server Action is treated in `unit` as "a subject that returns a value", with t
 
 ## Related ADRs
 
-- [0060](../adr/0060-state-management.md) — form state = react-hook-form + zod. How much to leave to rhf, and where submission joins in
-- [0061](../adr/0061-form-mutation-ux.md) — the authoritative mechanism of `<form action>` + `useActionState` + `useFormStatus`, and the `ActionState<T>` contract
-- [0062](../adr/0062-form-input-validation.md) — the two tiers of display validation and contract validation, and when to show errors
-- [0063](../adr/0063-mutation-result-notification.md) — when to use inline / toast / redirect, and the live region
-- [0075](../adr/0075-file-upload-seam.md) — the receiving endpoint is a single Server Action; delivery is from a public origin
-- [0029](../adr/0029-type-design-discipline.md) — discriminated unions, parsing at the boundary, choosing `zod/mini`
-- [0025](../adr/0025-app-layer-elements.md) — where Server Actions that need to assert the principal live
-- [0072](../adr/0072-api-type-generation.md) — why the generated schema is not shipped to the client, and `limits.ts`
-- [0080](../adr/0080-error-handling.md) — classification and catalog messages, error boundaries
+- [0032](../adr/0032-state-management.md) — form state = react-hook-form + zod. How much to leave to rhf, and where submission joins in
+- [0033](../adr/0033-form-mutation-ux.md) — the authoritative mechanism of `<form action>` + `useActionState` + `useFormStatus`, and the `ActionState<T>` contract
+- [0034](../adr/0034-form-input-validation.md) — the two tiers of display validation and contract validation, and when to show errors
+- [0035](../adr/0035-mutation-result-notification.md) — when to use inline / toast / redirect, and the live region
+- [0041](../adr/0041-file-upload-seam.md) — the receiving endpoint is a single Server Action; delivery is from a public origin
+- [0016](../adr/0016-type-design-discipline.md) — discriminated unions, parsing at the boundary, choosing `zod/mini`
+- [0012](../adr/0012-app-layer-elements.md) — where Server Actions that need to assert the principal live
+- [0038](../adr/0038-api-type-generation.md) — why the generated schema is not shipped to the client, and `limits.ts`
+- [0046](../adr/0046-error-handling.md) — classification and catalog messages, error boundaries

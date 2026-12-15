@@ -6,7 +6,7 @@
 #
 # 人間向けの reporter は `dot` を採る。**通過を捨てるのはテキストの濾過ではなく reporter の選択で
 # 行う** —— 失敗行を語彙で拾う形は、失敗の理由そのものを通過行として捨てうる
-# ([0157](../../docs/adr/0157-inspection-declaration-discipline.md))。`dot` は vitest 自身が
+# ([0076](../../docs/adr/0076-inspection-declaration-discipline.md))。`dot` は vitest 自身が
 # 通過を 1 文字へ畳む出口で、失敗の理由もカバレッジ表もそのまま残る (実測で確認)。
 #
 # **これでログの大きさが通過件数に比例しなくなる。** 2,703 件の suite で 15,420B → 7,626B、行数は
@@ -48,7 +48,7 @@ TEST_BLOB_DIR := tmp/test-blob
 TEST_SHARD_STATUS_DIR := tmp/test-shard-status
 
 # 合流した結果を構造で書き出す先。報告は失敗だけを出すので、失敗行を語彙で拾う要約器ではなく
-# vitest 自身が分けた出口（`status` / `failureMessages`）を読む（ADR 0157）。組み立ては
+# vitest 自身が分けた出口（`status` / `failureMessages`）を読む（ADR 0076）。組み立ては
 # `scripts/test-report`。
 
 # **終了コードを自分で書き出す。** 合流側が読む JSON はケースの成否とカバレッジしか持たないので、
@@ -87,7 +87,7 @@ test-merge:
 # 報告の組み立ては 1 か所しか無い。終了コードは走らせた側のものをそのまま返す。
 #
 # カバレッジの閾値割れは JSON に載らないので、テストが 0 件落ちているのに失敗しているときだけ
-# 末尾のログを添える。分岐は構造化された値だけで決まり、ログの語彙は読まない (ADR 0157)。
+# 末尾のログを添える。分岐は構造化された値だけで決まり、ログの語彙は読まない (ADR 0076)。
 TEST_RUN ?= test-full
 
 .PHONY: test-failures ## テストを走らせ、失敗したケースだけを出す (TEST_RUN=test-merge で合流側)

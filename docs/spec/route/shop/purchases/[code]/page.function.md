@@ -27,7 +27,7 @@ the fetch key, so the number the screen shows can be matched against as a receip
 ## Amounts
 
 **All are the charged amounts as confirmed.** Subtotal, coupon discount, tax, shipping and total are all values the backend decided, and the screen does not
-re-add them ([0070](../../../../../adr/0070-backend-role-separation.md)).
+re-add them ([0036](../../../../../adr/0036-backend-role-separation.md)).
 
 **A line item's unit price is the value at the time of purchase**, and does not move even if the product's current price changes. **Only the product name
 arrives resolved to the current name**, so the name and the unit price refer to different points in time.
@@ -64,7 +64,7 @@ rewritten for backend reasons. The contract carries both the business key and th
 No operation is shown for an unknown business key (when the master grows, that would offer an irreversible operation for a state whose eligibility has not been
 checked).
 
-**The authority for the decision is the backend** ([0070](../../../../../adr/0070-backend-role-separation.md)). What the screen
+**The authority for the decision is the backend** ([0036](../../../../../adr/0036-backend-role-separation.md)). What the screen
 decides is only whether to show the operation, and room remains for the submission to be rejected. The status can advance between loading
 and pressing, and in that case it comes back as a conflict.
 
@@ -74,7 +74,7 @@ and pressing, and in that case it comes back as a conflict.
 ### No actor assertion
 
 The contract targets only the user's own purchases and keeps others' purchases secret down to their existence, so there is no path by which this operation reaches
-someone else's purchase ([0079](../../../../../adr/0079-auth-frontend-seam.md)). That is where it differs from admin-side operations, which check
+someone else's purchase ([0045](../../../../../adr/0045-auth-frontend-seam.md)). That is where it differs from admin-side operations, which check
 the role.
 
 ### Refetch on success
@@ -98,14 +98,14 @@ was edited.
 ## Failures
 
 Not found brings the whole screen down to the not-found display. Other fetch failures affect the whole screen, showing a generic message
-regardless of classification, an inquiry number and a retry link ([0080](../../../../../adr/0080-error-handling.md)).
+regardless of classification, an inquiry number and a retry link ([0046](../../../../../adr/0046-error-handling.md)).
 
 **A failure to fetch the reference converted amount is not thrown.** What was charged is the amount in the base currency, and the converted amount is an accompaniment that helps
 the reader grasp the magnitude. Throwing here would make the receipt itself unreadable while the external rate provider is down
 (a partial error does not bring the whole down). That it could not be read is expressed by not showing the yen display.
 
 **Even a nonexistent purchase returns a success status.** The response streams from the static shell, so by the time `notFound()` is reached the
-headers have already gone out with 200. This cannot be solved by how it is written (under Cache Components a dynamic route streams from the static shell; [0041](../../../../../adr/0041-cache-components-decision.md) / [0080](../../../../../adr/0080-error-handling.md)). That it was not
+headers have already gone out with 200. This cannot be solved by how it is written (under Cache Components a dynamic route streams from the static shell; [0020](../../../../../adr/0020-cache-components-decision.md) / [0046](../../../../../adr/0046-error-handling.md)). That it was not
 found is conveyed by the not-found screen and `noindex`.
 
 ## Related

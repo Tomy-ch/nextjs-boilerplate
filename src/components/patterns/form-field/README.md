@@ -54,7 +54,7 @@ are present, they are listed in `aria-describedby` in render order (note → err
 ```
 
 It owns neither validation nor the decision of whether a field is required. The caller derives both from the validation schema and passes them
-([0062](../../../../docs/adr/0062-form-input-validation.md)).
+([0034](../../../../docs/adr/0034-form-input-validation.md)).
 
 It also does not own when to show an error (when focus leaves, or on every change). It receives only the result of deciding
 whether to show it, through `message`.

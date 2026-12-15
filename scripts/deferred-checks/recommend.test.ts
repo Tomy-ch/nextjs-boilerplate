@@ -140,7 +140,7 @@ describe("recommend", () => {
   // ----- 異常系 -----
   it("挙げていないパスは、どれも勧めない", () => {
     expect(
-      labelsOf([change("docs/adr/0153-ci-configuration.md"), change("Makefile")]),
+      labelsOf([change("docs/adr/0072-ci-configuration.md"), change("Makefile")]),
     ).toStrictEqual([]);
   });
 

@@ -10,7 +10,7 @@
 
 変更はすべて、このリポジトリが既に宣言している方針を通る ——
 [0004](../../../docs/adr/0004-library-management.ja.md) の exact pin、
-[0110](../../../docs/adr/0110-security-operations.ja.md) の公開経過のウィンドウと抑止の様式、
+[0054](../../../docs/adr/0054-security-operations.ja.md) の公開経過のウィンドウと抑止の様式、
 `pnpm-workspace.yaml` の `overrides` ブロック冒頭に書かれた規約。**実行時にそれらを読むこと。
 このファイルはその値をひとつも再掲しない。**
 
@@ -85,7 +85,7 @@
    `trustPolicy` / `trustPolicyIgnoreAfter` / `trustPolicyExclude`、`overrides:` の上のコメントと既存の
    override の全項目。候補を既に名指しする除外があれば、その版のためにウィンドウが
    意図して開けられている。
-4. [0110](../../../docs/adr/0110-security-operations.ja.md) のツールの cooldown、直接証拠で解除できる代理としてのウィンドウ、それ自体が独立した信号である provenance の低下、抑止のポリシーを読む。**workspace が
+4. [0054](../../../docs/adr/0054-security-operations.ja.md) のツールの cooldown、直接証拠で解除できる代理としてのウィンドウ、それ自体が独立した信号である provenance の低下、抑止のポリシーを読む。**workspace が
    公開経過のウィンドウを宣言していない、または ADR が定める npm のウィンドウと食い違うなら、止まって 2 つの出典を
    報告する** —— 権威を主張する 2 つの出典の食い違いは `AGENTS.md` の trip wire であって、どちらかを
    選ぶ値ではない。
@@ -174,7 +174,7 @@ pnpm view '<pkg>@<<version>' _npmUser dist.attestations --json     # every earli
 
 トリアージは報告のみで、帯（`LOW` / `MEDIUM` / `HIGH` / `CRITICAL` /
 `INSUFFICIENT-EVIDENCE`）を返す。ウィンドウか証拠かの判断はすべてあちらのもので
-（[0110](../../../docs/adr/0110-security-operations.ja.md)：ウィンドウは直接証拠で解除できる代理である）、このスキルは帯を問いへ運ぶだけで、
+（[0054](../../../docs/adr/0054-security-operations.ja.md)：ウィンドウは直接証拠で解除できる代理である）、このスキルは帯を問いへ運ぶだけで、
 そこから何も決めない。**LOW の帯はユーザーへの証拠であって、除外してよいという許可ではない。**
 
 捕まったものが無ければこの手順は飛ばす。
@@ -210,7 +210,7 @@ pnpm view '<pkg>@<<version>' _npmUser dist.attestations --json     # every earli
   - **blocked** —— 解除日まで待つか、その版そのものの `minimumReleaseAgeExclude` 項目を足すか。
     選択肢の説明にトリアージの帯を入れ、項目の費用を述べる: 誰かがその行を消すまで、すべての
     checkout が方針の免除を抱える。
-  - **trust-downgraded** —— [0110](../../../docs/adr/0110-security-operations.ja.md) が `trustPolicyExclude`
+  - **trust-downgraded** —— [0054](../../../docs/adr/0054-security-operations.ja.md) が `trustPolicyExclude`
     項目を認めるのは、低下を直接の証拠が説明できるときだけである。**トリアージがその証拠を見つけたとき**
     （上流の告知、移ったパイプライン）は、検査が効かなくなるまで待つか、その版そのものの項目を足すかを
     出し、選択肢の説明に帯と説明を入れる。低下が恒久的なら、解除日までは待っても何も得られないと述べる。
@@ -283,7 +283,7 @@ trustPolicyExclude:
 ```
 
 **承認された抑止。** `osv-scanner.toml` / `.trivyignore.yaml` の冒頭と
-[0110](../../../docs/adr/0110-security-operations.ja.md) の抑止のポリシーが述べる形で書く —— 脆弱性 ID 1 件、
+[0054](../../../docs/adr/0054-security-operations.ja.md) の抑止のポリシーが述べる形で書く —— 脆弱性 ID 1 件、
 ここでなぜ許容できるかの理由、それを退役させる条件。
 
 ## Step 7. 検証する
@@ -341,7 +341,7 @@ stage・commit・push はしない。ユーザーがツリーを確認し、`/co
 ## Checklist
 
 - [ ] advisory を読み解きパッケージ単位にまとめた。修正下限は advisory データベースから読んだ
-- [ ] ウィンドウ・strict・除外・override を `pnpm-workspace.yaml` から読み、ADR 0110 と突き合わせた
+- [ ] ウィンドウ・strict・除外・override を `pnpm-workspace.yaml` から読み、ADR 0054 と突き合わせた
 - [ ] 各パッケージを `pnpm why -r` で突き止め、直接 / 推移的・親・暴露面を記録した
 - [ ] 同じ major の最小修正版を選び、major 越え / 範囲外 / 修正版なし / ダウングレードに印を付けた
 - [ ] 公開時刻と公開者の証拠を読み、blocked か trust-downgraded の項目はすべて `/supply-chain-triage` を通した

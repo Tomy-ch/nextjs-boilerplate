@@ -23,7 +23,7 @@ and left alone.
 
 Everything it changes passes through the policies this repository already declares — the exact-pin
 rule of [0004](../../../docs/adr/0004-library-management.md), the release-age window and the
-suppression format of [0110](../../../docs/adr/0110-security-operations.md), and the `overrides`
+suppression format of [0054](../../../docs/adr/0054-security-operations.md), and the `overrides`
 convention written at the top of that block in `pnpm-workspace.yaml`. **Read those at runtime; this
 file restates none of their values.**
 
@@ -98,7 +98,7 @@ Never, even during this skill:
    `trustPolicy` / `trustPolicyIgnoreAfter` / `trustPolicyExclude`, the comment above `overrides:` and
    every existing override entry. An exclusion already naming the candidate means the window was
    opened deliberately for it.
-4. Read [0110](../../../docs/adr/0110-security-operations.md) — the tool cooldown, the window as a proxy
+4. Read [0054](../../../docs/adr/0054-security-operations.md) — the tool cooldown, the window as a proxy
    that direct evidence can lift, the provenance downgrade as a signal of its own, and the suppression
    policy. **If the workspace
    declares no release-age window, or one that disagrees with the npm window the ADR sets, stop and
@@ -193,7 +193,7 @@ holds**, the window, the disposition, and the advisory that forces the move.
 
 Triage is report-only and returns a band (`LOW` / `MEDIUM` / `HIGH` / `CRITICAL` /
 `INSUFFICIENT-EVIDENCE`). The window-versus-evidence judgement is entirely its own
-([0110](../../../docs/adr/0110-security-operations.md): the window is a proxy that direct evidence can
+([0054](../../../docs/adr/0054-security-operations.md): the window is a proxy that direct evidence can
 lift); this skill carries the band into the
 question and decides nothing from it. **A LOW band is evidence for the user, not permission to
 exclude.**
@@ -232,7 +232,7 @@ The asymmetry is deliberate — patching is what the user invoked the skill for:
   - **Blocked** — wait until the clear date, or add a `minimumReleaseAgeExclude` entry for that exact
     version. Put the triage band in the option's description, and say what the entry costs: every
     checkout carries a policy exemption until someone deletes the line.
-  - **Trust-downgraded** — [0110](../../../docs/adr/0110-security-operations.md) admits a
+  - **Trust-downgraded** — [0054](../../../docs/adr/0054-security-operations.md) admits a
     `trustPolicyExclude` entry only when direct evidence explains the downgrade. **When triage found
     such evidence** (an upstream announcement, a moved pipeline), offer waiting until the check stops
     applying or the entry for that exact version, with the band and the explanation in the option's
@@ -309,7 +309,7 @@ trustPolicyExclude:
 ```
 
 **Approved suppression.** Write the entry in the form the header of `osv-scanner.toml` /
-`.trivyignore.yaml` and the suppression policy of [0110](../../../docs/adr/0110-security-operations.md) state — one
+`.trivyignore.yaml` and the suppression policy of [0054](../../../docs/adr/0054-security-operations.md) state — one
 vulnerability id, a reason saying why it is acceptable here, and the condition that retires it.
 
 ## Step 7. Verify
@@ -369,7 +369,7 @@ Do not stage, commit, or push. The user reviews the tree and runs `/commit`.
 ## Checklist
 
 - [ ] Advisories parsed and merged per package; the fix floor read from the advisory database
-- [ ] Window, strict mode, exclusions and overrides read from `pnpm-workspace.yaml`; checked against ADR 0110
+- [ ] Window, strict mode, exclusions and overrides read from `pnpm-workspace.yaml`; checked against ADR 0054
 - [ ] Each package located with `pnpm why -r`; direct / transitive, parent and exposure recorded
 - [ ] Lowest same-major fix chosen; major / out-of-range / no-fix / downgrade flagged
 - [ ] Publish time and publisher evidence read; every blocked or trust-downgraded entry triaged through `/supply-chain-triage`

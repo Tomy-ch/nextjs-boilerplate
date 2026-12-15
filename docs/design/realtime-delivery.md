@@ -2,7 +2,7 @@
 
 **The subscription seam has a real implementation.** It lives in [`src/adapters/client/stream/`](../../src/adapters/client/stream/README.md), and consists of the state machine for one subscription and the components that assemble it (envelope, ordering, cursor, wait time). Like the other design references, this document was written after reading the implementation.
 
-The decisions themselves — the transport is SSE, authentication is a ticket issued by the BFF, the stream carries events, the client assumes only monotonic increase, reconnection is done in-house, and it is not swapped out in mocks — belong to [ADR 0074](../adr/0074-runtime-communication-seam.md). Why its home is `adapters/client` belongs to [ADR 0024](../adr/0024-adapters-server-client-split.md), round-trip fetching and normalization to [data-fetching.md](data-fetching.md), and how credentials are held to [auth.md](auth.md). What this page holds is the background needed to read them, and what you step on when giving it a real implementation.
+The decisions themselves — the transport is SSE, authentication is a ticket issued by the BFF, the stream carries events, the client assumes only monotonic increase, reconnection is done in-house, and it is not swapped out in mocks — belong to [ADR 0040](../adr/0040-runtime-communication-seam.md). Why its home is `adapters/client` belongs to [ADR 0011](../adr/0011-adapters-server-client-split.md), round-trip fetching and normalization to [data-fetching.md](data-fetching.md), and how credentials are held to [auth.md](auth.md). What this page holds is the background needed to read them, and what you step on when giving it a real implementation.
 
 When in doubt, the ADR wins. This document is an explanation, not a rule.
 
@@ -34,7 +34,7 @@ What the same asymmetry makes impossible is **filling in the stream's contents o
 | The place that adds the backend's origin to the CSP's `connect-src` | [`src/config/security-headers/security-headers.ts`](../../src/config/security-headers/security-headers.ts) |
 | The status → classification mapping (browser side) | `KIND_BY_STATUS` in [`src/adapters/client/http/request.ts`](../../src/adapters/client/http/request.ts) |
 
-Where the binding to React goes can be derived from the dependency table. `capabilities` and `components` cannot import `adapters` (`DEPENDENCIES` in `architecture.ts`), and whether a stream is alive belongs to `adapters/client` as the state of a communication mechanism ([ADR 0022](../adr/0022-capabilities-kernel.md)). So the hook can go only in the feature or in `adapters/client`, and it binds in the same `useSyncExternalStore` shape as `use-media-query`.
+Where the binding to React goes can be derived from the dependency table. `capabilities` and `components` cannot import `adapters` (`DEPENDENCIES` in `architecture.ts`), and whether a stream is alive belongs to `adapters/client` as the state of a communication mechanism ([ADR 0009](../adr/0009-capabilities-kernel.md)). So the hook can go only in the feature or in `adapters/client`, and it binds in the same `useSyncExternalStore` shape as `use-media-query`.
 
 ## The End-to-End Flow
 
@@ -90,7 +90,7 @@ sequenceDiagram
 
 ## Handling Order
 
-All the client may assume is that "sequence increases monotonically per unit"; gaps and out-of-order arrival are both normal ([ADR 0074](../adr/0074-runtime-communication-seam.md)). From this assumption, ordering is assembled as follows.
+All the client may assume is that "sequence increases monotonically per unit"; gaps and out-of-order arrival are both normal ([ADR 0040](../adr/0040-runtime-communication-seam.md)). From this assumption, ordering is assembled as follows.
 
 | Stage | What it does | State it holds |
 | --- | --- | --- |
@@ -105,11 +105,11 @@ All the client may assume is that "sequence increases monotonically per unit"; g
 
 **The adapter holds the cursor and does not show it to the feature.** The start position for the next reconnection is "the largest sequence passed up", which is transport state. If the feature held it, there would be as many authoritative resume positions as there are features.
 
-**The stream's cursor and a list's cursor are different things.** A list's cursor ([ADR 0073](../adr/0073-pagination-fetch-boundary.md)) is an opaque value pointing at "the position of the next page", remembered by the URL. The stream's cursor is the sequence itself, remembered by the adapter. Using the same word invites confusion, so props and types get a distinguishable name such as `streamCursor`.
+**The stream's cursor and a list's cursor are different things.** A list's cursor ([ADR 0039](../adr/0039-pagination-fetch-boundary.md)) is an opaque value pointing at "the position of the next page", remembered by the URL. The stream's cursor is the sequence itself, remembered by the adapter. Using the same word invites confusion, so props and types get a distinguishable name such as `streamCursor`.
 
 ## How Reconnection Is Built
 
-`EventSource`'s built-in reconnection is not used; the adapter reconnects on its own ([ADR 0074](../adr/0074-runtime-communication-seam.md)). The adapter holds the state as a single machine.
+`EventSource`'s built-in reconnection is not used; the adapter reconnects on its own ([ADR 0040](../adr/0040-runtime-communication-seam.md)). The adapter holds the state as a single machine.
 
 ```mermaid
 stateDiagram-v2
@@ -158,7 +158,7 @@ stateDiagram-v2
 
 ### `EventSource` does not expose the status
 
-What reaches `onerror` is an `Event`, with neither the response status nor the body. A 403, a 500 and a network drop are all the same `error`. The standard distinguishes only the cleanup: on a network drop it returns `readyState` to `CONNECTING` and proceeds to built-in reconnection, and on a non-200 response it drops to `CLOSED` and does not reconnect ([WHATWG HTML "Server-sent events"](https://html.spec.whatwg.org/multipage/server-sent-events.html)). Even that difference does not reach this adapter, which calls `close()` right after either `error`. The only materials for the decision are "has `open` ever arrived?" and "the classification the ticket-issuing round trip returned", and the state machine above is built from them. If you ever need to read the status, that is a decision to read SSE with `fetch` instead of `EventSource`, which departs from the default of [ADR 0074](../adr/0074-runtime-communication-seam.md).
+What reaches `onerror` is an `Event`, with neither the response status nor the body. A 403, a 500 and a network drop are all the same `error`. The standard distinguishes only the cleanup: on a network drop it returns `readyState` to `CONNECTING` and proceeds to built-in reconnection, and on a non-200 response it drops to `CLOSED` and does not reconnect ([WHATWG HTML "Server-sent events"](https://html.spec.whatwg.org/multipage/server-sent-events.html)). Even that difference does not reach this adapter, which calls `close()` right after either `error`. The only materials for the decision are "has `open` ever arrived?" and "the classification the ticket-issuing round trip returned", and the state machine above is built from them. If you ever need to read the status, that is a decision to read SSE with `fetch` instead of `EventSource`, which departs from the default of [ADR 0040](../adr/0040-runtime-communication-seam.md).
 
 ### `KIND_BY_STATUS` does not fold 403 and 404
 
@@ -166,9 +166,9 @@ The browser-side request boundary (`adapters/client/http/request.ts`) maps the 4
 
 ### `connect-src` needs the backend's origin
 
-Every round trip goes through the same-origin BFF, so `'self'` is enough for those, but a subscription is opened by the browser directly to the backend. If that origin is not in `connect-src`, the connection is blocked and nothing appears anywhere but the console. The subscription endpoint is assumed to sit on the same origin as the API, and `apiOrigin` of `SecurityHeaderInputs` (derived from `APP_API_BASE_URL`) goes into `connect-src` ([ADR 0111](../adr/0111-csp-security-headers.md)). If you connect to a backend that puts the subscription endpoint on an origin different from the API, add that origin as an input of the same shape. During development the backend's origin is a different port on `localhost`, but it is derived from the same input.
+Every round trip goes through the same-origin BFF, so `'self'` is enough for those, but a subscription is opened by the browser directly to the backend. If that origin is not in `connect-src`, the connection is blocked and nothing appears anywhere but the console. The subscription endpoint is assumed to sit on the same origin as the API, and `apiOrigin` of `SecurityHeaderInputs` (derived from `APP_API_BASE_URL`) goes into `connect-src` ([ADR 0055](../adr/0055-csp-security-headers.md)). If you connect to a backend that puts the subscription endpoint on an origin different from the API, add that origin as an input of the same shape. During development the backend's origin is a different port on `localhost`, but it is derived from the same input.
 
-`EventSource` issues a CORS request to a different origin ([WHATWG HTML "Server-sent events"](https://html.spec.whatwg.org/multipage/server-sent-events.html)). If the response has no `Access-Control-Allow-Origin` allowing this origin, the browser treats the connection as failed. This is decided on the backend's response side, and is a different thing from this repository's CORS (what is attached to the BFF's responses; [ADR 0111](../adr/0111-csp-security-headers.md)).
+`EventSource` issues a CORS request to a different origin ([WHATWG HTML "Server-sent events"](https://html.spec.whatwg.org/multipage/server-sent-events.html)). If the response has no `Access-Control-Allow-Origin` allowing this origin, the browser treats the connection as failed. This is decided on the backend's response side, and is a different thing from this repository's CORS (what is attached to the BFF's responses; [ADR 0055](../adr/0055-csp-security-headers.md)).
 
 ### The ticket travels in the URL
 
@@ -198,7 +198,7 @@ Open the same screen in several tabs, and subscriptions for the same unit are op
 
 ### Storybook and mocks hold no subscriptions
 
-No SSE handlers go into `mocks/` ([ADR 0074](../adr/0074-runtime-communication-seam.md)). What a story shows is the state the feature takes as a result of the subscription — open / disconnected / no permission / has optimistic rows — given through props. The means of raising events during development is held by the backend side, and this layer connects to the real backend.
+No SSE handlers go into `mocks/` ([ADR 0040](../adr/0040-runtime-communication-seam.md)). What a story shows is the state the feature takes as a result of the subscription — open / disconnected / no permission / has optimistic rows — given through props. The means of raising events during development is held by the backend side, and this layer connects to the real backend.
 
 ## What the Backend Side Needs to Decide
 
@@ -225,13 +225,13 @@ curl -sI http://localhost:3000/ | grep -i content-security-policy | tr ';' '\n' 
 
 ## Related ADRs
 
-- [0074](../adr/0074-runtime-communication-seam.md) — the decisions and rejections for the subscription seam. The foundation of this document
-- [0024](../adr/0024-adapters-server-client-split.md) — why `adapters/client` is its home
-- [0022](../adr/0022-capabilities-kernel.md) — the distinction between the state of a communication mechanism and a runtime capability
-- [0071](../adr/0071-bff-api-integration.md) — resilience on the round-trip side and the opt-in to POST idempotency
-- [0073](../adr/0073-pagination-fetch-boundary.md) — a list's cursor (a different thing from the stream's cursor)
-- [0079](../adr/0079-auth-frontend-seam.md) — the Access Token is not in the browser
-- [0080](../adr/0080-error-handling.md) — do not retry 401 / 403
-- [0081](../adr/0081-observability-logging.md) — redaction that hides by name
-- [0111](../adr/0111-csp-security-headers.md) — the default of `connect-src`
-- [0112](../adr/0112-data-classification-cache-boundary.md) — the ticket-issuing endpoint is user-scoped
+- [0040](../adr/0040-runtime-communication-seam.md) — the decisions and rejections for the subscription seam. The foundation of this document
+- [0011](../adr/0011-adapters-server-client-split.md) — why `adapters/client` is its home
+- [0009](../adr/0009-capabilities-kernel.md) — the distinction between the state of a communication mechanism and a runtime capability
+- [0037](../adr/0037-bff-api-integration.md) — resilience on the round-trip side and the opt-in to POST idempotency
+- [0039](../adr/0039-pagination-fetch-boundary.md) — a list's cursor (a different thing from the stream's cursor)
+- [0045](../adr/0045-auth-frontend-seam.md) — the Access Token is not in the browser
+- [0046](../adr/0046-error-handling.md) — do not retry 401 / 403
+- [0047](../adr/0047-observability-logging.md) — redaction that hides by name
+- [0055](../adr/0055-csp-security-headers.md) — the default of `connect-src`
+- [0056](../adr/0056-data-classification-cache-boundary.md) — the ticket-issuing endpoint is user-scoped

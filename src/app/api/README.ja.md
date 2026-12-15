@@ -12,7 +12,7 @@ Route Handler だけを置く区画です。`app` の中にありますが、**�
 **検証の要求はここが宣言しません。** Route Handler が確かめるのはレンダリングではなく **HTTP 境界の型と形**
 （status・ヘッダー・本文）で、それは `api/` の下に置こうが外に置こうが変わりません。置き場ではなく
 element が決めるものなので、宣言は `architecture.ts` の `APP_ELEMENTS` が `route.ts` / `route.dev.ts`
-に対して持ちます（[0025](../../../docs/adr/0025-app-layer-elements.ja.md) / [0090](../../../docs/adr/0090-testing-strategy.ja.md)）。
+に対して持ちます（[0012](../../../docs/adr/0012-app-layer-elements.ja.md) / [0049](../../../docs/adr/0049-testing-strategy.ja.md)）。
 
 ここに書くと、`api/` の外へ出た同じ element が親の `route` を継いでしまいます。
 
@@ -40,7 +40,7 @@ feature の内側を落とされます（宣言は `architecture.ts` の `APP_EL
 
 ## 受け入れないもの
 
-- 業務ロジック（[0070](../../../docs/adr/0070-backend-role-separation.ja.md)）
+- 業務ロジック（[0036](../../../docs/adr/0036-backend-role-separation.ja.md)）
 - 生の `fetch`（`adapters` を通す）
 - レンダリング
 
@@ -49,7 +49,7 @@ feature の内側を落とされます（宣言は `architecture.ts` の `APP_EL
 | モジュール | 役割 |
 | --- | --- |
 | [`auth/`](auth) | 認証の往復。IdP との認可コード交換と session cookie の発行・破棄 |
-| [`telemetry/`](telemetry) | ブラウザー発の報告（Web Vitals / 未捕捉例外）を受けるエンドポイント。**認証を要求しないので、最小の防御をここが持つ**（[0077](../../../docs/adr/0077-bff-abuse-protection-boundary.ja.md)） |
+| [`telemetry/`](telemetry) | ブラウザー発の報告（Web Vitals / 未捕捉例外）を受けるエンドポイント。**認証を要求しないので、最小の防御をここが持つ**（[0043](../../../docs/adr/0043-bff-abuse-protection-boundary.ja.md)） |
 | [`telemetry/traces/`](telemetry/traces) | ブラウザーが作った span を OTLP のまま collector へ渡すエンドポイント。契約の出所が OTel 側なので、隣とエンドポイントを分ける |
 
 <!-- sample:begin -->
@@ -67,12 +67,12 @@ feature の内側を落とされます（宣言は `architecture.ts` の `APP_EL
 （[docs/rules.ja.md](../../../docs/rules.ja.md#comments)）。レイヤー全体の一覧は
 [親の README](../README.ja.md) が持ちます。
 
-- [0025](../../../docs/adr/0025-app-layer-elements.ja.md) — Route Handler が持てるもの（thin proxy と、その例外）
-- [0071](../../../docs/adr/0071-bff-api-integration.ja.md) — `/api/*` の範囲と、外部 API を `adapters` 経由で叩くこと
-- [0070](../../../docs/adr/0070-backend-role-separation.ja.md) — 業務ロジックを持たない責務の線
-- [0073](../../../docs/adr/0073-pagination-fetch-boundary.ja.md) — 増分取得をどの境界が受けるか
-- [0077](../../../docs/adr/0077-bff-abuse-protection-boundary.ja.md) — 認証を要求しないエンドポイントの最小の防御
-- [0079](../../../docs/adr/0079-auth-frontend-seam.ja.md) — 認証の往復（認可コード交換 / session cookie の発行・破棄）
-- [0080](../../../docs/adr/0080-error-handling.ja.md) — 分類から status と文言への対応
-- [0081](../../../docs/adr/0081-observability-logging.ja.md) — ブラウザー発シグナルの中継と、ログに何を残すか
-- [0090](../../../docs/adr/0090-testing-strategy.ja.md) — Route Handler を `integration` として検証すること
+- [0012](../../../docs/adr/0012-app-layer-elements.ja.md) — Route Handler が持てるもの（thin proxy と、その例外）
+- [0037](../../../docs/adr/0037-bff-api-integration.ja.md) — `/api/*` の範囲と、外部 API を `adapters` 経由で叩くこと
+- [0036](../../../docs/adr/0036-backend-role-separation.ja.md) — 業務ロジックを持たない責務の線
+- [0039](../../../docs/adr/0039-pagination-fetch-boundary.ja.md) — 増分取得をどの境界が受けるか
+- [0043](../../../docs/adr/0043-bff-abuse-protection-boundary.ja.md) — 認証を要求しないエンドポイントの最小の防御
+- [0045](../../../docs/adr/0045-auth-frontend-seam.ja.md) — 認証の往復（認可コード交換 / session cookie の発行・破棄）
+- [0046](../../../docs/adr/0046-error-handling.ja.md) — 分類から status と文言への対応
+- [0047](../../../docs/adr/0047-observability-logging.ja.md) — ブラウザー発シグナルの中継と、ログに何を残すか
+- [0049](../../../docs/adr/0049-testing-strategy.ja.md) — Route Handler を `integration` として検証すること

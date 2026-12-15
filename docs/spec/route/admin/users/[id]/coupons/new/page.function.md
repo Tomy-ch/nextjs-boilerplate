@@ -18,7 +18,7 @@ same surface as the content would widen the room for sending it to the wrong per
 
 **The backend owns business validity.** This screen checks shape and the order relation it can see — that the usable-from date
 comes before the expiry. Whether the recipient can still receive a coupon, whether the scope's target exists, and whether the
-content is acceptable as a whole, is judged by the backend ([0070](../../../../../../../adr/0070-backend-role-separation.md)).
+content is acceptable as a whole, is judged by the backend ([0036](../../../../../../../adr/0036-backend-role-separation.md)).
 
 **An issuance cannot be undone or edited.** The contract has no path to revoke or change an issued coupon.
 

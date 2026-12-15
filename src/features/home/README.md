@@ -120,6 +120,6 @@ None. The top page has no operations.
 
 ## Related ADRs
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. Other features are touched only through `facade/`
-- [0027](../../../docs/adr/0027-directory-structure.md) — Physical placement and co-location. With a single screen, no screen directory sits in between
-- [0080](../../../docs/adr/0080-error-handling.md) — Error handling. Partial errors that serve the rest when one side fails
+- [0008](../../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. Other features are touched only through `facade/`
+- [0014](../../../docs/adr/0014-directory-structure.md) — Physical placement and co-location. With a single screen, no screen directory sits in between
+- [0046](../../../docs/adr/0046-error-handling.md) — Error handling. Partial errors that serve the rest when one side fails

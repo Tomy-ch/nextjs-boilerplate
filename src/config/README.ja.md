@@ -44,7 +44,7 @@
 ## 目的別 module の形
 
 purpose は値を読む側の**サブシステム**の単位で、読み手が引きます。変数名の接頭辞
-（[0028](../../docs/adr/0028-naming-convention.ja.md) の `{SUBSYSTEM}_{NAME}`）は命名の単位で purpose とは独立し、同じ接頭辞の
+（[0015](../../docs/adr/0015-naming-convention.ja.md) の `{SUBSYSTEM}_{NAME}`）は命名の単位で purpose とは独立し、同じ接頭辞の
 変数が読み手の違いで別の purpose に分かれることも、外部の標準名をそのまま使う変数が purpose に
 属することもあります。1 つの purpose は次の 3 種のファイルから成り、全 purpose が同じ形をとります。
 
@@ -87,7 +87,7 @@ purpose は値を読む側の**サブシステム**の単位で、読み手が�
   リテラルで名指し、検証はしない（build 時に置換されるのは検証を通った値そのもの）。
 - server と client の両側が同じ変数を読む値（リクエスト URL / アップロードの上限）は、しきい値の宣言を env の
   1 行に閉じるための形である。**client 側の判定は根拠にしない** —— ブラウザー側は送信者が差し替え
-  られるので、受信エンドポイントが同じ値で再び確かめる（[0075](../../docs/adr/0075-file-upload-seam.ja.md)）。
+  られるので、受信エンドポイントが同じ値で再び確かめる（[0041](../../docs/adr/0041-file-upload-seam.ja.md)）。
 - ブラウザーへ出て困らない値だけを置く。「困らない」の根拠（コンテナー ID はタグを読み込む URL に現れる）を
   module の文書に書く。
 
@@ -102,7 +102,7 @@ purpose は値を読む側の**サブシステム**の単位で、読み手が�
    `satisfies Record<keyof Environment, string>` で、漏れを型検査が拾う。
 6. `<purpose>.schema.test.ts` と `<purpose>.server.test.ts` を置く（下記「テスト」）。
 7. `env/.env.*` と [`env/README.md`](../../env/README.ja.md) の変数表（変数の存在の正）、この README の
-   一覧（設定値の意味の正）を更新する。分担は [0030](../../docs/adr/0030-environment-variable-management.ja.md)。
+   一覧（設定値の意味の正）を更新する。分担は [0017](../../docs/adr/0017-environment-variable-management.ja.md)。
 8. 読み手を `adapters/server` か起動 / ビルド境界に置く。読み手を増やす判断の正は「運用」を見る。
 
 `/new-env` がこの手順を辿る。
@@ -125,7 +125,7 @@ validator は**変数の形**を検証し、値の意味は判定しません。
   `new URL("/path", base)` がそのパスを捨てて意図と結果が食い違う。`Origin` ヘッダーと比べる値も
   同じ形でなければ完全一致にならない。CSP へ載せる origin は組み立て側が `new URL(value).origin`
   に落とすので、URL として受けた値のパスやポートの有無は載る形に影響しない。
-- **省略できる変数は、未設定と空文字を同じ「指定なし」として扱う**（[0030](../../docs/adr/0030-environment-variable-management.ja.md)）。配信する環境の env ファイルはプラットフォームが与える変数だけを並べ、検証や運用のための
+- **省略できる変数は、未設定と空文字を同じ「指定なし」として扱う**（[0017](../../docs/adr/0017-environment-variable-management.ja.md)）。配信する環境の env ファイルはプラットフォームが与える変数だけを並べ、検証や運用のための
   つまみの行は持たない。
 - **デフォルトは、設定を忘れた環境が踏んで困らない側に置く** —— 止めない・インデックスさせない・読み込まない・
   同一 origin だけ・固定しない・IdP へ向かう。逆側をデフォルトにすると、変数を注入し忘れた環境が全ルート
@@ -145,7 +145,7 @@ validator は**変数の形**を検証し、値の意味は判定しません。
   決めて引数で渡す。
 - **同じ事実を 2 つの変数で持たない。** https で配信されているかは IdP の callback URL（自分の
   origin）から導き、cookie の `secure` と HSTS / `upgrade-insecure-requests` が同じ 1 つの判定を読む
-  （[0030](../../docs/adr/0030-environment-variable-management.ja.md)）。
+  （[0017](../../docs/adr/0017-environment-variable-management.ja.md)）。
 - **検証の失敗は 1 つの Error にまとめ、欠けた / 不正な変数名を列挙する。** 読み手のテストは変数名で
   失敗を突き合わせる。
 
@@ -193,7 +193,7 @@ store から供給します（行の形は [`env/README.md`](../../env/README.ja
 
 `APP_ENV` の未指定は `null` で返し、デフォルトへ落としません。ファイルの選択、同梱の秘密値の許可、
 開発専用のエンドポイントの開閉がすべてこの選択子を見るため、デフォルトを持つと「未設定」を安全側へ倒せなく
-なります（[0030](../../docs/adr/0030-environment-variable-management.ja.md)）。開発専用のエンドポイントを
+なります（[0017](../../docs/adr/0017-environment-variable-management.ja.md)）。開発専用のエンドポイントを
 開けてよい環境の一覧は `application-environment.ts` の 1 か所にだけ置き、build（開発専用 route をバンドルに
 含めるか）と実行時（エンドポイントを開けるか）が同じ判定を読みます —— 一覧が 2 か所にあると、片方だけを
 広げた変更が黙って通ります。
@@ -205,7 +205,7 @@ OTel SDK と logger へ値を注入します。Config 自身は logger / observa
 
 **一度だけ評価する、は運用のつまみにも及びます。** 配信を止める / 戻すはどちらもデプロイ先の環境設定を
 変えて立ち上げ直す操作で、実行中のプロセスへ効かせるエンドポイントはありません。再デプロイなしで変えたい値は
-env に置きません（[0030](../../docs/adr/0030-environment-variable-management.ja.md) 周辺ルール）。
+env に置きません（[0017](../../docs/adr/0017-environment-variable-management.ja.md) 周辺ルール）。
 
 **プリレンダーへ焼き込まれる値は build と start に同じ ENV を渡します。** 静的にレンダリングされる画面の
 metadata と `robots.txt` は build 時に読まれるため、配信物は環境ごとに build する前提です
@@ -230,14 +230,14 @@ metadata と `robots.txt` は build 時に読まれるため、配信物は環�
 ## 運用
 
 - `process.env` の直読はこのカーネルだけに置く（`src/` では biome `noProcessEnv` の override がこのカーネルと `src/instrumentation.ts` だけを外す）。
-- server config は `import "server-only"` で保護する。読み手は `adapters/server`・起動 / ビルド境界・エントリポイントの `proxy.ts` が主で、**`app` は Next.js の規約が route segment に置くことを要求する値だけ**を直に読む（root layout と metadata が読む `config/site`、画面が「いま」として読む `config/clock`）。**本番のバンドルに載らない開発専用画面**（`dev/**` の `page.dev.tsx`）が `config/api` / `config/auth` を直読する形も実在する（[0025](../../docs/adr/0025-app-layer-elements.ja.md) の element 表が記録している）。**読み手の正はここではなく [0021](../../docs/adr/0021-frontend-responsibility.ja.md) のレイヤー定義マッピングと [0025](../../docs/adr/0025-app-layer-elements.ja.md) の禁止事項**で、ここが述べるのはその形だけである —— 読み手を増やす判断はそちらを先に動かす。`adapters` を経由させると、値の置き場が規約で決まっているのに取得エンドポイントだけを増やすことになる。
-- client config は `NEXT_PUBLIC_` 変数を文字列リテラルで名指す参照だけを持つ `*.client.ts` に置く。ここで検証はしない（ブラウザーは検証の実行点ではない）。server config の値を props として client へ渡さない。client config は runtime object ではなく公開定数なので import 境界の制限を受けず、client 側のレイヤーも `app` も読める（[0030](../../docs/adr/0030-environment-variable-management.ja.md)）。
+- server config は `import "server-only"` で保護する。読み手は `adapters/server`・起動 / ビルド境界・エントリポイントの `proxy.ts` が主で、**`app` は Next.js の規約が route segment に置くことを要求する値だけ**を直に読む（root layout と metadata が読む `config/site`、画面が「いま」として読む `config/clock`）。**本番のバンドルに載らない開発専用画面**（`dev/**` の `page.dev.tsx`）が `config/api` / `config/auth` を直読する形も実在する（[0012](../../docs/adr/0012-app-layer-elements.ja.md) の element 表が記録している）。**読み手の正はここではなく [0008](../../docs/adr/0008-frontend-responsibility.ja.md) のレイヤー定義マッピングと [0012](../../docs/adr/0012-app-layer-elements.ja.md) の禁止事項**で、ここが述べるのはその形だけである —— 読み手を増やす判断はそちらを先に動かす。`adapters` を経由させると、値の置き場が規約で決まっているのに取得エンドポイントだけを増やすことになる。
+- client config は `NEXT_PUBLIC_` 変数を文字列リテラルで名指す参照だけを持つ `*.client.ts` に置く。ここで検証はしない（ブラウザーは検証の実行点ではない）。server config の値を props として client へ渡さない。client config は runtime object ではなく公開定数なので import 境界の制限を受けず、client 側のレイヤーも `app` も読める（[0017](../../docs/adr/0017-environment-variable-management.ja.md)）。
 - 環境変数の一覧・テンプレート・secret 管理ラベルは [env/README.md](../../env/README.ja.md) を正とする。
-- proxy から辿れる config は ENV ファイルを読まない。辿れる範囲は `environment.ts` → `application-environment.ts` で止まり、`dotenv` / `node:path` を使う `load-environment.ts` へは届かない。ENV ファイルは起動 / ビルド境界が先に読み込んでいる（[0043](../../docs/adr/0043-middleware-policy.ja.md) の Edge 互換。`scripts/proxy-edge.gate.test.ts` が辿れるグラフを見る）。
+- proxy から辿れる config は ENV ファイルを読まない。辿れる範囲は `environment.ts` → `application-environment.ts` で止まり、`dotenv` / `node:path` を使う `load-environment.ts` へは届かない。ENV ファイルは起動 / ビルド境界が先に読み込んでいる（[0022](../../docs/adr/0022-middleware-policy.ja.md) の Edge 互換。`scripts/proxy-edge.gate.test.ts` が辿れるグラフを見る）。
 
 ## 配信ヘッダーの組み立て
 
-`security-headers/security-headers.ts` はヘッダーの**内容**の根拠を持ちません（[0111](../../docs/adr/0111-csp-security-headers.ja.md)）。
+`security-headers/security-headers.ts` はヘッダーの**内容**の根拠を持ちません（[0055](../../docs/adr/0055-csp-security-headers.ja.md)）。
 ここが持つのは組み立ての形です。
 
 - **入力は検証済みの ENV の生値と配信の条件**（https か / 開発サーバーか）で、`next.config.ts` が
@@ -267,7 +267,7 @@ metadata と `robots.txt` は build 時に読まれるため、配信物は環�
 | 何を | デフォルト | 変更する箇所 |
 | --- | --- | --- |
 | 配信ヘッダーが許す第三者 origin | タグマネージャーを読み込むデプロイ向けに、Google の配信元と計測の送り先を `script-src` / `connect-src` / `img-src` へ載せる分岐を持つ | `security-headers/security-headers.ts`。別のタグマネージャーへ替えるなら、この origin と読み込み箇所（`src/app/analytics.tsx`）の両方を動かす |
-| `script-src` 以下のデフォルト | 上記以外の第三者 origin を許さない。リクエストに依らないヘッダーは配信側が付ける | 同上。足すときは [0111](../../docs/adr/0111-csp-security-headers.ja.md) の判断に従う |
+| `script-src` 以下のデフォルト | 上記以外の第三者 origin を許さない。リクエストに依らないヘッダーは配信側が付ける | 同上。足すときは [0055](../../docs/adr/0055-csp-security-headers.ja.md) の判断に従う |
 
 `security-headers` は build 境界の持ち物で、`next.config.ts` が読みます。目的別 config と違って
 リクエストにも環境変数にも依らないため、差し替えはコードの変更になります。
@@ -297,24 +297,24 @@ metadata と `robots.txt` は build 時に読まれるため、配信物は環�
 
 | 観点 | 判定の形 | 根拠 |
 | --- | --- | --- |
-| `forbidden: ui` — 画面をレンダリングしない | violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（各カーネルの責務）。機械: `project-rules/no-markup-outside-ui-layers` |
-| `forbidden: fetch` — `fetch` などの外部 IO を持たない。持つのは環境変数の検証と、検証した値の公開だけ | violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（各カーネルの責務） |
-| `forbidden: business-logic` — 業務ロジックを持たない。値の意味の判定は読み手の側に置く | violation。検証の規則か業務の判定かが読み分けられないときは suggestion | [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（各カーネルの責務） |
-| `*.server.ts` を import するのは、`adapters/server`、起動 / ビルド境界（`src/instrumentation.ts` / `next.config.ts` / `src/proxy.ts`）、`app/metadata`、Next.js の規約が route segment に置くことを要求する値（`config/site` / `config/clock`）を読む route segment だけ。本番のバンドルに載らない `page.dev.tsx` の直読は 0025 が記録する既知の形で、対象外 | 許可の外からの import は violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md) 依存マトリクスと Enforcement / [0025](../../docs/adr/0025-app-layer-elements.ja.md) 禁止事項 / この README「運用」。機械は `config` をレイヤーの粒度でしか見ない |
-| `*.client.ts` が持つのは `NEXT_PUBLIC_` 変数を文字列リテラルで名指す参照だけ —— 動的アクセス（文字列リテラル以外の添字）・分割代入・`NEXT_PUBLIC_` 以外の変数・検証の呼び出しを持たない | violation | [0030](../../docs/adr/0030-environment-variable-management.ja.md) の client config の置き方と禁止事項 / [docs/rules.ja.md](../../docs/rules.ja.md#config) |
+| `forbidden: ui` — 画面をレンダリングしない | violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（各カーネルの責務）。機械: `project-rules/no-markup-outside-ui-layers` |
+| `forbidden: fetch` — `fetch` などの外部 IO を持たない。持つのは環境変数の検証と、検証した値の公開だけ | violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（各カーネルの責務） |
+| `forbidden: business-logic` — 業務ロジックを持たない。値の意味の判定は読み手の側に置く | violation。検証の規則か業務の判定かが読み分けられないときは suggestion | [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（各カーネルの責務） |
+| `*.server.ts` を import するのは、`adapters/server`、起動 / ビルド境界（`src/instrumentation.ts` / `next.config.ts` / `src/proxy.ts`）、`app/metadata`、Next.js の規約が route segment に置くことを要求する値（`config/site` / `config/clock`）を読む route segment だけ。本番のバンドルに載らない `page.dev.tsx` の直読は 0012 が記録する既知の形で、対象外 | 許可の外からの import は violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md) 依存マトリクスと Enforcement / [0012](../../docs/adr/0012-app-layer-elements.ja.md) 禁止事項 / この README「運用」。機械は `config` をレイヤーの粒度でしか見ない |
+| `*.client.ts` が持つのは `NEXT_PUBLIC_` 変数を文字列リテラルで名指す参照だけ —— 動的アクセス（文字列リテラル以外の添字）・分割代入・`NEXT_PUBLIC_` 以外の変数・検証の呼び出しを持たない | violation | [0017](../../docs/adr/0017-environment-variable-management.ja.md) の client config の置き方と禁止事項 / [docs/rules.ja.md](../../docs/rules.ja.md#config) |
 | `*.schema.ts` は `process.env` も `APP_ENV` の判定も読まない。環境に依る条件は validator の引数で受け、渡すのは `environment.ts` である | violation | この README「目的別 module の形」 |
-| secret を `NEXT_PUBLIC_` に置かない | [`env/README.md`](../../env/README.ja.md) で secret 管理のラベルを持つ変数が `NEXT_PUBLIC_` を名乗っていれば violation。ラベルは無いが署名鍵・資格情報として使われている値が `NEXT_PUBLIC_` を名乗っていれば suggestion | [0030](../../docs/adr/0030-environment-variable-management.ja.md) 禁止事項 / [docs/rules.ja.md](../../docs/rules.ja.md#config) |
-| server config の値を props として client component へ渡さない。client が要る値は最初から `NEXT_PUBLIC_` の client config に置く | violation | [0030](../../docs/adr/0030-environment-variable-management.ja.md) の禁止則 / この README「運用」 |
+| secret を `NEXT_PUBLIC_` に置かない | [`env/README.md`](../../env/README.ja.md) で secret 管理のラベルを持つ変数が `NEXT_PUBLIC_` を名乗っていれば violation。ラベルは無いが署名鍵・資格情報として使われている値が `NEXT_PUBLIC_` を名乗っていれば suggestion | [0017](../../docs/adr/0017-environment-variable-management.ja.md) 禁止事項 / [docs/rules.ja.md](../../docs/rules.ja.md#config) |
+| server config の値を props として client component へ渡さない。client が要る値は最初から `NEXT_PUBLIC_` の client config に置く | violation | [0017](../../docs/adr/0017-environment-variable-management.ja.md) の禁止則 / この README「運用」 |
 | Config class と ENV parser を module の外へ export しない | violation | [docs/rules.ja.md](../../docs/rules.ja.md#config) / この README「Config の配線」 |
-| 省略できる変数のデフォルトが、設定を忘れた環境が踏んで困る側（止める・インデックスさせる・第三者を読み込む・別 origin を許す）にある | デフォルトが環境によらず正しい根拠を validator の文書が持たなければ suggestion | この README「検証の語彙」/ [0030](../../docs/adr/0030-environment-variable-management.ja.md)（任意の変数の扱い） / [docs/rules.ja.md](../../docs/rules.ja.md#config) |
+| 省略できる変数のデフォルトが、設定を忘れた環境が踏んで困る側（止める・インデックスさせる・第三者を読み込む・別 origin を許す）にある | デフォルトが環境によらず正しい根拠を validator の文書が持たなければ suggestion | この README「検証の語彙」/ [0017](../../docs/adr/0017-environment-variable-management.ja.md)（任意の変数の扱い） / [docs/rules.ja.md](../../docs/rules.ja.md#config) |
 
 ## 関連する ADR
 
-- [0021](../../docs/adr/0021-frontend-responsibility.ja.md) — 設定を読めるのがどのレイヤーまでかという線
-- [0028](../../docs/adr/0028-naming-convention.ja.md) — 環境変数の命名（`{SUBSYSTEM}_{NAME}` / `NEXT_PUBLIC_`）。purpose の単位はこの接頭辞
-- [0030](../../docs/adr/0030-environment-variable-management.ja.md) — `env/` の構成、目的別 config、`NEXT_PUBLIC_` の境界、secret の扱い、code default の位置付け、`APP_ENV` の必須化
-- [0075](../../docs/adr/0075-file-upload-seam.ja.md) — アップロードの経路と、中継に許すバイト数をどこより内側に取るか
-- [0076](../../docs/adr/0076-payment-ui-seam.ja.md) — 決済 UI の seam。`payment` をデフォルトで閉じる根拠
-- [0079](../../docs/adr/0079-auth-frontend-seam.ja.md) — 認証モードと session の front 側の持ち分
-- [0111](../../docs/adr/0111-csp-security-headers.ja.md) — CSP と同伴ヘッダーの内容、リクエストに依らないヘッダーを配信側へ置く判断、別 origin から BFF を呼ばせる条件、タグマネージャーを読み込むデプロイで `Cross-Origin-Embedder-Policy` を降ろす判断
-- [0131](../../docs/adr/0131-cookie-consent.ja.md) — 同意管理を採らない決定と、タグマネージャーをデフォルトで読み込まない指定
+- [0008](../../docs/adr/0008-frontend-responsibility.ja.md) — 設定を読めるのがどのレイヤーまでかという線
+- [0015](../../docs/adr/0015-naming-convention.ja.md) — 環境変数の命名（`{SUBSYSTEM}_{NAME}` / `NEXT_PUBLIC_`）。purpose の単位はこの接頭辞
+- [0017](../../docs/adr/0017-environment-variable-management.ja.md) — `env/` の構成、目的別 config、`NEXT_PUBLIC_` の境界、secret の扱い、code default の位置付け、`APP_ENV` の必須化
+- [0041](../../docs/adr/0041-file-upload-seam.ja.md) — アップロードの経路と、中継に許すバイト数をどこより内側に取るか
+- [0042](../../docs/adr/0042-payment-ui-seam.ja.md) — 決済 UI の seam。`payment` をデフォルトで閉じる根拠
+- [0045](../../docs/adr/0045-auth-frontend-seam.ja.md) — 認証モードと session の front 側の持ち分
+- [0055](../../docs/adr/0055-csp-security-headers.ja.md) — CSP と同伴ヘッダーの内容、リクエストに依らないヘッダーを配信側へ置く判断、別 origin から BFF を呼ばせる条件、タグマネージャーを読み込むデプロイで `Cross-Origin-Embedder-Policy` を降ろす判断
+- [0061](../../docs/adr/0061-cookie-consent.ja.md) — 同意管理を採らない決定と、タグマネージャーをデフォルトで読み込まない指定

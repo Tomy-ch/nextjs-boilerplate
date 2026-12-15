@@ -71,7 +71,7 @@ Call `AskUserQuestion` before writing anything:
 3. **Whether a spec already exists** under `docs/spec/route/**` for this route — look at the English
    canonicals and ignore every `*.ja.md` mirror.
 
-**When an invoking skill passes the answer** ([0154](../../../docs/adr/0154-claude-skills-operations.md)):
+**When an invoking skill passes the answer** ([0073](../../../docs/adr/0073-claude-skills-operations.md)):
 items 1 and 2 are pre-answered by a plan the user approved earlier in the same run, passed verbatim,
 when it names the feature, the route and the direction. What the plan leaves out is still asked, and
 item 3 is read from the tree either way — it is state, not an answer.
@@ -86,7 +86,7 @@ screen and its full `app` → `features` → `adapters` path, the kernel convent
 touch, the contract and mock handlers it will consume. Read the files they surface before designing;
 present the patterns found with `file:line` references.
 
-Reuse the existing `Explore` / `Plan` agent types. Do not define new ones (ADR 0155).
+Reuse the existing `Explore` / `Plan` agent types. Do not define new ones (ADR 0074).
 
 ## Step 2. Direction (order step 1)
 
@@ -155,7 +155,7 @@ The spec records settled promises, which is why it is written here and not first
 the contract, tokens, `rules.md`, the component catalog, and the ADRs — it never copies them.
 
 The specs and the slice README are English canonicals, each with a sibling `.ja.md` mirror
-([0140](../../../docs/adr/0140-documentation-operations.md), the canonical language model). Chain `canonicalize-doc`
+([0062](../../../docs/adr/0062-documentation-operations.md), the canonical language model). Chain `canonicalize-doc`
 once, in its bulk mode, over every canonical this run wrote, so the mirrors follow in the same change.
 
 ## Step 7. Tests (order step 6) and comments

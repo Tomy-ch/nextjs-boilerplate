@@ -7,10 +7,10 @@
 開発を補助するコンテナーの定義と、そこで使う image の digest ロックファイルを置く。
 
 **ここにあるものは配送物ではない。** アプリ本体は PaaS / 静的 CDN へそのまま載せる前提で、
-Docker で動かさない（[0011](../docs/adr/0011-no-docker.ja.md)）。無印の `docker-compose.yml` を
+Docker で動かさない（[0006](../docs/adr/0006-no-docker.ja.md)）。無印の `docker-compose.yml` を
 使わず [`docker-compose.dev-tools.yml`](../docker-compose.dev-tools.yml) を名指しで起動する形に
 してあるのは、本体配送と読み違えられないようにするため。Docker を採ってよい用途と、採る際の
-ファイル名 / 起動コマンドの規則は [0011](../docs/adr/0011-no-docker.ja.md) が持つ。
+ファイル名 / 起動コマンドの規則は [0006](../docs/adr/0006-no-docker.ja.md) が持つ。
 
 ## 中身
 
@@ -29,13 +29,13 @@ Docker で動かさない（[0011](../docs/adr/0011-no-docker.ja.md)）。無印
 
 3 つ目は GitHub Actions が registry の image を直接実行するステップの記法で、`uses:` の行ではあるが
 参照先は GitHub のリポジトリではない。SHA 固定を担う actions-pin は tag を `git ls-remote` で
-commit へ解決する機構なので registry には効かず、digest を扱うこちらが持つ（[0153](../docs/adr/0153-ci-configuration.ja.md)）。
+commit へ解決する機構なので registry には効かず、digest を扱うこちらが持つ（[0072](../docs/adr/0072-ci-configuration.ja.md)）。
 **tag は必須**で、省略すると `:latest` を指してしまうため取りこぼしとして落とす。
 
 ## image は digest で固定する
 
 **tag はバージョンの SSOT として参照側に残し、digest をロックファイルが持つ。** 固定する理由、検疫のウィンドウ、
-tag の付け替えを検知しない理由は [0011](../docs/adr/0011-no-docker.ja.md) が持ち、ここは手順と
+tag の付け替えを検知しない理由は [0006](../docs/adr/0006-no-docker.ja.md) が持ち、ここは手順と
 記法だけを持つ。
 
 ```bash
@@ -55,7 +55,7 @@ make images-pin-check     # 固定済みか検証する（書き換えなし。p
 - 解決は `docker buildx imagetools inspect` で行う。手元の docker と、その認証情報が要る
 - 緊急時に検疫を外すのは `make images-pin-resolve IMAGES_PIN_MIN_AGE_DAYS=0` の**明示だけ**。
   ウィンドウに掛かったバージョンを採ってよいかの証拠採点は `supply-chain-triage` スキルが持つ
-  （[0154](../docs/adr/0154-claude-skills-operations.ja.md)）
+  （[0073](../docs/adr/0073-claude-skills-operations.ja.md)）
 
 ### 参照の書き方
 
@@ -104,7 +104,7 @@ make images-pin-check     # 固定済みか検証する（書き換えなし。p
 どの service が何を担うかは、その service の行頭コメントが持つ。
 
 - **`image:` は digest 付き**で書く（上の機構が固定する）。image を tag でしか受け取れない公式
-  action にツールを任せず、compose の service に揃える理由は [0011](../docs/adr/0011-no-docker.ja.md)
+  action にツールを任せず、compose の service に揃える理由は [0006](../docs/adr/0006-no-docker.ja.md)
 - **出力の一意性をイメージが担保する service は `platform` まで固定する。** フォントの
   ラスタライズは CPU アーキテクチャでも変わるため、省くと Apple Silicon と CI が別の
   アーキテクチャを引き、生成物（ベースライン画像など）が両者で一致しない

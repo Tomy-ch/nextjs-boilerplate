@@ -12,7 +12,7 @@
 [`AGENTS.md`](../AGENTS.ja.md) が持つ。**本書はそれを指すだけで、内容を持たない。
 
 内容を持たないのは体裁の話ではない。**同じ規則を 2 箇所に書くと、片方だけが古くなる。**しかも
-ずれた側は「Copilot だけが読む規約」として生き残り、[0027](../docs/adr/0027-directory-structure.ja.md)
+ずれた側は「Copilot だけが読む規約」として生き残り、[0014](../docs/adr/0014-directory-structure.ja.md)
 が禁じる汎用フォルダーを許可するような、ADR と正面から食い違う指示になる。参照に徹する形なら、
 この種のずれは構造的に起こらない。
 
@@ -29,7 +29,7 @@
 | --- | --- |
 | レイヤーの責務・依存の向き・カーネルの置き場 | [`docs/adr/README.md`](../docs/adr/README.ja.md) の ADR 一覧から該当 ADR |
 | 変更してよいパス | `AGENTS.md`「AI Modification Scope」 |
-| ブランチ・コミット・PR の作法 | `AGENTS.md`「Git Rules」と [0150](../docs/adr/0150-git-workflow.ja.md) |
+| ブランチ・コミット・PR の作法 | `AGENTS.md`「Git Rules」と [0069](../docs/adr/0069-git-workflow.ja.md) |
 | 日常的に守る実装規則 | [`docs/rules.md`](../docs/rules.ja.md) |
 
 ## Copilot 固有の運用

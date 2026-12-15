@@ -4,7 +4,7 @@
 
 # 認証の前側
 
-このプレゼンテーションレイヤーが認証について**何を持ち、何を持たないか**を、実装を読んだうえで通しで説明する。決定そのもの —— seam の形・2 層の認可・Resolver 方式・所有画面の線 —— は [ADR 0079](../adr/0079-auth-frontend-seam.ja.md) が持ち、エントリポイント（`proxy.ts`）の射程は [ADR 0043](../adr/0043-middleware-policy.ja.md)、開発用のエンドポイントの制御面は [ADR 0113](../adr/0113-development-access-surface.ja.md) が持つ。ここが持つのは、それらを読むために要る前提と、実装の在り処、そして読まずに触ると踏む落とし穴である。
+このプレゼンテーションレイヤーが認証について**何を持ち、何を持たないか**を、実装を読んだうえで通しで説明する。決定そのもの —— seam の形・2 層の認可・Resolver 方式・所有画面の線 —— は [ADR 0045](../adr/0045-auth-frontend-seam.ja.md) が持ち、エントリポイント（`proxy.ts`）の射程は [ADR 0022](../adr/0022-middleware-policy.ja.md)、開発用のエンドポイントの制御面は [ADR 0057](../adr/0057-development-access-surface.ja.md) が持つ。ここが持つのは、それらを読むために要る前提と、実装の在り処、そして読まずに触ると踏む落とし穴である。
 
 判断に迷ったら ADR を優先する。この文書は説明であって規約ではない。
 
@@ -59,7 +59,7 @@
 
 **session の寿命は Access Token の寿命と同じである。** Resolver の面に `refresh` は無い —— それを使うデフォルト実装が無いためで、IdP が refresh を持つなら `restore` の内側で完結させる。失効した session は `restore` が `null` を返し、未認証と区別されない（壊れた cookie も同じ）。失効・改竄・鍵の入れ替えを呼び出し側が区別できると、その区別が攻撃者への手掛かりになる。
 
-**役割は確立時に 1 度だけ引く。** デフォルト Resolver は `resolveRole` を依存として受け取り、`completeAuthorization` の途中で Access Token を渡して呼ぶ。ここは cookie がまだ無い唯一の往復なので、取得エンドポイントは `getBearerToken` ではなく `bearerToken` の綴りで解決済みの値を渡す（[ADR 0112](../adr/0112-data-classification-cache-boundary.ja.md) の例外）。**`resolveRole` を渡さなければ、権限を持たない側へ倒す。** 役割の出所（バックエンドの役割のエンドポイント）は利用側が `resolver.ts` で繋ぐ。
+**役割は確立時に 1 度だけ引く。** デフォルト Resolver は `resolveRole` を依存として受け取り、`completeAuthorization` の途中で Access Token を渡して呼ぶ。ここは cookie がまだ無い唯一の往復なので、取得エンドポイントは `getBearerToken` ではなく `bearerToken` の綴りで解決済みの値を渡す（[ADR 0056](../adr/0056-data-classification-cache-boundary.ja.md) の例外）。**`resolveRole` を渡さなければ、権限を持たない側へ倒す。** 役割の出所（バックエンドの役割のエンドポイント）は利用側が `resolver.ts` で繋ぐ。
 
 <!-- sample:begin -->
 同梱サンプルはバックエンドの役割のエンドポイントを繋いでいるが、その adapter はサンプルと一緒に消えるので、残る側では役割の出所を繋ぎ直す。
@@ -152,7 +152,7 @@ matcher は `_next/static` / `_next/image` / metadata ファイルを外して�
 `local` が繋ぐ開発用 IdP（バックエンドの compose が立てる）は、このレイヤーが要るものを揃えている —— OIDC Discovery、Authorization Code + PKCE、`end_session_endpoint`、主体を名指しできるパスワード付与。**同時に、実在の IdP が持つもののうち 3 つを持たず、設計はそれを前提に組んである。** 立っている実物に対して確かめた結果である。
 
 1. **refresh token を返さない。** token endpoint の応答は `access_token` / `id_token` / `expires_in`（3600 秒）だけで、Resolver の面に `refresh` が無いのと釣り合っている。**失効に到達する手段は、待つか、`/dev/session` で失効秒数を短くして入るかの 2 つ**である。失効後の見え方（復帰先付きでログインへ送られる）は後者で踏む。
-2. **ユーザーの記録も役割も持たない。** ログイン画面（またはパスワード付与）に入れた名前がそのまま `sub` になり、誰でも認証は成功する。このレイヤーが役割を IdP の claim から読まずバックエンドから引くのはこのためで、バックエンドに登録の無い主体はトークンこそ出るが API で 401 になる。**特権を持つ側と持たない側を切り替えたいときは、登録済みの主体を使い分けるか、`/dev/session` で役割を直接与える**（[ADR 0113](../adr/0113-development-access-surface.ja.md) —— 制御面は到達したい状態で決め、実システムのポリシーで狭めない）。なお `mock` の側でも「認証済みだが記録が無い」状態は作れない —— 契約から生成したハンドラーは 404 を返さない。
+2. **ユーザーの記録も役割も持たない。** ログイン画面（またはパスワード付与）に入れた名前がそのまま `sub` になり、誰でも認証は成功する。このレイヤーが役割を IdP の claim から読まずバックエンドから引くのはこのためで、バックエンドに登録の無い主体はトークンこそ出るが API で 401 になる。**特権を持つ側と持たない側を切り替えたいときは、登録済みの主体を使い分けるか、`/dev/session` で役割を直接与える**（[ADR 0057](../adr/0057-development-access-surface.ja.md) —— 制御面は到達したい状態で決め、実システムのポリシーで狭めない）。なお `mock` の側でも「認証済みだが記録が無い」状態は作れない —— 契約から生成したハンドラーは 404 を返さない。
 3. **実在の IdP が拒むものを拒まない。** `redirect_uri` は登録と照合されず、PKCE は `plain` も広告され強制されない。したがって**認可の往復を守る検証はすべてこちら側にある** —— S256 しか実装しない `pkce.ts`、`state` / `nonce` / `azp` の突合、`iss` と Discovery の `issuer` の完全一致、復帰先と `post_logout_redirect_uri` を `redirectUri` から導くこと。開発用 IdP で通ったことは、実在の IdP で通ることを保証しない。逆に、実在の IdP に登録する値（callback URL・ログアウト後の戻り先）は、開発用 IdP では要らなかった分だけ忘れやすい。
 
 ## 資格情報が出てはいけない境界
@@ -167,9 +167,9 @@ matcher は `_next/static` / `_next/image` / metadata ファイルを外して�
 
 **通過するだけの値に責任範囲が広がるのは、保存・ログ・派生を始めた時点である。** ID Token だけは例外で、ログアウトの送り先に `id_token_hint` として埋めて外へ出る —— RP-Initiated Logout はユーザーのブラウザー経由でそれを IdP へ届ける手順であり、届かないと IdP 側が終わらない。出るのはこの 1 用途だけで、Access Token は今も外へ出ない。
 
-## 資格情報の入力面 —— いまの実装と ADR 0079 の差
+## 資格情報の入力面 —— いまの実装と ADR 0045 の差
 
-**[ADR 0079](../adr/0079-auth-frontend-seam.ja.md) が定める形と、いまの実装は一致していない。** どちらが実態かを先に書く。
+**[ADR 0045](../adr/0045-auth-frontend-seam.ja.md) が定める形と、いまの実装は一致していない。** どちらが実態かを先に書く。
 
 | | ADR が定める形（認証画面を意匠ごと所有し、借り物の画面は federation に限る） | いまの実装 |
 | --- | --- | --- |
@@ -204,13 +204,13 @@ matcher は `_next/static` / `_next/image` / metadata ファイルを外して�
 
 ## 関連する ADR
 
-- [0079](../adr/0079-auth-frontend-seam.ja.md) — 認証の前側の seam。所有の線・2 層の認可・Resolver 方式・認証画面を意匠ごと所有すること
-- [0043](../adr/0043-middleware-policy.ja.md) — `proxy.ts` は optimistic な前捌きまで。唯一の防御線にしない
-- [0113](../adr/0113-development-access-surface.ja.md) — 開発用のエンドポイントの制御面と、それを閉じる環境の判定
-- [0112](../adr/0112-data-classification-cache-boundary.ja.md) — 資格情報が通る道のりの関所。`bearerToken` の例外
-- [0030](../adr/0030-environment-variable-management.ja.md) — `AUTH_*` の読み方・secret の境界・taint
-- [0011](../adr/0011-no-docker.ja.md) — 環境の定義と、開発専用のエンドポイントが開く環境
-- [0070](../adr/0070-backend-role-separation.ja.md) — 認証本体は out of scope。役割の canonical はバックエンド
-- [0021](../adr/0021-frontend-responsibility.ja.md) — `adapters/server/auth` へ触れてよいレイヤー
-- [0080](../adr/0080-error-handling.ja.md) — 401 / 403 の分類と、`unauthenticated` を畳まないこと
-- [0111](../adr/0111-csp-security-headers.ja.md) — 応答ヘッダーの配置。`proxy.ts` が持つ `Cache-Control`
+- [0045](../adr/0045-auth-frontend-seam.ja.md) — 認証の前側の seam。所有の線・2 層の認可・Resolver 方式・認証画面を意匠ごと所有すること
+- [0022](../adr/0022-middleware-policy.ja.md) — `proxy.ts` は optimistic な前捌きまで。唯一の防御線にしない
+- [0057](../adr/0057-development-access-surface.ja.md) — 開発用のエンドポイントの制御面と、それを閉じる環境の判定
+- [0056](../adr/0056-data-classification-cache-boundary.ja.md) — 資格情報が通る道のりの関所。`bearerToken` の例外
+- [0017](../adr/0017-environment-variable-management.ja.md) — `AUTH_*` の読み方・secret の境界・taint
+- [0006](../adr/0006-no-docker.ja.md) — 環境の定義と、開発専用のエンドポイントが開く環境
+- [0036](../adr/0036-backend-role-separation.ja.md) — 認証本体は out of scope。役割の canonical はバックエンド
+- [0008](../adr/0008-frontend-responsibility.ja.md) — `adapters/server/auth` へ触れてよいレイヤー
+- [0046](../adr/0046-error-handling.ja.md) — 401 / 403 の分類と、`unauthenticated` を畳まないこと
+- [0055](../adr/0055-csp-security-headers.ja.md) — 応答ヘッダーの配置。`proxy.ts` が持つ `Cache-Control`

@@ -122,8 +122,8 @@ resend carries the code that was sent.
 
 ## Related ADRs
 
-- [0061](../../../docs/adr/0061-form-mutation-ux.md) — Claiming is a Server Action round trip
-- [0062](../../../docs/adr/0062-form-input-validation.md) — Where input validation is held
-- [0063](../../../docs/adr/0063-mutation-result-notification.md) — A success that stays on the screen is reported in a toast
-- [0080](../../../docs/adr/0080-error-handling.md) — The route boundary receives a fetch failure
-- [0027](../../../docs/adr/0027-directory-structure.md) — Physical placement and co-location
+- [0033](../../../docs/adr/0033-form-mutation-ux.md) — Claiming is a Server Action round trip
+- [0034](../../../docs/adr/0034-form-input-validation.md) — Where input validation is held
+- [0035](../../../docs/adr/0035-mutation-result-notification.md) — A success that stays on the screen is reported in a toast
+- [0046](../../../docs/adr/0046-error-handling.md) — The route boundary receives a fetch failure
+- [0014](../../../docs/adr/0014-directory-structure.md) — Physical placement and co-location

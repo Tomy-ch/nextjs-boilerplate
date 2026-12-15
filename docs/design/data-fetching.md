@@ -1,6 +1,6 @@
 # Fetching and Contracts
 
-Explains end to end which endpoints a value passes through on its way to the screen: from the browser to the BFF (the same-origin `/api/*`), and from the BFF to the backend. **What this document carries is the description of the path**; what was chosen belongs to the ADRs — the fetch wrapper's responsibilities to [ADR 0071](../adr/0071-bff-api-integration.md), the handling of generated artifacts to [ADR 0072](../adr/0072-api-type-generation.md), and the classification and cache boundary to [ADR 0112](../adr/0112-data-classification-cache-boundary.md). The vocabulary of rendering and caching (memoization / Data Cache / `use cache`) belongs to [rendering.md](rendering.md); here only the shape seen from the fetch endpoint is covered.
+Explains end to end which endpoints a value passes through on its way to the screen: from the browser to the BFF (the same-origin `/api/*`), and from the BFF to the backend. **What this document carries is the description of the path**; what was chosen belongs to the ADRs — the fetch wrapper's responsibilities to [ADR 0037](../adr/0037-bff-api-integration.md), the handling of generated artifacts to [ADR 0038](../adr/0038-api-type-generation.md), and the classification and cache boundary to [ADR 0056](../adr/0056-data-classification-cache-boundary.md). The vocabulary of rendering and caching (memoization / Data Cache / `use cache`) belongs to [rendering.md](rendering.md); here only the shape seen from the fetch endpoint is covered.
 
 When in doubt, the ADR wins. This document is an explanation, not a rule.
 
@@ -98,7 +98,7 @@ export const getEntry = cache(async (id: EntryId): Promise<Entry> => {
 Three things happen inside the conversion.
 
 - **Dates do not leave as strings.** The contract carries ISO strings, but the inner layers receive `Date`. In the reverse direction (when sending) it goes back through `toISOString()`
-- **Identifiers leave only after they are branded.** Passed into the inner layers as a plain `string`, an identifier mixed up with another resource's still type-checks ([ADR 0029](../adr/0029-type-design-discipline.md))
+- **Identifiers leave only after they are branded.** Passed into the inner layers as a plain `string`, an identifier mixed up with another resource's still type-checks ([ADR 0016](../adr/0016-type-design-discipline.md))
 - **Contract enums are checked against the generated schema with `satisfies`.** Pin values the screen names — such as the candidate sort orders — with `satisfies` against the type `z.infer`-ed from the generated type, and the day a value disappears from the contract it becomes a type error. A hand-copied list silently stays stale even after regeneration
 
 **The endpoint also owns validation in the reverse direction.** Search conditions that came from the URL are checked against the generated `...QueryParams` schema before they are sent. URL values are always strings, so only the keys the contract declares as integers, booleans or arrays are converted to their types first; unreadable spellings drop into zod as strings and come back as "keys outside the contract". Rounding an out-of-range value to the default makes a list that was meant to be filtered come out unfiltered.
@@ -210,7 +210,7 @@ In the bundled sample, the ones declaring a cache are the endpoints for values t
 
 ## Data classification attaches to the fetch endpoint
 
-The classification attaches not to a value but to the **endpoint**. `createHttpClient` always receives a `scope`, and the arguments it accepts change by classification at the type level ([ADR 0112](../adr/0112-data-classification-cache-boundary.md)).
+The classification attaches not to a value but to the **endpoint**. `createHttpClient` always receives a `scope`, and the arguments it accepts change by classification at the type level ([ADR 0056](../adr/0056-data-classification-cache-boundary.md)).
 
 | `scope` | What the client may hold | What a request may hold | What the type does not have |
 | --- | --- | --- | --- |
@@ -226,11 +226,11 @@ Four points to get right in the implementation.
 
 **There is a separate endpoint for registering what must not be passed to the client.** It is `taintObjectReference` / `taintUniqueValue` in [`server/taint/taint.ts`](../../src/adapters/server/taint/taint.ts), and what it registers is only the session record (the object holding the Access Token) and the signing key. [`adapters/README.md`](../../src/adapters/README.md) shows, as a reference implementation, the shape of tainting a fetch result containing PII at the fetch endpoint, but **no bundled endpoint calls it**.
 
-The full set of stages (types / lint / framework / the gate at fetch time / taint / response headers) belongs to the table in [0112](../adr/0112-data-classification-cache-boundary.md), which decided to lay the checkpoints out as stages rather than gather them at one point; it is not repeated here.
+The full set of stages (types / lint / framework / the gate at fetch time / taint / response headers) belongs to the table in [0056](../adr/0056-data-classification-cache-boundary.md), which decided to lay the checkpoints out as stages rather than gather them at one point; it is not repeated here.
 
 ## Subscriptions are not on this path
 
-The wrapper handles only **single round trips**. Deadlines, retries and circuit breaking are all built on the premise of "waiting for one response", and do not apply to long-lived connections. The home of server → client push (SSE / WebSocket) is settled as `adapters/client` ([ADR 0074](../adr/0074-runtime-communication-seam.md)), and **the subscription adapter has its implementation in `src/adapters/client/stream/`**. The contract (ticket handling, event granularity, arrival order, where mocks draw the line) is owned by ADR 0074 as its subject, and where the implementation lives and its pitfalls belong to [subscription and delivery](realtime-delivery.md).
+The wrapper handles only **single round trips**. Deadlines, retries and circuit breaking are all built on the premise of "waiting for one response", and do not apply to long-lived connections. The home of server → client push (SSE / WebSocket) is settled as `adapters/client` ([ADR 0040](../adr/0040-runtime-communication-seam.md)), and **the subscription adapter has its implementation in `src/adapters/client/stream/`**. The contract (ticket handling, event granularity, arrival order, where mocks draw the line) is owned by ADR 0040 as its subject, and where the implementation lives and its pitfalls belong to [subscription and delivery](realtime-delivery.md).
 
 ## Common Pitfalls
 
@@ -312,12 +312,12 @@ In the dev server's log, the absence of requests while the circuit is open and r
 
 ## Related ADRs
 
-- [0024](../adr/0024-adapters-server-client-split.md) — the `adapters` server / client split, and the client side's boundary for external connections
-- [0029](../adr/0029-type-design-discipline.md) — the discipline of parsing once at the boundary, branded ids, `satisfies`, normalizing partial updates
-- [0070](../adr/0070-backend-role-separation.md) — the canonical contract lives in the backend; the frontend is the last line of defense in response validation
-- [0071](../adr/0071-bff-api-integration.md) — fetch wrapper resilience, the boundary of error normalization, the layer that owns caching
-- [0072](../adr/0072-api-type-generation.md) — importing the contract, the location of generated artifacts and do-not-edit, the drift gate, `limits.ts`
-- [0073](../adr/0073-pagination-fetch-boundary.md) — cursor by default, the owner of incremental fetching, not folding 401 into a continuation failure
-- [0074](../adr/0074-runtime-communication-seam.md) — the subscription seam outside the round-trip model (not bundled)
-- [0080](../adr/0080-error-handling.md) — the classification-to-status mapping, what is read from the body, degrading auxiliary values
-- [0112](../adr/0112-data-classification-cache-boundary.md) — giving the classification to the endpoint, checkpoints as stages, the credential-resolution rules
+- [0011](../adr/0011-adapters-server-client-split.md) — the `adapters` server / client split, and the client side's boundary for external connections
+- [0016](../adr/0016-type-design-discipline.md) — the discipline of parsing once at the boundary, branded ids, `satisfies`, normalizing partial updates
+- [0036](../adr/0036-backend-role-separation.md) — the canonical contract lives in the backend; the frontend is the last line of defense in response validation
+- [0037](../adr/0037-bff-api-integration.md) — fetch wrapper resilience, the boundary of error normalization, the layer that owns caching
+- [0038](../adr/0038-api-type-generation.md) — importing the contract, the location of generated artifacts and do-not-edit, the drift gate, `limits.ts`
+- [0039](../adr/0039-pagination-fetch-boundary.md) — cursor by default, the owner of incremental fetching, not folding 401 into a continuation failure
+- [0040](../adr/0040-runtime-communication-seam.md) — the subscription seam outside the round-trip model (not bundled)
+- [0046](../adr/0046-error-handling.md) — the classification-to-status mapping, what is read from the body, degrading auxiliary values
+- [0056](../adr/0056-data-classification-cache-boundary.md) — giving the classification to the endpoint, checkpoints as stages, the credential-resolution rules

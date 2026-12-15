@@ -14,7 +14,6 @@ describe("SCANNED_PATHS", () => {
   // ----- 異常系 -----
   it("捨てられる側を走査の対象にしない", () => {
     expect(SCANNED_PATHS).not.toContain("docs/get-started");
-    expect(SCANNED_PATHS).not.toContain("docs/plan");
   });
 
   it("翻訳のミラーを canonical と別に並べない", () => {
@@ -58,7 +57,7 @@ describe("scanRoots", () => {
 describe("isScanned", () => {
   // ----- 正常系 -----
   it("残る文書を対象にする", () => {
-    expect(isScanned("docs/adr/0011-no-docker.md")).toBe(true);
+    expect(isScanned("docs/adr/0006-no-docker.md")).toBe(true);
     expect(isScanned("docs/rules.md")).toBe(true);
     expect(isScanned("src/features/README.md")).toBe(true);
   });
@@ -76,7 +75,7 @@ describe("isScanned", () => {
   });
 
   it("名指したディレクトリの配下にあるミラーも対象にする", () => {
-    expect(isScanned("docs/adr/0011-no-docker.ja.md")).toBe(true);
+    expect(isScanned("docs/adr/0006-no-docker.ja.md")).toBe(true);
     expect(isScanned("src/features/README.ja.md")).toBe(true);
   });
 
@@ -96,14 +95,11 @@ describe("isScanned", () => {
   });
 
   it("除外したパスを対象にしない", () => {
-    expect(isScanned("docs/adr/BACKLOG.md")).toBe(false);
-    expect(isScanned("docs/plan/v1-implementation-plan.md")).toBe(false);
     expect(isScanned("docs/get-started/setup-repository.md")).toBe(false);
   });
 
   it("除外した文書の翻訳のミラーも対象にしない", () => {
     expect(isScanned("docs/project/versioning.ja.md")).toBe(false);
-    expect(isScanned("docs/adr/BACKLOG.ja.md")).toBe(false);
   });
 
   it("名指した文書と名前の前半だけが同じ文書をミラーとして扱わない", () => {

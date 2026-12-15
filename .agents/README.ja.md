@@ -17,7 +17,7 @@
 | `purity-sweep/` | 純化パスの台帳と照会フック。下記 <!-- boilerplate-only:line --> |
 | `closed-loop/` | 開発のウィンドウの打刻。下記 |
 | `doc-router/` | 編集しようとしているパスを統べる文書の名指し。下記 |
-| `private/` | 機械ローカルのインデックス（追跡外）。再生成できる cache で、失っても費用がゼロ。何を置くかは [0160](../docs/adr/0160-agent-environment-loop.ja.md) の状態の置き場の割り振り（再生成できる cache だけを機械ローカルに置く） |
+| `private/` | 機械ローカルのインデックス（追跡外）。再生成できる cache で、失っても費用がゼロ。何を置くかは [0080](../docs/adr/0080-agent-environment-loop.ja.md) の状態の置き場の割り振り（再生成できる cache だけを機械ローカルに置く） |
 
 ## ここに置く機構の共通規約
 
@@ -26,7 +26,7 @@
 4 つめを置くときも同じ形にする。
 
 - **シェルで書き、本体は `scripts/` に置く。** hook から呼ばれて常に即答すること、依存の
-  インストール前に動くことが要件なので、[0159](../docs/adr/0159-script-structure.ja.md) の
+  インストール前に動くことが要件なので、[0078](../docs/adr/0078-script-structure.ja.md) の
   「シェルに据え置く例外」に当たる。ここに置くのは**起動の作法**（止めない・二重に走らない・
   hook のペイロードを受ける）だけで、集計や送出のように読む相手が要る仕事は TypeScript として
   `scripts/<tool>/` が持つ。
@@ -124,8 +124,8 @@ submodule・スクラッチ）は `purity-swept.sh` が宣言する。個々の�
 ## `closed-loop/`
 
 **開発のウィンドウの段の境界**を打刻する。ウィンドウが何かと、なぜセッションでもコミットでも PR でもないのかは
-[0161](../docs/adr/0161-development-window-as-feedback-unit.ja.md) が持ち、何のために測るのかは
-[0160](../docs/adr/0160-agent-environment-loop.ja.md) が持つ。
+[0081](../docs/adr/0081-development-window-as-feedback-unit.ja.md) が持ち、何のために測るのかは
+[0080](../docs/adr/0080-agent-environment-loop.ja.md) が持つ。
 
 | ファイル | 役割 |
 | --- | --- |
@@ -166,9 +166,9 @@ hook・読めないペイロードからは回さない（縮退の向きは上�
 「開く」は開くこと自体が打刻する。**「見るだけ」の経路（一覧・診断）はウィンドウを作らない** —— 誰も
 打刻しない空のウィンドウがレポートに残り続ける。
 
-**再計測は週次の Actions が回す**（`.github/workflows/closed-loop-weekly.yaml`）。[0160](../docs/adr/0160-agent-environment-loop.ja.md) は観測から再計測までを 1 周とし、再計測を省略できない段としており、**人が思い出す前提の段は省略される段**である。読むのは issue に書かれた観測だけで、記録は手元から出ない（同 ADR の、記録の読み取りをこのリポジトリのぶんに限る決定）。畳み込みだけは人が端末から明示する —— 意図しない畳み込みが起きたとき、無人の実行には気づく人がいない。
+**再計測は週次の Actions が回す**（`.github/workflows/closed-loop-weekly.yaml`）。[0080](../docs/adr/0080-agent-environment-loop.ja.md) は観測から再計測までを 1 周とし、再計測を省略できない段としており、**人が思い出す前提の段は省略される段**である。読むのは issue に書かれた観測だけで、記録は手元から出ない（同 ADR の、記録の読み取りをこのリポジトリのぶんに限る決定）。畳み込みだけは人が端末から明示する —— 意図しない畳み込みが起きたとき、無人の実行には気づく人がいない。
 
-所見は**リポジトリの中に置かず、issue トラッカーが持つ**（[0160](../docs/adr/0160-agent-environment-loop.ja.md) の、所見の正をリポジトリに置かない決定）。`send.sh` はセッションの
+所見は**リポジトリの中に置かず、issue トラッカーが持つ**（[0080](../docs/adr/0080-agent-environment-loop.ja.md) の、所見の正をリポジトリに置かない決定）。`send.sh` はセッションの
 開始時に、閉じたまま届いていないウィンドウを渡す —— 終わろうとしているセッションで通信すると、誰も見て
 いない場所で固まるためである。文脈の破棄はウィンドウを閉じると同時に `SessionStart` を起こすので、実際には
 境界のたびにほぼ即座に送られる。送出は背後で切り離して回し、`pnpm` と認証済みの `gh` が無いことは
@@ -203,9 +203,9 @@ glob はシェルの `case` パターンとしてリポジトリルート相対�
 ここに居る機構が従う決定。**シェルのコメントからは ADR を直接指さず、このセクションを辿る**
 （[docs/rules.md](../docs/rules.ja.md#comments)）。
 
-- [0159](../docs/adr/0159-script-structure.ja.md) — hook から呼ばれるものをシェルに据え置く例外と、本体を `scripts/` に置くこと
-- [0160](../docs/adr/0160-agent-environment-loop.ja.md) — 何のために測るのか / 打刻の置き場 / 記録をどこまで読んでよいか
-- [0161](../docs/adr/0161-development-window-as-feedback-unit.ja.md) — 単位がウィンドウであること、打刻が第一で記録は補完であること
+- [0078](../docs/adr/0078-script-structure.ja.md) — hook から呼ばれるものをシェルに据え置く例外と、本体を `scripts/` に置くこと
+- [0080](../docs/adr/0080-agent-environment-loop.ja.md) — 何のために測るのか / 打刻の置き場 / 記録をどこまで読んでよいか
+- [0081](../docs/adr/0081-development-window-as-feedback-unit.ja.md) — 単位がウィンドウであること、打刻が第一で記録は補完であること
 
 ## 編集について
 

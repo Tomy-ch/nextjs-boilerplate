@@ -46,7 +46,7 @@ GitHub 上の公開の面か」であって、モジュールの置き場では�
 ## エントリポイントの形
 
 `index.ts` が担うのは引数の受け取り・外との遣り取り・終了コードで、それ無しでも下せる判定は隣の
-モジュールに置く（[0159](../docs/adr/0159-script-structure.ja.md)）。その上で、エントリポイントどうしが揃えている形。
+モジュールに置く（[0078](../docs/adr/0078-script-structure.ja.md)）。その上で、エントリポイントどうしが揃えている形。
 
 - **冒頭のコメントに、サブコマンドの一覧と、判定を持つモジュールの名前を書く。** エントリポイントを開いた
   読み手が次に開くファイルを、そこで答える。
@@ -54,7 +54,7 @@ GitHub 上の公開の面か」であって、モジュールの置き場では�
   読む値だけを出す（ブランチ名 1 行、パスを 1 行 1 件、markdown の本文）。
 - **終了コードは 3 つに分ける。** 0 は違反なし、1 は違反あり、**2 は検査が成立していない**
   （宣言が読めない・スキャン対象が 0 件・公開日時を引けない・base を取れない）。1 と 2 を分けるのは、
-  0 件を「違反なし」へ寄せないため（[0157](../docs/adr/0157-inspection-declaration-discipline.ja.md)）。
+  0 件を「違反なし」へ寄せないため（[0076](../docs/adr/0076-inspection-declaration-discipline.ja.md)）。
   「対象が無い」（差分に動いた pin が 1 件も無い）は成立した検査の 0 件なので、0 で終わる。
 - **エージェントの hook から呼ばれる道具は、逆向きに倒す。** 判定できないとき（設定が読めない・
   依存が無い・ペイロードが壊れている）は通す。「塞ぐ対象が分からない」は「塞ぐ対象が無い」では
@@ -234,36 +234,36 @@ git grep -niE "$(pnpm exec tsx -e 'import {DANGLING_PATTERN} from "./scripts/set
 
 ここに居る道具が自分の運用で従う決定と、ゲートが `src/` に代わって強制している決定。
 
-- [0010](../docs/adr/0010-standards-and-non-lockin.ja.md) — 送り先を特定の SaaS へ縛らない書き出し
-- [0011](../docs/adr/0011-no-docker.ja.md) — container image の参照を持つ面の責務線
-- [0021](../docs/adr/0021-frontend-responsibility.ja.md) — レイヤー README の frontmatter と依存の突合
-- [0024](../docs/adr/0024-adapters-server-client-split.ja.md) — server 専用を綴りではなく置き場で表す
-- [0025](../docs/adr/0025-app-layer-elements.ja.md) — app レイヤーの要素の別と、要素ごとに許す依存
-- [0027](../docs/adr/0027-directory-structure.ja.md) — 生成物の配置と、規約上の配置を指す表記
-- [0028](../docs/adr/0028-naming-convention.ja.md) — 生成対象の名前
-- [0029](../docs/adr/0029-type-design-discipline.ja.md) — client へ届くスキーマのエントリポイント
-- [0030](../docs/adr/0030-environment-variable-management.ja.md) — `process` の直読と server 番人の位置
-- [0043](../docs/adr/0043-middleware-policy.ja.md) — 起動 / 境界エントリの分類
-- [0054](../docs/adr/0054-ui-catalog-storybook.ja.md) — カタログ専用の差し替え
-- [0071](../docs/adr/0071-bff-api-integration.ja.md) — build が要る取得先と、生成 client を使わない判断
-- [0072](../docs/adr/0072-api-type-generation.ja.md) — 生成物へ検査を課さない判断
-- [0090](../docs/adr/0090-testing-strategy.ja.md) — レイヤー別責務表 / 1:1 対応 / 除外の規律
-- [0091](../docs/adr/0091-test-verification-methods.ja.md) — 実ブラウザーが負う観点と、単体で回せない範囲
-- [0101](../docs/adr/0101-performance-budget.ja.md) — 予算の割り方と、測る指標
-- [0102](../docs/adr/0102-browser-support.ja.md) — 数える対象を決める browserslist
-- [0110](../docs/adr/0110-security-operations.ja.md) — 監査のしきい値 / 抑止の撤回条件 / SAST のルール集合
-- [0112](../docs/adr/0112-data-classification-cache-boundary.ja.md) — 取得エンドポイントが綴る分類
-- [0113](../docs/adr/0113-development-access-surface.ja.md) — 開発用のエンドポイントを build から外す線
-- [0141](../docs/adr/0141-portal-operations.ja.md) — portal の URL と差し替えマーカーの族
-- [0143](../docs/adr/0143-spec-driven-development.ja.md) — route と画面要件の存在の突合
-- [0146](../docs/adr/0146-rule-reference-stability.ja.md) — 規約をセクションのアンカーで指す / 集計を手で数えない / 判定の 3 語
-- [0150](../docs/adr/0150-git-workflow.ja.md) — ブランチ命名 / 昇格の連なり / バージョンの出所
-- [0151](../docs/adr/0151-git-hooks.ja.md) — ローカルゲートのバンドと bypass の可否
-- [0152](../docs/adr/0152-agents-md-policy.ja.md) — 本文言語とミラーペアの運用 / boilerplate-only マーカーを独立させる理由 <!-- boilerplate-only:line -->
-- [0153](../docs/adr/0153-ci-configuration.ja.md) — job の分割 / SHA ピン / 公開の面へ出す文字集合
-- [0154](../docs/adr/0154-claude-skills-operations.ja.md) — 外部スキルの導入手順（`bootstrap-external-skills`）
-- [0155](../docs/adr/0155-claude-skills-development.ja.md) — 公式プラグインから採る資産と採らない資産（`bootstrap-plugins`）
-- [0157](../docs/adr/0157-inspection-declaration-discipline.ja.md) — 成立しない検査を「違反なし」へ倒さない
-- [0159](../docs/adr/0159-script-structure.ja.md) — 1 道具 1 ディレクトリ / エントリポイントと判定を分ける / export と test の 1:1
-- [0160](../docs/adr/0160-agent-environment-loop.ja.md) — 打刻と記録から稼ぎを測る機構
-- [0161](../docs/adr/0161-development-window-as-feedback-unit.ja.md) — ウィンドウを単位に測るという取り方
+- [0005](../docs/adr/0005-standards-and-non-lockin.ja.md) — 送り先を特定の SaaS へ縛らない書き出し
+- [0006](../docs/adr/0006-no-docker.ja.md) — container image の参照を持つ面の責務線
+- [0008](../docs/adr/0008-frontend-responsibility.ja.md) — レイヤー README の frontmatter と依存の突合
+- [0011](../docs/adr/0011-adapters-server-client-split.ja.md) — server 専用を綴りではなく置き場で表す
+- [0012](../docs/adr/0012-app-layer-elements.ja.md) — app レイヤーの要素の別と、要素ごとに許す依存
+- [0014](../docs/adr/0014-directory-structure.ja.md) — 生成物の配置と、規約上の配置を指す表記
+- [0015](../docs/adr/0015-naming-convention.ja.md) — 生成対象の名前
+- [0016](../docs/adr/0016-type-design-discipline.ja.md) — client へ届くスキーマのエントリポイント
+- [0017](../docs/adr/0017-environment-variable-management.ja.md) — `process` の直読と server 番人の位置
+- [0022](../docs/adr/0022-middleware-policy.ja.md) — 起動 / 境界エントリの分類
+- [0029](../docs/adr/0029-ui-catalog-storybook.ja.md) — カタログ専用の差し替え
+- [0037](../docs/adr/0037-bff-api-integration.ja.md) — build が要る取得先と、生成 client を使わない判断
+- [0038](../docs/adr/0038-api-type-generation.ja.md) — 生成物へ検査を課さない判断
+- [0049](../docs/adr/0049-testing-strategy.ja.md) — レイヤー別責務表 / 1:1 対応 / 除外の規律
+- [0050](../docs/adr/0050-test-verification-methods.ja.md) — 実ブラウザーが負う観点と、単体で回せない範囲
+- [0052](../docs/adr/0052-performance-budget.ja.md) — 予算の割り方と、測る指標
+- [0053](../docs/adr/0053-browser-support.ja.md) — 数える対象を決める browserslist
+- [0054](../docs/adr/0054-security-operations.ja.md) — 監査のしきい値 / 抑止の撤回条件 / SAST のルール集合
+- [0056](../docs/adr/0056-data-classification-cache-boundary.ja.md) — 取得エンドポイントが綴る分類
+- [0057](../docs/adr/0057-development-access-surface.ja.md) — 開発用のエンドポイントを build から外す線
+- [0063](../docs/adr/0063-portal-operations.ja.md) — portal の URL と差し替えマーカーの族
+- [0065](../docs/adr/0065-spec-driven-development.ja.md) — route と画面要件の存在の突合
+- [0068](../docs/adr/0068-rule-reference-stability.ja.md) — 規約をセクションのアンカーで指す / 集計を手で数えない / 判定の 3 語
+- [0069](../docs/adr/0069-git-workflow.ja.md) — ブランチ命名 / 昇格の連なり / バージョンの出所
+- [0070](../docs/adr/0070-git-hooks.ja.md) — ローカルゲートのバンドと bypass の可否
+- [0071](../docs/adr/0071-agents-md-policy.ja.md) — 本文言語とミラーペアの運用 / boilerplate-only マーカーを独立させる理由 <!-- boilerplate-only:line -->
+- [0072](../docs/adr/0072-ci-configuration.ja.md) — job の分割 / SHA ピン / 公開の面へ出す文字集合
+- [0073](../docs/adr/0073-claude-skills-operations.ja.md) — 外部スキルの導入手順（`bootstrap-external-skills`）
+- [0074](../docs/adr/0074-claude-skills-development.ja.md) — 公式プラグインから採る資産と採らない資産（`bootstrap-plugins`）
+- [0076](../docs/adr/0076-inspection-declaration-discipline.ja.md) — 成立しない検査を「違反なし」へ倒さない
+- [0078](../docs/adr/0078-script-structure.ja.md) — 1 道具 1 ディレクトリ / エントリポイントと判定を分ける / export と test の 1:1
+- [0080](../docs/adr/0080-agent-environment-loop.ja.md) — 打刻と記録から稼ぎを測る機構
+- [0081](../docs/adr/0081-development-window-as-feedback-unit.ja.md) — ウィンドウを単位に測るという取り方

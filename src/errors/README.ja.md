@@ -15,8 +15,8 @@
 
 ## 受け入れないもの
 
-- transport の status・レスポンス形式・ヘッダーなど、プロトコル由来の語彙（[0080](../../docs/adr/0080-error-handling.ja.md) 禁止事項）
-- 他のカーネルと外部パッケージへの依存（[0021](../../docs/adr/0021-frontend-responsibility.ja.md) 依存マトリクス）
+- transport の status・レスポンス形式・ヘッダーなど、プロトコル由来の語彙（[0046](../../docs/adr/0046-error-handling.ja.md) 禁止事項）
+- 他のカーネルと外部パッケージへの依存（[0008](../../docs/adr/0008-frontend-responsibility.ja.md) 依存マトリクス）
 - ログ出力（`logging` と境界の責務）
 
 ## 公開 API
@@ -65,9 +65,9 @@
 
 分類の語彙はこう組みます。
 
-- **値は kebab-case の文字列リテラル**で、型 `ErrorKind` は値の union、定数 `ErrorKind` は同名のオブジェクトです。`enum` は使いません（`docs/rules.ja.md#types`）。定数は `satisfies` で型に照らし、リテラルの情報を落としません（[0029](../../docs/adr/0029-type-design-discipline.ja.md)）
+- **値は kebab-case の文字列リテラル**で、型 `ErrorKind` は値の union、定数 `ErrorKind` は同名のオブジェクトです。`enum` は使いません（`docs/rules.ja.md#types`）。定数は `satisfies` で型に照らし、リテラルの情報を落としません（[0016](../../docs/adr/0016-type-design-discipline.ja.md)）
 - `errorKinds` は全分類の配列で、**分類を引数に取る表が全分類を埋めていることを境界側のテストが網羅的に確かめる**ためにあります。分類を増やしたときに、表の抜けが型ではなくテストで見つかる場所（`switch` で組んだマッピングなど）がこれを使います
-- 分類の一次キーは意味であって、接続先の code の綴りではありません。分類と安定エラーコードの対応、HTTP status との対応表は [0080](../../docs/adr/0080-error-handling.ja.md) が持ちます
+- 分類の一次キーは意味であって、接続先の code の綴りではありません。分類と安定エラーコードの対応、HTTP status との対応表は [0046](../../docs/adr/0046-error-handling.ja.md) が持ちます
 
 ### 分類を足す手順
 
@@ -75,7 +75,7 @@
 2. `error-catalog.ts` のデフォルトメタ情報へ、code とユーザー向け文言を足す。表は `Record<ErrorKind, ErrorMeta>` なので、足すまで型検査が通らない
 3. この README の分類表へ 1 行足す
 4. 変換を持つ `adapters` のエンドポイント（server / client それぞれ）の、status → 分類と分類 → status の両向きの表を直す。分類 → status の抜けは `errorKinds` を回すテストが見つけるが、**status → 分類は表に無い status を `INTERNAL` へ倒すので、抜けは黙って `INTERNAL` になる** —— 両向きを同時に直す
-5. [0080](../../docs/adr/0080-error-handling.ja.md) の対応表を直す
+5. [0046](../../docs/adr/0046-error-handling.ja.md) の対応表を直す
 
 ## 分類とメタ情報の重ね方
 
@@ -92,8 +92,8 @@
 
 - **カタログの文言は分類しか伝えません。** 「接続できません」からは、宛先が立っていないのか、宛先を間違えたのかは判りません。宛先のようにその場でしか判らない文脈を持つ境界は、分類を残したまま `withErrorMeta()` で文言を載せます。文言の正はカタログにあるので、`withMessage()` を含めて文言を差し替えるのは境界レイヤーに限ります
 - `resolveErrorMeta()` は分類のないエラーに `undefined` を返します。**未分類を `INTERNAL` へ倒すのは呼出し側の境界の判断**であり、`resolveErrorMeta(error) ?? getDefaultErrorMeta(ErrorKind.INTERNAL)` の形で書きます。分類を持たない値は想定していない経路で投げられたものなので、このレイヤーはユーザーに見せる形を選べません
-- `AppError` は `Error` の派生、`ErrorMeta` は `#private` を持つクラスで、どちらも素の値ではなく、**Server Action / RSC の直列化境界を越えません**。越える前に `resolveErrorMeta()` と `findAppError()` で code・文言・分類の素の値へ落とします。画面へ返すコンテナーは `model` が持ちます（[0080](../../docs/adr/0080-error-handling.ja.md)）
-- production では Server Component から投げられたエラーの本文が伏せられ、error 境界には `digest` しか届きません。**error 境界は受け取ったエラーから解決せず、`getDefaultErrorMeta(ErrorKind.INTERNAL)` の文言を出します**（[0080](../../docs/adr/0080-error-handling.ja.md)）
+- `AppError` は `Error` の派生、`ErrorMeta` は `#private` を持つクラスで、どちらも素の値ではなく、**Server Action / RSC の直列化境界を越えません**。越える前に `resolveErrorMeta()` と `findAppError()` で code・文言・分類の素の値へ落とします。画面へ返すコンテナーは `model` が持ちます（[0046](../../docs/adr/0046-error-handling.ja.md)）
+- production では Server Component から投げられたエラーの本文が伏せられ、error 境界には `digest` しか届きません。**error 境界は受け取ったエラーから解決せず、`getDefaultErrorMeta(ErrorKind.INTERNAL)` の文言を出します**（[0046](../../docs/adr/0046-error-handling.ja.md)）
 
 ## 秘匿値の置換
 
@@ -101,7 +101,7 @@
 
 - 秘匿値は重複を除き、空文字を捨て、**長い値から置換**します。短い値を先に置換すると、長い値の残りが部分一致で漏れます
 - 置換は文字列の分割と結合で行い、正規表現を組みません。秘匿値に記号が含まれても escape を考えずに済みます
-- **wrap する前に置換します**（[0080](../../docs/adr/0080-error-handling.ja.md)）。chain の内側に生の値が残ると、外側で置換しても辿れば読めます
+- **wrap する前に置換します**（[0046](../../docs/adr/0046-error-handling.ja.md)）。chain の内側に生の値が残ると、外側で置換しても辿れば読めます
 
 ## 利用例
 
@@ -134,7 +134,7 @@ const meta = resolveErrorMeta(error);
 
 これは本リポジトリのデフォルトであり、すべてのバックエンド契約に共通するものではありません。導入先が `traceId` / `correlationId`、`fieldErrors` のオブジェクト配列、または別のエラー形式を採用する場合は、adapter の応答変換と `ErrorMeta` を契約に合わせて変更してください。`errors` カーネルへ transport 固有の処理は追加しません。
 
-カタログの code は wire に出ないこのリポジトリの語彙で、接続先の綴りに寄せません（このコード語彙を定める [0080](../../docs/adr/0080-error-handling.ja.md)）。文言は日本語で、分類ごとに 1 つです。
+カタログの code は wire に出ないこのリポジトリの語彙で、接続先の綴りに寄せません（このコード語彙を定める [0046](../../docs/adr/0046-error-handling.ja.md)）。文言は日本語で、分類ごとに 1 つです。
 
 ## 境界
 
@@ -147,15 +147,15 @@ const meta = resolveErrorMeta(error);
 
 | 観点 | 判定の形 | 根拠 |
 | --- | --- | --- |
-| `forbidden: http-vocabulary` — HTTP status・レスポンスの形・transport 固有の語彙を持たない。分類から status への変換は `adapters` の境界が持つ | violation。数値や型が transport 由来かが綴りから読み分けられないときは suggestion | [0080](../../docs/adr/0080-error-handling.ja.md) 禁止事項 / この README「境界」。機械: ESLint `no-restricted-syntax` が `http` / `status` / `response` の識別子と `http(s)` の文字列リテラルまでを落とす |
-| `forbidden: external-dependencies` — 他のカーネルも外部パッケージも import しない | violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（各カーネルの責務）。他のカーネルの import は機械: ESLint boundaries。外部パッケージの import は機械が届かない |
+| `forbidden: http-vocabulary` — HTTP status・レスポンスの形・transport 固有の語彙を持たない。分類から status への変換は `adapters` の境界が持つ | violation。数値や型が transport 由来かが綴りから読み分けられないときは suggestion | [0046](../../docs/adr/0046-error-handling.ja.md) 禁止事項 / この README「境界」。機械: ESLint `no-restricted-syntax` が `http` / `status` / `response` の識別子と `http(s)` の文字列リテラルまでを落とす |
+| `forbidden: external-dependencies` — 他のカーネルも外部パッケージも import しない | violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（各カーネルの責務）。他のカーネルの import は機械: ESLint boundaries。外部パッケージの import は機械が届かない |
 | errors 自身はログを出力しない | `console` や logger の呼び出しがあれば violation | この README「境界」 |
-| 表示用の code と文言は分類ごとのカタログだけが持ち、`AppError` と `ErrorKind` には持たせない | `AppError` や分類の定義に code・文言の項目があれば violation | [0080](../../docs/adr/0080-error-handling.ja.md)（表示用の code と文言の置き場） / この README「表示メタ情報の解決」 |
-| wrap は `cause` を切らない | `{ cause }` を渡さずに元エラーを包み直す箇所があれば violation | [0080](../../docs/adr/0080-error-handling.ja.md)（wrap と置換の順序） / この README「分類とメタ情報の重ね方」 |
+| 表示用の code と文言は分類ごとのカタログだけが持ち、`AppError` と `ErrorKind` には持たせない | `AppError` や分類の定義に code・文言の項目があれば violation | [0046](../../docs/adr/0046-error-handling.ja.md)（表示用の code と文言の置き場） / この README「表示メタ情報の解決」 |
+| wrap は `cause` を切らない | `{ cause }` を渡さずに元エラーを包み直す箇所があれば violation | [0046](../../docs/adr/0046-error-handling.ja.md)（wrap と置換の順序） / この README「分類とメタ情報の重ね方」 |
 | 全分類がカタログにデフォルトメタ情報を持つ | violation | 機械: `error-catalog.ts` の表の型 `Record<ErrorKind, ErrorMeta>` |
 
 ## 関連する ADR
 
-- [0021](../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。分類を transport から切り離す線
-- [0029](../../docs/adr/0029-type-design-discipline.ja.md) — 分類を判別可能な値として持つ型設計
-- [0080](../../docs/adr/0080-error-handling.ja.md) — バックエンドエラーの正規化と、画面側（`error.tsx` / `not-found.tsx`）との責務分担
+- [0008](../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。分類を transport から切り離す線
+- [0016](../../docs/adr/0016-type-design-discipline.ja.md) — 分類を判別可能な値として持つ型設計
+- [0046](../../docs/adr/0046-error-handling.ja.md) — バックエンドエラーの正規化と、画面側（`error.tsx` / `not-found.tsx`）との責務分担

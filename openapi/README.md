@@ -1,7 +1,7 @@
 # Importing the API Contract
 
 This is where the backend's OpenAPI contract is imported into this repository. The backend owns the contract's SSOT;
-this side only **fetches and pins it** ([0072](../docs/adr/0072-api-type-generation.md)).
+this side only **fetches and pins it** ([0038](../docs/adr/0038-api-type-generation.md)).
 
 ## Structure
 
@@ -44,7 +44,7 @@ make api-fetch NAME=api   # 契約を 1 本だけ取得する
 Fetching does not include generation. After fetching, generate the types / zod / MSW handlers with `make api-gen`.
 `make api-gen-check` detects a fetch left without generation. The commit-time hook
 runs only this reconciliation, and CI regenerates and checks the diff as well. Neither goes out to the network
-(the drift gate in [0072](../docs/adr/0072-api-type-generation.md)).
+(the drift gate in [0038](../docs/adr/0038-api-type-generation.md)).
 
 Where the generated artifacts live and how to read them is owned by [src/adapters/gen/README.md](../src/adapters/gen/README.md). <!-- sample:line -->
 
@@ -136,7 +136,7 @@ The steps to add one are these.
 If you drop steps 3 and 4, type checking and lint still pass while `make api-gen-check` stops with 「生成物がありません」.
 The reconciliation looks at `src/adapters/gen/<name>/` and `mocks/<name>/` per contract.
 `limits.ts`, which copies only the constants the contract defines, is not created for a contract that has no constants
-([0072](../docs/adr/0072-api-type-generation.md)).
+([0038](../docs/adr/0038-api-type-generation.md)).
 
 **The authentication contract does not live here.** The only things the frontend uses for authentication are the endpoints OIDC Discovery exposes at runtime
 ([`src/adapters/server/auth/`](../src/adapters/server/auth/README.md)), and none of it passes through

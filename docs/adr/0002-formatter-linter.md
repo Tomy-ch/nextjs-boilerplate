@@ -59,11 +59,11 @@ On top of `strict: true`, the following are enabled.
 | `erasableSyntaxOnly` | Adopted | Restricts `enum` / `namespace` to type-erasable syntax and forbids TS-specific syntax that produces runtime values |
 | `verbatimModuleSyntax` | Adopted | Enforces the `import type` discipline on the type side |
 | `noImplicitOverride` | Adopted | Prevents mix-ups in inheritance at low friction |
-| `noPropertyAccessFromIndexSignature` | Adopted | Forbids dot access to index signatures. The inflow points (`process.env` / searchParams in [0030](0030-environment-variable-management.md)) are already sealed, so the cost is effectively zero |
+| `noPropertyAccessFromIndexSignature` | Adopted | Forbids dot access to index signatures. The inflow points (`process.env` / searchParams in [0017](0017-environment-variable-management.md)) are already sealed, so the cost is effectively zero |
 | `exactOptionalPropertyTypes` | **Deferred** | High friction with React props. The remaining gap ("not specified" and "explicit `undefined`" cannot be told apart in the types) is filled by the runtime mechanism below |
 | `noUnusedLocals` / `noUnusedParameters` | **Not enabled** | Biome catches these as errors with `correctness/noUnusedVariables` / `noUnusedFunctionParameters` (two copies of the same check diverge) |
 
-- **`target` is `ES2022`**: the newest ECMAScript version implemented by every entry in Next.js's default browserslist (Chrome 111 / Edge 111 / Firefox 111 / Safari 16.4), which [0102](0102-browser-support.md) ratifies (ES2023's array-copying methods such as `toSorted` are missing from Firefox 111). `tsc` runs with `noEmit` and the build (SWC) decides the shipped syntax from browserslist, so this value only sets the premise of type checking
+- **`target` is `ES2022`**: the newest ECMAScript version implemented by every entry in Next.js's default browserslist (Chrome 111 / Edge 111 / Firefox 111 / Safari 16.4), which [0053](0053-browser-support.md) ratifies (ES2023's array-copying methods such as `toSorted` are missing from Firefox 111). `tsc` runs with `noEmit` and the build (SWC) decides the shipped syntax from browserslist, so this value only sets the premise of type checking
 - **The mechanism that fills the gap left by deferring `exactOptionalPropertyTypes`**: `JSON.stringify` drops keys whose value is `undefined`, so `{name: undefined}` and `{}` are identical on the wire. The risk remains only in local assembly before serialization, so **it is confined by placing a PATCH-payload normalization function in `adapters`**. "Leave untouched" = omit the key / "clear" = explicit `null`; `undefined` carries no meaning. The public surface of adapters accepts only the normalized type (this is not left as a prose convention)
 
 ## Complementing Biome with ESLint
@@ -88,7 +88,7 @@ Which tool a check lives in is decided **solely by "can Biome express that check
 ### Checks Currently on the ESLint Side
 
 - **Layer-boundary import checks** (eslint-plugin-boundaries and the like). Biome's `noRestrictedImports` + `overrides` cannot express a check that takes "the layer doing the import" as context, which makes it the representative example of what Biome does not currently support (`noImportCycles` only detects cycles, not violations of the layer dependency direction)
-- The concrete plugin and the layer-definition mapping are set by the ADR on separation of responsibilities within the frontend ([0021](0021-frontend-responsibility.md)), where it states how its layer rules are enforced (the plugin is `eslint-plugin-boundaries`; the layer definitions are that ADR's dependency matrix)
+- The concrete plugin and the layer-definition mapping are set by the ADR on separation of responsibilities within the frontend ([0008](0008-frontend-responsibility.md)), where it states how its layer rules are enforced (the plugin is `eslint-plugin-boundaries`; the layer definitions are that ADR's dependency matrix)
 - **Checks of React's rendering discipline** (`eslint-plugin-react-hooks`). It provides the React Compiler's diagnostics as rules and detects shapes such as **deriving state inside an effect, side effects during render, and wrapping JSX built during render in try/catch**. Biome's `react` domain only has dependency exhaustiveness (`useExhaustiveDependencies`) and hook call position (`useHookAtTopLevel`), and can express none of the above
   - **Rules that could diverge stay on the Biome side.** The implementations differ, so the suggested fixes differ, and when the configuration is relaxed on one side only, which one is right cannot be settled.
     Biome's `useExhaustiveDependencies` looks by default at **`useEffect` / `useLayoutEffect` / `useInsertionEffect` / `useCallback` / `useMemo` / `useImperativeHandle`**, so it **covers memo-family dependencies, not just effects**. This plugin therefore enables neither `exhaustive-effect-dependencies` nor `memo-dependencies`
@@ -131,7 +131,7 @@ Therefore:
 - **`--error-on-warnings` is part of the default** (`pnpm lint` adds it). There are not two invocations whose result changes depending on whether it is added
 - The difference between `pnpm lint` and `pnpm lint:ci` is **the tools that run, not the rules** (the latter continues with ESLint and the boundary reconciliation). The difference is not made by how much the same Biome is shown
 - A proposal to drop rules on responsiveness grounds **must attach a measurement in this repository**. General upstream arguments are not enough
-- See [0151-git-hooks.md](0151-git-hooks.md) for the execution flow from hooks / CI
+- See [0070-git-hooks.md](0070-git-hooks.md) for the execution flow from hooks / CI
 
 ### VCS Integration
 
@@ -256,12 +256,12 @@ An `.editorconfig` sits at the repository root. It covers **files Biome does not
 - When adding or disabling a rule, first consider local application through `overrides` (Biome) / file-scoped settings (ESLint flat config); a global change is the last resort
 - On a version update, confirm that `pnpm exec biome check` produces no diff; if it does, absorb it with `pnpm fix` and include a formatting commit in the same PR. Biome update PRs also check the Biome support status of the checks kept on the ESLint side (whether they can be moved)
 - Nursery rules may change behavior or group across versions. On the premise of exact pinning ([0004-library-management.md](0004-library-management.md)), check the diff in the update PR
-- **Conventions Biome can express, such as the ban on reading `process.env` directly, live on the Biome side (`noProcessEnv` and so on), not in ESLint** (an application of the capability basis; enabling it goes together with the environment-variable ADR = [0030](0030-environment-variable-management.md))
+- **Conventions Biome can express, such as the ban on reading `process.env` directly, live on the Biome side (`noProcessEnv` and so on), not in ESLint** (an application of the capability basis; enabling it goes together with the environment-variable ADR = [0017](0017-environment-variable-management.md))
 
 ## Related ADRs
 
 - [0001-package-manager.md](0001-package-manager.md) — adopting pnpm / lockfile handling
 - [0004-library-management.md](0004-library-management.md) — exact pinning of ESLint and its plugins / `pnpm audit` / the periodic audit for move decisions
-- [0151-git-hooks.md](0151-git-hooks.md) — how pre-commit / pre-push call `pnpm lint:ci` (stage responsibilities, the pre-commit speed target and the fallback rule)
-- [0153-ci-configuration.md](0153-ci-configuration.md) — the CI configuration that makes `pnpm lint:ci` a required PR check
-- [0021-frontend-responsibility.md](0021-frontend-responsibility.md) — the plugin choice for the ESLint layer-boundary check (`eslint-plugin-boundaries`) and the layer-definition mapping (how its layer rules are enforced). The matrix's authority is `architecture.ts`, which the flat config imports
+- [0070-git-hooks.md](0070-git-hooks.md) — how pre-commit / pre-push call `pnpm lint:ci` (stage responsibilities, the pre-commit speed target and the fallback rule)
+- [0072-ci-configuration.md](0072-ci-configuration.md) — the CI configuration that makes `pnpm lint:ci` a required PR check
+- [0008-frontend-responsibility.md](0008-frontend-responsibility.md) — the plugin choice for the ESLint layer-boundary check (`eslint-plugin-boundaries`) and the layer-definition mapping (how its layer rules are enforced). The matrix's authority is `architecture.ts`, which the flat config imports

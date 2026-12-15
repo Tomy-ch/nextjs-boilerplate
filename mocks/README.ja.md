@@ -8,16 +8,16 @@
 契約が変われば自動的にモックも変わる、という一方向を保つための場所であり、
 手書きのモックを足すと契約とモックが別々に動き始めます。
 
-`src/` の外に置くのは [0027](../docs/adr/0027-directory-structure.ja.md) の規定によります。
+`src/` の外に置くのは [0014](../docs/adr/0014-directory-structure.ja.md) の規定によります。
 
 カタログ（Storybook）が自分で答える `/api/*` のハンドラーはここには置きません。あれが返すのは
 バックエンドの応答ではなく Route Handler が組み立てた表示用の形で、契約からは生成できないため
-です（[0054](../docs/adr/0054-ui-catalog-storybook.ja.md)）。置き場は `.storybook/msw/` です。
+です（[0029](../docs/adr/0029-ui-catalog-storybook.ja.md)）。置き場は `.storybook/msw/` です。
 
 ## テストの責務
 
 frontmatter の `test-requirement: unit` が掛かるのは、機構が持つ判定 —— ハンドラーの並び順と、
-同じリクエストへ同じ応答を返させる組み立て —— です（[0090](../docs/adr/0090-testing-strategy.ja.md)）。
+同じリクエストへ同じ応答を返させる組み立て —— です（[0049](../docs/adr/0049-testing-strategy.ja.md)）。
 生成物そのものは検査の母数から外れ、正しさは契約からの再生成が担保します。
 
 **配線の側（`handlers.ts`）にも検査を置きます。** そちらが見るのは規則の正しさではなく、
@@ -36,7 +36,7 @@ frontmatter の `test-requirement: unit` が掛かるのは、機構が持つ判
 
 **`setupServer` と `fetch` を使っていても `integration` ではありません。** レイヤー別責務表の `integration`
 が指すのは `adapters` の API クライアントと Route Handler の HTTP 境界で、確かめるのは契約に対する
-型と形です（[0090](../docs/adr/0090-testing-strategy.ja.md)）。ここで確かめるのは、ハンドラーが同じリクエストへ
+型と形です（[0049](../docs/adr/0049-testing-strategy.ja.md)）。ここで確かめるのは、ハンドラーが同じリクエストへ
 同じ応答を返すかという**組み立ての決定性**で、それを外から動かす手段が `setupServer` しかないだけ
 です。hook を RTL 経由で確かめてもなお `unit` であるのと同じ理由になります。
 
@@ -78,7 +78,7 @@ HTTP 自身が意味を決めるステータスや照合の並び順だけなら
 **build だけは HTTP のエンドポイントが要ります。** interception は立てたプロセスの中でしか効かず、`next build` の
 プリレンダーは別の worker プロセスで走ります（`src/instrumentation.ts` からも `next.config.ts` からも
 届かないことを実測で確かめました）。`use cache` を持つ取得は組み立て時に評価されるので
-（[0071](../docs/adr/0071-bff-api-integration.ja.md)）、`pnpm build` は mock のとき
+（[0037](../docs/adr/0037-bff-api-integration.ja.md)）、`pnpm build` は mock のとき
 [`serve.ts`](serve.ts) を `APP_API_BASE_URL` のエンドポイントへ立ててから `next build` を回します。
 
 **応答は interception に作らせます。** `serve.ts` は届いたリクエストをそのまま `fetch` へ渡すだけで、MSW が
@@ -99,7 +99,7 @@ socket へ出る前に掴みます。ハンドラーを二重に持たないの�
 **テスト側で interception を立てるのは、読み込んだファイルだけです。**全ファイルへ掛けると 1 ファイル
 あたり約 480ms 掛かり、Vitest の setup がテスト本体より長くなります。読み込む相手は HTTP 境界を持つ
 ファイル —— `adapters` の API クライアントと Route Handler ——
-に限られます([0090](../docs/adr/0090-testing-strategy.ja.md))。
+に限られます([0049](../docs/adr/0049-testing-strategy.ja.md))。
 
 **mock app は別アプリではありません。**同じアプリを `APP_API_MODE=mock` で起動したものが mock app
 であり、成果物は増えません。バックエンド無しで build が通り、起動して応答を返すことは
@@ -282,7 +282,7 @@ mock が差し替えるのは API だけです。画像は `MEDIA_ORIGIN` が指
 実際に繋ぎに行き、繋がらないたびに張り直して story が静止しなくなるためです。
 
 購読の結果として feature が取る状態は、story へ props で与えます
-（[0054](../docs/adr/0054-ui-catalog-storybook.ja.md)）。
+（[0029](../docs/adr/0029-ui-catalog-storybook.ja.md)）。
 
 ## 契約適合の検査
 
@@ -310,7 +310,7 @@ mock が差し替えるのは API だけです。画像は `MEDIA_ORIGIN` が指
 ## 使わない client がここにある理由
 
 orval は client の出力先(`target`)を必須とします。一方 outbound の resilience は `adapters/server` の
-手書き wrapper が所有する([0071](../docs/adr/0071-bff-api-integration.ja.md))ため、生成された client を
+手書き wrapper が所有する([0037](../docs/adr/0037-bff-api-integration.ja.md))ため、生成された client を
 本番が使うことはありません。これを `src/adapters/gen/` へ置くと「どちらで呼ぶのか」が生成物の側から
 曖昧になるため、mock 生成の副産物としてこちらに寄せています。MSW ハンドラーはこの client に依存しません。
 
@@ -333,7 +333,7 @@ orval は client の出力先(`target`)を必須とします。一方 outbound �
 ## 認証をここでモックしない理由
 
 **認証はこのレイヤーを通りません。** IdP との往復は OIDC Discovery が実行時に示すエンドポイントへ出るもので、
-契約から生成した型も MSW ハンドラーも間に挟まりません([0079](../docs/adr/0079-auth-frontend-seam.ja.md))。
+契約から生成した型も MSW ハンドラーも間に挟まりません([0045](../docs/adr/0045-auth-frontend-seam.ja.md))。
 
 手元で認証済みの状態に到達する手段は 2 つあり、どちらもここではありません。開発用 IdP を立てて
 通常のログインを通すか、`/dev/session` から session を直接発行するかです

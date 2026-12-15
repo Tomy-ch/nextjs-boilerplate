@@ -41,13 +41,13 @@ The coverage and the implementation are **injected from the boot boundary** with
 
 **The implementation is passed by injection to keep OTel out of the surface aimed at features.** `render-span.ts` is imported by features, so it also enters the browser bundle. If it brought `@opentelemetry/api` along, the CJS build Vite pulls in would reference `__dirname`, which the browser lacks, and **it would fail at module evaluation** — no story importing that surface could render at all.
 
-**Whether the SDK exists cannot stand in for disabling.** Even with `OBS_TRACES_EXPORTER=none`, `NodeSDK` sets up a tracer provider when logs or metrics are enabled, so spans are recorded and then discarded — only the output drops to zero while the instrumentation cost remains. That is why the coverage is held as an independent axis ([0081](../../docs/adr/0081-observability-logging.md)).
+**Whether the SDK exists cannot stand in for disabling.** Even with `OBS_TRACES_EXPORTER=none`, `NodeSDK` sets up a tracer provider when logs or metrics are enabled, so spans are recorded and then discarded — only the output drops to zero while the instrumentation cost remains. That is why the coverage is held as an independent axis ([0047](../../docs/adr/0047-observability-logging.md)).
 
 It is supplied by `OBS_RENDER_SPANS` (`none` / `screen` / `part`, default `screen`), and the boot boundary combines it with `tracesEnabled`. Opening `part` multiplies the spans of one render by the number of components rendered, so open it for investigation rather than routinely.
 
 ### Where Injections Are Stored
 
-**Injections are not stored in module variables but on `globalThis`, keyed by a registered symbol (`Symbol.for`).** Next builds the boot boundary (`src/instrumentation.ts`) and RSC as separate module graphs, so the same file is instantiated twice in one process — `process.pid` is the same and only the per-module identity differs. An assignment to a module variable stays only in the boot-boundary instance and never reaches the rendering side. The realm is shared, so a registered symbol is used as the place visible from both (the prohibiting side is in the prohibitions of [0081](../../docs/adr/0081-observability-logging.md)).
+**Injections are not stored in module variables but on `globalThis`, keyed by a registered symbol (`Symbol.for`).** Next builds the boot boundary (`src/instrumentation.ts`) and RSC as separate module graphs, so the same file is instantiated twice in one process — `process.pid` is the same and only the per-module identity differs. An assignment to a module variable stays only in the boot-boundary instance and never reaches the rendering side. The realm is shared, so a registered symbol is used as the place visible from both (the prohibiting side is in the prohibitions of [0047](../../docs/adr/0047-observability-logging.md)).
 
 What the reading side receives is a value written by another instance, so **it checks the shape before using it.** If the expected fields and types do not line up, it treats this as no injection and calls the wrapped component as is.
 
@@ -101,7 +101,7 @@ The attributes are `http.route` (official semconv) and `browser.web_vital.rating
 
 **In dev, the same measurement arrives twice.** React's Strict Mode calls effects twice, and `useReportWebVitals` does not unsubscribe, so two registrations with the measuring hooks remain. In a production build it is once.
 
-**Thresholds are not placed here.** What [0101](../../docs/adr/0101-performance-budget.md) holds is the measurement mechanism; where to draw the good / poor boundary depends on the use case. The `rating` attribute is a rating by the boundaries web.dev publishes, not a line this repository drew.
+**Thresholds are not placed here.** What [0052](../../docs/adr/0052-performance-budget.md) holds is the measurement mechanism; where to draw the good / poor boundary depends on the use case. The `rating` attribute is a rating by the boundaries web.dev publishes, not a line this repository drew.
 
 **The relay redacts what must be redacted.** Among the attributes of spans created by the browser, names matching the table `logging` holds (`authorization` / `cookie` / `password` / `token`) are replaced with the censor before being handed to the collector. It is applied at the relay because that is the only place everything passes through — applying it on the browser side would let the sender be swapped. **Values are not inspected** (it works as long as secrets are carried by name; anything that is not has a flawed original design).
 
@@ -153,17 +153,17 @@ The OTel API returns a no-op implementation when no provider is registered. Wher
 
 | Criterion | How It Is Judged | Basis |
 | --- | --- | --- |
-| `forbidden: business-logic` — holds no business logic | violation | [0021](../../docs/adr/0021-frontend-responsibility.md), the fourth of its acceptance criteria for kernels |
-| `forbidden: direct-config-access` — does not import `config` and does not read `process.env`. Settings are received by injection from the boot boundary | violation | The prohibitions in [0081](../../docs/adr/0081-observability-logging.md). Machine: ESLint boundaries and `NODE_RUNTIME_ACCESS` in `architecture.ts` |
+| `forbidden: business-logic` — holds no business logic | violation | [0008](../../docs/adr/0008-frontend-responsibility.md), the fourth of its acceptance criteria for kernels |
+| `forbidden: direct-config-access` — does not import `config` and does not read `process.env`. Settings are received by injection from the boot boundary | violation | The prohibitions in [0047](../../docs/adr/0047-observability-logging.md). Machine: ESLint boundaries and `NODE_RUNTIME_ACCESS` in `architecture.ts` |
 | `render-span.ts` does not import OTel. The implementation that wraps in a span is received by injection from the boot boundary | violation | This README, "Structure" and "Which Renders Get Spans" |
 | Modules other than `render-span.ts` declare `server-only` | violation if not declared | [adapters/README.md](../adapters/README.md#relaying-browser-originated-telemetry) "Relaying Browser-Originated Telemetry". The machine (`scripts/server-only.gate.test.ts`) checks only files spelled `*.server.ts` |
-| Uses only OTLP and the official semconv, and does not lock vendor SDKs into this kernel | Importing a vendor SDK is a violation. An attribute key not in the official semconv is a suggestion | This README, "Operations" / the prohibitions in [0081](../../docs/adr/0081-observability-logging.md) |
-| Injections from the boot boundary are not stored in module variables | suggestion (the path of the assigned value is not determined by the shape of the declaration) | The prohibitions in [0081](../../docs/adr/0081-observability-logging.md) |
-| A trace context returned from the browser is checked only for format, and unreadable values are treated as absent (not falling back to the relay request's span) | violation | [0082](../../docs/adr/0082-client-observability.md) (relaying browser-originated signals) / this README, "Browser-Side Signals". Machine: `trace-context.server.test.ts` |
+| Uses only OTLP and the official semconv, and does not lock vendor SDKs into this kernel | Importing a vendor SDK is a violation. An attribute key not in the official semconv is a suggestion | This README, "Operations" / the prohibitions in [0047](../../docs/adr/0047-observability-logging.md) |
+| Injections from the boot boundary are not stored in module variables | suggestion (the path of the assigned value is not determined by the shape of the declaration) | The prohibitions in [0047](../../docs/adr/0047-observability-logging.md) |
+| A trace context returned from the browser is checked only for format, and unreadable values are treated as absent (not falling back to the relay request's span) | violation | [0048](../../docs/adr/0048-client-observability.md) (relaying browser-originated signals) / this README, "Browser-Side Signals". Machine: `trace-context.server.test.ts` |
 
 ## Related ADRs
 
-- [0021](../../docs/adr/0021-frontend-responsibility.md) — The layer line: do not import config, receive injections from the boot boundary
-- [0081](../../docs/adr/0081-observability-logging.md) — The vendor-neutral policy of using only OTLP and the official semconv, propagation targets, and redaction
-- [0082](../../docs/adr/0082-client-observability.md) — The path by which the same-origin BFF relays browser-side measurements and exceptions
-- [0101](../../docs/adr/0101-performance-budget.md) — How Core Web Vitals are measured. good / poor thresholds are not placed here
+- [0008](../../docs/adr/0008-frontend-responsibility.md) — The layer line: do not import config, receive injections from the boot boundary
+- [0047](../../docs/adr/0047-observability-logging.md) — The vendor-neutral policy of using only OTLP and the official semconv, propagation targets, and redaction
+- [0048](../../docs/adr/0048-client-observability.md) — The path by which the same-origin BFF relays browser-side measurements and exceptions
+- [0052](../../docs/adr/0052-performance-budget.md) — How Core Web Vitals are measured. good / poor thresholds are not placed here

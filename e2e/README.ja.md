@@ -309,7 +309,7 @@ seed はリクエストの URL から導かれるので、暦日で区切る画�
 
 エンドポイントの経路はアプリ側の宣言を [`lib/dev-session.ts`](lib/dev-session.ts) へ**コピーする**。読み込まないのは、
 feature と Route Handler の内部へ触れてよいのが app レイヤーだけであり、検査の側がその境界を越えても
-eslint の境界検査は `src/**` しか見ないためである（[0021](../docs/adr/0021-frontend-responsibility.ja.md)）。
+eslint の境界検査は `src/**` しか見ないためである（[0008](../docs/adr/0008-frontend-responsibility.ja.md)）。
 **コピーした先は 1 つに保つ。**叩く側が複数あり（ブラウザーから叩く `lib/test.ts`、ホストのプロセスから
 叩く `scripts/lighthouse/`）、別々にコピーすると path を変えたときに片方だけが古い綴りを送り続ける。
 そのとき起きるのは「ログインへ送られた画面を計測して緑になる」ことで、赤くならない。面の経路の
@@ -416,12 +416,12 @@ eslint の境界検査は `src/**` しか見ないためである（[0021](../do
 
 **どちらもここに数値や銘柄を書かない。**
 
-- **バンド**は [0051](../docs/adr/0051-styling-system.ja.md) が 3 つに固定し、境界の値は design token
+- **バンド**は [0026](../docs/adr/0026-styling-system.ja.md) が 3 つに固定し、境界の値は design token
   （`tokens/primitives.json`）が持つ。撮るのは**バンドの下端** —— `min-width` で切り替わる以上、そのバンドの
   指定が初めて効く幅であり、崩れるならまずそこで崩れる。モバイルだけは下端を token が持たない
-  （下限は [0102](../docs/adr/0102-browser-support.ja.md) が用途依存としている）ので、上端（`md - 1`）を
+  （下限は [0053](../docs/adr/0053-browser-support.ja.md) が用途依存としている）ので、上端（`md - 1`）を
   撮る。組み立ては [`lib/viewports.ts`](lib/viewports.ts)
-- **エンジン**は [0102](../docs/adr/0102-browser-support.ja.md) が追認する Next.js のデフォルト browserslist
+- **エンジン**は [0053](../docs/adr/0053-browser-support.ja.md) が追認する Next.js のデフォルト browserslist
   （モダンブラウザー）から引く。モダンブラウザーは実装としては 3 つのレンダリングエンジンに畳まれ、
   Playwright の `chromium` / `firefox` / `webkit` がそれぞれに対応する。**見ているのは 3 つだけで、
   ブラウザーの銘柄もバージョンも見ていない。**バージョンはイメージが決める。宣言は [`lib/browsers.ts`](lib/browsers.ts)
@@ -495,7 +495,7 @@ landmark・`main`・h1（`region` / `landmark-one-main` / `page-has-heading-one`
 - **外す宣言は理由と撤去条件を持つ。**同じ形は a11y の名指しの無効化（前述）と、実在しないことが
   意図の経路（後述のゲート）にもある。外した状態が居座らないための共通の形で、理由の無い外しは
   テストが落とす
-- **画面の名前は小文字・数字・ハイフンに限る**（[0028](../docs/adr/0028-naming-convention.ja.md)）。効いて
+- **画面の名前は小文字・数字・ハイフンに限る**（[0015](../docs/adr/0015-naming-convention.ja.md)）。効いて
   いる先は命名規約だけではない —— 名前はベースライン画像のファイル名と、CI が PR へ書く表のセルへそのまま
   出る。前者では区切りや `..` がパスを外れさせ、後者ではバッククォートや角括弧が Markdown を作る。
   エントリポイントで狭めておけば、その先のどこでも濾し直さずに済む
@@ -629,18 +629,18 @@ E2E だが、E2E は費用のため PR ごとには回らない（`.github/workf
 
 ## 関連する ADR
 
-- [0021](../docs/adr/0021-frontend-responsibility.ja.md) — アプリ側の宣言をコピーするときに越えている境界
-- [0028](../docs/adr/0028-naming-convention.ja.md) — 画面の名前に許す綴り
-- [0043](../docs/adr/0043-middleware-policy.ja.md) — 認証の前捌きが立つ位置
-- [0044](../docs/adr/0044-seo-metadata-strategy.ja.md) — 公開面（metadata / robots / sitemap / アイコン）の規約
-- [0051](../docs/adr/0051-styling-system.ja.md) — バンドの段数と、動きを止めて撮る根拠
-- [0053](../docs/adr/0053-ui-component-interaction-seam.ja.md) — 被せた面の焦点と履歴
-- [0073](../docs/adr/0073-pagination-fetch-boundary.ja.md) — 読み進めた件数が URL へ出ること
-- [0079](../docs/adr/0079-auth-frontend-seam.ja.md) — 認証の front 側の受け持ち
-- [0090](../docs/adr/0090-testing-strategy.ja.md) — レイヤー別責務と、相手をモックに固定する理由
-- [0091](../docs/adr/0091-test-verification-methods.ja.md) — 実ブラウザーでしか負えない観点
-- [0100](../docs/adr/0100-accessibility-target.ja.md) — 適合目標（WCAG 2.x レベル AA）
-- [0102](../docs/adr/0102-browser-support.ja.md) — 回すレンダリングエンジンの引き出し元
-- [0111](../docs/adr/0111-csp-security-headers.ja.md) — CSP の enforce と別 origin の前捌き
-- [0131](../docs/adr/0131-cookie-consent.ja.md) — 同意を尋ねる面の扱い
-- [0153](../docs/adr/0153-ci-configuration.ja.md) — 公開の面へ出す文字集合
+- [0008](../docs/adr/0008-frontend-responsibility.ja.md) — アプリ側の宣言をコピーするときに越えている境界
+- [0015](../docs/adr/0015-naming-convention.ja.md) — 画面の名前に許す綴り
+- [0022](../docs/adr/0022-middleware-policy.ja.md) — 認証の前捌きが立つ位置
+- [0023](../docs/adr/0023-seo-metadata-strategy.ja.md) — 公開面（metadata / robots / sitemap / アイコン）の規約
+- [0026](../docs/adr/0026-styling-system.ja.md) — バンドの段数と、動きを止めて撮る根拠
+- [0028](../docs/adr/0028-ui-component-interaction-seam.ja.md) — 被せた面の焦点と履歴
+- [0039](../docs/adr/0039-pagination-fetch-boundary.ja.md) — 読み進めた件数が URL へ出ること
+- [0045](../docs/adr/0045-auth-frontend-seam.ja.md) — 認証の front 側の受け持ち
+- [0049](../docs/adr/0049-testing-strategy.ja.md) — レイヤー別責務と、相手をモックに固定する理由
+- [0050](../docs/adr/0050-test-verification-methods.ja.md) — 実ブラウザーでしか負えない観点
+- [0051](../docs/adr/0051-accessibility-target.ja.md) — 適合目標（WCAG 2.x レベル AA）
+- [0053](../docs/adr/0053-browser-support.ja.md) — 回すレンダリングエンジンの引き出し元
+- [0055](../docs/adr/0055-csp-security-headers.ja.md) — CSP の enforce と別 origin の前捌き
+- [0061](../docs/adr/0061-cookie-consent.ja.md) — 同意を尋ねる面の扱い
+- [0072](../docs/adr/0072-ci-configuration.ja.md) — 公開の面へ出す文字集合

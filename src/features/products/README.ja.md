@@ -150,7 +150,7 @@ error の面を出すのは route の境界（`error.tsx`）で、上の story �
   `Badge` はデフォルトで折り返さないため、折り返しを呼び出し側で許します
 - **ページ送りは cursor 方式**です。番号付きのページ送りは作れません（総件数も任意ページへの飛び先も
   カーソルは持たないため）。一覧は増分取得で読み進める形を採っており、これは
-  [0073](../../../docs/adr/0073-pagination-fetch-boundary.ja.md) が限定例外として認めた経路です。
+  [0039](../../../docs/adr/0039-pagination-fetch-boundary.ja.md) が限定例外として認めた経路です。
   初回ページは Server Component が取得し、続きだけを `adapters/client` 経由で取ります
 - **確定の操作は複数あっても、確定するものは 1 つです**。キーワードの入力欄と絞り込みの入力欄は
   画面の別の場所にあり、幅によって後者は脇にも overlay にも現れます。下書きをそれぞれが持つと、
@@ -205,12 +205,12 @@ error の面を出すのは route の境界（`error.tsx`）で、上の story �
 
 ## 関連する ADR
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。他 feature へ貸すものを `facade/` に出す
-- [0026](../../../docs/adr/0026-layout-shell-mount.ja.md) — シェルと Provider の据え付け。画面ごとには置かない横断 UI の位置
-- [0027](../../../docs/adr/0027-directory-structure.ja.md) — 物理配置と co-location。画面ごとに掘り、その中を性質で分ける
-- [0042](../../../docs/adr/0042-react19-rendering-api.ja.md) — React 19 のレンダリング API 規約。`"use memo"` を付ける範囲
-- [0044](../../../docs/adr/0044-seo-metadata-strategy.ja.md) — metadata の方針。検索エンジンへ何を名乗るかの持ち場
-- [0051](../../../docs/adr/0051-styling-system.ja.md) — デザイントークンとバンドごとの出し分け
-- [0073](../../../docs/adr/0073-pagination-fetch-boundary.ja.md) — ページ送り / 増分取得の境界。cursor 方式と client 取得の限定例外
-- [0080](../../../docs/adr/0080-error-handling.ja.md) — エラーの扱い。`error` / `not-found` の受け持ち
-- [0101](../../../docs/adr/0101-performance-budget.ja.md) — 性能予算。client のバンドルに何を載せるか
+- [0008](../../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。他 feature へ貸すものを `facade/` に出す
+- [0013](../../../docs/adr/0013-layout-shell-mount.ja.md) — シェルと Provider の据え付け。画面ごとには置かない横断 UI の位置
+- [0014](../../../docs/adr/0014-directory-structure.ja.md) — 物理配置と co-location。画面ごとに掘り、その中を性質で分ける
+- [0021](../../../docs/adr/0021-react19-rendering-api.ja.md) — React 19 のレンダリング API 規約。`"use memo"` を付ける範囲
+- [0023](../../../docs/adr/0023-seo-metadata-strategy.ja.md) — metadata の方針。検索エンジンへ何を名乗るかの持ち場
+- [0026](../../../docs/adr/0026-styling-system.ja.md) — デザイントークンとバンドごとの出し分け
+- [0039](../../../docs/adr/0039-pagination-fetch-boundary.ja.md) — ページ送り / 増分取得の境界。cursor 方式と client 取得の限定例外
+- [0046](../../../docs/adr/0046-error-handling.ja.md) — エラーの扱い。`error` / `not-found` の受け持ち
+- [0052](../../../docs/adr/0052-performance-budget.ja.md) — 性能予算。client のバンドルに何を載せるか

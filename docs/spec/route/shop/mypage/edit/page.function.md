@@ -46,7 +46,7 @@ Input field → /api/addresses (Route Handler) → adapters/server → GET /v1/a
 
 ## Submission
 
-`<form action>` + `useActionState` + `useFormStatus` ([0061](../../../../../adr/0061-form-mutation-ux.md)).
+`<form action>` + `useActionState` + `useFormStatus` ([0033](../../../../../adr/0033-form-mutation-ux.md)).
 Validation during input does not replace the submission mechanism. Even where JavaScript does not run, the form submits as is, and
 the server side validates with the same schema.
 

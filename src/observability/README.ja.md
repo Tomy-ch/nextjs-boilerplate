@@ -39,13 +39,13 @@ OTel を用いた server-side の trace、metrics、logs のためのカーネ�
 
 **実装を注入で渡すのは、feature 向けの面に OTel を持ち込まないためである。** `render-span.ts` は feature が import するのでブラウザーのバンドルにも入る。`@opentelemetry/api` を連れて行くと、Vite が取り込む CJS ビルドがブラウザーに無い `__dirname` を参照し、**モジュール評価の時点で落ちる** —— その面を import した story は 1 つもレンダリングできなくなる。
 
-**SDK の有無を無効化の代わりに使えない。** `OBS_TRACES_EXPORTER=none` にしても、logs か metrics が有効なら `NodeSDK` は tracer provider を立てるため、span は記録されたうえで捨てられる —— 成果物だけがゼロになり、計装のコストは残る。だから範囲を独立した軸として持つ（[0081](../../docs/adr/0081-observability-logging.ja.md)）。
+**SDK の有無を無効化の代わりに使えない。** `OBS_TRACES_EXPORTER=none` にしても、logs か metrics が有効なら `NodeSDK` は tracer provider を立てるため、span は記録されたうえで捨てられる —— 成果物だけがゼロになり、計装のコストは残る。だから範囲を独立した軸として持つ（[0047](../../docs/adr/0047-observability-logging.ja.md)）。
 
 供給は `OBS_RENDER_SPANS`（`none` / `screen` / `part`、デフォルト `screen`）で、`tracesEnabled` との合成は起動境界が行う。`part` を開けると 1 レンダリングの span がレンダリングするコンポーネントの数だけ増えるので、常用ではなく調査のときに開ける。
 
 ### 注入の置き場
 
-**注入はモジュール変数に置かず、`globalThis` の registered symbol（`Symbol.for`）をキーにして置く。** Next は起動境界（`src/instrumentation.ts`）と RSC を別のモジュールグラフとして組むため、同じファイルが 1 プロセスの中で 2 回インスタンス化される —— `process.pid` は同じで、モジュールごとの識別子だけが異なる。モジュール変数への代入は起動境界側のインスタンスにしか残らず、レンダリング側には届かない。realm は共有されているので、両方から見える場所として registered symbol を使う（禁止の側は [0081](../../docs/adr/0081-observability-logging.ja.md) の禁止事項）。
+**注入はモジュール変数に置かず、`globalThis` の registered symbol（`Symbol.for`）をキーにして置く。** Next は起動境界（`src/instrumentation.ts`）と RSC を別のモジュールグラフとして組むため、同じファイルが 1 プロセスの中で 2 回インスタンス化される —— `process.pid` は同じで、モジュールごとの識別子だけが異なる。モジュール変数への代入は起動境界側のインスタンスにしか残らず、レンダリング側には届かない。realm は共有されているので、両方から見える場所として registered symbol を使う（禁止の側は [0047](../../docs/adr/0047-observability-logging.ja.md) の禁止事項）。
 
 読む側が受け取るのは別のインスタンスが書いた値なので、**形を確かめてから使う。** 期待する field と型が揃わなければ注入なしとして扱い、包んだコンポーネントをそのまま呼ぶ。
 
@@ -99,7 +99,7 @@ OTel を用いた server-side の trace、metrics、logs のためのカーネ�
 
 **dev では同じ測定が 2 回届く。** React の Strict Mode が effect を 2 度呼び、`useReportWebVitals` は購読を解除しないため、計測器への登録が 2 つ残る。production build では 1 回である。
 
-**しきい値はここに置かない。** [0101](../../docs/adr/0101-performance-budget.ja.md) が持つのは計測の仕組みであり、good / poor の境界をどこに引くかは用途依存である。属性の `rating` は web.dev が公表している境界による評価で、このリポジトリが引いた線ではない。
+**しきい値はここに置かない。** [0052](../../docs/adr/0052-performance-budget.ja.md) が持つのは計測の仕組みであり、good / poor の境界をどこに引くかは用途依存である。属性の `rating` は web.dev が公表している境界による評価で、このリポジトリが引いた線ではない。
 
 **伏せる項目は中継が伏せる。** ブラウザーが作った span の属性のうち、`logging` が持つ表（`authorization` / `cookie` / `password` / `token`）に当たる名前は、collector へ渡す前に censor へ置き換わる。掛ける場所が中継なのは、そこが全部を通る唯一の場所だからである —— ブラウザー側で掛けても送信者は差し替えられる。**値の中身は見ない**（名前で持ち回っている限り効き、そうでないものは元の設計が誤っている）。
 
@@ -151,17 +151,17 @@ OTel API は provider が登録されていなければ何もしない実装を�
 
 | 観点 | 判定の形 | 根拠 |
 | --- | --- | --- |
-| `forbidden: business-logic` — 業務ロジックを持たない | violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md) のカーネル受入基準の 4 つ目 |
-| `forbidden: direct-config-access` — `config` を import せず、`process.env` を読まない。設定は起動境界から注入で受ける | violation | [0081](../../docs/adr/0081-observability-logging.ja.md) の禁止事項。機械: ESLint boundaries と `architecture.ts` の `NODE_RUNTIME_ACCESS` |
+| `forbidden: business-logic` — 業務ロジックを持たない | violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md) のカーネル受入基準の 4 つ目 |
+| `forbidden: direct-config-access` — `config` を import せず、`process.env` を読まない。設定は起動境界から注入で受ける | violation | [0047](../../docs/adr/0047-observability-logging.ja.md) の禁止事項。機械: ESLint boundaries と `architecture.ts` の `NODE_RUNTIME_ACCESS` |
 | `render-span.ts` は OTel を import しない。span で包む実装は起動境界から注入で受ける | violation | この README「構成」「載せる範囲」 |
 | `render-span.ts` 以外の module は `server-only` を名乗る | 名乗っていなければ violation | [adapters/README.ja.md](../adapters/README.ja.md#ブラウザー発のテレメトリの中継)「ブラウザー発のテレメトリの中継」。機械（`scripts/server-only.gate.test.ts`）が見るのは `*.server.ts` の綴りを持つものだけ |
-| OTLP と公式 semconv だけを使い、vendor の SDK をこのカーネルへ固定しない | vendor SDK の import は violation。公式 semconv に無い属性キーは suggestion | この README「運用」/ [0081](../../docs/adr/0081-observability-logging.ja.md) の禁止事項 |
-| 起動境界からの注入をモジュール変数に置かない | suggestion（代入元の経路は宣言の形から決まらない） | [0081](../../docs/adr/0081-observability-logging.ja.md) の禁止事項 |
-| ブラウザーから返ってきた trace 文脈は書式だけを確かめ、読めない値は無いものとして扱う（中継リクエストの span へ倒さない） | violation | [0082](../../docs/adr/0082-client-observability.ja.md)（ブラウザー発のシグナルの中継） / この README「ブラウザー側のシグナル」。機械: `trace-context.server.test.ts` |
+| OTLP と公式 semconv だけを使い、vendor の SDK をこのカーネルへ固定しない | vendor SDK の import は violation。公式 semconv に無い属性キーは suggestion | この README「運用」/ [0047](../../docs/adr/0047-observability-logging.ja.md) の禁止事項 |
+| 起動境界からの注入をモジュール変数に置かない | suggestion（代入元の経路は宣言の形から決まらない） | [0047](../../docs/adr/0047-observability-logging.ja.md) の禁止事項 |
+| ブラウザーから返ってきた trace 文脈は書式だけを確かめ、読めない値は無いものとして扱う（中継リクエストの span へ倒さない） | violation | [0048](../../docs/adr/0048-client-observability.ja.md)（ブラウザー発のシグナルの中継） / この README「ブラウザー側のシグナル」。機械: `trace-context.server.test.ts` |
 
 ## 関連する ADR
 
-- [0021](../../docs/adr/0021-frontend-responsibility.ja.md) — config を import せず起動境界から注入を受けるレイヤーの線
-- [0081](../../docs/adr/0081-observability-logging.ja.md) — OTLP と公式 semconv だけを使うベンダー中立の方針、伝播先と redaction
-- [0082](../../docs/adr/0082-client-observability.ja.md) — ブラウザー側の測定と例外を同一オリジンの BFF が中継する経路
-- [0101](../../docs/adr/0101-performance-budget.ja.md) — Core Web Vitals をどう測るか。good / poor のしきい値はここに置かない
+- [0008](../../docs/adr/0008-frontend-responsibility.ja.md) — config を import せず起動境界から注入を受けるレイヤーの線
+- [0047](../../docs/adr/0047-observability-logging.ja.md) — OTLP と公式 semconv だけを使うベンダー中立の方針、伝播先と redaction
+- [0048](../../docs/adr/0048-client-observability.ja.md) — ブラウザー側の測定と例外を同一オリジンの BFF が中継する経路
+- [0052](../../docs/adr/0052-performance-budget.ja.md) — Core Web Vitals をどう測るか。good / poor のしきい値はここに置かない

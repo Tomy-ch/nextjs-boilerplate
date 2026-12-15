@@ -12,7 +12,7 @@ Beneath it are three pages: [`/about`](about/page.function.md) / [`/privacy`](pr
 **This layout shell touches neither the backend nor cookies.** That is the reason this layout shell exists.
 
 If the layout shell has even one dynamic hole that touches a request-time API, then even though the static shell is delivered first, the server runs on every
-request to fill that hole ([0041](../../../adr/0041-cache-components-decision.md)).
+request to fill that hole ([0020](../../../adr/0020-cache-components-decision.md)).
 **The only way to deliver the three pages beneath it as their build-time form alone is for the layout shell to step back until it reads nothing**.
 
 So the split from `(shop)` is **because the time of rendering differs**, not because the intended appearance differs
@@ -28,7 +28,7 @@ disappears; `/cart` itself is not closed. There is no path from this layout shel
 shopping screen through the nav lets you in through the entry point in that header.
 
 **Do not show the admin entry point either.** Deciding whether to show it reads the session. A layout shell that does not read cannot decide, and
-not showing it is the safe side ([0079](../../../adr/0079-auth-frontend-seam.md)).
+not showing it is the safe side ([0045](../../../adr/0045-auth-frontend-seam.md)).
 
 ## Boundary with Shopping
 
@@ -37,7 +37,7 @@ layout shell. Coming to read the site information in the middle of shopping lose
 ([`../shop/layout.function.md`](../shop/layout.function.md)).
 
 **This is an accepted consequence.** Reading the site information is not a continuation of shopping but an action that leaves it
-([0026](../../../adr/0026-layout-shell-mount.md)). If something ever needs to survive the crossing, group this layout shell and
+([0013](../../../adr/0013-layout-shell-mount.md)). If something ever needs to survive the crossing, group this layout shell and
 `(shop)` under a parent route group.
 
 ## Authentication

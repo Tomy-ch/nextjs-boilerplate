@@ -8,7 +8,7 @@
 
 紙とその代替（PDF 保存）へ出したときの体裁を定める CSS 基盤です。React component は公開しません。
 
-拡張点（`print:` variant / `@media print`）は ADR [0051](../../../../../docs/adr/0051-styling-system.ja.md) が定め、この基盤はその最小実装です。
+拡張点（`print:` variant / `@media print`）は ADR [0026](../../../../../docs/adr/0026-styling-system.ja.md) が定め、この基盤はその最小実装です。
 
 ## 何を持つか
 
@@ -46,7 +46,7 @@
 
 何を印刷するかは持ちません。画面の構造、業務内容、印刷の実行（`window.print()`）はいずれもこの外側です。
 
-PDF をサーバーで組む場合は backend の責務です（ADR [0070](../../../../../docs/adr/0070-backend-role-separation.ja.md)）。ここが担うのは印刷可能な HTML と CSS を出すところまでで、その先は境界として切ります。
+PDF をサーバーで組む場合は backend の責務です（ADR [0036](../../../../../docs/adr/0036-backend-role-separation.ja.md)）。ここが担うのは印刷可能な HTML と CSS を出すところまでで、その先は境界として切ります。
 
 ## 配色
 

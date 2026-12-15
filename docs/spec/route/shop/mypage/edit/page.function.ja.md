@@ -50,7 +50,7 @@ client 側は即時に返すためのもので、**通ったことは保証に�
 
 ## 送信
 
-`<form action>` + `useActionState` + `useFormStatus`（[0061](../../../../../adr/0061-form-mutation-ux.ja.md)）。
+`<form action>` + `useActionState` + `useFormStatus`（[0033](../../../../../adr/0033-form-mutation-ux.ja.md)）。
 入力中の検証は送信機構を置き換えない。JavaScript が動かない環境でも form はそのまま送信され、
 server 側が同じスキーマで検証する。
 

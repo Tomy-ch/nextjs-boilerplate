@@ -10,7 +10,7 @@
 
 ## 使用する場面
 
-- `src/adapters/server/**` に新しい API クライアント関数が着地した（ADR 0024 の分割が実体化すればクライアント側も同様）
+- `src/adapters/server/**` に新しい API クライアント関数が着地した（ADR 0011 の分割が実体化すればクライアント側も同様）
 - `src/app/` 配下に Route Handler（`route.ts`）を足した
 - `make api-gen` で契約を再生成して wire 型が変わり、その drift を捕まえられるテストが継ぎ目に要る
 - 既存の継ぎ目が `fetch` を手書き stub する unit テストだけでカバーされており、境界そのものは生成ハンドラーで一度も動かされていない
@@ -20,7 +20,7 @@
 - **HTTP 境界を持たない純粋ロジック** — `scaffold-test`。retry ポリシーやペイロード整形は、`adapters` に居ても unit である
 - **既にあるテストの評価** — `test-review`
 - **MSW ハンドラーの追加・編集** — ハンドラーは契約から生成され、`mocks/handlers.ts` はそれを配線するだけ（`stableHandlers`）。手書きすると mock と契約が別々に動き始め、それこそが生成物で防いでいる failure である。ハンドラーが無いなら、再生成すべきは契約の側
-- **ブラウザーの end-to-end** — Playwright であり、ADR 0090 の表の別の行
+- **ブラウザーの end-to-end** — Playwright であり、ADR 0049 の表の別の行
 
 ## このスキルが読むもの・書くもの
 
@@ -28,8 +28,8 @@
 
 | 出所 | 何を決めるか |
 | --- | --- |
-| [ADR 0090](../../../docs/adr/0090-testing-strategy.ja.md) | integration = HTTP 境界のみ / 内側は mock / 形と型をアサート。構造と命名 |
-| [ADR 0091](../../../docs/adr/0091-test-verification-methods.ja.md) | 検証方法。非同期 RSC テストの置き場を含む |
+| [ADR 0049](../../../docs/adr/0049-testing-strategy.ja.md) | integration = HTTP 境界のみ / 内側は mock / 形と型をアサート。構造と命名 |
+| [ADR 0050](../../../docs/adr/0050-test-verification-methods.ja.md) | 検証方法。非同期 RSC テストの置き場を含む |
 | `mocks/handlers.ts` / `mocks/node.ts` | 生成ハンドラー一式と、その周りの配線 |
 | [`vitest.setup.msw.ts`](../../../vitest.setup.msw.ts) | テストが起動せず import するサーバーと、応答を割り当てるケース用の `serveJson` |
 | `src/adapters/gen/**` | 継ぎ目が検証に使う wire 型と zod スキーマ |
@@ -41,7 +41,7 @@
 
 ## 手順 0. 継ぎ目を解決し、それが継ぎ目であることを確かめる
 
-引数から対象を採るか、`AskUserQuestion` で、契約テストをまだ持たないクライアントと Route Handler を選択肢として尋ねる。レイアウトが揃っている前提を置かず、実在するものを検出する —— ADR [0024](../../../docs/adr/0024-adapters-server-client-split.ja.md) のクライアント側は決定が実体化した時点で作られ、Route Handler はそれを必要とする feature とともに現れる。
+引数から対象を採るか、`AskUserQuestion` で、契約テストをまだ持たないクライアントと Route Handler を選択肢として尋ねる。レイアウトが揃っている前提を置かず、実在するものを検出する —— ADR [0011](../../../docs/adr/0011-adapters-server-client-split.ja.md) のクライアント側は決定が実体化した時点で作られ、Route Handler はそれを必要とする feature とともに現れる。
 
 次に、それが本当に HTTP の継ぎ目かを確かめる。対象を読み、共有 fetch wrapper 経由でリクエストを出しているかを見る。**`adapters` 配下でもリクエストを出さないモジュールは integration の対象ではない** —— ペイロード整形、resilience ポリシー、circuit breaker は unit であり、`scaffold-test` の担当である。境界に何も無い結合テストを書くのではなく、そう言って止まる。
 
@@ -49,7 +49,7 @@
 
 ## 手順 1. 入力を読む
 
-1. ADR 0090 と ADR 0091
+1. ADR 0049 と ADR 0050
 2. `mocks/handlers.ts` / `mocks/node.ts` / `vitest.setup.msw.ts` —— 生成一式が何をカバーするかと、interception を起動しているのが **`vitest.setup.msw.ts`**（テストファイルが import する側）であることを把握する。`onUnhandledRequest: "error"` で走るので、生成一式が覆っていない宛先への要求は網へ出ずにテストが落ちる
 3. 対象のソースを最後まで —— どのエンドポイントを呼び、何を検証し、何を正規化するか
 4. 対象が `src/adapters/gen/**` から import している生成型
@@ -99,7 +99,7 @@ pnpm exec vitest run --config vitest.scripts.config.ts scripts/one-to-one.gate.t
 
 ## 制約
 
-- ✅ ADR 0090 / 0091、`mocks/**`、生成型、sibling の契約テストを実行時に読む
+- ✅ ADR 0049 / 0050、`mocks/**`、生成型、sibling の契約テストを実行時に読む
 - ✅ 境界は生成ハンドラーだけで動かす
 - ✅ 継ぎ目では形と型をアサートし、値の正しさは unit テストへ残す
 - ✅ 書く前にケース計画の確認を取る
@@ -111,7 +111,7 @@ pnpm exec vitest run --config vitest.scripts.config.ts scripts/one-to-one.gate.t
 ## チェックリスト
 
 - [ ] 対象が HTTP の継ぎ目であることを確認し、`test-requirement` を見た
-- [ ] ADR 0090 / 0091、`mocks/**`、生成型、sibling の契約テストを今回の実行で読んだ
+- [ ] ADR 0049 / 0050、`mocks/**`、生成型、sibling の契約テストを今回の実行で読んだ
 - [ ] 契約が宣言する応答からケースを導き、スキーマ不一致のケースを含めた
 - [ ] ケース計画をユーザーと確認した
 - [ ] sibling の命名規約と export 名の `describe` を持つファイルを書いた

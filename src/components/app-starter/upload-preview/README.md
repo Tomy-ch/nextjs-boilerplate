@@ -26,7 +26,7 @@ Used to have the user review files chosen with `FileUpload` before sending. Choo
 
 ## Responsibility Boundaries
 
-**It does not hold the list itself.** `items` is the caller's state, and reflecting the results of cancelling or retrying is also the caller's. It does not own the submission path, storage, or business meaning (this is why it can be used without waiting for ADR 0075's path decision).
+**It does not hold the list itself.** `items` is the caller's state, and reflecting the results of cancelling or retrying is also the caller's. It does not own the submission path, storage, or business meaning (this is why it can be used without waiting for ADR 0041's path decision).
 
 When a `File` is passed as `preview`, **this component takes on creating and revoking the display URL**. Without revocation, unreleased references pile up every time the selection is redone, so the owner is fixed in one place. This is also why it is a client island. When the file has already been sent and its URL is known, pass a string; it then neither creates nor revokes anything.
 

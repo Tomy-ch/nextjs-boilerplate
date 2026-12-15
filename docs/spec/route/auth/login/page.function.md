@@ -3,7 +3,7 @@
 > Screen requirements: [`page.screen.md`](page.screen.md).
 
 Where authentication starts. **This screen does not verify credentials.** Only the backend can verify them; what this repository can
-hold is the relay ([0079](../../../../adr/0079-auth-frontend-seam.md)).
+hold is the relay ([0045](../../../../adr/0045-auth-frontend-seam.md)).
 
 > **The current implementation also delegates credential entry to the authentication provider's screen.** This is the borrowed-screen
 > path that the same ADR allows only for federation, taken because the default Resolver has that shape. The same ADR's goal is
@@ -45,7 +45,7 @@ users to an external URL (open redirect). Validation is done once, at the entry 
 **Starting is an operation that creates state.** Building the authorization request and storing the temporary state its round trip
 needs belong to the receiving endpoint; this screen only passes the return destination to it. The temporary state's content is
 determined by the authentication method, and the method is closed behind the replacement endpoint
-([0079](../../../../adr/0079-auth-frontend-seam.md)).
+([0045](../../../../adr/0045-auth-frontend-seam.md)).
 
 **Therefore it is not a link.** As a link, prefetching would **start authentication without the user pressing anything**.
 

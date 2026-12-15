@@ -50,7 +50,7 @@ slice に固有の線引きと、契約・仕様・デザインへのインデ�
 ## slice の中の語彙
 
 ディレクトリ構成の 2 軸（画面 × 性質）と、`page-content` / `view` / `ui/` / `facade/` の意味は
-[0027](../../docs/adr/0027-directory-structure.ja.md) が持つ。**ここが持つのは、その下で同じ名前が同じ
+[0014](../../docs/adr/0014-directory-structure.ja.md) が持つ。**ここが持つのは、その下で同じ名前が同じ
 役割を負う module の一覧** —— どの slice でも綴りと持ち物を揃える語彙 —— である。名前が揃っていれば、
 開かずに「何を呼べて、何で検証されるか」が決まる。コンポーネントを `ui/` に置くか `components` へ上げるかの
 分岐は [`docs/design/placement.md`](../../docs/design/placement.ja.md)、手を動かす順は
@@ -77,9 +77,9 @@ slice に固有の線引きと、契約・仕様・デザインへのインデ�
 | `<範囲>.fixture.ts` | story と test が読む固定値。`satisfies` で表示モデルに合わせ、画像は `~catalog/lib/sample-asset` から取る。長い名前・画像の無いもの・事情の立ったものを混ぜ、器の幅と分岐が story に現れるようにする | 判定 |
 | `__mocks__/actions.ts` | カタログでの Server Action の差し替え。`fn(async () => succeededActionState(...))` に `.mockName` を付ける | 本番経路からの import |
 | `facade/<part>/` | 他 feature に貸す面 —— ルート、URL 契約、題材の語彙を持つ UI、他 feature から起こす Action と、その `__mocks__` | feature 内部への参照（`architecture.ts` の `features-facade` が止める） |
-| `use-<対象>.ts` | 状態や購読を伴う方針。hook に切るかどうかの基準は [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（feature 内でのコンポーネントの分け方） | 純粋な計算（関数で足りる） |
+| `use-<対象>.ts` | 状態や購読を伴う方針。hook に切るかどうかの基準は [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（feature 内でのコンポーネントの分け方） | 純粋な計算（関数で足りる） |
 
-- **画面が 1 つの間は `<screen>/` を省いて直下へ置いてよい**（[0027](../../docs/adr/0027-directory-structure.ja.md)）。
+- **画面が 1 つの間は `<screen>/` を省いて直下へ置いてよい**（[0014](../../docs/adr/0014-directory-structure.ja.md)）。
   `pnpm gen feature` は最初から画面ディレクトリを作る —— 2 つ目の画面が来たときに 1 つ目を移す
   作業を無くすためで、2 つ目以降も同じ `--screen` で足す
 - **ネストした README（`<name>/<resource>/README.md`）は `test-requirement` と `coverage-exclusions`
@@ -87,7 +87,7 @@ slice に固有の線引きと、契約・仕様・デザインへのインデ�
   `<name>/README.md` だけである（`scripts/architecture/readme-scan.ts` が落とす）
 - **`coverage-exclusions` には `__mocks__/**` と `*.fixture.ts` を並べる。** 除外の理由と撤去条件は
   `scripts/lib/untested-modules.ts` の宣言が持ち、README が持つのは並びだけである
-  （[0090](../../docs/adr/0090-testing-strategy.ja.md)）
+  （[0049](../../docs/adr/0049-testing-strategy.ja.md)）
 
 ## 取得と待機の境界
 
@@ -141,8 +141,8 @@ slice に固有の線引きと、契約・仕様・デザインへのインデ�
 
 ## 送信の形
 
-`<form action>` + Server Action + `ActionState` の正機構は [0061](../../docs/adr/0061-form-mutation-ux.ja.md)、
-Action の置き場は [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（Server Action の置き場の規則）、
+`<form action>` + Server Action + `ActionState` の正機構は [0033](../../docs/adr/0033-form-mutation-ux.ja.md)、
+Action の置き場は [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（Server Action の置き場の規則）、
 冪等キー・409・確認 dialog の規則は [docs/rules.md](../../docs/rules.ja.md#forms) が持つ。
 ここが持つのは、それを slice の中でどう割るかである。
 
@@ -151,7 +151,7 @@ Action の置き場は [0021](../../docs/adr/0021-frontend-responsibility.ja.md)
    —— 文言はその画面の定数で、「画面を読み込み直す」を促す
 3. `adapters` を呼び、失敗は `actionStateFromError` で分類へ写す。**`UNAUTHENTICATED` と分類された失敗は
    返さない** —— `catch` の中でまず `isUnauthenticated(error)` なら、フォームのある画面を戻り先としてサインインへ
-   redirect する（`auth/facade/` の `loginPath`。[0043](../../docs/adr/0043-middleware-policy.ja.md)）
+   redirect する（`auth/facade/` の `loginPath`。[0022](../../docs/adr/0022-middleware-policy.ja.md)）
 4. 成立したら `refresh()`（キャッシュしていないデータの画面に留まる）、`revalidatePath`（別の route にも出す）、
    または `redirect`。**値が外枠（header・サイドバー）にも出るなら経路 1 つの
    無効化では外枠が古いまま残る** —— `revalidatePath("/", "layout")` を、`project-rules/no-app-wide-revalidate`
@@ -242,7 +242,7 @@ story を持たせる。1 つに束ねると、見え方を確かめるのに取
 
 ## テストの取り方
 
-手段は [0091](../../docs/adr/0091-test-verification-methods.ja.md)（async RSC は `render(await X(props))`）、
+手段は [0050](../../docs/adr/0050-test-verification-methods.ja.md)（async RSC は `render(await X(props))`）、
 書き方は [docs/testing-conventions.md](../../docs/testing-conventions.ja.md) が持つ。このレイヤーで繰り返す形は
 次の 3 つである。
 
@@ -270,7 +270,7 @@ story を持たせる。1 つに束ねると、見え方を確かめるのに取
   `results` / シェルの側の合成）で、コンポーネントが揃って初めて成立する振る舞いを負う。**`ui/<part>/` の単一コンポーネントは
   `component` の形**——そのコンポーネント 1 つのレンダリング契約と a11y——で、**値を返す対象**（純関数、hook、Server
   Action の補助）は `unit` の形で確かめる。判別は手段ではなく合成の度合いで決める
-  （[0090](../../docs/adr/0090-testing-strategy.ja.md) レイヤー別責務）。`feature` の 1 語だけを宣言すると
+  （[0049](../../docs/adr/0049-testing-strategy.ja.md) レイヤー別責務）。`feature` の 1 語だけを宣言すると
   feature の下の全ファイルへ一律に掛かり、React のツリーを要さない対象にまで合成の観点を課すことに
   なって、テストの側が正しいのに宣言と食い違う
 
@@ -278,14 +278,14 @@ story を持たせる。1 つに束ねると、見え方を確かめるのに取
 
 | 観点 | 判定の形 | 根拠 |
 | --- | --- | --- |
-| `forbidden: features` — 他の feature の内側を import しない。通るのは相手の `facade/` と、画面まるごとの story だけ | violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（`features ↔ features` の import の禁止と、代わりの昇格の仕方）。機械: ESLint boundaries（`architecture.ts` の `features-facade` / `feature-story`） |
-| `facade/` に置いたものは、どのカーネルも受け取れないもの（特定ドメインの語彙を持つ UI、所有するルートの識別子と組み立て）で、2 つ目の feature が実際に使っている | カーネルへ昇格できる形のもの、使う feature が 1 つしか無いものは suggestion | [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（昇格できないものとしての feature の `facade/`） |
-| 他の feature が所有するルートのパスや URL を書き写さず、所有者の `facade/` から取る | 相手の `facade/` が出している綴りと同じ文字列を書いていれば violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（昇格できないもの）/ [docs/rules.md](../../docs/rules.ja.md#url) |
-| 複数の feature が同じ表示ロジック・UI・hook を別々に持たない。2 つ目が現れた時点で責務に応じたカーネルへ上げる | suggestion（同じ理由で変わるかは人が裁く） | [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（feature 内でのコンポーネントの分け方）/ この README「運用」 |
-| バックエンドの業務ロジックを持たない。契約が返さない値を計算して出さない | violation。表示のための整形か業務の判定かが読み分けられないときは suggestion | [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（カーネルの受入基準 4） / [0070](../../docs/adr/0070-backend-role-separation.ja.md) 禁止事項 |
-| feature の `actions.ts` は編成だけを持ち、主体の断言が要らないものに限る。断言が要る変更は `src/app/**/actions.ts` に住む | 業務ロジックを持っていれば violation。主体に紐づく変更を断言なしで送っていれば suggestion | [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（Server Action の置き場の規則）/ この README「運用」 |
+| `forbidden: features` — 他の feature の内側を import しない。通るのは相手の `facade/` と、画面まるごとの story だけ | violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（`features ↔ features` の import の禁止と、代わりの昇格の仕方）。機械: ESLint boundaries（`architecture.ts` の `features-facade` / `feature-story`） |
+| `facade/` に置いたものは、どのカーネルも受け取れないもの（特定ドメインの語彙を持つ UI、所有するルートの識別子と組み立て）で、2 つ目の feature が実際に使っている | カーネルへ昇格できる形のもの、使う feature が 1 つしか無いものは suggestion | [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（昇格できないものとしての feature の `facade/`） |
+| 他の feature が所有するルートのパスや URL を書き写さず、所有者の `facade/` から取る | 相手の `facade/` が出している綴りと同じ文字列を書いていれば violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（昇格できないもの）/ [docs/rules.md](../../docs/rules.ja.md#url) |
+| 複数の feature が同じ表示ロジック・UI・hook を別々に持たない。2 つ目が現れた時点で責務に応じたカーネルへ上げる | suggestion（同じ理由で変わるかは人が裁く） | [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（feature 内でのコンポーネントの分け方）/ この README「運用」 |
+| バックエンドの業務ロジックを持たない。契約が返さない値を計算して出さない | violation。表示のための整形か業務の判定かが読み分けられないときは suggestion | [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（カーネルの受入基準 4） / [0036](../../docs/adr/0036-backend-role-separation.ja.md) 禁止事項 |
+| feature の `actions.ts` は編成だけを持ち、主体の断言が要らないものに限る。断言が要る変更は `src/app/**/actions.ts` に住む | 業務ロジックを持っていれば violation。主体に紐づく変更を断言なしで送っていれば suggestion | [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（Server Action の置き場の規則）/ この README「運用」 |
 | 画面の最上位（`page-content` / `view`、シェルの側で取得を持つ合成）は `withScreenSpan`、`<screen>/ui/**` は `withPartSpan` で包む。span 名は `src/` からのモジュールパスと一致させ、ユーザーの入力を混ぜない。`"use client"` を持つファイルは包まない | 最上位が包まれていない、名前がパスと一致しない、client component を包んでいる、はいずれも violation | この README「レンダリングを span に載せる」/ [docs/rules.md](../../docs/rules.ja.md#layers) |
-| `<screen>/ui/**` と `facade/**` のレンダリングするコンポーネントは自分の story を持つ。持てないのはブラウザーでレンダリングできないコンポーネントだけで、その理由と中身の見られる場所を本体の doc に書く | story が無く、doc にも理由が無ければ violation。取得を持つ合成と見た目を持つコンポーネントが 1 つに束ねられていれば suggestion | この README「カタログに載せる」/ [0054](../../docs/adr/0054-ui-catalog-storybook.ja.md) |
+| `<screen>/ui/**` と `facade/**` のレンダリングするコンポーネントは自分の story を持つ。持てないのはブラウザーでレンダリングできないコンポーネントだけで、その理由と中身の見られる場所を本体の doc に書く | story が無く、doc にも理由が無ければ violation。取得を持つ合成と見た目を持つコンポーネントが 1 つに束ねられていれば suggestion | この README「カタログに載せる」/ [0029](../../docs/adr/0029-ui-catalog-storybook.ja.md) |
 
 ## 関連する ADR
 
@@ -294,12 +294,12 @@ story を持たせる。1 つに束ねると、見え方を確かめるのに取
 `features/<name>/README.md` の同名のセクションが持つ（テンプレートは
 [feature README テンプレート](../../docs/templates/feature-readme.ja.md)）。
 
-- [0021](../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。feature 間の直接依存を禁じ、貸すものは `facade/` に出す。Server Action の置き場
-- [0027](../../docs/adr/0027-directory-structure.ja.md) — `src/` の物理配置と co-location。画面ユースケース・専用 UI・hook・Action を `features/<name>/` へ共置する
-- [0029](../../docs/adr/0029-type-design-discipline.ja.md) — 判別可能 union と境界での parse。`FormData` と `searchParams` を型へ解く境界の置き方
-- [0041](../../docs/adr/0041-cache-components-decision.ja.md) — Cache Components（PPR）の可否。1 つの route に最上位の span が複数立つ根拠
-- [0054](../../docs/adr/0054-ui-catalog-storybook.ja.md) — カタログの方針。story を持つ範囲と、Server Action の差し替え宣言
-- [0061](../../docs/adr/0061-form-mutation-ux.ja.md) — `<form action>` + Server Action の正機構と `ActionState<T>`。`form-state.ts` が閉じる器
-- [0080](../../docs/adr/0080-error-handling.ja.md) — エラーの扱い。本体の失敗を境界へ渡し、添え物の失敗を値へ倒す線
-- [0090](../../docs/adr/0090-testing-strategy.ja.md) — レイヤー別のテスト責務。`test-requirement` の各レイヤーが指す先と、fixture / `coverage-exclusions` の置き方
-- [0091](../../docs/adr/0091-test-verification-methods.ja.md) — 検証の方法。async RSC を `render(await X())` でレンダリングする根拠
+- [0008](../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。feature 間の直接依存を禁じ、貸すものは `facade/` に出す。Server Action の置き場
+- [0014](../../docs/adr/0014-directory-structure.ja.md) — `src/` の物理配置と co-location。画面ユースケース・専用 UI・hook・Action を `features/<name>/` へ共置する
+- [0016](../../docs/adr/0016-type-design-discipline.ja.md) — 判別可能 union と境界での parse。`FormData` と `searchParams` を型へ解く境界の置き方
+- [0020](../../docs/adr/0020-cache-components-decision.ja.md) — Cache Components（PPR）の可否。1 つの route に最上位の span が複数立つ根拠
+- [0029](../../docs/adr/0029-ui-catalog-storybook.ja.md) — カタログの方針。story を持つ範囲と、Server Action の差し替え宣言
+- [0033](../../docs/adr/0033-form-mutation-ux.ja.md) — `<form action>` + Server Action の正機構と `ActionState<T>`。`form-state.ts` が閉じる器
+- [0046](../../docs/adr/0046-error-handling.ja.md) — エラーの扱い。本体の失敗を境界へ渡し、添え物の失敗を値へ倒す線
+- [0049](../../docs/adr/0049-testing-strategy.ja.md) — レイヤー別のテスト責務。`test-requirement` の各レイヤーが指す先と、fixture / `coverage-exclusions` の置き方
+- [0050](../../docs/adr/0050-test-verification-methods.ja.md) — 検証の方法。async RSC を `render(await X())` でレンダリングする根拠

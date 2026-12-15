@@ -121,7 +121,7 @@ Things that change for different reasons are kept apart. Fixing any one of them 
 | Concern | Owner | Reason to change |
 | --- | --- | --- |
 | Which values are correct | `model/user/profile-schema.ts` | The contract and business constraints |
-| When to show errors | `use-error-visibility.ts` | A revision of the input validation UX rules ([0062](../../../docs/adr/0062-form-input-validation.md) below) |
+| When to show errors | `use-error-visibility.ts` | A revision of the input validation UX rules ([0034](../../../docs/adr/0034-form-input-validation.md) below) |
 | Running validation and assembling props | `use-profile-fields.ts` | When this screen's fields increase or decrease |
 | Looking up the address | `use-address-completion.ts` | The autocomplete contract, or how it is cut off |
 | Applying autocomplete to the form | `use-address-field.ts` | Which fields are filled |
@@ -152,7 +152,7 @@ coupons (`coupons`), the site description (`site-info`).
 | `updateProfileAction` | `actions.ts` | `ProfileFormState` | `revalidatePath`. Stays on the screen with a toast | Keeps per-field errors on screen |
 | `withdrawAction` | `actions.ts` | `WithdrawFormState` | Discards the session and goes to the top | Keeps the confirmation open and reports inside it |
 
-On `UNAUTHENTICATED`, every action redirects to sign-in with this screen as the return destination ([0043](../../../docs/adr/0043-middleware-policy.md)); for `registerAction` that screen keeps the return destination it was opened with.
+On `UNAUTHENTICATED`, every action redirects to sign-in with this screen as the return destination ([0022](../../../docs/adr/0022-middleware-policy.md)); for `registerAction` that screen keeps the return destination it was opened with.
 
 **No identifier pointing at the target appears in the return value or the submission.** It is resolved inside `adapters`.
 
@@ -231,16 +231,16 @@ On `UNAUTHENTICATED`, every action redirects to sign-in with this screen as the 
 
 ## Related ADRs
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. Actions hold only validation and classification
-- [0026](../../../docs/adr/0026-layout-shell-mount.md) — Mounting the shell and Providers. How the global nav and breadcrumbs share the work
-- [0027](../../../docs/adr/0027-directory-structure.md) — Physical layout and co-location. Create a directory per screen and divide each by nature
-- [0029](../../../docs/adr/0029-type-design-discipline.md) — Discriminated unions and parsing at the boundary. Registration steps and how input is decoded
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.md) — The a11y seam of interaction. The seam for input fields and confirmation
-- [0054](../../../docs/adr/0054-ui-catalog-storybook.md) — Catalog policy. Replacing Server Actions and autocomplete responses
-- [0061](../../../docs/adr/0061-form-mutation-ux.md) — The canonical `<form action>` + Server Action mechanism
-- [0062](../../../docs/adr/0062-form-input-validation.md) — Input validation UX. When to show errors, and which side holds the authoritative judgment
-- [0063](../../../docs/adr/0063-mutation-result-notification.md) — How submission results are reported. Stay with a toast or leave the screen
-- [0073](../../../docs/adr/0073-pagination-fetch-boundary.md) — The pagination / incremental fetch boundary. The path used when fetching from the client
-- [0079](../../../docs/adr/0079-auth-frontend-seam.md) — The frontend seam of authentication. Where an actor who could not get in is sent
-- [0080](../../../docs/adr/0080-error-handling.md) — Error handling. What the `error` boundary takes on, and degradation
-- [0101](../../../docs/adr/0101-performance-budget.md) — Performance budget. What goes into the client bundle
+- [0008](../../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. Actions hold only validation and classification
+- [0013](../../../docs/adr/0013-layout-shell-mount.md) — Mounting the shell and Providers. How the global nav and breadcrumbs share the work
+- [0014](../../../docs/adr/0014-directory-structure.md) — Physical layout and co-location. Create a directory per screen and divide each by nature
+- [0016](../../../docs/adr/0016-type-design-discipline.md) — Discriminated unions and parsing at the boundary. Registration steps and how input is decoded
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.md) — The a11y seam of interaction. The seam for input fields and confirmation
+- [0029](../../../docs/adr/0029-ui-catalog-storybook.md) — Catalog policy. Replacing Server Actions and autocomplete responses
+- [0033](../../../docs/adr/0033-form-mutation-ux.md) — The canonical `<form action>` + Server Action mechanism
+- [0034](../../../docs/adr/0034-form-input-validation.md) — Input validation UX. When to show errors, and which side holds the authoritative judgment
+- [0035](../../../docs/adr/0035-mutation-result-notification.md) — How submission results are reported. Stay with a toast or leave the screen
+- [0039](../../../docs/adr/0039-pagination-fetch-boundary.md) — The pagination / incremental fetch boundary. The path used when fetching from the client
+- [0045](../../../docs/adr/0045-auth-frontend-seam.md) — The frontend seam of authentication. Where an actor who could not get in is sent
+- [0046](../../../docs/adr/0046-error-handling.md) — Error handling. What the `error` boundary takes on, and degradation
+- [0052](../../../docs/adr/0052-performance-budget.md) — Performance budget. What goes into the client bundle

@@ -72,6 +72,6 @@ while service is stopped.** A link pointing at your own serving surface is repla
 
 ## Related ADRs
 
-- [0043](../../../docs/adr/0043-middleware-policy.md) — The role of the entry point (`src/proxy.ts`). The decision to stop and the replacement belong there
-- [0054](../../../docs/adr/0054-ui-catalog-storybook.md) — The catalog policy. The decision not to place a whole-screen story is an exception to it
-- [0090](../../../docs/adr/0090-testing-strategy.md) — Test responsibilities per layer. The line that moves visual checks to the E2E screen comparison
+- [0022](../../../docs/adr/0022-middleware-policy.md) — The role of the entry point (`src/proxy.ts`). The decision to stop and the replacement belong there
+- [0029](../../../docs/adr/0029-ui-catalog-storybook.md) — The catalog policy. The decision not to place a whole-screen story is an exception to it
+- [0049](../../../docs/adr/0049-testing-strategy.md) — Test responsibilities per layer. The line that moves visual checks to the E2E screen comparison

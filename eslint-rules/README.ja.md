@@ -12,7 +12,7 @@ biome が表現できない検査だけを持つ自作 ESLint ルールの置き
 
 **ルールは検査だけを持ち、規約は持たない。** 何を禁じるかとその理由は `docs/rules.md` のセクションかレイヤーの
 README が持ち、ルールの先頭コメントはその所有者を名指す。逆に、所有する側の「enforced via」は
-`project-rules/<ルール名>` を名指す（[0144](../docs/adr/0144-decision-enforcement-pairing.ja.md)）。
+`project-rules/<ルール名>` を名指す（[0066](../docs/adr/0066-decision-enforcement-pairing.ja.md)）。
 どちらか一方にしか無い状態は、決定と強制手段が切り離された状態である。
 
 ## 置いているルール
@@ -20,16 +20,16 @@ README が持ち、ルールの先頭コメントはその所有者を名指す�
 | ルール | 検査するもの |
 | --- | --- |
 | [`no-ad-hoc-cache-tag`](no-ad-hoc-cache-tag.ts) | 無効化タグの階層数（`<資源>` と `<資源>:<識別子>` の 2 階層まで）と、タグを付ける場所（取得側の `src/adapters/` 1 か所）。資源名が契約の集合名と揃っているかは契約を読まないと決まらないので見ない |
-| [`no-anonymous-default-export`](no-anonymous-default-export.ts) | 名前を持たない default export。1:1 ゲートが `describe` で指せる名前を要求する（[0090](../docs/adr/0090-testing-strategy.ja.md)）。通すのは名前付きの関数 / クラス宣言と、識別子への参照の 2 形 —— arrow function を default export できるのは後者だけで、両方を許して初めて書ける形が揃う |
-| [`no-app-wide-revalidate`](no-app-wide-revalidate.ts) | アプリ全体を捨てる再検証（`revalidatePath("/", "layout")`）。所有境界ではないので、更新した値がどの画面にも付く外枠に出るときだけの例外とし、`eslint-disable-next-line` に理由を書いて名乗る（[0071](../docs/adr/0071-bff-api-integration.ja.md)）。所有境界そのものの判定は契約と画面を読まないと決まらないので見ない |
+| [`no-anonymous-default-export`](no-anonymous-default-export.ts) | 名前を持たない default export。1:1 ゲートが `describe` で指せる名前を要求する（[0049](../docs/adr/0049-testing-strategy.ja.md)）。通すのは名前付きの関数 / クラス宣言と、識別子への参照の 2 形 —— arrow function を default export できるのは後者だけで、両方を許して初めて書ける形が揃う |
+| [`no-app-wide-revalidate`](no-app-wide-revalidate.ts) | アプリ全体を捨てる再検証（`revalidatePath("/", "layout")`）。所有境界ではないので、更新した値がどの画面にも付く外枠に出るときだけの例外とし、`eslint-disable-next-line` に理由を書いて名乗る（[0037](../docs/adr/0037-bff-api-integration.ja.md)）。所有境界そのものの判定は契約と画面を読まないと決まらないので見ない |
 | [`no-arbitrary-z-index`](no-arbitrary-z-index.ts) | 重なりの段の任意値（`z-[…]`、負の `-z-[…]` も）。段階値の間に割り込み、どれが上かを画面全体から読まないと決められなくなる |
 | [`no-cache-option-in-use-cache`](no-cache-option-in-use-cache.ts) | `use cache` を持つモジュールの `fetch` に渡した `cache` / `next`。内側が切れないぶん、外側が再取得しても同じ古い応答を掴む |
-| [`no-captured-bearer-token`](no-captured-bearer-token.ts) | 資格情報の取得エンドポイントへ渡す掴んだ値。`getBearerToken` は import したエンドポイントだけ、`bearerToken`（確立中の例外）は囲む関数の引数だけを通す。掴んだ値を渡すと `cookies()` が読まれず、cached scope の防御が黙って外れる（[0112](../docs/adr/0112-data-classification-cache-boundary.ja.md)）。見るのは値を渡す側（object literal のプロパティ）だけで、受け取る側の分解代入は同じ綴りでも通す。テストは対象外 |
-| [`no-client-outside-connection-port`](no-client-outside-connection-port.ts) | 接続ポイント（[`architecture.ts`](../architecture.ts) の `CONNECTION_PORTS`）の外で外部 API の client を組むこと。遮断器と再試行の予算は client に載るため、同じ接続先へ分けると劣化の判断が割れる（[0071](../docs/adr/0071-bff-api-integration.ja.md)）。接続先を呼び出しごとに受け取るなど寄せられない箇所は、`eslint-disable-next-line` に理由を書いて名乗る。import の綴りを実ファイルへ解決してから判定するので、client 側の同じ綴りは当たらない。落とすのは組み立ての関数を値として引く形すべて（エイリアス / 名前空間 / 再 export / 動的 `import()`）で、型だけの import は通す。テストは対象外 |
+| [`no-captured-bearer-token`](no-captured-bearer-token.ts) | 資格情報の取得エンドポイントへ渡す掴んだ値。`getBearerToken` は import したエンドポイントだけ、`bearerToken`（確立中の例外）は囲む関数の引数だけを通す。掴んだ値を渡すと `cookies()` が読まれず、cached scope の防御が黙って外れる（[0056](../docs/adr/0056-data-classification-cache-boundary.ja.md)）。見るのは値を渡す側（object literal のプロパティ）だけで、受け取る側の分解代入は同じ綴りでも通す。テストは対象外 |
+| [`no-client-outside-connection-port`](no-client-outside-connection-port.ts) | 接続ポイント（[`architecture.ts`](../architecture.ts) の `CONNECTION_PORTS`）の外で外部 API の client を組むこと。遮断器と再試行の予算は client に載るため、同じ接続先へ分けると劣化の判断が割れる（[0037](../docs/adr/0037-bff-api-integration.ja.md)）。接続先を呼び出しごとに受け取るなど寄せられない箇所は、`eslint-disable-next-line` に理由を書いて名乗る。import の綴りを実ファイルへ解決してから判定するので、client 側の同じ綴りは当たらない。落とすのは組み立ての関数を値として引く形すべて（エイリアス / 名前空間 / 再 export / 動的 `import()`）で、型だけの import は通す。テストは対象外 |
 | [`no-internal-anchor`](no-internal-anchor.ts) | 内部リンクの生の `<a href="/...">`。client 遷移と prefetch を失う |
 | [`no-markup-outside-ui-layers`](no-markup-outside-ui-layers.ts) | UI を置いてよいレイヤーの外にある DOM マークアップ（[`architecture.ts`](../architecture.ts) の `UI_KERNELS`）。見るのは host 要素（小文字始まり）だけで、Provider の合成やフラグメントは JSX でも通す。指摘は要素ではなく置き場に対するものなので、報告はファイルにつき 1 件。テストは対象外 |
-| [`no-raw-font-weight`](no-raw-font-weight.ts) | 太さの直接指定（`font-medium` 等）。書体が持たない段は丸められ強調にならない（[0051](../docs/adr/0051-styling-system.ja.md)、規約は `src/components/README.md`「文字の太さ」）。`font-normal` は打ち消しなので対象外。test と story の除外は `eslint.config.ts` の `ignores` が持つ |
-| [`no-user-scoped-in-cached-module`](no-user-scoped-in-cached-module.ts) | サーバーへ保存されるキャッシュ（`use cache`）を持つモジュールからの、user-scoped な取得エンドポイントの import（[0112](../docs/adr/0112-data-classification-cache-boundary.ja.md) の段 2）。判定はモジュール単位で、import 先とその 1 段先の綴りの宣言を読む。1 段先で client を組む kernel（[`architecture.ts`](../architecture.ts) の `HTTP_CLIENT_FACTORY`）は数えない（綴りが残っていることは `scripts/scope-spelling.gate.test.ts` が見張る） |
+| [`no-raw-font-weight`](no-raw-font-weight.ts) | 太さの直接指定（`font-medium` 等）。書体が持たない段は丸められ強調にならない（[0026](../docs/adr/0026-styling-system.ja.md)、規約は `src/components/README.md`「文字の太さ」）。`font-normal` は打ち消しなので対象外。test と story の除外は `eslint.config.ts` の `ignores` が持つ |
+| [`no-user-scoped-in-cached-module`](no-user-scoped-in-cached-module.ts) | サーバーへ保存されるキャッシュ（`use cache`）を持つモジュールからの、user-scoped な取得エンドポイントの import（[0056](../docs/adr/0056-data-classification-cache-boundary.ja.md) の段 2）。判定はモジュール単位で、import 先とその 1 段先の綴りの宣言を読む。1 段先で client を組む kernel（[`architecture.ts`](../architecture.ts) の `HTTP_CLIENT_FACTORY`）は数えない（綴りが残っていることは `scripts/scope-spelling.gate.test.ts` が見張る） |
 
 ## ルールが共有する線引き
 
@@ -147,7 +147,7 @@ import の先を判定材料にするルールは、綴りではなく**実フ�
 
 frontmatter の `test-requirement: unit` はルール本体に掛かる。ルールは判定を 1 つ間違えると
 **「検査対象があるのに 0 件で緑」**に倒れ、壊れたことが誰にも見えない。だから
-[0090](../docs/adr/0090-testing-strategy.ja.md) はここをカバレッジの母数から外さず、違反する側と
+[0049](../docs/adr/0049-testing-strategy.ja.md) はここをカバレッジの母数から外さず、違反する側と
 違反しない側の両方を各ルールのテストが持つ。
 
 ### テストの形

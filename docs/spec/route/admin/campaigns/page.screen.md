@@ -52,7 +52,7 @@ overflows horizontally.
 ## Status is shown in text
 
 **Each status is a badge carrying its name** — 「配布前」, 「配布中」, 「期間外」, 「停止」. Color is only layered on the name;
-color alone is never the distinction ([0100](../../../../adr/0100-accessibility-target.md)). The categories and their colors are
+color alone is never the distinction ([0051](../../../../adr/0051-accessibility-target.md)). The categories and their colors are
 held by [`page.function.md`](page.function.md).
 
 **Only suspended campaigns are shown with inverted lightness**, differentiated on an axis separate from the period's statuses.

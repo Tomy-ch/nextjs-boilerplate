@@ -3,7 +3,7 @@ name: readme-review
 usage-class: situational
 description: >-
   Review a single canonical README and judge whether it is manual-worthy for the portal manifest curated per
-  ADR 0141. Produces a scorecard and a verdict (manual-worthy / borderline / not-yet-manual-grade /
+  ADR 0063. Produces a scorecard and a verdict (manual-worthy / borderline / not-yet-manual-grade /
   out-of-scope-for-portal). The criteria are derived at runtime from the currently-registered entries, and
   exclude the two shapes deliberately not portal content: the per-component reference READMEs Storybook and
   TSDoc already carry, and feature slices graded by their own required-section check. For a README under
@@ -57,7 +57,7 @@ excluding code blocks, tables and headings), they have this in common:
 - 8.6 H2 headings on average
 
 Re-derive these numbers when the manifest changes materially; ADR
-[0141](../../../docs/adr/0141-portal-operations.md) makes the registered set the reference for what
+[0063](../../../docs/adr/0063-portal-operations.md) makes the registered set the reference for what
 manual-worthy means, so the criteria follow the manifest rather than the other way round.
 
 ### The two shapes that are deliberately not manual-worthy
@@ -89,7 +89,7 @@ section that answers it.
 
 This skill **MUST call `AskUserQuestion` immediately after invocation** to confirm:
 
-1. **Target README path** — the canonical README to review: the English `README.md` on the suffix-less path (ADR 0140). Its `README.ja.md` mirror is never the target. If the user supplied a path in skill arguments or the recent message, present it as the default candidate.
+1. **Target README path** — the canonical README to review: the English `README.md` on the suffix-less path (ADR 0062). Its `README.ja.md` mirror is never the target. If the user supplied a path in skill arguments or the recent message, present it as the default candidate.
 2. **Output verbosity** — concise scorecard (default) or full per-pattern breakdown.
 
 If the user provided a `*.ja.md` path, switch to its canonical sibling and say so — a mirror follows its canonical and is not judged on its own.
@@ -176,7 +176,7 @@ The names below are the English section names the template declares. For each re
 | Structure | A file/directory table covering what the slice owns |
 | Kernel Dependencies | Each kernel it imports, with what it is used for |
 | Action Return Contract | Each Server Action with its placement, return type, success and failure behavior — or, when the slice has none, a statement that it has none (the template writes `none`; judged by meaning, not by a literal match, so `none` and `なし` both satisfy it) |
-| Test Perspectives | Viewpoints specific to THIS slice (not a restatement of ADR 0090's per-layer duties) |
+| Test Perspectives | Viewpoints specific to THIS slice (not a restatement of ADR 0049's per-layer duties) |
 
 Report each as present / thin / missing. **Thin** means the heading exists but the content does not
 answer the question in the table above — an operationId table with no operationIds, a state table

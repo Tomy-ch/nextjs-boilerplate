@@ -167,7 +167,7 @@ PR で終わる実行は、他のモードが統べる段へそもそも届か�
 | `ask` *(デフォルト)* | 表に出して待つ。その問いで実行が止まる |
 | `derive` | まず ADR・`docs/rules.md`・層の README を読み、それらが開いたままにしている分は、デファクトスタンダード（RFC / 仕様 / プラットフォーム自身の定義）から決めて、導出を記録する |
 
-**`derive` は好みを許可しない。** [0010](../../../docs/adr/0010-standards-and-non-lockin.ja.md) が権威をちょうど 2 つ —— デファクト
+**`derive` は好みを許可しない。** [0005](../../../docs/adr/0005-standards-and-non-lockin.ja.md) が権威をちょうど 2 つ —— デファクト
 スタンダードと、このリポジトリのアーキテクチャが導出する形 —— と名指しており、このモードが委譲する
 のはその 2 つだけである。どちらでも答えられない問いは導出できないので、モードに関わらず人へ戻る。
 導出はすべて、依拠した一節とともに run record へ書く。読み手が作業を繰り返さずに反対できるように。
@@ -343,10 +343,10 @@ issue の本文・Step 1 の食い違い・既に読んだパスを渡す。
 あるファイルを返す。観点を変えて 2〜3 本を 1 メッセージで並列に出し、名指されたものを読んでから
 3b の入力にする。これが答えるのは「いまどう動いているか」であって、3b の仕事ではない ——
 3b は何を変えるかを決める。**このプラグインから他は何も使わない** ——
-ADR [0155](../../../docs/adr/0155-claude-skills-development.ja.md) を見よ。
+ADR [0074](../../../docs/adr/0074-claude-skills-development.ja.md) を見よ。
 
 **答えを所有する文書を指す**のであって、内容を書き写さない —— 置き場は `docs/playbook.md` の逆引き、
-層が何を import してよいかは ADR [0021](../../../docs/adr/0021-frontend-responsibility.ja.md) の依存
+層が何を import してよいかは ADR [0008](../../../docs/adr/0008-frontend-responsibility.ja.md) の依存
 マトリクス、その層ごとの実体は層 `README.md` の frontmatter、変更が満たすべき規約は `docs/rules.md`。
 3a の問い**すべて**に答える義務がある。
 
@@ -381,7 +381,7 @@ ADR [0155](../../../docs/adr/0155-claude-skills-development.ja.md) を見よ。
 
 計画が承認され実装が始まる —— 決めることと作ることの境界であり、これを知っているのは本スキルだけ
 である。打刻して、このリポジトリ自身のフィードバックループが各段の実時間を後から言えるようにする
-（ADR [0161](../../../docs/adr/0161-development-window-as-feedback-unit.ja.md)）。
+（ADR [0081](../../../docs/adr/0081-development-window-as-feedback-unit.ja.md)）。
 
 ```sh
 .agents/closed-loop/marks.sh planApprovedAt 2>/dev/null || true
@@ -483,7 +483,7 @@ Step 7 で止め、手元にコミット済みで push していないことを�
 
 これは PR を開く操作の一部なので、`submit-pr` が PR について取った確認がこれを覆う —— ただし紐付ける
 issue が、この run に渡された 1 件だけである場合に限る（ADR
-[0154](../../../docs/adr/0154-claude-skills-operations.md)）。
+[0073](../../../docs/adr/0073-claude-skills-operations.md)）。
 
 紐付けを作る API も `gh` のコマンドも無く、作れるのは PR の **Development** サイドバーだけである。
 ブラウザ自動操作のツールで操作し、そのうえで画面に出たものではなく決定的な手段で確かめる:
@@ -513,7 +513,7 @@ PR を出す前に回収すると 3 つめを取り逃がす。列挙は `git lo
 **関所は `impl-review` Step 4-2 と同じもの**である —— Route Handler（`src/app/**/route.ts`）・
 Server Action・`src/proxy.ts`・応答ヘッダーの設定・レイアウトの外枠 / Provider の組み立てのいずれかに
 触れたか。どれも動いていなければそう述べて段を飛ばす。**する理由の無かった検査を、したことにしない**
-（ADR [0157](../../../docs/adr/0157-inspection-declaration-discipline.ja.md)）。
+（ADR [0076](../../../docs/adr/0076-inspection-declaration-discipline.ja.md)）。
 
 関所が開いているとき、これは `pnpm build` と `pnpm start` の実行であり、lint でもテストでもないが
 同じ機械を食う。**始める前にそう言い**、並行する worktree が握っていないポートを選ぶ。
@@ -608,7 +608,7 @@ gh issue comment <n> --body-file <handover> && gh issue close <n>
 回答を受け付ける条項を持たない受け手は問い、それが正しい。各回答はユーザーが与えたとおり**逐語で**渡す。本スキルが
 導出した値・デフォルトにした値・推奨した値は回答ではなく、受け手はそれを推奨選択肢として提示する。
 
-**[0154](../../../docs/adr/0154-claude-skills-operations.ja.md) が事前回答できないとする確認はすべて受け手に
+**[0073](../../../docs/adr/0073-claude-skills-operations.ja.md) が事前回答できないとする確認はすべて受け手に
 残す** —— `AGENTS.md` の *Where You May Stop* がその都度取る停止点すべてである。
 
 ## する / しない

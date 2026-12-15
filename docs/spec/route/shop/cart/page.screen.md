@@ -124,7 +124,7 @@ not shown (in production only `digest` reaches the boundary).
 ## Breadcrumbs
 
 None. The header's entry point and the cart container's secondary link (「カートを見る」, "View cart") point directly at this screen, and
-the hierarchy is one level deep ([0026](../../../../adr/0026-layout-shell-mount.md)).
+the hierarchy is one level deep ([0013](../../../../adr/0013-layout-shell-mount.md)).
 
 ## Related
 

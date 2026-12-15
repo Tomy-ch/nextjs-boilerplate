@@ -7,7 +7,7 @@
 支払いを終えてまだ発送していない注文を、まとめて発送してよい便ごとに扱う画面スライスです
 （`/admin/shipments`）。
 
-**import の上限はここが宣言しません。** 境界を宣言するのは要素の根で、このディレクトリを含む要素の根は [`admin/`](../README.ja.md) です（[0021](../../../../docs/adr/0021-frontend-responsibility.ja.md)）。
+**import の上限はここが宣言しません。** 境界を宣言するのは要素の根で、このディレクトリを含む要素の根は [`admin/`](../README.ja.md) です（[0008](../../../../docs/adr/0008-frontend-responsibility.ja.md)）。
 
 ## 受け入れるもの
 
@@ -115,9 +115,9 @@
 
 ## 関連する ADR
 
-- [0021](../../../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。他 feature へ貸すものを `facade/` に出す
-- [0025](../../../../docs/adr/0025-app-layer-elements.ja.md) — app レイヤーの構成要素。送信の受信エンドポイントが役割の確認を持つ
-- [0040](../../../../docs/adr/0040-routing-rendering-strategy.ja.md) — レンダリング戦略。取得と client アイランドの分界
-- [0061](../../../../docs/adr/0061-form-mutation-ux.ja.md) — `<form action>` + Server Action の正機構
-- [0070](../../../../docs/adr/0070-backend-role-separation.ja.md) — バックエンドとの責務線。便の分け方と並び順は契約が決める
-- [0073](../../../../docs/adr/0073-pagination-fetch-boundary.ja.md) — ページ送り / 増分取得の境界。一覧に送りを持たせる条件
+- [0008](../../../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。他 feature へ貸すものを `facade/` に出す
+- [0012](../../../../docs/adr/0012-app-layer-elements.ja.md) — app レイヤーの構成要素。送信の受信エンドポイントが役割の確認を持つ
+- [0019](../../../../docs/adr/0019-routing-rendering-strategy.ja.md) — レンダリング戦略。取得と client アイランドの分界
+- [0033](../../../../docs/adr/0033-form-mutation-ux.ja.md) — `<form action>` + Server Action の正機構
+- [0036](../../../../docs/adr/0036-backend-role-separation.ja.md) — バックエンドとの責務線。便の分け方と並び順は契約が決める
+- [0039](../../../../docs/adr/0039-pagination-fetch-boundary.ja.md) — ページ送り / 増分取得の境界。一覧に送りを持たせる条件

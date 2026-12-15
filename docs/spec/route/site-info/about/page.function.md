@@ -5,7 +5,7 @@
 ## Rendering
 
 **Fixed at build time.** It has no fetching, and its content changes only when the code is rewritten
-([0041](../../../../adr/0041-cache-components-decision.md)). The layout shell reads nothing either
+([0020](../../../../adr/0020-cache-components-decision.md)). The layout shell reads nothing either
 ([`../layout.function.md`](../layout.function.md)).
 
 ## Authorization

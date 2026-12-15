@@ -225,22 +225,22 @@ same result if delivered twice.
 
 ## Related ADRs
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. The operation endpoints lent to other features go out through `facade/`
-- [0023](../../../docs/adr/0023-stores-kernel.md) — Acceptance criteria for the client state kernel. The line against putting copies in `stores`
-- [0026](../../../docs/adr/0026-layout-shell-mount.md) — Mounting the shell and Providers. A mount that appears in the same place from every screen
-- [0027](../../../docs/adr/0027-directory-structure.md) — Physical layout and co-location. With one screen, the screen directory is omitted
-- [0029](../../../docs/adr/0029-type-design-discipline.md) — Discriminated unions and parsing at the boundary. How submitted content is decoded
-- [0040](../../../docs/adr/0040-routing-rendering-strategy.md) — Rendering strategy. `<Suspense>` boundaries placed per unit of what is awaited
-- [0041](../../../docs/adr/0041-cache-components-decision.md) — Whether to use Cache Components (PPR). The conditions for keeping a static shell
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.md) — The a11y seam of interaction. The seams for the drawer, handle and undo
-- [0054](../../../docs/adr/0054-ui-catalog-storybook.md) — Catalog policy. Replacing Server Actions
-- [0060](../../../docs/adr/0060-state-management.md) — Where state lives. The server / client line
-- [0061](../../../docs/adr/0061-form-mutation-ux.md) — The canonical `<form action>` + Server Action mechanism
-- [0063](../../../docs/adr/0063-mutation-result-notification.md) — How submission results are reported. When to use inline / toast / redirect
-- [0070](../../../docs/adr/0070-backend-role-separation.md) — The responsibility line with the backend. The screen does not decide prices or eligibility
-- [0079](../../../docs/adr/0079-auth-frontend-seam.md) — The frontend seam of authentication. Where carrying over the guest cart happens
-- [0080](../../../docs/adr/0080-error-handling.md) — Error handling. Do not throw in the outer frame; do not bring the whole down for a partial error
-- [0091](../../../docs/adr/0091-test-verification-methods.md) — Verification methods. Where async RSC lives
-- [0100](../../../docs/adr/0100-accessibility-target.md) — The accessibility target level
-- [0101](../../../docs/adr/0101-performance-budget.md) — Performance budget. What goes into the client bundle
-- [0120](../../../docs/adr/0120-locale-aware-formatting.md) — Date and number formatting
+- [0008](../../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. The operation endpoints lent to other features go out through `facade/`
+- [0010](../../../docs/adr/0010-stores-kernel.md) — Acceptance criteria for the client state kernel. The line against putting copies in `stores`
+- [0013](../../../docs/adr/0013-layout-shell-mount.md) — Mounting the shell and Providers. A mount that appears in the same place from every screen
+- [0014](../../../docs/adr/0014-directory-structure.md) — Physical layout and co-location. With one screen, the screen directory is omitted
+- [0016](../../../docs/adr/0016-type-design-discipline.md) — Discriminated unions and parsing at the boundary. How submitted content is decoded
+- [0019](../../../docs/adr/0019-routing-rendering-strategy.md) — Rendering strategy. `<Suspense>` boundaries placed per unit of what is awaited
+- [0020](../../../docs/adr/0020-cache-components-decision.md) — Whether to use Cache Components (PPR). The conditions for keeping a static shell
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.md) — The a11y seam of interaction. The seams for the drawer, handle and undo
+- [0029](../../../docs/adr/0029-ui-catalog-storybook.md) — Catalog policy. Replacing Server Actions
+- [0032](../../../docs/adr/0032-state-management.md) — Where state lives. The server / client line
+- [0033](../../../docs/adr/0033-form-mutation-ux.md) — The canonical `<form action>` + Server Action mechanism
+- [0035](../../../docs/adr/0035-mutation-result-notification.md) — How submission results are reported. When to use inline / toast / redirect
+- [0036](../../../docs/adr/0036-backend-role-separation.md) — The responsibility line with the backend. The screen does not decide prices or eligibility
+- [0045](../../../docs/adr/0045-auth-frontend-seam.md) — The frontend seam of authentication. Where carrying over the guest cart happens
+- [0046](../../../docs/adr/0046-error-handling.md) — Error handling. Do not throw in the outer frame; do not bring the whole down for a partial error
+- [0050](../../../docs/adr/0050-test-verification-methods.md) — Verification methods. Where async RSC lives
+- [0051](../../../docs/adr/0051-accessibility-target.md) — The accessibility target level
+- [0052](../../../docs/adr/0052-performance-budget.md) — Performance budget. What goes into the client bundle
+- [0058](../../../docs/adr/0058-locale-aware-formatting.md) — Date and number formatting

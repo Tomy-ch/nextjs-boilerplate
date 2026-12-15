@@ -1,14 +1,14 @@
 # Versioning Policy
 
 The project adopts **Semantic Versioning**. The version is named by the release branch name `release/v<X.Y.Z>`,
-and tags are placed on the `production` HEAD ([0150](../adr/0150-git-workflow.md)).
+and tags are placed on the `production` HEAD ([0069](../adr/0069-git-workflow.md)).
 
 ## What the Version Refers To
 
 The version is attached to **the template itself**. A repository created from the template copies the tree as of creation
 and carries its own version. Generation copies only the tree; branch protection and token permissions are not replicated —
 they are handed over not as settings but as "the procedure that applies the settings" (`make setup-repo`)
-([0010](../adr/0010-standards-and-non-lockin.md)).
+([0005](../adr/0005-standards-and-non-lockin.md)).
 
 No mechanism is bundled for the creating side to take in later versions of the template. The arrow runs one way, template → creating side,
 and keeping up afterwards is the creating side's decision.
@@ -16,7 +16,7 @@ and keeping up afterwards is the creating side's decision.
 ## The v1.0.0 Boundary
 
 Below v1.0.0 is the period in which the template's own design is settling. The following switch at v1.0.0
-([0140](../adr/0140-documentation-operations.md)). This section is removed when it is reached.
+([0062](../adr/0062-documentation-operations.md)). This section is removed when it is reached.
 
 | | Below v1.0.0 | From v1.0.0 |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Below v1.0.0 is the period in which the template's own design is settling. The f
 
 ## Release Branch Strategy
 
-A release-centric branch model is adopted ([0150](../adr/0150-git-workflow.md)).
+A release-centric branch model is adopted ([0069](../adr/0069-git-workflow.md)).
 
 - Feature development branches from **the latest `release/*`**, and the PR's base is the same branch. GitHub's default
   branch is repointed to the latest `release/v<X.Y.Z>`

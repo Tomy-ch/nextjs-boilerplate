@@ -8,7 +8,7 @@ coverage-exclusions:
 
 The viewer for the documentation portal. It is a **separate package** from the application: it does not run
 on the Next.js runtime, but is built on its own as a static site and deployed to GitHub Pages
-([ADR 0141](../docs/adr/0141-portal-operations.md)).
+([ADR 0063](../docs/adr/0063-portal-operations.md)).
 
 The `docs.json` it loads is a generated artifact, assembled by `scripts/portal/` with
 `docs/portal/manifest.yaml` as the single source. The viewer owns no source of content; it only renders the
@@ -114,7 +114,7 @@ as follows.
 ## View state and routing
 
 - **Only the location hash can be restored across sharing, history and back navigation.** The site is
-  served statically, so the route cannot be asked of a server ([0141](../docs/adr/0141-portal-operations.md)).
+  served statically, so the route cannot be asked of a server ([0063](../docs/adr/0063-portal-operations.md)).
   The hash is `#/<group>/<section>`; input that cannot be interpreted is treated as "unspecified" and does
   not fall to an empty view.
 - **The hash carries only "which document is being viewed".** The search term and display language are
@@ -176,14 +176,14 @@ as follows.
 ## Test Responsibilities
 
 The frontmatter lists two, `test-requirement: [unit, component]`, because this tree carries both
-([0090](../docs/adr/0090-testing-strategy.md)). Document parsing, formatting, search and routing are
+([0049](../docs/adr/0049-testing-strategy.md)). Document parsing, formatting, search and routing are
 verified as pure logic; components that render are verified with React Testing Library. Which one applies
 is decided by whether the subject returns rendered output.
 
 The tests run in the root vitest suite ([`vitest.config.ts`](../vitest.config.ts)) and are subject to the
 same coverage gate as the application. A separate suite would make it possible for only one side to be green.
 Modules excluded from coverage are recorded in the frontmatter's `coverage-exclusions`
-([0090](../docs/adr/0090-testing-strategy.md)).
+([0049](../docs/adr/0049-testing-strategy.md)).
 
 Recurring patterns in this tree:
 
@@ -200,7 +200,7 @@ Recurring patterns in this tree:
   (`shouldAdvanceTime: true`).
 - A Dialog is rendered by a Portal directly under `body`, so axe for the opened state runs against
   `baseElement`, not `container`. The rules disabled in axe are decided by
-  [0091](../docs/adr/0091-test-verification-methods.md).
+  [0050](../docs/adr/0050-test-verification-methods.md).
 - When a startup function does not return its root, `createRoot` is replaced to capture what it creates,
   and the test cleans it up ([`docs/testing-conventions.md`](../docs/testing-conventions.md)).
 

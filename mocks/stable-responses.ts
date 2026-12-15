@@ -5,7 +5,7 @@
 // backend の振る舞いとしては誤りで、実物は書き込みが無ければ同じものを返す。
 //
 // 再現しないモックの上には、退行を判定する仕組みが載らない。画面の基準画像は撮るたび別の絵に
-// なり（[0091](../docs/adr/0091-test-verification-methods.md) §3 は、そうなるものは比較そのものが
+// なり（[0050](../docs/adr/0050-test-verification-methods.md) §3 は、そうなるものは比較そのものが
 // 成立しないとしている）、E2E は表示された中身を名指しで確かめられなくなる。
 import { faker } from "@faker-js/faker";
 import type { HttpHandler } from "msw";

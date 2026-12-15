@@ -155,4 +155,4 @@ CI 側の撮り直しは story と画面をまとめて行う。**範囲はど�
 
 ## 関連する ADR
 
-- [ADR 0091](../docs/adr/0091-test-verification-methods.ja.md) — visual regression の決定。置き場を別リポジトリに取ること、撮り直しと承認の経路
+- [ADR 0050](../docs/adr/0050-test-verification-methods.ja.md) — visual regression の決定。置き場を別リポジトリに取ること、撮り直しと承認の経路

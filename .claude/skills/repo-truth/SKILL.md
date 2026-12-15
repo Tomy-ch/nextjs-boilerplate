@@ -150,7 +150,7 @@ The corpus here is small and mostly honest, which makes the two exceptions easy 
 
 - **`SKILL.ja.md` is a translation, not a source.** Hitting one is useful as a *locator* — it proves
   the topic is documented — but cite the canonical `SKILL.md` beside it. While 0140 keeps Japanese
-  canonical on the suffix-less path, these are the only `*.ja.md` in the repository ([0140](../../../docs/adr/0140-documentation-operations.md)).
+  canonical on the suffix-less path, these are the only `*.ja.md` in the repository ([0062](../../../docs/adr/0062-documentation-operations.md)).
 - **Generated views are not authority.** `docs/portal/` is built from the sources it lists, and
   `graphify-out/` is a derived index. Cite what they were built from.
 
@@ -213,7 +213,7 @@ exhaustive search; if neither was run, narrow the claim to what was actually cov
 - **Currency.** A governing file may have moved this week. Check history for the paths you cite
   (`git log --oneline -10 -- <paths>`) when the answer depends on being current.
 - **Conflict.** Most disagreements here are already settled: `AGENTS.md` § Instruction Priority ranks
-  the authorities, and [0140](../../../docs/adr/0140-documentation-operations.md) puts the ADR above
+  the authorities, and [0062](../../../docs/adr/0062-documentation-operations.md) puts the ADR above
   `rules.md` and `docs/design/` when they disagree. **Apply that ranking rather than reporting a
   conflict that the repository has already decided.** What you stop on is a disagreement *between
   peers* — two ADRs, two layer READMEs, a rule and its own Rationale link — where nothing ranks them.

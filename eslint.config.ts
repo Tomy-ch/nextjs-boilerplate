@@ -44,7 +44,7 @@ const nodeBuiltinImports = {
 const iconVendorImports = {
   group: ["@tabler/icons-react"],
   message:
-    "アイコンの供給元は `@/components/icon` へ閉じます（ADR 0052）。アイコンはそこから import してください。",
+    "アイコンの供給元は `@/components/icon` へ閉じます（ADR 0027）。アイコンはそこから import してください。",
 };
 
 /**
@@ -59,7 +59,7 @@ const PROCESS_ACCESS_SELECTOR = {
   selector:
     'Identifier[name="process"]:not(MemberExpression > .property):not(Property > .key), MemberExpression[object.name="globalThis"][property.name="process"]',
   message:
-    "`process` を読んでよいのは config カーネルと起動境界だけです（ADR 0030）。値は config を通して受け取ってください。",
+    "`process` を読んでよいのは config カーネルと起動境界だけです（ADR 0017）。値は config を通して受け取ってください。",
 };
 
 /**
@@ -75,14 +75,14 @@ const PROCESS_ACCESS_SELECTOR = {
 const SUBSCRIPTION_CONSTRUCTION_SELECTOR = {
   selector: "NewExpression[callee.name=/^(EventSource|WebSocket)$/]",
   message:
-    "購読を開けるのは `adapters/client/stream` だけです（ADR 0074）。画面は購読 adapter を通してください。",
+    "購読を開けるのは `adapters/client/stream` だけです（ADR 0040）。画面は購読 adapter を通してください。",
 };
 
 /** 通貨記号を手で付けた金額の表示を落とす（template literal と JSX テキスト）。 */
 const HAND_FORMATTED_MONEY_SELECTOR = {
   selector: String.raw`TemplateElement[tail=false][value.raw=/\$$/], JSXText[value=/\$\s*$/] + JSXExpressionContainer`,
   message:
-    "金額は `@/model/money` の書式関数で表示してください（ADR 0120）。`$` を手で付けると基準通貨と locale の差し替えが届きません。",
+    "金額は `@/model/money` の書式関数で表示してください（ADR 0058）。`$` を手で付けると基準通貨と locale の差し替えが届きません。",
 };
 
 /**

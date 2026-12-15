@@ -1,12 +1,12 @@
 # Testing Conventions
 
-This document is the code of conduct applied when **writing** tests and when **reviewing** them. The judgment of what to verify and how is held by [ADR 0090](adr/0090-testing-strategy.md) (testing strategy) and [ADR 0091](adr/0091-test-verification-methods.md) (verification methods); this document makes concrete the points where applying them is confusing. If the two conflict, the ADRs take precedence.
+This document is the code of conduct applied when **writing** tests and when **reviewing** them. The judgment of what to verify and how is held by [ADR 0049](adr/0049-testing-strategy.md) (testing strategy) and [ADR 0050](adr/0050-test-verification-methods.md) (verification methods); this document makes concrete the points where applying them is confusing. If the two conflict, the ADRs take precedence.
 
-The basis is limited to **the de facto standards of TS / Vitest / Testing Library** or **what this repository's structure derives** (ADR 0090's strategy). A translation of another language's customs is not a basis.
+The basis is limited to **the de facto standards of TS / Vitest / Testing Library** or **what this repository's structure derives** (ADR 0049's strategy). A translation of another language's customs is not a basis.
 
 ## Meaning coverage — coverage carries no information
 
-This repository has a coverage gate at 100% on all four metrics (ADR 0090). **So coverage says nothing about "whether the assertions mean anything".** Every line has been executed, by construction.
+This repository has a coverage gate at 100% on all four metrics (ADR 0049). **So coverage says nothing about "whether the assertions mean anything".** Every line has been executed, by construction.
 
 Two questions remain.
 
@@ -165,7 +165,7 @@ while going silent. Take the time with the timeout, and take as much scope as ne
 
 ## Mock Boundaries
 
-- **Stop HTTP with MSW.** Do not substitute a hand-written `fetch` stub or a module mock of an adapter (ADR 0090 limits the integration subject to the HTTP boundary, so if the boundary's position moves from test to test, what is being verified is not fixed).
+- **Stop HTTP with MSW.** Do not substitute a hand-written `fetch` stub or a module mock of an adapter (ADR 0049 limits the integration subject to the HTTP boundary, so if the boundary's position moves from test to test, what is being verified is not fixed).
 - **Use contract-driven handlers for mocks.** Keeping separate test-only stubs lets the tests alone keep passing in the old shape even when the contract changes.
 - **Only files that import `vitest.setup.msw.ts` start MSW.** Interception costs about 480ms per file, so load it only in files that have an HTTP boundary. In a file that does not load it, `fetch` fails at the moment it tries to go outside, naming the destination (no response is produced).
 - **When checking generated artifacts made with random values, fix the seed and run several times.** A nullable field of a mock generated from the contract
@@ -179,7 +179,7 @@ while going silent. Take the time with the timeout, and take as much scope as ne
 - **Do not narrow the responses a mock can reach on the grounds that "the real API only returns them in this order".** A mock's control surface is
   **an endpoint for reaching states**, not an implementation of the real system's lifecycle policy. What the side under test observes
   is only the state at that moment, not the sequence of operations that led there. Only invalid or contradictory states
-  may be narrowed out ([0113](adr/0113-development-access-surface.md)).
+  may be narrowed out ([0057](adr/0057-development-access-surface.md)).
 
 ## What goes where
 
@@ -187,7 +187,7 @@ while going silent. Take the time with the timeout, and take as much scope as ne
 - **A property promised by a component that remains is pinned by that component's own tests.** It is not enough that a sample screen's test checks the same property — in a tree with the sample purged, nothing would check that property anymore.
 - **The outermost `describe` is the exported symbol's name** itself. One file per subject.
 - **Group perspectives with comment dividers**. Use nested `describe` only for contexts with shared setup.
-- **The axis changes with what the subject returns** (ADR 0090).
+- **The axis changes with what the subject returns** (ADR 0049).
   - **Subjects that return values** (pure functions / adapters / stores / Route Handlers / Server Actions) use `// ----- 正常系 -----` / `// ----- 異常系 -----`. The split is inside versus outside the happy path, not the means of expression (throwing or returning an error state). A Server Action that ends in `redirect()` is the typical case: it throws when it succeeds — the real one does not return, so the replacement of `next/navigation` throws too, and the destination is taken from that exception. It goes under `正常系`.
   - **Subjects that return rendering** (components / rendering hooks / `page-content`) are **not split**. When it is long and you want to group, the axis is the four states (loading / empty / error / success) that [docs/rules.md](rules.md#states) requires of every screen. **An upstream failure is also one of the states**, not an input to reject.
 - The split exists for readability, so a borderline case may be placed wherever it reads better.
@@ -198,6 +198,6 @@ while going silent. Take the time with the timeout, and take as much scope as ne
 2. **Branch coverage** — is there a branch that does not fail when inverted
 3. **Meaning coverage** — does it check the result specific to that branch
 4. **Assertion strength** and **the Testing Library principles**
-5. **Structural conformance** (the shape in ADR 0090)
+5. **Structural conformance** (the shape in ADR 0049)
 
 1 and 2 cannot be seen without starting from the subject's source. Reading only the test files can judge only the quality of the tests that are there.

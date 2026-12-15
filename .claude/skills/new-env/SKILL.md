@@ -1,16 +1,16 @@
 ---
 name: new-env
 usage-class: situational
-description: Add a new environment variable end-to-end, keeping the env files, purpose-scoped typed config modules, and documentation in sync. Targets ADR 0030's config kernel: `env/.env.{local,ci,dev,stg,prd}` and `env/README.md` always, plus `src/config/<purpose>/<purpose>.schema.ts`, the corresponding server or client module, `src/config/environment.ts`, and `src/config/README.md` when the app reads the value through config. The skill derives the purpose inventory, schema library, type mapping, and naming conventions from live `src/config/` contents. It confirms the variable specification before writing, refuses secrets behind `NEXT_PUBLIC_`, and verifies with `pnpm lint:ci`, `pnpm typecheck`, and `pnpm build`.
+description: Add a new environment variable end-to-end, keeping the env files, purpose-scoped typed config modules, and documentation in sync. Targets ADR 0017's config kernel: `env/.env.{local,ci,dev,stg,prd}` and `env/README.md` always, plus `src/config/<purpose>/<purpose>.schema.ts`, the corresponding server or client module, `src/config/environment.ts`, and `src/config/README.md` when the app reads the value through config. The skill derives the purpose inventory, schema library, type mapping, and naming conventions from live `src/config/` contents. It confirms the variable specification before writing, refuses secrets behind `NEXT_PUBLIC_`, and verifies with `pnpm lint:ci`, `pnpm typecheck`, and `pnpm build`.
 ---
 
 # New Env
 
 Adds a new environment variable to the project end-to-end: set in each per-environment env file and listed in the env variable table, and — when the app reads it through config — declared in the schema of **one purpose-scoped config module**, exposed through that module's immutable typed object, and explained in the config kernel README.
 
-The two documentation sides own different things ([0030](../../../docs/adr/0030-environment-variable-management.md)). **`env/README` is the authority on which variables exist**, placeholder-only and config-less variables included. **The config kernel README is the authority on the config values themselves** — those validated at build time and injected into the purpose modules at construction. What config covers is a subset of what exists in env; never write the same content into both.
+The two documentation sides own different things ([0017](../../../docs/adr/0017-environment-variable-management.md)). **`env/README` is the authority on which variables exist**, placeholder-only and config-less variables included. **The config kernel README is the authority on the config values themselves** — those validated at build time and injected into the purpose modules at construction. What config covers is a subset of what exists in env; never write the same content into both.
 
-The design this skill implements is [0030](../../../docs/adr/0030-environment-variable-management.md) (env management / config kernel); the naming form comes from [0028](../../../docs/adr/0028-naming-convention.md). Those ADRs are authoritative — this skill only automates the mechanics.
+The design this skill implements is [0017](../../../docs/adr/0017-environment-variable-management.md) (env management / config kernel); the naming form comes from [0015](../../../docs/adr/0015-naming-convention.md). Those ADRs are authoritative — this skill only automates the mechanics.
 
 A Japanese reference translation of this skill is available at `SKILL.ja.md` in the same directory (not loaded as a skill; for human reference only).
 
@@ -22,7 +22,7 @@ This skill assumes `src/config/` is already in place. Before anything else:
 ls src/config/ 2>/dev/null
 ```
 
-If `src/config/` does not exist, **stop immediately** and tell the user that the config kernel has not landed yet, so there is nothing to add a variable to. Do **not** scaffold the kernel, the schema, the validation call sites, or `env/` from a variable-addition request — building the kernel is its own change and requires the library selection that [0030](../../../docs/adr/0030-environment-variable-management.md) leaves to it.
+If `src/config/` does not exist, **stop immediately** and tell the user that the config kernel has not landed yet, so there is nothing to add a variable to. Do **not** scaffold the kernel, the schema, the validation call sites, or `env/` from a variable-addition request — building the kernel is its own change and requires the library selection that [0017](../../../docs/adr/0017-environment-variable-management.md) leaves to it.
 
 ## When to Use
 
@@ -35,8 +35,8 @@ Do NOT use this skill for:
 
 - Renaming an existing env var (different workflow — rename across all places at once).
 - Removing an existing env var (reverse direction; safer by hand).
-- Adding a whole new **purpose** (a new `src/config/<purpose>/` directory). This skill assumes the purpose module already exists. For a new purpose, write the first variable manually — a new module also needs its import-boundary placement decided ([0030](../../../docs/adr/0030-environment-variable-management.md)) — then use this skill for subsequent additions.
-- Moving a value out of env because it must change without a redeploy — that belongs behind the BFF runtime config ([0071](../../../docs/adr/0071-bff-api-integration.md)), not here.
+- Adding a whole new **purpose** (a new `src/config/<purpose>/` directory). This skill assumes the purpose module already exists. For a new purpose, write the first variable manually — a new module also needs its import-boundary placement decided ([0017](../../../docs/adr/0017-environment-variable-management.md)) — then use this skill for subsequent additions.
+- Moving a value out of env because it must change without a redeploy — that belongs behind the BFF runtime config ([0037](../../../docs/adr/0037-bff-api-integration.md)), not here.
 
 ## What This Skill Reads / Writes
 
@@ -56,23 +56,23 @@ Do NOT use this skill for:
 
 **Never touches**:
 
-- `next.config.ts` / `instrumentation.ts` — the build-time and server-start validation points ([0030](../../../docs/adr/0030-environment-variable-management.md)) import the schema module wholesale, so adding a field to an existing purpose schema is already covered. If a change there looks necessary, that means the purpose module is not wired in — stop and report it instead of editing.
+- `next.config.ts` / `instrumentation.ts` — the build-time and server-start validation points ([0017](../../../docs/adr/0017-environment-variable-management.md)) import the schema module wholesale, so adding a field to an existing purpose schema is already covered. If a change there looks necessary, that means the purpose module is not wired in — stop and report it instead of editing.
 - `biome.json` — the `noProcessEnv` override belongs to the config kernel, not to a variable addition.
 - Anything outside `env/` and `src/config/`.
 
 ## Step 0. Gather the Spec
 
-This skill **MUST call `AskUserQuestion` immediately after invocation** — adding an env variable requires user confirmation ([0030](../../../docs/adr/0030-environment-variable-management.md)). Ask in batches to collect the spec.
+This skill **MUST call `AskUserQuestion` immediately after invocation** — adding an env variable requires user confirmation ([0017](../../../docs/adr/0017-environment-variable-management.md)). Ask in batches to collect the spec.
 
 ### Question 1: Variable name and purpose
 
 - Question: 「環境変数名を入力してください(`{SUBSYSTEM}_{NAME}` の UPPER_SNAKE_CASE。ブラウザへ出す変数は `NEXT_PUBLIC_{SUBSYSTEM}_{NAME}`)。例: `APP_API_BASE_URL` / `NEXT_PUBLIC_ANALYTICS_SITE_ID`」
 - Free-text. Then:
-  1. **The purpose is drawn by the reader, not by the name** ([0030](../../../docs/adr/0030-environment-variable-management.md)). The prefix is [0028](../../../docs/adr/0028-naming-convention.md)'s naming unit and is independent of the purpose: variables sharing a prefix can land in different purposes when different subsystems read them. Ask which subsystem reads the value.
+  1. **The purpose is drawn by the reader, not by the name** ([0017](../../../docs/adr/0017-environment-variable-management.md)). The prefix is [0015](../../../docs/adr/0015-naming-convention.md)'s naming unit and is independent of the purpose: variables sharing a prefix can land in different purposes when different subsystems read them. Ask which subsystem reads the value.
   2. Match that reader against the purposes discovered under `src/config/`.
   3. If matched, show the module (e.g. 「読み手から引いた purpose: `api` (`src/config/api/api.server.ts`)」) and ask for confirmation.
   4. If unmatched, surface the available purposes and ask the user to pick one, or stop so a new purpose module can be added by hand.
-  5. **Standard-name exception** ([0028](../../../docs/adr/0028-naming-convention.md)): names fixed by an external spec that a third-party SDK reads (`OTEL_EXPORTER_OTLP_ENDPOINT`, `PORT`, …) keep the standard name and are exempt from `{SUBSYSTEM}_{NAME}`. Only apply this when an external tool reads the variable — not when the app reads it itself.
+  5. **Standard-name exception** ([0015](../../../docs/adr/0015-naming-convention.md)): names fixed by an external spec that a third-party SDK reads (`OTEL_EXPORTER_OTLP_ENDPOINT`, `PORT`, …) keep the standard name and are exempt from `{SUBSYSTEM}_{NAME}`. Only apply this when an external tool reads the variable — not when the app reads it itself.
 
 ### Question 2: Is the variable read through a config module?
 
@@ -92,7 +92,7 @@ On the "いいえ" path, skip Question 3 (which module side) and Question 4 (typ
   - 「server(secret を含み得る / runtime object)」 — goes into `<purpose>.server.ts`
   - 「client(`NEXT_PUBLIC_` / ブラウザに露出する公開定数)」 — goes into `<purpose>.client.ts`
 
-Enforce the two invariants of [0030](../../../docs/adr/0030-environment-variable-management.md):
+Enforce the two invariants of [0017](../../../docs/adr/0017-environment-variable-management.md):
 
 - A `NEXT_PUBLIC_`-prefixed name must go to the client module, and a non-prefixed name to the server module. If the answer contradicts the name, surface the mismatch and re-ask.
 - **A secret must never be `NEXT_PUBLIC_`.** If the user later labels the variable as secret-managed (Question 5) while it is on the client side, stop and explain: `NEXT_PUBLIC_` values are inlined into the browser bundle as literals, so this leaks the secret. Offer the split (a public ID on the client, the secret key on the server) instead of proceeding.
@@ -106,7 +106,7 @@ Enforce the two invariants of [0030](../../../docs/adr/0030-environment-variable
   - 「number / boolean / enum, required(型は後で指定)」
   - 「number / boolean / enum, code default あり(型と値を後で指定)」
 
-Follow up with free text for the concrete type and the default value where applicable. The choice rule from [0030](../../../docs/adr/0030-environment-variable-management.md): a value that is project-specific or varies per environment is **required** (its absence fails the build / server start); a universal framework-level value gets a **code default** in the schema.
+Follow up with free text for the concrete type and the default value where applicable. The choice rule from [0017](../../../docs/adr/0017-environment-variable-management.md): a value that is project-specific or varies per environment is **required** (its absence fails the build / server start); a universal framework-level value gets a **code default** in the schema.
 
 ### Question 5: Secret label
 
@@ -116,11 +116,11 @@ Follow up with free text for the concrete type and the default value where appli
   - 「Secret management required(本番は secret store から供給。平文コミット禁止)」
   - 「Secret management recommended(定期ローテーション推奨)」
 
-For either secret label, the value written into the committed env files is a **placeholder**, never the real secret — production values are supplied from the PaaS env / secret store ([0030](../../../docs/adr/0030-environment-variable-management.md)). Say this to the user rather than asking for the real value.
+For either secret label, the value written into the committed env files is a **placeholder**, never the real secret — production values are supplied from the PaaS env / secret store ([0017](../../../docs/adr/0017-environment-variable-management.md)). Say this to the user rather than asking for the real value.
 
 ### Question 6: Description
 
-Free text, in English: `env/README.md` is the English canonical, and its sibling `README.ja.md` mirror is synced from it in Step 3 ([0140](../../../docs/adr/0140-documentation-operations.md), the canonical language model). If the user answers in another language, translate it and surface the translation in the Step 2 plan for review before writing.
+Free text, in English: `env/README.md` is the English canonical, and its sibling `README.ja.md` mirror is synced from it in Step 3 ([0062](../../../docs/adr/0062-documentation-operations.md), the canonical language model). If the user answers in another language, translate it and surface the translation in the Step 2 plan for review before writing.
 
 - 「説明」
 - Notes 欄(任意) — Secret 管理 / 環境依存等の注記
@@ -144,13 +144,13 @@ Compute each exact insertion point by reading the existing patterns rather than 
 
 ### The purpose config module
 
-The purpose directory has a schema module and one or both runtime modules — `src/config/<purpose>/<purpose>.server.ts` and / or `<purpose>.client.ts` ([0030](../../../docs/adr/0030-environment-variable-management.md)). Question 3 picks the one this variable goes into.
+The purpose directory has a schema module and one or both runtime modules — `src/config/<purpose>/<purpose>.server.ts` and / or `<purpose>.client.ts` ([0017](../../../docs/adr/0017-environment-variable-management.md)). Question 3 picks the one this variable goes into.
 
 1. **Schema validator** — add or extend the named validator in `<purpose>.schema.ts`, using the schema library already used there. Required vs code default follows Question 4.
 2. **Environment schema entry** — import and call that validator in the explicit `z.object({...})` declaration in `src/config/environment.ts`.
 3. **Config value** — add the typed value in the chosen runtime module in the shape it already has: in a server module, a `#` private field and a getter, keeping its private constructor; in a client module, an exported constant. Never add a setter or expose a constructor/factory.
 
-Client-module specifics ([0030](../../../docs/adr/0030-environment-variable-management.md)): the value **must** be read by naming the variable with a string literal — `process.env["NEXT_PUBLIC_ANALYTICS_SITE_ID"]` — literally spelled out. Dot access would be substituted too, but `noPropertyAccessFromIndexSignature` fails it at typecheck. Dynamic indexing (any subscript that is not a string literal) and destructuring are forbidden because the build-time literal substitution does not apply to them.
+Client-module specifics ([0017](../../../docs/adr/0017-environment-variable-management.md)): the value **must** be read by naming the variable with a string literal — `process.env["NEXT_PUBLIC_ANALYTICS_SITE_ID"]` — literally spelled out. Dot access would be substituted too, but `noPropertyAccessFromIndexSignature` fails it at typecheck. Dynamic indexing (any subscript that is not a string literal) and destructuring are forbidden because the build-time literal substitution does not apply to them.
 
 Server-module specifics: `import "server-only"` is already at the top of the file; if it is missing, report that as a defect rather than silently adding a variable to an unguarded module.
 
@@ -189,7 +189,7 @@ Discover the fixture rather than assuming it: it is the file the purpose tests i
 
 ### Tests
 
-The testing approach for config is **env stub + factory regeneration** (`vi.stubEnv`) — [0030](../../../docs/adr/0030-environment-variable-management.md) 周辺ルール / [0090](../../../docs/adr/0090-testing-strategy.md). If config tests exist in the purpose directory, extend them in lockstep with the production change: a case asserting the new getter, and — for a required variable — a case asserting that its absence fails validation. If no config test file exists yet, skip this and state so explicitly in the Step 2 plan.
+The testing approach for config is **env stub + factory regeneration** (`vi.stubEnv`) — [0017](../../../docs/adr/0017-environment-variable-management.md) 周辺ルール / [0049](../../../docs/adr/0049-testing-strategy.md). If config tests exist in the purpose directory, extend them in lockstep with the production change: a case asserting the new getter, and — for a required variable — a case asserting that its absence fails validation. If no config test file exists yet, skip this and state so explicitly in the Step 2 plan.
 
 ## Step 2. Show the Plan and Confirm
 
@@ -225,7 +225,7 @@ pnpm typecheck  # the new getter and its type
 pnpm build      # build-time validation of the full schema (a missing required var fails here)
 ```
 
-Run the test script too if the project has one. `pnpm build` is the meaningful gate for this skill: it is where [0030](../../../docs/adr/0030-environment-variable-management.md)'s full-set validation actually executes.
+Run the test script too if the project has one. `pnpm build` is the meaningful gate for this skill: it is where [0017](../../../docs/adr/0017-environment-variable-management.md)'s full-set validation actually executes.
 
 If a command fails, surface the failure and stop. Do NOT roll back the edits — the user decides whether to fix forward.
 

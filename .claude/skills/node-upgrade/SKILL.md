@@ -106,7 +106,7 @@ Keep the backend prefix. Dropping it lets the registry pick the default backend,
 source the runtime comes from without the pin moving (ADR 0003).
 
 `mise.toml` is the single source of truth; no other file in this repository carries the Node version
-(no Dockerfile — [0011](../../../docs/adr/0011-no-docker.md)), so there is no propagation step.
+(no Dockerfile — [0006](../../../docs/adr/0006-no-docker.md)), so there is no propagation step.
 
 ## Step 3. Update the Local Node Environment (user task)
 

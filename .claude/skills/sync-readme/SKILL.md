@@ -30,7 +30,7 @@ This skill **MUST call `AskUserQuestion` immediately after invocation** to confi
 Do NOT read the file tree or write any file until these are confirmed.
 
 This skill always operates on the **canonical** README — the English file on the suffix-less path
-(ADR [0140](../../../docs/adr/0140-documentation-operations.md), the canonical language model).
+(ADR [0062](../../../docs/adr/0062-documentation-operations.md), the canonical language model).
 Never read or edit the sibling `README.ja.md` mirror here: it is synced afterwards by
 `canonicalize-doc` (Step 6), and a mirror is never an entry of the README that sits beside it.
 
@@ -64,7 +64,7 @@ Compare the README's documented entries against the actual entries:
 
 ## Repo Conventions
 
-- The canonical README is the English `README.md` on the suffix-less path; its Japanese mirror is the sibling `README.ja.md` (ADR 0140). Prose written into the canonical is English.
+- The canonical README is the English `README.md` on the suffix-less path; its Japanese mirror is the sibling `README.ja.md` (ADR 0062). Prose written into the canonical is English.
 - Preserve existing section ordering and styling (tables vs lists vs prose) unless the user explicitly asks to restructure.
 - Preserve existing prose that is still accurate. Do not rewrite for stylistic reasons — minimize churn.
 

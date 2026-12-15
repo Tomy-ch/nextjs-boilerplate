@@ -4,7 +4,7 @@
 
 # レンダリングの読み方
 
-この文書は、Next.js App Router のレンダリングについて**間違えやすいところ**だけを集めたものである。何をどこでレンダリングするかの方針は [ADR 0040](../adr/0040-routing-rendering-strategy.ja.md)（ルーティング / レンダリング戦略）が、コンポーネント内部の書き方は [ADR 0042](../adr/0042-react19-rendering-api.ja.md)（React 19 レンダリング API）が持つ。ここはその手前で、**用語の意味を取り違えたまま設計してしまうこと**を防ぐために置く。
+この文書は、Next.js App Router のレンダリングについて**間違えやすいところ**だけを集めたものである。何をどこでレンダリングするかの方針は [ADR 0019](../adr/0019-routing-rendering-strategy.ja.md)（ルーティング / レンダリング戦略）が、コンポーネント内部の書き方は [ADR 0021](../adr/0021-react19-rendering-api.ja.md)（React 19 レンダリング API）が持つ。ここはその手前で、**用語の意味を取り違えたまま設計してしまうこと**を防ぐために置く。
 
 判断に迷ったら ADR を優先する。この文書は説明であって規約ではない。
 
@@ -177,7 +177,7 @@ sequenceDiagram
 
 この性質から、次の使い分けが出る。
 
-- **本文の幅・順序が変わる出し分けには使わない**。hydration の前後で配置が動く。CSS の media query（Tailwind の `lg:` など）で行う（[ADR 0051](../adr/0051-styling-system.ja.md)）
+- **本文の幅・順序が変わる出し分けには使わない**。hydration の前後で配置が動く。CSS の media query（Tailwind の `lg:` など）で行う（[ADR 0026](../adr/0026-styling-system.ja.md)）
 - **押せる必要のある操作の有無にも使わない**。JavaScript が届くまで押せない操作ができる
 - **使ってよいのは、DOM を残したままでは成立しないもの**（focus trap など）と、**現れても位置が動かないもの**
 
@@ -229,13 +229,13 @@ Server Action の中で `redirect()` を呼ぶと、応答は「この URL へ�
 | レイヤー | デフォルト | 備考 |
 | --- | --- | --- |
 | `app/` の `page.tsx` / `layout.tsx` | Server | 薄いレイヤーに留め、取得と組み立ては `features` が持つ |
-| `app/**/route.ts` | サーバーのみ | HTTP のエンドポイント。[ADR 0025](../adr/0025-app-layer-elements.ja.md) |
+| `app/**/route.ts` | サーバーのみ | HTTP のエンドポイント。[ADR 0012](../adr/0012-app-layer-elements.ja.md) |
 | `features/` | 原則 Server。操作の要る部分だけ Client Island | アイランドは小さく切り、レイアウトシェルは Server のまま保つ |
 | `components/` | コンポーネントによる | 操作を持つコンポーネントは Client |
-| `capabilities/` | Client | ブラウザーの能力を購読する hook。[ADR 0022](../adr/0022-capabilities-kernel.ja.md) |
-| `stores/` | Client | 横断する client 状態。[ADR 0023](../adr/0023-stores-kernel.ja.md) |
+| `capabilities/` | Client | ブラウザーの能力を購読する hook。[ADR 0009](../adr/0009-capabilities-kernel.ja.md) |
+| `stores/` | Client | 横断する client 状態。[ADR 0010](../adr/0010-stores-kernel.ja.md) |
 | `adapters/server` | サーバーのみ | `server-only` を宣言している |
-| `adapters/client` | Client | 同一オリジンへの薄い取得。[ADR 0024](../adr/0024-adapters-server-client-split.ja.md) |
+| `adapters/client` | Client | 同一オリジンへの薄い取得。[ADR 0011](../adr/0011-adapters-server-client-split.ja.md) |
 
 **レイアウトシェルを Client にせず、アイランドを差す。** 横断的な操作を足したくなったとき、外枠そのものを `"use client"` にすると、外枠が import しているものが全部ブラウザーへ行く。外枠に props のスロットを開け、そこへ小さい Client Component を渡す形にすれば、外枠は Server のまま保てる。[`components/shell/app-shell`](../../src/components/shell/app-shell/) が `headerActions` / `sidebar` の口を持っているのはこのためである。
 
@@ -313,7 +313,7 @@ memoization が効いていない。
 
 | 語 | 意味 | 取り違え |
 | --- | --- | --- |
-| Error Boundary | 配下で投げられた例外を捕まえて代わりの表示を出す仕組み。`error.tsx` がこれにあたる | **Client Component でなければならない。** また production では Server Component から投げられた例外の本文が伏せられ、境界には汎用の文言と `digest` しか届かない（[ADR 0080](../adr/0080-error-handling.ja.md)） |
+| Error Boundary | 配下で投げられた例外を捕まえて代わりの表示を出す仕組み。`error.tsx` がこれにあたる | **Client Component でなければならない。** また production では Server Component から投げられた例外の本文が伏せられ、境界には汎用の文言と `digest` しか届かない（[ADR 0046](../adr/0046-error-handling.ja.md)） |
 
 ### ルーティングの残り
 
@@ -383,7 +383,7 @@ Next 16 では `cacheComponents: true` の 1 つに束ねられ、有効にす�
 
 #### このリポジトリは有効にしている
 
-`next.config.ts` に `cacheComponents: true` を書いている。したがって**このモデル**で動いており、取得は `use cache` を付けたものだけがプリレンダーへ入り、それ以外はダイナミックホールとして後から届く。判断と根拠は [ADR 0041](../adr/0041-cache-components-decision.ja.md) が持つ。
+`next.config.ts` に `cacheComponents: true` を書いている。したがって**このモデル**で動いており、取得は `use cache` を付けたものだけがプリレンダーへ入り、それ以外はダイナミックホールとして後から届く。判断と根拠は [ADR 0020](../adr/0020-cache-components-decision.ja.md) が持つ。
 
 有効にした結果、次の 3 つが実装の作法として効いてくる。
 
@@ -417,12 +417,12 @@ Next 16 では `cacheComponents: true` の 1 つに束ねられ、有効にす�
 
 | 語 | 判断の在り処 |
 | --- | --- |
-| Metadata | [ADR 0044](../adr/0044-seo-metadata-strategy.ja.md) |
-| Font Optimization / Image Optimization | [ADR 0045](../adr/0045-fonts-and-images.ja.md) |
-| Redirect / Rewrite | [ADR 0043](../adr/0043-middleware-policy.ja.md) |
-| Not Found | [ADR 0080](../adr/0080-error-handling.ja.md) |
-| Environment Variables | [ADR 0030](../adr/0030-environment-variable-management.ja.md) |
-| Import Aliases | [ADR 0027](../adr/0027-directory-structure.ja.md) |
+| Metadata | [ADR 0023](../adr/0023-seo-metadata-strategy.ja.md) |
+| Font Optimization / Image Optimization | [ADR 0024](../adr/0024-fonts-and-images.ja.md) |
+| Redirect / Rewrite | [ADR 0022](../adr/0022-middleware-policy.ja.md) |
+| Not Found | [ADR 0046](../adr/0046-error-handling.ja.md) |
+| Environment Variables | [ADR 0017](../adr/0017-environment-variable-management.ja.md) |
+| Import Aliases | [ADR 0014](../adr/0014-directory-structure.ja.md) |
 
 ## 自分で確かめる
 

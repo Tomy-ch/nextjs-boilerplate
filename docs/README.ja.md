@@ -26,12 +26,12 @@
    → [`adr/`](adr/)。却下した案が書けるなら確実にここ。「意図してやらない」も ADR ——
    ただし**再検討を始める条件を同じ本文に持つ**。条件は前提の変化（道具が備えた・標準が定めた）
    であって状態（件数が 0・いまは速い）ではなく、条件を書けない「やらない」は先送りである
-   （[0140](adr/0140-documentation-operations.ja.md)）
+   （[0062](adr/0062-documentation-operations.ja.md)）
 2. **次に同種のものが来たとき、どちらへ倒すかを答える基準か。複数のレイヤーやコンポーネントにまたがるか。**
    → [`design/`](design/README.ja.md)
 3. **「やったら違反」と機械的に言える形か。**
    → [`rules.md`](rules.ja.md)。根拠の ADR へリンクし、**何が守るか**（型 / lint / ゲート / テスト /
-   散文）を同じ場所に書く（[0144](adr/0144-decision-enforcement-pairing.ja.md)）。テストを書くとき・
+   散文）を同じ場所に書く（[0066](adr/0066-decision-enforcement-pairing.ja.md)）。テストを書くとき・
    レビューするときの規約は、分量の都合で [`testing-conventions.md`](testing-conventions.ja.md) に
    分けてあり、判定は同じ
 4. **1 つのレイヤー・feature の中で完結する責務・禁止・所有する状態の話か。**
@@ -75,7 +75,7 @@
 手順の文書（レイヤー README / `SKILL.md` / [`.makefiles/README.md`](../.makefiles/README.ja.md)）に理由を
 残すかは、もう 1 つの問いで決まる —— **それを読まなかった読み手が違う操作をするか。** しないなら
 それは理由であり、ADR が単独で持つ。手順側に置くのは挙動と使い方だけで、理由は
-`> Rationale: [NNNN](...)` の逆参照で済ませる（[0140](adr/0140-documentation-operations.ja.md)）。
+`> Rationale: [NNNN](...)` の逆参照で済ませる（[0062](adr/0062-documentation-operations.ja.md)）。
 
 ## デフォルトは「動かさない」
 
@@ -94,9 +94,9 @@
 - **一般化したら、元の場所は 1 行の参照へ畳む。** 残すのは、そのレイヤーに固有の分（綴りの形式・そのレイヤー
   だけの制約）だけである（[`rules.md`](rules.ja.md#comments)）
 - **親子の README は境界を持つ。** 子が自分の README を持つなら、親はその子を 1 行の digest と
-  参照リンクに留め、中身を再帰的に展開しない（[0140](adr/0140-documentation-operations.ja.md)）
+  参照リンクに留め、中身を再帰的に展開しない（[0062](adr/0062-documentation-operations.ja.md)）
 - **仕様書は契約・token・コンポーネントの語彙・規約・ADR を指すだけで、コピーしない**
-  （[0143](adr/0143-spec-driven-development.ja.md)）
+  （[0065](adr/0065-spec-driven-development.ja.md)）
 - **逆引きと手順の表は「どこを開くか」だけを持つ。** 基準を書き写した時点で古いバージョンが二重に残る
   （[`playbook.md`](playbook.ja.md)、[`tutorial/`](tutorial/README.ja.md) がこの形）
 
@@ -106,7 +106,7 @@
 
 | ノード | 問い | 時間的性質 |
 | --- | --- | --- |
-| [`adr/`](adr/) | **何を決め、何を却下したか** | 記録。本文を上書きしてよいかは [0140](adr/0140-documentation-operations.ja.md) が持つ |
+| [`adr/`](adr/) | **何を決め、何を却下したか** | 記録。本文を上書きしてよいかは [0062](adr/0062-documentation-operations.ja.md) が持つ |
 | [`design/`](design/README.ja.md) | **目の前の case をどう裁くか** | **育つ。** 基準が鋭くなるたび書き足す |
 | [`rules.md`](rules.ja.md) | **何をしたら違反か** | 強制可能な禁止だけ。判断の根拠は持たず、上の 2 つへリンクする |
 | [`tutorial/`](tutorial/README.ja.md) | **実際にどう書くのか** | 1 画面を端から端まで。**サンプルを消したあとの状態から始まる** |
@@ -141,9 +141,8 @@
 | 置き場 | 受け取らない理由 |
 | --- | --- |
 | [`playbook.md`](playbook.ja.md) | 逆引きのインデックスと、画面を作るときの作業順。どちらも「どこを開くか」を持つだけで、基準は指す先が持つ。行き先が増えたらインデックスを更新するだけ |
-| [`traceability.md`](traceability.ja.md) | 集計。自分でそう宣言している。規約の集計は `rules.md` から生成され、手で数えた件数を置かない（[0146](adr/0146-rule-reference-stability.ja.md)） |
-| [`adr/BACKLOG.md`](adr/BACKLOG.md) | 進捗ボード。決定も撤回条件も持たず、持つ ADR の本文を指す <!-- boilerplate-only:line --> |
-| [`portal/`](portal/) | 生成ビュー。生成器が書き直す。`docs/<dir>/` 直下の `*.md` はスキャンで自動発見され、載る位置は [`manifest.yaml`](portal/manifest.yaml) の `meta` が決める（[0141](adr/0141-portal-operations.ja.md)） |
+| [`traceability.md`](traceability.ja.md) | 集計。自分でそう宣言している。規約の集計は `rules.md` から生成され、手で数えた件数を置かない（[0068](adr/0068-rule-reference-stability.ja.md)） |
+| [`portal/`](portal/) | 生成ビュー。生成器が書き直す。`docs/<dir>/` 直下の `*.md` はスキャンで自動発見され、載る位置は [`manifest.yaml`](portal/manifest.yaml) の `meta` が決める（[0063](adr/0063-portal-operations.ja.md)） |
 | `plan/` | 過程の成果物。配布物ではない <!-- boilerplate-only:line --> |
 | `get-started/` | 手順。順序と人手の要る箇所しか持たず、テンプレートから作る前提が死ぬと使われなくなる |
 | [`screens.md`](spec/screens.ja.md) | サンプルの画面表。残す側の文書ではない <!-- sample:line --> |
@@ -151,7 +150,7 @@
 **canonical はサフィックス無しのパスに置く英語の文書であり、その日本語のミラーは兄弟の `<name>.ja.md`、
 canonical に追従する翻訳であって、別の置き場ではない。** サフィックスが名前空間であり、エージェントは
 `*.ja.md` を読まない。知識を探すのも、判定を当てるのも、書き換えるのも canonical に対して行い、ミラーは
-同じ変更でそれに追従する（[0140](adr/0140-documentation-operations.ja.md)）。
+同じ変更でそれに追従する（[0062](adr/0062-documentation-operations.ja.md)）。
 両方を読むと同じものを 2 回読むことになり、両方を書くと片方が遅れる。
 
 **開発の経緯・移行の履歴・「なぜ X から切り替えたか」は `.github/release/` が受け取る。**
@@ -185,11 +184,11 @@ canonical に追従する翻訳であって、別の置き場ではない。** �
   示さない
 - **ADR は `[NNNN](path)` の番号だけで指し、セクション番号を添えない。** セクションを足す・並べ替えると番号は綴りを
   変えずに別のセクションを指す。どのセクションかは相手のセクション名をコピーせず、**自分が使っている中身を要旨として書く**
-  （[0146](adr/0146-rule-reference-stability.ja.md)）
+  （[0068](adr/0068-rule-reference-stability.ja.md)）
 - **`rules.md` のセクションは見出しの直前の `<a id>` アンカーで指す。** 見出しから導いた slug は、訳したときと
   言い換えたときに消える（同 0146）
 - **他リポジトリの issue / PR は `redirect.github.com` を通す。** 素のリンクは上流へ取り消せない
-  痕跡を残す（[0159-1](adr/0159-1-cross-repository-references.ja.md)）
+  痕跡を残す（[0079](adr/0079-cross-repository-references.ja.md)）
 - **私的な文書のセクション番号（issue の要件 `§30`・計画の工程番号）を焼き込まない。** 読み手が解決
   できない。公開標準のセクション参照は可（[`rules.md`](rules.ja.md#comments)）
 

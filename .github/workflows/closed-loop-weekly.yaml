@@ -113,5 +113,5 @@ jobs:
             cat /tmp/closed-loop-weekly.txt
             echo '```'
             echo
-            echo '効いたかを決めるのはこの job ではない。保持 / 簡素化 / 撤回は人が決める（ADR 0160 決定 1）。'
+            echo '効いたかを決めるのはこの job ではない。保持 / 簡素化 / 撤回は人が決める（ADR 0080 決定 1）。'
           } >> "$GITHUB_STEP_SUMMARY"

@@ -17,7 +17,7 @@ Builds the outer frame of user-facing screens. It groups the header, navigation,
 
 ## Use Cases
 
-Use it once, in the layout of the user-facing route group. Where the layout shell is mounted is decided by [0026](../../../../docs/adr/0026-layout-shell-mount.md).
+Use it once, in the layout of the user-facing route group. Where the layout shell is mounted is decided by [0013](../../../../docs/adr/0013-layout-shell-mount.md).
 
 In a layout shell with no navigation at all (both `navItems` and `navSlot` empty), the header's `nav` itself is not placed. A landmark with no contents remains in assistive technology's list as an item with no destination.
 

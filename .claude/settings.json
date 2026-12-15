@@ -352,7 +352,11 @@
       "Bash(gh api *delete*)",
       "Bash(gh api *git/refs*)",
       "Bash(git merge --abort*)",
-      "Bash(agent-browser -q chat*)"
+      "Bash(agent-browser -q chat*)",
+      "Edit(AGENTS.md)",
+      "Edit(LICENSE)",
+      "Edit(.claude/settings.json)",
+      "Edit(docs/adr/*-*.md)"
     ],
     "ask": [
       "Bash(make branch-protection-apply *)",
@@ -372,10 +376,7 @@
       "Bash(pnpm exec chrome-devtools start --autoConnect*)",
       "Bash(pnpm exec chrome-devtools start --browserUrl*)",
       "Bash(pnpm exec chrome-devtools start --wsEndpoint*)",
-      "Bash(pnpm exec playwright cli attach*)",
-      "Edit(AGENTS.md)",
-      "Edit(LICENSE)",
-      "Edit(.claude/settings.json)"
+      "Bash(pnpm exec playwright cli attach*)"
     ]
   },
   "hooks": {

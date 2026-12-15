@@ -27,7 +27,7 @@
 ## 誤りの出し方
 
 **誤りを出すのは focus が外れた時点。focus が当たっている間は、表示を消す方向にだけ効かせる**
-（reward early, punish late。[0062](../../../../../adr/0062-form-input-validation.ja.md)）。
+（reward early, punish late。[0034](../../../../../adr/0034-form-input-validation.ja.md)）。
 
 | 操作 | 表示 |
 | --- | --- |
@@ -49,12 +49,12 @@
 ## 送信の結果
 
 成功しても画面を移さず、toast で伝える。フォームの文脈に留まる保存であるため
-（[0063](../../../../../adr/0063-mutation-result-notification.ja.md)）。
+（[0035](../../../../../adr/0035-mutation-result-notification.ja.md)）。
 
 ## パンくず
 
 `マイページ > プロフィール編集` を置く。global nav から 1 手で戻れない祖先を持つため
-（[0026](../../../../../adr/0026-layout-shell-mount.ja.md)）。
+（[0013](../../../../../adr/0013-layout-shell-mount.ja.md)）。
 
 ## カタログでの確認
 

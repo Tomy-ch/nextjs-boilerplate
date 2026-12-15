@@ -23,12 +23,12 @@ EC サンプルの画面と API の対応表。サンプルのバックエンド
 - 401 は「未ログイン / セッション切れ」として扱い、ログイン画面(U9、BFF route)へリダイレクト
 - 403 は「ログイン済みだが権限不足」。admin 系画面(A 系)で非 admin ユーザーがアクセスした場合に発生。UI 上は該当ボタン / 導線ごと出し分けるのが基本
 - 通貨: 商品の `price` は USD の decimal 文字列、購入集計の金額は USD セント整数である。`displayCurrency=JPY` を明示指定した時だけ `referenceAmount` が参考値として付与される。フロントは「参考」であることを表示上明示する
-- カート(U4)は **バックエンドが持つ**(`/v1/carts/me`)。未ログインでも使え、主体はゲストが `X-Cart-Session`、ログイン済みが Bearer で、両方あればログイン済みが優先される。**取得は明細ごとの再評価つき**で、買えない明細・値の変わった明細に `issues` が立ち、小計は `issues` が空の明細だけの合算(参考値)である。ログイン時のゲストからの引き継ぎは BFF が callback で起こす([ADR 0079](../adr/0079-auth-frontend-seam.ja.md))
+- カート(U4)は **バックエンドが持つ**(`/v1/carts/me`)。未ログインでも使え、主体はゲストが `X-Cart-Session`、ログイン済みが Bearer で、両方あればログイン済みが優先される。**取得は明細ごとの再評価つき**で、買えない明細・値の変わった明細に `issues` が立ち、小計は `issues` が空の明細だけの合算(参考値)である。ログイン時のゲストからの引き継ぎは BFF が callback で起こす([ADR 0045](../adr/0045-auth-frontend-seam.ja.md))
 - 画像は `POST /v1/products/images`(multipart)でアップロードし、backend が発行したオブジェクトキー(`products/{uuid}.{ext}`)を保存する。配信元は Garage の公開エンドポイントで、`next/image` の `remotePatterns` へ allowlist 登録する。**ワイルドカードは使わない**
 - 商品説明(description)は **リッチテキスト**(TipTap で作成)。表示側は必ず sanitizer を通す(生の `dangerouslySetInnerHTML` 直接使用は禁止。[実装規約](../rules.ja.md#security)の「`dangerouslySetInnerHTML` は原則禁止する」)
 - ページネーションは基本 **cursor 方式**。無限スクロール(増分取得)の画面とページ送り相当の画面が混在するので、画面ごとの実装パターンに注意
 - Idempotency-Key が必要な書き込みは購入作成(U6)と問い合わせの投稿・回答(U13 / A10)である。どちらも自然キーを持たず、応答が届かなかっただけの再送が 2 件目になるため、二重送信防止として実装すること。クーポンの発行(1 人へ・一括)、キャンペーンコードによるクーポンの受け取り、キャンペーンの定義は、契約そのものがキーを必須にしている(理由は `IdempotencyKeyRequiredParam` が持つ)
-- **長寿命接続(SSE)はブラウザーが backend へ直接開く**。取得の中継とは経路が別で、`EventSource` は任意のヘッダーを載せられないため、資格情報は BFF が発券する短命 ticket を query に載せる。整列・重複排除・張り直し・打ち切りの判断は `adapters/client/stream` が持ち、画面は受け取った event を畳み込むだけにする([ADR 0074](../adr/0074-runtime-communication-seam.ja.md))
+- **長寿命接続(SSE)はブラウザーが backend へ直接開く**。取得の中継とは経路が別で、`EventSource` は任意のヘッダーを載せられないため、資格情報は BFF が発券する短命 ticket を query に載せる。整列・重複排除・張り直し・打ち切りの判断は `adapters/client/stream` が持ち、画面は受け取った event を畳み込むだけにする([ADR 0040](../adr/0040-runtime-communication-seam.ja.md))
 
 ---
 

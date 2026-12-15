@@ -57,7 +57,7 @@
 
 **原典へ届かなかったとき、判定は「No difference」ではない。**その行を未読として報告し、何を試したかを
 述べ、前の判定を日付ごと残す。読めなかった原典は、同意した原典ではない
-（[0157](../../../docs/adr/0157-inspection-declaration-discipline.ja.md)）。
+（[0076](../../../docs/adr/0076-inspection-declaration-discipline.ja.md)）。
 
 ## 手順 2. 対ごとに 3 値のどれかを付ける
 
@@ -71,7 +71,7 @@
 （`scripts/interpretations.gate.test.ts`）はこれ以外の文言を受け付けない。
 
 **後ろの 2 つを分けることが、このインベントリの全部である。**標準から外れること自体は欠陥ではない ——
-ADR [0010](../../../docs/adr/0010-standards-and-non-lockin.ja.md) が在るのは、準拠が義務ではなく
+ADR [0005](../../../docs/adr/0005-standards-and-non-lockin.ja.md) が在るのは、準拠が義務ではなく
 判断だからである。欠陥なのは、**誰も知らないまま外れていること**である。
 
 だから「Undeclared difference」に着いたら、宣言が探していない場所に在らないかをもう一度見る —— 設定ファイル
@@ -112,7 +112,7 @@ type-case を課さない」は道具の挙動を述べているだけで、**�
   主張することになる。
 - 原典へ届かなかった行は、前の判定**と前の日付**を保つ。
 - インベントリは英語の canonical で、その日本語ミラー `upstream-interpretations.ja.md` がそれに追従する
-  （[0140](../../../docs/adr/0140-documentation-operations.ja.md) の canonical 言語モデル）。ミラーは手で直さず、同じ変更で
+  （[0062](../../../docs/adr/0062-documentation-operations.ja.md) の canonical 言語モデル）。ミラーは手で直さず、同じ変更で
   `canonicalize-doc` へ連鎖させて同期する。本スキルが書くのは英語の判定だけで、ミラーはその日本語訳
   （差異なし / 差異あり / 逸脱宣言あり）を持ち、そこへ入れるのは同期の仕事である。ミラーが canonical と
   同じ行数を保っていることはゲートが見る。

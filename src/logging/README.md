@@ -19,15 +19,15 @@ The kernel that provides structured logging. It imports neither configuration va
 ## Structure
 
 - `logger.ts` defines only the contracts the application depends on: `Logger`, additional fields, the trace extractor, and the output sink. **It does not declare `server-only`** — it holds only contracts and a table of names and exposes no Pino types, so it may enter the browser-side bundle.
-- `logger.ts` also holds the names of the fields to redact (`authorization` / `cookie` / `password` / `token`). **Both logs and spans consult this one table** — [0081](../../docs/adr/0081-observability-logging.md) requires the same redaction on both, and if the table split in two, only one side would loosen. On the span side it is applied by the relay in `adapters/server/telemetry`.
+- `logger.ts` also holds the names of the fields to redact (`authorization` / `cookie` / `password` / `token`). **Both logs and spans consult this one table** — [0047](../../docs/adr/0047-observability-logging.md) requires the same redaction on both, and if the table split in two, only one side would loosen. On the span side it is applied by the relay in `adapters/server/telemetry`.
 - `pino.server.ts` implements JSON stdout output with Pino. It replaces fields matching the table above with `[REDACTED]`, case-insensitively. This is the only file that knows Pino.
 - `logging.server.ts` initializes the in-process singleton once, with the configuration injected from the boot boundary. Application server-side code uses `getLogger()` and does not import Pino directly. It also holds `reportQuietly()`, which keeps a recording failure from propagating to the caller (see "Shape on the Writing Side" below).
 
-When the injected trace extractor returns a valid span at log time, `trace_id` and `span_id` are attached to the structured fields automatically. **Callers cannot pass these two** — `LogFields` rejects them by type. Correlation is taken from the execution context, not passed explicitly by the caller (the ctx-native stance of [0081](../../docs/adr/0081-observability-logging.md)). The same normalized record is also passed to the injected sink when needed. Sending to OTLP Logs is done by observability implementing this sink, and no dependency from logging to observability is created.
+When the injected trace extractor returns a valid span at log time, `trace_id` and `span_id` are attached to the structured fields automatically. **Callers cannot pass these two** — `LogFields` rejects them by type. Correlation is taken from the execution context, not passed explicitly by the caller (the ctx-native stance of [0047](../../docs/adr/0047-observability-logging.md)). The same normalized record is also passed to the injected sink when needed. Sending to OTLP Logs is done by observability implementing this sink, and no dependency from logging to observability is created.
 
 ### The Field Name Table
 
-The names of structured fields are held in one place, `LogFieldKey` in `logger.ts` (the log key table [0081](../../docs/adr/0081-observability-logging.md) asks for). If an item with the same meaning were recorded under different names by different callers, the backend could no longer query it as one question. `LogFields` types the names in the table.
+The names of structured fields are held in one place, `LogFieldKey` in `logger.ts` (the log key table [0047](../../docs/adr/0047-observability-logging.md) asks for). If an item with the same meaning were recorded under different names by different callers, the backend could no longer query it as one question. `LogFields` types the names in the table.
 
 - `trace_id` / `span_id` cannot be passed. The logger attaches them from the running span
 - `cause` accepts only a string (the reason is in "Shape on the Writing Side" below)
@@ -42,7 +42,7 @@ A line holds the `level` / `time` / `msg` that Pino adds, the caller's fields, a
 
 ### Level words are the same in three places
 
-The `LogLevel` values (`debug` / `info` / `warn` / `error`) are at once the method names of `Logger`, the lookup target for Pino's method names (`this.#logger[level]`), and the key the OTLP sink uses to look up severity. [0081](../../docs/adr/0081-observability-logging.md) fixes the set of levels at four, and changing a word presupposes that the three places stay aligned on the same word.
+The `LogLevel` values (`debug` / `info` / `warn` / `error`) are at once the method names of `Logger`, the lookup target for Pino's method names (`this.#logger[level]`), and the key the OTLP sink uses to look up severity. [0047](../../docs/adr/0047-observability-logging.md) fixes the set of levels at four, and changing a word presupposes that the three places stay aligned on the same word.
 
 ## Shape on the Writing Side
 
@@ -61,7 +61,7 @@ try {
 ```
 
 - **The cause of a failure goes in `cause` as a string.** Putting an `Error` as is becomes `{}` in the OTLP sink (the reason is in [Observability](../../docs/design/observability.md#putting-an-error-or-a-date-straight-into-a-field-leaves-it-empty), "Putting an `Error` or a `Date` straight into a field leaves it empty"). Items that have a name in the official semconv (`exception.type` / `exception.message` / `exception.stacktrace` / `http.route`) use that name.
-- **Choose the level along the line [0080](../../docs/adr/0080-error-handling.md) draws, and record the same failure only once, at the boundary.**
+- **Choose the level along the line [0046](../../docs/adr/0046-error-handling.md) draws, and record the same failure only once, at the boundary.**
 - **Keep fields flat.** Only top-level field names are redacted; names inside nested objects are not checked. The sink, on the other hand, sends nested values recursively. Names that carry secrets go at the top level.
 - **Do not use `console.*`.** Biome's `noConsole` checks this ([0002](../../docs/adr/0002-formatter-linter.md)).
 
@@ -88,15 +88,15 @@ The injected logger is stored not in a module variable but on `globalThis`, keye
 
 | Criterion | How It Is Judged | Basis |
 | --- | --- | --- |
-| `forbidden: business-logic` — holds no business logic | violation | [0021](../../docs/adr/0021-frontend-responsibility.md), the fourth of its acceptance criteria for kernels |
-| `forbidden: direct-config-access` — does not import `config` and does not read `process.env`. Settings are received by injection from the boot boundary | violation | The prohibitions in [0081](../../docs/adr/0081-observability-logging.md). Machine: ESLint boundaries and `NODE_RUNTIME_ACCESS` in `architecture.ts` |
+| `forbidden: business-logic` — holds no business logic | violation | [0008](../../docs/adr/0008-frontend-responsibility.md), the fourth of its acceptance criteria for kernels |
+| `forbidden: direct-config-access` — does not import `config` and does not read `process.env`. Settings are received by injection from the boot boundary | violation | The prohibitions in [0047](../../docs/adr/0047-observability-logging.md). Machine: ESLint boundaries and `NODE_RUNTIME_ACCESS` in `architecture.ts` |
 | Application server-side code uses `getLogger()` and does not import Pino directly | violation if `pino` is imported outside `pino.server.ts` | This README, "Structure" |
-| The table of names to redact is the single one in `logger.ts`, and both logs and spans consult it | violation if a table of names to redact exists elsewhere | This README, "Structure" / [0081](../../docs/adr/0081-observability-logging.md) |
+| The table of names to redact is the single one in `logger.ts`, and both logs and spans consult it | violation if a table of names to redact exists elsewhere | This README, "Structure" / [0047](../../docs/adr/0047-observability-logging.md) |
 | Recording inside an operation whose success or failure is visible to users is wrapped in `reportQuietly()` | suggestion (whether an operation's outcome is visible to users is not determined by the shape of the call) | This README, "Shape on the Writing Side" / [Observability](../../docs/design/observability.md#getlogger-throws-before-initialization), "`getLogger()` throws before initialization" |
-| Injections from the boot boundary are not stored in module variables | suggestion (the path of the assigned value is not determined by the shape of the declaration) | The prohibitions in [0081](../../docs/adr/0081-observability-logging.md) |
+| Injections from the boot boundary are not stored in module variables | suggestion (the path of the assigned value is not determined by the shape of the declaration) | The prohibitions in [0047](../../docs/adr/0047-observability-logging.md) |
 
 ## Related ADRs
 
-- [0021](../../docs/adr/0021-frontend-responsibility.md) — The layer line: do not import config, receive injections from the boot boundary
-- [0080](../../docs/adr/0080-error-handling.md) — Error log levels (5xx = error / 4xx = warn), and recording only once at the boundary
-- [0081](../../docs/adr/0081-observability-logging.md) — The vendor-neutral policy of structured logs, redaction, and converging on OTLP
+- [0008](../../docs/adr/0008-frontend-responsibility.md) — The layer line: do not import config, receive injections from the boot boundary
+- [0046](../../docs/adr/0046-error-handling.md) — Error log levels (5xx = error / 4xx = warn), and recording only once at the boundary
+- [0047](../../docs/adr/0047-observability-logging.md) — The vendor-neutral policy of structured logs, redaction, and converging on OTLP

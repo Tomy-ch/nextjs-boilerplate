@@ -21,7 +21,7 @@ function rowFor(body: string | undefined, label: string): string | undefined {
 /** どちらのコメントも最後に置く断り。 */
 const NOT_A_GATE = [
   "**これはゲートではありません。** どれも付けずに merge できます。全数は保護ブランチへの",
-  "merge と日次で回り（ADR 0091 §3）、`develop` / `staging` / `production` を base とする PR",
+  "merge と日次で回り（ADR 0050 §3）、`develop` / `staging` / `production` を base とする PR",
   "では 3 つとも必ず回ります。",
 ].join("\n");
 

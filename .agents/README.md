@@ -13,7 +13,7 @@ that removing a record touches the configuration along with it.
 | `purity-sweep/` | The purity-sweep ledger and its lookup hook. See below <!-- boilerplate-only:line --> |
 | `closed-loop/` | Marks for development windows. See below |
 | `doc-router/` | Names the document that governs the path about to be edited. See below |
-| `private/` | Machine-local index (untracked). A regenerable cache; losing it costs nothing. What goes here follows how [0160](../docs/adr/0160-agent-environment-loop.md) allocates where state lives (only a regenerable cache is kept machine-local) |
+| `private/` | Machine-local index (untracked). A regenerable cache; losing it costs nothing. What goes here follows how [0080](../docs/adr/0080-agent-environment-loop.md) allocates where state lives (only a regenerable cache is kept machine-local) |
 
 ## Common Conventions for the Mechanisms Here
 
@@ -22,7 +22,7 @@ hook**. That the three share one shape is no coincidence: they follow the conven
 and a fourth one takes the same shape.
 
 - **Write them in shell and put the main body in `scripts/`.** Being called from a hook, they must always answer immediately and run before
-  dependencies are installed, so they fall under the exception in [0159](../docs/adr/0159-script-structure.md) that keeps
+  dependencies are installed, so they fall under the exception in [0078](../docs/adr/0078-script-structure.md) that keeps
   hook-invoked tools in shell. What lives here is only **the launch discipline** (never block, never run twice,
   accept the hook payload); work that needs a reader, such as tallying or sending, is held by
   `scripts/<tool>/` as TypeScript.
@@ -120,8 +120,8 @@ to repair a broken line left by a failed run.
 ## `closed-loop/`
 
 Marks **the boundaries between phases of a development window**. What a window is, and why it is neither a session, a commit, nor a PR, is
-owned by [0161](../docs/adr/0161-development-window-as-feedback-unit.md); what it is measured for is owned by
-[0160](../docs/adr/0160-agent-environment-loop.md).
+owned by [0081](../docs/adr/0081-development-window-as-feedback-unit.md); what it is measured for is owned by
+[0080](../docs/adr/0080-agent-environment-loop.md).
 
 | File | Role |
 | --- | --- |
@@ -162,9 +162,9 @@ the window's own end, making intervals impossible to compute. Only the two termi
 and an "open" marks by the act of opening itself. **"Look-only" paths (listing, diagnostics) do not create windows** — otherwise empty windows
 nobody marked would remain in the reports forever.
 
-**Re-measurement is run by a weekly Actions workflow** (`.github/workflows/closed-loop-weekly.yaml`). [0160](../docs/adr/0160-agent-environment-loop.md) treats observation through re-measurement as one cycle and re-measurement as a phase that cannot be skipped, and **a phase that relies on a human remembering is a phase that gets skipped**. Only the observations written in the issue are read, and the records never leave the local machine (the same ADR's decision to limit reading records to this repository's share). Only folding is triggered explicitly by a human from a terminal — when an unintended fold happens, an unattended run has nobody to notice it.
+**Re-measurement is run by a weekly Actions workflow** (`.github/workflows/closed-loop-weekly.yaml`). [0080](../docs/adr/0080-agent-environment-loop.md) treats observation through re-measurement as one cycle and re-measurement as a phase that cannot be skipped, and **a phase that relies on a human remembering is a phase that gets skipped**. Only the observations written in the issue are read, and the records never leave the local machine (the same ADR's decision to limit reading records to this repository's share). Only folding is triggered explicitly by a human from a terminal — when an unintended fold happens, an unattended run has nobody to notice it.
 
-Findings are **not kept in the repository; the issue tracker holds them** ([0160](../docs/adr/0160-agent-environment-loop.md)'s decision not to keep the authority for findings in the repository). `send.sh` hands over, at session
+Findings are **not kept in the repository; the issue tracker holds them** ([0080](../docs/adr/0080-agent-environment-loop.md)'s decision not to keep the authority for findings in the repository). `send.sh` hands over, at session
 start, the windows that are closed but not yet delivered — communicating from a session that is about to end would hang somewhere nobody
 is watching. A context discard closes the window and triggers `SessionStart` at the same time, so in practice
 it is sent almost immediately at every boundary. Sending runs detached in the background, and the absence of `pnpm` and an authenticated `gh` is
@@ -199,9 +199,9 @@ is placed after them in the tool's own words.
 The decisions the mechanisms here follow. **Shell comments do not point at ADRs directly; they trace this section**
 ([docs/rules.md](../docs/rules.md#comments)).
 
-- [0159](../docs/adr/0159-script-structure.md) — the exception that keeps what is called from hooks in shell, and putting the main body in `scripts/`
-- [0160](../docs/adr/0160-agent-environment-loop.md) — what is measured for / where marks live / how far records may be read
-- [0161](../docs/adr/0161-development-window-as-feedback-unit.md) — that the unit is the window, and that marks come first and records are a supplement
+- [0078](../docs/adr/0078-script-structure.md) — the exception that keeps what is called from hooks in shell, and putting the main body in `scripts/`
+- [0080](../docs/adr/0080-agent-environment-loop.md) — what is measured for / where marks live / how far records may be read
+- [0081](../docs/adr/0081-development-window-as-feedback-unit.md) — that the unit is the window, and that marks come first and records are a supplement
 
 ## About Editing
 

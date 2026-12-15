@@ -3,7 +3,7 @@
 # Portal Manifest Sync
 
 このスキルは、ドキュメントポータルの構造の単一ソースである
-[`docs/portal/manifest.yaml`](../../../docs/portal/manifest.yaml)（[ADR 0141](../../../docs/adr/0141-portal-operations.ja.md)）を、
+[`docs/portal/manifest.yaml`](../../../docs/portal/manifest.yaml)（[ADR 0063](../../../docs/adr/0063-portal-operations.ja.md)）を、
 ディスク上の実在する README と、それを読む生成スクリプトの双方に突き合わせて監査します。
 
 canonical は同じディレクトリの `SKILL.md`（英語）です。規約の正はそちらで、この訳は参考です。
@@ -29,7 +29,7 @@ canonical は同じディレクトリの `SKILL.md`（英語）です。規約�
 ### 1. manifest は手引きであって辞書ではない
 
 portal は人間が読むキュレーション済みの叙述です。未登録の README は **drift ではなく**、キュレーション
-判断待ちの候補です（ADR 0141）。一括追加はキュレーションを壊し、概念の流れをコンポーネント単位のノイズで埋めます。
+判断待ちの候補です（ADR 0063）。一括追加はキュレーションを壊し、概念の流れをコンポーネント単位のノイズで埋めます。
 
 ### 2. 答えの一部は既に 2 つの生成スクリプトが持っている
 
@@ -53,7 +53,7 @@ portal は人間が読むキュレーション済みの叙述です。未登録�
   並べるとレポートが読めなくなります
 - **ミラーが未登録の、登録済み canonical。** README のペアは 2 つのエントリとして公開します ——
   `src: X/README.md` → `dst: …/<name>.md` と `src: X/README.ja.md` → `dst: …/<name>.ja.md`
-  （[0140](../../../docs/adr/0140-documentation-operations.ja.md) / [0141](../../../docs/adr/0141-portal-operations.ja.md)）。
+  （[0062](../../../docs/adr/0062-documentation-operations.ja.md) / [0063](../../../docs/adr/0063-portal-operations.ja.md)）。
   canonical が登録済みで、存在するミラーが未登録なら、portal はそのページを片方の言語でしか出しません。
   これは**直すべき drift** であって、キュレーション候補ではありません —— キュレーションの判断は
   canonical について既に下されています
@@ -213,7 +213,7 @@ stale の削除はたいてい安全ですが、それでも確認します —�
 推定した section と `dst` を提示し、確認を取ってから適用します —— README がミラーを持つならペアの両エントリを。
 
 YAML は**その場で**編集します —— 対象 section の最後のエントリを見つけ、同じインデントでその後ろへエントリの 2 行
-（ペアなら 4 行。ミラーは canonical の直後）を挿入します。文書全体を書き直さないこと。manifest のコメントは ADR 0141 の根拠を持っており、
+（ペアなら 4 行。ミラーは canonical の直後）を挿入します。文書全体を書き直さないこと。manifest のコメントは ADR 0063 の根拠を持っており、
 往復させると落ちます。
 
 **`meta.subgroups` を持つ section への追加は、新しい guide id をどれかの subgroup の items へ載せるまで
@@ -230,7 +230,7 @@ git status --porcelain docs/portal
 ```
 
 前 2 つは、新しい `⚠` 行を出さずに成功する必要があります。最後は何も出力しない必要があります ——
-生成される `docs/portal/guides/**` と `docs/portal/docs.json` は追跡外（ADR 0141: 生成物は配信時に
+生成される `docs/portal/guides/**` と `docs/portal/docs.json` は追跡外（ADR 0063: 生成物は配信時に
 組み立て、追跡しない）なので、そこに何か現れたら、書いてはいけないものが書かれたということです。
 
 manifest の差分を見せて終わります。このスキルはコミットしません。必要なら `/commit` へ繋いでください。

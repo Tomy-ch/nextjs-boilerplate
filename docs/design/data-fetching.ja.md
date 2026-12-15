@@ -4,7 +4,7 @@
 
 # 取得と契約
 
-ブラウザーから BFF（同一オリジンの `/api/*`）へ、BFF からバックエンドへ、値がどのエンドポイントを通って画面へ届くかを通しで説明する。**この文書が担うのは通り道の説明**であり、何を選んだかは ADR が持つ —— fetch wrapper の責務は [ADR 0071](../adr/0071-bff-api-integration.ja.md)、生成物の扱いは [ADR 0072](../adr/0072-api-type-generation.ja.md)、分類とキャッシュの境界は [ADR 0112](../adr/0112-data-classification-cache-boundary.ja.md)。レンダリングとキャッシュの語彙（memoization / Data Cache / `use cache`）は [rendering.md](rendering.ja.md) が持ち、ここでは取得エンドポイントから見た形だけを扱う。
+ブラウザーから BFF（同一オリジンの `/api/*`）へ、BFF からバックエンドへ、値がどのエンドポイントを通って画面へ届くかを通しで説明する。**この文書が担うのは通り道の説明**であり、何を選んだかは ADR が持つ —— fetch wrapper の責務は [ADR 0037](../adr/0037-bff-api-integration.ja.md)、生成物の扱いは [ADR 0038](../adr/0038-api-type-generation.ja.md)、分類とキャッシュの境界は [ADR 0056](../adr/0056-data-classification-cache-boundary.ja.md)。レンダリングとキャッシュの語彙（memoization / Data Cache / `use cache`）は [rendering.md](rendering.ja.md) が持ち、ここでは取得エンドポイントから見た形だけを扱う。
 
 判断に迷ったら ADR を優先する。この文書は説明であって規約ではない。
 
@@ -102,7 +102,7 @@ export const getEntry = cache(async (id: EntryId): Promise<Entry> => {
 変換の中で起きていることを 3 つ押さえる。
 
 - **日時は文字列のまま出さない。** 契約は ISO 文字列で運ぶが、内層が受け取るのは `Date` である。逆向き（送るとき）は `toISOString()` へ戻す
-- **識別子は brand を付けてから出す。** `string` のまま内層へ渡すと、別の資源の識別子と取り違えても型が通る（[ADR 0029](../adr/0029-type-design-discipline.ja.md)）
+- **識別子は brand を付けてから出す。** `string` のまま内層へ渡すと、別の資源の識別子と取り違えても型が通る（[ADR 0016](../adr/0016-type-design-discipline.ja.md)）
 - **契約の enum は `satisfies` で生成スキーマに照らす。** 並び順の候補のように画面が名指しする値を、生成型から `z.infer` した型に対して `satisfies` で固定しておくと、契約から値が消えた日に型エラーになる。手で書き写した一覧は再生成しても黙って古いままになる
 
 **逆向きの検証もエンドポイントが持つ。** URL から来た検索条件は、生成された `...QueryParams` スキーマで照らしてから送る。URL の値は常に文字列なので、契約が整数・真偽値・配列で宣言しているキーだけを先に型へ直し、読めない綴りは文字列のまま zod へ落として「契約を外れたキー」として返す。範囲外の値をデフォルトへ丸めると、絞り込んだつもりの一覧が絞り込まれずに出る。
@@ -214,7 +214,7 @@ hook の側で押さえるのは 3 つ。
 
 ## データ分類が取得エンドポイントに付く
 
-分類は値ではなく**エンドポイント**に付く。`createHttpClient` は `scope` を必ず受け取り、分類ごとに受け取れる引数が型として変わる（[ADR 0112](../adr/0112-data-classification-cache-boundary.ja.md)）。
+分類は値ではなく**エンドポイント**に付く。`createHttpClient` は `scope` を必ず受け取り、分類ごとに受け取れる引数が型として変わる（[ADR 0056](../adr/0056-data-classification-cache-boundary.ja.md)）。
 
 | `scope` | client が持てるもの | 要求が持てるもの | 型として持たないもの |
 | --- | --- | --- | --- |
@@ -230,11 +230,11 @@ hook の側で押さえるのは 3 つ。
 
 **client へ渡してはいけないものを登録するエンドポイントは別にある。** [`server/taint/taint.ts`](../../src/adapters/server/taint/taint.ts) の `taintObjectReference` / `taintUniqueValue` で、登録しているのは session の記録（Access Token を持つ object）と署名鍵だけである。取得エンドポイントで PII を含む取得結果を汚す形は [`adapters/README.md`](../../src/adapters/README.ja.md) が参照実装として示しているが、**同梱のエンドポイントでそれを呼んでいるものは無い**。
 
-段の全体（型 / lint / framework / 取得時の関門 / taint / 応答ヘッダー）は、関所を一箇所に集めず段として置くと決めた [0112](../adr/0112-data-classification-cache-boundary.ja.md) の表が持ち、ここでは再掲しない。
+段の全体（型 / lint / framework / 取得時の関門 / taint / 応答ヘッダー）は、関所を一箇所に集めず段として置くと決めた [0056](../adr/0056-data-classification-cache-boundary.ja.md) の表が持ち、ここでは再掲しない。
 
 ## 購読はこの通り道に無い
 
-wrapper は**単発の往復**だけを扱う。締切・再試行・遮断はどれも「1 つの応答を待つ」前提で組まれており、長寿命の接続には当てはまらない。server → client の push（SSE / WebSocket）の家は `adapters/client` と決まっており（[ADR 0074](../adr/0074-runtime-communication-seam.ja.md)）、**購読 adapter は `src/adapters/client/stream/` に実体を持つ**。契約（ticket の扱い・event の粒度・到達順・mock の線引き）は ADR 0074 が主題として持ち、実装の在り処と落とし穴は[購読と配信](realtime-delivery.ja.md)が持つ。
+wrapper は**単発の往復**だけを扱う。締切・再試行・遮断はどれも「1 つの応答を待つ」前提で組まれており、長寿命の接続には当てはまらない。server → client の push（SSE / WebSocket）の家は `adapters/client` と決まっており（[ADR 0040](../adr/0040-runtime-communication-seam.ja.md)）、**購読 adapter は `src/adapters/client/stream/` に実体を持つ**。契約（ticket の扱い・event の粒度・到達順・mock の線引き）は ADR 0040 が主題として持ち、実装の在り処と落とし穴は[購読と配信](realtime-delivery.ja.md)が持つ。
 
 ## 間違えやすいところ
 
@@ -316,12 +316,12 @@ curl -s -i 'http://localhost:3000/api/<資源>?first=abc' | head -20
 
 ## 関連する ADR
 
-- [0024](../adr/0024-adapters-server-client-split.ja.md) — `adapters` の server / client 分割と、client 側の外部接続境界
-- [0029](../adr/0029-type-design-discipline.ja.md) — 境界で 1 度だけ parse する規律、branded id、`satisfies`、部分更新の正規化
-- [0070](../adr/0070-backend-role-separation.ja.md) — 契約の canonical はバックエンド、response の検証はフロントが最後の砦
-- [0071](../adr/0071-bff-api-integration.ja.md) — fetch wrapper の resilience、エラー正規化の境界、キャッシュの所有レイヤー
-- [0072](../adr/0072-api-type-generation.ja.md) — 契約の取り込み、生成物の置き場と do-not-edit、drift ゲート、`limits.ts`
-- [0073](../adr/0073-pagination-fetch-boundary.ja.md) — cursor デフォルト、増分取得の所有者、401 を続きの失敗に畳まないこと
-- [0074](../adr/0074-runtime-communication-seam.ja.md) — 往復モデルの外側にある購読 seam（非同梱）
-- [0080](../adr/0080-error-handling.ja.md) — 分類と status の対応表、本文から読むもの、補助的な値の degrade
-- [0112](../adr/0112-data-classification-cache-boundary.ja.md) — 分類をエンドポイントに持たせること、段としての関所、資格情報の解決規約
+- [0011](../adr/0011-adapters-server-client-split.ja.md) — `adapters` の server / client 分割と、client 側の外部接続境界
+- [0016](../adr/0016-type-design-discipline.ja.md) — 境界で 1 度だけ parse する規律、branded id、`satisfies`、部分更新の正規化
+- [0036](../adr/0036-backend-role-separation.ja.md) — 契約の canonical はバックエンド、response の検証はフロントが最後の砦
+- [0037](../adr/0037-bff-api-integration.ja.md) — fetch wrapper の resilience、エラー正規化の境界、キャッシュの所有レイヤー
+- [0038](../adr/0038-api-type-generation.ja.md) — 契約の取り込み、生成物の置き場と do-not-edit、drift ゲート、`limits.ts`
+- [0039](../adr/0039-pagination-fetch-boundary.ja.md) — cursor デフォルト、増分取得の所有者、401 を続きの失敗に畳まないこと
+- [0040](../adr/0040-runtime-communication-seam.ja.md) — 往復モデルの外側にある購読 seam（非同梱）
+- [0046](../adr/0046-error-handling.ja.md) — 分類と status の対応表、本文から読むもの、補助的な値の degrade
+- [0056](../adr/0056-data-classification-cache-boundary.ja.md) — 分類をエンドポイントに持たせること、段としての関所、資格情報の解決規約

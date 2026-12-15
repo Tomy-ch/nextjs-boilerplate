@@ -27,7 +27,7 @@ never names a hotfix. Take `--base=<ref>` from a person.
 
 ## Do not rebase
 
-Beyond being a convention of [0150](../../docs/adr/0150-git-workflow.md), a rebase does real damage to append-only files
+Beyond being a convention of [0069](../../docs/adr/0069-git-workflow.md), a rebase does real damage to append-only files
 (registry tables, inventories) — the same content re-lands under a different hash and reads as two independent
 additions.
 

@@ -56,7 +56,7 @@ editing and restocking remain.
 ## Status Colors
 
 **Color is only layered on the status name; color alone is never the distinction.** The badge shows the status name as is
-([0100](../../../../adr/0100-accessibility-target.md)). The categories and their assignment are held by
+([0051](../../../../adr/0051-accessibility-target.md)). The categories and their assignment are held by
 [`page.function.md`](page.function.md).
 
 **Only discontinued products are shown with inverted lightness, differentiated on an axis separate from the category colors.** Placed
@@ -87,7 +87,7 @@ pressed makes it impossible to tell whether there was no response or the result 
 **There are two sets of category, status and discontinuation inputs, switched by CSS bands.** On wide bands they are always shown above the table;
 on narrow bands they open in an overlay from a control at the bottom of the screen. Doing a position-changing switch with a
 JavaScript width check cannot be decided on the server, so the layout shifts before and after hydration
-([0051](../../../../adr/0051-styling-system.md)).
+([0026](../../../../adr/0026-styling-system.md)).
 
 **The search field stays in the same place at every width.** Its trigger is the same on either band, and putting it inside the
 overlay would create a shape where the same condition can be confirmed from two places.

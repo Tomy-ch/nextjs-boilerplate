@@ -29,19 +29,19 @@
 ## Step 0. backend 別の検疫のウィンドウを解決する
 
 **ウィンドウは単一の数値ではなく、この文書が決めるものでもない。** ADR
-[0110](../../../docs/adr/0110-security-operations.ja.md) が backend ごとに定めている。ウィンドウが追うのは
+[0054](../../../docs/adr/0054-security-operations.ja.md) が backend ごとに定めている。ウィンドウが追うのは
 その配布経路で悪性のリリースが検知・撤回されるまでの速さであって、そのツールが何を壊しうるかではない。
 全 backend に同じ値を当てると、ウィンドウの長いほうの経路が黙って検疫不足になる。待つこと自体が防御の大半を買う
 —— 典型的な悪性リリース（npm `ua-parser-js` 2021、PyPI `ctx` 2022）は公開後 24〜72 時間以内に検知・yank されている。
 
 手順:
 
-1. **ADR 0110 1.1 をその実行で読み**、現在の記述から backend → ウィンドウの対応表を作る。数値をこの文書へ
+1. **ADR 0054 1.1 をその実行で読み**、現在の記述から backend → ウィンドウの対応表を作る。数値をこの文書へ
    写さない —— ここに書いた値は second source of truth になり、ADR が動いた時点で古くなる。
 2. スキル引数に値があれば（例 `/tools-upgrade 14`）**全 backend への上書き提案**として扱い、その旨を
    質問文に書く。
 3. 必ず `AskUserQuestion` を呼び、手順 1 の表をデフォルトとして提示する。
-    - 質問: 「リリースを自動適用の対象にするまでの最小経過日数を確認してください（デフォルトは ADR 0110 1.1 の backend 別のウィンドウ）」
+    - 質問: 「リリースを自動適用の対象にするまでの最小経過日数を確認してください（デフォルトは ADR 0054 1.1 の backend 別のウィンドウ）」
     - 選択肢: 「ADR どおり（backend 別）」 / 「全 backend に同じ日数を当てる（値を指定）」 / 「キャンセル」
 4. 解決した各値が 0 以上の整数であることを検証し、以降の手順で `<MIN_AGE_DAYS(backend)>` として使う。
 5. **`mise.toml` が実際に使っている backend のウィンドウを ADR が定めていない場合、値を発明しない。** その実行では
@@ -61,7 +61,7 @@
 以下は引き続き保護対象（スキル実行中でも変更不可）。
 
 - `AGENTS.md` / `CLAUDE.md`
-- 生成物（`src/adapters/gen/**` と取り込んだ `openapi.gen.yaml` — [0072](../../../docs/adr/0072-api-type-generation.ja.md)） <!-- skill-lint-ignore -->
+- 生成物（`src/adapters/gen/**` と取り込んだ `openapi.gen.yaml` — [0038](../../../docs/adr/0038-api-type-generation.ja.md)） <!-- skill-lint-ignore -->
 - バージョン bump と無関係な全てのファイル
 
 ## Step 1. `mise.toml` のパース
@@ -107,7 +107,7 @@ GitHub Releases 系は `gh api` を優先する（`GITHUB_TOKEN` 経由で認証
 分類結果を日本語で見出し別にまとめて表示する。例:
 
 ```text
-ツールバージョン監査結果（窓: backend 別 / ADR 0110 1.1）
+ツールバージョン監査結果（窓: backend 別 / ADR 0054 1.1）
 
 ✅ 更新候補（backend の窓を満たした / supply-chain quarantine 通過）:
   - actionlint: 1.7.11 → 1.7.12 （公開 2026-05-18, 17 日前）
@@ -125,7 +125,7 @@ GitHub Releases 系は `gh api` を優先する（`GITHUB_TOKEN` 経由で認証
   - pipx:graphifyy: PyPI への接続失敗
 ```
 
-`pending` の版は `supply-chain-triage` の対象である —— 4 つの軸で直接証拠を採点し、**待つことでしか解除できなかったウィンドウを証拠で解除できる**ようにする。**帯を報告するだけで、低いスコアを根拠に採用しない** —— その判断は user のものである（[0110](../../../docs/adr/0110-security-operations.ja.md)）。
+`pending` の版は `supply-chain-triage` の対象である —— 4 つの軸で直接証拠を採点し、**待つことでしか解除できなかったウィンドウを証拠で解除できる**ようにする。**帯を報告するだけで、低いスコアを根拠に採用しない** —— その判断は user のものである（[0054](../../../docs/adr/0054-security-operations.ja.md)）。
 
 ## Step 4. 適用候補の per-tool 確認
 
@@ -152,7 +152,7 @@ GitHub Releases 系は `gh api` を優先する（`GITHUB_TOKEN` 経由で認証
 
 下流への伝播ステップは無い。`mise.toml` が単一の正であり、バージョンを二重に持つ配信層のファイル
 —— Dockerfile もランタイムマニフェストも —— 存在しない（[0003](../../../docs/adr/0003-version-manager.ja.md) /
-[0011](../../../docs/adr/0011-no-docker.ja.md)）。
+[0006](../../../docs/adr/0006-no-docker.ja.md)）。
 
 ## Step 7. 検証
 
@@ -177,7 +177,7 @@ pnpm build
 
 ## 注意事項
 
-- **supply-chain quarantine の根拠**: Step 0 —— backend ごとのウィンドウは ADR [0110](../../../docs/adr/0110-security-operations.ja.md) の決定であって、このスキルのものではなく、動きうる。
+- **supply-chain quarantine の根拠**: Step 0 —— backend ごとのウィンドウは ADR [0054](../../../docs/adr/0054-security-operations.ja.md) の決定であって、このスキルのものではなく、動きうる。
 - **pre-release の除外**: 常に最新の **stable** リリースを選ぶ。upstream が pre-release タグを出していても latest として選択しない。
 - **calendar versioning**: `2024.12.30` のような calendar versioning を使うツールは lexicographic + semver fallback で比較する。downgrade ガードは常時有効。
 - **rate limit**: GitHub API は anonymous で 60 req/h（IP 単位）。本スキルは `gh api` を経由して `GITHUB_TOKEN` 認証で 1000 req/h に上げる。
@@ -188,7 +188,7 @@ pnpm build
 
 完了報告時に以下を確認すること。
 
-- [ ] backend 別のウィンドウを ADR 0110 1.1 から読み、`AskUserQuestion` で確認済み
+- [ ] backend 別のウィンドウを ADR 0054 1.1 から読み、`AskUserQuestion` で確認済み
 - [ ] `[tools]` 全エントリの backend を resolve（不能なら理由付きで resolution_failed に分類）
 - [ ] 各ツールを up-to-date / eligible / pending / resolution_failed のいずれかに分類
 - [ ] 分類結果テーブルをユーザーに提示

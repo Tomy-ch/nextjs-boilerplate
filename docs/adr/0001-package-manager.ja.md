@@ -45,7 +45,7 @@ pnpm workspace により、将来的な構成拡張（モノレポ化）にも�
 
 Node.js および pnpm のバージョンは `mise.toml` で **単一ソース (SSOT)** として宣言する。
 ローカル開発では [mise](https://mise.jdx.dev/) を用いてこの宣言通りのバージョンを取得する。
-CI の配送方針はそのレイヤーのネイティブ手段に委ねる（配送層に Docker は用いない。[0011-no-docker.md](0011-no-docker.ja.md)。詳細は [0003-version-manager.md](0003-version-manager.ja.md) を参照）。
+CI の配送方針はそのレイヤーのネイティブ手段に委ねる（配送層に Docker は用いない。[0006-no-docker.md](0006-no-docker.ja.md)。詳細は [0003-version-manager.md](0003-version-manager.ja.md) を参照）。
 
 ```toml
 # mise.toml
@@ -92,7 +92,7 @@ pnpm fetch
 pnpm install --offline --frozen-lockfile
 ```
 
-> 配送層に Docker は用いない（[0011-no-docker.md](0011-no-docker.ja.md)）。本リポジトリはプレゼンテーションレイヤー アプリケーション基盤として PaaS / 静的 CDN 配送を主想定とし、アプリ本体配送用の `Dockerfile` は同梱しない。
+> 配送層に Docker は用いない（[0006-no-docker.md](0006-no-docker.ja.md)）。本リポジトリはプレゼンテーションレイヤー アプリケーション基盤として PaaS / 静的 CDN 配送を主想定とし、アプリ本体配送用の `Dockerfile` は同梱しない。
 
 ## 禁止事項
 

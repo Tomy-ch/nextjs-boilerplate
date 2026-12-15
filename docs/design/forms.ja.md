@@ -4,7 +4,7 @@
 
 # 入力と送信の読み方
 
-この文書は、入力欄に文字が入ってから Server Action が結果を返し、それが画面に現れるまでを**通しで**説明するものである。送信の機構は [ADR 0061](../adr/0061-form-mutation-ux.ja.md)、検証の二層は [ADR 0062](../adr/0062-form-input-validation.ja.md)、結果の見せ方は [ADR 0063](../adr/0063-mutation-result-notification.ja.md)、入力状態のライブラリは [ADR 0060](../adr/0060-state-management.ja.md)、ファイル添付の経路は [ADR 0075](../adr/0075-file-upload-seam.ja.md) が持つ。日々強制される規則は [`docs/rules.md`](../rules.ja.md#forms)「フォームと送信」にある。
+この文書は、入力欄に文字が入ってから Server Action が結果を返し、それが画面に現れるまでを**通しで**説明するものである。送信の機構は [ADR 0033](../adr/0033-form-mutation-ux.ja.md)、検証の二層は [ADR 0034](../adr/0034-form-input-validation.ja.md)、結果の見せ方は [ADR 0035](../adr/0035-mutation-result-notification.ja.md)、入力状態のライブラリは [ADR 0032](../adr/0032-state-management.ja.md)、ファイル添付の経路は [ADR 0041](../adr/0041-file-upload-seam.ja.md) が持つ。日々強制される規則は [`docs/rules.md`](../rules.ja.md#forms)「フォームと送信」にある。
 
 ここが持つのは**それらを読むために要る前提**と、**実装のどこに何が居るか**である。規則のコピーは作らない。判断に迷ったら ADR を優先する。
 
@@ -81,7 +81,7 @@ sequenceDiagram
 
 rhf を使うときの配線は次のとおり。
 
-- **`useForm` の `resolver` は `standardSchemaResolver`。** 表示検証スキーマは `zod/mini` で書く（[ADR 0029](../adr/0029-type-design-discipline.ja.md)）ため、`zod` の型を要求する `zodResolver` では繋がらない。`zod/mini` は Standard Schema を実装しているので標準側のエントリポイントで繋ぐ
+- **`useForm` の `resolver` は `standardSchemaResolver`。** 表示検証スキーマは `zod/mini` で書く（[ADR 0016](../adr/0016-type-design-discipline.ja.md)）ため、`zod` の型を要求する `zodResolver` では繋がらない。`zod/mini` は Standard Schema を実装しているので標準側のエントリポイントで繋ぐ
 - **`defaultValues` は全項目に与える。** `undefined` の項目は非制御のまま扱われ、初回の送信で項目そのものが欠ける。まだ値が無いなら空文字を置く
 - **`mode: "onTouched"`。** 一度 focus が外れた項目を変更のたびに見直すための設定で、`reValidateMode` は submit の後にしか効かない
 
@@ -94,7 +94,7 @@ rhf を使うときの配線は次のとおり。
 
 **正は Server Action の側で通し直した表示検証である。** ブラウザー側の判定は即時に返すためのもので、送信者が差し替えられる。同じスキーマを両側で通すのは、判定と文言を 1 か所に置くためであり、ブラウザー側を信用するためではない。
 
-**契約由来の上限をブラウザーで使うときは、生成スキーマではなく定数を引く。** `src/adapters/gen/api/limits.ts` は生成物のうち zod を参照しない定数だけをコピーしたもので、client はこちらだけを import する。スキーマ本体を引くと全エンドポイント分の生成物がブラウザーへ配られる（[ADR 0072](../adr/0072-api-type-generation.ja.md)）。
+**契約由来の上限をブラウザーで使うときは、生成スキーマではなく定数を引く。** `src/adapters/gen/api/limits.ts` は生成物のうち zod を参照しない定数だけをコピーしたもので、client はこちらだけを import する。スキーマ本体を引くと全エンドポイント分の生成物がブラウザーへ配られる（[ADR 0038](../adr/0038-api-type-generation.ja.md)）。
 
 **接続先が項目を名指しして拒んだ結果は、表示検証と同じ形へ写す。** 契約が返す `details` は項目名だけで理由を含まないので、文言は「〈項目名〉は受け付けられませんでした」の形にしか書けない。この画面の入力欄に結び付かない名前は捨てる —— キーにすると、どこにも出ない文言を持った「項目の誤りがある」状態が生まれる。写す先は `ActionState` の `fieldErrors` で、画面は送る前に弾かれたのか接続先に弾かれたのかを知らずに同じように出せる。
 
@@ -102,7 +102,7 @@ rhf を使うときの配線は次のとおり。
 
 ### いつ誤りを見せるか
 
-検証の**実行**と、結果を**見せるかどうか**は別の関心である。後者だけを持つ hook（同梱サンプルでは `use-error-visibility.ts`）が、focus が当たっている項目では「focus した時点に出ていた文言」を上限にする。直れば消え、直っていなければ文言は変わらず、focus 中に**新しい**誤りは出ない。rhf の設定だけではこれを満たせない（[ADR 0062](../adr/0062-form-input-validation.ja.md) 補足）。
+検証の**実行**と、結果を**見せるかどうか**は別の関心である。後者だけを持つ hook（同梱サンプルでは `use-error-visibility.ts`）が、focus が当たっている項目では「focus した時点に出ていた文言」を上限にする。直れば消え、直っていなければ文言は変わらず、focus 中に**新しい**誤りは出ない。rhf の設定だけではこれを満たせない（[ADR 0034](../adr/0034-form-input-validation.ja.md) 補足）。
 
 必須のマーカーはスキーマから導く。項目を列挙せず、スキーマへ空文字を通して落ちるかで判定すれば、規則を緩めたのにマーカーが残る状態を作れない。
 
@@ -129,7 +129,7 @@ rhf を使うときの配線は次のとおり。
 
 **出し分けの合図は `kind` であって文言ではない。** 「衝突なら読み込み直す導線を添える」は `state.kind === ErrorKind.CONFLICT` で判定する。文言は自由に変えてよく、動的な要素を足しても導線は消えない。
 
-手段の使い分けは [ADR 0063](../adr/0063-mutation-result-notification.ja.md) が持つ。それぞれの実体は次にある。
+手段の使い分けは [ADR 0035](../adr/0035-mutation-result-notification.ja.md) が持つ。それぞれの実体は次にある。
 
 | 手段 | コンポーネント | 補足 |
 | --- | --- | --- |
@@ -159,13 +159,13 @@ rhf を使うときの配線は次のとおり。
 
 **確認を挟むかどうか**の基準は [`docs/rules.md`](../rules.ja.md#forms) が持つ。挟むときの形は「`AlertDialog` の中に `form`」で、確認を経た合図（hidden の 1 項目）を送信に載せ、Server Action の側でも合図の有無で止める。画面が押す前に確かめても、確かめた後に前提が変わることがある。
 
-**送信の失敗は 2 系統ある。** action が `error` を**返す**失敗と、呼び出しそのものが **reject する**失敗（切断・本文の上限超過・5xx）で、後者は戻り値では受け取れない。`<form action>` 経由なら reject は最も近い error 境界（`error.tsx`。[ADR 0080](../adr/0080-error-handling.ja.md)）へ届く。action を **form を通さず直接呼ぶ**場合（選んだ時点で送るファイルなど）は呼び出し側が `try / catch` で受けないと、その送信は進行中でも失敗でもない状態に居残る。
+**送信の失敗は 2 系統ある。** action が `error` を**返す**失敗と、呼び出しそのものが **reject する**失敗（切断・本文の上限超過・5xx）で、後者は戻り値では受け取れない。`<form action>` 経由なら reject は最も近い error 境界（`error.tsx`。[ADR 0046](../adr/0046-error-handling.ja.md)）へ届く。action を **form を通さず直接呼ぶ**場合（選んだ時点で送るファイルなど）は呼び出し側が `try / catch` で受けないと、その送信は進行中でも失敗でもない状態に居残る。
 
 **離脱の抑止**は 2 コンポーネントに分かれる。[`app-starter/unload-guard`](../../src/components/app-starter/unload-guard/README.ja.md)（リロード・タブを閉じる・外部へ）と [`app-starter/navigation-guard`](../../src/components/app-starter/navigation-guard/README.ja.md)（配下の `Link`）で、**ブラウザーの戻る / 進むはどちらでも塞げない**。
 
 ## ファイル添付のエンドポイント
 
-受信エンドポイントは **Server Action ひとつ**である（[ADR 0075](../adr/0075-file-upload-seam.ja.md)）。
+受信エンドポイントは **Server Action ひとつ**である（[ADR 0041](../adr/0041-file-upload-seam.ja.md)）。
 `/api/*` に本体を受ける中継エンドポイントは無く、署名付き URL へブラウザーが直接送る形も採っていない。
 
 Server Action が `File` を受け取り、`adapters/server` の fetch wrapper が `multipart:` 指定で
@@ -213,7 +213,7 @@ feature 側は、どの feature も同じ役割分担のファイルを持つ。
 
 | 役割 | ファイル |
 | --- | --- |
-| Server Action | `features/<name>/actions.ts`。**主体の断言が要るものは `app/**/actions.ts`**（`features` から `adapters/server/auth` へ届かないため。[ADR 0025](../adr/0025-app-layer-elements.ja.md)）。その場合、画面は送信先を props で受け取る |
+| Server Action | `features/<name>/actions.ts`。**主体の断言が要るものは `app/**/actions.ts`**（`features` から `adapters/server/auth` へ届かないため。[ADR 0012](../adr/0012-app-layer-elements.ja.md)）。その場合、画面は送信先を props で受け取る |
 | 戻り値の型 | `form-state.ts`。`ActionState<T, TField>` を画面の項目名で閉じる |
 | `FormData` の項目名 | `form-names.ts` / `form-fields.ts`。送る側と読む側が同じ綴りを引く |
 | `FormData` を解く | `parse-*-form.ts`。表示検証を通し直し、`fieldErrors` か確定した値を返す |
@@ -305,12 +305,12 @@ Server Action は「値を返す対象」として `unit` で扱い、`redirect(
 
 ## 関連する ADR
 
-- [0060](../adr/0060-state-management.ja.md) — form state = react-hook-form + zod。どこまで rhf に任せ、送信はどこへ合流させるか
-- [0061](../adr/0061-form-mutation-ux.ja.md) — `<form action>` + `useActionState` + `useFormStatus` の正機構と `ActionState<T>` 契約
-- [0062](../adr/0062-form-input-validation.ja.md) — 表示検証と契約検証の二層、いつ誤りを見せるか
-- [0063](../adr/0063-mutation-result-notification.ja.md) — インライン / toast / redirect の使い分けと live region
-- [0075](../adr/0075-file-upload-seam.ja.md) — 受信エンドポイントは Server Action ひとつ、配信は公開の配信元
-- [0029](../adr/0029-type-design-discipline.ja.md) — 判別可能 union、境界での parse、`zod/mini` の選び方
-- [0025](../adr/0025-app-layer-elements.ja.md) — 主体の断言が要る Server Action の置き場
-- [0072](../adr/0072-api-type-generation.ja.md) — 生成スキーマを client へ載せない理由と `limits.ts`
-- [0080](../adr/0080-error-handling.ja.md) — 分類とカタログ文言、error 境界
+- [0032](../adr/0032-state-management.ja.md) — form state = react-hook-form + zod。どこまで rhf に任せ、送信はどこへ合流させるか
+- [0033](../adr/0033-form-mutation-ux.ja.md) — `<form action>` + `useActionState` + `useFormStatus` の正機構と `ActionState<T>` 契約
+- [0034](../adr/0034-form-input-validation.ja.md) — 表示検証と契約検証の二層、いつ誤りを見せるか
+- [0035](../adr/0035-mutation-result-notification.ja.md) — インライン / toast / redirect の使い分けと live region
+- [0041](../adr/0041-file-upload-seam.ja.md) — 受信エンドポイントは Server Action ひとつ、配信は公開の配信元
+- [0016](../adr/0016-type-design-discipline.ja.md) — 判別可能 union、境界での parse、`zod/mini` の選び方
+- [0012](../adr/0012-app-layer-elements.ja.md) — 主体の断言が要る Server Action の置き場
+- [0038](../adr/0038-api-type-generation.ja.md) — 生成スキーマを client へ載せない理由と `limits.ts`
+- [0046](../adr/0046-error-handling.ja.md) — 分類とカタログ文言、error 境界

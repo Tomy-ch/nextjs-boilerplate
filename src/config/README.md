@@ -48,7 +48,7 @@ and holds no per-variable rules. `next.config.ts` runs validation at build time,
 ## Shape of a Purpose Module
 
 A purpose is a unit of the **subsystem** that reads the values, and the reader looks it up. The variable-name prefix
-(`{SUBSYSTEM}_{NAME}` in [0028](../../docs/adr/0028-naming-convention.md)) is a unit of naming independent of purpose: variables with the same prefix
+(`{SUBSYSTEM}_{NAME}` in [0015](../../docs/adr/0015-naming-convention.md)) is a unit of naming independent of purpose: variables with the same prefix
 can split into different purposes depending on their readers, and a variable using an external standard name as is can belong
 to a purpose. A purpose consists of the following three kinds of file, and every purpose takes the same shape.
 
@@ -91,7 +91,7 @@ to a purpose. A purpose consists of the following three kinds of file, and every
   literal, and no validation is done (what gets substituted at build time is the value that passed validation itself).
 - Values whose same variable is read on both server and client (request URL / upload limits) take this form to confine the threshold declaration to one
   line of env. **The client-side decision is not relied on** — in the browser the sender can swap it,
-  so the receiving endpoint checks again with the same value ([0075](../../docs/adr/0075-file-upload-seam.md)).
+  so the receiving endpoint checks again with the same value ([0041](../../docs/adr/0041-file-upload-seam.md)).
 - Place only values that are harmless to expose to the browser. Write the basis for "harmless" (the container ID appears in the URL that loads the tag)
   in the module's documentation.
 
@@ -106,7 +106,7 @@ to a purpose. A purpose consists of the following three kinds of file, and every
    `satisfies Record<keyof Environment, string>`, so type checking catches omissions.
 6. Place `<purpose>.schema.test.ts` and `<purpose>.server.test.ts` (see Testing below).
 7. Update `env/.env.*`, the variable table in [`env/README.md`](../../env/README.md) (the source of truth for which variables exist), and this README's
-   list (the source of truth for what setting values mean). The division is [0030](../../docs/adr/0030-environment-variable-management.md).
+   list (the source of truth for what setting values mean). The division is [0017](../../docs/adr/0017-environment-variable-management.md).
 8. Put the reader in `adapters/server` or the startup / build boundaries. For the authority on adding readers, see Operations.
 
 `/new-env` follows this procedure.
@@ -129,7 +129,7 @@ Validators check **the shape of a variable** and do not judge what the value mea
   `new URL("/path", base)` would discard that path and the result would diverge from the intent. A value compared with the `Origin` header
   must also have the same shape, or exact equality fails. Origins put into the CSP are reduced by the building side to `new URL(value).origin`,
   so whether a value received as a URL has a path or port does not affect the form that is emitted.
-- **For optional variables, unset and empty string are treated alike as "not specified"** ([0030](../../docs/adr/0030-environment-variable-management.md)). The env files of serving environments list only the variables the platform provides, and have no
+- **For optional variables, unset and empty string are treated alike as "not specified"** ([0017](../../docs/adr/0017-environment-variable-management.md)). The env files of serving environments list only the variables the platform provides, and have no
   switch lines for validation or operations.
 - **Put the default on the side that does no harm to an environment that forgot to set it** — do not stop, do not allow indexing, do not load,
   same origin only, do not fix, go to the IdP. With the opposite defaults, an environment that forgot to inject a variable would start up with every route
@@ -149,7 +149,7 @@ Validators check **the shape of a variable** and do not judge what the value mea
   passed as an argument.
 - **Do not hold the same fact in two variables.** Whether it is served over https is derived from the IdP callback URL (its own
   origin), and the cookie's `secure` and HSTS / `upgrade-insecure-requests` read the same single decision
-  ([0030](../../docs/adr/0030-environment-variable-management.md)).
+  ([0017](../../docs/adr/0017-environment-variable-management.md)).
 - **Gather validation failures into one Error that lists the missing / invalid variable names.** Readers' tests match
   failures by variable name.
 
@@ -197,7 +197,7 @@ store (for the line format, see Writing the Files in [`env/README.md`](../../env
 
 An unspecified `APP_ENV` is returned as `null` and does not fall back to a default. File selection, allowing bundled secret values,
 and opening and closing development-only endpoints all look at this selector, so having a default would make it impossible to tip "unset"
-toward the safe side ([0030](../../docs/adr/0030-environment-variable-management.md)). The list of environments that may open development-only
+toward the safe side ([0017](../../docs/adr/0017-environment-variable-management.md)). The list of environments that may open development-only
 endpoints lives in only one place, `application-environment.ts`, and both build (whether to include development-only routes in the bundle)
 and runtime (whether to open the endpoints) read the same decision — if the list were in two places, a change widening only one of them
 would pass silently.
@@ -209,7 +209,7 @@ injects the values into the OTel SDK and the logger. Config itself does not impo
 
 **Evaluating only once extends to operational switches too.** Stopping / resuming serving are both operations that change the deployment target's environment settings
 and restart; there is no endpoint that applies them to a running process. Values that must change without a redeploy
-are not put in env (the related rules in [0030](../../docs/adr/0030-environment-variable-management.md)).
+are not put in env (the related rules in [0017](../../docs/adr/0017-environment-variable-management.md)).
 
 **For values baked into prerendering, pass the same ENV to build and start.** The metadata of statically rendered screens
 and `robots.txt` are read at build time, so the served artifacts assume a build per environment
@@ -234,14 +234,14 @@ and `robots.txt` are read at build time, so the served artifacts assume a build 
 ## Operations
 
 - Direct reads of `process.env` live only in this kernel (in `src/`, the biome `noProcessEnv` override exempts only this kernel and `src/instrumentation.ts`).
-- Server config is protected with `import "server-only"`. Its readers are mainly `adapters/server`, the startup / build boundaries, and the entry point `proxy.ts`; **`app` directly reads only the values Next.js conventions require to be placed in a route segment** (`config/site`, read by the root layout and metadata, and `config/clock`, read by screens as "now"). **Development-only screens that are not in the production bundle** (`page.dev.tsx` under `dev/**`) also exist in a form that reads `config/api` / `config/auth` directly (recorded in the element table of [0025](../../docs/adr/0025-app-layer-elements.md)). **The authority on readers is not here but the layer-definition mapping of [0021](../../docs/adr/0021-frontend-responsibility.md) and the prohibitions of [0025](../../docs/adr/0025-app-layer-elements.md)**; what is stated here is only their shape — a decision to add readers moves those first. Routing through `adapters` would only add a fetch endpoint for a value whose location is already set by convention.
-- Client config goes in `*.client.ts`, which holds only references naming `NEXT_PUBLIC_` variables by string literal. No validation is done there (the browser is not where validation runs). Do not pass server config values to the client as props. Client config is a public constant, not a runtime object, so it is not subject to import boundary restrictions, and client-side layers and `app` can read it ([0030](../../docs/adr/0030-environment-variable-management.md)).
+- Server config is protected with `import "server-only"`. Its readers are mainly `adapters/server`, the startup / build boundaries, and the entry point `proxy.ts`; **`app` directly reads only the values Next.js conventions require to be placed in a route segment** (`config/site`, read by the root layout and metadata, and `config/clock`, read by screens as "now"). **Development-only screens that are not in the production bundle** (`page.dev.tsx` under `dev/**`) also exist in a form that reads `config/api` / `config/auth` directly (recorded in the element table of [0012](../../docs/adr/0012-app-layer-elements.md)). **The authority on readers is not here but the layer-definition mapping of [0008](../../docs/adr/0008-frontend-responsibility.md) and the prohibitions of [0012](../../docs/adr/0012-app-layer-elements.md)**; what is stated here is only their shape — a decision to add readers moves those first. Routing through `adapters` would only add a fetch endpoint for a value whose location is already set by convention.
+- Client config goes in `*.client.ts`, which holds only references naming `NEXT_PUBLIC_` variables by string literal. No validation is done there (the browser is not where validation runs). Do not pass server config values to the client as props. Client config is a public constant, not a runtime object, so it is not subject to import boundary restrictions, and client-side layers and `app` can read it ([0017](../../docs/adr/0017-environment-variable-management.md)).
 - [env/README.md](../../env/README.md) is the source of truth for the list of environment variables, the templates, and the secret-management labels.
-- Config reachable from the proxy does not read ENV files. The reachable range stops at `environment.ts` → `application-environment.ts` and does not reach `load-environment.ts`, which uses `dotenv` / `node:path`. The startup / build boundaries have already loaded the ENV files (Edge compatibility in [0043](../../docs/adr/0043-middleware-policy.md); `scripts/proxy-edge.gate.test.ts` checks the reachable graph).
+- Config reachable from the proxy does not read ENV files. The reachable range stops at `environment.ts` → `application-environment.ts` and does not reach `load-environment.ts`, which uses `dotenv` / `node:path`. The startup / build boundaries have already loaded the ENV files (Edge compatibility in [0022](../../docs/adr/0022-middleware-policy.md); `scripts/proxy-edge.gate.test.ts` checks the reachable graph).
 
 ## Building Response Headers
 
-`security-headers/security-headers.ts` holds no rationale for the headers' **contents** ([0111](../../docs/adr/0111-csp-security-headers.md)).
+`security-headers/security-headers.ts` holds no rationale for the headers' **contents** ([0055](../../docs/adr/0055-csp-security-headers.md)).
 What it holds is the shape of the building.
 
 - **The inputs are the raw validated ENV values and the serving conditions** (https or not / dev server or not), which `next.config.ts`
@@ -271,7 +271,7 @@ the defaults baked into code without going through environment variables.
 | What | Default | Where to change |
 | --- | --- | --- |
 | Third-party origins the response headers allow | Has a branch that, for deployments loading a tag manager, puts Google's serving origins and measurement destinations into `script-src` / `connect-src` / `img-src` | `security-headers/security-headers.ts`. To switch to another tag manager, move both these origins and the loading point (`src/app/analytics.tsx`) |
-| Defaults under `script-src` | No third-party origins other than the above are allowed. Request-independent headers are attached by the serving side | Same as above. When adding, follow the decision in [0111](../../docs/adr/0111-csp-security-headers.md) |
+| Defaults under `script-src` | No third-party origins other than the above are allowed. Request-independent headers are attached by the serving side | Same as above. When adding, follow the decision in [0055](../../docs/adr/0055-csp-security-headers.md) |
 
 `security-headers` belongs to the build boundary and is read by `next.config.ts`. Unlike the per-purpose configs it depends on
 neither the request nor environment variables, so swapping it means changing code.
@@ -301,24 +301,24 @@ neither the request nor environment variables, so swapping it means changing cod
 
 | Criterion | How It Is Judged | Basis |
 | --- | --- | --- |
-| `forbidden: ui` — renders no screens | violation | [0021](../../docs/adr/0021-frontend-responsibility.md) (what each kernel is responsible for). Mechanical: `project-rules/no-markup-outside-ui-layers` |
-| `forbidden: fetch` — holds no external IO such as `fetch`. It holds only environment variable validation and the publication of validated values | violation | [0021](../../docs/adr/0021-frontend-responsibility.md) (what each kernel is responsible for) |
-| `forbidden: business-logic` — holds no business logic. Judging what a value means sits on the reader's side | violation. suggestion when it cannot be told whether something is a validation rule or a business decision | [0021](../../docs/adr/0021-frontend-responsibility.md) (what each kernel is responsible for) |
-| `*.server.ts` is imported only by `adapters/server`, the startup / build boundaries (`src/instrumentation.ts` / `next.config.ts` / `src/proxy.ts`), `app/metadata`, and route segments reading values Next.js conventions require to be placed in a route segment (`config/site` / `config/clock`). Direct reads by `page.dev.tsx`, which is not in the production bundle, are a known form recorded by 0025 and out of scope | An import from outside the allowed set is a violation | The dependency matrix and Enforcement of [0021](../../docs/adr/0021-frontend-responsibility.md) / the prohibitions of [0025](../../docs/adr/0025-app-layer-elements.md) / Operations in this README. The machine sees `config` only at layer granularity |
-| `*.client.ts` holds only references naming `NEXT_PUBLIC_` variables by string literal — no dynamic access (subscripts other than string literals), destructuring, non-`NEXT_PUBLIC_` variables, or validation calls | violation | How [0030](../../docs/adr/0030-environment-variable-management.md) places client config, and its prohibitions / [docs/rules.md](../../docs/rules.md#config) |
+| `forbidden: ui` — renders no screens | violation | [0008](../../docs/adr/0008-frontend-responsibility.md) (what each kernel is responsible for). Mechanical: `project-rules/no-markup-outside-ui-layers` |
+| `forbidden: fetch` — holds no external IO such as `fetch`. It holds only environment variable validation and the publication of validated values | violation | [0008](../../docs/adr/0008-frontend-responsibility.md) (what each kernel is responsible for) |
+| `forbidden: business-logic` — holds no business logic. Judging what a value means sits on the reader's side | violation. suggestion when it cannot be told whether something is a validation rule or a business decision | [0008](../../docs/adr/0008-frontend-responsibility.md) (what each kernel is responsible for) |
+| `*.server.ts` is imported only by `adapters/server`, the startup / build boundaries (`src/instrumentation.ts` / `next.config.ts` / `src/proxy.ts`), `app/metadata`, and route segments reading values Next.js conventions require to be placed in a route segment (`config/site` / `config/clock`). Direct reads by `page.dev.tsx`, which is not in the production bundle, are a known form recorded by 0012 and out of scope | An import from outside the allowed set is a violation | The dependency matrix and Enforcement of [0008](../../docs/adr/0008-frontend-responsibility.md) / the prohibitions of [0012](../../docs/adr/0012-app-layer-elements.md) / Operations in this README. The machine sees `config` only at layer granularity |
+| `*.client.ts` holds only references naming `NEXT_PUBLIC_` variables by string literal — no dynamic access (subscripts other than string literals), destructuring, non-`NEXT_PUBLIC_` variables, or validation calls | violation | How [0017](../../docs/adr/0017-environment-variable-management.md) places client config, and its prohibitions / [docs/rules.md](../../docs/rules.md#config) |
 | `*.schema.ts` reads neither `process.env` nor the `APP_ENV` decision. Environment-dependent conditions are received as validator arguments, passed by `environment.ts` | violation | Shape of a Purpose Module in this README |
-| Do not put secrets in `NEXT_PUBLIC_` | violation if a variable carrying a secret-management label in [`env/README.md`](../../env/README.md) is named `NEXT_PUBLIC_`. suggestion if a value with no label but used as a signing key or credential is named `NEXT_PUBLIC_` | The prohibitions of [0030](../../docs/adr/0030-environment-variable-management.md) / [docs/rules.md](../../docs/rules.md#config) |
-| Do not pass server config values to client components as props. Values the client needs go in a `NEXT_PUBLIC_` client config from the start | violation | The prohibition rules of [0030](../../docs/adr/0030-environment-variable-management.md) / Operations in this README |
+| Do not put secrets in `NEXT_PUBLIC_` | violation if a variable carrying a secret-management label in [`env/README.md`](../../env/README.md) is named `NEXT_PUBLIC_`. suggestion if a value with no label but used as a signing key or credential is named `NEXT_PUBLIC_` | The prohibitions of [0017](../../docs/adr/0017-environment-variable-management.md) / [docs/rules.md](../../docs/rules.md#config) |
+| Do not pass server config values to client components as props. Values the client needs go in a `NEXT_PUBLIC_` client config from the start | violation | The prohibition rules of [0017](../../docs/adr/0017-environment-variable-management.md) / Operations in this README |
 | Do not export the Config classes and the ENV parser outside the module | violation | [docs/rules.md](../../docs/rules.md#config) / Config Wiring in this README |
-| An optional variable's default is on the side that harms an environment that forgot to set it (stopping, allowing indexing, loading third parties, allowing other origins) | suggestion if the validator's documentation does not hold the basis for the default being correct regardless of environment | Validation Vocabulary in this README / [0030](../../docs/adr/0030-environment-variable-management.md) (handling of optional variables) / [docs/rules.md](../../docs/rules.md#config) |
+| An optional variable's default is on the side that harms an environment that forgot to set it (stopping, allowing indexing, loading third parties, allowing other origins) | suggestion if the validator's documentation does not hold the basis for the default being correct regardless of environment | Validation Vocabulary in this README / [0017](../../docs/adr/0017-environment-variable-management.md) (handling of optional variables) / [docs/rules.md](../../docs/rules.md#config) |
 
 ## Related ADRs
 
-- [0021](../../docs/adr/0021-frontend-responsibility.md) — The line up to which layers may read settings
-- [0028](../../docs/adr/0028-naming-convention.md) — Environment variable naming (`{SUBSYSTEM}_{NAME}` / `NEXT_PUBLIC_`). The unit of purpose is this prefix
-- [0030](../../docs/adr/0030-environment-variable-management.md) — The structure of `env/`, per-purpose config, the `NEXT_PUBLIC_` boundary, handling secrets, the position of code defaults, making `APP_ENV` required
-- [0075](../../docs/adr/0075-file-upload-seam.md) — The upload path, and how far inside the relay the allowed byte count is taken
-- [0076](../../docs/adr/0076-payment-ui-seam.md) — The payment UI seam. The basis for closing `payment` by default
-- [0079](../../docs/adr/0079-auth-frontend-seam.md) — Authentication modes and the front end's share of the session
-- [0111](../../docs/adr/0111-csp-security-headers.md) — The contents of the CSP and its companion headers, the decision to put request-independent headers on the serving side, the conditions for letting another origin call the BFF, the decision to lower `Cross-Origin-Embedder-Policy` in deployments that load a tag manager
-- [0131](../../docs/adr/0131-cookie-consent.md) — The decision not to adopt consent management, and the instruction not to load a tag manager by default
+- [0008](../../docs/adr/0008-frontend-responsibility.md) — The line up to which layers may read settings
+- [0015](../../docs/adr/0015-naming-convention.md) — Environment variable naming (`{SUBSYSTEM}_{NAME}` / `NEXT_PUBLIC_`). The unit of purpose is this prefix
+- [0017](../../docs/adr/0017-environment-variable-management.md) — The structure of `env/`, per-purpose config, the `NEXT_PUBLIC_` boundary, handling secrets, the position of code defaults, making `APP_ENV` required
+- [0041](../../docs/adr/0041-file-upload-seam.md) — The upload path, and how far inside the relay the allowed byte count is taken
+- [0042](../../docs/adr/0042-payment-ui-seam.md) — The payment UI seam. The basis for closing `payment` by default
+- [0045](../../docs/adr/0045-auth-frontend-seam.md) — Authentication modes and the front end's share of the session
+- [0055](../../docs/adr/0055-csp-security-headers.md) — The contents of the CSP and its companion headers, the decision to put request-independent headers on the serving side, the conditions for letting another origin call the BFF, the decision to lower `Cross-Origin-Embedder-Policy` in deployments that load a tag manager
+- [0061](../../docs/adr/0061-cookie-consent.md) — The decision not to adopt consent management, and the instruction not to load a tag manager by default

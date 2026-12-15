@@ -14,14 +14,14 @@ connectivity、media query、storage、clipboard など、複数 feature が使�
 
 - remote IO、server config、業務状態、UI、ポリシー状態
 - UI に密着した挙動の hook（focus trap / scroll lock など）。runtime 能力ではなく UI 挙動なので、その
-  コンポーネントへ共置する（[0022](../../docs/adr/0022-capabilities-kernel.ja.md) 合成方針）
+  コンポーネントへ共置する（[0009](../../docs/adr/0009-capabilities-kernel.ja.md) 合成方針）
 
 ## 運用
 
 - client-only の実装では `"use client"` を最小の境界に置く
 - 単一 feature 専用 hook は feature 内に置く
-- Provider を export して root layout に mount する形は [0022](../../docs/adr/0022-capabilities-kernel.ja.md) /
-  [0026](../../docs/adr/0026-layout-shell-mount.ja.md) が定める。Provider の外で呼ばれた hook が throw するか
+- Provider を export して root layout に mount する形は [0009](../../docs/adr/0009-capabilities-kernel.ja.md) /
+  [0013](../../docs/adr/0013-layout-shell-mount.ja.md) が定める。Provider の外で呼ばれた hook が throw するか
   no-op になるかは hook の側が決める（[`docs/rules.ja.md`](../../docs/rules.ja.md#layers)）
 
 ### 供給の形
@@ -31,7 +31,7 @@ hook が返すものは、能力が**変わり続ける値**か**一度起きる
 - **変わり続ける値**（条件の一致、回線の有無、直近の向き）は `useSyncExternalStore` で供給する。
   `subscribe` / `snapshot` / `serverSnapshot` を別々の関数として置き、購読の開始と解除は `subscribe` の
   返り値で対にする。ブラウザーの値を `useState` へコピーして `useEffect` で追う形は採らない —— 外部の値を
-  読む React の標準の形がこちらであり（[0022](../../docs/adr/0022-capabilities-kernel.ja.md) 移植性）、
+  読む React の標準の形がこちらであり（[0009](../../docs/adr/0009-capabilities-kernel.ja.md) 移植性）、
   サーバー側の初期値が `serverSnapshot` という 1 か所に立つ
 - **一度起きる出来事**（要素が見えた）は callback で受け取り、見張る対象へ渡す ref を返す。「起きた」を
   state で配ると、読む側がそれを見張る effect と最新の処理を掴む ref を書くことになり、その一式が読む
@@ -44,7 +44,7 @@ hook が返すものは、能力が**変わり続ける値**か**一度起きる
 - 揺れる入力から向きや段を導くときは、名前を持つ定数で不感帯を置き、その理由を定数の doc に書く。
   最小単位で切り替えると、指の震えや慣性の揺り返しで姿が入れ替わり続ける（例:
   [`use-scroll-direction`](use-scroll-direction.ts) の `THRESHOLD_PX`）
-- hook API はデファクト標準の形（慣用のシグネチャ）に寄せる（[0022](../../docs/adr/0022-capabilities-kernel.ja.md)
+- hook API はデファクト標準の形（慣用のシグネチャ）に寄せる（[0009](../../docs/adr/0009-capabilities-kernel.ja.md)
   移植性）
 
 ### サーバー側の初期値
@@ -84,14 +84,14 @@ doc に「常に X を返す」と、なぜその側かを書く。選ぶのは�
 - 幅の段を条件にするときは数値を書かず、[`model/breakpoint`](../model/breakpoint.ts) が design token
   から組む文字列を渡す。JS 側に数値を書くと、段を差し替えたときに CSS 側の境界とずれる
 - **能力と、その先の成否は別。** 回線があることと通信が成立していることは別で、接続の生死は接続を持つ
-  側（購読 seam）が持つ。画面はどちらも要る（[0022](../../docs/adr/0022-capabilities-kernel.ja.md)
+  側（購読 seam）が持つ。画面はどちらも要る（[0009](../../docs/adr/0009-capabilities-kernel.ja.md)
   受け入れないもの）
 
 ### テストの書き方
 
 **hook のテストは Vitest + React Testing Library の `render` / `act` を使う**。`test-requirement` は
 `unit` だが、React の hook API を内部で使うものは React のツリーを介してしか呼べないため、純粋ロジックと
-同じ手段では検証できない（選択基準は「対象が hook API を使うか」。[0090](../../docs/adr/0090-testing-strategy.ja.md)）。
+同じ手段では検証できない（選択基準は「対象が hook API を使うか」。[0049](../../docs/adr/0049-testing-strategy.ja.md)）。
 
 - ファイル先頭に `// @vitest-environment jsdom` を置く。デフォルトの環境は node（`vitest.config.ts`）
 - hook を呼ぶだけの Probe component を書き、返り値をレンダリング結果に映して読む
@@ -120,20 +120,20 @@ doc に「常に X を返す」と、なぜその側かを書く。選ぶのは�
 
 | 観点 | 判定の形 | 根拠 |
 | --- | --- | --- |
-| `forbidden: adapters` — `adapters` を import せず、`fetch` などの remote IO を持たない | violation。import と購読の組み立て（`EventSource` / `WebSocket`）は機械が落とすので、ここで見るのはグローバルの `fetch` の呼び出し | [0022](../../docs/adr/0022-capabilities-kernel.ja.md) 禁止事項。機械: ESLint boundaries と `no-restricted-syntax` |
-| `forbidden: components` — UI コンポーネントを import しない | violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md) 依存マトリクス。機械: ESLint boundaries |
-| `forbidden: stores` — `stores` を import しない | violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md) 依存マトリクス。機械: ESLint boundaries |
-| `forbidden: server-config` — server config（`*.server.ts`）を import しない。`NEXT_PUBLIC_` の公開定数（`*.client.ts`）は読んでよい | violation | [0022](../../docs/adr/0022-capabilities-kernel.ja.md) 禁止事項 / [0021](../../docs/adr/0021-frontend-responsibility.ja.md) 依存マトリクス。ESLint は `config` をレイヤーの粒度でしか見ない |
-| `forbidden: business-state` — 業務状態、同意や feature flag のようなポリシー状態、購読の生死や backoff のような通信機構の状態を持たない。持つのはブラウザー runtime の能力だけ | 業務状態は violation。状態がポリシーや通信機構のコピーかどうかが読み分けられないときは suggestion | [0022](../../docs/adr/0022-capabilities-kernel.ja.md) 禁止事項 |
-| 置いてある hook は複数の feature から使われる。1 つの feature 専用の hook は feature の内側に置く | 使う feature が 1 つしか無ければ suggestion | [0022](../../docs/adr/0022-capabilities-kernel.ja.md) / この README「運用」 |
+| `forbidden: adapters` — `adapters` を import せず、`fetch` などの remote IO を持たない | violation。import と購読の組み立て（`EventSource` / `WebSocket`）は機械が落とすので、ここで見るのはグローバルの `fetch` の呼び出し | [0009](../../docs/adr/0009-capabilities-kernel.ja.md) 禁止事項。機械: ESLint boundaries と `no-restricted-syntax` |
+| `forbidden: components` — UI コンポーネントを import しない | violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md) 依存マトリクス。機械: ESLint boundaries |
+| `forbidden: stores` — `stores` を import しない | violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md) 依存マトリクス。機械: ESLint boundaries |
+| `forbidden: server-config` — server config（`*.server.ts`）を import しない。`NEXT_PUBLIC_` の公開定数（`*.client.ts`）は読んでよい | violation | [0009](../../docs/adr/0009-capabilities-kernel.ja.md) 禁止事項 / [0008](../../docs/adr/0008-frontend-responsibility.ja.md) 依存マトリクス。ESLint は `config` をレイヤーの粒度でしか見ない |
+| `forbidden: business-state` — 業務状態、同意や feature flag のようなポリシー状態、購読の生死や backoff のような通信機構の状態を持たない。持つのはブラウザー runtime の能力だけ | 業務状態は violation。状態がポリシーや通信機構のコピーかどうかが読み分けられないときは suggestion | [0009](../../docs/adr/0009-capabilities-kernel.ja.md) 禁止事項 |
+| 置いてある hook は複数の feature から使われる。1 つの feature 専用の hook は feature の内側に置く | 使う feature が 1 つしか無ければ suggestion | [0009](../../docs/adr/0009-capabilities-kernel.ja.md) / この README「運用」 |
 | サーバーに値が無い能力は、サーバー側の初期値を hook の doc に書く | 書かれていなければ violation。`renderToStaticMarkup` で固定するテストが無ければ suggestion | この README「サーバー側の初期値」/「テストの書き方」 |
 | 変わり続ける値は `useSyncExternalStore` で供給し、`serverSnapshot` を名指す | browser の値を `useState` へコピーして `useEffect` で追う形なら suggestion | この README「供給の形」 |
 | 購読を張った hook は解除を返し、テストが解除を固定する | 解除が無ければ violation。解除を固定するテストが無ければ suggestion | この README「購読の持ち方」/「テストの書き方」 |
 
 ## 関連する ADR
 
-- [0021](../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界
-- [0022](../../docs/adr/0022-capabilities-kernel.ja.md) — このカーネルが受け持つ範囲と、単一 feature 用の hook を昇格させない線
-- [0026](../../docs/adr/0026-layout-shell-mount.ja.md) — Provider を root layout へ薄く mount する例外
-- [0040](../../docs/adr/0040-routing-rendering-strategy.ja.md) — Server / Client Component の割り方と `"use client"` の置き場
-- [0090](../../docs/adr/0090-testing-strategy.ja.md) — レイヤーごとのテストの受け持ちと co-location
+- [0008](../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界
+- [0009](../../docs/adr/0009-capabilities-kernel.ja.md) — このカーネルが受け持つ範囲と、単一 feature 用の hook を昇格させない線
+- [0013](../../docs/adr/0013-layout-shell-mount.ja.md) — Provider を root layout へ薄く mount する例外
+- [0019](../../docs/adr/0019-routing-rendering-strategy.ja.md) — Server / Client Component の割り方と `"use client"` の置き場
+- [0049](../../docs/adr/0049-testing-strategy.ja.md) — レイヤーごとのテストの受け持ちと co-location

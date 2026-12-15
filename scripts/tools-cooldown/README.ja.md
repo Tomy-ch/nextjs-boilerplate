@@ -108,6 +108,6 @@ PR で差分だけを見るのは、base から引き継いだ pin をその PR 
 
 ## 関連する ADR
 
-- [0110](../../docs/adr/0110-security-operations.ja.md) — 配布経路ごとのウィンドウと、言語ランタイムの除外
-- [0157](../../docs/adr/0157-inspection-declaration-discipline.ja.md) — 成立しない検査を「違反なし」へ倒さない
-- [0159](../../docs/adr/0159-script-structure.ja.md) — エントリポイントと判定の分離
+- [0054](../../docs/adr/0054-security-operations.ja.md) — 配布経路ごとのウィンドウと、言語ランタイムの除外
+- [0076](../../docs/adr/0076-inspection-declaration-discipline.ja.md) — 成立しない検査を「違反なし」へ倒さない
+- [0078](../../docs/adr/0078-script-structure.ja.md) — エントリポイントと判定の分離

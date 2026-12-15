@@ -4,7 +4,7 @@ Covers the image references pinned in `docker/images-pin.toml`. **This is the th
 the three**, and the honest outcome here is often `?` on two axes.
 
 Images are used by CI here; this repository does not ship the application in a container
-(ADR 0011). Judge the exposure accordingly — a workflow image still runs with the job's credentials.
+(ADR 0006). Judge the exposure accordingly — a workflow image still runs with the job's credentials.
 
 **Never pull and run a quarantined image.** Reading a manifest and a config does not execute
 anything; `docker run` does.

@@ -46,4 +46,4 @@
   送る
 
 判定は主体の情報をレンダリングする前に行う。外枠の手前にも cookie を読むだけの前捌きがあるが、防御線はこの画面の
-判定である（[0079](../../../../adr/0079-auth-frontend-seam.ja.md) / [0043](../../../../adr/0043-middleware-policy.ja.md)）。
+判定である（[0045](../../../../adr/0045-auth-frontend-seam.ja.md) / [0022](../../../../adr/0022-middleware-policy.ja.md)）。

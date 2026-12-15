@@ -78,7 +78,7 @@ One `AskUserQuestion`:
 
 | Where to look | What it yields |
 | --- | --- |
-| `src/config/` | The purpose-scoped modules. **Each one that names an outside destination is an edge**, and its module is where the address actually lives ([0030](../../../docs/adr/0030-environment-variable-management.md)) |
+| `src/config/` | The purpose-scoped modules. **Each one that names an outside destination is an edge**, and its module is where the address actually lives ([0017](../../../docs/adr/0017-environment-variable-management.md)) |
 | `src/adapters/` | The outbound clients and the transport, and whether a generated type is involved |
 | `src/app/api/**` | The inbound entry points this repository owns |
 | `src/app` metadata / `robots` / `sitemap` | The inbound edges that are standards rather than callers |
@@ -142,7 +142,7 @@ stale in two places at once**, and the map is the copy that nobody re-reads.
 change, not this skill's.
 
 The map is the English canonical on the suffix-less path, and its Japanese mirror is
-the sibling `context-map.ja.md` ([0140](../../../docs/adr/0140-documentation-operations.md), the
+the sibling `context-map.ja.md` ([0062](../../../docs/adr/0062-documentation-operations.md), the
 canonical language model). Write the canonical, then chain `canonicalize-doc` to sync the mirror in the same
 change. Then format only what this skill wrote:
 

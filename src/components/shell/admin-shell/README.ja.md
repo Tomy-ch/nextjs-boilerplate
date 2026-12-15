@@ -22,7 +22,7 @@
 
 ## 利用ケース
 
-管理側の route group の layout で一度だけ使います。レイアウトシェルをどこに mount するかは [0026](../../../../docs/adr/0026-layout-shell-mount.ja.md) が決めます。
+管理側の route group の layout で一度だけ使います。レイアウトシェルをどこに mount するかは [0013](../../../../docs/adr/0013-layout-shell-mount.ja.md) が決めます。
 
 現在地までの階層は `breadcrumb` へ渡します。位置はレイアウトシェルが持ち、中身は渡す側が組みます。
 

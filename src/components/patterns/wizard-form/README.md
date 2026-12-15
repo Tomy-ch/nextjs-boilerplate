@@ -38,11 +38,11 @@ The text of the forward action is one for the whole wizard (`nextLabel`), but gi
 
 **The contents of steps not yet reached are not built.** A step that has once been the current position is only hidden with the `hidden` attribute when left, and **is not unmounted**.
 
-Building waits until a step is reached so that opening the wizard does not pay for every step. For a step whose contents include a `next/dynamic` component, fetching that chunk starts when it mounts (ADR [0101](../../../../docs/adr/0101-performance-budget.md)). Steps with inputs and read-only steps are treated the same. If a step was not rendered before being reached, there are no values and no bytes paid; once reached, they have already been paid.
+Building waits until a step is reached so that opening the wizard does not pay for every step. For a step whose contents include a `next/dynamic` component, fetching that chunk starts when it mounts (ADR [0052](../../../../docs/adr/0052-performance-budget.md)). Steps with inputs and read-only steps are treated the same. If a step was not rendered before being reached, there are no values and no bytes paid; once reached, they have already been paid.
 
 Reached steps are not unmounted so that submitting with `<form action>` does not drop the input values of other steps. With `hidden`, the values stay in the form while the step drops out of assistive technology and layout. `display: none` is not applied through a class, because the purpose is to keep the values.
 
-Thanks to this property, submission can happen once, on the last step, for all steps together. ADR [0061](../../../../docs/adr/0061-form-mutation-ux.md)'s `<form action>` + `useActionState` can be used as is.
+Thanks to this property, submission can happen once, on the last step, for all steps together. ADR [0033](../../../../docs/adr/0033-form-mutation-ux.md)'s `<form action>` + `useActionState` can be used as is.
 
 **The submission has the values of every step because every step passes through the current position at least once.** "Next" advances only one step at a time, and the steps reachable from the progress indicator are limited to those already reached. If jumping to unreached steps were allowed, the values of unbuilt steps would not be sent.
 

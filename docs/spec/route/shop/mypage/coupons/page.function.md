@@ -19,7 +19,7 @@ render fetches again.
 
 ## Submission
 
-`<form action>` + `useActionState` + `useFormStatus` ([0061](../../../../../adr/0061-form-mutation-ux.md)), to
+`<form action>` + `useActionState` + `useFormStatus` ([0033](../../../../../adr/0033-form-mutation-ux.md)), to
 `POST /v1/campaigns/claims`.
 
 - **The code is sent as typed.** Surrounding whitespace and letter case are ignored by the contract. Only an empty (or whitespace-only) code
@@ -39,7 +39,7 @@ row either appeared in the list or did not.
 
 | Where | What happens |
 | --- | --- |
-| Fetching the list | The route's boundary takes the whole screen, with a retry ([0080](../../../../../adr/0080-error-handling.md)) |
+| Fetching the list | The route's boundary takes the whole screen, with a retry ([0046](../../../../../adr/0046-error-handling.md)) |
 | Claim: the code is not accepted (`422`) | **One message, whatever the reason.** The contract does not distinguish them, because distinguishing would be a clue for guessing valid codes |
 | Claim: a conflict (`409`) | Wait, then send again with the same key. The contract declares only a generic conflict; this follows the IETF Idempotency-Key draft (`draft-ietf-httpapi-idempotency-key-header` §2.7), which assigns `409` to a concurrent request with the same key and lets it be resent unchanged |
 | Claim: the request could not be read (`400`, or the key is missing) | Reload the screen. Fixing the code would not help |

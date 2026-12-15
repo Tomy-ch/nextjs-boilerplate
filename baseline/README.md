@@ -165,4 +165,4 @@ The overall mechanism is in [docs/design/vrt.md](../docs/design/vrt.md).
 
 ## Related ADRs
 
-- [ADR 0091](../docs/adr/0091-test-verification-methods.md) — the visual regression decision: keeping the store in a separate repository, and the paths for retake and approval
+- [ADR 0050](../docs/adr/0050-test-verification-methods.md) — the visual regression decision: keeping the store in a separate repository, and the paths for retake and approval

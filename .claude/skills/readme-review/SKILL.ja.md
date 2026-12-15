@@ -39,7 +39,7 @@
 - H2 は平均 8.6 個
 
 manifest が大きく変わったらこの数値を取り直します。ADR
-[0141](../../../docs/adr/0141-portal-operations.ja.md) は登録済み集合を manual-worthy の基準としているので、
+[0063](../../../docs/adr/0063-portal-operations.ja.md) は登録済み集合を manual-worthy の基準としているので、
 基準が manifest に追随するのであって逆ではありません。
 
 ### 意図的に manual-worthy でない 2 つの形
@@ -68,7 +68,7 @@ Step 2 のキーワード集合は、`portal-manifest-sync` の実行で false-n
 
 `AskUserQuestion`:
 
-1. **対象 README パス** — レビューする canonical の README: サフィックス無しのパスの英語の `README.md`（[0140](../../../docs/adr/0140-documentation-operations.ja.md)）。その `README.ja.md` ミラーは対象にしない。引数 / 直近メッセージにあれば候補として提示
+1. **対象 README パス** — レビューする canonical の README: サフィックス無しのパスの英語の `README.md`（[0062](../../../docs/adr/0062-documentation-operations.ja.md)）。その `README.ja.md` ミラーは対象にしない。引数 / 直近メッセージにあれば候補として提示
 2. **出力詳細度** — 簡潔スコアカード（デフォルト）/ パターン別フル breakdown
 
 `*.ja.md` パスが渡された場合は、canonical の兄弟へ切り替え、その旨を伝える —— ミラーは canonical に追従するもので、単独では判定しない。
@@ -152,7 +152,7 @@ README を持っている場合、その入れ子も含みます。`src/features
 | Structure | その slice が所有するファイル / ディレクトリの表がある |
 | Kernel Dependencies | 引いているカーネルと、その用途が書いてある |
 | Action Return Contract | Server Action ごとに置き場・戻り値・成功後・失敗時がある。無いなら、無いことが書かれている（テンプレートは `none` と書く。字面の一致ではなく意味で判定するので、`none` でも `なし` でも満たす） |
-| Test Perspectives | **その slice でしか出てこない**観点である（ADR 0090 のレイヤー別責務の再掲になっていない） |
+| Test Perspectives | **その slice でしか出てこない**観点である（ADR 0049 のレイヤー別責務の再掲になっていない） |
 
 それぞれを present / thin / missing で報告します。**thin** は見出しはあるが上の表の問いに答えて
 いない状態です —— operationId の載っていない operationId の表、story の付いていない状態表、層の

@@ -28,7 +28,7 @@ Other steps can also be written as multiples of Tailwind's base `--spacing`, but
 
 ## viewport breakpoint vs container query
 
-The criterion is held by ADR [0051](../../../../../docs/adr/0051-styling-system.md), and the shape to keep by [`docs/rules.md`](../../../../../docs/rules.md#layout).
+The criterion is held by ADR [0026](../../../../../docs/adr/0026-styling-system.md), and the shape to keep by [`docs/rules.md`](../../../../../docs/rules.md#layout).
 
 | What the branch is based on | Where it is used |
 | --- | --- |

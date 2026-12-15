@@ -63,11 +63,11 @@ Biome は `next` / `react` の lint ドメインルールを内蔵しており�
 | `erasableSyntaxOnly` | 採用 | `enum` / `namespace` を型消去可能な構文のみに制限し、実行時の値を生む TS 独自構文を禁止する |
 | `verbatimModuleSyntax` | 採用 | `import type` の規律を型側で強制する |
 | `noImplicitOverride` | 採用 | 低摩擦で継承時の取り違えを防ぐ |
-| `noPropertyAccessFromIndexSignature` | 採用 | index signature へのドット参照を禁止。流入口（[0030](0030-environment-variable-management.ja.md) の `process.env` / searchParams）は既に塞がれているため実質ゼロコスト |
+| `noPropertyAccessFromIndexSignature` | 採用 | index signature へのドット参照を禁止。流入口（[0017](0017-environment-variable-management.ja.md) の `process.env` / searchParams）は既に塞がれているため実質ゼロコスト |
 | `exactOptionalPropertyTypes` | **見送り** | React props との摩擦が高い。残る穴（「未指定」と「明示的 `undefined`」を型で区別できない）は下記の実行時機構で埋める |
 | `noUnusedLocals` / `noUnusedParameters` | **入れない** | biome が `correctness/noUnusedVariables` / `noUnusedFunctionParameters` で error として捕捉する（同じ検査を 2 つ持つと食い違う） |
 
-- **`target` は `ES2022`**。[0102](0102-browser-support.ja.md) が追認する Next.js のデフォルト browserslist（Chrome 111 / Edge 111 / Firefox 111 / Safari 16.4）のすべてが実装している最も新しい ECMAScript バージョン（ES2023 の配列複製系 `toSorted` 等は Firefox 111 に無い）。`tsc` は `noEmit` であり配布物の構文はビルド（SWC）が browserslist から決めるため、この値が定めるのは型検査の前提だけである
+- **`target` は `ES2022`**。[0053](0053-browser-support.ja.md) が追認する Next.js のデフォルト browserslist（Chrome 111 / Edge 111 / Firefox 111 / Safari 16.4）のすべてが実装している最も新しい ECMAScript バージョン（ES2023 の配列複製系 `toSorted` 等は Firefox 111 に無い）。`tsc` は `noEmit` であり配布物の構文はビルド（SWC）が browserslist から決めるため、この値が定めるのは型検査の前提だけである
 - **`exactOptionalPropertyTypes` 見送りの穴を埋める機構**: `JSON.stringify` は値が `undefined` のキーを落とすため、`{name: undefined}` と `{}` はワイヤ上で同一になる。危険が残るのは直列化より手前のローカル組み立てだけなので、**`adapters` に PATCH ペイロードの正規化関数を置いて閉じ込める**。「触らない」= キーを含めない / 「消す」= `null` を明示とし、`undefined` に意味を持たせない。adapters の公開面は正規化済みの型でしか受け付けない形にする（散文の規約にしない）
 
 ## ESLint による補完
@@ -92,7 +92,7 @@ Biome は `next` / `react` の lint ドメインルールを内蔵しており�
 ### 現時点で ESLint 側に置く検査
 
 - **レイヤー境界の import 検査**（eslint-plugin-boundaries 等）。biome の `noRestrictedImports` + `overrides` では「import する側のレイヤー」を文脈に取る検査を表現できないため、現時点で biome 非対応の代表例である（`noImportCycles` が検出するのは循環のみで、レイヤーの依存方向違反は検出できない）
-- 具体プラグインの選定とレイヤー定義マッピングは、フロント内責務分離の ADR（[0021](0021-frontend-responsibility.ja.md)）の Enforcement セクションで定める（プラグインは `eslint-plugin-boundaries`、レイヤー定義は同 ADR の依存マトリクス）
+- 具体プラグインの選定とレイヤー定義マッピングは、フロント内責務分離の ADR（[0008](0008-frontend-responsibility.ja.md)）の Enforcement セクションで定める（プラグインは `eslint-plugin-boundaries`、レイヤー定義は同 ADR の依存マトリクス）
 - **React のレンダリング規律の検査**（`eslint-plugin-react-hooks`）。React Compiler が持つ診断をルールとして提供するもので、**effect の中で state を導出する形・レンダリング中の副作用・レンダリング中に構築した JSX を try/catch で囲む形**などを検出する。biome の `react` ドメインが持つのは依存の網羅（`useExhaustiveDependencies`）と hook 呼び出し位置（`useHookAtTopLevel`）だけで、上記はいずれも表現できない
   - **食い違いうるルールは biome 側に残す**。実装が別なので提示される修正候補が異なり、設定を片方だけ緩めたときにどちらが正か決まらない。
     biome の `useExhaustiveDependencies` がデフォルトで見るのは **`useEffect` / `useLayoutEffect` / `useInsertionEffect` / `useCallback` / `useMemo` / `useImperativeHandle`** であり、**effect だけでなく memo 系の依存も含む**。したがってこのプラグイン側では `exhaustive-effect-dependencies` と `memo-dependencies` の両方を有効化しない
@@ -135,7 +135,7 @@ ESLint 本体・プラグイン・設定の読み込みに要するツールも�
 - **`--error-on-warnings` はデフォルトに含める**（`pnpm lint` が付ける）。付ける / 付けないで結果が変わる呼び出しを 2 通り持たない
 - `pnpm lint` と `pnpm lint:ci` の差は**規則ではなく、走る道具**である（後者は ESLint と境界の突合が続く）。同じ biome にどこまで見せるかで差を付けない
 - 応答性を根拠に規則を落とす提案は、**このリポジトリでの実測を添える**こと。上流の一般論では足りない
-- hook / CI からの実行フローは [0151-git-hooks.md](0151-git-hooks.ja.md) を参照
+- hook / CI からの実行フローは [0070-git-hooks.md](0070-git-hooks.ja.md) を参照
 
 ### VCS 連携
 
@@ -260,12 +260,12 @@ repo ルートに `.editorconfig` を置く。担当範囲は **biome が整形�
 - ルールの追加・無効化が必要になった場合は、まず `overrides`（biome）/ ファイルスコープ設定（ESLint flat config）での局所適用を検討し、グローバル変更は最後の手段とする
 - バージョン更新時は `pnpm exec biome check` で差分が出ないことを確認し、出る場合は `pnpm fix` で吸収した上で同 PR に整形コミットを含める。biome 更新 PR では、ESLint 側に残している検査の biome 対応状況（移管可否）も併せて確認する
 - nursery ルールはバージョン更新で挙動・所属グループが変わり得る。exact pin 運用（[0004-library-management.md](0004-library-management.ja.md)）を前提に、更新 PR で差分を確認する
-- `process.env` 直読禁止のような **biome で表現できる規約は biome 側（`noProcessEnv` 等）に置き、ESLint には置かない**（能力ベースの適用例。有効化は環境変数管理の ADR = [0030](0030-environment-variable-management.ja.md) とセットで行う）
+- `process.env` 直読禁止のような **biome で表現できる規約は biome 側（`noProcessEnv` 等）に置き、ESLint には置かない**（能力ベースの適用例。有効化は環境変数管理の ADR = [0017](0017-environment-variable-management.ja.md) とセットで行う）
 
 ## 関連 ADR
 
 - [0001-package-manager.md](0001-package-manager.ja.md) — pnpm 採用 / lockfile 取り扱い
 - [0004-library-management.md](0004-library-management.ja.md) — ESLint 本体・プラグインの exact pin / `pnpm audit` / 移管判定の定期監査
-- [0151-git-hooks.md](0151-git-hooks.ja.md) — `pnpm lint:ci` を呼ぶ pre-commit / pre-push の運用（段階責務・pre-commit の速度目標と退避ルール）
-- [0153-ci-configuration.md](0153-ci-configuration.ja.md) — `pnpm lint:ci` を PR の必須チェックに置く CI 構成
-- [0021-frontend-responsibility.md](0021-frontend-responsibility.ja.md) — ESLint レイヤー境界検査のプラグイン選定（`eslint-plugin-boundaries`）とレイヤー定義マッピング（Enforcement セクション）。マトリクスの正は `architecture.ts` が持ち、flat config はそれを import する
+- [0070-git-hooks.md](0070-git-hooks.ja.md) — `pnpm lint:ci` を呼ぶ pre-commit / pre-push の運用（段階責務・pre-commit の速度目標と退避ルール）
+- [0072-ci-configuration.md](0072-ci-configuration.ja.md) — `pnpm lint:ci` を PR の必須チェックに置く CI 構成
+- [0008-frontend-responsibility.md](0008-frontend-responsibility.ja.md) — ESLint レイヤー境界検査のプラグイン選定（`eslint-plugin-boundaries`）とレイヤー定義マッピング（Enforcement セクション）。マトリクスの正は `architecture.ts` が持ち、flat config はそれを import する

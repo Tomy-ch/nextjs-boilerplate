@@ -17,7 +17,7 @@ coverage-exclusions:
 **A presentation-layer application base for Next.js / React.** The backend (DB / authentication /
 business logic) is owned by a separate repository or service; this repository takes on the
 presentation layer only and deploys to a PaaS or a static CDN (no Docker —
-[ADR 0011](docs/adr/0011-no-docker.md)).
+[ADR 0006](docs/adr/0006-no-docker.md)).
 
 The toolchain, lint / format, git hooks, security scanning and documentation operations are already
 wired, and every convention is written down as an ADR rather than left as tacit knowledge.
@@ -38,11 +38,11 @@ Each item is a seam you extend. The decision and its conventions are behind the 
 - **pnpm only** (the lockfile must be committed) — [ADR 0001](docs/adr/0001-package-manager.md)
 - **mise as the SSOT for tool versions** ([`mise.toml`](mise.toml)) — [ADR 0003](docs/adr/0003-version-manager.md)
 - **biome-first lint / format** (ESLint only for checks biome cannot express) — [ADR 0002](docs/adr/0002-formatter-linter.md)
-- **git hooks via lefthook** (pre-commit / commit-msg / pre-push) — [ADR 0151](docs/adr/0151-git-hooks.md)
-- **Local security scanning** (gitleaks / Trivy) and the suppression policy — [ADR 0110](docs/adr/0110-security-operations.md)
-- **Lint for GitHub Actions definitions** (actionlint + shellcheck) — [ADR 0153](docs/adr/0153-ci-configuration.md)
-- **Per-story visual regression** (captured in a digest-pinned Playwright container) — [ADR 0091](docs/adr/0091-test-verification-methods.md) / [`vrt/README.md`](vrt/README.md) / [mechanism](docs/design/vrt.md)
-- **Branch / commit / release operations** — [ADR 0150](docs/adr/0150-git-workflow.md)
+- **git hooks via lefthook** (pre-commit / commit-msg / pre-push) — [ADR 0070](docs/adr/0070-git-hooks.md)
+- **Local security scanning** (gitleaks / Trivy) and the suppression policy — [ADR 0054](docs/adr/0054-security-operations.md)
+- **Lint for GitHub Actions definitions** (actionlint + shellcheck) — [ADR 0072](docs/adr/0072-ci-configuration.md)
+- **Per-story visual regression** (captured in a digest-pinned Playwright container) — [ADR 0050](docs/adr/0050-test-verification-methods.md) / [`vrt/README.md`](vrt/README.md) / [mechanism](docs/design/vrt.md)
+- **Branch / commit / release operations** — [ADR 0069](docs/adr/0069-git-workflow.md)
 - **make targets for repository operations** — [`.makefiles/README.md`](.makefiles/README.md)
 
 ## Scope & Non-goals
@@ -124,7 +124,7 @@ held by the document that owns each. The order of setup and the places that need
 
 **This table holds no default values.** A value placed in two locations lets one of them fall behind,
 so the source of truth is always the linked document
-([ADR 0140](docs/adr/0140-documentation-operations.md)).
+([ADR 0062](docs/adr/0062-documentation-operations.md)).
 
 ## Non-obvious Operations
 
@@ -211,7 +211,7 @@ versions. The criteria for adopting a dependency are [ADR 0004](docs/adr/0004-li
 
 The project follows Semantic Versioning. A version is named by its release branch `release/v<X.Y.Z>`,
 and tags are placed on the `production` HEAD — [docs/project/versioning.md](docs/project/versioning.md).
-Branch, commit and release operations: [ADR 0150](docs/adr/0150-git-workflow.md).
+Branch, commit and release operations: [ADR 0069](docs/adr/0069-git-workflow.md).
 
 ## Security
 

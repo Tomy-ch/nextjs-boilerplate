@@ -9,7 +9,7 @@
 
 `APP_ENV` が選択子であり、**指定は必須です**。未指定のまま起動すると、読み込むファイルを
 選べないものとして落とします。5 つ以外の値も同じく落とします。デフォルトを持たせない理由は
-[ADR 0030](../docs/adr/0030-environment-variable-management.ja.md) が持ちます。`APP_ENV` を直に
+[ADR 0017](../docs/adr/0017-environment-variable-management.ja.md) が持ちます。`APP_ENV` を直に
 読むのは `src/config/application-environment.ts` だけで、同梱の秘密値を許すか・開発専用のエンドポイントを開くか・
 開発専用の route を build のバンドルに載せるかの判定も、この 1 か所の解決を経由します。
 
@@ -21,7 +21,7 @@ CI と PaaS は環境設定で `APP_ENV` をそれぞれ `ci`、`dev`、`stg`、
 `APP_ENV=local pnpm build` のように指定します。
 
 **`APP_API_BASE_URL` は build 時にも使われます。** リクエストをまたいで残す取得
-（[ADR 0071](../docs/adr/0071-bff-api-integration.ja.md) の `use cache`）は、キャッシュの中身を作るために
+（[ADR 0037](../docs/adr/0037-bff-api-integration.ja.md) の `use cache`）は、キャッシュの中身を作るために
 build 中にも呼ばれます。`APP_API_MODE=live` で取得先へ到達できない場所から `pnpm build` を回すと、
 そこで落ちます。
 
@@ -43,7 +43,7 @@ build 中にも呼ばれます。`APP_API_MODE=live` で取得先へ到達でき
 | 行の形 | 意味 | 例 |
 | --- | --- | --- |
 | `NAME=value` | このファイルが値を与える。`local` / `ci` の基本形 | `APP_API_MODE=mock` |
-| `NAME=` | Optional の変数を「指定なし」のまま在庫として残す。未設定と空文字が同じ意味であること（[ADR 0030](../docs/adr/0030-environment-variable-management.ja.md)）が前提 | `CLOCK_FIXED_NOW=` |
+| `NAME=` | Optional の変数を「指定なし」のまま在庫として残す。未設定と空文字が同じ意味であること（[ADR 0017](../docs/adr/0017-environment-variable-management.ja.md)）が前提 | `CLOCK_FIXED_NOW=` |
 | `# NAME=` | 値は PaaS の環境設定か secret store が与える。ファイルは名前だけを持つ | `# AUTH_SESSION_SECRET=` |
 | `# NAME=候補` | 同上。入れるなら通常この値、という候補を添える | `# AUTH_SCOPES=openid profile email api.read api.write` |
 | `# NAME=on` | Code default が止まる側にある切り替え。行頭の `#` を外すのが「入れる」操作 | `# APP_MAINTENANCE_MODE=on` |
@@ -51,22 +51,22 @@ build 中にも呼ばれます。`APP_API_MODE=live` で取得先へ到達でき
 配信する環境（`dev` / `stg` / `prd`）のファイルが値を持つ行は 2 種類だけです。デプロイによらず同じで
 秘密でもない値（接続モード、service 名）と、その環境だけが宣言する方針値（インデックスの可否）です。接続先と
 秘密値は名前だけを持ち、実値は供給側に任せます —— 平文で commit しない
-（[ADR 0030](../docs/adr/0030-environment-variable-management.ja.md)）。
+（[ADR 0017](../docs/adr/0017-environment-variable-management.ja.md)）。
 
 - 検証のためだけの上書き（時計の固定）は `ci` にだけ値を置き、配信する環境のファイルには行を置きません。
   書くと検証の都合が本番の起動条件に混ざり、`# NAME=` の形でも「供給側が与える」と読まれます
-  （[ADR 0030](../docs/adr/0030-environment-variable-management.ja.md)）。
+  （[ADR 0017](../docs/adr/0017-environment-variable-management.ja.md)）。
 - 開発専用のエンドポイントに属する変数（`AUTH_MODE`）は、それが効く環境（`local` / `ci`）のファイルにしか
   書きません。配信する環境のファイルに行があると、効かないはずの値を入れる招きになります。効く
-  環境を決めるのは `APP_ENV` です（[ADR 0030](../docs/adr/0030-environment-variable-management.ja.md)）。
+  環境を決めるのは `APP_ENV` です（[ADR 0017](../docs/adr/0017-environment-variable-management.ja.md)）。
 
 ## サブシステム別の変数
 
-セクションはサブシステムの prefix（`{SUBSYSTEM}_{NAME}`、[ADR 0028](../docs/adr/0028-naming-convention.ja.md)）
+セクションはサブシステムの prefix（`{SUBSYSTEM}_{NAME}`、[ADR 0015](../docs/adr/0015-naming-convention.ja.md)）
 に対応します。外部 SDK が標準名で直接読む変数（`OTEL_*`）はその標準名のまま置き、ブラウザーへ出す
 値だけが `NEXT_PUBLIC_` を名乗ります。
 
-Notes 列のラベルは次の意味です（[ADR 0030](../docs/adr/0030-environment-variable-management.ja.md)）。
+Notes 列のラベルは次の意味です（[ADR 0017](../docs/adr/0017-environment-variable-management.ja.md)）。
 
 - **Required** —— 欠落は build / 起動の失敗。
 - **Code default `x`** —— 省略でき、スキーマが `x` を補う。
@@ -99,7 +99,7 @@ Type 列の `URL` は http / https だけを、`origin` はパス無し（`new U
 
 | Variable Name | Description | Type | Example | Notes |
 | --- | --- | --- | --- | --- |
-| `MEDIA_ORIGIN` | バックエンドが返すオブジェクトキーの配信 origin | URL | `https://media.example.com` | Required。この値だけが `next/image` の許可 host と CSP の `img-src` を決める（[0045](../docs/adr/0045-fonts-and-images.ja.md) / [0111](../docs/adr/0111-csp-security-headers.ja.md)）。配信元が host 名でバケットを解決する形式なら、その host を含めた origin を置く |
+| `MEDIA_ORIGIN` | バックエンドが返すオブジェクトキーの配信 origin | URL | `https://media.example.com` | Required。この値だけが `next/image` の許可 host と CSP の `img-src` を決める（[0024](../docs/adr/0024-fonts-and-images.ja.md) / [0055](../docs/adr/0055-csp-security-headers.ja.md)）。配信元が host 名でバケットを解決する形式なら、その host を含めた origin を置く |
 
 ### Observability
 
@@ -129,7 +129,7 @@ Type 列の `URL` は http / https だけを、`origin` はパス無し（`new U
 | --- | --- | --- | --- | --- |
 | `NEXT_PUBLIC_HTTP_MAX_URL_BYTES` | 1 つのリクエスト URL に許すバイト数の上限 | integer | `8000` | Required。ブラウザー / CDN / リバースプロキシ / backend のうち、経路上で最も小さい上限を入れる。デフォルト値はどれも持たない |
 | `NEXT_PUBLIC_HTTP_MAX_UPLOAD_BYTES` | 中継する 1 件のアップロードに許すバイト数の上限 | integer | `4194304` | Required。デプロイ先がリクエスト本体に課す上限より内側に取る。外側の値はデプロイ先が先に打ち切るため効かない |
-| `HTTP_ALLOWED_ORIGINS` | BFF（`/api/*`）を別 origin から呼ばせる相手 | origin のカンマ区切り | `https://admin.example.com,https://app.example.com` | Optional。空なら同一 origin だけ。挙げた origin は CORS で開き、状態を変えるリクエストの送信元としても信頼する（[0111](../docs/adr/0111-csp-security-headers.ja.md)）。パス付き・`*` は不可 |
+| `HTTP_ALLOWED_ORIGINS` | BFF（`/api/*`）を別 origin から呼ばせる相手 | origin のカンマ区切り | `https://admin.example.com,https://app.example.com` | Optional。空なら同一 origin だけ。挙げた origin は CORS で開き、状態を変えるリクエストの送信元としても信頼する（[0055](../docs/adr/0055-csp-security-headers.ja.md)）。パス付き・`*` は不可 |
 
 ### Site
 
@@ -145,7 +145,7 @@ Type 列の `URL` は http / https だけを、`origin` はパス無し（`new U
 
 | Variable Name | Description | Type | Example | Notes |
 | --- | --- | --- | --- | --- |
-| `NEXT_PUBLIC_ANALYTICS_GTM_CONTAINER_ID` | 同意ゲートの裏で読み込むタグマネージャーのコンテナー ID | string | `GTM-ABC1234` | Optional。**空は「未設定」ではなく「読み込まない」** —— Google への依存を外す手段がこれで、外した状態でも画面は成立する（[0131](../docs/adr/0131-cookie-consent.ja.md)）。secret ではない（コンテナー ID はタグを読む URL に現れるため、使っているサイトでは常に公開されている）。値を入れるデプロイは、`script-src` / `connect-src` / `img-src` が Google の origin を許し、`Cross-Origin-Embedder-Policy` が降りることを受け入れる |
+| `NEXT_PUBLIC_ANALYTICS_GTM_CONTAINER_ID` | 同意ゲートの裏で読み込むタグマネージャーのコンテナー ID | string | `GTM-ABC1234` | Optional。**空は「未設定」ではなく「読み込まない」** —— Google への依存を外す手段がこれで、外した状態でも画面は成立する（[0061](../docs/adr/0061-cookie-consent.ja.md)）。secret ではない（コンテナー ID はタグを読む URL に現れるため、使っているサイトでは常に公開されている）。値を入れるデプロイは、`script-src` / `connect-src` / `img-src` が Google の origin を許し、`Cross-Origin-Embedder-Policy` が降りることを受け入れる |
 
 ## boilerplate 導入時の変更点
 
@@ -181,5 +181,5 @@ timeout と再試行は
 - config を経由して利用する変数は `src/config/` のスキーマで、ビルド時とサーバー起動時に検証される。
 - `NEXT_PUBLIC_` 変数にはブラウザーへ露出してよい公開値だけを置く。secret を置いてはならない。
 - `NEXT_PUBLIC_` はビルド時にリテラルへ置換されるため、値の変更には再ビルドが要る。起動時の差し替えは効かない。
-- 新しい変数を追加する前に、利用目的・server/client 境界・required/default・secret 管理ラベルを確認する。追加はユーザー確認を要する（[ADR 0030](../docs/adr/0030-environment-variable-management.ja.md)）。
-- 追加の手順はスキル `new-env` が持つ（[ADR 0030](../docs/adr/0030-environment-variable-management.ja.md) 補足）。手で行うなら、サブシステムのセクションへ変数表の行を足し、5 つのファイルへ「ファイルの書き方」の形で 1 行ずつ置く。config 経由で読む変数は、さらに `src/config/<purpose>/<purpose>.schema.ts` の validator、`environment.ts` の登録、`environment.fixture.ts` の stub、runtime module の getter を同時に足す（[`src/config/README.md`](../src/config/README.ja.md)）。config を経由しない変数（外部 SDK が標準名で直接読むもの）も、表と 5 つのファイルには載せる。
+- 新しい変数を追加する前に、利用目的・server/client 境界・required/default・secret 管理ラベルを確認する。追加はユーザー確認を要する（[ADR 0017](../docs/adr/0017-environment-variable-management.ja.md)）。
+- 追加の手順はスキル `new-env` が持つ（[ADR 0017](../docs/adr/0017-environment-variable-management.ja.md) 補足）。手で行うなら、サブシステムのセクションへ変数表の行を足し、5 つのファイルへ「ファイルの書き方」の形で 1 行ずつ置く。config 経由で読む変数は、さらに `src/config/<purpose>/<purpose>.schema.ts` の validator、`environment.ts` の登録、`environment.fixture.ts` の stub、runtime module の getter を同時に足す（[`src/config/README.md`](../src/config/README.ja.md)）。config を経由しない変数（外部 SDK が標準名で直接読むもの）も、表と 5 つのファイルには載せる。

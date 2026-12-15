@@ -6,7 +6,7 @@
 
 ブラウザーから中継されたシグナルを検証し、signal へ載せる受け側です。
 
-**import の上限はここが宣言しません。** 境界を宣言するのは要素の根で、このディレクトリを含む要素の根は [`adapters/`](../../README.ja.md) です（[0021](../../../../docs/adr/0021-frontend-responsibility.ja.md)）。
+**import の上限はここが宣言しません。** 境界を宣言するのは要素の根で、このディレクトリを含む要素の根は [`adapters/`](../../README.ja.md) です（[0008](../../../../docs/adr/0008-frontend-responsibility.ja.md)）。
 
 ## 親と違う点
 
@@ -34,6 +34,6 @@
 （[docs/rules.ja.md](../../../../docs/rules.ja.md#comments)）。レイヤー全体の一覧は
 [親の README](../../README.ja.md) が持ちます。
 
-- [0081](../../../../docs/adr/0081-observability-logging.ja.md) — OTLP への載せ方と、構造化ログの規則
-- [0082](../../../../docs/adr/0082-client-observability.ja.md) — ブラウザー発の Web Vitals と例外を、どの signal へ写すか
-- [0077](../../../../docs/adr/0077-bff-abuse-protection-boundary.ja.md) — 認証を要求しない受信エンドポイントが自分で確かめること
+- [0047](../../../../docs/adr/0047-observability-logging.ja.md) — OTLP への載せ方と、構造化ログの規則
+- [0048](../../../../docs/adr/0048-client-observability.ja.md) — ブラウザー発の Web Vitals と例外を、どの signal へ写すか
+- [0043](../../../../docs/adr/0043-bff-abuse-protection-boundary.ja.md) — 認証を要求しない受信エンドポイントが自分で確かめること

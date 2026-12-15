@@ -34,7 +34,7 @@ Both are cursor-based, but the way the list grows differs, so neither is used in
 What `LoadMoreState`'s `failed` carries is `onRetry`, meant for failures where **redoing the same action can change the result**. Sign-in required (401), insufficient permission (403) and not found (404) do not change on retry, so **they must not be put in this state**. It would show an action that does not fix anything when pressed.
 
 Those are handled by
-[`auth-state-feedback`](../auth-state-feedback/README.md). How credentials expiring partway through incremental fetching is handled is set by [0073](../../../../docs/adr/0073-pagination-fetch-boundary.md).
+[`auth-state-feedback`](../auth-state-feedback/README.md). How credentials expiring partway through incremental fetching is handled is set by [0039](../../../../docs/adr/0039-pagination-fetch-boundary.md).
 
 ## Responsibility Boundaries
 

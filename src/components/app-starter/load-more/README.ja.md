@@ -46,7 +46,7 @@
 
 それらは
 [`auth-state-feedback`](../auth-state-feedback/README.ja.md) が扱います。増分取得の途中で資格情報が
-切れた場合の扱いは [0073](../../../../docs/adr/0073-pagination-fetch-boundary.ja.md) が定めます。
+切れた場合の扱いは [0039](../../../../docs/adr/0039-pagination-fetch-boundary.ja.md) が定めます。
 
 ## 責務境界
 

@@ -12,7 +12,7 @@ Surveys how each campaign's distribution stands, and stops a distribution.
 
 **The backend owns whether a code can be claimed.** This screen reads the period, the counts and the suspension the contract
 returns, and sends the suspension; it neither hands out coupons nor decides who may claim one
-([0070](../../../../adr/0070-backend-role-separation.md)).
+([0036](../../../../adr/0036-backend-role-separation.md)).
 
 ## What is listed
 
@@ -114,7 +114,7 @@ row as suspended. The result is read in the list itself, so there is no other sc
 | Already suspended, or the same submission still in progress (409) | The status alone does not tell the two apart, and both are answered the same way: a message only this screen gives, and a refetch of the list so the row falls to its true state |
 | The target or the key was not sent | Treated as something to fix by reopening the screen |
 | Temporarily not accepted, or any other failure | The catalog's wording for that category |
-| The list cannot be fetched | Only the main content is replaced; the layout shell stays ([0080](../../../../adr/0080-error-handling.md)) |
+| The list cannot be fetched | Only the main content is replaced; the layout shell stays ([0046](../../../../adr/0046-error-handling.md)) |
 | Insufficient role | Does not appear on this screen, because the layout shell stops it at the entry point |
 
 ## Related

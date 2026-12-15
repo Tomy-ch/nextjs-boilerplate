@@ -8,16 +8,16 @@
 
 **The backend decides what is listed.** For both the best-seller ranking and the new-arrival order, this screen only lists what it receives
 as is, and owns neither aggregation nor reordering
-([0070](../../../adr/0070-backend-role-separation.md)).
+([0036](../../../adr/0036-backend-role-separation.md)).
 
 ## Render Timing
 
 **The product lists are rendered per request.** Both best sellers and new arrivals change when the backend's state changes,
-so fixing them at build time would not reflect updates ([0040](../../../adr/0040-routing-rendering-strategy.md)).
+so fixing them at build time would not reflect updates ([0019](../../../adr/0019-routing-rendering-strategy.md)).
 
 **Only the category list goes into the static shell.** Categories change only as much as operations add or remove them, and the fetch endpoint
-has a lifetime ([0071](../../../adr/0071-bff-api-integration.md)). There is no reason to wait, so it is placed on the side reachable from
-the first HTML ([0041](../../../adr/0041-cache-components-decision.md)).
+has a lifetime ([0037](../../../adr/0037-bff-api-integration.md)). There is no reason to wait, so it is placed on the side reachable from
+the first HTML ([0020](../../../adr/0020-cache-components-decision.md)).
 
 **Refetching the static shell happens in the background.** This is because the profile used has no `expire`, which is what makes "once serving starts,
 the last successfully read static shell keeps being served" hold. With an `expire`, the first request right after traffic stops for that long would
@@ -67,7 +67,7 @@ so it does not conflict with the reason for combining above.
 | Fetching categories | Not made a section failure. At build time the build fails; after serving starts, the last successfully read static shell keeps being served |
 
 **Even if every line fetched on every render fails, it does not go to the route's `error` boundary.** Failure is held as a value rather than
-an exception, and this is the partial-error form of [0080](../../../adr/0080-error-handling.md).
+an exception, and this is the partial-error form of [0046](../../../adr/0046-error-handling.md).
 
 **Only the category failure is not made a value.** The static shell is built once and served as is, so turning a failure into display would
 serve the fact that it could not be read at that time to everyone until the next revalidation.
@@ -88,4 +88,4 @@ and it only takes up space. Conveying emptiness is needed on screens where the u
 
 **This screen does not assemble destinations into the list.** The path and the filter keys are owned by the product list's area. Copying the spelling
 would leave this side alone stale when the list changes to match the contract, jumping to an unfiltered list
-([0021](../../../adr/0021-frontend-responsibility.md)).
+([0008](../../../adr/0008-frontend-responsibility.md)).

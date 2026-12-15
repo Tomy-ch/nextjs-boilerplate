@@ -14,7 +14,7 @@ each entry point is closed, nothing is closed.
 
 **The backend owns business validity.** This screen checks only shape (empty or not, readable as a number, length within the
 limit); it judges neither whether the price is valid as a price nor whether the category exists
-([0070](../../../../../adr/0070-backend-role-separation.md)).
+([0036](../../../../../adr/0036-backend-role-separation.md)).
 
 ## What Is Sent
 
@@ -48,7 +48,7 @@ and a state where only one of them can be fixed.
 product submission, and if one image fails, the others and the fields already entered remain.
 
 **The accepted size and format are checked both before sending and after receiving.** On the relay path there is no layer that the
-signed URL used to guarantee ([0075](../../../../../adr/0075-file-upload-seam.md)). The declared format is a value the sender can
+signed URL used to guarantee ([0041](../../../../../adr/0041-file-upload-seam.md)). The declared format is a value the sender can
 set, so it is not relied on alone.
 
 **The limit is set inside the limit the deployment target imposes on request bodies.** A limit set outside it has no effect,

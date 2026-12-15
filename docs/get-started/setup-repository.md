@@ -27,7 +27,7 @@ pnpm exec lefthook install   # not installed automatically; once after cloning
 **`lefthook install` is also needed to keep baseline images in step.** git does not move a submodule's checkout
 when you switch branches, so when a retake advances the pointer the checkout is left behind and `baseline/images`
 keeps showing up in `git status`. **Committing that dirt records the wrong pointer.** The hook aligns the checkout to the
-pointer on every switch and pull, so with it installed you never fix this by hand ([0151](../adr/0151-git-hooks.md)).
+pointer on every switch and pull, so with it installed you never fix this by hand ([0070](../adr/0070-git-hooks.md)).
 
 Forgetting to install it does not break anything. The entry that cuts release branches recognizes exactly this dirt and names
 the command that realigns it (`scripts/release`).
@@ -55,7 +55,7 @@ Only what `gh` cannot do on your behalf.
 
 1. **Enable Actions** — it may be disabled right after creation
 2. **Enable the Dependency graph** — Settings → Security → Dependency graph. Dependabot needs it to read the dependency
-   tree ([0110](../adr/0110-security-operations.md)). Enabling it costs nothing
+   tree ([0054](../adr/0054-security-operations.md)). Enabling it costs nothing
    (**in this repository the `dependency-review` job also reads it**, so leaving it disabled fails with "not available in this repository". It cannot be fixed on the code side until the setting is in)
 3. **Confirm the required checks** — after running CI once, check that the `required_status_checks` of the ruleset `make setup-repo` applied
    match the actual context names ([`.github/workflows/README.md`](../../.github/workflows/README.md))
@@ -83,7 +83,7 @@ only the suppression came off, so check the contents and either write them back 
 
 <!-- boilerplate-only:begin -->
 The third one strips **statements that mean something only to the side distributing this template**
-([0152](../adr/0152-agents-md-policy.md)). There is no option to skip it — the premise has lapsed the moment a repository is created from the template,
+([0071](../adr/0071-agents-md-policy.md)). There is no option to skip it — the premise has lapsed the moment a repository is created from the template,
 so keeping them means following rules that do not apply to you. Once stripping is done, the tool itself disappears too.
 <!-- boilerplate-only:end -->
 

@@ -13,7 +13,7 @@ It does not replace the per-layer READMEs. Where a README is the entry point to 
 | Each layer's responsibilities and what it accepts | each layer's `README.md` |
 | **Design explanations per topic** | **here** |
 
-The decision itself belongs to the ADR. What a page here holds is the background needed to read that decision, and an explanation written after reading the implementation. When the two disagree, the ADR wins ([ADR 0140](../adr/0140-documentation-operations.md)).
+The decision itself belongs to the ADR. What a page here holds is the background needed to read that decision, and an explanation written after reading the implementation. When the two disagree, the ADR wins ([ADR 0062](../adr/0062-documentation-operations.md)).
 
 ## Documents
 

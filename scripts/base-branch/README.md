@@ -52,6 +52,6 @@ If a PR already exists, its `baseRefName` is authoritative; this is the answer f
 
 ## Related ADRs
 
-- [0150](../../docs/adr/0150-git-workflow.md) — feature / bugfix branches are cut from the latest `release/vX.Y.Z`
-- [0157](../../docs/adr/0157-inspection-declaration-discipline.md) — an unresolvable state is not collapsed into an empty answer
-- [0159](../../docs/adr/0159-script-structure.md) — separating the entry point from the decision
+- [0069](../../docs/adr/0069-git-workflow.md) — feature / bugfix branches are cut from the latest `release/vX.Y.Z`
+- [0076](../../docs/adr/0076-inspection-declaration-discipline.md) — an unresolvable state is not collapsed into an empty answer
+- [0078](../../docs/adr/0078-script-structure.md) — separating the entry point from the decision

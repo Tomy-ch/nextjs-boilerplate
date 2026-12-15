@@ -3,7 +3,7 @@ name: manage-skill
 usage-class: situational
 description: >-
   Create, update, evaluate, and optimize skills under `.claude/skills/`, wrapping Anthropic's official
-  `skill-creator` methodology and layering this repository's conventions on top (ADR 0154 / 0155 structure,
+  `skill-creator` methodology and layering this repository's conventions on top (ADR 0073 / 0074 structure,
   English-canonical `SKILL.md` with a mandatory `SKILL.ja.md` pair, eval artifacts under the gitignored
   `tmp/`). This is the single entry point for ANY change to a skill; ALWAYS use it before hand-editing a
   `SKILL.md` or `SKILL.ja.md`. Use it whenever someone wants to create / update / fix / refactor / rename /
@@ -61,8 +61,8 @@ These stay protected even during this skill's execution:
 - `AGENTS.md`
 - `LICENSE`
 - Accepted ADR bodies. Step 5 appends a row to the coverage table of ADR
-  [0154](../../../docs/adr/0154-claude-skills-operations.md) or
-  [0155](../../../docs/adr/0155-claude-skills-development.md); whether that edit needs the user's
+  [0073](../../../docs/adr/0073-claude-skills-operations.md) or
+  [0074](../../../docs/adr/0074-claude-skills-development.md); whether that edit needs the user's
   explicit approval is decided by `AGENTS.md`'s *Protected Documentation*, like any other ADR edit —
   the ADRs' own "adding a row is a minor edit" clause does not by itself override `AGENTS.md`.
 - `.claude/settings.json` — the plugin bootstrap writes it through the `claude` CLI (Step 0); never
@@ -78,7 +78,7 @@ pnpm exec tsx scripts/bootstrap-plugins
 ```
 
 The bootstrap declares the `claude-plugins-official` marketplace and enables the official plugins
-this repo depends on (`skill-creator` and `feature-dev`; ADR 0155 says which of each plugin's assets
+this repo depends on (`skill-creator` and `feature-dev`; ADR 0074 says which of each plugin's assets
 are used and which are deliberately not) at **project scope**, so the declaration lands in this repo's
 `.claude/settings.json` and any trusted clone gets it without per-developer setup. It is idempotent;
 re-running is a no-op. Newly enabled plugins load on the *next* session, when `skill-creator` also
@@ -108,12 +108,12 @@ than aborting.
 ## Step 1. Confirm the operation
 
 Call `AskUserQuestion` before writing anything, per ADR
-[0154](../../../docs/adr/0154-claude-skills-operations.md)'s rule that inputs are confirmed
+[0073](../../../docs/adr/0073-claude-skills-operations.md)'s rule that inputs are confirmed
 explicitly rather than inferred from arguments:
 
 1. **Which operation** — new / update / optimize-description / repair-translation-pair.
 2. **Which skill** — for update / optimize / repair, the `.claude/skills/<slug>/` to act on.
-3. **Which family** — for a new skill, operational (ADR 0154) or development (ADR 0155). See below.
+3. **Which family** — for a new skill, operational (ADR 0073) or development (ADR 0074). See below.
 
 Do not silently adopt a slug or operation from `$ARGUMENTS`; put it forward as the recommended
 option and let the user confirm it.
@@ -121,7 +121,7 @@ option and let the user confirm it.
 **When an invoking skill passes the answer**, this step is **still asked**. This skill writes agent
 configuration, and `AGENTS.md` (*Exception: Skill Execution*) keeps a skill's own confirmation steps
 in force; so none of these three questions is pre-answerable under
-[0154](../../../docs/adr/0154-claude-skills-operations.md).
+[0073](../../../docs/adr/0073-claude-skills-operations.md).
 The operation, skill and family an invoking skill passes — even as an approved plan names them — are
 offered as the recommended options, and the user confirms them here.
 
@@ -129,8 +129,8 @@ offered as the recommended options, and the user confirms them here.
 
 | Family | ADR | Definition |
 | --- | --- | --- |
-| Operational | [0154](../../../docs/adr/0154-claude-skills-operations.md) | Operations that advance the development process — Git / GitHub, release, dependency and tool audits, `.claude/` meta inventory. Not primarily generating or editing code |
-| Development | [0155](../../../docs/adr/0155-claude-skills-development.md) | Generating, editing, or reviewing code / docs / configuration |
+| Operational | [0073](../../../docs/adr/0073-claude-skills-operations.md) | Operations that advance the development process — Git / GitHub, release, dependency and tool audits, `.claude/` meta inventory. Not primarily generating or editing code |
+| Development | [0074](../../../docs/adr/0074-claude-skills-development.md) | Generating, editing, or reviewing code / docs / configuration |
 
 The current members of each family are the coverage table of that ADR — read it this run rather
 than a list kept here.
@@ -140,7 +140,7 @@ ADR decides yet, **stop and defer the ADR decision to the user** ([`docs/rules.m
 the place a convention gets decided implicitly.
 
 Prefer extending an existing skill over adding a near-duplicate. Granularity is
-"one invocation = one operation" (ADR 0154).
+"one invocation = one operation" (ADR 0073).
 
 ## Step 2. Apply the repository overlay
 
@@ -157,7 +157,7 @@ ignores them does not fit this repo.
   `scripts/bootstrap-plugins`. The one exception is a headless driver that must run standalone before
   dependencies are installed (`full-verify/scripts/run.sh` is the existing case) — shell is allowed there.
 
-### Frontmatter (ADR 0154)
+### Frontmatter (ADR 0073)
 
 | Key | Required | Use |
 | --- | --- | --- |
@@ -170,7 +170,7 @@ ignores them does not fit this repo.
 contexts including Japanese trigger phrases, and an explicit *when NOT* to fire. Study `commit` and
 `new-env` for the density and tone this repo uses, and match it.
 
-### Body structure (ADR 0154)
+### Body structure (ADR 0073)
 
 1. `# <Skill Name>` and a one-paragraph summary
 2. A pointer to `SKILL.ja.md`
@@ -185,16 +185,16 @@ contexts including Japanese trigger phrases, and an explicit *when NOT* to fire.
 - The skill's *runtime behavior* must obey the Japanese output rule: what the skill emits — responses,
   commit and PR text, code comments — is **Japanese**. A document the skill writes is the **English
   canonical**, and its sibling `.ja.md` mirror is synced through `canonicalize-doc` in the same change
-  (ADR [0140](../../../docs/adr/0140-documentation-operations.md), the canonical language model); a skill that reads
+  (ADR [0062](../../../docs/adr/0062-documentation-operations.md), the canonical language model); a skill that reads
   documents excludes `*.ja.md`. Bake both requirements into the skill's own instructions.
 
-### Confirmation before outward-facing actions (ADR 0154)
+### Confirmation before outward-facing actions (ADR 0073)
 
 A skill that pushes, tags, releases, edits a PR, rewrites `mise.toml`, or performs any destructive
 operation must confirm with the user first, via `AskUserQuestion` or the exact wording `AGENTS.md`
 mandates for the PR-push case. Never let a skill perform those unattended.
 
-### Subagents (ADR 0155)
+### Subagents (ADR 0074)
 
 Only reach for subagents when there is a reason the ADR recognizes: avoiding single-agent bias,
 running independent lenses in parallel, or a finder → verifier two-stage structure. When you do:
@@ -243,7 +243,7 @@ English-canonical body, and the eval workspace under `tmp/`.
 
 Every skill in this repo ships a `SKILL.ja.md` next to `SKILL.md`, and every bundled `prompts/*.md` /
 `references/*.md` has its own sibling `.ja.md` — ADR
-[0140](../../../docs/adr/0140-documentation-operations.md) gives every English canonical a
+[0062](../../../docs/adr/0062-documentation-operations.md) gives every English canonical a
 mirror except its closed no-mirror list, and 0154 makes the `SKILL.md` pair mandatory. This is not
 optional. After a canonical is finalized or changed:
 
@@ -257,8 +257,8 @@ optional. After a canonical is finalized or changed:
 
 ## Step 5. Register the skill in its ADR
 
-A new skill is not done until it appears in the coverage table of its family's ADR — 0154 for
-operational, 0155 for development. Both ADRs state that adding a row is a minor edit requiring no
+A new skill is not done until it appears in the coverage table of its family's ADR — 0073 for
+operational, 0074 for development. Both ADRs state that adding a row is a minor edit requiring no
 ADR revision, so append the row directly: slug, role, and coverage, in the same style as the
 existing rows. If the new skill introduces a subagent, add it to 0155's subagent diagram too.
 
@@ -293,7 +293,7 @@ against. A skill deliberately kept Claude-only is left alone; say so in the repo
 - `.claude/skills/<slug>/SKILL.md` exists, its frontmatter and body matching Step 2's *Frontmatter*
   table and *Body structure* list.
 - `SKILL.ja.md` synced per Step 4 (via `canonicalize-doc`, 1:1 with `SKILL.md`).
-- The skill is registered in the coverage table of ADR 0154 or 0155.
+- The skill is registered in the coverage table of ADR 0073 or 0074.
 - Bundled scripts are TypeScript run through `tsx`, unless the standalone-before-install exception
   applies.
 - No eval artifacts committed; no protected path touched.

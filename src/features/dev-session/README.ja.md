@@ -199,8 +199,8 @@ HTTP の形へ直す」だけにしています。**送信の本体の上限も�
 
 ## 関連する ADR
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。session の封緘へ触れてよいのが app レイヤーだけである根拠
-- [0025](../../../docs/adr/0025-app-layer-elements.ja.md) — app レイヤーの構成要素。Route Handler は thin proxy に留め、判定は隣へ置く
-- [0029](../../../docs/adr/0029-type-design-discipline.ja.md) — 判別可能 union と境界での parse。送信された `FormData` の解き方
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。入力の面が守るシーム
-- [0079](../../../docs/adr/0079-auth-frontend-seam.ja.md) — 認証の前面のシーム。ブラウザーから session を観測できないという性質
+- [0008](../../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。session の封緘へ触れてよいのが app レイヤーだけである根拠
+- [0012](../../../docs/adr/0012-app-layer-elements.ja.md) — app レイヤーの構成要素。Route Handler は thin proxy に留め、判定は隣へ置く
+- [0016](../../../docs/adr/0016-type-design-discipline.ja.md) — 判別可能 union と境界での parse。送信された `FormData` の解き方
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。入力の面が守るシーム
+- [0045](../../../docs/adr/0045-auth-frontend-seam.ja.md) — 認証の前面のシーム。ブラウザーから session を観測できないという性質

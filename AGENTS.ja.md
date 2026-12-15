@@ -6,39 +6,20 @@
 
 このリポジトリで作業する **AI コーディングエージェント**（Claude Code / Codex / Copilot / Gemini 等）のためのリポジトリ規約。
 
-このリポジトリは **Next.js / React のプレゼンテーションレイヤーのアプリケーション基盤**である。プレゼンテーションレイヤーだけを受け持ち、PaaS または静的 CDN へ配送し、バックエンド（DB / 認証 / ビジネスロジック）は別リポジトリ・別サービスであることを前提とする（[0011](docs/adr/0011-no-docker.ja.md)）。[README.md](README.ja.md) がこのリポジトリは何かを述べ、このファイルはその中でどう作業するかを述べる。**アーキテクチャ・規約・流れをここに再掲しない** —— どの文書が何を持つかは *canonical な文書* の表が言う。これは人間が読むための参考訳であり、canonical は `AGENTS.md` で、エージェントが読み込むのもそちらだけである。
+このリポジトリは **Next.js / React のプレゼンテーションレイヤーのアプリケーション基盤**である。プレゼンテーションレイヤーだけを受け持ち、PaaS または静的 CDN へ配送し、バックエンド（DB / 認証 / ビジネスロジック）は別リポジトリ・別サービスであることを前提とする（[0006](docs/adr/0006-no-docker.ja.md)）。[README.md](README.ja.md) がこのリポジトリは何かを述べ、このファイルはその中でどう作業するかを述べる。**アーキテクチャ・規約・流れをここに再掲しない** —— どの文書が何を持つかは *canonical な文書* の表が言う。これは人間が読むための参考訳であり、canonical は `AGENTS.md` で、エージェントが読み込むのもそちらだけである。
 
 すべての作業に、3 つの制約が掛かる。
 
 1. **決定的な検査が在るなら、それがあなたの判断より上位に立つ** —— テスト、lint、ゲート、CI の実行、
    アーキテクチャ規則。結論したことではなく、それが何と言ったかを報告し、行や件数を落とすフィルター越しに
-   報告しない（[0157](docs/adr/0157-inspection-declaration-discipline.ja.md)）。
+   報告しない（[0076](docs/adr/0076-inspection-declaration-discipline.ja.md)）。
 2. **アーキテクチャと方針の決定は、人のゲートを残す。** 決定と選択肢を差し出すのであって、選ばない。
    どこがそれに当たるかは *手を止めてよい場所* が閉じた一覧として持ち、その外では決めて、決定を PR へ
    記録する。
 3. **アプリケーションは AI に依存しない。** 実行時・ビルド・テスト・通常の CI 検査は、エージェントが
    1 つも居ない状態で、そして `.claude/` が無い状態で通らなければならない。`pnpm build` / `pnpm test` /
    必須チェックの経路に自分を置く道具は、ここには入らない
-   （[0162](docs/adr/0162-application-independence-from-ai.ja.md)）。
-
-## v1.0.0 までの暫定運用ルール
-
-> **暫定セクション —— v1.0.0 を出すときに削除すること**
->
-> プロセスの正は [docs/plan/v1-implementation-plan.md](docs/plan/v1-implementation-plan.md)。 <!-- boilerplate-only:line -->
-
-v1.0.0 未満の間、以下を**一時的に解除する**。
-
-- **保護対象ドキュメントを直接編集してよい** —— `AGENTS.md` / Accepted な ADR 本体 / `LICENSE`。変更ごとの承認は要らない
-- **AI の変更範囲にある保護パスを解除する** —— `package.json` / `tsconfig.json` / `next.config.ts` / `mise.toml` / `biome.json` / `Makefile` / `.makefiles/` / `.github/` / `.claude/`
-- **ADR は living document であり、その場で上書きする**（[0140](docs/adr/0140-documentation-operations.ja.md)）
-- **変更履歴や経緯の残滓を本文へ残さない** —— 決定はいまの形だけを書く。履歴は git が持つ
-
-これに合わせ、`.claude/settings.json` は `AGENTS.md` / `LICENSE` / 自分自身を `permissions.deny` ではなく `permissions.ask` に置き、Accepted な ADR 本体は権限エントリを持たない。
-
-**解除しないもの**: 下記の Git ルールと、`permissions.deny` に載っているものすべて。
-
-これを元に戻すのは 1 つの変更であり、**このファイルはその手順を持たない** —— 契機と手順は [0140](docs/adr/0140-documentation-operations.ja.md)、権限側は [0152](docs/adr/0152-agents-md-policy.ja.md#v100-での復元手順) の「v1.0.0 での復元手順」。
+   （[0082](docs/adr/0082-application-independence-from-ai.ja.md)）。
 
 ## 指示の優先順位
 
@@ -89,7 +70,7 @@ canonical から書き直す生成ビューである（[`docs/README.ja.md`](doc
 3. **既存の実装が既にそれを覆っていないかを確かめる。** まず同じレイヤーを探し、新しく作るより既存のファイルを
    直すほうを選ぶ。新設が正しいときは `pnpm gen` が置き場を決める。
 4. **契約を、そこから生成されるコードより先に動かす。** API の変更は `openapi/` を編集して生成し直す
-   （[0072](docs/adr/0072-api-type-generation.ja.md)）。生成されたクライアントは手で直さない。画面の変更は
+   （[0038](docs/adr/0038-api-type-generation.ja.md)）。生成されたクライアントは手で直さない。画面の変更は
    仕様書を伴う —— いつかは [`docs/rules.md#testing`](docs/rules.ja.md#testing) が持つ。
 
 5. **その操作を所有するスキルがあるなら、手順を組み直さずそれを起動する。** コミット・PR の作成・マージの
@@ -180,8 +161,8 @@ canonical から書き直す生成ビューである（[`docs/README.ja.md`](doc
 | 停止点 | 持ち主 |
 | --- | --- |
 | amend 後に既存 PR ブランチへ push する | 下記 *Git ルール* —— その文面をそのまま使う |
-| `redirect.github.com` ではなく素のリンクで他リポジトリを参照する | ADR [0159-1](docs/adr/0159-1-cross-repository-references.ja.md)。**毎回、案件ごとに** —— 恒常的な委任はこの権限を移さない |
-| スキルがこれから行う外向き・商用のアクション | ADR [0154](docs/adr/0154-claude-skills-operations.ja.md) |
+| `redirect.github.com` ではなく素のリンクで他リポジトリを参照する | ADR [0079](docs/adr/0079-cross-repository-references.ja.md)。**毎回、案件ごとに** —— 恒常的な委任はこの権限を移さない |
+| スキルがこれから行う外向き・商用のアクション | ADR [0073](docs/adr/0073-claude-skills-operations.ja.md) |
 | ユーザーに見えている要素を減らす変更 | [`docs/rules.md#workflow`](docs/rules.ja.md#workflow) |
 | 依存を追加する | ADR [0004](docs/adr/0004-library-management.ja.md) —— その[選定基準](docs/adr/0004-library-management.ja.md#選定基準)を辿り、[採用判断のテンプレ](docs/adr/0004-library-management.ja.md#採用判断のテンプレpr-本文に貼る)を PR へ貼る。黙って依存を迂回するのも同じ決定であり、記録だけが無い形になる |
 
@@ -197,7 +178,7 @@ canonical から書き直す生成ビューである（[`docs/README.ja.md`](doc
 4. **権威を主張する 2 つの出所が食い違っている。** 気づくことが仕事で、解決することは仕事ではない
    （[`docs/rules.md#workflow`](docs/rules.ja.md#workflow)）。
 5. **その変更によって、文書が検査できないことを主張することになる** —— 持ち主のいない規則、評価器のない
-   主張（[0157](docs/adr/0157-inspection-declaration-discipline.ja.md)）。
+   主張（[0076](docs/adr/0076-inspection-declaration-discipline.ja.md)）。
 
 ### それ以外のすべて
 
@@ -207,8 +188,6 @@ canonical から書き直す生成ビューである（[`docs/README.ja.md`](doc
 ## AI の変更範囲
 
 デフォルトでは、AI エージェントが変更してよいのは以下の範囲だけである。それ以外のパスはユーザーの明示的な指示を要する。
-
-> v1.0.0 未満では、このセクションの保護パスは解除されている —— 上記「v1.0.0 までの暫定運用ルール」を見よ。
 
 ### 許可
 
@@ -273,7 +252,7 @@ canonical から書き直す生成ビューである（[`docs/README.ja.md`](doc
 - **コア依存・主要な開発ツールには `pnpm add -E`** —— [0004](docs/adr/0004-library-management.ja.md) が版の
   固定を要求している。そもそも依存を足すこと自体が停止点である。
 - **`pnpm gen <kind> <name>`** は feature / component / adapter を
-  [0027](docs/adr/0027-directory-structure.ja.md) / [0028](docs/adr/0028-naming-convention.ja.md) が要求する形で
+  [0014](docs/adr/0014-directory-structure.ja.md) / [0015](docs/adr/0015-naming-convention.ja.md) が要求する形で
   生成する。
 - **`pnpm lint` は biome だけ**で、`lint:ci` が ESLint と境界の突合を足す。hook と CI が回すのは後者。
   **`pnpm lint` が緑でも `lint:ci` は落ちうる** —— react hooks の規則（render 中の ref 書き込み・effect 内の
@@ -286,9 +265,9 @@ canonical から書き直す生成ビューである（[`docs/README.ja.md`](doc
 出す。リリース・タグ・hotfix・一度きりの導入はそちらに在り、ここには置かない。
 
 ```bash
-make base-branch           # origin から読んだ最新のリリースラインを出力する（ADR 0150）
+make base-branch           # origin から読んだ最新のリリースラインを出力する（ADR 0069）
 make base-merge            # そのベースを現ブランチへマージし、未解決のパスを出力する
-make load-status           # いまのゲート帯とその理由を表示する（ADR 0151）
+make load-status           # いまのゲート帯とその理由を表示する（ADR 0070）
 make vrt-review            # CI が指摘した story を使い捨て worktree で開く
 make e2e-review            # CI が指摘した画面向け。dev サーバではなく本番ビルドを起動する
 ```
@@ -314,7 +293,7 @@ worktree は `make review-clean` が片付ける —— Ctrl-C では消えず�
 このリポジトリの Test ワークフローで実測すると、`--log` は **1.6 MB / 約 450,000 トークン**、同じ実行の
 `--log-failed` は **1,959 バイト**で失敗の全体を運んでいた。常に `--log-failed` を先に使い、失敗が本当に
 失敗ステップの中に無いときだけ `--log` へ手を伸ばし、何で絞ったかを述べる。**ゲートの判定を欠損する
-フィルター越しに報告しない**（[0157](docs/adr/0157-inspection-declaration-discipline.ja.md)）。
+フィルター越しに報告しない**（[0076](docs/adr/0076-inspection-declaration-discipline.ja.md)）。
 
 ゲートは hook と CI が持ち、**判定は CI が正**である —— [`docs/playbook.md`](docs/playbook.ja.md)「ゲートを先回りして回さない」。上流での逸脱は [boilerplate 限定の規約](docs/get-started/boilerplate-only-conventions.ja.md) が持つ。 <!-- boilerplate-only:line -->
 
@@ -332,7 +311,7 @@ worktree は `make review-clean` が片付ける —— Ctrl-C では消えず�
 - **`grep` と `read` は包まない。** `rtk grep` は小さい対象では素通しだが、**大きい対象では黙って打ち切る**。
   `read` はデフォルトより上のすべての level で行を落とす。どちらも**欠けているのに完全に見える出力**を作る。
 - **ゲート・テスト・lint の結果をこれ越しに報告しない。** `rtk log` と `rtk read`（`-l` に限らず全 level）は
-  その理由で `deny` に在る。この種の規則が住むべき場所がそこである（[0144](docs/adr/0144-decision-enforcement-pairing.ja.md)）。
+  その理由で `deny` に在る。この種の規則が住むべき場所がそこである（[0066](docs/adr/0066-decision-enforcement-pairing.ja.md)）。
 - 任意の内側コマンドを実行する形（`run` / `summary` / `smart`）は `allow` に無く、hook の `scripts/command-guard` が
   包みを剥がして内側のコマンドで判定する。allow は内側のコマンド粒度で書かれており、包みを通すと
   それを迂回できるためである。
@@ -348,7 +327,7 @@ worktree は `make review-clean` が片付ける —— Ctrl-C では消えず�
 
 ## Git ルール
 
-[0150](docs/adr/0150-git-workflow.ja.md) が正である。ここには要点だけを置く。
+[0069](docs/adr/0069-git-workflow.ja.md) が正である。ここには要点だけを置く。
 
 ### 厳守事項
 
@@ -388,13 +367,13 @@ worktree は `make review-clean` が片付ける —— Ctrl-C では消えず�
 - コードコメント
 - PR のタイトルと本文
 - コミットメッセージ
-- テストの `it` 文字列。最外の `describe` はエクスポートされたシンボル自身の名前なので、ソースのまま置く（[0090](docs/adr/0090-testing-strategy.ja.md)）
+- テストの `it` 文字列。最外の `describe` はエクスポートされたシンボル自身の名前なので、ソースのまま置く（[0049](docs/adr/0049-testing-strategy.ja.md)）
 - AI が生成するインラインドキュメント
 
 技術用語（HTTP ステータスコード名 / API 名 / コマンド名等）は英語のままでよい。
 
 **例外 —— ワークフロー定義（`.github/workflows/**` と `.github/actions/**`）のコメントは
-英語で書く**（[0140](docs/adr/0140-documentation-operations.ja.md)）。`.github/` のそれ以外 ——
+英語で書く**（[0062](docs/adr/0062-documentation-operations.ja.md)）。`.github/` のそれ以外 ——
 issue / PR テンプレート、`settings/`、道具自身の設定 —— は日本語ルールに従う。
 
 ### 応答の規律
@@ -409,7 +388,7 @@ issue / PR テンプレート、`settings/`、道具自身の設定 —— は�
 - **聞かれた範囲と、それを塞いでいるものを報告する。** 気づいた周辺のことは 1 行か issue であって、
   頼まれていないセクションではない。
 - **決定的な検査は、それ自身が報告したとおりに報告する** —— 行・件数・網羅率を落とすフィルター越しに
-  中継しない（[0157](docs/adr/0157-inspection-declaration-discipline.ja.md)）。
+  中継しない（[0076](docs/adr/0076-inspection-declaration-discipline.ja.md)）。
 - **生成物に装飾的な Unicode を持ち込まない。** コード・設定・コミットメッセージは素のハイフンと直線引用符
   を使う。人間向けの散文は通常の組版を保つ。
 
@@ -447,5 +426,3 @@ issue / PR テンプレート、`settings/`、道具自身の設定 —— は�
 
 直接編集しない —— 変更案を提示し、明示的な承認を得てから編集する。新しいファイルが必要に見えるときでも、
 既存のファイルで足りるなら**そちらを変更する**ほうを選ぶ。
-
-> v1.0.0 未満ではこの承認要件は解除されている —— 上記「v1.0.0 までの暫定運用ルール」を見よ。

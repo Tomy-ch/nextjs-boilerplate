@@ -6,11 +6,11 @@
 
 この文書は、このプレゼンテーションレイヤーが**自分で持っている防御**を通しで説明する。持っているのは 2 つの面で、**ブラウザーへ配る面**（配信ヘッダー・CSP・バンドルへ入る値）と、**後ろから来た値の扱い**（分類と置き場・上流由来の値への線引き・リッチテキスト）である。エントリポイント（`src/proxy.ts`）はその 2 つの面が交わる場所として扱う。
 
-判断は ADR が持つ。ヘッダーと CSP の本体は [ADR 0111](../adr/0111-csp-security-headers.ja.md)、値の分類は [ADR 0112](../adr/0112-data-classification-cache-boundary.ja.md)、env の境界は [ADR 0030](../adr/0030-environment-variable-management.ja.md)、エントリポイントの責務は [ADR 0043](../adr/0043-middleware-policy.ja.md) が正で、ここはそれらを**実装の在り処と落とし穴**から読み直す。CI 側の検査（秘密スキャン・SAST・依存監査・DAST の配線）は [ADR 0110](../adr/0110-security-operations.ja.md) と [`.github/workflows/README.md`](../../.github/workflows/README.ja.md) が持つので再掲しない。認証の往復そのものは [ADR 0079](../adr/0079-auth-frontend-seam.ja.md) の持ち分で、ここに出てくるのは「エントリポイントがそれをどう扱うか」だけである。
+判断は ADR が持つ。ヘッダーと CSP の本体は [ADR 0055](../adr/0055-csp-security-headers.ja.md)、値の分類は [ADR 0056](../adr/0056-data-classification-cache-boundary.ja.md)、env の境界は [ADR 0017](../adr/0017-environment-variable-management.ja.md)、エントリポイントの責務は [ADR 0022](../adr/0022-middleware-policy.ja.md) が正で、ここはそれらを**実装の在り処と落とし穴**から読み直す。CI 側の検査（秘密スキャン・SAST・依存監査・DAST の配線）は [ADR 0054](../adr/0054-security-operations.ja.md) と [`.github/workflows/README.md`](../../.github/workflows/README.ja.md) が持つので再掲しない。認証の往復そのものは [ADR 0045](../adr/0045-auth-frontend-seam.ja.md) の持ち分で、ここに出てくるのは「エントリポイントがそれをどう扱うか」だけである。
 
 ## 全体の形
 
-防御は 1 か所に集めず、**値が通る道のりの段ごと**に置いてある。どの段も他の段が見えないものを見ている（[ADR 0112](../adr/0112-data-classification-cache-boundary.ja.md)）ので、1 つを読んで「ここが守っている」と結論しない。
+防御は 1 か所に集めず、**値が通る道のりの段ごと**に置いてある。どの段も他の段が見えないものを見ている（[ADR 0056](../adr/0056-data-classification-cache-boundary.ja.md)）ので、1 つを読んで「ここが守っている」と結論しない。
 
 ```text
 ブラウザ ──(要求)──▶ proxy.ts ──▶ Route Handler / 画面 / Server Action ──▶ adapters/server ──▶ バックエンド
@@ -47,7 +47,7 @@
 
 CSP の `script-src` は `'self' 'unsafe-inline'` である。**nonce は使っていない。** Next.js 自身が RSC payload を inline script（`self.__next_f.push`）として吐くため、nonce も hash も無い構成で inline を許すにはこれしか無い。
 
-nonce を使う道（[ADR 0111](../adr/0111-csp-security-headers.ja.md) の seam B）を採ると、`src/proxy.ts` が要求ごとに nonce を生成し、Next.js が全 script に付ける。その瞬間に**全 route が dynamic rendering になる**。静的なシェルは配れず、CDN キャッシュも ISR も効かず、このリポジトリが有効にしている Cache Components（[rendering.md](rendering.ja.md)「このリポジトリは有効にしている」）と両立しない。「CSP を厳しくしたい」という要件は、配信モデルごと入れ替える判断を伴う。
+nonce を使う道（[ADR 0055](../adr/0055-csp-security-headers.ja.md) の seam B）を採ると、`src/proxy.ts` が要求ごとに nonce を生成し、Next.js が全 script に付ける。その瞬間に**全 route が dynamic rendering になる**。静的なシェルは配れず、CDN キャッシュも ISR も効かず、このリポジトリが有効にしている Cache Components（[rendering.md](rendering.ja.md)「このリポジトリは有効にしている」）と両立しない。「CSP を厳しくしたい」という要件は、配信モデルごと入れ替える判断を伴う。
 
 `Content-Security-Policy-Report-Only` も経由していない。段階導入の代わりに、違反は次項の検査が実ブラウザーで見つける。
 
@@ -66,7 +66,7 @@ nonce を使う道（[ADR 0111](../adr/0111-csp-security-headers.ja.md) の seam
 
 `next.config.ts` と `src/config/security-headers/` を触った変更は `scripts/deferred-checks/recommend.ts` が `run-e2e` を名指しする。ヘッダーの変更を単体テストだけで通した気にならないように、実ブラウザーの検査へ誘導している。
 
-**CI はタグマネージャーの容器 ID を空にして走る。** したがって Google の配信元を足す側の CSP と、`Cross-Origin-Embedder-Policy` が降りた状態は、実ブラウザーでは検査されていない。単体テストが組み立てを固定しているだけである（[ADR 0110](../adr/0110-security-operations.ja.md)）。
+**CI はタグマネージャーの容器 ID を空にして走る。** したがって Google の配信元を足す側の CSP と、`Cross-Origin-Embedder-Policy` が降りた状態は、実ブラウザーでは検査されていない。単体テストが組み立てを固定しているだけである（[ADR 0054](../adr/0054-security-operations.ja.md)）。
 
 ### 配信ヘッダーの隣にあるもの
 
@@ -174,7 +174,7 @@ server config（`*.server.ts`）は runtime object であり、`server-only` の
 
 | 責務 | 実装 | 備考 |
 | --- | --- | --- |
-| 楽観的な認可 | `readOptimisticSession()` で cookie を復号し、`model/authz` の `allowedRolesFor()` に照らす | 未認証はログインへ（復帰先は `toSafeReturnUrl()` を通す）、役割不足は `/` へ。**ログインへ戻さない**のは、やり直しても同じ結果になるため。**Server Action の呼び出し（`Next-Action` を持つ `POST`）は素通しする** —— action の経路で返したリダイレクトを client は扱えないので、両方の確認は action 自身が持つ（[ADR 0043](../adr/0043-middleware-policy.ja.md)） |
+| 楽観的な認可 | `readOptimisticSession()` で cookie を復号し、`model/authz` の `allowedRolesFor()` に照らす | 未認証はログインへ（復帰先は `toSafeReturnUrl()` を通す）、役割不足は `/` へ。**ログインへ戻さない**のは、やり直しても同じ結果になるため。**Server Action の呼び出し（`Next-Action` を持つ `POST`）は素通しする** —— action の経路で返したリダイレクトを client は扱えないので、両方の確認は action 自身が持つ（[ADR 0022](../adr/0022-middleware-policy.ja.md)） |
 | 保護する経路の宣言 | `model/authz` の `ROUTE_POLICIES` | **保護されている側を列挙する。** 公開側を列挙すると、足した画面がデフォルトで公開になる。確定認可も同じ宣言を引く |
 | 送信元の検証 | `judgeOrigin()` + `isStateChanging()` | 同一 origin の判定は **host だけ**（`X-Forwarded-Host` → `Host` の順）。TLS を終端する proxy の後ろでは scheme が食い違うため比べない。宣言した別 origin は origin の完全一致 |
 | CORS | `openCors()` | `/api/` だけ。`Access-Control-Allow-Credentials: true` を返すので `*` は使えず、`Vary: Origin` を添える。preflight は求められたメソッドとヘッダーをそのまま許す —— origin を許した時点で相手を信頼しており、一覧を別に持つと宣言が 2 つに割れる |
@@ -184,8 +184,8 @@ server config（`*.server.ts`）は runtime object であり、`server-only` の
 
 - **確定認可。** データ源に最も近い所（`adapters/server/auth/session.ts` の `verifySession()`）が持ち、画面・Server Action・Route Handler がそれぞれ呼ぶ。前捌きは cookie を読むだけで、データ源を参照しない。Proxy が唯一の検査だと、Proxy を通らない経路（`matcher` の除外、Server Action の直接呼び出し）がそのまま穴になる
 - **要求に依らないヘッダー。** `next.config.ts` の持ち分（前述）
-- **レート制限・DDoS 緩和・WAF。** infra / edge の責務として名前付きで切ってある（[ADR 0077](../adr/0077-bff-abuse-protection-boundary.ja.md)）。本体に残す最小の防御は、認証を要求しない Route Handler が本体を読む前に掛ける**型と大きさ**で、[`adapters/server/http/json-request.ts`](../../src/adapters/server/http/json-request.ts) の `readJsonBody()` が持つ。content-type が JSON を名乗らなければ `415`、宣言された長さが上限を超えれば読まずに `413`、宣言が無いか偽っていれば読んだ後の実測で `413`。**読む前に打ち切ることまではしない** —— 際限なく流し込まれる本体を止めるのは配信経路の役割である
-- **開発専用のエンドポイントの開閉。** `route.dev.ts` / `page.dev.tsx` は `pageExtensions` で build から外れ、残った成果物では [`adapters/server/auth/development-access.ts`](../../src/adapters/server/auth/development-access.ts) の `isDevelopmentAccessAllowed()` が `APP_ENV` と宛先（`Host` / `X-Forwarded-Host` が手元の名前であること）を見る。閉じているときは `404` で、存在を知らせない（[ADR 0113](../adr/0113-development-access-surface.ja.md)）
+- **レート制限・DDoS 緩和・WAF。** infra / edge の責務として名前付きで切ってある（[ADR 0043](../adr/0043-bff-abuse-protection-boundary.ja.md)）。本体に残す最小の防御は、認証を要求しない Route Handler が本体を読む前に掛ける**型と大きさ**で、[`adapters/server/http/json-request.ts`](../../src/adapters/server/http/json-request.ts) の `readJsonBody()` が持つ。content-type が JSON を名乗らなければ `415`、宣言された長さが上限を超えれば読まずに `413`、宣言が無いか偽っていれば読んだ後の実測で `413`。**読む前に打ち切ることまではしない** —— 際限なく流し込まれる本体を止めるのは配信経路の役割である
+- **開発専用のエンドポイントの開閉。** `route.dev.ts` / `page.dev.tsx` は `pageExtensions` で build から外れ、残った成果物では [`adapters/server/auth/development-access.ts`](../../src/adapters/server/auth/development-access.ts) の `isDevelopmentAccessAllowed()` が `APP_ENV` と宛先（`Host` / `X-Forwarded-Host` が手元の名前であること）を見る。閉じているときは `404` で、存在を知らせない（[ADR 0057](../adr/0057-development-access-surface.ja.md)）
 
 ### `matcher` が選ぶ範囲
 
@@ -195,7 +195,7 @@ server config（`*.server.ts`）は runtime object であり、`server-only` の
 
 ## 後ろから来た値の扱い
 
-**このレイヤーは、上流（バックエンド・IdP・第三者）から来た値を網羅的に無害化しない。** 始末するのは**自分が作った値**だけである（[ADR 0070](../adr/0070-backend-role-separation.ja.md) 境界値の所有）。
+**このレイヤーは、上流（バックエンド・IdP・第三者）から来た値を網羅的に無害化しない。** 始末するのは**自分が作った値**だけである（[ADR 0036](../adr/0036-backend-role-separation.ja.md) 境界値の所有）。
 
 線引きの理由は、網羅しようとすると供給側の都合が表示側の構造へ染み出し、しかも完全にはならないことにある。「上流の値がこう来たら危ない」という指摘に対してプレゼンテーションレイヤーが答えられるのは、その値を**自分がどこへ置くか**であって、値の中身を洗うことではない。防ぎたいものは供給側か境界で閉じる。
 
@@ -320,13 +320,13 @@ class instance は RSC の直列化を通らない。`root` を抜いて渡す�
 
 ## 関連する ADR
 
-- [0111](../adr/0111-csp-security-headers.ja.md) — CSP と同伴ヘッダーの本体。seam A（静的）をデフォルトにし、nonce は opt-in とする判断
-- [0112](../adr/0112-data-classification-cache-boundary.ja.md) — 分類を取得エンドポイントに持たせる判断と、段ごとの関所
-- [0030](../adr/0030-environment-variable-management.ja.md) — env の検証点、`NEXT_PUBLIC_` の境界、`server-only` + taint の 2 段構え
-- [0043](../adr/0043-middleware-policy.ja.md) — `proxy.ts` は薄い last resort。楽観判定に限り、確定認可はデータ境界
-- [0077](../adr/0077-bff-abuse-protection-boundary.ja.md) — レート制限 / WAF を edge へ切り、本体には型と大きさの最小防御だけを残す判断
-- [0079](../adr/0079-auth-frontend-seam.ja.md) — 前捌きは防御線ではない。確定認可の側が持つ
-- [0113](../adr/0113-development-access-surface.ja.md) — 開発専用のエンドポイント。制御面と安全を別の軸で決める
-- [0080](../adr/0080-error-handling.ja.md) — 秘匿情報を含むエラーの redact
-- [0131](../adr/0131-cookie-consent.ja.md) — 第三者 script を同意ゲートの裏に置く。CSP の外部オリジンと連動
-- [0110](../adr/0110-security-operations.ja.md) — CI 側の検査（秘密スキャン・SAST・依存監査・DAST）。ここでは再掲しない
+- [0055](../adr/0055-csp-security-headers.ja.md) — CSP と同伴ヘッダーの本体。seam A（静的）をデフォルトにし、nonce は opt-in とする判断
+- [0056](../adr/0056-data-classification-cache-boundary.ja.md) — 分類を取得エンドポイントに持たせる判断と、段ごとの関所
+- [0017](../adr/0017-environment-variable-management.ja.md) — env の検証点、`NEXT_PUBLIC_` の境界、`server-only` + taint の 2 段構え
+- [0022](../adr/0022-middleware-policy.ja.md) — `proxy.ts` は薄い last resort。楽観判定に限り、確定認可はデータ境界
+- [0043](../adr/0043-bff-abuse-protection-boundary.ja.md) — レート制限 / WAF を edge へ切り、本体には型と大きさの最小防御だけを残す判断
+- [0045](../adr/0045-auth-frontend-seam.ja.md) — 前捌きは防御線ではない。確定認可の側が持つ
+- [0057](../adr/0057-development-access-surface.ja.md) — 開発専用のエンドポイント。制御面と安全を別の軸で決める
+- [0046](../adr/0046-error-handling.ja.md) — 秘匿情報を含むエラーの redact
+- [0061](../adr/0061-cookie-consent.ja.md) — 第三者 script を同意ゲートの裏に置く。CSP の外部オリジンと連動
+- [0054](../adr/0054-security-operations.ja.md) — CI 側の検査（秘密スキャン・SAST・依存監査・DAST）。ここでは再掲しない

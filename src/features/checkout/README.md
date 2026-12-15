@@ -129,7 +129,7 @@ destination editing, product list, purchase detail) are likewise drawn from the 
 | --- | --- | --- | --- | --- |
 | `placeOrderAction` | `actions.ts` | `PlaceOrderFormState` | `redirect` to the completion screen. Removes the purchased lines from the cart | Shows the classification next to the confirming operation |
 
-On `UNAUTHENTICATED`, the action redirects to sign-in with this screen as the return destination ([0043](../../../docs/adr/0043-middleware-policy.md)).
+On `UNAUTHENTICATED`, the action redirects to sign-in with this screen as the return destination ([0022](../../../docs/adr/0022-middleware-policy.md)).
 
 How idempotency keys and submissions without the acknowledgment signal are handled is under Design Decisions.
 
@@ -203,12 +203,12 @@ conversion alone can be split into an inner boundary.**
 
 ## Related ADRs
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. `cart` / `purchases` are touched only through their `facade/`
-- [0027](../../../docs/adr/0027-directory-structure.md) — Physical layout and co-location. Create a directory per screen and divide each by nature
-- [0040](../../../docs/adr/0040-routing-rendering-strategy.md) — Rendering strategy. Where to place fetch boundaries
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.md) — The a11y seam of interaction. The seam between confirmation and submission
-- [0054](../../../docs/adr/0054-ui-catalog-storybook.md) — Catalog policy. Replacing Server Actions
-- [0063](../../../docs/adr/0063-mutation-result-notification.md) — How submission results are reported. The success notice and where to return
-- [0070](../../../docs/adr/0070-backend-role-separation.md) — The responsibility line with the backend. The screen does not decide amounts or success
-- [0080](../../../docs/adr/0080-error-handling.md) — Error handling. What the `error` boundary takes on, and partial errors
-- [0100](../../../docs/adr/0100-accessibility-target.md) — The accessibility target level. Never distinguish by color alone
+- [0008](../../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. `cart` / `purchases` are touched only through their `facade/`
+- [0014](../../../docs/adr/0014-directory-structure.md) — Physical layout and co-location. Create a directory per screen and divide each by nature
+- [0019](../../../docs/adr/0019-routing-rendering-strategy.md) — Rendering strategy. Where to place fetch boundaries
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.md) — The a11y seam of interaction. The seam between confirmation and submission
+- [0029](../../../docs/adr/0029-ui-catalog-storybook.md) — Catalog policy. Replacing Server Actions
+- [0035](../../../docs/adr/0035-mutation-result-notification.md) — How submission results are reported. The success notice and where to return
+- [0036](../../../docs/adr/0036-backend-role-separation.md) — The responsibility line with the backend. The screen does not decide amounts or success
+- [0046](../../../docs/adr/0046-error-handling.md) — Error handling. What the `error` boundary takes on, and partial errors
+- [0051](../../../docs/adr/0051-accessibility-target.md) — The accessibility target level. Never distinguish by color alone

@@ -74,7 +74,7 @@ For the "create" path, confirm the resolved base via `AskUserQuestion` — a bac
 - Question: 「ベースブランチをこれで作成しますか？」
 - Options: 「`<resolved-base>` を使う」 / 「別のブランチを指定する」
 
-**This confirmation is always asked**, even when an invoking skill passes a base: the base is resolved from `origin`'s live state and can move after the user answered, so it fails [0154](../../../docs/adr/0154-claude-skills-operations.md)'s no-drift condition. A base the invoking skill passes is offered as the recommended option.
+**This confirmation is always asked**, even when an invoking skill passes a base: the base is resolved from `origin`'s live state and can move after the user answered, so it fails [0073](../../../docs/adr/0073-claude-skills-operations.md)'s no-drift condition. A base the invoking skill passes is offered as the recommended option.
 
 The base branch has to be decided here because the next step merges it.
 
@@ -137,7 +137,7 @@ Why a clean cancel rather than a pause-and-resume: a local review commonly produ
 
 **Depth by change type** — scale the recommendation to what the diff touches, on the scale *Depth by change type* under Step 10 defines; the same scale drives both asks.
 
-**When an invoking skill passes the answer** ([0154](../../../docs/adr/0154-claude-skills-operations.md)): this gate is pre-answered by the user's verbatim answer, earlier in the same run, on which of the two reviews to run for this change — once the ones they chose have run, proceed as 「実行済み / 不要」. An invoking skill's own estimate, or a review it ran without asking, is not that answer: ask.
+**When an invoking skill passes the answer** ([0073](../../../docs/adr/0073-claude-skills-operations.md)): this gate is pre-answered by the user's verbatim answer, earlier in the same run, on which of the two reviews to run for this change — once the ones they chose have run, proceed as 「実行済み / 不要」. An invoking skill's own estimate, or a review it ran without asking, is not that answer: ask.
 
 ## Step 4. Gather Context and Read Template
 
@@ -181,7 +181,7 @@ If the branch name encodes an issue number, append `closes #N` at the bottom of 
 
 Local review was already decided at Step 3 — do not ask again here.
 
-**Never pre-answered.** This confirmation (both paths, the label question included) and the push it gates are taken at the moment of the action, whatever an invoking skill passes — a push is a commercial action, and the update path's wording is required by `AGENTS.md` ([0154](../../../docs/adr/0154-claude-skills-operations.md)).
+**Never pre-answered.** This confirmation (both paths, the label question included) and the push it gates are taken at the moment of the action, whatever an invoking skill passes — a push is a commercial action, and the update path's wording is required by `AGENTS.md` ([0073](../../../docs/adr/0073-claude-skills-operations.md)).
 
 Display the resolved title, base branch, push command, and full body. If Step 2 merged anything, say so, so the user knows the push includes a merge commit.
 

@@ -34,12 +34,12 @@ remembered version.
 
 | Source | What it decides |
 | --- | --- |
-| [`docs/adr/0029-type-design-discipline.md`](../../../../docs/adr/0029-type-design-discipline.md) | The type-design discipline — its `## Decision` and its `## Prohibitions`, including which prohibitions a mechanism enforces (the `(Enforcement: …)` clause) and which are prose only (`Enforcement: Prose — **…**`) |
+| [`docs/adr/0016-type-design-discipline.md`](../../../../docs/adr/0016-type-design-discipline.md) | The type-design discipline — its `## Decision` and its `## Prohibitions`, including which prohibitions a mechanism enforces (the `(Enforcement: …)` clause) and which are prose only (`Enforcement: Prose — **…**`) |
 | [`docs/rules.md#types`](../../../../docs/rules.md#types)(anchor `types`) | The implementation rules for types; its `Rationale` line names the mechanisms that already enforce part of them |
-| `docs/rules.md` — every other bullet citing ADR 0029 | `grep -n '0029' docs/rules.md`; rules about types live outside "Types and Code" too |
+| `docs/rules.md` — every other bullet citing ADR 0016 | `grep -n '0016' docs/rules.md`; rules about types live outside "Types and Code" too |
 | `src/model/README.md` | What `model` accepts and refuses, and what it may import |
 | The nearest `README.md` of any in-scope file outside `src/model/` | That layer's responsibilities and allowed ranges |
-| The ADRs those documents link for types — at least [0021](../../../../docs/adr/0021-frontend-responsibility.md), [0062](../../../../docs/adr/0062-form-input-validation.md), [0070](../../../../docs/adr/0070-backend-role-separation.md), [0072](../../../../docs/adr/0072-api-type-generation.md) | Where a responsibility sits, the two-layer validation split, what the backend owns, how generated types are treated |
+| The ADRs those documents link for types — at least [0008](../../../../docs/adr/0008-frontend-responsibility.md), [0034](../../../../docs/adr/0034-form-input-validation.md), [0036](../../../../docs/adr/0036-backend-role-separation.md), [0038](../../../../docs/adr/0038-api-type-generation.md) | Where a responsibility sits, the two-layer validation split, what the backend owns, how generated types are treated |
 | Sibling modules under `src/model/` | The patterns already in use, as reference |
 
 **An allowed range stated in any of these is a ceiling on your finding.** Never score as a defect
@@ -49,7 +49,7 @@ line when you rely on it.
 
 **This layer does not own the business rule.** Do not recommend an invariant the backend owns (a
 range, a state transition, a cross-field rule), nor hardening a value from upstream beyond what the
-boundary's contract states — `AGENTS.md`, *Forbidden Shortcuts*, and ADR 0070 own why. Score what the
+boundary's contract states — `AGENTS.md`, *Forbidden Shortcuts*, and ADR 0036 own why. Score what the
 type does with the values **this layer produces or decides**.
 
 ## Scope
@@ -60,7 +60,7 @@ type does with the values **this layer produces or decides**.
 | `changed` | Every `src/model/**/*.ts` file in `git diff --name-only "<baseRef>...HEAD"`, **plus** any other changed `src/**/*.ts` / `*.tsx` file whose diff adds or changes a `type` / `interface` declaration, a zod schema, or a function signature carrying an identifier or a state |
 
 `model` is primary because display types, result types and branded identifiers are declared there.
-Outside it, a changed type is in scope because ADR 0029 governs how *any* type is written — a boolean
+Outside it, a changed type is in scope because ADR 0016 governs how *any* type is written — a boolean
 pair in a component's props or a `string` id in a feature's view model is exactly the weakness no
 gate sees. `full` does not walk other layers: their types are reached through the change that touches
 them.
@@ -88,30 +88,30 @@ and returns.
      exported value-set constants, exported `let` or a mutable object reached from outside its
      owning module, and whether consumers assemble the shape by hand where one function or schema
      could own its construction.
-   - **Invariant Expression** — does the shape itself say which states are possible? ADR 0029's
+   - **Invariant Expression** — does the shape itself say which states are possible? ADR 0016's
      questions: booleans that cannot both hold, where a discriminated union fits; an identifier from
      outside passed as a bare `string`, where a brand fits; a literal widened by an annotation, where
      `satisfies` would keep it; an optional member whose absence means a state the type does not
      name; `unknown` carried into an inner layer. **Two parameters of one identifier type in one
      signature** belong here: a call site can swap them with no compile error, which is the mix-up
-     ADR 0029 gives brands to prevent — name the remedy the ADR gives, not one of your own.
+     ADR 0016 gives brands to prevent — name the remedy the ADR gives, not one of your own.
    - **Invariant Usefulness** — does each guarantee prevent a mistake this layer can actually make?
      Neither over-constrained (a rule this layer does not own) nor under-constrained (a state the
      screen branches on that the type leaves open). A brand on a value that never crosses a boundary
-     or can never be confused adds cost without protection — ADR 0029 lists what not to brand.
+     or can never be confused adds cost without protection — ADR 0016 lists what not to brand.
    - **Invariant Enforcement** — is every construction path forced through the check? Find every
      place a value of a branded or validated type is produced (`grep` the type and schema names) and
      confirm each passes the boundary's parse **once**, rather than being re-validated inside or
      reached another way. A hand-written type must not drift from the schema it mirrors where
-     `z.infer` would keep them one. ADR 0029's placement must hold — the brand given at the schema's
+     `z.infer` would keep them one. ADR 0016's placement must hold — the brand given at the schema's
      exit, `model` holding the type and its minimal functions and no judgment logic.
 3. **Cross-check construction points.** A guarantee enforced by one producer and not another (one
    adapter parses, a sibling builds the literal) is reported once, under Enforcement, citing both.
 4. **Calibrate.** Meets every applicable line of the sources ≈ 8-10; compliant but weakly expressed
-   ≈ 5-7; a guarantee breakable from outside, or an ADR 0029 prohibition broken ≈ 1-4.
+   ≈ 5-7; a guarantee breakable from outside, or an ADR 0016 prohibition broken ≈ 1-4.
 5. **Stay in lane.**
    - **Do not re-report what a mechanism already decides** — the `Rationale` line of "Types and Code" and
-     each prohibition's `(Enforcement: …)` clause in ADR 0029's `## Prohibitions` name them. With `緑`, skip them; with `赤`, cite the
+     each prohibition's `(Enforcement: …)` clause in ADR 0016's `## Prohibitions` name them. With `緑`, skip them; with `赤`, cite the
      failure as evidence and do not re-derive it; with `未取得`, say the gate verdict is unknown.
    - **Layer placement is not this subject** — a type in the wrong kernel is a one-line mention from
      the type-design angle at most.
@@ -119,7 +119,7 @@ and returns.
 
 ## Classification
 
-- **`違反`** — breaks a prohibition in ADR 0029's `## Prohibitions` whose `Enforcement:` is `Prose — **…**` (no mechanism catches it). Quote
+- **`違反`** — breaks a prohibition in ADR 0016's `## Prohibitions` whose `Enforcement:` is `Prose — **…**` (no mechanism catches it). Quote
   the prohibition.
 - **`提案`** — everything else: a weaker-than-available expression, a missing `readonly`, a brand
   that would pay off. Positional same-typed identifiers are always `提案`.
@@ -146,7 +146,7 @@ type-design 結果（スコープ: <scope> / 静的判定: <緑 | 赤: <check> |
 - <良い点>
 
 ### 懸念
-- [違反 | 提案] <file:line> — <具体的な弱点>。出典: <ADR 0029 の Decision・Prohibitions / docs/rules.md の該当行>
+- [違反 | 提案] <file:line> — <具体的な弱点>。出典: <ADR 0016 の Decision・Prohibitions / docs/rules.md の該当行>
   確度: high / medium / low
 
 ### 推奨（複雑さを増やさない範囲で）

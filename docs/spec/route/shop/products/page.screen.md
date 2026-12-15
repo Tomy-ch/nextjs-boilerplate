@@ -127,7 +127,7 @@ While sticking, products pass underneath, so both the bar and the filters get a 
 | Below `lg` | An overlay that opens from the bottom edge of the screen | At the bottom edge of the overlay |
 
 The switch is done with CSS. Switching something whose position moves by a width check would, since the server cannot make that check,
-move the layout before and after hydration ([0051](../../../../adr/0051-styling-system.md)).
+move the layout before and after hydration ([0026](../../../../adr/0026-styling-system.md)).
 
 **How confirmation works changes with width because whether the result of a selection is visible changes.** The inputs themselves are
 the same; only the trigger for reflection changes.
@@ -217,7 +217,7 @@ spelling).
 ## Breadcrumbs
 
 None. The global nav points directly at this screen, and the hierarchy is one level deep
-([0026](../../../../adr/0026-layout-shell-mount.md)).
+([0013](../../../../adr/0013-layout-shell-mount.md)).
 
 ## Related
 

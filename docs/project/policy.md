@@ -17,7 +17,7 @@ organization. Decisions about architecture and implementation are made on the ba
 ## Disclaimer
 
 This project is provided in good faith. No warranty of any kind is given as to fitness for a particular purpose, security or operational stability
-(MIT. [0142](../adr/0142-license.md)). When using it, check for yourself the vulnerabilities of dependent libraries,
+(MIT. [0064](../adr/0064-license.md)). When using it, check for yourself the vulnerabilities of dependent libraries,
 the security settings, and compatibility with your operating environment.
 
 ## Maintenance Policy
@@ -27,7 +27,7 @@ The maintainer updates dependencies, applies security updates and improves the a
 no bug fixes and no long-term continuation are guaranteed. If you find a problem, open an Issue.
 
 Contributions are inbound = outbound — submitted contributions are accepted under the same MIT terms as the work, and no CLA or copyright assignment
-is required ([0142](../adr/0142-license.md)).
+is required ([0064](../adr/0064-license.md)).
 <!-- boilerplate-only:replace-with -->
 <!-- = Maintenance covers dependency updates, security updates and architecture improvements. -->
 <!-- = -->
@@ -38,19 +38,19 @@ is required ([0142](../adr/0142-license.md)).
 ## Acceptance Criteria
 
 **What a judgment addresses is the state this repository is in now, not the history that made it**
-([0010](../adr/0010-standards-and-non-lockin.md)). Whether to add something is judged by whether it reads as coherent to a reader who has never seen
+([0005](../adr/0005-standards-and-non-lockin.md)). Whether to add something is judged by whether it reads as coherent to a reader who has never seen
 this repository and does not read its git log.
 
 - **Quality and consistency take priority over the cost of reaching them.** A convention not kept only here, a name that survives only because fixing it is work —
   tip toward fixing. Show the cost alongside the judgment, and do not let the cost choose the answer
 - **What is invested in is mechanisms that can intervene before confusion arises.** Scaffolds and specifications that settle placement and how to write first
   are that; lint and CI are after-the-fact breakwaters, and the playbook is no more than a rescue for the lost. At the same cost, put it
-  in the former ([0143](../adr/0143-spec-driven-development.md) / [0155](../adr/0155-claude-skills-development.md))
+  in the former ([0065](../adr/0065-spec-driven-development.md) / [0074](../adr/0074-claude-skills-development.md))
 - **State with each decision the means that keeps it.** Move conventions that a machine can enforce into tools, and if one can only be kept in prose,
-  write why it cannot be mechanized ([0144](../adr/0144-decision-enforcement-pairing.md))
+  write why it cannot be mechanized ([0066](../adr/0066-decision-enforcement-pairing.md))
 - **Do not make by default a decision the user should make.** If the user has not chosen the values sent outside and where they go,
   the default is not to send. A layer that needs an external account is bundled only in a form that silently does nothing when unconfigured
-  ([0010](../adr/0010-standards-and-non-lockin.md))
+  ([0005](../adr/0005-standards-and-non-lockin.md))
 - **Write a reason for what is not included.** A "won't do" that cannot give a reason is not a decision but a postponement. The list is
   [out-of-scope.md](out-of-scope.md)
 
@@ -66,16 +66,16 @@ Selection is defined by [0004](../adr/0004-library-management.md).
 - **Everything is an exact pin.** Keep the entry point for updates to a single Dependabot PR, and make every version change appear as one line of
   `package.json`. Major updates go in a separate PR
 - **Freshly published versions are not taken.** Quarantine by cooldown buys time for upstream to detect a takeover and
-  revoke it ([0110](../adr/0110-security-operations.md))
+  revoke it ([0054](../adr/0054-security-operations.md))
 
 ## Vendor Neutrality
 
 **The shape of connection points rides on the platform's de-facto standard, and the choice of what fills them is not fixed**
-([0010](../adr/0010-standards-and-non-lockin.md)). Riding on and being bound are different things, and the test is "is the pattern still justified with
+([0005](../adr/0005-standards-and-non-lockin.md)). Riding on and being bound are different things, and the test is "is the pattern still justified with
 that vendor taken out of the justification?".
 
 - Using framework-specific APIs is a consequence of the settled decision "we chose Next.js", not feature-specific lock-in
-- The single observability outlet is OTLP, and no vendor SDK is bundled ([0081](../adr/0081-observability-logging.md))
+- The single observability outlet is OTLP, and no vendor SDK is bundled ([0047](../adr/0047-observability-logging.md))
 - Do not scatter direct vendor references into `features` / `components`; keep them replaceable behind `adapters` and the kernel
-  boundaries ([0021](../adr/0021-frontend-responsibility.md))
-- Dependence on external design tools is one way, repo → tool ([0055](../adr/0055-design-system-export.md))
+  boundaries ([0008](../adr/0008-frontend-responsibility.md))
+- Dependence on external design tools is one way, repo → tool ([0030](../adr/0030-design-system-export.md))

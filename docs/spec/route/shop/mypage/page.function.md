@@ -41,4 +41,4 @@ Filtering by range is an operation the purchase history screen owns.
 - An actor that is authenticated but not registered as a user is sent to registration (`/onboarding`) with an instruction to return to this screen
 
 The decision is made before rendering the actor's information. Before the outer frame there is also a pre-check that only reads the cookie, but the line of defense is this screen's
-decision ([0079](../../../../adr/0079-auth-frontend-seam.md) / [0043](../../../../adr/0043-middleware-policy.md)).
+decision ([0045](../../../../adr/0045-auth-frontend-seam.md) / [0022](../../../../adr/0022-middleware-policy.md)).

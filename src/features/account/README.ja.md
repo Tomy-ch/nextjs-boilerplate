@@ -116,7 +116,7 @@ error は route の `error` 境界（`src/app/(shop)/mypage/error.tsx` と
 | 関心 | 持ち主 | 変わる理由 |
 | --- | --- | --- |
 | どの値が正しいか | `model/user/profile-schema.ts` | 契約や業務上の制約 |
-| 誤りをいつ見せるか | `use-error-visibility.ts` | 入力検証 UX の決まり（下記 [0062](../../../docs/adr/0062-form-input-validation.ja.md)）の改訂 |
+| 誤りをいつ見せるか | `use-error-visibility.ts` | 入力検証 UX の決まり（下記 [0034](../../../docs/adr/0034-form-input-validation.ja.md)）の改訂 |
 | 検証を回し props を組む | `use-profile-fields.ts` | この画面の項目が増減したとき |
 | 住所を引く | `use-address-completion.ts` | 補完の契約や打ち切りの仕方 |
 | 補完をフォームへ当てる | `use-address-field.ts` | どの項目へ埋めるか |
@@ -147,7 +147,7 @@ error は route の `error` 境界（`src/app/(shop)/mypage/error.tsx` と
 | `updateProfileAction` | `actions.ts` | `ProfileFormState` | `revalidatePath`。画面は移さず toast | 項目ごとの誤りを画面に残す |
 | `withdrawAction` | `actions.ts` | `WithdrawFormState` | session を破棄してトップへ | 確認を開いたまま、その中で伝える |
 
-`UNAUTHENTICATED` のときは、どの action もこの画面を戻り先としてサインインへ redirect します（[0043](../../../docs/adr/0043-middleware-policy.ja.md)）。`registerAction` では、その画面は開いたときに持っていた戻り先を保ちます。
+`UNAUTHENTICATED` のときは、どの action もこの画面を戻り先としてサインインへ redirect します（[0022](../../../docs/adr/0022-middleware-policy.ja.md)）。`registerAction` では、その画面は開いたときに持っていた戻り先を保ちます。
 
 **対象を指す識別子は戻り値にも送信にも載りません。** 解決するのは `adapters` の中です。
 
@@ -218,16 +218,16 @@ error は route の `error` 境界（`src/app/(shop)/mypage/error.tsx` と
 
 ## 関連する ADR
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。検証と分類だけを Action に持たせる
-- [0026](../../../docs/adr/0026-layout-shell-mount.ja.md) — シェルと Provider の据え付け。global nav とパンくずの分担
-- [0027](../../../docs/adr/0027-directory-structure.ja.md) — 物理配置と co-location。画面ごとにディレクトリを作り、その中を性質で分ける
-- [0029](../../../docs/adr/0029-type-design-discipline.ja.md) — 判別可能 union と境界での parse。登録の段と入力の解き方
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。入力欄と確認のシーム
-- [0054](../../../docs/adr/0054-ui-catalog-storybook.ja.md) — カタログの方針。Server Action と補完の応答の差し替え
-- [0061](../../../docs/adr/0061-form-mutation-ux.ja.md) — `<form action>` + Server Action の正機構
-- [0062](../../../docs/adr/0062-form-input-validation.ja.md) — 入力検証の UX。誤りをいつ見せるか、判定の正はどちらにあるか
-- [0063](../../../docs/adr/0063-mutation-result-notification.ja.md) — 送信結果の伝え方。toast に留めるか画面を移すか
-- [0073](../../../docs/adr/0073-pagination-fetch-boundary.ja.md) — ページ送り / 増分取得の境界。client から引くときの経路
-- [0079](../../../docs/adr/0079-auth-frontend-seam.ja.md) — 認証の前面のシーム。入れなかった主体の送り先
-- [0080](../../../docs/adr/0080-error-handling.ja.md) — エラーの扱い。`error` 境界の受け持ちと degrade
-- [0101](../../../docs/adr/0101-performance-budget.ja.md) — 性能予算。client のバンドルに何を載せるか
+- [0008](../../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。検証と分類だけを Action に持たせる
+- [0013](../../../docs/adr/0013-layout-shell-mount.ja.md) — シェルと Provider の据え付け。global nav とパンくずの分担
+- [0014](../../../docs/adr/0014-directory-structure.ja.md) — 物理配置と co-location。画面ごとにディレクトリを作り、その中を性質で分ける
+- [0016](../../../docs/adr/0016-type-design-discipline.ja.md) — 判別可能 union と境界での parse。登録の段と入力の解き方
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。入力欄と確認のシーム
+- [0029](../../../docs/adr/0029-ui-catalog-storybook.ja.md) — カタログの方針。Server Action と補完の応答の差し替え
+- [0033](../../../docs/adr/0033-form-mutation-ux.ja.md) — `<form action>` + Server Action の正機構
+- [0034](../../../docs/adr/0034-form-input-validation.ja.md) — 入力検証の UX。誤りをいつ見せるか、判定の正はどちらにあるか
+- [0035](../../../docs/adr/0035-mutation-result-notification.ja.md) — 送信結果の伝え方。toast に留めるか画面を移すか
+- [0039](../../../docs/adr/0039-pagination-fetch-boundary.ja.md) — ページ送り / 増分取得の境界。client から引くときの経路
+- [0045](../../../docs/adr/0045-auth-frontend-seam.ja.md) — 認証の前面のシーム。入れなかった主体の送り先
+- [0046](../../../docs/adr/0046-error-handling.ja.md) — エラーの扱い。`error` 境界の受け持ちと degrade
+- [0052](../../../docs/adr/0052-performance-budget.ja.md) — 性能予算。client のバンドルに何を載せるか

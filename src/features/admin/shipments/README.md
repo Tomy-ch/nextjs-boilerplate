@@ -7,7 +7,7 @@ test-requirement: [feature, component, unit]
 The screen slice that handles paid but not yet shipped orders per shipment group — the units that may be
 shipped together (`/admin/shipments`).
 
-**This README does not declare the import ceiling.** Boundaries are declared at an element's root, and the root of the element containing this directory is [`admin/`](../README.md) ([0021](../../../../docs/adr/0021-frontend-responsibility.md)).
+**This README does not declare the import ceiling.** Boundaries are declared at an element's root, and the root of the element containing this directory is [`admin/`](../README.md) ([0008](../../../../docs/adr/0008-frontend-responsibility.md)).
 
 ## What Belongs Here
 
@@ -118,9 +118,9 @@ to that point appears not in the return value but in the refetched list.
 
 ## Related ADRs
 
-- [0021](../../../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. What is lent to other features goes out through `facade/`
-- [0025](../../../../docs/adr/0025-app-layer-elements.md) — The elements of the app layer. The submission's receiving endpoint holds the role check
-- [0040](../../../../docs/adr/0040-routing-rendering-strategy.md) — Rendering strategy. The boundary between fetching and client islands
-- [0061](../../../../docs/adr/0061-form-mutation-ux.md) — The canonical `<form action>` + Server Action mechanism
-- [0070](../../../../docs/adr/0070-backend-role-separation.md) — The responsibility line with the backend. The contract decides how groups are divided and ordered
-- [0073](../../../../docs/adr/0073-pagination-fetch-boundary.md) — The pagination / incremental fetch boundary. When a list gets pagination
+- [0008](../../../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. What is lent to other features goes out through `facade/`
+- [0012](../../../../docs/adr/0012-app-layer-elements.md) — The elements of the app layer. The submission's receiving endpoint holds the role check
+- [0019](../../../../docs/adr/0019-routing-rendering-strategy.md) — Rendering strategy. The boundary between fetching and client islands
+- [0033](../../../../docs/adr/0033-form-mutation-ux.md) — The canonical `<form action>` + Server Action mechanism
+- [0036](../../../../docs/adr/0036-backend-role-separation.md) — The responsibility line with the backend. The contract decides how groups are divided and ordered
+- [0039](../../../../docs/adr/0039-pagination-fetch-boundary.md) — The pagination / incremental fetch boundary. When a list gets pagination

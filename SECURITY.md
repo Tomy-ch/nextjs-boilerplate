@@ -42,7 +42,7 @@ your own operations.
 
 ## Checks this repository runs on itself
 
-The defense-in-depth setup is owned by [ADR 0110](docs/adr/0110-security-operations.md).
+The defense-in-depth setup is owned by [ADR 0054](docs/adr/0054-security-operations.md).
 
 | Layer | Means | Where it runs |
 | --- | --- | --- |
@@ -62,4 +62,4 @@ The defense-in-depth setup is owned by [ADR 0110](docs/adr/0110-security-operati
 go red; the rest only show findings. Once red becomes the normal state, the habit of stopping at red breaks first.
 
 **When a detection is accepted, write the reason and the reversal condition in the suppression file.** No blanket disabling
-([ADR 0110](docs/adr/0110-security-operations.md)).
+([ADR 0054](docs/adr/0054-security-operations.md)).

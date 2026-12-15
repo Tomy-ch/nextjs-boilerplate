@@ -102,24 +102,24 @@ The right column summarizes which content of that ADR to apply — before starti
 
 | What is decided | Where to look, and what to take from it |
 | --- | --- |
-| **Whether to split (primary)** | [0021](adr/0021-frontend-responsibility.md) — split inside a feature only when one of these holds: there are two reasons to change, the boundary is technically enforced, the lifetime and owner of state differ, a second reference has actually appeared, or it can be verified with React removed |
-| Do not rebuild under another name | [0021](adr/0021-frontend-responsibility.md) — do not set up slogans such as SSOT / YAGNI / SOLID as separate rules; go back to whatever already prescribes it |
-| **Do not adopt classification by granularity** | [0020](adr/0020-adopted-architecture.md) — do not classify UI by granularity as Atomic Design does. Granularity does not express responsibility |
-| Splitting models not adopted | [0040](adr/0040-routing-rendering-strategy.md) — do not bring in Islands / render-as-you-fetch as separate vocabulary; go back to RSC's splitting |
-| The server (fetching, composition) / client (interaction) line | [0040](adr/0040-routing-rendering-strategy.md) — put `"use client"` only on leaves that actually use client features, and keep `page.tsx` / `layout.tsx` as Server Components |
-| Unit of waiting, unit of failure | [0040](adr/0040-routing-rendering-strategy.md) — place `Suspense` boundaries per unit of what is awaited, and do not await what the outer frame has already awaited / [0080](adr/0080-error-handling.md) — place `error.tsx` outside the range you cannot afford to lose, and receive partial failures in the display rather than at a boundary |
-| **Splitting that does not bring in weight** | [0101](adr/0101-performance-budget.md) — do not pull in a whole schema to obtain one value (split out a module of only spellings and numbers), and move heavy components not needed for initial display out with `next/dynamic` |
-| State a component holds, and what is passed from outside | [0053](adr/0053-ui-component-interaction-seam.md) — the component holds state that exists only for continuity of look and interaction; data, availability and the result of a press are passed from outside |
-| Component granularity | [0053](adr/0053-ui-component-interaction-seam.md) — if one element serves two interactions, make it two components. Granularity is decided by role |
-| How much to show at once / swapping structure | [0053](adr/0053-ui-component-interaction-seam.md) — show only what the judgment at hand needs and send the rest to the next step. Open recomposition through `children` / `asChild` rather than props branches; use compound components only when the children have no meaning alone |
-| Where variants apply / when to split into headless | [0052](adr/0052-ui-component-policy.md) — use variants only for looks that cannot hold at the same time. Move behavior out to a hook / headless only when the same behavior is actually needed with a different look |
-| How far to lift state | [0060](adr/0060-state-management.md) — place state at the smallest common ancestor that needs it, and decide lifting or lowering by lifetime (not by guesses about re-rendering) |
-| Choosing the means of writing state transitions | [0060](adr/0060-state-management.md) — assign `useState` / `useReducer`, discriminated unions, Zustand and XState by purpose, and do not allow several means for the same purpose |
-| What types express / do not express | [0029](adr/0029-type-design-discipline.md) — express states that cannot hold at the same time with a discriminated union, not a set of booleans. Do not widen a value's type with an annotation; check it with `satisfies` |
-| Split by band, or by container width | [0051](adr/0051-styling-system.md) — split the screen skeleton by band (viewport), and a component's content by container width (container query) |
-| Physical placement | [0027](adr/0027-directory-structure.md) — kernels are flat and co-located; `features/<name>/` is dug only along two axes, screen and nature |
-| Granularity of shared modules | [0027](adr/0027-directory-structure.md) — modules that hold a judgment are per-file, UI components per-folder. Sharing across features is received by promotion, without creating generic folders |
-| **Splits you must not make** | [0090](adr/0090-testing-strategy.md) — place tests next to the implementation one-to-one, and map exactly one top-level `describe` to each export. The unit you split into becomes the unit of testing as is |
+| **Whether to split (primary)** | [0008](adr/0008-frontend-responsibility.md) — split inside a feature only when one of these holds: there are two reasons to change, the boundary is technically enforced, the lifetime and owner of state differ, a second reference has actually appeared, or it can be verified with React removed |
+| Do not rebuild under another name | [0008](adr/0008-frontend-responsibility.md) — do not set up slogans such as SSOT / YAGNI / SOLID as separate rules; go back to whatever already prescribes it |
+| **Do not adopt classification by granularity** | [0007](adr/0007-adopted-architecture.md) — do not classify UI by granularity as Atomic Design does. Granularity does not express responsibility |
+| Splitting models not adopted | [0019](adr/0019-routing-rendering-strategy.md) — do not bring in Islands / render-as-you-fetch as separate vocabulary; go back to RSC's splitting |
+| The server (fetching, composition) / client (interaction) line | [0019](adr/0019-routing-rendering-strategy.md) — put `"use client"` only on leaves that actually use client features, and keep `page.tsx` / `layout.tsx` as Server Components |
+| Unit of waiting, unit of failure | [0019](adr/0019-routing-rendering-strategy.md) — place `Suspense` boundaries per unit of what is awaited, and do not await what the outer frame has already awaited / [0046](adr/0046-error-handling.md) — place `error.tsx` outside the range you cannot afford to lose, and receive partial failures in the display rather than at a boundary |
+| **Splitting that does not bring in weight** | [0052](adr/0052-performance-budget.md) — do not pull in a whole schema to obtain one value (split out a module of only spellings and numbers), and move heavy components not needed for initial display out with `next/dynamic` |
+| State a component holds, and what is passed from outside | [0028](adr/0028-ui-component-interaction-seam.md) — the component holds state that exists only for continuity of look and interaction; data, availability and the result of a press are passed from outside |
+| Component granularity | [0028](adr/0028-ui-component-interaction-seam.md) — if one element serves two interactions, make it two components. Granularity is decided by role |
+| How much to show at once / swapping structure | [0028](adr/0028-ui-component-interaction-seam.md) — show only what the judgment at hand needs and send the rest to the next step. Open recomposition through `children` / `asChild` rather than props branches; use compound components only when the children have no meaning alone |
+| Where variants apply / when to split into headless | [0027](adr/0027-ui-component-policy.md) — use variants only for looks that cannot hold at the same time. Move behavior out to a hook / headless only when the same behavior is actually needed with a different look |
+| How far to lift state | [0032](adr/0032-state-management.md) — place state at the smallest common ancestor that needs it, and decide lifting or lowering by lifetime (not by guesses about re-rendering) |
+| Choosing the means of writing state transitions | [0032](adr/0032-state-management.md) — assign `useState` / `useReducer`, discriminated unions, Zustand and XState by purpose, and do not allow several means for the same purpose |
+| What types express / do not express | [0016](adr/0016-type-design-discipline.md) — express states that cannot hold at the same time with a discriminated union, not a set of booleans. Do not widen a value's type with an annotation; check it with `satisfies` |
+| Split by band, or by container width | [0026](adr/0026-styling-system.md) — split the screen skeleton by band (viewport), and a component's content by container width (container query) |
+| Physical placement | [0014](adr/0014-directory-structure.md) — kernels are flat and co-located; `features/<name>/` is dug only along two axes, screen and nature |
+| Granularity of shared modules | [0014](adr/0014-directory-structure.md) — modules that hold a judgment are per-file, UI components per-folder. Sharing across features is received by promotion, without creating generic folders |
+| **Splits you must not make** | [0049](adr/0049-testing-strategy.md) — place tests next to the implementation one-to-one, and map exactly one top-level `describe` to each export. The unit you split into becomes the unit of testing as is |
 
 **Always include the rejected side (0020's patterns not adopted / 0040's splitting models not adopted).** This is so that
 the same idea is not argued from scratch every time someone thinks of it.
@@ -141,7 +141,7 @@ Before finishing:
 
 ### Do not pre-run the gates
 
-**The hook and CI hold the verdict** ([0151](adr/0151-git-hooks.md)). Running the same check again locally
+**The hook and CI hold the verdict** ([0070](adr/0070-git-hooks.md)). Running the same check again locally
 does not make the result more correct, and on a heavily loaded machine running it twice is itself a cause of failures unrelated
 to the change.
 

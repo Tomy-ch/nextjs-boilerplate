@@ -54,8 +54,8 @@
 
 ## 表示用の型の組み方
 
-契約の wire 型をコピーせず、表示のための型を別に持つ理由は [0070](../../docs/adr/0070-backend-role-separation.ja.md) と
-[0029](../../docs/adr/0029-type-design-discipline.ja.md) が持ちます。ここに置くのは、その型を**どう切るか**の規律です。
+契約の wire 型をコピーせず、表示のための型を別に持つ理由は [0036](../../docs/adr/0036-backend-role-separation.ja.md) と
+[0016](../../docs/adr/0016-type-design-discipline.ja.md) が持ちます。ここに置くのは、その型を**どう切るか**の規律です。
 
 - **読む主体・取得エンドポイントごとに型を分けます。** 同じ題材でも、一覧の 1 行・詳細・集計結果の 1 件は
   取得エンドポイントが返す値が違い、1 つの型へ寄せると「この画面では常に欠けている項目」が残ります。受け取る
@@ -74,7 +74,7 @@
   れていない」（尋ねてよいかが逆になる）、「該当なし」と「機構が動いていない」（直せば埋まるか
   が違う）は分けます。「対象を引けない」と「対象が画像を 1 枚も持たない」は、ユーザーから見ればどちらも
   「出す絵が無い」なので `null` 1 つに畳みます。分けた状態は判別可能 union で表します
-  （[0029](../../docs/adr/0029-type-design-discipline.ja.md)）。
+  （[0016](../../docs/adr/0016-type-design-discipline.ja.md)）。
 - **金額は契約が返す形のまま持ちます。** 十進の文字列で届く金額は文字列のまま
   （[`docs/rules.ja.md`](../../docs/rules.ja.md#formatting)）、最小単位の整数で届く合計は整数のままで、
   主単位へ戻すのは `formatMoney` を通す表示の直前だけです。別の通貨へ換算した値はレートと基準日を併せて持ちます
@@ -88,7 +88,7 @@
 
 ## 識別子
 
-外部由来の識別子を branded type にする決定は [0029](../../docs/adr/0029-type-design-discipline.ja.md)
+外部由来の識別子を branded type にする決定は [0016](../../docs/adr/0016-type-design-discipline.ja.md)
 が持ちます。このレイヤーでの形は次のとおりです。
 
 - `<subject>IdSchema = z.string().brand<"<subject>">()`、`type <Subject>Id = z.infer<typeof …>`、
@@ -102,7 +102,7 @@
 - brand は型だけのマーカーで、JSON を跨いだ値は素の文字列のまま変わりません。テストはこれを 1 本で
   固定します。
 - スキーマを `zod` と `zod/mini` のどちらで書くかは、ブラウザーへ届くかで決めます
-  （[0029](../../docs/adr/0029-type-design-discipline.ja.md)）。`model` は client 側のレイヤーからも
+  （[0016](../../docs/adr/0016-type-design-discipline.ja.md)）。`model` は client 側のレイヤーからも
   引かれるので、値として引かれ得るスキーマは `zod/mini` で書きます。型だけを引く `import type` は
   bundle に載らず、載った場合は `scripts/client-schema-weight.gate.test.ts` が落とします。
   呼び出し側が `zod` の連鎖（`.catch()` / `.optional()`）で組み立てるコンポーネント（`search-params.ts`）は、
@@ -110,7 +110,7 @@
 
 ## 表示検証スキーマ
 
-手書きにする理由と二層分離は [0062](../../docs/adr/0062-form-input-validation.ja.md) が、文言の主語は
+手書きにする理由と二層分離は [0034](../../docs/adr/0034-form-input-validation.ja.md) が、文言の主語は
 [`docs/rules.ja.md`](../../docs/rules.ja.md#forms) が持ちます。ここで書き足すのは 2 点です。
 
 - **上限は契約の更新リクエスト側に合わせます。** 応答側はより緩い上限を宣言することがありますが、送って
@@ -120,7 +120,7 @@
 
 ## フォーマッターと時刻
 
-`Intl` で表示し、デフォルト locale を単一の seam に置く決定は [0120](../../docs/adr/0120-locale-aware-formatting.ja.md)
+`Intl` で表示し、デフォルト locale を単一の seam に置く決定は [0058](../../docs/adr/0058-locale-aware-formatting.ja.md)
 が持ちます。フォーマッターを 1 本足すときの形は次のとおりです。
 
 - **locale は末尾の引数で受け取り、省略時に `DEFAULT_LOCALE` を使います。** タイムゾーンは
@@ -175,7 +175,7 @@
 ゲートはありません。題材の module は 1 つの feature しか使わないうちは feature の内側に置き、複数から参照
 される段か、別の題材の module がその型を埋め込む段になってここへ上げます —— `model` は feature から
 import できません
-（[0021](../../docs/adr/0021-frontend-responsibility.ja.md) のカーネル受入基準）。
+（[0008](../../docs/adr/0008-frontend-responsibility.ja.md) のカーネル受入基準）。
 
 ## boilerplate 導入時の変更点
 
@@ -209,24 +209,24 @@ import できません
 
 | 観点 | 判定の形 | 根拠 |
 | --- | --- | --- |
-| `forbidden: fetch` — `fetch` などの外部 IO を持たない | violation。`adapters` の import と購読の組み立て（`EventSource` / `WebSocket`）は機械が落とすので、ここで見るのはグローバルの `fetch` の呼び出し | [0021](../../docs/adr/0021-frontend-responsibility.ja.md) が各カーネルに割り当てる責務。機械: ESLint boundaries と `no-restricted-syntax`（`eslint.config.ts`） |
-| `forbidden: config` — `config` を import せず、`process.env` を読まない。設定値が要るなら引数で受け取る | violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md) の依存マトリクス。機械: ESLint boundaries と `architecture.ts` の `NODE_RUNTIME_ACCESS` |
-| `forbidden: business-logic` — バックエンドが所有する業務ルールを持たない。置くのは型と、表示のための最小限の関数まで | 契約が返さない値を計算して出していれば violation。最小限の関数か判定ロジックかが読み分けられないときは suggestion | [0029](../../docs/adr/0029-type-design-discipline.ja.md) の禁止事項 / [0070](../../docs/adr/0070-backend-role-separation.ja.md) の禁止事項 / [0021](../../docs/adr/0021-frontend-responsibility.ja.md) のカーネル受入基準の 4 つ目 |
-| バックエンドの契約を手書きの型でコピーしない。置くのは表示のための型で、契約の形との変換は `adapters` が持つ | suggestion（偶然同じ形の表示用の型と区別できない） | [0070](../../docs/adr/0070-backend-role-separation.ja.md) の禁止事項 / この README「受け入れないもの」 |
-| 置いてあるものは複数箇所から参照される。1 つの feature しか使わないものは feature の内側に置く | 参照が 1 か所しか無ければ suggestion | [0021](../../docs/adr/0021-frontend-responsibility.ja.md) のカーネル受入基準の 1 つ目と 2 つ目 / この README「受け入れるもの」 |
-| 型の形から読める型設計の規律 —— 同時に立ち得ない状態を真偽値の組で表さない、`unknown` を内層へ持ち回らず境界で 1 度確かめる（境界の関数が `unknown` を受けて確定させるのはその形そのもの）、外部由来の識別子を素の `string` のまま公開しない | suggestion | [0029](../../docs/adr/0029-type-design-discipline.ja.md) の型設計の決定と禁止事項 |
+| `forbidden: fetch` — `fetch` などの外部 IO を持たない | violation。`adapters` の import と購読の組み立て（`EventSource` / `WebSocket`）は機械が落とすので、ここで見るのはグローバルの `fetch` の呼び出し | [0008](../../docs/adr/0008-frontend-responsibility.ja.md) が各カーネルに割り当てる責務。機械: ESLint boundaries と `no-restricted-syntax`（`eslint.config.ts`） |
+| `forbidden: config` — `config` を import せず、`process.env` を読まない。設定値が要るなら引数で受け取る | violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md) の依存マトリクス。機械: ESLint boundaries と `architecture.ts` の `NODE_RUNTIME_ACCESS` |
+| `forbidden: business-logic` — バックエンドが所有する業務ルールを持たない。置くのは型と、表示のための最小限の関数まで | 契約が返さない値を計算して出していれば violation。最小限の関数か判定ロジックかが読み分けられないときは suggestion | [0016](../../docs/adr/0016-type-design-discipline.ja.md) の禁止事項 / [0036](../../docs/adr/0036-backend-role-separation.ja.md) の禁止事項 / [0008](../../docs/adr/0008-frontend-responsibility.ja.md) のカーネル受入基準の 4 つ目 |
+| バックエンドの契約を手書きの型でコピーしない。置くのは表示のための型で、契約の形との変換は `adapters` が持つ | suggestion（偶然同じ形の表示用の型と区別できない） | [0036](../../docs/adr/0036-backend-role-separation.ja.md) の禁止事項 / この README「受け入れないもの」 |
+| 置いてあるものは複数箇所から参照される。1 つの feature しか使わないものは feature の内側に置く | 参照が 1 か所しか無ければ suggestion | [0008](../../docs/adr/0008-frontend-responsibility.ja.md) のカーネル受入基準の 1 つ目と 2 つ目 / この README「受け入れるもの」 |
+| 型の形から読める型設計の規律 —— 同時に立ち得ない状態を真偽値の組で表さない、`unknown` を内層へ持ち回らず境界で 1 度確かめる（境界の関数が `unknown` を受けて確定させるのはその形そのもの）、外部由来の識別子を素の `string` のまま公開しない | suggestion | [0016](../../docs/adr/0016-type-design-discipline.ja.md) の型設計の決定と禁止事項 |
 
 ## 関連する ADR
 
-- [0021](../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。ここが `errors` だけを引く根拠
-- [0029](../../docs/adr/0029-type-design-discipline.ja.md) — 判別可能 union・branded id・境界で 1 度だけ parse する型設計・zod の流儀の選び方
-- [0031](../../docs/adr/0031-policy-state-supply.ja.md) — 同意などポリシー状態の供給の形
-- [0045](../../docs/adr/0045-fonts-and-images.ja.md) — 画像の配信元と、組み立てた URL がそこから出ないこと
-- [0061](../../docs/adr/0061-form-mutation-ux.ja.md) — Server Action が画面へ返す結果のコンテナー（`ActionState`）
-- [0062](../../docs/adr/0062-form-input-validation.ja.md) — 表示のための入力検証と、生成スキーマを持ち込まない線
-- [0063](../../docs/adr/0063-mutation-result-notification.ja.md) — 結果の通知手段（inline / toast / redirect）の選択
-- [0070](../../docs/adr/0070-backend-role-separation.ja.md) — 業務ルールはバックエンドが持ち、ここは表示のための型だけを持つ分界
-- [0073](../../docs/adr/0073-pagination-fetch-boundary.ja.md) — cursor 方式と offset 方式それぞれの取得境界
-- [0079](../../docs/adr/0079-auth-frontend-seam.ja.md) — session の中身・復帰先・認可判定の front 側の持ち分
-- [0120](../../docs/adr/0120-locale-aware-formatting.ja.md) — locale 依存の整形と、日付演算をタイムゾーンへ固定する扱い
-- [0131](../../docs/adr/0131-cookie-consent.ja.md) — 同意管理を採らない決定と、それでも残す区分・期限
+- [0008](../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。ここが `errors` だけを引く根拠
+- [0016](../../docs/adr/0016-type-design-discipline.ja.md) — 判別可能 union・branded id・境界で 1 度だけ parse する型設計・zod の流儀の選び方
+- [0018](../../docs/adr/0018-policy-state-supply.ja.md) — 同意などポリシー状態の供給の形
+- [0024](../../docs/adr/0024-fonts-and-images.ja.md) — 画像の配信元と、組み立てた URL がそこから出ないこと
+- [0033](../../docs/adr/0033-form-mutation-ux.ja.md) — Server Action が画面へ返す結果のコンテナー（`ActionState`）
+- [0034](../../docs/adr/0034-form-input-validation.ja.md) — 表示のための入力検証と、生成スキーマを持ち込まない線
+- [0035](../../docs/adr/0035-mutation-result-notification.ja.md) — 結果の通知手段（inline / toast / redirect）の選択
+- [0036](../../docs/adr/0036-backend-role-separation.ja.md) — 業務ルールはバックエンドが持ち、ここは表示のための型だけを持つ分界
+- [0039](../../docs/adr/0039-pagination-fetch-boundary.ja.md) — cursor 方式と offset 方式それぞれの取得境界
+- [0045](../../docs/adr/0045-auth-frontend-seam.ja.md) — session の中身・復帰先・認可判定の front 側の持ち分
+- [0058](../../docs/adr/0058-locale-aware-formatting.ja.md) — locale 依存の整形と、日付演算をタイムゾーンへ固定する扱い
+- [0061](../../docs/adr/0061-cookie-consent.ja.md) — 同意管理を採らない決定と、それでも残す区分・期限

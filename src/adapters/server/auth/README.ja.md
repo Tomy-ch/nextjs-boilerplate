@@ -9,7 +9,7 @@
 ## 親と違う点
 
 親（`src/adapters/`）は `integration` を宣言しています。あれは
-[0090](../../../../docs/adr/0090-testing-strategy.ja.md) の「HTTP 境界のみを対象とし、内側は mock、
+[0049](../../../../docs/adr/0049-testing-strategy.ja.md) の「HTTP 境界のみを対象とし、内側は mock、
 型と形をアサートする」要求で、**外部通信を持つモジュールにだけ意味があります**。
 
 この区画で外部通信を持つのは 3 つだけです。
@@ -32,7 +32,7 @@
 ## 受け入れないもの
 
 - 保護ルートの判定・`returnUrl` の検証・役割による認可。方式が変わっても変わらないため、
-  Resolver の外（`model` と `proxy.ts`）が持ちます（[0079](../../../../docs/adr/0079-auth-frontend-seam.ja.md)）
+  Resolver の外（`model` と `proxy.ts`）が持ちます（[0045](../../../../docs/adr/0045-auth-frontend-seam.ja.md)）
 - `SessionRecord` を外へ出すこと。Access Token を含むため、内側へ渡すのは `Session` だけです。
   ただし **ID Token はログアウトの送り先に埋めて外へ出します** —— RP-Initiated Logout は
   `id_token_hint` をユーザーのブラウザー経由で IdP へ届ける手順で、届かないと終わらせられません。
@@ -43,7 +43,7 @@
 `session.ts` が復元する記録には Access Token と ID Token が入ります。復元した時点で
 [taint](../taint/taint.ts) に登録するので、記録をそのまま Client Component へ渡すとレンダリングが落ちます。
 署名鍵（`AUTH_SESSION_SECRET`）は読む側である `resolver.ts` が登録します —— `config` は
-`imports-allowed: []` で react を持ち込めないためです（[0030](../../../../docs/adr/0030-environment-variable-management.ja.md)）。
+`imports-allowed: []` で react を持ち込めないためです（[0017](../../../../docs/adr/0017-environment-variable-management.ja.md)）。
 
 内側のレイヤーへ渡してよいのは `verifySession()` が返す身元だけ、という約束が主で、登録はそこを抜けた
 ときに実行時で捕まえる補助です。
@@ -84,9 +84,9 @@
 （[docs/rules.ja.md](../../../../docs/rules.ja.md#comments)）。レイヤー全体の一覧は
 [親の README](../../README.ja.md) が持ちます。
 
-- [0079](../../../../docs/adr/0079-auth-frontend-seam.ja.md) — 認証の前面の seam。IdP を検証せず資格情報を中継し、サインインの面は自分で持つこと
-- [0030](../../../../docs/adr/0030-environment-variable-management.ja.md) — secret の読み方と、client へ渡せない値を登録する口
-- [0070](../../../../docs/adr/0070-backend-role-separation.ja.md) — 身元の扱いと、認可の判断をバックエンドから奪わないこと
-- [0043](../../../../docs/adr/0043-middleware-policy.ja.md) — エントリポイント（`proxy.ts`）が持てるのは楽観判定までであること
-- [0021](../../../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界
-- [0090](../../../../docs/adr/0090-testing-strategy.ja.md) — レイヤー別の検証責務（`integration` が掛かる範囲）
+- [0045](../../../../docs/adr/0045-auth-frontend-seam.ja.md) — 認証の前面の seam。IdP を検証せず資格情報を中継し、サインインの面は自分で持つこと
+- [0017](../../../../docs/adr/0017-environment-variable-management.ja.md) — secret の読み方と、client へ渡せない値を登録する口
+- [0036](../../../../docs/adr/0036-backend-role-separation.ja.md) — 身元の扱いと、認可の判断をバックエンドから奪わないこと
+- [0022](../../../../docs/adr/0022-middleware-policy.ja.md) — エントリポイント（`proxy.ts`）が持てるのは楽観判定までであること
+- [0008](../../../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界
+- [0049](../../../../docs/adr/0049-testing-strategy.ja.md) — レイヤー別の検証責務（`integration` が掛かる範囲）

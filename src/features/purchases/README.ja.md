@@ -124,7 +124,7 @@
 | `cancelPurchaseAction` | `actions.ts` | `PurchaseTransitionState` | `refresh()` | 確認を開いたまま、その中で伝える |
 | `payPurchaseAction` | `actions.ts` | `PurchaseTransitionState` | 同上 | 同上 |
 
-`UNAUTHENTICATED` のときは、どの action もこの画面を戻り先としてサインインへ redirect します（[0043](../../../docs/adr/0043-middleware-policy.ja.md)）。
+`UNAUTHENTICATED` のときは、どの action もこの画面を戻り先としてサインインへ redirect します（[0022](../../../docs/adr/0022-middleware-policy.ja.md)）。
 
 **競合（409）だけ言い分けます。** ほかの誰か・別のタブが先に進めた状態で押した場合で、押した人が
 取れる行動（画面を読み直す）が他の失敗と違います。
@@ -182,16 +182,16 @@
 
 ## 関連する ADR
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。貸すものを `facade/` に出し、他 feature の内部は見ない
-- [0026](../../../docs/adr/0026-layout-shell-mount.ja.md) — シェルと Provider の据え付け。画面ごとには置かない横断 UI の位置
-- [0027](../../../docs/adr/0027-directory-structure.ja.md) — 物理配置と co-location。画面ごとに掘り、その中を性質で分ける
-- [0029](../../../docs/adr/0029-type-design-discipline.ja.md) — 判別可能 union と境界での parse。効いている条件と入力途中の姿を分ける
-- [0051](../../../docs/adr/0051-styling-system.ja.md) — デザイントークンとバンドごとの出し分け
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。確認・シート・紙面のシーム
-- [0054](../../../docs/adr/0054-ui-catalog-storybook.ja.md) — カタログの方針。Server Action の差し替え
-- [0070](../../../docs/adr/0070-backend-role-separation.ja.md) — バックエンドとの責務線。金額と状態遷移の規則を画面で決めない
-- [0073](../../../docs/adr/0073-pagination-fetch-boundary.ja.md) — ページ送り / 増分取得の境界。続きをどこから読むか
-- [0079](../../../docs/adr/0079-auth-frontend-seam.ja.md) — 認証の前面のシーム。他人の購入へ届く経路を画面が持たない
-- [0080](../../../docs/adr/0080-error-handling.ja.md) — エラーの扱い。`error` / `not-found` の受け持ちと待機の置き場
-- [0100](../../../docs/adr/0100-accessibility-target.ja.md) — アクセシビリティの目標水準。色だけで区別させない
-- [0120](../../../docs/adr/0120-locale-aware-formatting.ja.md) — 日付・数値の書式
+- [0008](../../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。貸すものを `facade/` に出し、他 feature の内部は見ない
+- [0013](../../../docs/adr/0013-layout-shell-mount.ja.md) — シェルと Provider の据え付け。画面ごとには置かない横断 UI の位置
+- [0014](../../../docs/adr/0014-directory-structure.ja.md) — 物理配置と co-location。画面ごとに掘り、その中を性質で分ける
+- [0016](../../../docs/adr/0016-type-design-discipline.ja.md) — 判別可能 union と境界での parse。効いている条件と入力途中の姿を分ける
+- [0026](../../../docs/adr/0026-styling-system.ja.md) — デザイントークンとバンドごとの出し分け
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。確認・シート・紙面のシーム
+- [0029](../../../docs/adr/0029-ui-catalog-storybook.ja.md) — カタログの方針。Server Action の差し替え
+- [0036](../../../docs/adr/0036-backend-role-separation.ja.md) — バックエンドとの責務線。金額と状態遷移の規則を画面で決めない
+- [0039](../../../docs/adr/0039-pagination-fetch-boundary.ja.md) — ページ送り / 増分取得の境界。続きをどこから読むか
+- [0045](../../../docs/adr/0045-auth-frontend-seam.ja.md) — 認証の前面のシーム。他人の購入へ届く経路を画面が持たない
+- [0046](../../../docs/adr/0046-error-handling.ja.md) — エラーの扱い。`error` / `not-found` の受け持ちと待機の置き場
+- [0051](../../../docs/adr/0051-accessibility-target.ja.md) — アクセシビリティの目標水準。色だけで区別させない
+- [0058](../../../docs/adr/0058-locale-aware-formatting.ja.md) — 日付・数値の書式

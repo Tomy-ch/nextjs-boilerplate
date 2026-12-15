@@ -160,7 +160,7 @@ Toolbar buttons show **the key that does the same thing** on hover / focus. `Key
 
 **This component owns its `TooltipProvider` itself.** This keeps it working just by placing it; if the Provider were moved outside, rendering would throw the moment a caller forgot to mount it. The internal tooltips share one Provider, so moving between buttons does not insert a delay.
 
-**The editor's extensions own the actual keys; this component does not register them.** They are a closed set of key operations that work only while the editor has focus. There is no general registration mechanism binding arbitrary actions to arbitrary keys ([0053](../../../../../docs/adr/0053-ui-component-interaction-seam.md)).
+**The editor's extensions own the actual keys; this component does not register them.** They are a closed set of key operations that work only while the editor has focus. There is no general registration mechanism binding arbitrary actions to arbitrary keys ([0028](../../../../../docs/adr/0028-ui-component-interaction-seam.md)).
 
 **A test pins that the hints and the actual keys do not diverge.** It fails if a declared key is not among the extension's registrations, so if an extension version changes and a key moves, the test notices first.
 

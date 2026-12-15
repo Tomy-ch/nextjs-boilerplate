@@ -152,7 +152,7 @@ None. The add-to-cart operation belongs to `cart`; this feature only places
   and `Badge` does not wrap by default, so the caller allows wrapping
 - **Pagination is cursor-based.** Numbered pagination cannot be built (the cursor has neither the total count nor
   a jump target for an arbitrary page). The list is read on through incremental fetching, which is the path
-  [0073](../../../docs/adr/0073-pagination-fetch-boundary.md) allows as a limited exception.
+  [0039](../../../docs/adr/0039-pagination-fetch-boundary.md) allows as a limited exception.
   The first page is fetched by a Server Component, and only the rest goes through `adapters/client`
 - **There may be several confirming actions, but what is confirmed is one.** The keyword input and the filter inputs are
   in different places on the screen, and depending on width the latter appears either at the side or in an overlay. If each held its own draft,
@@ -207,12 +207,12 @@ None. The add-to-cart operation belongs to `cart`; this feature only places
 
 ## Related ADRs
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. What is lent to other features is exposed in `facade/`
-- [0026](../../../docs/adr/0026-layout-shell-mount.md) — Mounting the shell and Providers. Where cross-cutting UI that is not placed per screen goes
-- [0027](../../../docs/adr/0027-directory-structure.md) — Physical placement and co-location. Organize per screen and split by nature inside
-- [0042](../../../docs/adr/0042-react19-rendering-api.md) — React 19 rendering API conventions. The extent to which `"use memo"` is applied
-- [0044](../../../docs/adr/0044-seo-metadata-strategy.md) — Metadata policy. Who owns what is stated to search engines
-- [0051](../../../docs/adr/0051-styling-system.md) — Design tokens and per-band variation
-- [0073](../../../docs/adr/0073-pagination-fetch-boundary.md) — The pagination / incremental fetching boundary. Cursor-based paging and the limited exception for client fetching
-- [0080](../../../docs/adr/0080-error-handling.md) — Error handling. Who handles `error` / `not-found`
-- [0101](../../../docs/adr/0101-performance-budget.md) — The performance budget. What goes into the client bundle
+- [0008](../../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. What is lent to other features is exposed in `facade/`
+- [0013](../../../docs/adr/0013-layout-shell-mount.md) — Mounting the shell and Providers. Where cross-cutting UI that is not placed per screen goes
+- [0014](../../../docs/adr/0014-directory-structure.md) — Physical placement and co-location. Organize per screen and split by nature inside
+- [0021](../../../docs/adr/0021-react19-rendering-api.md) — React 19 rendering API conventions. The extent to which `"use memo"` is applied
+- [0023](../../../docs/adr/0023-seo-metadata-strategy.md) — Metadata policy. Who owns what is stated to search engines
+- [0026](../../../docs/adr/0026-styling-system.md) — Design tokens and per-band variation
+- [0039](../../../docs/adr/0039-pagination-fetch-boundary.md) — The pagination / incremental fetching boundary. Cursor-based paging and the limited exception for client fetching
+- [0046](../../../docs/adr/0046-error-handling.md) — Error handling. Who handles `error` / `not-found`
+- [0052](../../../docs/adr/0052-performance-budget.md) — The performance budget. What goes into the client bundle

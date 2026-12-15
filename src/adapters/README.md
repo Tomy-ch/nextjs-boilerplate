@@ -13,7 +13,7 @@ the like. They are split into `server/` and `client/` by execution context — *
 not a split of the elements the boundary check sees** (where the elements divide is *Elements of This Layer*
 below).
 
-**What this app does not assemble a send for does not pass through here.** The bundled tag manager only loads its container, and the container's contents do the sending, so a client island in `app` takes it on ([0082](../../docs/adr/0082-client-observability.md)).
+**What this app does not assemble a send for does not pass through here.** The bundled tag manager only loads its container, and the container's contents do the sending, so a client island in `app` takes it on ([0048](../../docs/adr/0048-client-observability.md)).
 Rules that have no execution context — those that apply equally to requests either surface sends — go in `http/`, and the generated artifacts from the contract go in `gen/`. Both can be imported only from inside `adapters`.
 
 ## What Belongs Here
@@ -54,7 +54,7 @@ that is not a compartment — one that merely divides placement within this laye
 | Mapper | `function to<Resource>(wire: Wire<Resource>): <Resource>` | From the contract's shape to `model`'s display type. Converting to `Date`, converting identifiers to branded types, and dropping fields not used for display happen here |
 | Endpoint | `export const get<Resource> = cache(async (...) => to<Resource>(await get<Kind>Client().request({ ... })))` | Takes the connection point and returns the mapped value. This is the only public surface |
 
-- **Wrap read endpoints in `react`'s `cache()`; do not wrap write endpoints** ([0071](../../docs/adr/0071-bff-api-integration.md), deduplication).
+- **Wrap read endpoints in `react`'s `cache()`; do not wrap write endpoints** ([0037](../../docs/adr/0037-bff-api-integration.md), deduplication).
   It is normal for the outer frame and the screen to read the same value within one render, and requiring callers to
   "call it only once" makes the number of fetches change every time the tree is rearranged.
 - **Distinguish how absence is expressed by prefix.** An endpoint for which absence is normal (the contract defines empty
@@ -77,7 +77,7 @@ that is not a compartment — one that merely divides placement within this laye
   resolving "today" or "this month" on the calendar is the screen's job.
 
 **Limits, enums and formats the contract defines are re-exported from the generated artifacts rather than copying their numbers or spellings**
-([0072](../../docs/adr/0072-api-type-generation.md), [docs/rules.md](../../docs/rules.md#url)).
+([0038](../../docs/adr/0038-api-type-generation.md), [docs/rules.md](../../docs/rules.md#url)).
 In the form `export const <RESOURCE>_MAX: number = <generated constant>`, this layer is what hands them outward — `gen/` can be
 reached only up to here. A table of spellings (such as the names of sort orders) is checked against the generated schema's type, as in
 `as const satisfies Readonly<Record<string, Wire<Resource>Query["sort"]>>`.
@@ -91,7 +91,7 @@ When a value disappears from the contract the declaration becomes a type error, 
   becomes a second record. The caller creates the key (at the point the screen was opened) — create it on every send and a double submit becomes two
   records; the key must be bound to "one attempt". Only an endpoint that passes a key declares `idempotent: true`.
   The wrapper does not retry a `POST` / `PATCH` that does not declare it
-  ([0071](../../docs/adr/0071-bff-api-integration.md)). An `idempotent: true` without a key fails neither the types nor any check.
+  ([0037](../../docs/adr/0037-bff-api-integration.md)). An `idempotent: true` without a key fails neither the types nor any check.
 - **Do not resend an operation that cannot be resent.** A create with no natural key, an increment (relative update), a multipart save and a state transition
   each either happen twice or become `conflict` if delivered twice. When no response came back, the only way to know whether it succeeded is to refetch
   and check.
@@ -128,7 +128,7 @@ so they are not included. Add a condition to only one of them and the count show
 
 ## The fetch endpoint declares the value classification
 
-**`createHttpClient` always takes a classification** ([0112](../../docs/adr/0112-data-classification-cache-boundary.md)).
+**`createHttpClient` always takes a classification** ([0056](../../docs/adr/0056-data-classification-cache-boundary.md)).
 A client is built by exactly one connection point per classification (`getPublicClient()` /
 `getUserScopedClient()` in [`server/http/`](server/http/README.md)), and a fetch endpoint takes the connection point that matches its classification.
 
@@ -153,7 +153,7 @@ memory). **This is an explicit exception capability, not a general permission.**
 
 ## `use cache` is what persists across requests
 
-**The fetch endpoint owns the lifetime** ([0071](../../docs/adr/0071-bff-api-integration.md)). Declare
+**The fetch endpoint owns the lifetime** ([0037](../../docs/adr/0037-bff-api-integration.md)). Declare
 `use cache` inside the endpoint that persists; `cacheLife` holds the lifetime and `cacheTag` holds the marker for discarding. Put them on the caller (feature / page)
 and the same fetch gets a different lifetime per call site, and the places markers are attached scatter.
 
@@ -189,7 +189,7 @@ There is one more reason for exactly one connection point per classification. Th
 as state, so splitting clients toward the same downstream splits the judgment of whether it has degraded by the number of splits.
 **The user-scoped side is consolidated into a single `getUserScopedClient()` for the same reason, and as a consequence all user-scoped endpoints
 share one circuit breaker** — when failures persist on one endpoint and it trips, the other
-user-scoped endpoints in the same module graph also fail without connecting ([0071](../../docs/adr/0071-bff-api-integration.md), the fetch wrapper's
+user-scoped endpoints in the same module graph also fail without connecting ([0037](../../docs/adr/0037-bff-api-integration.md), the fetch wrapper's
 resilience).
 
 **Only a connection point (`CONNECTION_PORTS` in `architecture.ts`) can build a client.** Building one elsewhere is failed by
@@ -276,13 +276,13 @@ replaced with a literal at build time, so changing it requires a rebuild.
 The check is a single one in `http/url-budget.ts`, and only the two request boundaries call it —
 `server/http/request.ts` and `client/http/request.ts`. **No per-screen pre-check is placed.** A screen cannot in principle know
 the threshold, and placing one would multiply guessed constants by the number of screens. An overrun fails as `uri-too-long`, and
-appears on the screen as one classification in `errors` ([0080](../../docs/adr/0080-error-handling.md)).
+appears on the screen as one classification in `errors` ([0046](../../docs/adr/0046-error-handling.md)).
 
 ## Browser-Originated Fetch Endpoints
 
 `client/api/<resource>.ts` holds only the endpoints that call the same-origin BFF (`app/api/**`) with `request()` in
 [`client/http/request.ts`](client/http/request.ts), and the shape of the bodies a subscription carries
-([0073](../../docs/adr/0073-pagination-fetch-boundary.md)).
+([0039](../../docs/adr/0039-pagination-fetch-boundary.md)).
 
 - **Write the validation schema by hand.** What this path receives is not the backend's response but the display shape the BFF built,
   so the contract's generated artifacts have a different shape and do not pass. It is still validated because the principle of not passing an unvalidated response to the UI
@@ -296,7 +296,7 @@ appears on the screen as one classification in `errors` ([0080](../../docs/adr/0
   fetches and argument-less `POST`s such as ticket issuance.
 - **No timeout, retry or circuit breaking.** `adapters/server` holds those behind the BFF, and holding them here too
   would run two retries with separate accounting on the same request.
-- **Do not fold `401` / `403` / `404` into internal failures** ([0080](../../docs/adr/0080-error-handling.md)).
+- **Do not fold `401` / `403` / `404` into internal failures** ([0046](../../docs/adr/0046-error-handling.md)).
   A screen whose session expired while reading needs to prompt a re-entry, and a subscription that keeps reconnecting cannot stop unless it can tell
   a counterpart that will not recover.
 - **An endpoint that swallows failures is placed under a different name from the throwing endpoint.** Only for endpoints like autocomplete, where "do nothing" is correct even when it cannot be reached,
@@ -308,7 +308,7 @@ appears on the screen as one classification in `errors` ([0080](../../docs/adr/0
 
 ## Relaying Browser-Originated Telemetry
 
-**Do not let the browser call the collector directly** ([0081](../../docs/adr/0081-observability-logging.md)).
+**Do not let the browser call the collector directly** ([0047](../../docs/adr/0047-observability-logging.md)).
 Neither the endpoint nor the credentials are exposed to the browser; the same-origin BFF receives it and puts it onto OTLP. This path
 splits into three, and each boundary holds something different.
 
@@ -322,18 +322,18 @@ splits into three, and each boundary holds something different.
 
 **Validation exists only on the receiving side.** The sending side has the same length declarations, but those exist to keep traffic down,
 and the sender can be replaced. It is an endpoint that requires no authentication, so the receiving side checks for itself
-([0077](../../docs/adr/0077-bff-abuse-protection-boundary.md)).
+([0043](../../docs/adr/0043-bff-abuse-protection-boundary.md)).
 
 **Only the receiving side can import `observability`.** Web Vitals are emitted as per-metric histograms,
 so it touches OTel's Metrics API, and exceptions are recorded in the context of the returned `traceparent`, so it touches the trace-correlation API
-([0082](../../docs/adr/0082-client-observability.md)).
+([0048](../../docs/adr/0048-client-observability.md)).
 **This permission mechanically extends to `client/` too.** The boundary check does not distinguish `server/` from `client/` —
 what separates elements is the compartment, not the execution context, and both `server/` and `client/` sit in the same `adapters` element
 (*Elements of This Layer* below). What actually works is **`observability` declaring `server-only` per
 module**, so the build fails the moment the client takes it. **The only one that does not declare it is
 `render-span.ts`**, a surface features import, so it intentionally enters the browser bundle
 ([observability/README.md](../observability/README.md)) — **neither the layer check nor `server-only` stops that.**
-The same shape exists for `config` — ADR 0021 permits server config only to `adapters/server`, but
+The same shape exists for `config` — ADR 0008 permits server config only to `adapters/server`, but
 mechanical enforcement applies at layer granularity.
 
 **Browser-side instrumentation is loaded only through a dynamic import.** The request boundary (`client/http/request.ts`) is loaded the moment
@@ -347,7 +347,7 @@ In exchange, more spans land in one trace — prefetches are issued for as much 
 ## A subscription holds only the opening-and-reading side
 
 The side that **holds** the long-lived connection is the backend; this layer is the side that **opens and reads**
-([0074](../../docs/adr/0074-runtime-communication-seam.md)). It holds only the locations below, and holds neither the connection,
+([0040](../../docs/adr/0040-runtime-communication-seam.md)). It holds only the locations below, and holds neither the connection,
 nor event numbering, nor who gets what.
 
 | Location | What it holds |
@@ -378,7 +378,7 @@ so it is verified in the `unit` shape — feeding inputs (reversed order, duplic
 
 ## Register what must not be passed to the client
 
-`server/taint/taint.ts` is the hook for [0030](../../docs/adr/0030-environment-variable-management.md).
+`server/taint/taint.ts` is the hook for [0017](../../docs/adr/0017-environment-variable-management.md).
 Pass a tainted object or value to a Client Component and **rendering fails at runtime**.
 
 | What is tainted | Example | Where it is registered | Lifetime |
@@ -388,7 +388,7 @@ Pass a tainted object or value to a Client Component and **rendering fails at ru
 | String secrets | Signing keys, external service keys | The side that **reads** the value (`config` cannot bring in react) | The singleton holding the value |
 
 **This layer does not decide what is PII.** The classification and where it lives are owned by
-[0112](../../docs/adr/0112-data-classification-cache-boundary.md); this layer only carries that classification over to a
+[0056](../../docs/adr/0056-data-classification-cache-boundary.md); this layer only carries that classification over to a
 runtime checkpoint.
 
 ### Reference Implementation
@@ -423,7 +423,7 @@ The failure happens at the passing side, and whoever is there does not know what
 
 **It is not the primary mechanism.** It tracks only by reference, so it does not reach copies (`{ ...record }`) or derived values
 (`` `Bearer ${token}` ``). The primary defence is minimizing fetch scope and the Client DTO; this is an aid that catches, at runtime,
-a mis-send that got past that ([0112](../../docs/adr/0112-data-classification-cache-boundary.md)).
+a mis-send that got past that ([0056](../../docs/adr/0056-data-classification-cache-boundary.md)).
 
 **Go through this hook rather than calling `react` directly.** Tests replace this module boundary, and that the real thing works is
 confirmed by `taint/taint.test.ts` with the RSC serializer. This avoids placing an "if the hook exists, call it" branch inside the defence
@@ -433,7 +433,7 @@ confirmed by `taint/taint.test.ts` with the RSC serializer. This avoids placing 
 
 - **The `integration` declaration applies to modules that make round trips with the outside**. Those that directly hold `fetch` (or an injected
   `fetchImpl`) are covered, and there the HTTP boundary alone is the subject, mocking the inside to check types and shapes
-  ([0090](../../docs/adr/0090-testing-strategy.md)). **Pure conversions with no external IO**
+  ([0049](../../docs/adr/0049-testing-strategy.md)). **Pure conversions with no external IO**
   (`http/url-budget.ts` / `server/http/search-params.ts` / `server/http/retry-policy.ts` /
   `server/http/error-status.ts` / `server/http/error-response.ts` / `server/http/json-request.ts` /
   `client/telemetry/route-pattern.ts` / `server/telemetry/browser-telemetry.ts` and others that only map
@@ -464,17 +464,17 @@ confirmed by `taint/taint.test.ts` with the RSC serializer. This avoids placing 
 
 | Criterion | How It Is Judged | Basis |
 | --- | --- | --- |
-| `forbidden: components` — do not import UI components | violation | [0021](../../docs/adr/0021-frontend-responsibility.md) dependency matrix. Machine: ESLint boundaries |
-| `forbidden: capabilities` — do not import `capabilities`. Local browser APIs such as reading storage / clipboard / cookies do not go here either | An import is a violation (the machine fails it). References to `localStorage` / `sessionStorage` / `navigator.clipboard` / `document.cookie` are also violations | [0024](../../docs/adr/0024-adapters-server-client-split.md) prohibitions. Machine: ESLint boundaries (imports only) |
-| `forbidden: stores` — do not import `stores` | violation | [0021](../../docs/adr/0021-frontend-responsibility.md) dependency matrix. Machine: ESLint boundaries |
-| `forbidden: business-logic` — hold only connections and the conversion from external shapes to display types. Do not compute values the contract does not return | violation. When it cannot be read whether something is a conversion or a business judgment, suggestion | [0070](../../docs/adr/0070-backend-role-separation.md) prohibitions / [0021](../../docs/adr/0021-frontend-responsibility.md), the responsibilities it assigns each kernel |
-| `client/` does not import server config (`*.server.ts`) and holds no secrets. It may read `NEXT_PUBLIC_` public constants | violation | [0024](../../docs/adr/0024-adapters-server-client-split.md) prohibitions / this README, *Relaying Browser-Originated Telemetry*. The machine sees only layer granularity and does not distinguish `server/` from `client/` |
-| No client hooks or `"use client"` in `server/`. Conversely, no `server-only` modules in `client/` | violation | [0024](../../docs/adr/0024-adapters-server-client-split.md) prohibitions |
-| The type the public surface returns is a display type; `gen/`'s generated types are not passed straight through | A violation if the public surface's declaration names a generated type. A suggestion if a generated type escapes through inference | [0070](../../docs/adr/0070-backend-role-separation.md) prohibitions / this README, *Operations*. The machine fails direct imports of `gen/` only |
+| `forbidden: components` — do not import UI components | violation | [0008](../../docs/adr/0008-frontend-responsibility.md) dependency matrix. Machine: ESLint boundaries |
+| `forbidden: capabilities` — do not import `capabilities`. Local browser APIs such as reading storage / clipboard / cookies do not go here either | An import is a violation (the machine fails it). References to `localStorage` / `sessionStorage` / `navigator.clipboard` / `document.cookie` are also violations | [0011](../../docs/adr/0011-adapters-server-client-split.md) prohibitions. Machine: ESLint boundaries (imports only) |
+| `forbidden: stores` — do not import `stores` | violation | [0008](../../docs/adr/0008-frontend-responsibility.md) dependency matrix. Machine: ESLint boundaries |
+| `forbidden: business-logic` — hold only connections and the conversion from external shapes to display types. Do not compute values the contract does not return | violation. When it cannot be read whether something is a conversion or a business judgment, suggestion | [0036](../../docs/adr/0036-backend-role-separation.md) prohibitions / [0008](../../docs/adr/0008-frontend-responsibility.md), the responsibilities it assigns each kernel |
+| `client/` does not import server config (`*.server.ts`) and holds no secrets. It may read `NEXT_PUBLIC_` public constants | violation | [0011](../../docs/adr/0011-adapters-server-client-split.md) prohibitions / this README, *Relaying Browser-Originated Telemetry*. The machine sees only layer granularity and does not distinguish `server/` from `client/` |
+| No client hooks or `"use client"` in `server/`. Conversely, no `server-only` modules in `client/` | violation | [0011](../../docs/adr/0011-adapters-server-client-split.md) prohibitions |
+| The type the public surface returns is a display type; `gen/`'s generated types are not passed straight through | A violation if the public surface's declaration names a generated type. A suggestion if a generated type escapes through inference | [0036](../../docs/adr/0036-backend-role-separation.md) prohibitions / this README, *Operations*. The machine fails direct imports of `gen/` only |
 | Only the relay's receiving side (`server/telemetry/`) imports `observability` | violation | This README, *Relaying Browser-Originated Telemetry*. The machine sees only layer granularity |
-| Values that must not be passed to the client are tainted at the fetch endpoint, not at the call site. `react`'s taint API is called through `server/taint/taint.ts` | A violation if `react`'s taint API is called directly outside `taint.ts`. A suggestion if a fetch endpoint containing PII does not taint (what is PII is owned by 0112) | This README, *Register what must not be passed to the client* / [0112](../../docs/adr/0112-data-classification-cache-boundary.md) |
-| Contract-derived limits, enums and formats are re-exported from `gen/`, not copied as numbers or spellings | A violation if a numeric literal or string table is declared separately when the generated artifacts hold the same declaration. A table checked against a generated type with `satisfies` passes | [0072](../../docs/adr/0072-api-type-generation.md) / [docs/rules.md](../../docs/rules.md#url) / this README, *Shape of a Fetch Endpoint* |
-| A create endpoint with no natural key takes an idempotency key, and `idempotent: true` is set only together with a key | A violation if an `idempotent: true` request lacks the `Idempotency-Key` header. A suggestion for a create endpoint that takes no key (whether a natural key exists is owned by the contract) | [0071](../../docs/adr/0071-bff-api-integration.md) prohibitions / this README, *Write Endpoints* |
+| Values that must not be passed to the client are tainted at the fetch endpoint, not at the call site. `react`'s taint API is called through `server/taint/taint.ts` | A violation if `react`'s taint API is called directly outside `taint.ts`. A suggestion if a fetch endpoint containing PII does not taint (what is PII is owned by 0056) | This README, *Register what must not be passed to the client* / [0056](../../docs/adr/0056-data-classification-cache-boundary.md) |
+| Contract-derived limits, enums and formats are re-exported from `gen/`, not copied as numbers or spellings | A violation if a numeric literal or string table is declared separately when the generated artifacts hold the same declaration. A table checked against a generated type with `satisfies` passes | [0038](../../docs/adr/0038-api-type-generation.md) / [docs/rules.md](../../docs/rules.md#url) / this README, *Shape of a Fetch Endpoint* |
+| A create endpoint with no natural key takes an idempotency key, and `idempotent: true` is set only together with a key | A violation if an `idempotent: true` request lacks the `Idempotency-Key` header. A suggestion for a create endpoint that takes no key (whether a natural key exists is owned by the contract) | [0037](../../docs/adr/0037-bff-api-integration.md) prohibitions / this README, *Write Endpoints* |
 
 ## Related ADRs
 
@@ -488,19 +488,19 @@ Compartments with their own child-directory README ([`server/auth`](server/auth)
 <!-- = [`client/stream`](client/stream) / [`client/telemetry`](client/telemetry)) are covered by that README's section. -->
 <!-- sample:replace-end -->
 
-- [0024](../../docs/adr/0024-adapters-server-client-split.md) — The `server/` / `client/` split, and the external connection boundary on the client side
-- [0021](../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries (only `server/` can take server config)
-- [0020](../../docs/adr/0020-adopted-architecture.md) — Inward dependencies, and not leaking external types into inner layers
-- [0070](../../docs/adr/0070-backend-role-separation.md) — The line of responsibility with the backend. Holding no business logic
-- [0071](../../docs/adr/0071-bff-api-integration.md) — The external API client and fetch wrapper, and fetch endpoints owning lifetimes
-- [0072](../../docs/adr/0072-api-type-generation.md) — Generated artifacts from the contract, and taking limit and format constants from `gen/`
-- [0073](../../docs/adr/0073-pagination-fetch-boundary.md) — The fetch boundary for pagination and incremental fetching
-- [0075](../../docs/adr/0075-file-upload-seam.md) — The file upload seam (signed direct PUT and the multipart exception)
-- [0079](../../docs/adr/0079-auth-frontend-seam.md) — The boundary that builds credentials, and handling requests that name a principal
-- [0080](../../docs/adr/0080-error-handling.md) — Normalizing backend-originated failures into classifications
-- [0081](../../docs/adr/0081-observability-logging.md) — Not letting the browser call the collector directly; the BFF relays
-- [0082](../../docs/adr/0082-client-observability.md) — Collecting Web Vitals and client exceptions, and where the sending surface lives
-- [0112](../../docs/adr/0112-data-classification-cache-boundary.md) — Fetch endpoints declare their classification, and the type closes off the cache and credential slots
-- [0030](../../docs/adr/0030-environment-variable-management.md) — Handling secrets, and the hook that registers what cannot be passed to the client
-- [0040](../../docs/adr/0040-routing-rendering-strategy.md) — Revalidation triggers (stale values remain until a refetch happens)
-- [0090](../../docs/adr/0090-testing-strategy.md) — Per-layer verification responsibilities (the range the `integration` declaration covers)
+- [0011](../../docs/adr/0011-adapters-server-client-split.md) — The `server/` / `client/` split, and the external connection boundary on the client side
+- [0008](../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries (only `server/` can take server config)
+- [0007](../../docs/adr/0007-adopted-architecture.md) — Inward dependencies, and not leaking external types into inner layers
+- [0036](../../docs/adr/0036-backend-role-separation.md) — The line of responsibility with the backend. Holding no business logic
+- [0037](../../docs/adr/0037-bff-api-integration.md) — The external API client and fetch wrapper, and fetch endpoints owning lifetimes
+- [0038](../../docs/adr/0038-api-type-generation.md) — Generated artifacts from the contract, and taking limit and format constants from `gen/`
+- [0039](../../docs/adr/0039-pagination-fetch-boundary.md) — The fetch boundary for pagination and incremental fetching
+- [0041](../../docs/adr/0041-file-upload-seam.md) — The file upload seam (signed direct PUT and the multipart exception)
+- [0045](../../docs/adr/0045-auth-frontend-seam.md) — The boundary that builds credentials, and handling requests that name a principal
+- [0046](../../docs/adr/0046-error-handling.md) — Normalizing backend-originated failures into classifications
+- [0047](../../docs/adr/0047-observability-logging.md) — Not letting the browser call the collector directly; the BFF relays
+- [0048](../../docs/adr/0048-client-observability.md) — Collecting Web Vitals and client exceptions, and where the sending surface lives
+- [0056](../../docs/adr/0056-data-classification-cache-boundary.md) — Fetch endpoints declare their classification, and the type closes off the cache and credential slots
+- [0017](../../docs/adr/0017-environment-variable-management.md) — Handling secrets, and the hook that registers what cannot be passed to the client
+- [0019](../../docs/adr/0019-routing-rendering-strategy.md) — Revalidation triggers (stale values remain until a refetch happens)
+- [0049](../../docs/adr/0049-testing-strategy.md) — Per-layer verification responsibilities (the range the `integration` declaration covers)

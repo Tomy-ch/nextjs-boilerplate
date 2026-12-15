@@ -5,13 +5,13 @@
 ## Rendering
 
 **Fixed at build time.** It has no fetching, and its content changes only when the code is rewritten
-([0041](../../../adr/0041-cache-components-decision.md)). **It does not read whether the service is stopped either**
+([0020](../../../adr/0020-cache-components-decision.md)). **It does not read whether the service is stopped either**
 — reading it would stop this screen from serving a static shell. The entry point owns that decision.
 
 ## When the Screen Is Swapped In
 
 While the app runs with `APP_MAINTENANCE_MODE=on`, the entry point (`src/proxy.ts`) rewrites every request that
-passes its filter to this route ([0043](../../../adr/0043-middleware-policy.md)).
+passes its filter to this route ([0022](../../../adr/0022-middleware-policy.md)).
 
 - **Only reads (`GET` / `HEAD`) are swapped.** Everything else is not swapped and is refused with 503 (below)
 - **The URL does not move.** This is a rewrite, not a redirect, so opening the same URL after recovery returns to the original screen
@@ -38,7 +38,7 @@ rendering the swap target. **Therefore the response that renders the maintenance
 
 This is not a judgment that "503 is unnecessary." **The presentation layer has no way to return 503**, and a
 deployment that wants to tell machines it is stopped **puts its delivery surface (CDN / load balancer) in front**
-(the division of roles in [0011](../../../adr/0011-no-docker.md)). Stopping there means nothing reaches Next.js,
+(the division of roles in [0006](../../../adr/0006-no-docker.md)). Stopping there means nothing reaches Next.js,
 so it does not conflict with this mechanism.
 
 If the proxy assembled the whole body it could return 503, but that body would be an HTML string inside the proxy, and

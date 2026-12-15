@@ -6,9 +6,9 @@ Codex-specific configuration and skill sources are documented in [`.codex/README
 
 | Path | Contents |
 | --- | --- |
-| `skills/` | Skills this repository authors and maintains. Launched with `/<slug>` ([ADR 0154](../docs/adr/0154-claude-skills-operations.md) / [0155](../docs/adr/0155-claude-skills-development.md)). Placement, naming, frontmatter, and required sections are owned by the ADRs; "`skills/` — Common Shape the ADRs Do Not Set" below describes the rest that existing skills keep consistent |
-| `agents/` | Definitions of the subagents that skills call. The conventions read-only / `sonnet` by default / the criteria are one file in `skills/<slug>/prompts/` are owned by [0155](../docs/adr/0155-claude-skills-development.md); "`agents/` — Common Shape of Definitions" below describes everything else |
-| `settings.json` | `env` (pins tool defaults through environment variables, following [0156](../docs/adr/0156-browser-observation-tooling.md)'s decision that sending is off by default. The observation browser's executable, which differs per machine, is not put here; `scripts/chromium-path`, from 0156's decision to align the rendering engine with the gates, answers it) / `permissions` (`allow` / `ask` / `deny`) / `hooks` (registration only; see below) / plugin declarations |
+| `skills/` | Skills this repository authors and maintains. Launched with `/<slug>` ([ADR 0073](../docs/adr/0073-claude-skills-operations.md) / [0074](../docs/adr/0074-claude-skills-development.md)). Placement, naming, frontmatter, and required sections are owned by the ADRs; "`skills/` — Common Shape the ADRs Do Not Set" below describes the rest that existing skills keep consistent |
+| `agents/` | Definitions of the subagents that skills call. The conventions read-only / `sonnet` by default / the criteria are one file in `skills/<slug>/prompts/` are owned by [0074](../docs/adr/0074-claude-skills-development.md); "`agents/` — Common Shape of Definitions" below describes everything else |
+| `settings.json` | `env` (pins tool defaults through environment variables, following [0075](../docs/adr/0075-browser-observation-tooling.md)'s decision that sending is off by default. The observation browser's executable, which differs per machine, is not put here; `scripts/chromium-path`, from 0075's decision to align the rendering engine with the gates, answers it) / `permissions` (`allow` / `ask` / `deny`) / `hooks` (registration only; see below) / plugin declarations |
 | `worktrees/` | Untracked. Git worktrees for parallel work are placed here. Also excluded from the `skill-lint` index — they are trees of other branches, so the files here are not "this branch's source" |
 
 The inventory of individual skills and agents is not hand-written here. `/tool-map` generates it from what exists.
@@ -40,7 +40,7 @@ There are four reasons to list something, and **anything for which you cannot sa
 | --- | --- | --- |
 | Destroys | Irreversible × can happen through a typo × has no legitimate use | `rm -rf` / `git reset --hard` / `gh api *DELETE*` |
 | Rewrites | Rebuilds history or refs | `git rebase` / `git filter-branch` / `git push --force` |
-| Distorts observation | Makes a gate's verdict be reported with omissions ([0157](../docs/adr/0157-inspection-declaration-discipline.md)) | `rtk log` / `rtk read` |
+| Distorts observation | Makes a gate's verdict be reported with omissions ([0076](../docs/adr/0076-inspection-declaration-discipline.md)) | `rtk log` / `rtk read` |
 | Connects outward | Contents leave the machine, or it amounts to installation or granting trust | `agent-browser --cdp` / `pnpm dlx` / `mise trust` |
 
 **Only the "Destroys" band asks "can it be recovered".** The other three are listed even when recoverable — rebuilt
@@ -51,7 +51,7 @@ history loses the original refs, and a distorted observation does not become cor
 **What has a settled adopt-or-reject decision goes in `deny`; what is allowed or not depending on the situation goes in `ask`.**
 
 Paths that connect to a real browser (`--cdp` / `--profile` / `connect` / `attach`) go in `ask`.
-What [0156](../docs/adr/0156-browser-observation-tooling.md) forbids is not the connection itself but
+What [0075](../docs/adr/0075-browser-observation-tooling.md) forbids is not the connection itself but
 **connecting without confirmation**, and there really are situations that require confirming an event that only reproduces in a real browser. Making it a refusal would also remove
 the room for a human to decide "this time we use it".
 
@@ -70,7 +70,7 @@ what is looked at is what actually runs, including the inside of that script.
 ### What Is Not Listed
 
 - **Operations that only change things outside the working tree.** Creating a tag, cutting a release, changing repository settings
-  — [0154](../docs/adr/0154-claude-skills-operations.md) limits what stays in `deny` to "operations that lose committed
+  — [0073](../docs/adr/0073-claude-skills-operations.md) limits what stays in `deny` to "operations that lose committed
   work with no means of recovery" and `gh api` `DELETE` / ref operations, and puts every other outward
   write behind **one confirmation before running**. Being outward is not a reason by itself
 - **Operations git itself refuses.** `git branch -d` is refused by git if unmerged. Blocking it twice would remove the means of safe
@@ -83,7 +83,7 @@ what is looked at is what actually runs, including the inside of that script.
 
 ## What Goes in `allow` and `ask`
 
-`allow` means only "the machine does not stop it", and is no basis for skipping confirmation ([0154](../docs/adr/0154-claude-skills-operations.md)
+`allow` means only "the machine does not stop it", and is no basis for skipping confirmation ([0073](../docs/adr/0073-claude-skills-operations.md)
 places the governance of outward actions in the skill's own confirmation step, not in permissions). The table lists the general categories. One named exception, `gh pr merge`, lets the agent execute a merge the user has authorized without a second tool prompt.
 
 | Kind | Criterion | Examples |
@@ -126,7 +126,7 @@ test -x "$CLAUDE_PROJECT_DIR/<implementation>" && "$CLAUDE_PROJECT_DIR/<implemen
 ## `agents/` — Common Shape of Definitions
 
 The conventions — placement, read-only, `sonnet` by default, the criteria kept in one file in `skills/<slug>/prompts/` with the definition holding only how input is received —
-are owned by [0155](../docs/adr/0155-claude-skills-development.md). The shape existing definitions keep consistent beyond that is as follows, and new definitions are written the same way.
+are owned by [0074](../docs/adr/0074-claude-skills-development.md). The shape existing definitions keep consistent beyond that is as follows, and new definitions are written the same way.
 
 - **Do not run gates.** The authority for verdicts is CI; if fanned-out workers ran them, the same verdict would run once per
   worker. The orchestrator decides the static verdict once and passes it as `staticVerdict`; **if it is not passed, treat it as
@@ -145,7 +145,7 @@ are owned by [0155](../docs/adr/0155-claude-skills-development.md). The shape ex
 - **Do not rank against other workers' findings** (they are not visible). **Do not weaken a finding because the fix looks expensive.**
 - `tools:` is based on `Read, Grep, Glob`; add `Bash` only when needed for read-only git queries (`git diff` / `git show` /
   `git ls-files` / `git check-attr`).
-- The 800-character limit on `description` applies just as it does to skills ([0154](../docs/adr/0154-claude-skills-operations.md)).
+- The 800-character limit on `description` applies just as it does to skills ([0073](../docs/adr/0073-claude-skills-operations.md)).
   Agent definitions do not have `usage-class`.
 
 The shape of the criteria files (`skills/<slug>/prompts/*.md`) is consistent too — a table of the inputs given / what to read first
@@ -155,7 +155,7 @@ at runtime**, because from the day it is copied the rule lives in two places.
 ## `skills/` — Common Shape the ADRs Do Not Set
 
 The required sections (When to Use / Do NOT use / Step / Verification) and the Contract that only door skills carry are
-owned by [0154](../docs/adr/0154-claude-skills-operations.md), and the entry point for authoring is `/manage-skill`. The sections and promises existing skills additionally keep consistent are as follows.
+owned by [0073](../docs/adr/0073-claude-skills-operations.md), and the entry point for authoring is `/manage-skill`. The sections and promises existing skills additionally keep consistent are as follows.
 
 | Section | What to write |
 | --- | --- |
@@ -168,7 +168,7 @@ owned by [0154](../docs/adr/0154-claude-skills-operations.md), and the entry poi
 - **Arguments are listed in `argument-hint` in `--key=value` form and read before asking.** A skill chained from an orchestrator
   receives variation through arguments, not `AskUserQuestion`. Diff vs whole is `--scope=changed|full`, and a non-writing
   run uses the same spellings `--dry-run` / `--report-only`.
-- **A writing skill confirms exactly once before writing** ([0154](../docs/adr/0154-claude-skills-operations.md)).
+- **A writing skill confirms exactly once before writing** ([0073](../docs/adr/0073-claude-skills-operations.md)).
   A read-only door (such as `repo-truth`) starts without asking, and variation is expressed through arguments.
 - **Workers are all launched in one message.** Launching them one at a time is not parallel.
 - **Output that is not a deliverable goes under the untracked `tmp/`.** Verification findings, transfer contracts, and eval workspaces
@@ -219,7 +219,7 @@ resolves the marketplace contents locally. The `claude` CLI must be on `PATH`. I
   Do not add declarations by hand-editing `settings.json`.
 - Newly enabled plugins are loaded **from the next session**.
 - A plugin is a bundle of assets, and enabling it is not a declaration that adopts the whole bundle. **What is adopted and what is not** is owned by
-  the table in [0155](../docs/adr/0155-claude-skills-development.md) listing which assets of the official plugins are adopted and which are not.
+  the table in [0074](../docs/adr/0074-claude-skills-development.md) listing which assets of the official plugins are adopted and which are not.
 
 ### External Skills
 
@@ -233,7 +233,7 @@ Run it **once per machine**. Re-running overwrites; it does not skip by looking 
 rewrites the markers for all platforms at once, so a matching marker does not prove the body is new.
 
 What is installed is held by [`scripts/bootstrap-external-skills/skills.ts`](../scripts/bootstrap-external-skills/skills.ts).
-It is optional; not running it changes nothing for build, lint, or CI ([0154](../docs/adr/0154-claude-skills-operations.md): external skills are connected to no gate).
+It is optional; not running it changes nothing for build, lint, or CI ([0073](../docs/adr/0073-claude-skills-operations.md): external skills are connected to no gate).
 
 ## graphify
 
@@ -243,7 +243,7 @@ Analyzes the repository's local AST with tree-sitter into a knowledge graph, and
 - Upstream: `Graphify-Labs/graphify` (Apache-2.0)
 - The PyPI package name is **`graphifyy`** (two y's), and the CLI name is `graphify`. They are easy to confuse, so when writing a procedure
   always use `graphifyy` (the reason is in a comment in [`mise.toml`](../mise.toml))
-- The SSOT for the version is [`mise.toml`](../mise.toml). The quarantine for bumps is [ADR 0110](../docs/adr/0110-security-operations.md)
+- The SSOT for the version is [`mise.toml`](../mise.toml). The quarantine for bumps is [ADR 0054](../docs/adr/0054-security-operations.md)
 
 **What follows is the behavior of the version pinned in `mise.toml`**. Defaults and subcommands are tied to the upstream version, so when the pin
 is raised, check this section against it too (the same ADR's 1.1 requires it as a review item).
@@ -300,7 +300,7 @@ A proxy that compresses shell output before it reaches the agent's context. It w
 `rtk <subcommand> <original arguments>`.
 
 - Upstream: `rtk-ai/rtk`
-- The SSOT for the version is [`mise.toml`](../mise.toml). The quarantine for bumps is [ADR 0110](../docs/adr/0110-security-operations.md)
+- The SSOT for the version is [`mise.toml`](../mise.toml). The quarantine for bumps is [ADR 0054](../docs/adr/0054-security-operations.md)
 - **No build / test / CI path calls it.** A checkout without it behaves the same; what changes is only
   the amount of the agent's context
 
@@ -322,7 +322,7 @@ Measurements in this repository (0.45.0, pinned by `mise.toml`).
 | `rtk tree` | — | — | **✗ Not adopted.** `tree` itself is in neither the mise registry nor GitHub release assets and cannot be pinned ([0003](../docs/adr/0003-version-manager.md)). For directory structure, `rtk find <dir> -type d` gives the same answer at 16,153B → 611B (26x) |
 
 **Do not wrap `grep` or `read`.** Both lose data, producing the "output that is missing things while looking complete" that
-[ADR 0157](../docs/adr/0157-inspection-declaration-discipline.md) forbids.
+[ADR 0076](../docs/adr/0076-inspection-declaration-discipline.md) forbids.
 
 ### The Three Kinds Blocked, and Why
 
@@ -338,8 +338,8 @@ blocks three things of different nature.
 - **Modes that break the authenticity of reports** — `log` and `read -l` produce **output that is missing things while looking complete**.
   In measurement, applying `log` to a failed CI log made the failure reason itself disappear (what remained was a summary that
   counted passing lines whose file names contain `error` as "errors"), and `read -l aggressive` reduced a 40-line file to
-  5 lines. The obligation to report what a gate said ([ADR 0157](../docs/adr/0157-inspection-declaration-discipline.md))
-  cannot be kept by prose, so following [ADR 0144](../docs/adr/0144-decision-enforcement-pairing.md) it is blocked on the machine side.
+  5 lines. The obligation to report what a gate said ([ADR 0076](../docs/adr/0076-inspection-declaration-discipline.md))
+  cannot be kept by prose, so following [ADR 0066](../docs/adr/0066-decision-enforcement-pairing.md) it is blocked on the machine side.
   `deny` blocks `read` as a whole subcommand, so calls without `-l` do not pass either
 - **What touches the machine** — `init` writes a global hook into the home directory. Machine configuration belongs to humans
 
