@@ -8,7 +8,7 @@
 それらに対する最小限の純粋関数 —— を、カーネル自身の監査が何も挙げない形で。
 
 このスキルは自前の規則を持たない。`model` が何を受け入れ、何を断り、断りをそれぞれどう判定するかは、
-毎回カーネル README から読む。型の規律は ADR 0029 から読む。このファイルが持つのは**順序**である ——
+毎回カーネル README から読む。型の規律は ADR 0016 から読む。このファイルが持つのは**順序**である ——
 そもそもここに置くべきかを決め、監査の行に対して計画し、書き、その上に何かが建つ前に別のモデルに型を
 採点させる。
 
@@ -23,7 +23,7 @@
 
 - **1 つの feature しか使わない型** —— その feature の内側に置く。Step 1 がこれを決めて止まる。
 - **契約の型の写し** —— wire の形は `src/adapters/gen/` に留まり、そこから表示用の型への写しは adapter の <!-- skill-lint-ignore -->
-  ものである。契約を手で写すことは [ADR 0072](../../../docs/adr/0072-api-type-generation.ja.md) が断っている。
+  ものである。契約を手で写すことは [ADR 0038](../../../docs/adr/0038-api-type-generation.ja.md) が断っている。
 - **既存の model モジュールの変更** —— 直接編集する。
 - **テストを書くこと** —— `scaffold-test`。単独で走るときはこのスキルが連鎖させる。
 
@@ -36,8 +36,8 @@
 | `src/model/README.md` の frontmatter | `forbidden` タグ / `test-requirement` / `imports-allowed` |
 | `src/model/README.md` の `## What Belongs Here` / `## What Does Not Belong Here` / `## Operations` | そのモジュールがここに属するか、ファイル・型・関数の命名 |
 | `src/model/README.md` の `## Audit Criteria` | 書いたモジュールが満たすべき行。計画はその 1 行ずつに答える |
-| [ADR 0029](../../../docs/adr/0029-type-design-discipline.ja.md) | 判別可能 union / branded な識別子 / 境界で 1 度だけ parse / `satisfies` |
-| [ADR 0027](../../../docs/adr/0027-directory-structure.ja.md) / [ADR 0028](../../../docs/adr/0028-naming-convention.ja.md) | 平置きかサブディレクトリか、綴り |
+| [ADR 0016](../../../docs/adr/0016-type-design-discipline.ja.md) | 判別可能 union / branded な識別子 / 境界で 1 度だけ parse / `satisfies` |
+| [ADR 0014](../../../docs/adr/0014-directory-structure.ja.md) / [ADR 0015](../../../docs/adr/0015-naming-convention.ja.md) | 平置きかサブディレクトリか、綴り |
 | `src/model/` の隣のモジュール | その場の形 —— brand と構築関数の書き方、union の判別のさせ方 |
 | [`type-design-reviewer`](../../agents/type-design-reviewer.md) | 書いた型を採点する。基準は `.claude/skills/impl-review/prompts/type-design.md` |
 
@@ -71,7 +71,7 @@
 
 ## Step 2. 監査の行を読み、それに対して計画する
 
-`src/model/README.md` の frontmatter と `## Audit Criteria` の表を読み、次に ADR 0029 を、次に具体の参照として
+`src/model/README.md` の frontmatter と `## Audit Criteria` の表を読み、次に ADR 0016 を、次に具体の参照として
 隣のモジュールを 1〜2 本読む（食い違えば README と ADR が勝つ）。
 
 計画は**監査の行 1 つにつき 1 行**の表として組む。
@@ -94,7 +94,7 @@
 
 - **コメントを書かない。** 実装はコメントを書かない。モジュールがどれを得たかは Step 6 が決める。
 - **`as` を使わない、公開面に `unknown` を置かない、外部由来の識別子を素の `string` にしない** —— これは
-  ADR 0029 と README が監査する行であり、計画が既に答えている。
+  ADR 0016 と README が監査する行であり、計画が既に答えている。
 - **`imports-allowed` を越えて import しない。** `config` から要りそうな値は引数で受け取る。
 - **依存を足さない。** 依存なしにモジュールが書けないなら止まる。依存の追加は
   [ADR 0004](../../../docs/adr/0004-library-management.ja.md) が持つ停止点である。
@@ -133,7 +133,7 @@ README がモジュール表を持っていれば、その表の言い回しで�
 
 ## 制約
 
-- ✅ `src/model/README.md` / ADR 0029 / 隣のモジュールを今回の実行で読む
+- ✅ `src/model/README.md` / ADR 0016 / 隣のモジュールを今回の実行で読む
 - ✅ 計画で `## Audit Criteria` の全行に答え、書く前に計画を確認する
 - ✅ Step 1 が `model` に属さないと言ったら止まる
 - ✅ 書いた型を `sonnet` の `type-design-reviewer` で採点する
@@ -141,7 +141,7 @@ README がモジュール表を持っていれば、その表の言い回しで�
 - ❌ 契約の型を写す、または `src/adapters/gen/` から import する <!-- skill-lint-ignore -->
 - ❌ コードを書きながらコメントを書く
 - ❌ 依存を足す、あるいは迂回する
-- ❌ README の行や ADR 0029 の規則をこのファイルへ書き写す
+- ❌ README の行や ADR 0016 の規則をこのファイルへ書き写す
 
 ## チェックリスト
 

@@ -39,7 +39,7 @@ The App Router's driving adapter. `page.tsx` and `layout.tsx` call features thin
   hierarchy — in a soft navigation the previous slot remains, and the pitfall is held by
   [docs/design/rendering.md](../../docs/design/rendering.md)
 - **Metadata files** (`sitemap.ts` / `robots.ts` / `icon.tsx` / `apple-icon.tsx` /
-  `opengraph-image.tsx`). By Next.js convention they become special Route Handlers ([0044](../../docs/adr/0044-seo-metadata-strategy.md)).
+  `opengraph-image.tsx`). By Next.js convention they become special Route Handlers ([0023](../../docs/adr/0023-seo-metadata-strategy.md)).
   The declaration is held by the `app-metadata` element in `architecture.ts` — `sitemap.ts` / `robots.ts`, which hold the decision of what to list and what to refuse,
   are treated as `unit`, and the three that only return an image hold no decision and are not run
   on their own (`scripts/lib/untested-modules.ts`).
@@ -47,12 +47,12 @@ The App Router's driving adapter. `page.tsx` and `layout.tsx` call features thin
   (`make e2e-metadata`)
 - **Instrumentation the root layout mounts** (`telemetry.tsx`). A client component that renders nothing and only sends browser-side signals
   to the relay. It can be placed in neither `components` nor `capabilities` —
-  neither can hold sending to the outside ([0082](../../docs/adr/0082-client-observability.md)).
+  neither can hold sending to the outside ([0048](../../docs/adr/0048-client-observability.md)).
   Tests are treated as `component`
 - **The consent island the root layout mounts** (`consent.tsx`). A client component that binds the surface asking for consent (`components`) and the gate for
   assets that require consent behind a single subscription. It can be placed in neither `components` nor
   `capabilities` — neither can take `stores`
-  ([0031](../../docs/adr/0031-policy-state-supply.md)). Tests are treated as `component`
+  ([0018](../../docs/adr/0018-policy-state-supply.md)). Tests are treated as `component`
 - **The tag manager placed behind the consent island** (`analytics.tsx`). A client component that reads the container ID from config and loads only in
   deployments that declare one. It cannot be placed in `components` — that cannot take `config`.
   Tests are treated as `component`
@@ -72,15 +72,15 @@ What is decided per route lives here. **Some of it can be written in neither thi
 
 | Decision | Where it is declared | Document that holds the answer |
 | --- | --- | --- |
-| Not being able to serve a static shell (`instant = false`) | `page.tsx` / `layout.tsx` | That screen's functional requirements ([`docs/spec/route/**`](../../docs/spec/README.md)) + [0041](../../docs/adr/0041-cache-components-decision.md) |
+| Not being able to serve a static shell (`instant = false`) | `page.tsx` / `layout.tsx` | That screen's functional requirements ([`docs/spec/route/**`](../../docs/spec/README.md)) + [0020](../../docs/adr/0020-cache-components-decision.md) |
 | Waiting boundaries (where to put `Suspense`) | `page.tsx` | Same as above |
-| Failure and absence surfaces | `error.tsx` / `not-found.tsx` | Same as above + [0080](../../docs/adr/0080-error-handling.md) |
-| metadata | `page.tsx` / `layout.tsx` | [0044](../../docs/adr/0044-seo-metadata-strategy.md) |
-| Mounting cross-cutting UI and Providers | `layout.tsx` **only** | [0026](../../docs/adr/0026-layout-shell-mount.md) |
-| Round trips with the outside | `api/**/route.ts` | [0071](../../docs/adr/0071-bff-api-integration.md) / [0025](../../docs/adr/0025-app-layer-elements.md) |
+| Failure and absence surfaces | `error.tsx` / `not-found.tsx` | Same as above + [0046](../../docs/adr/0046-error-handling.md) |
+| metadata | `page.tsx` / `layout.tsx` | [0023](../../docs/adr/0023-seo-metadata-strategy.md) |
+| Mounting cross-cutting UI and Providers | `layout.tsx` **only** | [0013](../../docs/adr/0013-layout-shell-mount.md) |
+| Round trips with the outside | `api/**/route.ts` | [0037](../../docs/adr/0037-bff-api-integration.md) / [0012](../../docs/adr/0012-app-layer-elements.md) |
 
 **A screen does not declare its rendering mode.** Where the static shell and the dynamic holes divide is decided by the shape of the layout shell — what goes outside
-`Suspense` and what goes inside ([0041](../../docs/adr/0041-cache-components-decision.md)).
+`Suspense` and what goes inside ([0020](../../docs/adr/0020-cache-components-decision.md)).
 It holds no segment config such as `dynamic` / `revalidate`. **Only a screen that cannot serve a static shell
 declares `export const instant = false` with a reason**, and `scripts/render-mode` checks it against the prerender
 result.
@@ -125,10 +125,10 @@ async function ScreenContent({ params }: { params: Promise<{ id: string }> }) {
 - **A redirect inside a dynamic hole happens after the static shell has been served.** The response has gone out as 200, and the redirect is conveyed by a
   meta tag rather than `Location`. For a screen request the unauthenticated case is handled by the front gate (`proxy.ts`) at the entry point as a real redirect, so what reaches here is
   only decisions that cannot be known without asking the backend (such as state about a principal that only the backend holds)
-  ([0041](../../docs/adr/0041-cache-components-decision.md) / [0079](../../docs/adr/0079-auth-frontend-seam.md)).
-  A Server Action call is not redirected by the front gate ([0043](../../docs/adr/0043-middleware-policy.md))
+  ([0020](../../docs/adr/0020-cache-components-decision.md) / [0045](../../docs/adr/0045-auth-frontend-seam.md)).
+  A Server Action call is not redirected by the front gate ([0022](../../docs/adr/0022-middleware-policy.md))
 - **A missing primary resource is also conveyed with 200.** That it was not found is conveyed by `not-found.tsx` and `noindex`
-  ([0080](../../docs/adr/0080-error-handling.md))
+  ([0046](../../docs/adr/0046-error-handling.md))
 - **A section that cannot serve a static shell before checking has the layout shell decide and declare `instant = false`.** Push the decision down into a dynamic hole and
   that surface's static shell (the section's name, its navigation) is served to anyone before the check
 - **Do not give `Suspense` a `key`.** The range refetched when conditions change is delimited inside the feature's `page-content`.
@@ -149,7 +149,7 @@ A worked example of adding one route is [docs/tutorial/build-a-screen.md](../../
 
 ### Conventions for Failure and Absence Surfaces
 
-Responsibilities and boundary granularity are held by [0080](../../docs/adr/0080-error-handling.md). What is here is the part that repeats
+Responsibilities and boundary granularity are held by [0046](../../docs/adr/0046-error-handling.md). What is here is the part that repeats
 the same shape in this layer.
 
 - **`error.tsx` does not compose text.** In production the body thrown from a Server Component is redacted, and only
@@ -196,11 +196,11 @@ Neither holds a hand copy.
   walking to the end on every open inflates one request into as many backend calls as the list has entries. Inside `use cache`
   cookies cannot be read, so walking is limited to endpoints that do not name a principal
 - **Cut off at the Sitemaps protocol limit (50,000 URLs per file).** Rather than silently dropping what does not fit,
-  make it readable from the listed count that splitting (`generateSitemaps`; [0044](../../docs/adr/0044-seo-metadata-strategy.md)) is
+  make it readable from the listed count that splitting (`generateSitemaps`; [0023](../../docs/adr/0023-seo-metadata-strategy.md)) is
   needed. How to split is decided by the path structure, so the core holds no splitting
 - **Do not attach `lastModified` / `changeFrequency` / `priority` without a basis.** The update time only when the contract returns it;
   the rest are values search engines read only as a hint
-- **Even if fetching the list fails, paths that do not depend on the backend are listed** ([0044](../../docs/adr/0044-seo-metadata-strategy.md)).
+- **Even if fetching the list fails, paths that do not depend on the backend are listed** ([0023](../../docs/adr/0023-seo-metadata-strategy.md)).
   Classifying and recording the failure has been done at the `adapters` boundary, so it is not recorded again here
 
 ### Metadata Files That Return Images
@@ -216,12 +216,12 @@ Neither holds a hand copy.
 ### Conventions for Islands the Root Layout Mounts
 
 What to place is held by [`docs/spec/route/layout.function.md`](../../docs/spec/route/layout.function.md), and where supply and
-the sending surface live by [0031](../../docs/adr/0031-policy-state-supply.md) / [0082](../../docs/adr/0082-client-observability.md) /
-[0131](../../docs/adr/0131-cookie-consent.md). What is here is the shape for writing an island.
+the sending surface live by [0018](../../docs/adr/0018-policy-state-supply.md) / [0048](../../docs/adr/0048-client-observability.md) /
+[0061](../../docs/adr/0061-cookie-consent.md). What is here is the shape for writing an island.
 
 - **An island that reads the request context is not settled inside the static shell.** If the layout shell extracts and passes a value that varies per request, such as
   `traceparent`, that extraction is enclosed in a `Suspense` dynamic hole. Only a dynamic hole that renders nothing may use
-  `fallback={null}` ([0080](../../docs/adr/0080-error-handling.md))
+  `fallback={null}` ([0046](../../docs/adr/0046-error-handling.md))
 - **The surface asking for consent and the gate for assets that require consent go in one island.** Both look at the same consent state;
   placed separately there would be two subscriptions, and a moment right after choosing where only one reacts. What is passed to the gate's `children`
   is only what must not load without consent, and while not consented the element itself is not rendered — disabling it by
@@ -266,13 +266,13 @@ allowed origins ([`src/config/README.md`](../config/README.md#what-to-change-whe
 
 - **The `route` declaration applies to the composition of route segments (`page.tsx` / `layout.tsx`)**.
   **Route Handlers (`api/**/route.ts`) are treated as `integration`** —
-  [0090](../../docs/adr/0090-testing-strategy.md)'s per-layer responsibility table defines integration as "the HTTP boundary only
+  [0049](../../docs/adr/0049-testing-strategy.md)'s per-layer responsibility table defines integration as "the HTTP boundary only
   (the boundary of `adapters`' API clients / route handlers)", and this is verification of a boundary, not composition of
   a layout shell. In practice they are written by replacing the module boundary with `vi.mock` and checking the response's status and
   shape
 
 - **Server Actions (`actions.ts`) are treated as `unit`** — they are neither the composition of a layout shell nor an HTTP boundary, but
-  **subjects that return a value** ([0090](../../docs/adr/0090-testing-strategy.md)'s axis is decided by what the subject
+  **subjects that return a value** ([0049](../../docs/adr/0049-testing-strategy.md)'s axis is decided by what the subject
   returns, split by `正常系` / `異常系` comment separators). They are written by replacing at the module boundary the
   session that asserts the principal and the adapter called, and checking **the classification of the returned `ActionState`, the
   revalidation on success, and the destination**. The HTTP round trip is held by the adapter's tests, so it is not held
@@ -303,7 +303,7 @@ allowed origins ([`src/config/README.md`](../config/README.md#what-to-change-whe
   ([docs/rules.md](../../docs/rules.md#authorization)). Then parse the submission with the feature's
   parser, call `adapters/server`, and return the result. **When the adapter fails with `UNAUTHENTICATED`, the action redirects to
   sign-in with the same return destination it passed to the assertion, rather than returning an `ActionState`**
-  ([0043](../../docs/adr/0043-middleware-policy.md)) — `if (isUnauthenticated(error)) redirect(loginPath(...))` first in the
+  ([0022](../../docs/adr/0022-middleware-policy.md)) — `if (isUnauthenticated(error)) redirect(loginPath(...))` first in the
   `catch` around the adapter call, before any per-kind mapping. It goes in the `catch` rather than the `try`, because `redirect()`
   exits by throwing and the surrounding `catch` would swallow it. An action
   that sends several items in order and revalidates when one went through does so before this redirect. When there are per-field errors, the overall message is
@@ -335,29 +335,29 @@ allowed origins ([`src/config/README.md`](../config/README.md#what-to-change-whe
 - The root layout mounts the cross-cutting notification Provider. The side that shows a notification only needs to call `useToast()`, and holds neither the queue's state nor the dismiss wiring. However, do not lift display state that is complete within one screen to global through here
 - metadata is declared with the Metadata API. Hand-written `<head>` and `next/head` are not used. The allocation of base and differences is held by *Metadata Base and Per-Route Differences*
 - **Route segments do not hold rendering spans.** Next.js opens `render route (app)`, so the same range is not held twice. Attribution within the screen is held by the top of the feature layer ([observability/README.md](../observability/README.md))
-- **The layout shell is laid by the route group's `layout.tsx`, not the root layout.** The root holds only `html` / `body` and mounting Providers; choosing the layout shell is done by the level below. If the audience differs, split the layout shell; if the rendering time differs (wanting to serve everything beneath with only its build-time appearance), the layout shell steps down to where it touches neither cookies nor the backend — that layout shell shows no navigation read at request time (principal-dependent entry points), and not showing it is the safe side. How layout shells are split, and that a route group is also a boundary of client state, is [0026](../../docs/adr/0026-layout-shell-mount.md)
-- **A journey Provider placed next to a layout shell is limited to state that may be lost once the user leaves that journey** ([0026](../../docs/adr/0026-layout-shell-mount.md)). Place it outside a layout shell that folds when its contents become empty — held inside the layout shell, its memory is lost when the contents become empty and the layout shell folds
+- **The layout shell is laid by the route group's `layout.tsx`, not the root layout.** The root holds only `html` / `body` and mounting Providers; choosing the layout shell is done by the level below. If the audience differs, split the layout shell; if the rendering time differs (wanting to serve everything beneath with only its build-time appearance), the layout shell steps down to where it touches neither cookies nor the backend — that layout shell shows no navigation read at request time (principal-dependent entry points), and not showing it is the safe side. How layout shells are split, and that a route group is also a boundary of client state, is [0013](../../docs/adr/0013-layout-shell-mount.md)
+- **A journey Provider placed next to a layout shell is limited to state that may be lost once the user leaves that journey** ([0013](../../docs/adr/0013-layout-shell-mount.md)). Place it outside a layout shell that folds when its contents become empty — held inside the layout shell, its memory is lost when the contents become empty and the layout shell folds
 - **What `globals.css` holds is only bundling imports, the `dark` variant, and re-applying typefaces per family.** The `dark` trigger condition must match the tokens generator, and the canonical source of that condition is [`tokens/README.md`](../../tokens/README.md). `font-family` is re-applied with `[data-surface]` because it is an inherited value, and merely swapping a variable does not reach the subtree
 - **`FONT_VARIABLES` uses the same definition on both `<html>` and the catalog's stories.** `next/font` carries variable declarations on a class, so an ancestor of any element reading the variables always needs this class
-- **Development-only entry points (`page.dev.tsx` / `route.dev.ts` / their actions) call the environment check per entry point** ([0113](../../docs/adr/0113-development-access-surface.md)). They are placed outside route groups, so they place their own `main`
+- **Development-only entry points (`page.dev.tsx` / `route.dev.ts` / their actions) call the environment check per entry point** ([0057](../../docs/adr/0057-development-access-surface.md)). They are placed outside route groups, so they place their own `main`
 
 ## Audit Criteria
 
 | Criterion | How It Is Judged | Basis |
 | --- | --- | --- |
-| `forbidden: business-logic` — no element holds computation of values the contract does not return, business decisions or heavy aggregation. The same goes for `error.tsx` / `not-found.tsx` / `loading.tsx` | violation. When it cannot be read whether what it holds is formatting for display or a business decision, suggestion | [0021](../../docs/adr/0021-frontend-responsibility.md), item 4 of what a kernel must satisfy / [0025](../../docs/adr/0025-app-layer-elements.md) prohibitions / [0070](../../docs/adr/0070-backend-role-separation.md) prohibitions / [0080](../../docs/adr/0080-error-handling.md) prohibitions |
-| `forbidden: direct-fetch` — route segments call neither `fetch` nor `adapters`' fetch endpoints. Fetching belongs to features. The only exception is protecting the entry point (call `verifySession()` in `adapters/server/auth`, decide with a `model` predicate, and `redirect()`). Route Handlers also hold no raw `fetch` and go through `adapters` | violation | [0021](../../docs/adr/0021-frontend-responsibility.md) dependency matrix / [0025](../../docs/adr/0025-app-layer-elements.md) element table and prohibitions / [api/README.md](api/README.md#what-does-not-belong-here) |
-| `observability` in route segments is only for mounting instrumentation — the root layout extracts the active span's trace correlation and passes it to the client component it mounts. It is not taken to create or record spans | violation | [0021](../../docs/adr/0021-frontend-responsibility.md) note to the dependency matrix / [0025](../../docs/adr/0025-app-layer-elements.md), on what cannot be expressed as a set of import targets. The machine does not reach it (`route-segment` is not declared as an element) |
-| The `config` a route segment reads directly is only values Next.js's conventions require placing in a route segment (`config/site` read by metadata, `config/clock` read by the screen as "now"). Route segments import no other `*.server.ts`. Direct reads in `page.dev.tsx`, which does not go into the production bundle, are a known shape 0025 records and out of scope | violation | [0021](../../docs/adr/0021-frontend-responsibility.md) Enforcement / [0025](../../docs/adr/0025-app-layer-elements.md) prohibitions / [config/README.md](../config/README.md#operations). The machine does not reach it |
-| Server Actions (`src/app/**/actions.ts`) call the `adapters/server/auth` assertion inside each exported action. They do not rely on the rendered screen being protected | A violation if there is no call. If it calls one, whether it is sufficient as a role or ownership decision is a suggestion | [0025](../../docs/adr/0025-app-layer-elements.md) prohibitions / [0021](../../docs/adr/0021-frontend-responsibility.md), on where Server Actions live / [docs/rules.md](../../docs/rules.md#authorization) |
-| Server Actions do not read `server config` (`*.server.ts`). `NEXT_PUBLIC_` public constants (`*.client.ts`) may be read | violation | [0025](../../docs/adr/0025-app-layer-elements.md) prohibitions, and its account of how much of its table the machine enforces. The machine sees `config` only at layer granularity, and this distinction does not reach it |
-| A Route Handler is a thin proxy holding only relaying and input/output validation, and stays on the Node runtime. Building status and body from a classification is done by `adapters/server/http`'s endpoints, not assembled inside the handler | A violation if the runtime declaration is changed. A suggestion if the response is assembled inside the handler | [0025](../../docs/adr/0025-app-layer-elements.md) element table / [docs/rules.md](../../docs/rules.md#layers) / [api/README.md](api/README.md#how-failures-are-returned) |
+| `forbidden: business-logic` — no element holds computation of values the contract does not return, business decisions or heavy aggregation. The same goes for `error.tsx` / `not-found.tsx` / `loading.tsx` | violation. When it cannot be read whether what it holds is formatting for display or a business decision, suggestion | [0008](../../docs/adr/0008-frontend-responsibility.md), item 4 of what a kernel must satisfy / [0012](../../docs/adr/0012-app-layer-elements.md) prohibitions / [0036](../../docs/adr/0036-backend-role-separation.md) prohibitions / [0046](../../docs/adr/0046-error-handling.md) prohibitions |
+| `forbidden: direct-fetch` — route segments call neither `fetch` nor `adapters`' fetch endpoints. Fetching belongs to features. The only exception is protecting the entry point (call `verifySession()` in `adapters/server/auth`, decide with a `model` predicate, and `redirect()`). Route Handlers also hold no raw `fetch` and go through `adapters` | violation | [0008](../../docs/adr/0008-frontend-responsibility.md) dependency matrix / [0012](../../docs/adr/0012-app-layer-elements.md) element table and prohibitions / [api/README.md](api/README.md#what-does-not-belong-here) |
+| `observability` in route segments is only for mounting instrumentation — the root layout extracts the active span's trace correlation and passes it to the client component it mounts. It is not taken to create or record spans | violation | [0008](../../docs/adr/0008-frontend-responsibility.md) note to the dependency matrix / [0012](../../docs/adr/0012-app-layer-elements.md), on what cannot be expressed as a set of import targets. The machine does not reach it (`route-segment` is not declared as an element) |
+| The `config` a route segment reads directly is only values Next.js's conventions require placing in a route segment (`config/site` read by metadata, `config/clock` read by the screen as "now"). Route segments import no other `*.server.ts`. Direct reads in `page.dev.tsx`, which does not go into the production bundle, are a known shape 0012 records and out of scope | violation | [0008](../../docs/adr/0008-frontend-responsibility.md) Enforcement / [0012](../../docs/adr/0012-app-layer-elements.md) prohibitions / [config/README.md](../config/README.md#operations). The machine does not reach it |
+| Server Actions (`src/app/**/actions.ts`) call the `adapters/server/auth` assertion inside each exported action. They do not rely on the rendered screen being protected | A violation if there is no call. If it calls one, whether it is sufficient as a role or ownership decision is a suggestion | [0012](../../docs/adr/0012-app-layer-elements.md) prohibitions / [0008](../../docs/adr/0008-frontend-responsibility.md), on where Server Actions live / [docs/rules.md](../../docs/rules.md#authorization) |
+| Server Actions do not read `server config` (`*.server.ts`). `NEXT_PUBLIC_` public constants (`*.client.ts`) may be read | violation | [0012](../../docs/adr/0012-app-layer-elements.md) prohibitions, and its account of how much of its table the machine enforces. The machine sees `config` only at layer granularity, and this distinction does not reach it |
+| A Route Handler is a thin proxy holding only relaying and input/output validation, and stays on the Node runtime. Building status and body from a classification is done by `adapters/server/http`'s endpoints, not assembled inside the handler | A violation if the runtime declaration is changed. A suggestion if the response is assembled inside the handler | [0012](../../docs/adr/0012-app-layer-elements.md) element table / [docs/rules.md](../../docs/rules.md#layers) / [api/README.md](api/README.md#how-failures-are-returned) |
 | No `"use client"` in a route segment's layout shell (`layout` / `page` / `template` / `default`) | violation | [docs/rules.md](../../docs/rules.md#layers). Machine: ESLint `no-restricted-syntax` (`eslint.config.ts`) |
-| Only `layout.tsx` mounts cross-cutting UI and Providers, and mounting means placement only. `page.tsx` only calls features, and layouts do not call hooks to assemble data | violation | [0026](../../docs/adr/0026-layout-shell-mount.md) prohibitions / this README, *Operations* |
-| No segment config (`dynamic` / `revalidate` and the like). Only a screen that cannot serve a static shell declares `export const instant = false` | violation | This README, *Decisions This Layer Owns* / [0041](../../docs/adr/0041-cache-components-decision.md) |
-| metadata is declared with the Metadata API, without hand-written `<head>` or `next/head`. Each segment declares the differences the *Metadata Base and Per-Route Differences* table defines | A hand-written `<head>` / `next/head` is a violation. A missing difference the table requires (`alternates.canonical`, `robots` on screens requiring authentication) is a suggestion | This README, *Metadata Base and Per-Route Differences*, *Operations* / [0044](../../docs/adr/0044-seo-metadata-strategy.md) |
-| The layout shell (`page.tsx`'s default export) does not await `params` / `searchParams` / cookies / the real clock, and resolves them in a dynamic hole (an async component inside `Suspense`). Only a screen that declared `instant = false` with a reason waits in the layout shell | A violation if it waits in the layout shell without the declaration | This README, *Static Shell and Dynamic Hole Pattern* / [docs/rules.md](../../docs/rules.md#rendering) / [0041](../../docs/adr/0041-cache-components-decision.md). Machine: `scripts/render-mode` checks the declaration against the prerender result |
-| `error.tsx` / `not-found.tsx` / `global-error.tsx` take text from the `errors` catalog (or `boundary-feedback.ts`), do not show `error.message`, and do not compose text themselves | Rendering `error.message` and composing text inside the boundary are both violations | This README, *Conventions for Failure and Absence Surfaces* / [0080](../../docs/adr/0080-error-handling.md)'s decision to make error special files thin boundaries that show only normalized text. The machine does not reach it — up to the range each boundary's tests (not showing the raw body) pin |
+| Only `layout.tsx` mounts cross-cutting UI and Providers, and mounting means placement only. `page.tsx` only calls features, and layouts do not call hooks to assemble data | violation | [0013](../../docs/adr/0013-layout-shell-mount.md) prohibitions / this README, *Operations* |
+| No segment config (`dynamic` / `revalidate` and the like). Only a screen that cannot serve a static shell declares `export const instant = false` | violation | This README, *Decisions This Layer Owns* / [0020](../../docs/adr/0020-cache-components-decision.md) |
+| metadata is declared with the Metadata API, without hand-written `<head>` or `next/head`. Each segment declares the differences the *Metadata Base and Per-Route Differences* table defines | A hand-written `<head>` / `next/head` is a violation. A missing difference the table requires (`alternates.canonical`, `robots` on screens requiring authentication) is a suggestion | This README, *Metadata Base and Per-Route Differences*, *Operations* / [0023](../../docs/adr/0023-seo-metadata-strategy.md) |
+| The layout shell (`page.tsx`'s default export) does not await `params` / `searchParams` / cookies / the real clock, and resolves them in a dynamic hole (an async component inside `Suspense`). Only a screen that declared `instant = false` with a reason waits in the layout shell | A violation if it waits in the layout shell without the declaration | This README, *Static Shell and Dynamic Hole Pattern* / [docs/rules.md](../../docs/rules.md#rendering) / [0020](../../docs/adr/0020-cache-components-decision.md). Machine: `scripts/render-mode` checks the declaration against the prerender result |
+| `error.tsx` / `not-found.tsx` / `global-error.tsx` take text from the `errors` catalog (or `boundary-feedback.ts`), do not show `error.message`, and do not compose text themselves | Rendering `error.message` and composing text inside the boundary are both violations | This README, *Conventions for Failure and Absence Surfaces* / [0046](../../docs/adr/0046-error-handling.md)'s decision to make error special files thin boundaries that show only normalized text. The machine does not reach it — up to the range each boundary's tests (not showing the raw body) pin |
 
 ## Related ADRs
 
@@ -367,41 +367,41 @@ Dependencies differ per element, so they are divided by element.
 
 ### Whole Layer
 
-- [0025](../../docs/adr/0025-app-layer-elements.md) — This layer's elements (route segment / route handler / server action / metadata) and what each can hold
-- [0090](../../docs/adr/0090-testing-strategy.md) — Per-layer verification responsibilities (the allocation of `route` / `integration` / `unit`)
+- [0012](../../docs/adr/0012-app-layer-elements.md) — This layer's elements (route segment / route handler / server action / metadata) and what each can hold
+- [0049](../../docs/adr/0049-testing-strategy.md) — Per-layer verification responsibilities (the allocation of `route` / `integration` / `unit`)
 
 ### route segment (`page.tsx` / `layout.tsx` / `error.tsx` / `not-found.tsx`)
 
-- [0040](../../docs/adr/0040-routing-rendering-strategy.md) — Adopting the App Router, and not forcing a rendering mode as boilerplate
-- [0041](../../docs/adr/0041-cache-components-decision.md) — Whether to adopt Cache Components (PPR). How static shells and dynamic holes are divided
-- [0026](../../docs/adr/0026-layout-shell-mount.md) — Only layouts may mount cross-cutting UI and Providers
-- [0079](../../docs/adr/0079-auth-frontend-seam.md) — The front gate at the entry point, and where definitive authorization passed on the screen lives
-- [0112](../../docs/adr/0112-data-classification-cache-boundary.md) — Which side of the cache boundary principal-bound values go on
-- [0080](../../docs/adr/0080-error-handling.md) — The responsibilities of failure and absence surfaces (`error.tsx` / `not-found.tsx`)
-- [0113](../../docs/adr/0113-development-access-surface.md) — The conditions under which development-only routes (`page.dev.tsx`) are included in the build, and the per-entry-point check
+- [0019](../../docs/adr/0019-routing-rendering-strategy.md) — Adopting the App Router, and not forcing a rendering mode as boilerplate
+- [0020](../../docs/adr/0020-cache-components-decision.md) — Whether to adopt Cache Components (PPR). How static shells and dynamic holes are divided
+- [0013](../../docs/adr/0013-layout-shell-mount.md) — Only layouts may mount cross-cutting UI and Providers
+- [0045](../../docs/adr/0045-auth-frontend-seam.md) — The front gate at the entry point, and where definitive authorization passed on the screen lives
+- [0056](../../docs/adr/0056-data-classification-cache-boundary.md) — Which side of the cache boundary principal-bound values go on
+- [0046](../../docs/adr/0046-error-handling.md) — The responsibilities of failure and absence surfaces (`error.tsx` / `not-found.tsx`)
+- [0057](../../docs/adr/0057-development-access-surface.md) — The conditions under which development-only routes (`page.dev.tsx`) are included in the build, and the per-entry-point check
 
 ### route handler (`dev/**/route.dev.ts`)
 
 Everything under `api/` is held by [api/README.md](api/README.md).
 
-- [0029](../../docs/adr/0029-type-design-discipline.md) — Parsing at the boundary, and the discipline for the types of returned values
-- [0075](../../docs/adr/0075-file-upload-seam.md) — The seam for when a receiving endpoint receives a body
-- [0080](../../docs/adr/0080-error-handling.md) — Mapping classifications to status
-- [0113](../../docs/adr/0113-development-access-surface.md) — Returning 404 when a development-only entry point is closed
+- [0016](../../docs/adr/0016-type-design-discipline.md) — Parsing at the boundary, and the discipline for the types of returned values
+- [0041](../../docs/adr/0041-file-upload-seam.md) — The seam for when a receiving endpoint receives a body
+- [0046](../../docs/adr/0046-error-handling.md) — Mapping classifications to status
+- [0057](../../docs/adr/0057-development-access-surface.md) — Returning 404 when a development-only entry point is closed
 
 ### server action (`actions.ts`)
 
-- [0025](../../docs/adr/0025-app-layer-elements.md) — The decision to place actions that need a principal assertion in this layer (`app/server-action`)
-- [0075](../../docs/adr/0075-file-upload-seam.md) — The upload seam. The receiving endpoint is the last checkpoint
+- [0012](../../docs/adr/0012-app-layer-elements.md) — The decision to place actions that need a principal assertion in this layer (`app/server-action`)
+- [0041](../../docs/adr/0041-file-upload-seam.md) — The upload seam. The receiving endpoint is the last checkpoint
 
 ### metadata (`sitemap.ts` / `robots.ts` / `icon.tsx` / `apple-icon.tsx` / `opengraph-image.tsx` and each segment's declarations)
 
-- [0044](../../docs/adr/0044-seo-metadata-strategy.md) — How the Metadata API is used, whether to index, and canonical
-- [0045](../../docs/adr/0045-fonts-and-images.md) — The policy for typefaces and images (including OG images)
+- [0023](../../docs/adr/0023-seo-metadata-strategy.md) — How the Metadata API is used, whether to index, and canonical
+- [0024](../../docs/adr/0024-fonts-and-images.md) — The policy for typefaces and images (including OG images)
 
 ### Islands the root layout mounts (`telemetry.tsx` / `consent.tsx` / `analytics.tsx`)
 
-- [0031](../../docs/adr/0031-policy-state-supply.md) — What supplies consent / feature flag state
-- [0082](../../docs/adr/0082-client-observability.md) — Collecting Web Vitals and client exceptions, and where the sending surface lives
-- [0131](../../docs/adr/0131-cookie-consent.md) — The decision not to adopt consent management
-- [0077](../../docs/adr/0077-bff-abuse-protection-boundary.md) — Where the defence of a receiving endpoint that requires no authentication is held
+- [0018](../../docs/adr/0018-policy-state-supply.md) — What supplies consent / feature flag state
+- [0048](../../docs/adr/0048-client-observability.md) — Collecting Web Vitals and client exceptions, and where the sending surface lives
+- [0061](../../docs/adr/0061-cookie-consent.md) — The decision not to adopt consent management
+- [0043](../../docs/adr/0043-bff-abuse-protection-boundary.md) — Where the defence of a receiving endpoint that requires no authentication is held

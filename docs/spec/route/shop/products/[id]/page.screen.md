@@ -37,7 +37,7 @@ decision).
 ## Breadcrumbs
 
 **Placed.** It is a screen entered from the list, a category or the top page, and it has an ancestor that cannot be reached in one step from the global nav
-([0026](../../../../../adr/0026-layout-shell-mount.md)). What it shows is not the path the user took but the hierarchy in the site's
+([0013](../../../../../adr/0013-layout-shell-mount.md)). What it shows is not the path the user took but the hierarchy in the site's
 structure.
 
 **The current product name is truncated by width.** The contract's limit is long, and placed as is the current location alone would take several lines, losing the role

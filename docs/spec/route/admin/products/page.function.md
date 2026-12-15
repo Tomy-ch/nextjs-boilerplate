@@ -11,7 +11,7 @@ A list for finding and checking products, and moving on to creation, editing, re
 **Requires the admin role.** The outer frame decides whether the screen can be reached.
 
 **The backend owns matching.** This screen only builds conditions, passes them, and lists what comes back; it owns neither search
-matching nor category judgment ([0070](../../../../adr/0070-backend-role-separation.md)).
+matching nor category judgment ([0036](../../../../adr/0036-backend-role-separation.md)).
 
 ## What is listed
 
@@ -26,7 +26,7 @@ pagination key is meaningful only within the same request.
 stock, discontinued, under consideration and so on, and filtering by it works as is under the current contract.
 
 **No total count is shown.** A cursor-based list has no total, and getting one needs a separate fetch endpoint
-([0073](../../../../adr/0073-pagination-fetch-boundary.md)). Since page numbers cannot be shown, adding only the total still cannot
+([0039](../../../../adr/0039-pagination-fetch-boundary.md)). Since page numbers cannot be shown, adding only the total still cannot
 show "which page this is".
 
 ## The URL holds the search conditions
@@ -78,7 +78,7 @@ rather than collapsed to a fallback.
 
 Validation is done at the fetch boundary; the screen side only receives the keys that could not be mapped and decides the display.
 If the screen mapped them on its own, only its mapping would stay at the old range after the contract is regenerated
-([0029](../../../../adr/0029-type-design-discipline.md)).
+([0016](../../../../adr/0016-type-design-discipline.md)).
 
 **Name the condition that fell out, and add a link that removes it and goes back.** The condition is in the URL, and the state may
 be one that screen operations alone cannot undo.
@@ -86,7 +86,7 @@ be one that screen operations alone cannot undo.
 ## Fetch Failures
 
 **Even if fetching the main content fails, the layout shell (side navigation, header, the link back to the customer-facing screens)
-stays.** The boundary sits directly beneath `/admin` ([0080](../../../../adr/0080-error-handling.md)).
+stays.** The boundary sits directly beneath `/admin` ([0046](../../../../adr/0046-error-handling.md)).
 
 **Neither raw errors nor stacks are shown.** In production the message body is hidden and only `digest` reaches the boundary, so the
 text is generic regardless of classification. The cause is identified by matching `digest` against the server-side logs.
@@ -174,7 +174,7 @@ until pressed. A menu listing named items becomes the place where that answer ca
 
 **When conditions or the page change, only the list is refetched.** The search field, the filters, the conditions in effect and the
 link to creation are not caught up in the refetch's loading UI. The inside of the boundary cannot be operated while waiting, so
-nothing that must stay operable is put inside it ([0040](../../../../adr/0040-routing-rendering-strategy.md)).
+nothing that must stay operable is put inside it ([0019](../../../../adr/0019-routing-rendering-strategy.md)).
 
 **The category and status masters do not change with the conditions.** Fetching them here along with the list would drop even the
 input fields into the loading UI each time the conditions change, and the foothold for continued filtering would vanish.

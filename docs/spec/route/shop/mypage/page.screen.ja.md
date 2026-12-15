@@ -48,7 +48,7 @@
 ## パンくず
 
 置かない。global nav がこの画面を直接指しており、階層が 1 段であるため
-（[0026](../../../../adr/0026-layout-shell-mount.ja.md)）。
+（[0013](../../../../adr/0013-layout-shell-mount.ja.md)）。
 
 ## 空の状態
 

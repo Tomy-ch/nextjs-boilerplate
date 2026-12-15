@@ -38,7 +38,7 @@ A Japanese reference translation of this skill is available at `SKILL.ja.md` in 
 ## Do NOT use this skill for
 
 - **Changing the contract.** The contract is the backend's; `openapi/` only fetches and pins it, and the
-  generated files are never hand-edited ([ADR 0072](../../../docs/adr/0072-api-type-generation.md)).
+  generated files are never hand-edited ([ADR 0038](../../../docs/adr/0038-api-type-generation.md)).
   Step 0 checks that the operation is there and hands off when it is not.
 - **Adding a function to an existing adapter module** — edit that module. The generator refuses a path
   that already exists, and this skill does not route around it.
@@ -96,7 +96,7 @@ came from:
 | Classification and connection port | The README's classification section, applied to the operation's `security` and to whether its response varies by principal |
 | `allowAnonymous` on the request | The README's credential section, applied to the operation's `security` |
 | Lifetime (`use cache`, profile name, tags) or none | The README's lifetime section and the profiles `next.config.ts` declares |
-| Taint of the result | The README's taint section and ADR 0112's classification of the fields the display type carries |
+| Taint of the result | The README's taint section and ADR 0056's classification of the fields the display type carries |
 | Display type and mapping | The display type from Step 0, and the generated response type |
 | URL budget | The README's URL-budget section, when the operation carries conditions in the query |
 

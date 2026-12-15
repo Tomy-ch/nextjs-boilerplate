@@ -1,7 +1,7 @@
 # How VRT Works
 
 How story-level visual regression is assembled, and from which parts. The decision is owned by
-[ADR 0091](../adr/0091-test-verification-methods.md), usage by [`vrt/README.md`](../../vrt/README.md), and
+[ADR 0050](../adr/0050-test-verification-methods.md), usage by [`vrt/README.md`](../../vrt/README.md), and
 the first-time setup (the baseline image store, the GitHub App, the first capture) by the [setup procedure](../get-started/setup-repository.md). This document holds
 **only the overall composition**.
 
@@ -122,7 +122,7 @@ so screens it did not touch start green.
 
 **The pointer enters through the path by which that branch receives changes.** It is pushed to branches that accept direct pushes, and for branches whose
 ruleset requires a PR, one PR carrying only the gitlink is opened per target and updated. How the path is
-chosen, and the decision not to loosen protection, are owned by [ADR 0091](../adr/0091-test-verification-methods.md). The one mechanism
+chosen, and the decision not to loosen protection, are owned by [ADR 0050](../adr/0050-test-verification-methods.md). The one mechanism
 that matters here — **the path is decided by querying the ruleset itself.** Holding a copy of the patterns would let the protection
 declaration and the retake's premise move separately.
 

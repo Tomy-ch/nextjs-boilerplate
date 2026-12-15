@@ -64,7 +64,7 @@ so it has to come from something you actually opened.
 
 **When you cannot reach the source, the verdict is not No difference.** Report the row as unread, say what
 you tried, and leave the previous verdict with its date. An unread source is not an agreeing one
-([0157](../../../docs/adr/0157-inspection-declaration-discipline.md)).
+([0076](../../../docs/adr/0076-inspection-declaration-discipline.md)).
 
 ## Step 2. Give each pairing one of three verdicts
 
@@ -78,7 +78,7 @@ These three strings are the ledger's vocabulary, written exactly as above in the
 the gate (`scripts/interpretations.gate.test.ts`) accepts no other wording.
 
 **The split between the last two is the whole point of the ledger.** Departing from a standard is
-not a defect — ADR [0010](../../../docs/adr/0010-standards-and-non-lockin.md) exists precisely
+not a defect — ADR [0005](../../../docs/adr/0005-standards-and-non-lockin.md) exists precisely
 because conformance is a judgment, not an obligation. The defect is departing without anyone knowing.
 
 So when you land on Undeclared difference, check once more whether the declaration exists somewhere you did not
@@ -122,7 +122,7 @@ and nothing else. Specifically:
   claims a check that did not happen.
 - Rows whose source you could not reach keep their previous verdict **and their previous date**.
 - The ledger is the English canonical; its Japanese mirror `upstream-interpretations.ja.md` follows
-  it ([0140](../../../docs/adr/0140-documentation-operations.md), the canonical language model). Chain
+  it ([0062](../../../docs/adr/0062-documentation-operations.md), the canonical language model). Chain
   `canonicalize-doc` to sync the mirror in the same change, rather than editing it by hand. This
   skill writes the English verdicts only; the mirror carries their Japanese renderings
   (差異なし / 差異あり / 逸脱宣言あり), and putting them there is the sync's job. The gate checks

@@ -513,7 +513,7 @@ jobs:
 
           **ぶれを理由に閾値を緩めないでください。** 緩めるのは、その画面が重いことを設計として
           引き受けたときだけで、そのときは `performance-budget.yaml` の `lighthouse.screens` へ
-          根拠付きで宣言します (ADR 0101)。
+          根拠付きで宣言します (ADR 0052)。
           NOTE
 
           printf '%s\n' "${body}" > /tmp/lighthouse-evidence.md

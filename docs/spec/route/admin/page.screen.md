@@ -87,7 +87,7 @@ time the period changes, and the same status can no longer be followed.
 forcing scrolling even on users who come only to glance at the numbers. Values are aligned by digit so they can be compared with
 their neighbor even in narrow columns.
 
-The band boundaries are held by [0051](../../../adr/0051-styling-system.md).
+The band boundaries are held by [0026](../../../adr/0026-styling-system.md).
 
 ## Loading and Empty
 

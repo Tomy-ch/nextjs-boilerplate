@@ -16,7 +16,7 @@
 状態遷移（close / reopen）も担当も持たない（契約が持たない）。
 
 やり取りの中身はバックエンドが持つ。この画面は並べ方と言い方だけを決める
-（[0070](../../../../../adr/0070-backend-role-separation.ja.md)）。
+（[0036](../../../../../adr/0036-backend-role-separation.ja.md)）。
 
 ## 取得
 
@@ -31,7 +31,7 @@
 
 ## 購読
 
-**ブラウザーがバックエンドの stream へ直接繋ぐ**（[0074](../../../../../adr/0074-runtime-communication-seam.ja.md)）。
+**ブラウザーがバックエンドの stream へ直接繋ぐ**（[0040](../../../../../adr/0040-runtime-communication-seam.ja.md)）。
 
 | 段 | 何が起きるか |
 | --- | --- |
@@ -53,7 +53,7 @@
 ## 送信
 
 `POST /v1/inquiries/me/messages` を Server Action の往復で送る
-（[0061](../../../../../adr/0061-form-mutation-ux.ja.md)）。
+（[0033](../../../../../adr/0033-form-mutation-ux.ja.md)）。
 
 - **本文だけを送る。** 送り手の種別はサーバーが決める
 - **冪等キーを必ず付ける。** メッセージは自然キーを持たないため、応答が届かなかっただけの再送が

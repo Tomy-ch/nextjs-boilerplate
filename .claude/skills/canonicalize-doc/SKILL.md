@@ -1,7 +1,7 @@
 ---
 name: canonicalize-doc
 usage-class: situational
-description: Create or sync the Japanese mirror (`<name>.ja.md`) of an English canonical Markdown document — a README, a `docs/**` document, an ADR, a spec, a SKILL, a skill prompt — or produce the canonical from a mirror. Confirms the source file(s) and direction via AskUserQuestion, then writes the missing side or syncs the stale one with the repo conventions: sibling placement, the line-1 sync note, no frontmatter in the mirror, no link from canonical to mirror, and the katakana term table. Use it whenever a canonical changed and its mirror must follow in the same change, when another skill chains into it after writing a document, or on 「翻訳を同期して」「ja.md を作って」「ミラーを直して」. Do NOT use it for paths on ADR 0140's no-mirror list.
+description: Create or sync the Japanese mirror (`<name>.ja.md`) of an English canonical Markdown document — a README, a `docs/**` document, an ADR, a spec, a SKILL, a skill prompt — or produce the canonical from a mirror. Confirms the source file(s) and direction via AskUserQuestion, then writes the missing side or syncs the stale one with the repo conventions: sibling placement, the line-1 sync note, no frontmatter in the mirror, no link from canonical to mirror, and the katakana term table. Use it whenever a canonical changed and its mirror must follow in the same change, when another skill chains into it after writing a document, or on 「翻訳を同期して」「ja.md を作って」「ミラーを直して」. Do NOT use it for paths on ADR 0062's no-mirror list.
 ---
 
 # Canonicalize Doc
@@ -43,7 +43,7 @@ Procedure:
 
 1. If the user or a chaining skill supplied file paths, include them as candidates.
 2. Detect the counterpart of each candidate (`<name>.md` ↔ `<name>.ja.md` in the same directory),
-   and drop any path on ADR [0140](../../../docs/adr/0140-documentation-operations.md)'s
+   and drop any path on ADR [0062](../../../docs/adr/0062-documentation-operations.md)'s
    no-mirror list — read that list there rather than from a copy.
 3. Call `AskUserQuestion` with:
     - Question 1: "Confirm the source file path." (include the detected candidates)
@@ -57,7 +57,7 @@ than one question per file. A file the user strikes from the list is left alone.
 **When an invoking skill passes the answer**, Step 0 is **still asked** — once, as the single bulk
 question when there are several files. The paths and direction an invoking skill passes are pre-filled
 as the recommended options; none is adopted without the user confirming it here
-([0154](../../../docs/adr/0154-claude-skills-operations.md)
+([0073](../../../docs/adr/0073-claude-skills-operations.md)
 lets only a receiver's own declaration waive a question, and this one declares none).
 
 Do NOT read or write any files for translation until the source path(s) and direction are confirmed.
@@ -65,7 +65,7 @@ Do NOT read or write any files for translation until the source path(s) and dire
 ## Repo Conventions
 
 Apply these rules when producing each side of the pair. ADR
-[0140](../../../docs/adr/0140-documentation-operations.md) owns the canonical language model; this
+[0062](../../../docs/adr/0062-documentation-operations.md) owns the canonical language model; this
 section is how the skill carries it out.
 
 ### Language

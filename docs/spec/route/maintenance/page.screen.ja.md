@@ -41,4 +41,4 @@ header と nav を出さないのは、出すと押した先がすべてこの�
 ## 関連
 
 - 実装 `src/features/maintenance/` — [README](../../../../src/features/maintenance/README.ja.md)
-- 差し替えの判定 `src/proxy.ts` — [0043](../../../adr/0043-middleware-policy.ja.md)
+- 差し替えの判定 `src/proxy.ts` — [0022](../../../adr/0022-middleware-policy.ja.md)

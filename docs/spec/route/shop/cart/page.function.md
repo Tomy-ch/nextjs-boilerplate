@@ -5,7 +5,7 @@
 ## Actor and Ownership
 
 **The backend owns the cart's contents.** This screen does not re-add them and does not judge whether items can be bought
-([0070](../../../../adr/0070-backend-role-separation.md)).
+([0036](../../../../adr/0036-backend-role-separation.md)).
 
 **No authentication required.** The actor is an httpOnly cookie identifier for a guest and the session when logged in;
 when both exist the logged-in one takes precedence (the contract owns that precedence decision).
@@ -41,7 +41,7 @@ A line item with insufficient stock comes with the maximum that can be bought no
 
 ## Interaction
 
-All are sent with `<form action>` + Server Action ([0061](../../../../adr/0061-form-mutation-ux.md)).
+All are sent with `<form action>` + Server Action ([0033](../../../../adr/0033-form-mutation-ux.md)).
 
 | Operation | What is sent | Meaning in the contract |
 | --- | --- | --- |
@@ -65,21 +65,21 @@ It can be returned **until that product is back in the cart**. Whether undo is p
 and no withdrawal signal is taken from the operation side.
 
 The screen side does the remembering; **the server holds neither the removed line item nor the order before it disappeared**
-(the server / client split in [0060](../../../../adr/0060-state-management.md)). Where it is remembered lies
+(the server / client split in [0032](../../../../adr/0032-state-management.md)). Where it is remembered lies
 outside the cart's container, so it survives removing the last line item.
 
 ## Carry-Over
 
 At login, the guest's cart is merged into the actor of the established session. **Login succeeds even if it cannot be carried over**
-([0079](../../../../adr/0079-auth-frontend-seam.md)). Logout also discards the guest
+([0045](../../../../adr/0045-auth-frontend-seam.md)). Logout also discards the guest
 identifier.
 
 ## Failure Semantics
 
 | Failure | Scope |
 | --- | --- |
-| Fetching | The whole screen. The route's `error` boundary receives it ([0080](../../../../adr/0080-error-handling.md)) |
+| Fetching | The whole screen. The route's `error` boundary receives it ([0046](../../../../adr/0046-error-handling.md)) |
 | Operation | Only that operation. The cart display stays in its previous state |
 
 Success is not notified. The result appears in the updated cart itself
-([0063](../../../../adr/0063-mutation-result-notification.md)).
+([0035](../../../../adr/0035-mutation-result-notification.md)).

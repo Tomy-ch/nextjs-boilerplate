@@ -66,8 +66,6 @@ const SCANNED_EXTENSIONS: readonly string[] = [".md", ".ts", ".tsx", ".mk", ".sh
  * {@link SCANNED_PATHS} と同じく、文書を名指せばその翻訳のミラーも外れます。
  */
 export const EXCLUDED_PATHS: Readonly<Record<string, string>> = {
-  "docs/adr/BACKLOG.md": "未決の待ち行列そのもの。途中であることを書くのが役目",
-  "docs/plan": "こちらの計画書。作った側は受け取らない",
   "docs/get-started": "読み終えたら捨てる文書。boilerplate 限定の規約もここが持つ",
   "docs/tutorial": "読み終えたら捨てる文書",
   "docs/portal": "生成物",

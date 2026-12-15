@@ -252,7 +252,7 @@ make api-gen        # 型 / zod / MSW ハンドラを生成する
 | `orval.config.ts` の `PATTERNED_MOCK_PROPERTIES` / `operations` | `pattern` を持つ項目と、組で決まる値の指定 | 同ファイルのコメント |
 
 **迷ったら:** 生成物を直したくなったときは契約を直して再生成する
-（[0072](../adr/0072-api-type-generation.ja.md)）。契約の取り込み経路と生成物の読み方は
+（[0038](../adr/0038-api-type-generation.ja.md)）。契約の取り込み経路と生成物の読み方は
 [`design/data-fetching.md`](../design/data-fetching.ja.md)「契約から生成物へ、生成物から表示の型へ」。
 
 **確認:**
@@ -367,13 +367,13 @@ export function isRequiredNoteField(field: NoteField): boolean {
 - **日時は `Date` で持つ。** 契約は ISO 文字列で運ぶが、文字列を内層へ出さない。`Date` へ変換するのは
   Step 3 のエンドポイントである
 - **識別子は brand を付ける。** `toNoteId` を呼んでよいのは境界だけ。内側は `NoteId` を持ち回る
-  （[0029](../adr/0029-type-design-discipline.ja.md)）
+  （[0016](../adr/0016-type-design-discipline.ja.md)）
 - **`zod/mini` を使う。** 表示検証はブラウザーにも配られるので、classic の `zod` を引くとバンドルが膨らむ
   （[`design/forms.md`](../design/forms.ja.md)「検証の二層と、その正」）
 
 **迷ったら:** `model` に置いてよいものは [`src/model/README.md`](../../src/model/README.ja.md)
 「受け入れるもの / 受け入れないもの」。業務ルール（バックエンドが決めること）はここに来ない
-（[0070](../adr/0070-backend-role-separation.ja.md)）。
+（[0036](../adr/0036-backend-role-separation.ja.md)）。
 
 **確認:** テストを隣に置いてから回す（テストの書き方は Step 7）。
 
@@ -488,11 +488,11 @@ export async function updateMyNote(id: NoteId, input: NotePatchRequest): Promise
   `project-rules/no-client-outside-connection-port` が落とす
 - **`scope` はエンドポイントの性質で決まる。** 資格情報を載せうるエンドポイントは、載せなかった回も含めて
   `"user-scoped"` である。この分類は型で効き、`cache` / `tags` を渡せない
-  （[0112](../adr/0112-data-classification-cache-boundary.ja.md)）
+  （[0056](../adr/0056-data-classification-cache-boundary.ja.md)）
 - **全部のエンドポイントを `cache()` で包む。** 同じレンダリングの中で `generateMetadata` と画面が同じエンドポイントを呼んでも
   1 往復にまとまる。ただし書き込みは包まない
 - **wire 型はここから出ない。** `toNoteSummary` / `toNote` が `model` の型へマッピングし、`z.infer` した型は
-  このファイルの中だけで使う（[0020](../adr/0020-adopted-architecture.ja.md): 生成物と外部の型を内側のレイヤーへ漏らさない）
+  このファイルの中だけで使う（[0007](../adr/0007-adopted-architecture.ja.md): 生成物と外部の型を内側のレイヤーへ漏らさない）
 - **path の可変部分は `encodeURIComponent` で包む。** `..` は符号化しても残るが、wrapper が
   組み立ての前に `invalid-argument` で落とす
 
@@ -500,14 +500,14 @@ export async function updateMyNote(id: NoteId, input: NotePatchRequest): Promise
 `server/http/public-client.ts` の `getPublicClient()` を引く。
 そのエンドポイントだけが `use cache` / `cacheLife` / `cacheTag` を名乗れる。書き方と、なぜエンドポイントの側が寿命を持つかは
 [`src/adapters/README.md`](../../src/adapters/README.ja.md)「リクエストをまたいで残すのは `use cache` の側」
-と [0071](../adr/0071-bff-api-integration.ja.md)。未ログインでも読める（契約がその operation の認証を
+と [0037](../adr/0037-bff-api-integration.ja.md)。未ログインでも読める（契約がその operation の認証を
 任意と宣言している）要求に立てる `allowAnonymous` は、同じ README の「資格情報を載せるかは接続口が、
 送ってよいかは要求が決める」にある。
 
 **分岐: ブラウザーから 2 ページ目以降を取りたいとき。** 初回は Server Component がこのエンドポイントを直接呼び、
 続きだけを `app/api/notes/route.ts`（BFF）と `adapters/client/api/notes.ts` で取る。経路と
 持ち物の分担は [`design/data-fetching.md`](../design/data-fetching.ja.md)「一覧の続きを取る」、判断は
-[0073](../adr/0073-pagination-fetch-boundary.ja.md)。この文書は先頭ページだけで進める。
+[0039](../adr/0039-pagination-fetch-boundary.ja.md)。この文書は先頭ページだけで進める。
 
 **確認:** エンドポイントは HTTP 境界を持つので `integration` として MSW で確かめる（Step 7）。境界の規則は ESLint
 にしか無いものがあるので、対象を絞って掛ける。
@@ -546,7 +546,7 @@ src/features/notes/
 
 **掘り方は 2 軸だけ**——第 1 軸が画面（`list` / `detail`）、第 2 軸が性質（`ui/`）である。どの画面にも
 属さないもの（`paths.ts` / `load-note.ts`）は画面を挟まず直下へ置く
-（[0027](../adr/0027-directory-structure.ja.md): 関連するファイルを実装の隣に置く）。
+（[0014](../adr/0014-directory-structure.ja.md): 関連するファイルを実装の隣に置く）。
 
 ```ts
 // src/features/notes/paths.ts
@@ -808,7 +808,7 @@ export const NoteDetailView = withScreenSpan(
   `Suspense` が `skeleton` を出し、`error` は route の `error.tsx` が受けるので、`view` が持つ状態は
   success と empty である
 - **文字の重さは `font-emphasis` のような意味の class で書く。** `font-bold` のような生の値は ESLint
-  が落とす（[0051](../adr/0051-styling-system.ja.md)）
+  が落とす（[0026](../adr/0026-styling-system.ja.md)）
 - **他の feature が使うものが出てきたら `facade/` へ出す。** いまは無いので作らない。「使いそう」で
   先に上げない（[`design/placement.md`](../design/placement.ja.md)「使いそう」で上げると戻らない）
 
@@ -1071,15 +1071,15 @@ export default function NoteDetailError({
 押さえること。
 
 - **`params` / `searchParams` はダイナミックホールの内側で解く。** レイアウトシェルで `await` するとシェルを配れない
-  （[0041](../adr/0041-cache-components-decision.ja.md)）。レンダリングするモードを `dynamic` などの segment config で
+  （[0020](../adr/0020-cache-components-decision.ja.md)）。レンダリングするモードを `dynamic` などの segment config で
   宣言しない。シェルを配れない画面だけが `export const instant = false` を理由つきで名乗る
 - **認証の要る画面は `robots: { index: false, follow: false }` を置く。** インデックスさせる環境でも隠す。
   誰でも開ける画面なら代わりに `alternates.canonical` を置き、`src/app/sitemap.ts` の `PUBLIC_PATHS`
   に載せる（[`src/app/README.md`](../../src/app/README.ja.md)「metadata の土台と差分」）
 - **動的セグメントの画面で中身に応じた `title` を出すなら `generateMetadata`。** 判定は feature 側の
   module に置き、page は `params` を解いて渡すだけにする。取得は Step 3 の `cache()` が 1 回に
-  まとめる（[0044](../adr/0044-seo-metadata-strategy.ja.md)）
-- **横断 UI と Provider を mount してよいのは `layout.tsx` だけ**（[0026](../adr/0026-layout-shell-mount.ja.md)）
+  まとめる（[0023](../adr/0023-seo-metadata-strategy.ja.md)）
+- **横断 UI と Provider を mount してよいのは `layout.tsx` だけ**（[0013](../adr/0013-layout-shell-mount.ja.md)）
 
 **迷ったら:** シェルを配れるか、待ちの境界をどこに置くか、失敗と不在の面をどう分けるかは画面ごとの判断で、
 答えを書く場所は [`src/app/README.md`](../../src/app/README.ja.md)「この層が持つ判断」の表にある。
@@ -1578,7 +1578,7 @@ export default function NoteEditPage({ params }: { params: Promise<{ id: string 
 
 - **検証は 3 回起きる。** 送る前（ブラウザー。この文書では省いている）、Server Action の中
   （`parseNoteForm` が同じスキーマを通し直す。これが正）、`adapters` の契約検証（生成スキーマ）。
-  役割が違うので省けない（[0062](../adr/0062-form-input-validation.ja.md)）
+  役割が違うので省けない（[0034](../adr/0034-form-input-validation.ja.md)）
 - **失敗は戻り値で返す。** `redirect()` だけが throw で、それは成立の合図である。`revalidatePath` と
   `redirect()` は `try` の**外**に置く（[`design/forms.md`](../design/forms.ja.md)「間違えやすいところ」）
 - **出し分けの合図は `kind` であって文言ではない。** 読み込み直す導線は `state.kind === ErrorKind.CONFLICT`
@@ -1586,12 +1586,12 @@ export default function NoteEditPage({ params }: { params: Promise<{ id: string 
 - **Server Action は公開 HTTP のエンドポイントである。** 画面が保護されていても action は保護されない。この action
   が主体を断言しないで済むのは、契約が本人のメモしか対象にしないからで、**主体の断言が要る action は
   `app/**/actions.ts` に置く**（`features` から `adapters/server/auth` へ届かない。
-  [0025](../adr/0025-app-layer-elements.ja.md)）
+  [0012](../adr/0012-app-layer-elements.ja.md)）
 
 **迷ったら:** 入力の値を誰が持つか（ボタンと hidden だけ / react-hook-form / `useState`）、
 結果を inline・toast・redirect のどれで見せるかは [`design/forms.md`](../design/forms.ja.md) が
-分岐を持ち、判断は [0061](../adr/0061-form-mutation-ux.ja.md) /
-[0063](../adr/0063-mutation-result-notification.ja.md)。確認 dialog を挟む基準は
+分岐を持ち、判断は [0033](../adr/0033-form-mutation-ux.ja.md) /
+[0035](../adr/0035-mutation-result-notification.ja.md)。確認 dialog を挟む基準は
 [`rules.md`](../rules.ja.md#forms)。
 
 **確認:**
@@ -1609,7 +1609,7 @@ pnpm exec vitest run src/features/notes/actions.test.ts src/features/notes/parse
 
 **目的:** 各レイヤーが負う責務だけを、そのレイヤーの隣で確かめる。**同じことを 2 つのレイヤーで見ない。**
 
-何をどこで見るかは [0090](../adr/0090-testing-strategy.ja.md) のレイヤー別責務表が決め、各ディレクトリの
+何をどこで見るかは [0049](../adr/0049-testing-strategy.ja.md) のレイヤー別責務表が決め、各ディレクトリの
 README の frontmatter `test-requirement` がどの行に当たるかを宣言している。この feature で書くテストは
 次のとおり。
 
@@ -1939,7 +1939,7 @@ describe("NoteList", () => {
 - **HTTP は MSW で止める。** `fetch` の手書きスタブや adapter のモジュール mock で代替しない。MSW を
   立てるのは `vitest.setup.msw.ts` を import したファイルだけ
 - **async RSC は `render(await Component(props))` でレンダリングする。** サーバーランタイムを模した mock を積まない
-  （[0091](../adr/0091-test-verification-methods.ja.md)）
+  （[0050](../adr/0050-test-verification-methods.ja.md)）
 - **カバレッジは 4 指標 100% が gate**なので、カバレッジは「意味を持つか」について何も語らない。
   分岐ごとに固有の結果を見る（[`testing-conventions.md`](../testing-conventions.ja.md)「意味網羅」）
 
@@ -2153,7 +2153,7 @@ docs/spec/route/notes/
 ## 主体と所有
 
 **認証の内側にある。** 未認証で開くと、この画面へ戻る指定を伴ってログインへ送る。判定はこの
-route が行う（外枠の前捌きは防御線ではない。[0079](../../../../../adr/0079-auth-frontend-seam.md)）。
+route が行う（外枠の前捌きは防御線ではない。[0045](../../../../../adr/0045-auth-frontend-seam.md)）。
 
 返るのは認証主体本人のメモだけで、所有権の絞り込みは契約が持つ。他人のメモも存在しないメモも、
 区別なく見つからない扱いになる。
@@ -2203,7 +2203,7 @@ pnpm exec vitest run --config vitest.scripts.config.ts scripts/doc-links.gate.te
 
 **commit して、hook と CI に判定させる。** 全体の lint・型検査・テスト・ベースライン画像の比較は pre-commit /
 pre-push / CI が回す。手元で同じものをもう一度回しても結果はより正しくならない
-（[0151](../adr/0151-git-hooks.ja.md)）。
+（[0070](../adr/0070-git-hooks.ja.md)）。
 
 ```bash
 git add -A

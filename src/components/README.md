@@ -86,7 +86,7 @@ The Vite chunk-size warning from `pnpm build-storybook` does not stop the build 
 The perspectives are owned by [docs/testing-conventions.md](../../docs/testing-conventions.md) and by each README's "Storybook and Tests". This layer keeps the following four shapes consistent.
 
 - The default environment in `vitest.config.ts` is `node`, so a test that renders puts `// @vitest-environment jsdom` at the top. `scripts/`, which does not render, does not carry this line
-- A test whose subject returns rendered output always has one `axe()` from `vitest-axe` ([0091](../../docs/adr/0091-test-verification-methods.md))
+- A test whose subject returns rendered output always has one `axe()` from `vitest-axe` ([0050](../../docs/adr/0050-test-verification-methods.md))
 - Components that read the router (`next/navigation`) replace the current location and navigation with `vi.mock("next/navigation")`. Components do not fetch, so a test of a rendering component never replaces `fetch`
 - Components whose display changes with the browsing environment pin, with `renderToStaticMarkup`, that the server output does not depend on the environment. `render` sees only the post-hydration result, so a mismatch in the initial render is not found there
 
@@ -353,34 +353,34 @@ components/
 
 | Criterion | How It Is Judged | Basis |
 | --- | --- | --- |
-| `forbidden: fetch` — owns no external IO such as `fetch`. Fetch results are received as props from the caller | violation. Imports of `adapters` are failed by machine, so what is checked here is calls to the global `fetch` | [0021](../../docs/adr/0021-frontend-responsibility.md) (what each kernel is responsible for). Machine: ESLint boundaries |
-| `forbidden: config` — does not import `config` and does not read `process.env` | violation | [0021](../../docs/adr/0021-frontend-responsibility.md) dependency matrix. Machine: ESLint boundaries and `NODE_RUNTIME_ACCESS` in `architecture.ts` |
-| `forbidden: capabilities` — does not import `capabilities`. Compositions that need runtime capabilities are done in features | violation | [0022](../../docs/adr/0022-capabilities-kernel.md) prohibitions. Machine: ESLint boundaries |
-| `forbidden: stores` — does not import `stores`. Compositions that need cross-cutting state are done in features | violation | [0023](../../docs/adr/0023-stores-kernel.md) prohibitions. Machine: ESLint boundaries |
-| `forbidden: business-state` — the only state it may hold is UI state needed for display (open/closed, the selected item, a notification queue and so on); it holds no copy of fetched business data and no business progress state | violation if fetched data is copied into its own state. suggestion when it cannot be told whether the state is UI or business | [0021](../../docs/adr/0021-frontend-responsibility.md) (what each kernel is responsible for) / this README, "What Does Not Belong Here" |
+| `forbidden: fetch` — owns no external IO such as `fetch`. Fetch results are received as props from the caller | violation. Imports of `adapters` are failed by machine, so what is checked here is calls to the global `fetch` | [0008](../../docs/adr/0008-frontend-responsibility.md) (what each kernel is responsible for). Machine: ESLint boundaries |
+| `forbidden: config` — does not import `config` and does not read `process.env` | violation | [0008](../../docs/adr/0008-frontend-responsibility.md) dependency matrix. Machine: ESLint boundaries and `NODE_RUNTIME_ACCESS` in `architecture.ts` |
+| `forbidden: capabilities` — does not import `capabilities`. Compositions that need runtime capabilities are done in features | violation | [0009](../../docs/adr/0009-capabilities-kernel.md) prohibitions. Machine: ESLint boundaries |
+| `forbidden: stores` — does not import `stores`. Compositions that need cross-cutting state are done in features | violation | [0010](../../docs/adr/0010-stores-kernel.md) prohibitions. Machine: ESLint boundaries |
+| `forbidden: business-state` — the only state it may hold is UI state needed for display (open/closed, the selected item, a notification queue and so on); it holds no copy of fetched business data and no business progress state | violation if fetched data is copied into its own state. suggestion when it cannot be told whether the state is UI or business | [0008](../../docs/adr/0008-frontend-responsibility.md) (what each kernel is responsible for) / this README, "What Does Not Belong Here" |
 | Layers (`design-system` / `patterns` / `shell` / `app-starter`) are decided by "who rewrites it", and dependencies flow one way: `app-starter / shell → patterns → design-system` | A reverse import is a violation. suggestion when the placement does not match the order of the tests (contract → mount position → how the role closes), such as a component that knows the contract living outside `app-starter` | this README, "Layers" |
-| The components placed here are used by several features. UI dedicated to one feature goes inside that feature | suggestion if only one feature uses it | [0021](../../docs/adr/0021-frontend-responsibility.md) criteria 1 and 2 for what a kernel accepts / this README, "Operations" |
+| The components placed here are used by several features. UI dedicated to one feature goes inside that feature | suggestion if only one feature uses it | [0008](../../docs/adr/0008-frontend-responsibility.md) criteria 1 and 2 for what a kernel accepts / this README, "Operations" |
 | SSR first — `"use client"`, Radix and Portals are used only in client islands with interaction requirements native elements cannot meet | suggestion | this README, "Operations" / [docs/rules.md](../../docs/rules.md#ui-parts) |
 | Color and spacing go through semantic tokens. Class merging goes through `cn.ts`; `clsx` / `tailwind-merge` are not used directly | Direct use of primitive tokens and merging that bypasses `cn.ts` are violations | this README, "Operations" |
 | Focus indicators are written with `outline` and decorative rings with `ring`, and boundary lines and body text color follow the subsections of "Focus indicators versus decorative rings" | The shapes those subsections forbid by name (using `ring` for focus, combining `focus-visible:outline-2` with `outline-none`, using `primary` / `emphasis` for body text color) are violations | this README, "Focus indicators versus decorative rings". Font weight is by machine: `project-rules/no-raw-font-weight` |
 | Adjustments that reset state from the difference with the previous value happen during render, and creating resources that need releasing goes in an effect | violation if the adjustment is in an effect. violation if a `set-state-in-effect` suppression has no reason | this README, "Recurring Implementation Patterns". Machine: ESLint `react-hooks/no-deriving-state-in-effects` / `react-hooks/set-state-in-effect` |
-| Submission does not rely on controls inside a surface that a Portal moves out of the form; values are carried in hidden inputs. Regions that scroll locally are focusable | violation if `name` is placed only on controls inside the Portal. violation if a region with `overflow-*` has no `tabIndex` | this README, "Recurring Implementation Patterns" / [docs/rules.md](../../docs/rules.md#ui-parts). The rest of a11y is by machine: `vitest-axe` ([0091](../../docs/adr/0091-test-verification-methods.md)) |
+| Submission does not rely on controls inside a surface that a Portal moves out of the form; values are carried in hidden inputs. Regions that scroll locally are focusable | violation if `name` is placed only on controls inside the Portal. violation if a region with `overflow-*` has no `tabIndex` | this README, "Recurring Implementation Patterns" / [docs/rules.md](../../docs/rules.md#ui-parts). The rest of a11y is by machine: `vitest-axe` ([0050](../../docs/adr/0050-test-verification-methods.md)) |
 
 ## Related ADRs
 
 Per-component READMEs do not have this section. References to ADRs are gathered in this layer's README.
 
-- [0021](../../docs/adr/0021-frontend-responsibility.md) — layer responsibilities and import boundaries. The basis for pulling only `model` and `errors` here
-- [0026](../../docs/adr/0026-layout-shell-mount.md) — where the layout shells and Providers of `shell/` are mounted
-- [0027](../../docs/adr/0027-directory-structure.md) — physical placement and co-location. The shape that puts the implementation, tests, stories and README in one directory
-- [0050](../../docs/adr/0050-styling-strategy.md) — Tailwind and design tokens, and resolving classes with `cn()`
-- [0051](../../docs/adr/0051-styling-system.md) — the token system, how steps are cut, motion, and printing
-- [0052](../../docs/adr/0052-ui-component-policy.md) — the choice of starting from shadcn/ui, and the convention of closing the icon supplier into `icon.ts`
-- [0053](../../docs/adr/0053-ui-component-interaction-seam.md) — the a11y seam around interaction such as opening/closing, focus and history
-- [0054](../../docs/adr/0054-ui-catalog-storybook.md) — operating Storybook as the catalog
-- [0080](../../docs/adr/0080-error-handling.md) — normalizing the backend errors `app-starter` knows about, and the division of responsibility with the screen side
-- [0091](../../docs/adr/0091-test-verification-methods.md) — the division between stories and unit tests, and building in automated a11y checks
-- [0100](../../docs/adr/0100-accessibility-target.md) — the accessibility level to reach
+- [0008](../../docs/adr/0008-frontend-responsibility.md) — layer responsibilities and import boundaries. The basis for pulling only `model` and `errors` here
+- [0013](../../docs/adr/0013-layout-shell-mount.md) — where the layout shells and Providers of `shell/` are mounted
+- [0014](../../docs/adr/0014-directory-structure.md) — physical placement and co-location. The shape that puts the implementation, tests, stories and README in one directory
+- [0025](../../docs/adr/0025-styling-strategy.md) — Tailwind and design tokens, and resolving classes with `cn()`
+- [0026](../../docs/adr/0026-styling-system.md) — the token system, how steps are cut, motion, and printing
+- [0027](../../docs/adr/0027-ui-component-policy.md) — the choice of starting from shadcn/ui, and the convention of closing the icon supplier into `icon.ts`
+- [0028](../../docs/adr/0028-ui-component-interaction-seam.md) — the a11y seam around interaction such as opening/closing, focus and history
+- [0029](../../docs/adr/0029-ui-catalog-storybook.md) — operating Storybook as the catalog
+- [0046](../../docs/adr/0046-error-handling.md) — normalizing the backend errors `app-starter` knows about, and the division of responsibility with the screen side
+- [0050](../../docs/adr/0050-test-verification-methods.md) — the division between stories and unit tests, and building in automated a11y checks
+- [0051](../../docs/adr/0051-accessibility-target.md) — the accessibility level to reach
 
 ## Component Inventory
 

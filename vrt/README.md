@@ -402,12 +402,12 @@ so the spec does not hold their spelling. If no family is declared, the family c
 `make a11y` runs [`a11y.spec.ts`](a11y.spec.ts) in the same container, with the same story enumeration, the same exclusions, the same
 viewport and the same theme as capture, and applies axe. It is the path that satisfies "make automated a11y checks work on stories"
 without adding another runner, and **a real browser is essential** — jsdom has neither rendering nor color computation, and color contrast
-only appears in real rendering. The policy (the scope of the checks and the conditions for disabling) is owned by [0091](../docs/adr/0091-test-verification-methods.md)'s
+only appears in real rendering. The policy (the scope of the checks and the conditions for disabling) is owned by [0050](../docs/adr/0050-test-verification-methods.md)'s
 decision on building in automated a11y checks; this file describes only the mechanism. The declarations live in [`lib/a11y-rules.ts`](lib/a11y-rules.ts).
 
 **The scope is the conformance target mapped onto axe tags** (`CONFORMANCE_TAGS`). By default axe also runs beyond the target (`best-practice`
 and so on), so without the declaration every story would be evaluated against a level that is not claimed. To raise the target,
-change [0100](../docs/adr/0100-accessibility-target.md) first.
+change [0051](../docs/adr/0051-accessibility-target.md) first.
 
 **Declaring the scope by tags also runs rules axe disables by default.** axe enables whatever matches the tags regardless of the default
 setting, so a declaration that narrows the scope simultaneously adds other rules. A declaration cancels that increment
@@ -682,9 +682,9 @@ chooses the port** — supplying a single server on a fixed port from outside wo
 
 ## Related ADRs
 
-- [0051](../docs/adr/0051-styling-system.md) — the basis for stopping motion and capturing the initial state
-- [0053](../docs/adr/0053-ui-component-interaction-seam.md) — the decision to treat a dropdown's menu as modal (the basis for the `aria-hidden-focus` declaration)
-- [0054](../docs/adr/0054-ui-catalog-storybook.md) — making automated a11y checks work on stories
-- [0090](../docs/adr/0090-testing-strategy.md) — per-layer responsibilities, and the treatment of `visual` as having no declaration
-- [0091](../docs/adr/0091-test-verification-methods.md) — per-story comparison, and pinning the execution environment
-- [0100](../docs/adr/0100-accessibility-target.md) — the conformance target (WCAG 2.x Level AA)
+- [0026](../docs/adr/0026-styling-system.md) — the basis for stopping motion and capturing the initial state
+- [0028](../docs/adr/0028-ui-component-interaction-seam.md) — the decision to treat a dropdown's menu as modal (the basis for the `aria-hidden-focus` declaration)
+- [0029](../docs/adr/0029-ui-catalog-storybook.md) — making automated a11y checks work on stories
+- [0049](../docs/adr/0049-testing-strategy.md) — per-layer responsibilities, and the treatment of `visual` as having no declaration
+- [0050](../docs/adr/0050-test-verification-methods.md) — per-story comparison, and pinning the execution environment
+- [0051](../docs/adr/0051-accessibility-target.md) — the conformance target (WCAG 2.x Level AA)

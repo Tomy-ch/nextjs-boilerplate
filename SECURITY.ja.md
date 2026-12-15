@@ -46,7 +46,7 @@
 
 ## このリポジトリが自分に掛けている検査
 
-多層防御の構成は [ADR 0110](docs/adr/0110-security-operations.ja.md) が持ちます。
+多層防御の構成は [ADR 0054](docs/adr/0054-security-operations.ja.md) が持ちます。
 
 | 層 | 手段 | どこで走るか |
 | --- | --- | --- |
@@ -66,4 +66,4 @@
 それ以外は所見を見せるだけにしています。赤が常態になると、赤を見て手を止める習慣のほうが先に壊れるためです。
 
 **検出を許容する場合は、抑止ファイルに理由と撤回条件を書きます。** 一括無効化はしません
-（[ADR 0110](docs/adr/0110-security-operations.ja.md)）。
+（[ADR 0054](docs/adr/0054-security-operations.ja.md)）。

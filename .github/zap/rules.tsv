@@ -1,4 +1,4 @@
-# ZAP の抑止宣言（docs/adr/0110-security-operations.md 3.4)。
+# ZAP の抑止宣言（docs/adr/0054-security-operations.md 3.4)。
 #
 # 形式: <ruleId>\tIGNORE|WARN|FAIL\t<理由>
 #
@@ -8,7 +8,7 @@
 #
 # **各行に撤回条件を書く。** 条件が満たされた行は削除する。この一覧が空になることが目標であって、
 # 一覧そのものは成果物ではない。
-10055	IGNORE	script-src の 'unsafe-inline'。ADR 0111 §4 が許す既知の弱い許可。SRI が stable になり Next.js 自身の inline script を hash で許せる時点で外し、この行を削除する。この規則は CSP の全所見を束ねるため、他の CSP 所見も出力にしか残らない。
+10055	IGNORE	script-src の 'unsafe-inline'。ADR 0055 §4 が許す既知の弱い許可。SRI が stable になり Next.js 自身の inline script を hash で許せる時点で外し、この行を削除する。この規則は CSP の全所見を束ねるため、他の CSP 所見も出力にしか残らない。
 # sample:begin
 10062	IGNORE	PII 検出。実体は商品一覧の在庫数で、faker が生成した 16 桁が Luhn を通っただけ。サンプル破棄で消えるため、破棄機構が働いた後は削除する。
 # sample:end

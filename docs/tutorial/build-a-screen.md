@@ -248,7 +248,7 @@ to a few lines, and the reason for each location is held by its README.
 | `PATTERNED_MOCK_PROPERTIES` / `operations` in `orval.config.ts` | Fields that have a `pattern`, and values determined as a pair | The comments in the same file |
 
 **If in doubt:** when you want to fix a generated artifact, fix the contract and regenerate
-([0072](../adr/0072-api-type-generation.md)). How the contract is imported and how to read the generated artifacts is in
+([0038](../adr/0038-api-type-generation.md)). How the contract is imported and how to read the generated artifacts is in
 [`design/data-fetching.md#from-contract-to-generated-artifacts-from-generated-artifacts-to-display-types`](../design/data-fetching.md#from-contract-to-generated-artifacts-from-generated-artifacts-to-display-types).
 
 **Check:**
@@ -363,13 +363,13 @@ Points to note.
 - **Hold dates and times as `Date`.** The contract carries ISO strings, but strings are not let into the inner layers. Mapping to `Date` is done by
   Step 3's endpoint
 - **Brand identifiers.** Only the boundary may call `toNoteId`. The inside passes `NoteId` around
-  ([0029](../adr/0029-type-design-discipline.md))
+  ([0016](../adr/0016-type-design-discipline.md))
 - **Use `zod/mini`.** Display validation is also shipped to the browser, so importing classic `zod` bloats the bundle
   ([`design/forms.md#the-two-tiers-of-validation-and-which-one-is-authoritative`](../design/forms.md#the-two-tiers-of-validation-and-which-one-is-authoritative))
 
 **If in doubt:** what may go in `model` is in [`src/model/README.md`](../../src/model/README.md#what-belongs-here)
 "What Belongs Here / What Does Not Belong Here". Business rules (what the backend decides) do not come here
-([0070](../adr/0070-backend-role-separation.md)).
+([0036](../adr/0036-backend-role-separation.md)).
 
 **Check:** put the tests next to the files, then run them (how to write tests is Step 7).
 
@@ -484,11 +484,11 @@ Points to note.
   `project-rules/no-client-outside-connection-port`
 - **`scope` is determined by the nature of the endpoint.** An endpoint that may carry credentials is
   `"user-scoped"`, including the times it did not carry them. This classification takes effect through types, and `cache` / `tags` cannot be passed
-  ([0112](../adr/0112-data-classification-cache-boundary.md))
+  ([0056](../adr/0056-data-classification-cache-boundary.md))
 - **Wrap every endpoint in `cache()`.** Even when `generateMetadata` and the screen call the same endpoint within the same render, it collapses
   into one round trip. Writes, however, are not wrapped
 - **Wire types do not leave here.** `toNoteSummary` / `toNote` map to `model` types, and types obtained with `z.infer` are used
-  only inside this file ([0020](../adr/0020-adopted-architecture.md): generated and external types do not leak into inner layers)
+  only inside this file ([0007](../adr/0007-adopted-architecture.md): generated and external types do not leak into inner layers)
 - **Wrap the variable parts of a path in `encodeURIComponent`.** `..` survives encoding, but the wrapper
   rejects it with `invalid-argument` before assembly
 
@@ -496,14 +496,14 @@ Points to note.
 obtains `getPublicClient()` from `server/http/public-client.ts`.
 Only that endpoint may declare `use cache` / `cacheLife` / `cacheTag`. How to write it, and why the endpoint side owns the lifetime, are in
 [`src/adapters/README.md`](../../src/adapters/README.md#use-cache-is-what-persists-across-requests) "`use cache` is what persists across requests"
-and [0071](../adr/0071-bff-api-integration.md). The `allowAnonymous` set on a request that can be read without logging in (the contract declares that operation's authentication
+and [0037](../adr/0037-bff-api-integration.md). The `allowAnonymous` set on a request that can be read without logging in (the contract declares that operation's authentication
 optional) is in the same README, 「資格情報を載せるかは接続口が、
 送ってよいかは要求が決める」.
 
 **Branch: when you want to fetch the second and later pages from the browser.** The first page is fetched by a Server Component calling this endpoint directly, and
 only the rest is fetched through `app/api/notes/route.ts` (BFF) and `adapters/client/api/notes.ts`. The route and the division
 of what each holds are in [`design/data-fetching.md`](../design/data-fetching.md#fetching-the-next-page-of-a-list) "Fetching the next page of a list", and the decision is
-[0073](../adr/0073-pagination-fetch-boundary.md). This document proceeds with the first page only.
+[0039](../adr/0039-pagination-fetch-boundary.md). This document proceeds with the first page only.
 
 **Check:** the endpoint has an HTTP boundary, so it is verified as `integration` with MSW (Step 7). Some boundary rules exist only in ESLint,
 so run it on the narrowed target.
@@ -542,7 +542,7 @@ src/features/notes/
 
 **There are only two axes for nesting directories** — the first axis is the screen (`list` / `detail`), the second is the nature (`ui/`). Things that belong to no
 screen (`paths.ts` / `load-note.ts`) go directly under the feature without a screen in between
-([0027](../adr/0027-directory-structure.md): related files are co-located next to the implementation).
+([0014](../adr/0014-directory-structure.md): related files are co-located next to the implementation).
 
 ```ts
 // src/features/notes/paths.ts
@@ -804,7 +804,7 @@ Points to note.
   `Suspense` shows the `skeleton`, and `error` is received by the route's `error.tsx`, so the states `view` holds are
   success and empty
 - **Write font weight with a semantic class such as `font-emphasis`.** A raw value such as `font-bold` is failed by ESLint
-  ([0051](../adr/0051-styling-system.md))
+  ([0026](../adr/0026-styling-system.md))
 - **When something other features use appears, move it out to `facade/`.** There is none now, so do not create one. Do not lift things early
   because they "might be used" ([`design/placement.md`](../design/placement.md) 「「使いそう」で上げると戻らない」)
 
@@ -1067,15 +1067,15 @@ export default function NoteDetailError({
 Points to note.
 
 - **Resolve `params` / `searchParams` inside the dynamic hole.** Awaiting them in the layout shell makes it impossible to deliver the static shell
-  ([0041](../adr/0041-cache-components-decision.md)). Do not declare the rendering mode with segment config such as `dynamic`.
+  ([0020](../adr/0020-cache-components-decision.md)). Do not declare the rendering mode with segment config such as `dynamic`.
   Only a screen that cannot deliver a static shell declares `export const instant = false`, with a reason
 - **A screen that requires authentication sets `robots: { index: false, follow: false }`.** It is hidden even in environments that allow indexing.
   For a screen anyone can open, set `alternates.canonical` instead and list it in `PUBLIC_PATHS` of `src/app/sitemap.ts`
   ([`src/app/README.md`](../../src/app/README.md#metadata-base-and-per-route-differences) "Metadata Base and Per-Route Differences")
 - **To output a content-dependent `title` on a dynamic-segment screen, use `generateMetadata`.** Put the decision in a module on the feature side,
   and have the page only resolve `params` and pass them on. Step 3's `cache()` collapses the fetch into
-  one ([0044](../adr/0044-seo-metadata-strategy.md))
-- **Only `layout.tsx` may mount cross-cutting UI and Providers** ([0026](../adr/0026-layout-shell-mount.md))
+  one ([0023](../adr/0023-seo-metadata-strategy.md))
+- **Only `layout.tsx` may mount cross-cutting UI and Providers** ([0013](../adr/0013-layout-shell-mount.md))
 
 **If in doubt:** whether a static shell can be delivered, where to put the waiting boundary, and how to separate the failure and absence surfaces are per-screen judgments,
 and where to write the answers is the table in [`src/app/README.md`](../../src/app/README.md#decisions-this-layer-owns) "Decisions This Layer Owns".
@@ -1574,7 +1574,7 @@ Points to note.
 
 - **Validation happens three times.** Before sending (the browser; omitted in this document), inside the Server Action
   (`parseNoteForm` runs the same schema again; this one is authoritative), and the contract validation in `adapters` (the generated schema).
-  Their roles differ, so none can be omitted ([0062](../adr/0062-form-input-validation.md))
+  Their roles differ, so none can be omitted ([0034](../adr/0034-form-input-validation.md))
 - **Return failures as return values.** Only `redirect()` throws, and that is the signal of success. Put `revalidatePath` and
   `redirect()` **outside** the `try` ([`design/forms.md`](../design/forms.md#common-pitfalls) "Common Pitfalls")
 - **The signal for switching what is shown is `kind`, not the text.** The reload path is decided by `state.kind === ErrorKind.CONFLICT`.
@@ -1582,12 +1582,12 @@ Points to note.
 - **A Server Action is a public HTTP endpoint.** Even if the screen is protected, the action is not. This action
   can avoid asserting the actor because the contract only covers the user's own notes; **an action that needs to assert the actor
   goes in `app/**/actions.ts`** (`features` cannot reach `adapters/server/auth`;
-  [0025](../adr/0025-app-layer-elements.md))
+  [0012](../adr/0012-app-layer-elements.md))
 
 **If in doubt:** who holds the input values (only buttons and hidden fields / react-hook-form / `useState`), and
 whether to show the result inline, as a toast or as a redirect, are branches held by [`design/forms.md`](../design/forms.md),
-and the decisions are [0061](../adr/0061-form-mutation-ux.md) /
-[0063](../adr/0063-mutation-result-notification.md). The criterion for inserting a confirmation dialog is
+and the decisions are [0033](../adr/0033-form-mutation-ux.md) /
+[0035](../adr/0035-mutation-result-notification.md). The criterion for inserting a confirmation dialog is
 [docs/rules.md](../rules.md#forms).
 
 **Check:**
@@ -1605,7 +1605,7 @@ and that the field's content does not disappear.
 
 **Purpose:** check only the responsibilities each layer carries, next to that layer. **Do not check the same thing in two layers.**
 
-What is checked where is decided by the per-layer responsibility table in [0090](../adr/0090-testing-strategy.md), and the frontmatter `test-requirement` of each directory's
+What is checked where is decided by the per-layer responsibility table in [0049](../adr/0049-testing-strategy.md), and the frontmatter `test-requirement` of each directory's
 README declares which row applies. The tests written for this feature are
 as follows.
 
@@ -1935,7 +1935,7 @@ Points to note.
 - **Stop HTTP with MSW.** Do not substitute a hand-written `fetch` stub or a module mock of an adapter. Only files that import
   `vitest.setup.msw.ts` start MSW
 - **Render an async RSC with `render(await Component(props))`.** Do not stack mocks that imitate the server runtime
-  ([0091](../adr/0091-test-verification-methods.md))
+  ([0050](../adr/0050-test-verification-methods.md))
 - **Coverage is gated at 100% on all four metrics**, so coverage says nothing about "whether it means anything".
   Check the result specific to each branch ([`testing-conventions.md`](../testing-conventions.md#meaning-coverage--coverage-carries-no-information) "Meaning coverage — coverage carries no information")
 
@@ -2148,7 +2148,7 @@ and only the description differs?** If so, it is a screen requirement; if not, a
 ## Actor and Ownership
 
 **Behind authentication.** Opening it unauthenticated sends the user to login with an instruction to return to this screen. This
-route makes the decision (the outer frame's pre-screening is not a line of defense; [0079](../../../../../adr/0079-auth-frontend-seam.md)).
+route makes the decision (the outer frame's pre-screening is not a line of defense; [0045](../../../../../adr/0045-auth-frontend-seam.md)).
 
 Only the authenticated actor's own notes are returned, and the contract owns the ownership filtering. Other people's notes and notes that do not exist
 are both treated as not found, without distinction.
@@ -2198,7 +2198,7 @@ pnpm exec vitest run --config vitest.scripts.config.ts scripts/doc-links.gate.te
 
 **Commit, and let the hooks and CI judge.** The whole-repository lint, type check, tests and baseline image comparison are run by pre-commit /
 pre-push / CI. Running the same thing again locally does not make the result any more correct
-([0151](../adr/0151-git-hooks.md)).
+([0070](../adr/0070-git-hooks.md)).
 
 ```bash
 git add -A

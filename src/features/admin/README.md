@@ -469,27 +469,27 @@ feature independent of the entry screen's figure cards.
 **`shipments/` and `inquiries/` hold their own in their own READMEs.** What is listed here is what this slice as
 a whole (analytics, products, users and the components they share) depends on.
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. The line for what may be moved up to a kernel
-- [0023](../../../docs/adr/0023-stores-kernel.md) — Acceptance criteria for the client state kernel. The line against moving up a single screen's state
-- [0027](../../../docs/adr/0027-directory-structure.md) — Physical layout and co-location. Create a directory per screen and divide each by nature
-- [0028](../../../docs/adr/0028-naming-convention.md) — Naming conventions. Spellings of form fields and files
-- [0029](../../../docs/adr/0029-type-design-discipline.md) — Discriminated unions and parsing at the boundary. No copies of conditions made on the screen
-- [0040](../../../docs/adr/0040-routing-rendering-strategy.md) — Rendering strategy. Boundary granularity and how client islands are cut
-- [0051](../../../docs/adr/0051-styling-system.md) — Design tokens and switching per band
-- [0052](../../../docs/adr/0052-ui-component-policy.md) — UI component policy. Choosing containers and how icons are closed
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.md) — The a11y seam of interaction. The seams for dialogs, sheets and input
-- [0060](../../../docs/adr/0060-state-management.md) — Where state lives. Who holds input in progress
-- [0062](../../../docs/adr/0062-form-input-validation.md) — Input validation UX. The authoritative judgment lives in the backend
-- [0063](../../../docs/adr/0063-mutation-result-notification.md) — How submission results are reported. Notices shown outside the list
-- [0070](../../../docs/adr/0070-backend-role-separation.md) — The responsibility line with the backend. The screen does not decide the meaning of aggregates and statuses
-- [0073](../../../docs/adr/0073-pagination-fetch-boundary.md) — The pagination / incremental fetch boundary. Conditions live in the URL
-- [0079](../../../docs/adr/0079-auth-frontend-seam.md) — The frontend seam of authentication. How gating the paths relates to definitive authorization
-- [0080](../../../docs/adr/0080-error-handling.md) — Error handling. Why the management surface has an `error` boundary
-- [0090](../../../docs/adr/0090-testing-strategy.md) — Test responsibilities per layer. When to use `feature` / `component` / `unit`
-- [0091](../../../docs/adr/0091-test-verification-methods.md) — Verification methods. Automated a11y checks
-- [0100](../../../docs/adr/0100-accessibility-target.md) — The accessibility target level. Never distinguish by color alone
-- [0101](../../../docs/adr/0101-performance-budget.md) — Performance budget. What goes into the client bundle
-- [0120](../../../docs/adr/0120-locale-aware-formatting.md) — Date and number formatting
+- [0008](../../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. The line for what may be moved up to a kernel
+- [0010](../../../docs/adr/0010-stores-kernel.md) — Acceptance criteria for the client state kernel. The line against moving up a single screen's state
+- [0014](../../../docs/adr/0014-directory-structure.md) — Physical layout and co-location. Create a directory per screen and divide each by nature
+- [0015](../../../docs/adr/0015-naming-convention.md) — Naming conventions. Spellings of form fields and files
+- [0016](../../../docs/adr/0016-type-design-discipline.md) — Discriminated unions and parsing at the boundary. No copies of conditions made on the screen
+- [0019](../../../docs/adr/0019-routing-rendering-strategy.md) — Rendering strategy. Boundary granularity and how client islands are cut
+- [0026](../../../docs/adr/0026-styling-system.md) — Design tokens and switching per band
+- [0027](../../../docs/adr/0027-ui-component-policy.md) — UI component policy. Choosing containers and how icons are closed
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.md) — The a11y seam of interaction. The seams for dialogs, sheets and input
+- [0032](../../../docs/adr/0032-state-management.md) — Where state lives. Who holds input in progress
+- [0034](../../../docs/adr/0034-form-input-validation.md) — Input validation UX. The authoritative judgment lives in the backend
+- [0035](../../../docs/adr/0035-mutation-result-notification.md) — How submission results are reported. Notices shown outside the list
+- [0036](../../../docs/adr/0036-backend-role-separation.md) — The responsibility line with the backend. The screen does not decide the meaning of aggregates and statuses
+- [0039](../../../docs/adr/0039-pagination-fetch-boundary.md) — The pagination / incremental fetch boundary. Conditions live in the URL
+- [0045](../../../docs/adr/0045-auth-frontend-seam.md) — The frontend seam of authentication. How gating the paths relates to definitive authorization
+- [0046](../../../docs/adr/0046-error-handling.md) — Error handling. Why the management surface has an `error` boundary
+- [0049](../../../docs/adr/0049-testing-strategy.md) — Test responsibilities per layer. When to use `feature` / `component` / `unit`
+- [0050](../../../docs/adr/0050-test-verification-methods.md) — Verification methods. Automated a11y checks
+- [0051](../../../docs/adr/0051-accessibility-target.md) — The accessibility target level. Never distinguish by color alone
+- [0052](../../../docs/adr/0052-performance-budget.md) — Performance budget. What goes into the client bundle
+- [0058](../../../docs/adr/0058-locale-aware-formatting.md) — Date and number formatting
 
 ## The Product Edit Container (Tabs)
 

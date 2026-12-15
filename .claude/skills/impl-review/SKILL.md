@@ -27,7 +27,7 @@ A Japanese reference translation of this skill lives at `SKILL.ja.md` in this di
 Do NOT use this skill for:
 
 - Style / formatting — `pnpm fix` / `pnpm lint:ci`.
-- Static layer-boundary enforcement — `pnpm lint:ci` runs `eslint-plugin-boundaries` (ADR [0021](../../../docs/adr/0021-frontend-responsibility.md) Enforcement) plus `pnpm check:architecture`, so import direction **is** statically gated. The `architecture` lens is therefore the *semantic* pass on top of that gate: spend it on violations the matrix cannot express (a type leaking through a legal import, responsibility placed in the wrong kernel, an abstraction that inverts the dependency only nominally), not on re-deriving what ESLint already fails on. Exhaustive layer-compliance auditing — every file against its kernel README's `## Audit Criteria` table — belongs to `/arch-check`; do not re-flag what a row of that table carries.
+- Static layer-boundary enforcement — `pnpm lint:ci` runs `eslint-plugin-boundaries` (ADR [0008](../../../docs/adr/0008-frontend-responsibility.md) Enforcement) plus `pnpm check:architecture`, so import direction **is** statically gated. The `architecture` lens is therefore the *semantic* pass on top of that gate: spend it on violations the matrix cannot express (a type leaking through a legal import, responsibility placed in the wrong kernel, an abstraction that inverts the dependency only nominally), not on re-deriving what ESLint already fails on. Exhaustive layer-compliance auditing — every file against its kernel README's `## Audit Criteria` table — belongs to `/arch-check`; do not re-flag what a row of that table carries.
 - Applying fixes — this skill is read-only on source; it reports, the user fixes.
 - Auditing the tests (`/test-review`) — a peer, not a sub-step.
 - Auditing the comments (`/settle-comments`) — settled during implementation, not reviewed here.
@@ -126,7 +126,7 @@ model is passed to every `adversarial-reviewer` / `type-design-reviewer` / `revi
 subjects belong to `/test-review`, asked for separately, and to `/settle-comments`, run during implementation (Core Idea, "This skill
 audits the change and nothing else").
 
-**When an invoking skill passes the answer** ([0154](../../../docs/adr/0154-claude-skills-operations.md)):
+**When an invoking skill passes the answer** ([0073](../../../docs/adr/0073-claude-skills-operations.md)):
 
 - **Pre-answered**: both Step 0 questions — scope and reviewer model — by the user's own answer earlier in the same run, passed verbatim. A scope or model the invoking skill chose is offered as the recommended option instead. A passed model that is the implementer's own still gets the warn-and-confirm above.
 - **Never pre-answered**: the Step 6 confirmation before posting to the PR — it is an outward action, confirmed at the moment of posting.
@@ -138,9 +138,9 @@ audits the change and nothing else").
 ## Step 1 — Gather Context
 
 - Resolve the base ref and produce the review target: `git diff <base>...HEAD` (or `git diff` for uncommitted), plus the changed-file list (`git diff --name-only ...`).
-- Detect which **kernels / elements** are touched. The inventory is ADR [0027](../../../docs/adr/0027-directory-structure.md)'s physical layout, and what each may import is ADR [0021](../../../docs/adr/0021-frontend-responsibility.md)'s dependency matrix: `src/app/**` (3 elements — route-segment `page`/`layout`, route-handler `route.ts`, metadata), `src/features/<name>/**`, `src/model/**`, `src/components/**`, `src/adapters/server/**` · `src/adapters/client/**`, `src/capabilities/**`, `src/stores/**`, `src/config/**`, `src/errors/**`, `src/logging/**`, `src/observability/**` — plus the **boot / build boundary entries that sit outside the kernels**: `src/proxy.ts`, `src/instrumentation.ts`, `next.config.ts`. A kernel can be absent from disk (ADR 0027 creates each only when its decision lands); detect what exists rather than assuming the full set.
-- Note whether a **request-time seam** is touched — a Route Handler (`src/app/**/route.ts`), a Server Action (`src/features/<name>/actions.ts`), `src/proxy.ts`, the response header configuration (`next.config.ts` `headers()`), or the **layout shell / Provider composition** (`src/app/**/layout.tsx` — ADR [0026](../../../docs/adr/0026-layout-shell-mount.md); a missing Provider only fails when the route actually renders). This decides whether Step 4-2 runs. <!-- skill-lint-ignore -->
-- Note whether a **generated API artifact** is touched (`**/gen/**` — the types / zod schemas of ADR [0072](../../../docs/adr/0072-api-type-generation.md)). A regenerated artifact ripples to every consumer, so widen the review to the `adapters` conversions and features that import it, not just the changed file.
+- Detect which **kernels / elements** are touched. The inventory is ADR [0014](../../../docs/adr/0014-directory-structure.md)'s physical layout, and what each may import is ADR [0008](../../../docs/adr/0008-frontend-responsibility.md)'s dependency matrix: `src/app/**` (3 elements — route-segment `page`/`layout`, route-handler `route.ts`, metadata), `src/features/<name>/**`, `src/model/**`, `src/components/**`, `src/adapters/server/**` · `src/adapters/client/**`, `src/capabilities/**`, `src/stores/**`, `src/config/**`, `src/errors/**`, `src/logging/**`, `src/observability/**` — plus the **boot / build boundary entries that sit outside the kernels**: `src/proxy.ts`, `src/instrumentation.ts`, `next.config.ts`. A kernel can be absent from disk (ADR 0014 creates each only when its decision lands); detect what exists rather than assuming the full set.
+- Note whether a **request-time seam** is touched — a Route Handler (`src/app/**/route.ts`), a Server Action (`src/features/<name>/actions.ts`), `src/proxy.ts`, the response header configuration (`next.config.ts` `headers()`), or the **layout shell / Provider composition** (`src/app/**/layout.tsx` — ADR [0013](../../../docs/adr/0013-layout-shell-mount.md); a missing Provider only fails when the route actually renders). This decides whether Step 4-2 runs. <!-- skill-lint-ignore -->
+- Note whether a **generated API artifact** is touched (`**/gen/**` — the types / zod schemas of ADR [0038](../../../docs/adr/0038-api-type-generation.md)). A regenerated artifact ripples to every consumer, so widen the review to the `adapters` conversions and features that import it, not just the changed file.
 
 ### Resolve the static verdict once, here
 
@@ -159,7 +159,7 @@ collapse them**:
 | --- | --- | --- |
 | **緑** | every required check passed on this head | Skip what the static gates already cover; spend the lens on what they cannot express |
 | **赤: `<check>`** | a required check failed | Read the failure as a confirmed finding's evidence, and do not re-derive it |
-| **未取得** | no PR, checks not started, `gh` unavailable | Treat the gates as **unknown, not clean** — an unrun check is not a passing one ([0157](../../../docs/adr/0157-inspection-declaration-discipline.md)) |
+| **未取得** | no PR, checks not started, `gh` unavailable | Treat the gates as **unknown, not clean** — an unrun check is not a passing one ([0076](../../../docs/adr/0076-inspection-declaration-discipline.md)) |
 
 **Do not run the gates here either to fill in 未取得.** The point of the third row is that the
 absence of a verdict is itself reportable; a local run would replace an honest gap with a number CI
@@ -207,9 +207,9 @@ Gate: the diff touches `src/**`, `next.config.ts`, `src/proxy.ts`, or `src/instr
 
 Run `pnpm build`. This is not a slower `pnpm lint:ci` / `pnpm typecheck` — those are per-file and structurally cannot see the module graph the build assembles:
 
-- **RSC / Client boundary violations** — a `server-only` module reachable from the client graph, `"use client"` on a module that imports server config, a client hook mixed into `adapters/server` (ADR [0024](../../../docs/adr/0024-adapters-server-client-split.md)).
-- **Secret leakage into the client bundle** — server config reached from a client-side layer. ADR [0030](../../../docs/adr/0030-environment-variable-management.md) lets only `NEXT_PUBLIC_` literals cross, and the bundle is where the violation actually materializes.
-- **Build-time config validation** — `next.config.ts` imports the schema and evaluates it in full (ADR 0030), so a missing or invalid variable fails here and nowhere earlier. Note that ADR 0030's *second* validation point, `src/instrumentation.ts`'s `register()`, runs once at **server start**, not during the build — only Step 4-2 reaches it.
+- **RSC / Client boundary violations** — a `server-only` module reachable from the client graph, `"use client"` on a module that imports server config, a client hook mixed into `adapters/server` (ADR [0011](../../../docs/adr/0011-adapters-server-client-split.md)).
+- **Secret leakage into the client bundle** — server config reached from a client-side layer. ADR [0017](../../../docs/adr/0017-environment-variable-management.md) lets only `NEXT_PUBLIC_` literals cross, and the bundle is where the violation actually materializes.
+- **Build-time config validation** — `next.config.ts` imports the schema and evaluates it in full (ADR 0017), so a missing or invalid variable fails here and nowhere earlier. Note that ADR 0017's *second* validation point, `src/instrumentation.ts`'s `register()`, runs once at **server start**, not during the build — only Step 4-2 reaches it.
 - Route / metadata type errors raised only by the App Router's own generated types.
 
 A build failure **is** a CONFIRMED finding: report it with the output. Do not fix it here — the code lenses are read-only.
@@ -221,17 +221,17 @@ Gate: Step 1 found a touched **request-time seam** (the list is in Step 1).
 1. Start the app built in 4-1: `pnpm start --port <3000+N>`, on a port distinct from other worktrees so a parallel session's server is not the one under test. Run it in the background and stop it when done.
 2. `curl -i` the touched path(s) and assert:
    - the happy-path status and body shape;
-   - **no raw upstream status leaks** — a backend failure must surface as the normalized `errors` classification, not a pass-through 4xx/5xx (ADR [0071](../../../docs/adr/0071-bff-api-integration.md));
-   - the security headers / CSP the change should produce (ADR [0111](../../../docs/adr/0111-csp-security-headers.md) — `next.config.ts` `headers()` is the default seam; a nonce CSP forces every route dynamic, which is itself a finding if unintended);
+   - **no raw upstream status leaks** — a backend failure must surface as the normalized `errors` classification, not a pass-through 4xx/5xx (ADR [0037](../../../docs/adr/0037-bff-api-integration.md));
+   - the security headers / CSP the change should produce (ADR [0055](../../../docs/adr/0055-csp-security-headers.md) — `next.config.ts` `headers()` is the default seam; a nonce CSP forces every route dynamic, which is itself a finding if unintended);
    - for a path the change intends to protect, that the no-credential request is actually rejected — prove it, do not infer it from reading the handler.
-3. **`src/proxy.ts` changes:** exercise both a path the `matcher` selects and one it excludes. A matcher regression is invisible to unit tests and to the build (ADR [0043](../../../docs/adr/0043-middleware-policy.md)).
-4. **Layout shell / Provider changes:** request a route beneath the changed layout and confirm it renders — a Provider dropped from the shell leaves a hook without context, which surfaces as a runtime error or an error boundary, not a build failure (ADR [0026](../../../docs/adr/0026-layout-shell-mount.md)).
+3. **`src/proxy.ts` changes:** exercise both a path the `matcher` selects and one it excludes. A matcher regression is invisible to unit tests and to the build (ADR [0022](../../../docs/adr/0022-middleware-policy.md)).
+4. **Layout shell / Provider changes:** request a route beneath the changed layout and confirm it renders — a Provider dropped from the shell leaves a hook without context, which surfaces as a runtime error or an error boundary, not a build failure (ADR [0013](../../../docs/adr/0013-layout-shell-mount.md)).
 
-**What this stage does NOT reach.** It asserts the four points above plus the matcher and shell checks — nothing else. The `runtime-gap` lens can raise categories this stage cannot execute, chiefly **cache / revalidation** (a mutation that fails to invalidate its tags) and **retry / idempotency / breaker semantics**: both need the `adapters` layer and a backend, and ADR 0071 leaves their concrete shape to the implementation PR. Report those findings as 到達不能 rather than treating an unrun check as a pass.
+**What this stage does NOT reach.** It asserts the four points above plus the matcher and shell checks — nothing else. The `runtime-gap` lens can raise categories this stage cannot execute, chiefly **cache / revalidation** (a mutation that fails to invalidate its tags) and **retry / idempotency / breaker semantics**: both need the `adapters` layer and a backend, and ADR 0037 leaves their concrete shape to the implementation PR. Report those findings as 到達不能 rather than treating an unrun check as a pass.
 
-**There is no backend in this repository** — DB / auth / business logic belong to a separate service (ADR [0011](../../../docs/adr/0011-no-docker.md) / [0070](../../../docs/adr/0070-backend-role-separation.md)), so a Route Handler's upstream call fails unless a stub is configured. That is not a reason to skip the stage: the *failure* path is precisely what ADR 0071's error normalization owns, so assert it. What genuinely cannot be reached without a backend — a real success response, cross-subject authorization — is **stated as 到達不能 in the Step 5 report**. Never simulate it, and never report it as passing.
+**There is no backend in this repository** — DB / auth / business logic belong to a separate service (ADR [0006](../../../docs/adr/0006-no-docker.md) / [0036](../../../docs/adr/0036-backend-role-separation.md)), so a Route Handler's upstream call fails unless a stub is configured. That is not a reason to skip the stage: the *failure* path is precisely what ADR 0037's error normalization owns, so assert it. What genuinely cannot be reached without a backend — a real success response, cross-subject authorization — is **stated as 到達不能 in the Step 5 report**. Never simulate it, and never report it as passing.
 
-**Destructive guard:** a Server Action can mutate real backend state. If one is in scope and running it would write to a shared environment, confirm with the user first — ADR [0154](../../../docs/adr/0154-claude-skills-operations.md)'s 商用操作前のユーザ確認 requires it of any skill whose step reaches outside the working tree — and say what the restore path is.
+**Destructive guard:** a Server Action can mutate real backend state. If one is in scope and running it would write to a shared environment, confirm with the user first — ADR [0073](../../../docs/adr/0073-claude-skills-operations.md)'s 商用操作前のユーザ確認 requires it of any skill whose step reaches outside the working tree — and say what the restore path is.
 
 Fold any runtime-confirmed defect into the report as CONFIRMED with the build output / curl evidence.
 

@@ -37,7 +37,7 @@ It goes through `Alert`, so it has `role="alert"`. When the summary appears afte
 
 Each entry is a link so the user can move to the field with the keyboard alone. The copy itself is the link, so when read aloud, "what to fix" and "where it jumps" are the same unit.
 
-Note that WCAG 2.x AA does not require an error summary itself (the target level in ADR 0100). The basis for this component is not conformance but the practical need in forms with many fields.
+Note that WCAG 2.x AA does not require an error summary itself (the target level in ADR 0051). The basis for this component is not conformance but the practical need in forms with many fields.
 
 ## Storybook and Tests
 

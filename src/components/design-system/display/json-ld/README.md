@@ -12,7 +12,7 @@ Embeds the screen's structured data (schema.org / JSON-LD) as `<script type="app
 
 ## Use Cases
 
-A screen that wants to tell search engines its meaning (an organization, article, event and so on) passes an object built with the schema.org vocabulary. What to convey is the screen's decision, and the function that builds the object lives on the feature side ([ADR 0044](../../../../../docs/adr/0044-seo-metadata-strategy.md)).
+A screen that wants to tell search engines its meaning (an organization, article, event and so on) passes an object built with the schema.org vocabulary. What to convey is the screen's decision, and the function that builds the object lives on the feature side ([ADR 0023](../../../../../docs/adr/0023-seo-metadata-strategy.md)).
 
 It may be placed in the body rather than `<head>`. JSON-LD is read wherever it is in the document. Its reader is a search engine rather than a person, but it is still a `display` component that shows received content in readable form.
 

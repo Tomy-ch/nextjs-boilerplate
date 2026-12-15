@@ -344,7 +344,7 @@ being able to sign in makes protected-route checks read "redirected to login" as
 The endpoint's path **copies** the application-side declaration into
 [`lib/dev-session.ts`](lib/dev-session.ts). It is not imported because only the app layer may touch the
 internals of features and Route Handlers, and even if the checking side crossed that boundary, eslint's
-boundary check looks only at `src/**` ([0021](../docs/adr/0021-frontend-responsibility.md)). **Keep the copy
+boundary check looks only at `src/**` ([0008](../docs/adr/0008-frontend-responsibility.md)). **Keep the copy
 in one place.** There are several callers (`lib/test.ts` from the browser, `scripts/lighthouse/` from a host
 process), and copying separately means that when the path changes, one of them keeps sending the old
 spelling. What happens then is "it measures the screen that was redirected to login and goes green"; it
@@ -463,13 +463,13 @@ declares a container ID.
 
 **Neither has numbers or brand names written here.**
 
-- **Bands** are fixed at three by [0051](../docs/adr/0051-styling-system.md), and the boundary values are
+- **Bands** are fixed at three by [0026](../docs/adr/0026-styling-system.md), and the boundary values are
   held by the design tokens (`tokens/primitives.json`). Capture happens at **the lower edge of each band** —
   since switching happens on `min-width`, that is the first width where the band's styling applies, and if
   anything breaks it breaks there first. Only mobile has no lower edge in the tokens (the lower limit is
-  left use-case dependent by [0102](../docs/adr/0102-browser-support.md)), so its upper edge (`md - 1`) is
+  left use-case dependent by [0053](../docs/adr/0053-browser-support.md)), so its upper edge (`md - 1`) is
   captured. Assembled in [`lib/viewports.ts`](lib/viewports.ts)
-- **Engines** derive from [0102](../docs/adr/0102-browser-support.md), which adopts Next.js's default
+- **Engines** derive from [0053](../docs/adr/0053-browser-support.md), which adopts Next.js's default
   browserslist (modern browsers). Modern browsers collapse, as implementations, into three rendering
   engines, each corresponding to Playwright's `chromium` / `firefox` / `webkit`. **Only those three are
   checked; neither browser brands nor versions are.** The version is decided by the image. Declared in
@@ -553,7 +553,7 @@ reason disappears).
   a11y disablements (above) and for paths whose nonexistence is intended (the gate below). It is a shared
   shape so that exclusions do not linger, and a test fails an exclusion without a reason
 - **Screen names are limited to lowercase letters, digits and hyphens**
-  ([0028](../docs/adr/0028-naming-convention.md)). The effect is not only the naming convention — names go
+  ([0015](../docs/adr/0015-naming-convention.md)). The effect is not only the naming convention — names go
   straight into baseline image file names and into the table cells CI writes to PRs. In the former,
   separators and `..` escape the path; in the latter, backquotes and square brackets create Markdown.
   Narrowing at the entry point means nothing downstream has to filter again
@@ -694,18 +694,18 @@ The run results written to `tmp/e2e/` (traces / HTML report / server logs) are n
 
 ## Related ADRs
 
-- [0021](../docs/adr/0021-frontend-responsibility.md) — the boundary crossed when copying the application-side declaration
-- [0028](../docs/adr/0028-naming-convention.md) — the spellings allowed in screen names
-- [0043](../docs/adr/0043-middleware-policy.md) — where authentication pre-handling stands
-- [0044](../docs/adr/0044-seo-metadata-strategy.md) — conventions for the public surface (metadata / robots / sitemap / icons)
-- [0051](../docs/adr/0051-styling-system.md) — the number of bands, and the basis for stopping motion before capture
-- [0053](../docs/adr/0053-ui-component-interaction-seam.md) — focus and history of overlaid surfaces
-- [0073](../docs/adr/0073-pagination-fetch-boundary.md) — the number of items loaded appearing in the URL
-- [0079](../docs/adr/0079-auth-frontend-seam.md) — what the front end owns in authentication
-- [0090](../docs/adr/0090-testing-strategy.md) — per-layer responsibilities, and why the counterpart is pinned to a mock
-- [0091](../docs/adr/0091-test-verification-methods.md) — the perspectives only a real browser can carry
-- [0100](../docs/adr/0100-accessibility-target.md) — the conformance target (WCAG 2.x Level AA)
-- [0102](../docs/adr/0102-browser-support.md) — where the rendering engines to run come from
-- [0111](../docs/adr/0111-csp-security-headers.md) — CSP enforcement and cross-origin pre-handling
-- [0131](../docs/adr/0131-cookie-consent.md) — handling of the consent surface
-- [0153](../docs/adr/0153-ci-configuration.md) — the character set allowed on public surfaces
+- [0008](../docs/adr/0008-frontend-responsibility.md) — the boundary crossed when copying the application-side declaration
+- [0015](../docs/adr/0015-naming-convention.md) — the spellings allowed in screen names
+- [0022](../docs/adr/0022-middleware-policy.md) — where authentication pre-handling stands
+- [0023](../docs/adr/0023-seo-metadata-strategy.md) — conventions for the public surface (metadata / robots / sitemap / icons)
+- [0026](../docs/adr/0026-styling-system.md) — the number of bands, and the basis for stopping motion before capture
+- [0028](../docs/adr/0028-ui-component-interaction-seam.md) — focus and history of overlaid surfaces
+- [0039](../docs/adr/0039-pagination-fetch-boundary.md) — the number of items loaded appearing in the URL
+- [0045](../docs/adr/0045-auth-frontend-seam.md) — what the front end owns in authentication
+- [0049](../docs/adr/0049-testing-strategy.md) — per-layer responsibilities, and why the counterpart is pinned to a mock
+- [0050](../docs/adr/0050-test-verification-methods.md) — the perspectives only a real browser can carry
+- [0051](../docs/adr/0051-accessibility-target.md) — the conformance target (WCAG 2.x Level AA)
+- [0053](../docs/adr/0053-browser-support.md) — where the rendering engines to run come from
+- [0055](../docs/adr/0055-csp-security-headers.md) — CSP enforcement and cross-origin pre-handling
+- [0061](../docs/adr/0061-cookie-consent.md) — handling of the consent surface
+- [0072](../docs/adr/0072-ci-configuration.md) — the character set allowed on public surfaces

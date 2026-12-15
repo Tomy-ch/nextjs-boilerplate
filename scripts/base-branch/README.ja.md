@@ -56,6 +56,6 @@ PR が既にあるなら、その `baseRefName` が正で、こちらは PR が�
 
 ## 関連する ADR
 
-- [0150](../../docs/adr/0150-git-workflow.ja.md) — feature / bugfix の分岐元は最新の `release/vX.Y.Z`
-- [0157](../../docs/adr/0157-inspection-declaration-discipline.ja.md) — 解決できない状態を空の答えへ倒さない
-- [0159](../../docs/adr/0159-script-structure.ja.md) — エントリポイントと判定の分離
+- [0069](../../docs/adr/0069-git-workflow.ja.md) — feature / bugfix の分岐元は最新の `release/vX.Y.Z`
+- [0076](../../docs/adr/0076-inspection-declaration-discipline.ja.md) — 解決できない状態を空の答えへ倒さない
+- [0078](../../docs/adr/0078-script-structure.ja.md) — エントリポイントと判定の分離

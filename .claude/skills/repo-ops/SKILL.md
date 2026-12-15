@@ -20,7 +20,7 @@ root file, say so to the user first per `AGENTS.md`.
 
 > **Scope note.** This runbook is intentionally sparse: only the traps that genuinely exist here are
 > listed. This repository is a presentation layer with no Docker tool-runner and no DB
-> ([0011](../../../docs/adr/0011-no-docker.md)), so items about either do not belong. Add an item
+> ([0006](../../../docs/adr/0006-no-docker.md)), so items about either do not belong. Add an item
 > when a new trap bites.
 
 ## Contract
@@ -232,7 +232,7 @@ other four. Adding a sixth tool that walks the tree means adding a sixth entry.
 
 ## 7. A commit or push is rejected by a hook (lefthook)
 
-Hooks are declared in `.lefthook.yaml` (ADR 0151) and are **not** registered by `pnpm install` —
+Hooks are declared in `.lefthook.yaml` (ADR 0070) and are **not** registered by `pnpm install` —
 `pnpm exec lefthook install` must be run once after cloning. Hooks live in the common git dir, so a
 worktree inherits them; what a worktree does **not** inherit is `node_modules`, so run `pnpm install`
 in it or every hook fails with `command not found`.
@@ -240,12 +240,12 @@ in it or every hook fails with `command not found`.
 | Stage | Entry point | What it checks |
 | --- | --- | --- |
 | pre-commit | `pnpm lint:ci`; `pnpm lint:md` when `*.md` is staged; `make actionlint` when a workflow is staged | biome + ESLint + `architecture.ts` cross-check (§5); markdownlint + mermaid syntax + `.claude/**` semantics (`skill-lint`); workflow syntax + `run:` shell |
-| commit-msg | `make commitlint` | the subject against ADR 0150 |
+| commit-msg | `make commitlint` | the subject against ADR 0069 |
 | pre-push | `make test-full`; `pnpm typecheck`; `make secret-scan` | Vitest cache 無効 + カバレッジしきい値; `tsc --noEmit`; secrets in the range being pushed (**fail-closed**) |
 
 `make trivy-fs` is deliberately **not** wired into any hook (on demand only). A dependency vulnerability
 cannot be resolved by the pusher on the spot and its status changes independently of the diff, so it does
-not hold as a gate — reporting goes to the PR comment and blocking to the promotion gate (ADR 0110 3.1).
+not hold as a gate — reporting goes to the PR comment and blocking to the promotion gate (ADR 0054 3.1).
 
 Reproduce a stage by running its entry point by hand — bare, from an activated shell. The exact
 argument lists live in `.lefthook.yaml` — read them there rather than from a copy.
@@ -255,7 +255,7 @@ make secret-scan
 ```
 
 Every command in `.lefthook.yaml` is written bare — `mise exec --` is forbidden there like everywhere
-else (§2; ADR 0003 / 0151). A hook dying with `❌ <tool> が PATH にありません` while `mise ls` shows the tool
+else (§2; ADR 0003 / 0070). A hook dying with `❌ <tool> が PATH にありません` while `mise ls` shows the tool
 installed is therefore an environment report, not a hook bug: the shell that launched `git` does not have
 the activated `PATH`. Fix it at the source — `make install-tools`, then activate mise in that shell. For
 a launcher that never sources a profile (a GUI git client, an agent shell, CI), put mise's **shims**
@@ -266,7 +266,7 @@ A `secret-scan` failure is not retryable: the secret is inside the commit range 
 to come out of the history.
 
 A commit-msg failure means the subject is not `<Prefix>: <subject>` with one of the 11 prefixes of
-ADR 0150, the subject is empty, or it ends with `。`. `commitlint.config.ts` deliberately omits
+ADR 0069, the subject is empty, or it ends with `。`. `commitlint.config.ts` deliberately omits
 `type-case` — the prefixes mix `Feat` and `CI`, so no single case rule fits. Merge and revert commits
 are skipped by commitlint's default ignores.
 
@@ -334,7 +334,7 @@ the failure when only one side was edited:
 Both are fail-closed — the wrong binary never executes — but neither message names the cause, which is
 why the lint exists. The digest is checked on the restored binary as well as the downloaded one: an
 Actions cache is shared across branches and writable by anything with push access, so it is not a
-trust boundary ([0153](../../../docs/adr/0153-ci-configuration.md)).
+trust boundary ([0072](../../../docs/adr/0072-ci-configuration.md)).
 
 Tool versions inside `mise.toml` are a different job — `tools-upgrade` owns those and deliberately
 does not touch mise itself.

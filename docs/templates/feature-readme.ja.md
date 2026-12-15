@@ -100,7 +100,7 @@ components へ渡さない。
 ## テスト観点
 
 <!--
-レイヤーの宣言（`test-requirement: [feature, component, unit]`）と ADR 0090 のレイヤー別責務は再掲しない。ここへ書くのは、
+レイヤーの宣言（`test-requirement: [feature, component, unit]`）と ADR 0049 のレイヤー別責務は再掲しない。ここへ書くのは、
 この slice でしか出てこない観点だけである。
 -->
 
@@ -142,6 +142,6 @@ components へ渡さない。
 -->
 
 ```markdown
-- [0027](../../../docs/adr/0027-directory-structure.md) — 物理配置と co-location
-- [0070](../../../docs/adr/0070-backend-role-separation.md) — バックエンドとの責務線
+- [0014](../../../docs/adr/0014-directory-structure.md) — 物理配置と co-location
+- [0036](../../../docs/adr/0036-backend-role-separation.md) — バックエンドとの責務線
 ```

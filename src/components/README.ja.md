@@ -82,7 +82,7 @@ git diff --check
 観点は [docs/testing-conventions.ja.md](../../docs/testing-conventions.ja.md) と、各 README の「Storybook とテスト」が持つ。このレイヤーで揃えている形は次の 4 つである。
 
 - `vitest.config.ts` のデフォルト環境は `node` なので、レンダリングするテストは先頭に `// @vitest-environment jsdom` を置く。レンダリングを持たない `scripts/` はこの行を持たない
-- レンダリングを返す対象のテストは `vitest-axe` の `axe()` を必ず 1 件持つ（[0091](../../docs/adr/0091-test-verification-methods.ja.md)）
+- レンダリングを返す対象のテストは `vitest-axe` の `axe()` を必ず 1 件持つ（[0050](../../docs/adr/0050-test-verification-methods.ja.md)）
 - router を読むコンポーネント（`next/navigation`）は `vi.mock("next/navigation")` で現在地と遷移を差し替える。コンポーネントは取得を持たないので、レンダリングするコンポーネントのテストが `fetch` を差し替えることはない
 - 閲覧環境で表示を変えるコンポーネントは、server の出力が環境に依らないことを `renderToStaticMarkup` で固定する。`render` は hydration 後の姿しか見ないため、初回レンダリングの食い違いはそこでは見つからない
 
@@ -349,34 +349,34 @@ components/
 
 | 観点 | 判定の形 | 根拠 |
 | --- | --- | --- |
-| `forbidden: fetch` — `fetch` などの外部 IO を持たない。取得の結果は呼び出し元から props で受け取る | violation。`adapters` の import は機械が落とすので、ここで見るのはグローバルの `fetch` の呼び出し | [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（各カーネルの責務）。機械: ESLint boundaries |
-| `forbidden: config` — `config` を import せず、`process.env` を読まない | violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md) 依存マトリクス。機械: ESLint boundaries と `architecture.ts` の `NODE_RUNTIME_ACCESS` |
-| `forbidden: capabilities` — `capabilities` を import しない。runtime 能力が要る合成は feature で行う | violation | [0022](../../docs/adr/0022-capabilities-kernel.ja.md) 禁止事項。機械: ESLint boundaries |
-| `forbidden: stores` — `stores` を import しない。横断状態が要る合成は feature で行う | violation | [0023](../../docs/adr/0023-stores-kernel.ja.md) 禁止事項。機械: ESLint boundaries |
-| `forbidden: business-state` — 持てる状態は表示に必要な UI 状態（開閉・選択中の項目・通知の queue など）だけで、取得した業務データのコピーや業務の進行状態を持たない | 取得したデータを自分の状態にコピーしていれば violation。状態が UI のものか業務のものかが読み分けられないときは suggestion | [0021](../../docs/adr/0021-frontend-responsibility.ja.md)（各カーネルの責務）/ この README「受け入れないもの」 |
+| `forbidden: fetch` — `fetch` などの外部 IO を持たない。取得の結果は呼び出し元から props で受け取る | violation。`adapters` の import は機械が落とすので、ここで見るのはグローバルの `fetch` の呼び出し | [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（各カーネルの責務）。機械: ESLint boundaries |
+| `forbidden: config` — `config` を import せず、`process.env` を読まない | violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md) 依存マトリクス。機械: ESLint boundaries と `architecture.ts` の `NODE_RUNTIME_ACCESS` |
+| `forbidden: capabilities` — `capabilities` を import しない。runtime 能力が要る合成は feature で行う | violation | [0009](../../docs/adr/0009-capabilities-kernel.ja.md) 禁止事項。機械: ESLint boundaries |
+| `forbidden: stores` — `stores` を import しない。横断状態が要る合成は feature で行う | violation | [0010](../../docs/adr/0010-stores-kernel.ja.md) 禁止事項。機械: ESLint boundaries |
+| `forbidden: business-state` — 持てる状態は表示に必要な UI 状態（開閉・選択中の項目・通知の queue など）だけで、取得した業務データのコピーや業務の進行状態を持たない | 取得したデータを自分の状態にコピーしていれば violation。状態が UI のものか業務のものかが読み分けられないときは suggestion | [0008](../../docs/adr/0008-frontend-responsibility.ja.md)（各カーネルの責務）/ この README「受け入れないもの」 |
 | レイヤー（`design-system` / `patterns` / `shell` / `app-starter`）は「誰が書き換えるか」で決まり、依存は `app-starter・shell → patterns → design-system` の一方向に流れる | 逆向きの import は violation。契約を知っているコンポーネントが `app-starter` の外に居るなど、判定の順（契約 → mount 位置 → 役割の閉じ方）と置き場が合わなければ suggestion | この README「レイヤー」 |
-| 置いてあるコンポーネントは複数の feature から使われる。1 つの feature 専用の UI は feature の内側に置く | 使う feature が 1 つしか無ければ suggestion | [0021](../../docs/adr/0021-frontend-responsibility.ja.md) のカーネルが受け入れる基準 1・2 / この README「運用」 |
+| 置いてあるコンポーネントは複数の feature から使われる。1 つの feature 専用の UI は feature の内側に置く | 使う feature が 1 つしか無ければ suggestion | [0008](../../docs/adr/0008-frontend-responsibility.ja.md) のカーネルが受け入れる基準 1・2 / この README「運用」 |
 | SSR first —— `"use client"`・Radix・Portal を使うのは、native 要素では満たせない操作要件がある client island に限る | suggestion | この README「運用」/ [docs/rules.ja.md](../../docs/rules.ja.md#ui-parts) |
 | 色と余白は semantic token を通す。class の結合は `cn.ts` を通し、`clsx` / `tailwind-merge` を直に使わない | primitive token の直接利用と、`cn.ts` を通さない結合は violation | この README「運用」 |
 | focus 表示は `outline`、装飾の輪は `ring` で書き分け、境界を示す線と本文の色は「focus 表示と装飾的な輪の使い分け」の各セクションに従う | セクションが名指しで禁じている形（focus に `ring` を使う、`focus-visible:outline-2` と `outline-none` の併記、`primary` / `emphasis` を本文の色に使う）は violation | この README「focus 表示と装飾的な輪の使い分け」。文字の太さは機械: `project-rules/no-raw-font-weight` |
 | 前回値との差分で state を戻す調整はレンダリング中に行い、解放が要る資源の生成は effect に置く | 調整を effect に置いていれば violation。`set-state-in-effect` の抑止に理由が無ければ violation | この README「実装で繰り返す形」。機械: ESLint `react-hooks/no-deriving-state-in-effects` / `react-hooks/set-state-in-effect` |
-| Portal で form の外へ出る面の中の control に送信を頼らず、値は hidden input で運ぶ。局所スクロールする領域は focus 可能である | Portal の内側の control だけに `name` を置いていれば violation。`overflow-*` を持つ領域に `tabIndex` が無ければ violation | この README「実装で繰り返す形」/ [docs/rules.ja.md](../../docs/rules.ja.md#ui-parts)。a11y の残りは機械: `vitest-axe`（[0091](../../docs/adr/0091-test-verification-methods.ja.md)） |
+| Portal で form の外へ出る面の中の control に送信を頼らず、値は hidden input で運ぶ。局所スクロールする領域は focus 可能である | Portal の内側の control だけに `name` を置いていれば violation。`overflow-*` を持つ領域に `tabIndex` が無ければ violation | この README「実装で繰り返す形」/ [docs/rules.ja.md](../../docs/rules.ja.md#ui-parts)。a11y の残りは機械: `vitest-axe`（[0050](../../docs/adr/0050-test-verification-methods.ja.md)） |
 
 ## 関連する ADR
 
 コンポーネントごとの README はこのセクションを持たない。ADR への参照はこのレイヤーの README に集める。
 
-- [0021](../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。ここが `model` と `errors` だけを引く根拠
-- [0026](../../docs/adr/0026-layout-shell-mount.ja.md) — `shell/` のレイアウトシェルと Provider をどこに mount するか
-- [0027](../../docs/adr/0027-directory-structure.ja.md) — 物理配置と co-location。実装・test・story・README を 1 ディレクトリに置く形
-- [0050](../../docs/adr/0050-styling-strategy.ja.md) — Tailwind と design token、`cn()` による class の解決
-- [0051](../../docs/adr/0051-styling-system.ja.md) — token の体系・段の切り方・motion・印刷
-- [0052](../../docs/adr/0052-ui-component-policy.ja.md) — shadcn/ui を起点にする選択と、アイコンの供給元を `icon.ts` へ閉じる規約
-- [0053](../../docs/adr/0053-ui-component-interaction-seam.ja.md) — 開閉・focus・履歴など操作まわりの a11y seam
-- [0054](../../docs/adr/0054-ui-catalog-storybook.ja.md) — Storybook をカタログとして持つ運用
-- [0080](../../docs/adr/0080-error-handling.ja.md) — `app-starter` が知っているバックエンドエラーの正規化と、画面側との責務分担
-- [0091](../../docs/adr/0091-test-verification-methods.ja.md) — story と unit テストの分担、a11y 自動検査の組み込み
-- [0100](../../docs/adr/0100-accessibility-target.ja.md) — 到達すべきアクセシビリティの水準
+- [0008](../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。ここが `model` と `errors` だけを引く根拠
+- [0013](../../docs/adr/0013-layout-shell-mount.ja.md) — `shell/` のレイアウトシェルと Provider をどこに mount するか
+- [0014](../../docs/adr/0014-directory-structure.ja.md) — 物理配置と co-location。実装・test・story・README を 1 ディレクトリに置く形
+- [0025](../../docs/adr/0025-styling-strategy.ja.md) — Tailwind と design token、`cn()` による class の解決
+- [0026](../../docs/adr/0026-styling-system.ja.md) — token の体系・段の切り方・motion・印刷
+- [0027](../../docs/adr/0027-ui-component-policy.ja.md) — shadcn/ui を起点にする選択と、アイコンの供給元を `icon.ts` へ閉じる規約
+- [0028](../../docs/adr/0028-ui-component-interaction-seam.ja.md) — 開閉・focus・履歴など操作まわりの a11y seam
+- [0029](../../docs/adr/0029-ui-catalog-storybook.ja.md) — Storybook をカタログとして持つ運用
+- [0046](../../docs/adr/0046-error-handling.ja.md) — `app-starter` が知っているバックエンドエラーの正規化と、画面側との責務分担
+- [0050](../../docs/adr/0050-test-verification-methods.ja.md) — story と unit テストの分担、a11y 自動検査の組み込み
+- [0051](../../docs/adr/0051-accessibility-target.ja.md) — 到達すべきアクセシビリティの水準
 
 ## component インベントリ
 

@@ -4,7 +4,7 @@
 
 # デザインシステム
 
-design token から feature の画面コンポーネントまで、見た目を決めるものが**どう積み上がり、どのレイヤーが何を決めて何を決めないか**を通しで説明する。判断そのものは [ADR 0050](../adr/0050-styling-strategy.ja.md)〜[0055](../adr/0055-design-system-export.ja.md) が持ち、日々の禁止は [`docs/rules.md`](../rules.ja.md) の「UI コンポーネントと操作」「レイアウトと帯」が持つ。ここが持つのは、それらを読むために要る前提と、**実装を開いて初めて判る経路と落とし穴**である。
+design token から feature の画面コンポーネントまで、見た目を決めるものが**どう積み上がり、どのレイヤーが何を決めて何を決めないか**を通しで説明する。判断そのものは [ADR 0025](../adr/0025-styling-strategy.ja.md)〜[0030](../adr/0030-design-system-export.ja.md) が持ち、日々の禁止は [`docs/rules.md`](../rules.ja.md) の「UI コンポーネントと操作」「レイアウトと帯」が持つ。ここが持つのは、それらを読むために要る前提と、**実装を開いて初めて判る経路と落とし穴**である。
 
 `src/components/` の受け入れ範囲とインベントリは [`src/components/README.md`](../../src/components/README.ja.md) が正であり、ここはそれをコピーしない。食い違う場合は ADR とレイヤー README を優先する。
 
@@ -21,7 +21,7 @@ design token から feature の画面コンポーネントまで、見た目を�
 
 上から下へ、**下の段は上の段を知らず、上の段は下の段を組み合わせるだけ**である。`components` が import してよいレイヤーは `model` と `errors` に限られ（`architecture.ts`）、逆に `features` は `components` を自由に引く。`cn()` を feature が使うのはこの向きに沿っている。
 
-**コンポーネントは自分がどの系統に置かれたかを知らない。** 系統の差は semantic token の引き直しだけで完結し（[0051](../adr/0051-styling-system.ja.md)）、コンポーネント側の分岐も系統ごとのコンポーネントも存在しない。同じ理由で、コンポーネントは自分がどこに置かれるか（下端に固定か、脇に常設か）も知らない —— それは画面の判断で、[`docs/rules.md`](../rules.ja.md)「UI コンポーネントと操作」の末尾が禁じている。
+**コンポーネントは自分がどの系統に置かれたかを知らない。** 系統の差は semantic token の引き直しだけで完結し（[0026](../adr/0026-styling-system.ja.md)）、コンポーネント側の分岐も系統ごとのコンポーネントも存在しない。同じ理由で、コンポーネントは自分がどこに置かれるか（下端に固定か、脇に常設か）も知らない —— それは画面の判断で、[`docs/rules.md`](../rules.ja.md)「UI コンポーネントと操作」の末尾が禁じている。
 
 ## token —— 値の出所と、届く経路
 
@@ -64,9 +64,9 @@ SSOT は `tokens/primitives.json`（生の値）と `tokens/themes/<系統>/<配
 
 **`cn()`**（`src/components/cn.ts`）は `clsx` + `tailwind-merge` の 1 関数で、class の条件分岐と Tailwind utility の競合解決の唯一のエントリポイントである。`clsx` / `tailwind-merge` を利用側から直接 import しない。
 
-**variant** は `class-variance-authority` で書き、`<部品>.definition.ts` に置く（`button.definition.ts` の `BUTTON_VARIANT` / `BUTTON_SIZE` がその形）。レンダリングする `<部品>.tsx` は定義を import して使う。variant が表すのは**同時に成り立たない見た目**だけで、状態の有無や構造の差し替えを variant にしない（[0052](../adr/0052-ui-component-policy.ja.md)）。真偽値の props が増え始めたら、slot（`children` / `asChild`）かコンポーネントの分割へ直す合図である。
+**variant** は `class-variance-authority` で書き、`<部品>.definition.ts` に置く（`button.definition.ts` の `BUTTON_VARIANT` / `BUTTON_SIZE` がその形）。レンダリングする `<部品>.tsx` は定義を import して使う。variant が表すのは**同時に成り立たない見た目**だけで、状態の有無や構造の差し替えを variant にしない（[0027](../adr/0027-ui-component-policy.ja.md)）。真偽値の props が増え始めたら、slot（`children` / `asChild`）かコンポーネントの分割へ直す合図である。
 
-**CSS Modules** は [0050](../adr/0050-styling-strategy.ja.md) が限定許可しているが、**現在 `*.module.css` は 1 つも無い**。`src/` にある `.css` は `globals.css` と、`foundation/` の 5 つ（`scrollbar` / `typeset` / `shimmer` / `print` / `scroll-fade`）だけで、これらは module ではなく `globals.css` が import する**全域の基盤**である。「utility で書けないから CSS ファイルへ」と考えたとき、行き先は 2 つあり、意味が違う。
+**CSS Modules** は [0025](../adr/0025-styling-strategy.ja.md) が限定許可しているが、**現在 `*.module.css` は 1 つも無い**。`src/` にある `.css` は `globals.css` と、`foundation/` の 5 つ（`scrollbar` / `typeset` / `shimmer` / `print` / `scroll-fade`）だけで、これらは module ではなく `globals.css` が import する**全域の基盤**である。「utility で書けないから CSS ファイルへ」と考えたとき、行き先は 2 つあり、意味が違う。
 
 | 行き先 | 効く範囲 | 例 |
 | --- | --- | --- |
@@ -128,7 +128,7 @@ SSOT は `tokens/primitives.json`（生の値）と `tokens/themes/<系統>/<配
 
 ### 取り込んだ後
 
-上流は**参照実装であって追従先ではない**（[0052](../adr/0052-ui-component-policy.ja.md)）。所有者はこのリポジトリで、改変してよい。取り込み直後に必ず直すものは 4 つあり、いずれも放置すると browser で見るまで現れない。
+上流は**参照実装であって追従先ではない**（[0027](../adr/0027-ui-component-policy.ja.md)）。所有者はこのリポジトリで、改変してよい。取り込み直後に必ず直すものは 4 つあり、いずれも放置すると browser で見るまで現れない。
 
 | 直すもの | なぜ | 検出 |
 | --- | --- | --- |
@@ -158,7 +158,7 @@ shadcn/ui の Blocks は完成したアプリ断片で、**`components` とし�
 
 ### 上流を増やさない
 
-registry が別の headless 上流（Base UI 等）を前提にした item を配ることがある。その item は取り込まず、既に持つコンポーネントの合成か、必要な機構だけの自前実装で組む。上流を増やせるのは「今の上流をそちらへ置き換えるか」という移行判断としてだけで、併存は選ばない（[0052](../adr/0052-ui-component-policy.ja.md)）。
+registry が別の headless 上流（Base UI 等）を前提にした item を配ることがある。その item は取り込まず、既に持つコンポーネントの合成か、必要な機構だけの自前実装で組む。上流を増やせるのは「今の上流をそちらへ置き換えるか」という移行判断としてだけで、併存は選ばない（[0027](../adr/0027-ui-component-policy.ja.md)）。
 
 ## アイコン —— vendor の封じ込め
 
@@ -177,7 +177,7 @@ export { IconChevronRight as ChevronRightIcon, … } from "@tabler/icons-react";
 
 ## 重なり順のバンド
 
-z-index は token 化されていない。Tailwind の段階値だけを使い（[`docs/rules.md`](../rules.ja.md)「レイアウトと帯」）、**どの段階値がどのバンドか**は [0051](../adr/0051-styling-system.ja.md)「重なり順の帯」が持つ。ここでは、そのバンドが実装のどこに現れているかを対応させる。
+z-index は token 化されていない。Tailwind の段階値だけを使い（[`docs/rules.md`](../rules.ja.md)「レイアウトと帯」）、**どの段階値がどのバンドか**は [0026](../adr/0026-styling-system.ja.md)「重なり順の帯」が持つ。ここでは、そのバンドが実装のどこに現れているかを対応させる。
 
 | バンド | 値 | 実装での現れ方 |
 | --- | --- | --- |
@@ -194,7 +194,7 @@ z-index は token 化されていない。Tailwind の段階値だけを使い�
 
 ## カタログ（Storybook）
 
-Storybook は**コンポーネントの唯一の一覧**である（[0054](../adr/0054-ui-catalog-storybook.ja.md)）。README が責務と設計意図を叙述し、story が視覚的仕様と状態を canvas で示す —— 同じことを両方に書かない。story はコンポーネントの隣に co-locate し、`.storybook/` に置くのは設定と、コンポーネントではないインベントリ（`Tokens/` / `Icons/`）だけである。
+Storybook は**コンポーネントの唯一の一覧**である（[0029](../adr/0029-ui-catalog-storybook.ja.md)）。README が責務と設計意図を叙述し、story が視覚的仕様と状態を canvas で示す —— 同じことを両方に書かない。story はコンポーネントの隣に co-locate し、`.storybook/` に置くのは設定と、コンポーネントではないインベントリ（`Tokens/` / `Icons/`）だけである。
 
 ### sidebar とインベントリは同じ区画
 
@@ -225,11 +225,11 @@ story の `title` の先頭セグメントは台帳の `as` と一致させ、`p
 
 ### a11y はカタログで全数
 
-`axe` は visual regression と同じ digest 固定コンテナーで story 全数に掛かる（[0091](../adr/0091-test-verification-methods.ja.md)）。`addon-a11y` は手元の対話パネルであり、ゲートではない。component レイヤーの `vitest-axe` とは見えるものが違う —— jsdom には色が無いので、コントラストの実測は story レイヤーでしか出ない。
+`axe` は visual regression と同じ digest 固定コンテナーで story 全数に掛かる（[0050](../adr/0050-test-verification-methods.ja.md)）。`addon-a11y` は手元の対話パネルであり、ゲートではない。component レイヤーの `vitest-axe` とは見えるものが違う —— jsdom には色が無いので、コントラストの実測は story レイヤーでしか出ない。
 
 ## 外部への書き出し
 
-`pnpm design:bundle`（`scripts/design-bundle/`）は `tmp/design-bundle/` へ、`r/*.json`（shadcn registry 形式のコンポーネントソース）・`catalog.md`（用途・責務境界・story 名のインベントリ）・`tokens.css`（生成済み token）の 3 つを出す。送り先は script が知らず、Figma やファイルを読む assistant への配送手順は `design-export` skill が持つ（[0055](../adr/0055-design-system-export.ja.md)）。
+`pnpm design:bundle`（`scripts/design-bundle/`）は `tmp/design-bundle/` へ、`r/*.json`（shadcn registry 形式のコンポーネントソース）・`catalog.md`（用途・責務境界・story 名のインベントリ）・`tokens.css`（生成済み token）の 3 つを出す。送り先は script が知らず、Figma やファイルを読む assistant への配送手順は `design-export` skill が持つ（[0030](../adr/0030-design-system-export.ja.md)）。
 
 - `catalog.md` の用途と責務境界は各コンポーネントの README の `## Purpose` / `## Responsibility Boundaries` セクションを、story 名は `storybook-static/index.json` を読む。**index が無ければ止まる** —— story 名を空のまま出すと「story を持たないコンポーネント」が実在するように見えるため、先に `pnpm build-storybook` が要る
 - bundle は生成物で、commit しない。デザインツールの出力を repo へ書き戻す経路も無い。提案を実装するなら人が読んで決める通常の実装作業である
@@ -310,14 +310,14 @@ story 名を `storybook-static/index.json` から引くため、index が無い�
 
 ## 関連する ADR
 
-- [0050](../adr/0050-styling-strategy.ja.md) — Tailwind 主軸 / CSS Modules の限定許可 / `cn()` の置き場 / 系統の属性を Portal の出口へ置く分担
-- [0051](../adr/0051-styling-system.ja.md) — token の 2 層と 2 軸 / バンドとコンテナークエリ / モーション / 印刷 / 重なり順のバンド / 和文書体
-- [0052](../adr/0052-ui-component-policy.ja.md) — shadcn/ui の copy-in / 上流を増やさない / variant は排他の見た目だけ / アイコンの封じ込め
-- [0053](../adr/0053-ui-component-interaction-seam.ja.md) — built-in 優先 / overlay の a11y 契約と履歴 / コンポーネントが持つ状態と外から渡すもの / slot で受ける
-- [0054](../adr/0054-ui-catalog-storybook.ja.md) — Storybook をコンポーネントの唯一の一覧にする / server の無い面での差し替え / 1 コンポーネント 15 主題
-- [0055](../adr/0055-design-system-export.ja.md) — 書き出しの成果物は tool 非依存 / 依存の向きは repo → design の一本
-- [0021](../adr/0021-frontend-responsibility.ja.md) — `components` が `model` と `errors` だけを引く根拠 / 昇格ルール
-- [0026](../adr/0026-layout-shell-mount.ja.md) — `shell/` のレイアウトシェルと Provider を root layout に mount する経路
-- [0027](../adr/0027-directory-structure.ja.md) — 実装・test・story・README の co-location
-- [0091](../adr/0091-test-verification-methods.ja.md) — story 全数の a11y 検査 / visual regression の採用
-- [0100](../adr/0100-accessibility-target.ja.md) — WCAG 2.x AA。token のコントラスト目標の出所
+- [0025](../adr/0025-styling-strategy.ja.md) — Tailwind 主軸 / CSS Modules の限定許可 / `cn()` の置き場 / 系統の属性を Portal の出口へ置く分担
+- [0026](../adr/0026-styling-system.ja.md) — token の 2 層と 2 軸 / バンドとコンテナークエリ / モーション / 印刷 / 重なり順のバンド / 和文書体
+- [0027](../adr/0027-ui-component-policy.ja.md) — shadcn/ui の copy-in / 上流を増やさない / variant は排他の見た目だけ / アイコンの封じ込め
+- [0028](../adr/0028-ui-component-interaction-seam.ja.md) — built-in 優先 / overlay の a11y 契約と履歴 / コンポーネントが持つ状態と外から渡すもの / slot で受ける
+- [0029](../adr/0029-ui-catalog-storybook.ja.md) — Storybook をコンポーネントの唯一の一覧にする / server の無い面での差し替え / 1 コンポーネント 15 主題
+- [0030](../adr/0030-design-system-export.ja.md) — 書き出しの成果物は tool 非依存 / 依存の向きは repo → design の一本
+- [0008](../adr/0008-frontend-responsibility.ja.md) — `components` が `model` と `errors` だけを引く根拠 / 昇格ルール
+- [0013](../adr/0013-layout-shell-mount.ja.md) — `shell/` のレイアウトシェルと Provider を root layout に mount する経路
+- [0014](../adr/0014-directory-structure.ja.md) — 実装・test・story・README の co-location
+- [0050](../adr/0050-test-verification-methods.ja.md) — story 全数の a11y 検査 / visual regression の採用
+- [0051](../adr/0051-accessibility-target.ja.md) — WCAG 2.x AA。token のコントラスト目標の出所

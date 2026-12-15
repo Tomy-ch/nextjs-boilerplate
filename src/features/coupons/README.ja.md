@@ -117,8 +117,8 @@
 
 ## 関連する ADR
 
-- [0061](../../../docs/adr/0061-form-mutation-ux.ja.md) — 受け取りは Server Action の往復
-- [0062](../../../docs/adr/0062-form-input-validation.ja.md) — 入力の検証をどこに持つか
-- [0063](../../../docs/adr/0063-mutation-result-notification.ja.md) — 画面に留まる成功は toast で知らせる
-- [0080](../../../docs/adr/0080-error-handling.ja.md) — 取得の失敗は route の境界が受ける
-- [0027](../../../docs/adr/0027-directory-structure.ja.md) — 物理配置とコロケーション
+- [0033](../../../docs/adr/0033-form-mutation-ux.ja.md) — 受け取りは Server Action の往復
+- [0034](../../../docs/adr/0034-form-input-validation.ja.md) — 入力の検証をどこに持つか
+- [0035](../../../docs/adr/0035-mutation-result-notification.ja.md) — 画面に留まる成功は toast で知らせる
+- [0046](../../../docs/adr/0046-error-handling.ja.md) — 取得の失敗は route の境界が受ける
+- [0014](../../../docs/adr/0014-directory-structure.ja.md) — 物理配置とコロケーション

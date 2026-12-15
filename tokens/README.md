@@ -9,7 +9,7 @@ test-requirement: unit
 ## Test Responsibilities
 
 The frontmatter `test-requirement: unit` applies to the output written by [`scripts/`](scripts/README.md)
-([0090](../docs/adr/0090-testing-strategy.md)). The JSON is SSOT data and holds no decisions.
+([0049](../docs/adr/0049-testing-strategy.md)). The JSON is SSOT data and holds no decisions.
 
 ## Structure
 
@@ -38,7 +38,7 @@ The reason for a value itself can be written in that token's `$description`. It 
 
 The generated output is six blocks, family × color scheme. Selector specificity stacks up — `(0,1,0)` for `[data-surface]`, `(0,2,0)` for `:root[data-theme]`, and `(0,3,0)` where both apply — so within the same tree **a declaration that specifies both family and color scheme always wins**. The default family is emitted first for the same reason: **source order settles specificity ties, so the order is part of the generated output's meaning**.
 
-Between the two color-scheme paths, **an explicit setting beats the OS setting**. The OS-side block is applied to `:root:not([data-theme="<default>"])`, excluding documents that explicitly set the default color scheme. Non-default color schemes are limited to `screen`, and printing always uses the default color scheme ([0051](../docs/adr/0051-styling-system.md)). `@custom-variant dark` in `globals.css` holds the same trigger condition, so **when changing the condition, move both places together with the generator**.
+Between the two color-scheme paths, **an explicit setting beats the OS setting**. The OS-side block is applied to `:root:not([data-theme="<default>"])`, excluding documents that explicitly set the default color scheme. Non-default color schemes are limited to `screen`, and printing always uses the default color scheme ([0026](../docs/adr/0026-styling-system.md)). `@custom-variant dark` in `globals.css` holds the same trigger condition, so **when changing the condition, move both places together with the generator**.
 
 `color-scheme` is a declaration of the color-scheme axis, so it is emitted only on the `:root` side. Emitting it on the family side too would hold the same condition twice. Without it, scrollbars, form controls and the canvas keep their default rendering in the default color scheme even after the color scheme is switched.
 
@@ -133,7 +133,7 @@ Typefaces hold primitives by origin, and semantics hold the roles.
 | `brand` (wordmark) | Michroma | Michroma |
 | `mono` | Geist Mono | Geist Mono |
 
-**No Japanese web font is loaded** ([0051](../docs/adr/0051-styling-system.md)). A Japanese web font puts `@font-face`
+**No Japanese web font is loaded** ([0026](../docs/adr/0026-styling-system.md)). A Japanese web font puts `@font-face`
 declarations into the CSS in units of over 100, and that blocks rendering. Instead of paying that cost for body text that affects every screen,
 web fonts are kept only for Latin (the wordmark and monospace).
 
@@ -166,7 +166,7 @@ Typefaces have different weights available, so writing weight numbers into compo
 
 The difference from body (400) survives in every typeface, but any further split above it disappears in Yu Gothic. The steps are folded into one so that the system does not carry **a distinction
 components choose between but users never receive**. The difference between headings and body comes from size and
-position ([0051](../docs/adr/0051-styling-system.md)).
+position ([0026](../docs/adr/0026-styling-system.md)).
 
 Components write `font-emphasis`. **Do not specify the weight directly** — specifying a step the typeface does not have is only rounded and does not produce emphasis. `eslint-rules/no-raw-font-weight` checks this mechanically (`font-normal` is exempt, as it cancels emphasis).
 

@@ -25,7 +25,7 @@ same numbers appear whoever opens it.
 ## Aggregates are not built in the frontend
 
 **The backend has already done the composition.** If this screen held calculations spanning several fetch endpoints, the same
-metric would be defined in two places, the backend and the screen ([0070](../../../adr/0070-backend-role-separation.md)).
+metric would be defined in two places, the backend and the screen ([0036](../../../adr/0036-backend-role-separation.md)).
 
 **Neither totals nor ratios are built.** The response contains no combination that may be added together.
 
@@ -63,7 +63,7 @@ from the number, one of them reads as wrong.
 
 The `/admin` error boundary catches them. There is exactly one boundary directly beneath the layout shell, and which screen failed
 does not reach it. In production the message body is hidden and no classification reaches the boundary, so the text is generic
-regardless of classification ([0080](../../../adr/0080-error-handling.md)).
+regardless of classification ([0046](../../../adr/0046-error-handling.md)).
 
 ## Refetch Scope
 

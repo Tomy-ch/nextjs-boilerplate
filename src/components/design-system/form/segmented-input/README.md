@@ -32,7 +32,7 @@ In the SSR-first selection it is `○`. It is a client island that needs hydrati
 
 **It does no OTP validation whatsoever.** What this component takes on is only the input surface split into characters. Issuing, verifying, expiry, resending and limiting attempts of the code — the processing that makes something a "one-time password" — are all absent here. It is the same as `Input` holding no authentication responsibility even when a password is typed into it.
 
-This mix-up does happen. Reading it as an "authentication component" from its name makes it look like a component touching ADR [0079](../../../../../docs/adr/0079-auth-frontend-seam.md), which puts the authentication core out of scope, leading to the conclusion that it must not be placed here. In fact it is a plain input field also used for confirmation codes unrelated to authentication (confirming an email address or phone number, step-up confirmation for sensitive operations).
+This mix-up does happen. Reading it as an "authentication component" from its name makes it look like a component touching ADR [0045](../../../../../docs/adr/0045-auth-frontend-seam.md), which puts the authentication core out of scope, leading to the conclusion that it must not be placed here. In fact it is a plain input field also used for confirmation codes unrelated to authentication (confirming an email address or phone number, step-up confirmation for sensitive operations).
 
 **It holds no value validation, submission or resending.** The caller handles them with `value` and `onChange`. It holds no error text either; the caller shows it as `FieldError`. The caller also decides `aria-invalid`.
 

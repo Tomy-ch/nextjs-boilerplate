@@ -6,7 +6,7 @@
 
 **購読 seam は実体を持つ。** 置き場は [`src/adapters/client/stream/`](../../src/adapters/client/stream/README.ja.md) で、購読 1 本の状態機械と、それを組み立てるコンポーネント（エンベロープ・順序・カーソル・待ち時間）から成る。この文書は他の設計リファレンスと同じく実装を読んで書いた。
 
-決定そのもの —— transport は SSE、認証は BFF 発行の ticket、stream が運ぶのは event、client が前提するのは単調増加だけ、再接続は自前、mock で差し替えない —— は [ADR 0074](../adr/0074-runtime-communication-seam.ja.md) が持つ。家が `adapters/client` である理由は [ADR 0024](../adr/0024-adapters-server-client-split.ja.md)、往復側の取得と正規化は [data-fetching.md](data-fetching.ja.md)、資格情報の持ち方は [auth.md](auth.ja.md) が持つ。ここが持つのは、それらを読むために要る前提と、実体化するときに踏むものである。
+決定そのもの —— transport は SSE、認証は BFF 発行の ticket、stream が運ぶのは event、client が前提するのは単調増加だけ、再接続は自前、mock で差し替えない —— は [ADR 0040](../adr/0040-runtime-communication-seam.ja.md) が持つ。家が `adapters/client` である理由は [ADR 0011](../adr/0011-adapters-server-client-split.ja.md)、往復側の取得と正規化は [data-fetching.md](data-fetching.ja.md)、資格情報の持ち方は [auth.md](auth.ja.md) が持つ。ここが持つのは、それらを読むために要る前提と、実体化するときに踏むものである。
 
 判断に迷ったら ADR を優先する。この文書は説明であって規約ではない。
 
@@ -38,7 +38,7 @@
 | CSP の `connect-src` にバックエンドの origin を載せる箇所 | [`src/config/security-headers/security-headers.ts`](../../src/config/security-headers/security-headers.ts) |
 | status → 分類の対応（ブラウザー側） | [`src/adapters/client/http/request.ts`](../../src/adapters/client/http/request.ts) の `KIND_BY_STATUS` |
 
-React への束ねの置き場は依存表から導ける。`capabilities` と `components` は `adapters` を import できず（`architecture.ts` の `DEPENDENCIES`）、stream の生死は通信機構の状態として `adapters/client` に属する（[ADR 0022](../adr/0022-capabilities-kernel.ja.md)）。したがって hook は feature か `adapters/client` のどちらかにしか置けず、`use-media-query` と同じ `useSyncExternalStore` の形で束ねる。
+React への束ねの置き場は依存表から導ける。`capabilities` と `components` は `adapters` を import できず（`architecture.ts` の `DEPENDENCIES`）、stream の生死は通信機構の状態として `adapters/client` に属する（[ADR 0009](../adr/0009-capabilities-kernel.ja.md)）。したがって hook は feature か `adapters/client` のどちらかにしか置けず、`use-media-query` と同じ `useSyncExternalStore` の形で束ねる。
 
 ## 一連の流れ
 
@@ -94,7 +94,7 @@ sequenceDiagram
 
 ## 順序の扱い
 
-client が前提してよいのは「単位ごとに sequence が単調増加する」ことだけで、歯抜けも到達順の乱れも正常である（[ADR 0074](../adr/0074-runtime-communication-seam.ja.md)）。この前提から、整列の組み立ては次の形になる。
+client が前提してよいのは「単位ごとに sequence が単調増加する」ことだけで、歯抜けも到達順の乱れも正常である（[ADR 0040](../adr/0040-runtime-communication-seam.ja.md)）。この前提から、整列の組み立ては次の形になる。
 
 | 段 | 何をするか | 持つ状態 |
 | --- | --- | --- |
@@ -109,11 +109,11 @@ client が前提してよいのは「単位ごとに sequence が単調増加す
 
 **cursor は adapter が持ち、feature へ見せない。** 次に張り直すときの開始位置は「上へ流した最大の sequence」で、これは transport の状態である。feature が持つと、feature の数だけ再開位置の正が増える。
 
-**stream の cursor と一覧の cursor は別物である。** 一覧の cursor（[ADR 0073](../adr/0073-pagination-fetch-boundary.ja.md)）は「次のページの位置」を指す不透明な値で、URL が覚える。stream の cursor は sequence そのもので、adapter が覚える。同じ語を使うと取り違えるので、props と型には `streamCursor` のように区別できる名前を付ける。
+**stream の cursor と一覧の cursor は別物である。** 一覧の cursor（[ADR 0039](../adr/0039-pagination-fetch-boundary.ja.md)）は「次のページの位置」を指す不透明な値で、URL が覚える。stream の cursor は sequence そのもので、adapter が覚える。同じ語を使うと取り違えるので、props と型には `streamCursor` のように区別できる名前を付ける。
 
 ## 再接続の組み立て
 
-`EventSource` の組み込み再接続は使わず、adapter が自前で張り直す（[ADR 0074](../adr/0074-runtime-communication-seam.ja.md)）。状態は adapter が 1 つの機械として持つ。
+`EventSource` の組み込み再接続は使わず、adapter が自前で張り直す（[ADR 0040](../adr/0040-runtime-communication-seam.ja.md)）。状態は adapter が 1 つの機械として持つ。
 
 ```mermaid
 stateDiagram-v2
@@ -162,7 +162,7 @@ stateDiagram-v2
 
 ### `EventSource` は status を見せない
 
-`onerror` に届くのは `Event` で、応答の status も本文も無い。403 も 500 も網の断も同じ `error` である。標準が分けるのは後始末だけで、網の断なら `readyState` を `CONNECTING` に戻して組み込み再接続へ進み、200 以外の応答なら `CLOSED` に落として張り直さない（[WHATWG HTML「Server-sent events」](https://html.spec.whatwg.org/multipage/server-sent-events.html)）。どちらでも `error` の直後に `close()` するこの adapter には、その違いも届かない。判定の材料は「`open` が来たことがあるか」と「発券の往復が返した分類」だけで、上の状態機械はそれで組んである。status を読む必要が出たなら、それは `EventSource` を使わず `fetch` で SSE を読む判断であり、[ADR 0074](../adr/0074-runtime-communication-seam.ja.md) のデフォルトを外れる。
+`onerror` に届くのは `Event` で、応答の status も本文も無い。403 も 500 も網の断も同じ `error` である。標準が分けるのは後始末だけで、網の断なら `readyState` を `CONNECTING` に戻して組み込み再接続へ進み、200 以外の応答なら `CLOSED` に落として張り直さない（[WHATWG HTML「Server-sent events」](https://html.spec.whatwg.org/multipage/server-sent-events.html)）。どちらでも `error` の直後に `close()` するこの adapter には、その違いも届かない。判定の材料は「`open` が来たことがあるか」と「発券の往復が返した分類」だけで、上の状態機械はそれで組んである。status を読む必要が出たなら、それは `EventSource` を使わず `fetch` で SSE を読む判断であり、[ADR 0040](../adr/0040-runtime-communication-seam.ja.md) のデフォルトを外れる。
 
 ### `KIND_BY_STATUS` は 403 と 404 を畳まない
 
@@ -170,9 +170,9 @@ stateDiagram-v2
 
 ### `connect-src` にバックエンドの origin が要る
 
-往復はすべて同一オリジンの BFF を通るので `'self'` で足りるが、購読はブラウザーが backend へ直接開く。その origin が `connect-src` に無ければ接続はブロックされ、コンソール以外に何も出ない。購読のエンドポイントは API と同じ origin に置かれる前提で、`SecurityHeaderInputs` の `apiOrigin`（`APP_API_BASE_URL` から導く）が `connect-src` に載る（[ADR 0111](../adr/0111-csp-security-headers.ja.md)）。購読のエンドポイントを API と別の origin に置く backend へ繋ぐなら、その origin を同じ形の入力として足す。開発時は backend の origin が `localhost` の別ポートになるが、同じ入力から導かれる。
+往復はすべて同一オリジンの BFF を通るので `'self'` で足りるが、購読はブラウザーが backend へ直接開く。その origin が `connect-src` に無ければ接続はブロックされ、コンソール以外に何も出ない。購読のエンドポイントは API と同じ origin に置かれる前提で、`SecurityHeaderInputs` の `apiOrigin`（`APP_API_BASE_URL` から導く）が `connect-src` に載る（[ADR 0055](../adr/0055-csp-security-headers.ja.md)）。購読のエンドポイントを API と別の origin に置く backend へ繋ぐなら、その origin を同じ形の入力として足す。開発時は backend の origin が `localhost` の別ポートになるが、同じ入力から導かれる。
 
-`EventSource` は別 origin へ CORS の要求を出す（[WHATWG HTML「Server-sent events」](https://html.spec.whatwg.org/multipage/server-sent-events.html)）。応答にこの origin を許す `Access-Control-Allow-Origin` が無ければ、ブラウザーは接続を失敗として扱う。これは backend の応答の側で決まり、このリポジトリの CORS（BFF の応答へ付けるもの。[ADR 0111](../adr/0111-csp-security-headers.ja.md)）とは別物である。
+`EventSource` は別 origin へ CORS の要求を出す（[WHATWG HTML「Server-sent events」](https://html.spec.whatwg.org/multipage/server-sent-events.html)）。応答にこの origin を許す `Access-Control-Allow-Origin` が無ければ、ブラウザーは接続を失敗として扱う。これは backend の応答の側で決まり、このリポジトリの CORS（BFF の応答へ付けるもの。[ADR 0055](../adr/0055-csp-security-headers.ja.md)）とは別物である。
 
 ### ticket は URL に載る
 
@@ -202,7 +202,7 @@ redaction は**名前で伏せ、値の形は見ない**（[observability.md](ob
 
 ### Storybook と mock は購読を持たない
 
-`mocks/` に SSE のハンドラーは置かない（[ADR 0074](../adr/0074-runtime-communication-seam.ja.md)）。story が見せるのは購読の結果として feature が取る状態 —— 開いている / 切れている / 権限が無い / 楽観行がある —— で、それは props で与える。開発時に event を起こす手段は backend 側が持ち、このレイヤーは実 backend へ繋ぐ。
+`mocks/` に SSE のハンドラーは置かない（[ADR 0040](../adr/0040-runtime-communication-seam.ja.md)）。story が見せるのは購読の結果として feature が取る状態 —— 開いている / 切れている / 権限が無い / 楽観行がある —— で、それは props で与える。開発時に event を起こす手段は backend 側が持ち、このレイヤーは実 backend へ繋ぐ。
 
 ## バックエンド側に決めてもらうもの
 
@@ -229,13 +229,13 @@ curl -sI http://localhost:3000/ | grep -i content-security-policy | tr ';' '\n' 
 
 ## 関連する ADR
 
-- [0074](../adr/0074-runtime-communication-seam.ja.md) — 購読 seam の決定と却下。この文書の土台
-- [0024](../adr/0024-adapters-server-client-split.ja.md) — `adapters/client` が家である理由
-- [0022](../adr/0022-capabilities-kernel.ja.md) — 通信機構の状態と runtime の能力の区別
-- [0071](../adr/0071-bff-api-integration.ja.md) — 往復側の resilience と POST 冪等性の opt-in
-- [0073](../adr/0073-pagination-fetch-boundary.ja.md) — 一覧の cursor（stream の cursor と別物）
-- [0079](../adr/0079-auth-frontend-seam.ja.md) — Access Token はブラウザーに無い
-- [0080](../adr/0080-error-handling.ja.md) — 401 / 403 を再試行しない
-- [0081](../adr/0081-observability-logging.ja.md) — 名前で伏せる redaction
-- [0111](../adr/0111-csp-security-headers.ja.md) — `connect-src` のデフォルト
-- [0112](../adr/0112-data-classification-cache-boundary.ja.md) — 発券エンドポイントは user-scoped
+- [0040](../adr/0040-runtime-communication-seam.ja.md) — 購読 seam の決定と却下。この文書の土台
+- [0011](../adr/0011-adapters-server-client-split.ja.md) — `adapters/client` が家である理由
+- [0009](../adr/0009-capabilities-kernel.ja.md) — 通信機構の状態と runtime の能力の区別
+- [0037](../adr/0037-bff-api-integration.ja.md) — 往復側の resilience と POST 冪等性の opt-in
+- [0039](../adr/0039-pagination-fetch-boundary.ja.md) — 一覧の cursor（stream の cursor と別物）
+- [0045](../adr/0045-auth-frontend-seam.ja.md) — Access Token はブラウザーに無い
+- [0046](../adr/0046-error-handling.ja.md) — 401 / 403 を再試行しない
+- [0047](../adr/0047-observability-logging.ja.md) — 名前で伏せる redaction
+- [0055](../adr/0055-csp-security-headers.ja.md) — `connect-src` のデフォルト
+- [0056](../adr/0056-data-classification-cache-boundary.ja.md) — 発券エンドポイントは user-scoped

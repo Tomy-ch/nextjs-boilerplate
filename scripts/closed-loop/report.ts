@@ -133,7 +133,7 @@ export function reportTranscript(
     ...(invocations.length > 0 ? invocations : ["  なし"]),
     "",
     `一度も起動されなかったスキル: ${context.never.length} 本`,
-    "  ※ 利用の型を見ずに退役の根拠にしない（ADR 0160 決定 3）",
+    "  ※ 利用の型を見ずに退役の根拠にしない（ADR 0080 決定 3）",
   ];
 
   if (context.never.length > 0) {

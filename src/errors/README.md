@@ -17,8 +17,8 @@ The kernel of protocol-agnostic, application-wide errors that every layer can re
 
 ## What Does Not Belong Here
 
-- Protocol-derived vocabulary such as transport status, response formats and headers (the prohibitions of [0080](../../docs/adr/0080-error-handling.md))
-- Dependencies on other kernels and external packages (the dependency matrix of [0021](../../docs/adr/0021-frontend-responsibility.md))
+- Protocol-derived vocabulary such as transport status, response formats and headers (the prohibitions of [0046](../../docs/adr/0046-error-handling.md))
+- Dependencies on other kernels and external packages (the dependency matrix of [0008](../../docs/adr/0008-frontend-responsibility.md))
 - Log output (the responsibility of `logging` and the boundaries)
 
 ## Public API
@@ -67,9 +67,9 @@ Dependencies run one way, `error-kind` → `app-error` / `error-meta` → `error
 
 The classification vocabulary is built like this.
 
-- **Values are kebab-case string literals**; the type `ErrorKind` is the union of the values, and the constant `ErrorKind` is an object of the same name. `enum` is not used (`docs/rules.md#types`). The constant is checked against the type with `satisfies`, so literal information is not lost ([0029](../../docs/adr/0029-type-design-discipline.md))
+- **Values are kebab-case string literals**; the type `ErrorKind` is the union of the values, and the constant `ErrorKind` is an object of the same name. `enum` is not used (`docs/rules.md#types`). The constant is checked against the type with `satisfies`, so literal information is not lost ([0016](../../docs/adr/0016-type-design-discipline.md))
 - `errorKinds` is the array of all classifications and exists **so that boundary-side tests can exhaustively check that a table taking a classification as its key fills in every classification**. Places where a gap in the table is found by a test rather than by the type (such as mappings built with `switch`) use it when a classification is added
-- The primary key of a classification is its meaning, not the spelling of the connected service's code. The mapping between classifications and stable error codes, and the table of correspondence with HTTP status, are held by [0080](../../docs/adr/0080-error-handling.md)
+- The primary key of a classification is its meaning, not the spelling of the connected service's code. The mapping between classifications and stable error codes, and the table of correspondence with HTTP status, are held by [0046](../../docs/adr/0046-error-handling.md)
 
 ### Steps to add a classification
 
@@ -77,7 +77,7 @@ The classification vocabulary is built like this.
 2. Add a code and user-facing text to the default metadata in `error-catalog.ts`. The table is a `Record<ErrorKind, ErrorMeta>`, so type checking does not pass until it is added
 3. Add one row to the classification table in this README
 4. Fix both directions of the table, status → classification and classification → status, in each `adapters` endpoint that holds a conversion (server and client each). A gap in classification → status is found by the test that iterates `errorKinds`, but **status → classification tips any status not in the table to `INTERNAL`, so a gap silently becomes `INTERNAL`** — fix both directions at once
-5. Fix the correspondence table in [0080](../../docs/adr/0080-error-handling.md)
+5. Fix the correspondence table in [0046](../../docs/adr/0046-error-handling.md)
 
 ## Layering Classification and Metadata
 
@@ -94,8 +94,8 @@ Both classification and metadata are put on the cause chain, and **walking the c
 
 - **The catalog's text conveys only the classification.** "接続できません" ("Cannot connect") does not tell whether the destination is down or the destination is wrong. A boundary holding context known only there, such as the destination, keeps the classification and puts text on it with `withErrorMeta()`. The source of truth for text is the catalog, so replacing text, including with `withMessage()`, is limited to the boundary layer
 - `resolveErrorMeta()` returns `undefined` for an error with no classification. **Tipping an unclassified error to `INTERNAL` is the decision of the calling boundary**, written in the form `resolveErrorMeta(error) ?? getDefaultErrorMeta(ErrorKind.INTERNAL)`. A value with no classification was thrown on an unexpected path, so this layer cannot choose the form to show the user
-- `AppError` derives from `Error` and `ErrorMeta` is a class with `#private`; neither is a plain value, and **they do not cross the Server Action / RSC serialization boundary**. Before crossing, reduce them to plain values of code, text and classification with `resolveErrorMeta()` and `findAppError()`. The container returned to the screen is held by `model` ([0080](../../docs/adr/0080-error-handling.md))
-- In production, the body of an error thrown from a Server Component is hidden, and only `digest` reaches the error boundary. **The error boundary does not resolve from the error it receives; it shows the text of `getDefaultErrorMeta(ErrorKind.INTERNAL)`** ([0080](../../docs/adr/0080-error-handling.md))
+- `AppError` derives from `Error` and `ErrorMeta` is a class with `#private`; neither is a plain value, and **they do not cross the Server Action / RSC serialization boundary**. Before crossing, reduce them to plain values of code, text and classification with `resolveErrorMeta()` and `findAppError()`. The container returned to the screen is held by `model` ([0046](../../docs/adr/0046-error-handling.md))
+- In production, the body of an error thrown from a Server Component is hidden, and only `digest` reaches the error boundary. **The error boundary does not resolve from the error it receives; it shows the text of `getDefaultErrorMeta(ErrorKind.INTERNAL)`** ([0046](../../docs/adr/0046-error-handling.md))
 
 ## Replacing Secret Values
 
@@ -103,7 +103,7 @@ Both classification and metadata are put on the cause chain, and **walking the c
 
 - Secret values are deduplicated, empty strings are discarded, and **longer values are replaced first**. Replacing a short value first would leak the rest of a longer value through a partial match
 - Replacement is done by splitting and joining strings, without building a regular expression. Even if a secret value contains symbols, there is no need to think about escaping
-- **Replace before wrapping** ([0080](../../docs/adr/0080-error-handling.md)). If the raw value remains inside the chain, replacing it outside does not help: it can be read by walking the chain
+- **Replace before wrapping** ([0046](../../docs/adr/0046-error-handling.md)). If the raw value remains inside the chain, replacing it outside does not help: it can be read by walking the chain
 
 ## Usage Examples
 
@@ -136,7 +136,7 @@ This repository adopts `requestId` and `details` as additional information on ba
 
 This is this repository's default and is not common to every backend contract. If the adopting project uses `traceId` / `correlationId`, an array of `fieldErrors` objects, or another error format, change the adapter's response conversion and `ErrorMeta` to match the contract. Do not add transport-specific processing to the `errors` kernel.
 
-The catalog's codes are this repository's vocabulary, never put on the wire, and are not aligned with the spelling of the connected service ([0080](../../docs/adr/0080-error-handling.md), which defines this code vocabulary). The text is Japanese, one per classification.
+The catalog's codes are this repository's vocabulary, never put on the wire, and are not aligned with the spelling of the connected service ([0046](../../docs/adr/0046-error-handling.md), which defines this code vocabulary). The text is Japanese, one per classification.
 
 ## Boundaries
 
@@ -149,15 +149,15 @@ The catalog's codes are this repository's vocabulary, never put on the wire, and
 
 | Criterion | How It Is Judged | Basis |
 | --- | --- | --- |
-| `forbidden: http-vocabulary` — holds no HTTP status, response shape, or transport-specific vocabulary. The `adapters` boundary holds conversion from classification to status | violation. suggestion when it cannot be told from the spelling whether a number or type derives from transport | The prohibitions of [0080](../../docs/adr/0080-error-handling.md) / Boundaries in this README. Mechanical: ESLint `no-restricted-syntax` rejects identifiers `http` / `status` / `response` and `http(s)` string literals |
-| `forbidden: external-dependencies` — imports neither other kernels nor external packages | violation | [0021](../../docs/adr/0021-frontend-responsibility.md) (what each kernel is responsible for). Imports of other kernels are mechanical: ESLint boundaries. Imports of external packages are beyond the machine's reach |
+| `forbidden: http-vocabulary` — holds no HTTP status, response shape, or transport-specific vocabulary. The `adapters` boundary holds conversion from classification to status | violation. suggestion when it cannot be told from the spelling whether a number or type derives from transport | The prohibitions of [0046](../../docs/adr/0046-error-handling.md) / Boundaries in this README. Mechanical: ESLint `no-restricted-syntax` rejects identifiers `http` / `status` / `response` and `http(s)` string literals |
+| `forbidden: external-dependencies` — imports neither other kernels nor external packages | violation | [0008](../../docs/adr/0008-frontend-responsibility.md) (what each kernel is responsible for). Imports of other kernels are mechanical: ESLint boundaries. Imports of external packages are beyond the machine's reach |
 | errors itself does not output logs | violation if there is a `console` or logger call | Boundaries in this README |
-| Display codes and text are held only by the per-classification catalog, not by `AppError` and `ErrorKind` | violation if `AppError` or the classification definition has a code or text field | [0080](../../docs/adr/0080-error-handling.md) (where display codes and text live) / Resolving Display Metadata in this README |
-| Wrapping does not cut `cause` | violation if an original error is rewrapped without passing `{ cause }` | [0080](../../docs/adr/0080-error-handling.md) (the order of wrapping and replacement) / Layering Classification and Metadata in this README |
+| Display codes and text are held only by the per-classification catalog, not by `AppError` and `ErrorKind` | violation if `AppError` or the classification definition has a code or text field | [0046](../../docs/adr/0046-error-handling.md) (where display codes and text live) / Resolving Display Metadata in this README |
+| Wrapping does not cut `cause` | violation if an original error is rewrapped without passing `{ cause }` | [0046](../../docs/adr/0046-error-handling.md) (the order of wrapping and replacement) / Layering Classification and Metadata in this README |
 | Every classification has default metadata in the catalog | violation | Mechanical: the table type `Record<ErrorKind, ErrorMeta>` in `error-catalog.ts` |
 
 ## Related ADRs
 
-- [0021](../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. The line separating classification from transport
-- [0029](../../docs/adr/0029-type-design-discipline.md) — Type design that holds classifications as discriminable values
-- [0080](../../docs/adr/0080-error-handling.md) — Normalizing backend errors, and the division of responsibility with the screen side (`error.tsx` / `not-found.tsx`)
+- [0008](../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. The line separating classification from transport
+- [0016](../../docs/adr/0016-type-design-discipline.md) — Type design that holds classifications as discriminable values
+- [0046](../../docs/adr/0046-error-handling.md) — Normalizing backend errors, and the division of responsibility with the screen side (`error.tsx` / `not-found.tsx`)

@@ -16,14 +16,14 @@ The kernel that holds client hooks for browser runtime capabilities used by seve
 
 - Remote IO, server config, business state, UI, policy state
 - Hooks for behaviour tied closely to UI (focus trap / scroll lock and the like). They are UI behaviour, not runtime capabilities, so they are
-  co-located with that component ([0022](../../docs/adr/0022-capabilities-kernel.md), on composing such behaviour with its component)
+  co-located with that component ([0009](../../docs/adr/0009-capabilities-kernel.md), on composing such behaviour with its component)
 
 ## Operations
 
 - In a client-only implementation, place `"use client"` at the smallest boundary
 - A hook used by a single feature goes inside that feature
-- The shape of exporting a Provider and mounting it in the root layout is set by [0022](../../docs/adr/0022-capabilities-kernel.md) /
-  [0026](../../docs/adr/0026-layout-shell-mount.md). Whether a hook called outside its Provider throws or
+- The shape of exporting a Provider and mounting it in the root layout is set by [0009](../../docs/adr/0009-capabilities-kernel.md) /
+  [0013](../../docs/adr/0013-layout-shell-mount.md). Whether a hook called outside its Provider throws or
   becomes a no-op is decided by the hook ([`docs/rules.md`](../../docs/rules.md#layers))
 
 ### Shape of What Is Supplied
@@ -33,7 +33,7 @@ What a hook returns is decided by whether the capability is **a value that keeps
 - **A value that keeps changing** (a condition matching, connectivity, the most recent direction) is supplied with `useSyncExternalStore`.
   Place `subscribe` / `snapshot` / `serverSnapshot` as separate functions, and pair starting and ending a subscription through `subscribe`'s
   return value. Do not copy the browser's value into `useState` and track it with `useEffect` — this is React's standard shape for reading
-  an external value ([0022](../../docs/adr/0022-capabilities-kernel.md), portability),
+  an external value ([0009](../../docs/adr/0009-capabilities-kernel.md), portability),
   and the server-side initial value stands in one place, `serverSnapshot`
 - **An event that happens once** (an element became visible) is received through a callback, and the hook returns a ref to hand to the observed target. Distributing "it happened"
   as state makes each reader write an effect that watches it and a ref that holds the latest handler, and that set multiplies by
@@ -46,7 +46,7 @@ What a hook returns is decided by whether the capability is **a value that keeps
 - When deriving a direction or step from a jittery input, place a dead zone as a named constant and write its reason in the constant's doc.
   Switching at the smallest unit makes the appearance keep flipping with finger tremor or inertial rebound (e.g.
   `THRESHOLD_PX` in [`use-scroll-direction`](use-scroll-direction.ts))
-- Align the hook API with the de facto standard shape (the conventional signature) ([0022](../../docs/adr/0022-capabilities-kernel.md),
+- Align the hook API with the de facto standard shape (the conventional signature) ([0009](../../docs/adr/0009-capabilities-kernel.md),
   portability)
 
 ### Server-Side Initial Values
@@ -85,14 +85,14 @@ width or order). The display shifts at hydration by however much the initial val
 - When a width step is the condition, do not write numbers; pass the string [`model/breakpoint`](../model/breakpoint.ts) builds from
   design tokens. Write numbers on the JS side and they drift from the CSS boundaries when the steps are replaced
 - **A capability and whether what follows succeeds are separate.** Having a connection is separate from communication succeeding; the liveness of a connection is held by
-  the side that holds the connection (the subscription seam). A screen needs both ([0022](../../docs/adr/0022-capabilities-kernel.md),
+  the side that holds the connection (the subscription seam). A screen needs both ([0009](../../docs/adr/0009-capabilities-kernel.md),
   which excludes connection liveness from this kernel)
 
 ### Writing Tests
 
 **Hook tests use Vitest + React Testing Library's `render` / `act`**. `test-requirement` is
 `unit`, but anything that uses React's hook API internally can only be called through a React tree, so it cannot be verified by the same means as
-pure logic (the selection criterion is "does the subject use the hook API"; [0090](../../docs/adr/0090-testing-strategy.md)).
+pure logic (the selection criterion is "does the subject use the hook API"; [0049](../../docs/adr/0049-testing-strategy.md)).
 
 - Put `// @vitest-environment jsdom` at the top of the file. The default environment is node (`vitest.config.ts`)
 - Write a Probe component that only calls the hook, and read the return value reflected in the rendered output
@@ -121,20 +121,20 @@ pure logic (the selection criterion is "does the subject use the hook API"; [009
 
 | Criterion | How It Is Judged | Basis |
 | --- | --- | --- |
-| `forbidden: adapters` — do not import `adapters`, and hold no remote IO such as `fetch` | violation. Imports and subscription assembly (`EventSource` / `WebSocket`) are failed by the machine, so what is checked here is calls to the global `fetch` | [0022](../../docs/adr/0022-capabilities-kernel.md) prohibitions. Machine: ESLint boundaries and `no-restricted-syntax` |
-| `forbidden: components` — do not import UI components | violation | [0021](../../docs/adr/0021-frontend-responsibility.md) dependency matrix. Machine: ESLint boundaries |
-| `forbidden: stores` — do not import `stores` | violation | [0021](../../docs/adr/0021-frontend-responsibility.md) dependency matrix. Machine: ESLint boundaries |
-| `forbidden: server-config` — do not import server config (`*.server.ts`). `NEXT_PUBLIC_` public constants (`*.client.ts`) may be read | violation | [0022](../../docs/adr/0022-capabilities-kernel.md) prohibitions / [0021](../../docs/adr/0021-frontend-responsibility.md) dependency matrix. ESLint sees `config` only at layer granularity |
-| `forbidden: business-state` — hold no business state, no policy state such as consent or feature flags, and no communication-mechanism state such as subscription liveness or backoff. Hold only browser runtime capabilities | Business state is a violation. When it cannot be read whether a state is a copy of policy or communication-mechanism state, suggestion | [0022](../../docs/adr/0022-capabilities-kernel.md) prohibitions |
-| The hooks placed here are used by several features. A hook dedicated to one feature goes inside that feature | A suggestion if only one feature uses it | [0022](../../docs/adr/0022-capabilities-kernel.md) / this README, *Operations* |
+| `forbidden: adapters` — do not import `adapters`, and hold no remote IO such as `fetch` | violation. Imports and subscription assembly (`EventSource` / `WebSocket`) are failed by the machine, so what is checked here is calls to the global `fetch` | [0009](../../docs/adr/0009-capabilities-kernel.md) prohibitions. Machine: ESLint boundaries and `no-restricted-syntax` |
+| `forbidden: components` — do not import UI components | violation | [0008](../../docs/adr/0008-frontend-responsibility.md) dependency matrix. Machine: ESLint boundaries |
+| `forbidden: stores` — do not import `stores` | violation | [0008](../../docs/adr/0008-frontend-responsibility.md) dependency matrix. Machine: ESLint boundaries |
+| `forbidden: server-config` — do not import server config (`*.server.ts`). `NEXT_PUBLIC_` public constants (`*.client.ts`) may be read | violation | [0009](../../docs/adr/0009-capabilities-kernel.md) prohibitions / [0008](../../docs/adr/0008-frontend-responsibility.md) dependency matrix. ESLint sees `config` only at layer granularity |
+| `forbidden: business-state` — hold no business state, no policy state such as consent or feature flags, and no communication-mechanism state such as subscription liveness or backoff. Hold only browser runtime capabilities | Business state is a violation. When it cannot be read whether a state is a copy of policy or communication-mechanism state, suggestion | [0009](../../docs/adr/0009-capabilities-kernel.md) prohibitions |
+| The hooks placed here are used by several features. A hook dedicated to one feature goes inside that feature | A suggestion if only one feature uses it | [0009](../../docs/adr/0009-capabilities-kernel.md) / this README, *Operations* |
 | For a capability with no value on the server, the server-side initial value is written in the hook's doc | A violation if not written. A suggestion if there is no test pinning it with `renderToStaticMarkup` | This README, *Server-Side Initial Values* / *Writing Tests* |
 | A value that keeps changing is supplied with `useSyncExternalStore`, naming `serverSnapshot` | A suggestion for the shape that copies a browser value into `useState` and tracks it with `useEffect` | This README, *Shape of What Is Supplied* |
 | A hook that subscribes returns the unsubscription, and a test pins it | A violation if there is no unsubscription. A suggestion if no test pins it | This README, *How Subscriptions Are Held* / *Writing Tests* |
 
 ## Related ADRs
 
-- [0021](../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries
-- [0022](../../docs/adr/0022-capabilities-kernel.md) — The scope this kernel takes on, and the line that keeps single-feature hooks from being promoted
-- [0026](../../docs/adr/0026-layout-shell-mount.md) — The exception for thinly mounting Providers in the root layout
-- [0040](../../docs/adr/0040-routing-rendering-strategy.md) — How Server / Client Components are split, and where `"use client"` goes
-- [0090](../../docs/adr/0090-testing-strategy.md) — What tests each layer is responsible for, and co-location
+- [0008](../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries
+- [0009](../../docs/adr/0009-capabilities-kernel.md) — The scope this kernel takes on, and the line that keeps single-feature hooks from being promoted
+- [0013](../../docs/adr/0013-layout-shell-mount.md) — The exception for thinly mounting Providers in the root layout
+- [0019](../../docs/adr/0019-routing-rendering-strategy.md) — How Server / Client Components are split, and where `"use client"` goes
+- [0049](../../docs/adr/0049-testing-strategy.md) — What tests each layer is responsible for, and co-location

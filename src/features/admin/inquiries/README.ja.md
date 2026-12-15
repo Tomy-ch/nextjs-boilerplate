@@ -7,7 +7,7 @@
 届いた問い合わせを見比べ、1 件に回答する画面スライスです
 （`/admin/inquiries` と `/admin/inquiries/[inquiryId]`）。
 
-**import の上限はここが宣言しません。** 境界を宣言するのは要素の根で、このディレクトリを含む要素の根は [`admin/`](../README.ja.md) です（[0021](../../../../docs/adr/0021-frontend-responsibility.ja.md)）。
+**import の上限はここが宣言しません。** 境界を宣言するのは要素の根で、このディレクトリを含む要素の根は [`admin/`](../README.ja.md) です（[0008](../../../../docs/adr/0008-frontend-responsibility.ja.md)）。
 
 ## 受け入れるもの
 
@@ -142,7 +142,7 @@
 
 ## 関連する ADR
 
-- [0074](../../../../docs/adr/0074-runtime-communication-seam.ja.md) — 購読 seam の契約
-- [0073](../../../../docs/adr/0073-pagination-fetch-boundary.ja.md) — cursor 方式のページ送り
-- [0061](../../../../docs/adr/0061-form-mutation-ux.ja.md) — 送信は Server Action の往復
-- [0070](../../../../docs/adr/0070-backend-role-separation.ja.md) — バックエンドとの責務線
+- [0040](../../../../docs/adr/0040-runtime-communication-seam.ja.md) — 購読 seam の契約
+- [0039](../../../../docs/adr/0039-pagination-fetch-boundary.ja.md) — cursor 方式のページ送り
+- [0033](../../../../docs/adr/0033-form-mutation-ux.ja.md) — 送信は Server Action の往復
+- [0036](../../../../docs/adr/0036-backend-role-separation.ja.md) — バックエンドとの責務線

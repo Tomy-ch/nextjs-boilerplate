@@ -206,22 +206,22 @@
 
 ## 関連する ADR
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。他 feature へ貸す操作のエンドポイントを `facade/` に出す
-- [0023](../../../docs/adr/0023-stores-kernel.ja.md) — client 状態カーネルの受入基準。コピーを `stores` へ置かない線
-- [0026](../../../docs/adr/0026-layout-shell-mount.ja.md) — シェルと Provider の据え付け。どの画面からも同じ場所に出る mount
-- [0027](../../../docs/adr/0027-directory-structure.ja.md) — 物理配置と co-location。画面が 1 つなら画面ディレクトリを省く
-- [0029](../../../docs/adr/0029-type-design-discipline.ja.md) — 判別可能 union と境界での parse。送信内容の解き方
-- [0040](../../../docs/adr/0040-routing-rendering-strategy.ja.md) — レンダリング戦略。`<Suspense>` 境界を待つものの単位で置く
-- [0041](../../../docs/adr/0041-cache-components-decision.ja.md) — Cache Components（PPR）の可否。静的なシェルを保つ条件
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。引き出し・つまみ・取り消しのシーム
-- [0054](../../../docs/adr/0054-ui-catalog-storybook.ja.md) — カタログの方針。Server Action の差し替え
-- [0060](../../../docs/adr/0060-state-management.ja.md) — 状態の置き場。server / client の線引き
-- [0061](../../../docs/adr/0061-form-mutation-ux.ja.md) — `<form action>` + Server Action の正機構
-- [0063](../../../docs/adr/0063-mutation-result-notification.ja.md) — 送信結果の伝え方。inline / toast / redirect の使い分け
-- [0070](../../../docs/adr/0070-backend-role-separation.ja.md) — バックエンドとの責務線。金額と可否の判定を画面で決めない
-- [0079](../../../docs/adr/0079-auth-frontend-seam.ja.md) — 認証の前面のシーム。ゲストのカートの引き継ぎが起きる場所
-- [0080](../../../docs/adr/0080-error-handling.ja.md) — エラーの扱い。外枠で投げない、部分エラーで全体を落とさない
-- [0091](../../../docs/adr/0091-test-verification-methods.ja.md) — 検証の方法。async RSC の置き場
-- [0100](../../../docs/adr/0100-accessibility-target.ja.md) — アクセシビリティの目標水準
-- [0101](../../../docs/adr/0101-performance-budget.ja.md) — 性能予算。client のバンドルに何を載せるか
-- [0120](../../../docs/adr/0120-locale-aware-formatting.ja.md) — 日付・数値の書式
+- [0008](../../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。他 feature へ貸す操作のエンドポイントを `facade/` に出す
+- [0010](../../../docs/adr/0010-stores-kernel.ja.md) — client 状態カーネルの受入基準。コピーを `stores` へ置かない線
+- [0013](../../../docs/adr/0013-layout-shell-mount.ja.md) — シェルと Provider の据え付け。どの画面からも同じ場所に出る mount
+- [0014](../../../docs/adr/0014-directory-structure.ja.md) — 物理配置と co-location。画面が 1 つなら画面ディレクトリを省く
+- [0016](../../../docs/adr/0016-type-design-discipline.ja.md) — 判別可能 union と境界での parse。送信内容の解き方
+- [0019](../../../docs/adr/0019-routing-rendering-strategy.ja.md) — レンダリング戦略。`<Suspense>` 境界を待つものの単位で置く
+- [0020](../../../docs/adr/0020-cache-components-decision.ja.md) — Cache Components（PPR）の可否。静的なシェルを保つ条件
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。引き出し・つまみ・取り消しのシーム
+- [0029](../../../docs/adr/0029-ui-catalog-storybook.ja.md) — カタログの方針。Server Action の差し替え
+- [0032](../../../docs/adr/0032-state-management.ja.md) — 状態の置き場。server / client の線引き
+- [0033](../../../docs/adr/0033-form-mutation-ux.ja.md) — `<form action>` + Server Action の正機構
+- [0035](../../../docs/adr/0035-mutation-result-notification.ja.md) — 送信結果の伝え方。inline / toast / redirect の使い分け
+- [0036](../../../docs/adr/0036-backend-role-separation.ja.md) — バックエンドとの責務線。金額と可否の判定を画面で決めない
+- [0045](../../../docs/adr/0045-auth-frontend-seam.ja.md) — 認証の前面のシーム。ゲストのカートの引き継ぎが起きる場所
+- [0046](../../../docs/adr/0046-error-handling.ja.md) — エラーの扱い。外枠で投げない、部分エラーで全体を落とさない
+- [0050](../../../docs/adr/0050-test-verification-methods.ja.md) — 検証の方法。async RSC の置き場
+- [0051](../../../docs/adr/0051-accessibility-target.ja.md) — アクセシビリティの目標水準
+- [0052](../../../docs/adr/0052-performance-budget.ja.md) — 性能予算。client のバンドルに何を載せるか
+- [0058](../../../docs/adr/0058-locale-aware-formatting.ja.md) — 日付・数値の書式

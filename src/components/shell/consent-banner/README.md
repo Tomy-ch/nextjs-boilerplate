@@ -14,7 +14,7 @@ A surface that keeps asking whether cookies may be used for optional purposes un
 
 ## Use Cases
 
-Place it once in the layout shell. It goes in the root layout; the supplying side ([0031](../../../../docs/adr/0031-policy-state-supply.md)) owns the decision of whether to ask and the storage of the chosen intent.
+Place it once in the layout shell. It goes in the root layout; the supplying side ([0018](../../../../docs/adr/0018-policy-state-supply.md)) owns the decision of whether to ask and the storage of the chosen intent.
 
 **This component does not read the consent state.** It only renders `open` as passed, so it behaves the same in Storybook and on the screen of a user who has not chosen yet.
 

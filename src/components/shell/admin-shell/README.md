@@ -18,7 +18,7 @@ Builds the outer frame of admin screens. It groups the side navigation list, the
 
 ## Use Cases
 
-Use it once, in the layout of the admin route group. Where the layout shell is mounted is decided by [0026](../../../../docs/adr/0026-layout-shell-mount.md).
+Use it once, in the layout of the admin route group. Where the layout shell is mounted is decided by [0013](../../../../docs/adr/0013-layout-shell-mount.md).
 
 The hierarchy down to the current location is passed to `breadcrumb`. The layout shell owns the position; the passing side builds the contents.
 

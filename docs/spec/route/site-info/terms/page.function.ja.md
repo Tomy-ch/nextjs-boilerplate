@@ -9,7 +9,7 @@
 ## レンダリング
 
 **build 時に固める。** 取得を持たず、内容が変わるのはコードを書き換えたときだけである
-（[0041](../../../../adr/0041-cache-components-decision.ja.md)）。レイアウトシェルも何も読まない
+（[0020](../../../../adr/0020-cache-components-decision.ja.md)）。レイアウトシェルも何も読まない
 （[`../layout.function.md`](../layout.function.ja.md)）。
 
 ## 認可

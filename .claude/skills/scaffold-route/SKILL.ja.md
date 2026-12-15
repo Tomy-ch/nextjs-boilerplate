@@ -7,7 +7,7 @@
 画面ではなく入口である `app` の element を 1 つ置き、`app` の監査が何も挙げない形にする。
 
 `app` は権限の違う element をいくつも持ち、element はパスとファイル名の組で決まる
-（[ADR 0025](../../../docs/adr/0025-app-layer-elements.ja.md)）。このスキルが扱うのは、要求を木の残りへ運ぶ 2 つ
+（[ADR 0012](../../../docs/adr/0012-app-layer-elements.ja.md)）。このスキルが扱うのは、要求を木の残りへ運ぶ 2 つ
 —— **Route Handler** と **`app` 側の Server Action** —— である。`pnpm gen` はどちらの kind も持たないので、
 置き場はここで README から導く —— そして最初に導くのは、その element がそもそも要るかどうかである。
 
@@ -22,7 +22,7 @@
 ## このスキルを使わないとき
 
 - **route segment**（`page.tsx` / `layout.tsx` / `loading.tsx` / `error.tsx`） —— 画面は見た目を確定させ、仕様書を
-  伴う（[ADR 0143](../../../docs/adr/0143-spec-driven-development.ja.md)）。その順序は `new-feature` が持つ。
+  伴う（[ADR 0065](../../../docs/adr/0065-spec-driven-development.ja.md)）。その順序は `new-feature` が持つ。
 - **主体の断言が要らない Server Action** —— feature に留まり
   （`src/features/<name>/<screen>/actions.ts`）、feature の書き手が書く。どちらかは Step 1 が決める。
 - **metadata ファイル**（`sitemap.ts` / `robots.ts` / 画像） —— 権限の違う別の element である。
@@ -35,7 +35,7 @@
 
 | 出所 | そこが決めるもの |
 | --- | --- |
-| [ADR 0025](../../../docs/adr/0025-app-layer-elements.ja.md) | element の表 —— どのファイルがどの element か、それぞれが何を import してよいか、どの行を機械が強制するか |
+| [ADR 0012](../../../docs/adr/0012-app-layer-elements.ja.md) | element の表 —— どのファイルがどの element か、それぞれが何を import してよいか、どの行を機械が強制するか |
 | `src/app/README.md` の frontmatter / `## Operations` / `## Audit Criteria` | `forbidden` タグ、各 element がどの `test-requirement` で検証されるか、element が満たすべき行 |
 | `src/app/api/README.md` | Route Handler が受け入れるものと断るもの、失敗の応答をどこで組むか |
 | `architecture.ts` の `APP_ELEMENTS` | 境界検査が element ごとに掛ける import の制限 |
@@ -56,13 +56,13 @@
 
 ## Step 1. element が要るか、どれかを決める
 
-ADR 0025、`src/app/README.md`、`src/app/api/README.md` を通読し、Server Action について `docs/playbook.md`
+ADR 0012、`src/app/README.md`、`src/app/api/README.md` を通読し、Server Action について `docs/playbook.md`
 の逆引きの行を読む。
 
 - **Route Handler**: `src/app/api/README.md` が handler の受け入れるものを挙げている。データが要るだけの
   server レンダリングの画面は feature から adapter を呼び、handler を要さない。受け入れる場合のどれにも当たらない
   なら、そう言って止まる。
-- **Server Action**: ADR 0025 は、主体の断言が要るかで住処を決める。要らないなら feature に属する ——
+- **Server Action**: ADR 0012 は、主体の断言が要るかで住処を決める。要らないなら feature に属する ——
   そう言って止まる。`scaffold-slice` はそれを feature の段へ渡す。
 - **このスキル経由で route segment を求められた**: 止まって `new-feature` を指す。
 
@@ -126,7 +126,7 @@ README の欠け。commit しない。
 
 ## 制約
 
-- ✅ element が要るかを ADR 0025 と README から決め、要らなければ止まる
+- ✅ element が要るかを ADR 0012 と README から決め、要らなければ止まる
 - ✅ 計画で当てはまる `## Audit Criteria` の全行に答え、書く前に計画を確認する
 - ✅ export する `app` 側の各 action の内側で主体を断言する
 - ✅ Route Handler には `scaffold-integration-test` を連鎖させる
@@ -139,7 +139,7 @@ README の欠け。commit しない。
 ## チェックリスト
 
 - [ ] element・route のパス・adapter の関数・呼び手を決めた
-- [ ] 要否と住処を ADR 0025 / README から決めた。要らなければ止まった
+- [ ] 要否と住処を ADR 0012 / README から決めた。要らなければ止まった
 - [ ] 計画が当てはまる監査の全行に答えている。外した行を名指した。README の欠けを報告した。計画を確認した
 - [ ] コメント無しで element を書いた。export する各 action で主体を断言した
 - [ ] 境界の変化を報告で名指した

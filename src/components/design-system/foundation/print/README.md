@@ -4,7 +4,7 @@
 
 The CSS foundation that sets the layout of output to paper and its substitute (saving as PDF). It exports no React component.
 
-The extension points (the `print:` variant / `@media print`) are set by ADR [0051](../../../../../docs/adr/0051-styling-system.md), and this foundation is their minimal implementation.
+The extension points (the `print:` variant / `@media print`) are set by ADR [0026](../../../../../docs/adr/0026-styling-system.md), and this foundation is their minimal implementation.
 
 ## What It Holds
 
@@ -42,7 +42,7 @@ Apply `print-color-keep` **only to surfaces where the color itself carries infor
 
 It does not own what to print. The structure of the screen, the business content and running the print (`window.print()`) are all outside it.
 
-Building a PDF on the server is the backend's responsibility (ADR [0070](../../../../../docs/adr/0070-backend-role-separation.md)). What this covers stops at producing printable HTML and CSS; everything beyond that is cut off as a boundary.
+Building a PDF on the server is the backend's responsibility (ADR [0036](../../../../../docs/adr/0036-backend-role-separation.md)). What this covers stops at producing printable HTML and CSS; everything beyond that is cut off as a boundary.
 
 ## Color Scheme
 

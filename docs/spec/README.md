@@ -41,7 +41,7 @@ so their promises are held by the specification of the screen the slot is insert
 `route/<group>/<segment>/page.screen.md`).
 
 **Development-only routes have specifications too.** `page.dev.tsx` is excluded from the build
-([0113](../adr/0113-development-access-surface.md)), but **being excluded from the build and having no promises are
+([0057](../adr/0057-development-access-surface.md)), but **being excluded from the build and having no promises are
 different things**. Placement is mirrored the same way as the others.
 
 **A layout's specification applies to everything beneath it.** Promises that span screens (state the outer frame supplies, how authentication is handled,
@@ -99,7 +99,7 @@ yet" and "there is none".
 <!-- sample:replace-end -->
 
 **This inventory is the list of screens.** The promises of screens are held here, and no other document holds them in its place
-([0143](../adr/0143-spec-driven-development.md)).
+([0065](../adr/0065-spec-driven-development.md)).
 
 **Settling the specification first is not required.** It can be written only after the look is settled, so in the order of screen implementation
 ([`playbook.md`](../playbook.md)) it comes after the story review passes. However,

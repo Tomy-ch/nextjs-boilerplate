@@ -50,7 +50,7 @@ Save the current HEAD commit hash as `ORIGINAL_HEAD`. This is the rollback targe
 
 Bail out (do not commit) if any of the following:
 
-- Current branch matches `^(production|develop|staging|release/.+|hotfix/.+)$`. Per `AGENTS.md` git rules ([0150](../../../docs/adr/0150-git-workflow.md)), never commit to protected branches. Inform the user and ask them to create a feature branch first (e.g., `feature/<issue-or-topic>`).
+- Current branch matches `^(production|develop|staging|release/.+|hotfix/.+)$`. Per `AGENTS.md` git rules ([0069](../../../docs/adr/0069-git-workflow.md)), never commit to protected branches. Inform the user and ask them to create a feature branch first (e.g., `feature/<issue-or-topic>`).
 - Both staged and unstaged porcelain outputs are empty. Tell the user there is nothing to commit and stop.
 - Any of `MERGE_HEAD` / `CHERRY_PICK_HEAD` / `REBASE_HEAD` is set. The repository is mid-operation; ask the user to resolve that first.
 
@@ -108,10 +108,10 @@ git diff --name-only
 Treat the following as **rider files** — they never form their own commit, but ride along with the source change that produced them:
 
 - Lockfile: `pnpm-lock.yaml` rides with the `package.json` change that produced it ([0001](../../../docs/adr/0001-package-manager.md) — the lockfile must be committed, never on its own)
-- Generated API artifacts: `src/adapters/gen/**` and the imported `openapi.gen.yaml` ([0072](../../../docs/adr/0072-api-type-generation.md) — do-not-edit, regenerated from the backend spec) <!-- skill-lint-ignore -->
+- Generated API artifacts: `src/adapters/gen/**` and the imported `openapi.gen.yaml` ([0038](../../../docs/adr/0038-api-type-generation.md) — do-not-edit, regenerated from the backend spec) <!-- skill-lint-ignore -->
 - Next.js-managed types: `next-env.d.ts`
 
-Some of these paths do not exist yet (the generation pipeline lands with [0072](../../../docs/adr/0072-api-type-generation.md)'s implementation PR). Treat an absent path as "no rider", not as an error.
+Some of these paths do not exist yet (the generation pipeline lands with [0038](../../../docs/adr/0038-api-type-generation.md)'s implementation PR). Treat an absent path as "no rider", not as an error.
 
 ## Step 3. Prefix Reference
 
@@ -190,7 +190,7 @@ Confirm the proposal via `AskUserQuestion`:
 - Question: 「提案したコミット分割でよいですか？」
 - Options: 「この提案で進める」 / 「修正したい箇所を指摘する」
 
-**When an invoking skill passes the answer** ([0154](../../../docs/adr/0154-claude-skills-operations.md)):
+**When an invoking skill passes the answer** ([0073](../../../docs/adr/0073-claude-skills-operations.md)):
 
 - **Pre-answered**: this grouping confirmation, by a grouping the user approved verbatim earlier in the same run — only when it names exactly the files Step 2 found. A file it misses, or one no longer changed, means the approval was of another diff: ask.
 - **Always asked**: the merged-PR check (Step 1) and the error-recovery question (Step 5) — both read runtime state that did not exist when the user answered.
@@ -220,7 +220,7 @@ EOF
 ### Commit message rules
 
 - **Title**: `<Prefix>: <Japanese title>`, aim for 50 characters or fewer.
-- **Body**: Optional. If present, leave one blank line after the title and wrap around 72 characters. Prefer "why" over "what". **What the body carries is the change's background, never the run's footsteps** — 「前は壊れていた」/「〜を直した」 is already in the diff, and when it points at a state this same pull request produced, that fact never happened as far as the base is concerned. Write the post-change present tense: what stands now, and why it takes that shape ([`docs/rules.md#workflow`](../../../docs/rules.md#workflow) / [0150](../../../docs/adr/0150-git-workflow.md)).
+- **Body**: Optional. If present, leave one blank line after the title and wrap around 72 characters. Prefer "why" over "what". **What the body carries is the change's background, never the run's footsteps** — 「前は壊れていた」/「〜を直した」 is already in the diff, and when it points at a state this same pull request produced, that fact never happened as far as the base is concerned. Write the post-change present tense: what stands now, and why it takes that shape ([`docs/rules.md#workflow`](../../../docs/rules.md#workflow) / [0069](../../../docs/adr/0069-git-workflow.md)).
 - **Language**: Japanese (per the output rule in `AGENTS.md`).
 - **`Co-Authored-By` footer**: Required, in the form `Co-Authored-By: <running model name> <noreply@anthropic.com>` — e.g. `Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>`. Use the identifier of the model actually producing the commit, as given by the environment. Do not copy a model name hardcoded in this document: it goes stale at every model release, and a wrong name misattributes the commit.
 - **`Refs:` footer (review-applied commits only)**: when a commit applies a finding from `full-apply` / `impl-review` / `code-review`, add a `Refs: tmp/reviews/mod_*.md (<severity>)` line in the footer so the commit links to the finding. Omit it for ordinary commits.

@@ -41,7 +41,7 @@ takes the shortest path. Steps not yet reached cannot be pressed.
 before sending.
 
 **Error messages are shown under a different condition.** They appear when focus leaves, and while focus is on the field they only act
-in the direction of hiding the display ([0062](../../../../adr/0062-form-input-validation.md)). Turning every empty field red right
+in the direction of hiding the display ([0034](../../../../adr/0034-form-input-validation.md)). Turning every empty field red right
 after opening tells someone who has done nothing yet that they are at fault.
 
 The action that moves from the address step to confirmation names its destination. It means more than one more step — that input is

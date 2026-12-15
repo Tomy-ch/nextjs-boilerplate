@@ -10,7 +10,7 @@
 
 - 選択状態、ウィザード、グローバル UI トグルなどの横断 client 状態
 - ポリシー状態のうち、**初回レンダリングより前に同期で要り、かつ反応的**なもの。この 2 条件が揃う値は、生の
-  読み書きごとここが持つ（[0031](../../docs/adr/0031-policy-state-supply.ja.md) が定める、そうした値の置き場の決まり方）
+  読み書きごとここが持つ（[0018](../../docs/adr/0018-policy-state-supply.ja.md) が定める、そうした値の置き場の決まり方）
 
 ## 受け入れないもの
 
@@ -35,12 +35,12 @@
 - client-only の実装では `"use client"` を最小の境界に置く
 - 単一 feature の状態は feature 内の local state に留める
 - `create` が返す store は module に 1 つで、Provider を要しない。Provider を要する形を採るなら、その
-  mount 位置は [0026](../../docs/adr/0026-layout-shell-mount.ja.md) が定める
+  mount 位置は [0013](../../docs/adr/0013-layout-shell-mount.ja.md) が定める
 
 ### store の形
 
 - 1 ファイル 1 store。ファイルは `<対象>-store.ts`、型は `<対象>Store`、hook は `use<対象>Store`。テストは
-  隣に `<対象>-store.test.ts`（DOM に触るなら `.tsx`）を置く（[0027](../../docs/adr/0027-directory-structure.ja.md)
+  隣に `<対象>-store.test.ts`（DOM に触るなら `.tsx`）を置く（[0014](../../docs/adr/0014-directory-structure.ja.md)
   のフラット共置）。`pnpm gen` に store の種類は無い（`feature` / `component` / `adapter` のみ）ので手で置く
 - `create<State>()` の初期化子に、初期値と更新の操作を一緒に置く。操作は state の一部として持ち、読む側に
   `setState` を直接叩かせない —— 更新のエントリポイントが store の中に揃う
@@ -55,7 +55,7 @@
 
 - **持つのは要求で、見せ方ではない。**「中身を見たい」を持ち、drawer で本文へ被せるかサイドバーを出すかは、
   幅を知っているコンテナーが決める。見せ方を store に持つと、コンテナーが変わるたびに store が変わる
-- サーバーが所有する値のコピーは持たない（[0023](../../docs/adr/0023-stores-kernel.ja.md)）。**持ちそうに見えるものほど、
+- サーバーが所有する値のコピーは持たない（[0010](../../docs/adr/0010-stores-kernel.ja.md)）。**持ちそうに見えるものほど、
   持たないことを doc に書く** —— 開閉を持つ store が中身を持たない、のように
 - **寿命を doc に書く**: リロードをまたぐか、またぐなら保存先はどこか。またぐ store は次項の初期値の制約に掛かる
 
@@ -68,7 +68,7 @@
   [`model/consent`](../model/consent.ts) の `ConsentState`）。読み終えたかを見てから読み、2 度目の mount で
   読み直さない。以後の書き換えは書き込む関数だけが行う
 - 帰結として、サーバーはその値を知らないので、**値に依る面は読み取りの後に現れる**。知らないまま出すか、知るまで
-  待つかのどちらかしかない。サーバー側で読まない根拠は [0131](../../docs/adr/0131-cookie-consent.ja.md) が持つ
+  待つかのどちらかしかない。サーバー側で読まない根拠は [0061](../../docs/adr/0061-cookie-consent.ja.md) が持つ
 - **Zustand の hook のサーバー側スナップショットは `getInitialState()`** で、読み終えた後も初期値を返す。Cache
   Components の下ではダイナミックホールが届いた時点で subtree の hydration がもう一度走り、そのとき server snapshot が読まれて
   「まだ読んでいない」へ巻き戻る —— 出した面が一度消えて開き直り、その消失が layout shift として数えられる。
@@ -116,7 +116,7 @@
 
 ### 追加のしかた
 
-1. 昇格基準を確かめる —— 2 つ以上の feature が読み書きするか、[0031](../../docs/adr/0031-policy-state-supply.ja.md)
+1. 昇格基準を確かめる —— 2 つ以上の feature が読み書きするか、[0018](../../docs/adr/0018-policy-state-supply.ja.md)
    の 2 条件が揃うか。どちらでもなければ feature 内の local state
 2. `<対象>-store.ts` を作り、`"use client"` を置く
 3. 型・初期値・操作を書く。doc に「持たないコピー」「寿命」、ブラウザーでしか読めない値があればその読み取りの時点を書く
@@ -127,24 +127,24 @@
 
 | 観点 | 判定の形 | 根拠 |
 | --- | --- | --- |
-| `forbidden: adapters` — `adapters` を import せず、`fetch` などの remote IO を持たない。server state は RSC と `adapters` が持つ | violation。import は機械が落とすので、ここで見るのはグローバルの `fetch` の呼び出し | [0023](../../docs/adr/0023-stores-kernel.ja.md) の禁止事項。機械: ESLint boundaries |
-| `forbidden: components` — UI コンポーネントを import せず、UI マークアップを持たない | violation | [0023](../../docs/adr/0023-stores-kernel.ja.md) の禁止事項。機械: ESLint boundaries と `project-rules/no-markup-outside-ui-layers` |
-| `forbidden: capabilities` — `capabilities` を import しない | violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md) の依存マトリクス。機械: ESLint boundaries |
-| `forbidden: server-config` — server config（`*.server.ts`）を import せず、secret を持たない。`NEXT_PUBLIC_` の公開定数（`*.client.ts`）は読んでよい | violation | [0023](../../docs/adr/0023-stores-kernel.ja.md) の禁止事項 / [0021](../../docs/adr/0021-frontend-responsibility.ja.md) の依存マトリクス。ESLint は `config` をレイヤーの粒度でしか見ない |
-| `forbidden: business-logic` — 業務ロジックを持たない。持つのは横断する client 状態とその更新だけ | violation。状態の更新か業務の判定かが読み分けられないときは suggestion | [0023](../../docs/adr/0023-stores-kernel.ja.md) の禁止事項 |
-| API の応答を store へコピーして二重にキャッシュしない。選択の記録に含む表示値のスナップショットはこれに当たらない | suggestion（鮮度の責任を誰が持つかは store の型から決まらない） | [0023](../../docs/adr/0023-stores-kernel.ja.md) の禁止事項 |
-| 置いてある store は複数の feature から使われる。[0031](../../docs/adr/0031-policy-state-supply.ja.md) の置き場の決まり方で来た値（初回レンダリングより前に同期で要り、かつ反応的）はこの数え方の対象外 | import する feature スライスが 2 つ未満なら suggestion | [0023](../../docs/adr/0023-stores-kernel.ja.md) の禁止事項 / [0031](../../docs/adr/0031-policy-state-supply.ja.md) が定める置き場の決まり方 / この README「運用」 |
-| Zustand のストアを `src/stores/` の外で作らない | violation | [0023](../../docs/adr/0023-stores-kernel.ja.md) の禁止事項 |
+| `forbidden: adapters` — `adapters` を import せず、`fetch` などの remote IO を持たない。server state は RSC と `adapters` が持つ | violation。import は機械が落とすので、ここで見るのはグローバルの `fetch` の呼び出し | [0010](../../docs/adr/0010-stores-kernel.ja.md) の禁止事項。機械: ESLint boundaries |
+| `forbidden: components` — UI コンポーネントを import せず、UI マークアップを持たない | violation | [0010](../../docs/adr/0010-stores-kernel.ja.md) の禁止事項。機械: ESLint boundaries と `project-rules/no-markup-outside-ui-layers` |
+| `forbidden: capabilities` — `capabilities` を import しない | violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md) の依存マトリクス。機械: ESLint boundaries |
+| `forbidden: server-config` — server config（`*.server.ts`）を import せず、secret を持たない。`NEXT_PUBLIC_` の公開定数（`*.client.ts`）は読んでよい | violation | [0010](../../docs/adr/0010-stores-kernel.ja.md) の禁止事項 / [0008](../../docs/adr/0008-frontend-responsibility.ja.md) の依存マトリクス。ESLint は `config` をレイヤーの粒度でしか見ない |
+| `forbidden: business-logic` — 業務ロジックを持たない。持つのは横断する client 状態とその更新だけ | violation。状態の更新か業務の判定かが読み分けられないときは suggestion | [0010](../../docs/adr/0010-stores-kernel.ja.md) の禁止事項 |
+| API の応答を store へコピーして二重にキャッシュしない。選択の記録に含む表示値のスナップショットはこれに当たらない | suggestion（鮮度の責任を誰が持つかは store の型から決まらない） | [0010](../../docs/adr/0010-stores-kernel.ja.md) の禁止事項 |
+| 置いてある store は複数の feature から使われる。[0018](../../docs/adr/0018-policy-state-supply.ja.md) の置き場の決まり方で来た値（初回レンダリングより前に同期で要り、かつ反応的）はこの数え方の対象外 | import する feature スライスが 2 つ未満なら suggestion | [0010](../../docs/adr/0010-stores-kernel.ja.md) の禁止事項 / [0018](../../docs/adr/0018-policy-state-supply.ja.md) が定める置き場の決まり方 / この README「運用」 |
+| Zustand のストアを `src/stores/` の外で作らない | violation | [0010](../../docs/adr/0010-stores-kernel.ja.md) の禁止事項 |
 | 初期化子でブラウザーでしか読めない値を読まず、mount 後に読み戻す store は両側で同じ現在値を返す snapshot で束ねる | 初期化子が `document` / `window` / `location` / storage に触れば violation。mount 後に読み戻す store が Zustand の hook をそのまま公開していれば violation。`renderToStaticMarkup` で固定するテストが無ければ suggestion | この README「サーバー側の初期値と hydration」 |
 | store の doc に、持たないコピーと寿命が書かれている | 書かれていなければ suggestion | この README「持つ状態の切り方」 |
 
 ## 関連する ADR
 
-- [0021](../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界
-- [0023](../../docs/adr/0023-stores-kernel.ja.md) — このカーネルが受け持つ横断 client 状態と、server state のコピーを置かない線
-- [0026](../../docs/adr/0026-layout-shell-mount.ja.md) — Provider や全画面に掛かる island を root layout へ mount する例外
-- [0027](../../docs/adr/0027-directory-structure.ja.md) — カーネル内のフラット共置
-- [0031](../../docs/adr/0031-policy-state-supply.ja.md) — 同意などポリシー状態の供給の形と、`stores` が生の読み書きごと持つ条件
-- [0041](../../docs/adr/0041-cache-components-decision.ja.md) — Cache Components の採用。root layout でサーバー側に cookie を読むと全画面がダイナミックホールを持つため、ブラウザーで読み戻す形になる
-- [0060](../../docs/adr/0060-state-management.ja.md) — Zustand の採用と、server state をどこが持つか
-- [0131](../../docs/adr/0131-cookie-consent.ja.md) — 同意状態をブラウザー側で読む決定と、その帰結
+- [0008](../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界
+- [0010](../../docs/adr/0010-stores-kernel.ja.md) — このカーネルが受け持つ横断 client 状態と、server state のコピーを置かない線
+- [0013](../../docs/adr/0013-layout-shell-mount.ja.md) — Provider や全画面に掛かる island を root layout へ mount する例外
+- [0014](../../docs/adr/0014-directory-structure.ja.md) — カーネル内のフラット共置
+- [0018](../../docs/adr/0018-policy-state-supply.ja.md) — 同意などポリシー状態の供給の形と、`stores` が生の読み書きごと持つ条件
+- [0020](../../docs/adr/0020-cache-components-decision.ja.md) — Cache Components の採用。root layout でサーバー側に cookie を読むと全画面がダイナミックホールを持つため、ブラウザーで読み戻す形になる
+- [0032](../../docs/adr/0032-state-management.ja.md) — Zustand の採用と、server state をどこが持つか
+- [0061](../../docs/adr/0061-cookie-consent.ja.md) — 同意状態をブラウザー側で読む決定と、その帰結

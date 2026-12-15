@@ -30,7 +30,7 @@
 ## 読み方
 
 - **判断そのものはここに無い。** 各文書は決定の要約とインデックスであり、根拠は ADR へのリンクが指す。
-  食い違えば ADR が正である（[0140](../adr/0140-documentation-operations.ja.md)）
+  食い違えば ADR が正である（[0062](../adr/0062-documentation-operations.ja.md)）
 - **out-of-scope はバックログではない。** 項目がそこを出るのは、書かれた理由が成り立たなくなった
   ときだけで、それは ADR の判断である
 - **ここは自分の文書になる場所である。** scope / out-of-scope は

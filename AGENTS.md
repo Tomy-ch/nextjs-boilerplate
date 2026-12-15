@@ -2,39 +2,20 @@
 
 Repository rules for **AI coding agents** (Claude Code / Codex / Copilot / Gemini, etc.) working in this repo.
 
-This repository is a **Next.js / React presentation-layer boilerplate**: it owns the presentation layer and nothing else, ships to a PaaS or a static CDN, and expects the backend (DB / authentication / business logic) to be a separate repository or service ([0011](docs/adr/0011-no-docker.md)). [README.md](README.md) is what the repository is; this file is how to work in it. **Architecture, rules and flows are not restated here** — the table under *Canonical Documentation* says which document owns each. A Japanese reference translation is at `AGENTS.ja.md`; this file is canonical and the only one agents load.
+This repository is a **Next.js / React presentation-layer boilerplate**: it owns the presentation layer and nothing else, ships to a PaaS or a static CDN, and expects the backend (DB / authentication / business logic) to be a separate repository or service ([0006](docs/adr/0006-no-docker.md)). [README.md](README.md) is what the repository is; this file is how to work in it. **Architecture, rules and flows are not restated here** — the table under *Canonical Documentation* says which document owns each. A Japanese reference translation is at `AGENTS.ja.md`; this file is canonical and the only one agents load.
 
 Three constraints apply to every task:
 
 1. **A deterministic check outranks your judgment wherever one exists** — a test, a lint, a gate, a CI
    run, an architecture rule. Report what it said, not what you concluded, and never through a filter
-   that drops rows or counts ([0157](docs/adr/0157-inspection-declaration-discipline.md)).
+   that drops rows or counts ([0076](docs/adr/0076-inspection-declaration-discipline.md)).
 2. **Architecture and policy decisions keep a human gate.** Surface the decision and its options; do
    not take one. *Where You May Stop* is the closed list of where this applies; outside it, decide and
    record the decision in the PR.
 3. **The application never depends on AI.** Runtime, build, tests and the ordinary CI checks must
    succeed with no agent available, and with `.claude/` absent. A tool that puts itself on the path of
    `pnpm build`, `pnpm test` or a required check does not belong here
-   ([0162](docs/adr/0162-application-independence-from-ai.md)).
-
-## Temporary Operating Rules until v1.0.0
-
-> **TEMPORARY SECTION — delete it when v1.0.0 ships.**
->
-> Process source of truth: [docs/plan/v1-implementation-plan.md](docs/plan/v1-implementation-plan.md). <!-- boilerplate-only:line -->
-
-Below v1.0.0 the following are **temporarily lifted**:
-
-- **Protected Documentation may be edited directly** — `AGENTS.md` / Accepted ADR bodies / `LICENSE`, without per-change approval
-- **The protected paths under AI Modification Scope are lifted** — `package.json` / `tsconfig.json` / `next.config.ts` / `mise.toml` / `biome.json` / `Makefile` / `.makefiles/` / `.github/` / `.claude/`
-- **ADRs are living documents, overwritten in place** ([0140](docs/adr/0140-documentation-operations.md))
-- **Do not leave change history or rationale drift in document bodies** — write the decision in its present form; git owns the history
-
-Accordingly `.claude/settings.json` holds `AGENTS.md` / `LICENSE` / itself under `permissions.ask` rather than `permissions.deny`, and Accepted ADR bodies carry no permission entry.
-
-**Not lifted**: the Git Rules below, and everything under `permissions.deny`.
-
-Undoing this is one change, and **this file does not describe it** — the trigger and steps are [0140](docs/adr/0140-documentation-operations.md), the permission half is [0152](docs/adr/0152-agents-md-policy.md#restoration-steps-at-v100)'s restoration steps.
+   ([0082](docs/adr/0082-application-independence-from-ai.md)).
 
 ## Instruction Priority
 
@@ -85,7 +66,7 @@ Before implementing any change:
 3. **Verify no existing implementation already covers it.** Search the same layer first; prefer
    editing an existing file over creating one. When a new one is right, `pnpm gen` places it.
 4. **Move the contract before the code it generates.** An API change edits `openapi/` and regenerates
-   ([0072](docs/adr/0072-api-type-generation.md)); the generated client is never hand-edited. A screen
+   ([0038](docs/adr/0038-api-type-generation.md)); the generated client is never hand-edited. A screen
    change carries its spec — [`docs/rules.md#testing`](docs/rules.md#testing) says when.
 
 5. **When a skill owns the operation, invoke it instead of re-deriving the steps.** Committing,
@@ -178,8 +159,8 @@ Each is owned by the document named; this section indexes them and restates none
 | Stop | Owner |
 | --- | --- |
 | Pushing to an existing PR branch after amending | *Git Rules* below — use its exact wording |
-| A plain cross-repository link instead of `redirect.github.com` | ADR [0159-1](docs/adr/0159-1-cross-repository-references.md). **Per case, every time**, even under a standing delegation — a standing grant does not transfer this |
-| An outward or commercial action a skill is about to take | ADR [0154](docs/adr/0154-claude-skills-operations.md) |
+| A plain cross-repository link instead of `redirect.github.com` | ADR [0079](docs/adr/0079-cross-repository-references.md). **Per case, every time**, even under a standing delegation — a standing grant does not transfer this |
+| An outward or commercial action a skill is about to take | ADR [0073](docs/adr/0073-claude-skills-operations.md) |
 | A change that removes an element the user can see | [`docs/rules.md#workflow`](docs/rules.md#workflow) |
 | Adding a dependency | ADR [0004](docs/adr/0004-library-management.md) — walk its [Selection Criteria](docs/adr/0004-library-management.md#selection-criteria) and paste its [Adoption Decision Template](docs/adr/0004-library-management.md#adoption-decision-template-paste-into-the-pr-body) into the PR. Silently routing around the dependency is the same decision, taken without the record |
 
@@ -195,7 +176,7 @@ These stop the work **whatever your judgment says**. Continuing is itself the er
 4. **Two sources that both claim authority disagree.** Noticing is the job; resolving is not
    ([`docs/rules.md#workflow`](docs/rules.md#workflow)).
 5. **The change would make a document assert something it cannot check** — a rule with no owner, a
-   claim with no evaluator ([0157](docs/adr/0157-inspection-declaration-discipline.md)).
+   claim with no evaluator ([0076](docs/adr/0076-inspection-declaration-discipline.md)).
 
 ### Everywhere else
 
@@ -205,8 +186,6 @@ recorded decision can be reversed by a reader; a silent one can only be found by
 ## AI Modification Scope
 
 By default, AI agents may modify code only in the following scope. All other paths require an explicit user instruction.
-
-> Below v1.0.0 the protected paths in this section are lifted — see "Temporary Operating Rules until v1.0.0" above.
 
 ### Allowed
 
@@ -271,7 +250,7 @@ things are not derivable from it:
 - **`pnpm add -E`** for a core dependency or main dev tool — [0004](docs/adr/0004-library-management.md)
   requires the exact pin, and adding a dependency at all is a stopping point.
 - **`pnpm gen <kind> <name>`** scaffolds a feature / component / adapter in the shape
-  [0027](docs/adr/0027-directory-structure.md) / [0028](docs/adr/0028-naming-convention.md) require.
+  [0014](docs/adr/0014-directory-structure.md) / [0015](docs/adr/0015-naming-convention.md) require.
 - **`pnpm lint` is biome only**; `lint:ci` adds ESLint and the boundary check, which is what the hook
   and CI run. **A green `pnpm lint` does not mean a green `lint:ci`** — the react-hooks rules (a ref
   written during render, a `setState` inside an effect) and the ban on type assertions exist only on
@@ -284,9 +263,9 @@ things are not derivable from it:
 list from the recipes. Release, tagging, hotfix and one-time setup targets live there, not here.
 
 ```bash
-make base-branch           # Print the latest release line, read from origin (ADR 0150)
+make base-branch           # Print the latest release line, read from origin (ADR 0069)
 make base-merge            # Merge that base into the current branch; prints unresolved paths
-make load-status           # Show the current gate band and why (ADR 0151)
+make load-status           # Show the current gate band and why (ADR 0070)
 make vrt-review            # Open the stories CI flagged, in a throwaway worktree
 make e2e-review            # Same for the screens CI flagged — production build, not the dev server
 ```
@@ -314,7 +293,7 @@ Measured on this repository's Test workflow, `--log` is **1.6 MB / ~450,000 toke
 run's `--log-failed` was **1,959 bytes** and carried the complete failure. Use `--log-failed` first,
 always; reach for `--log` only when the failure is genuinely not in a failed step, and say what you
 narrowed it with. **Never report a gate's verdict through a lossy filter**
-([0157](docs/adr/0157-inspection-declaration-discipline.md)).
+([0076](docs/adr/0076-inspection-declaration-discipline.md)).
 
 The gates belong to the hooks and CI, and **CI is the authority** — [`docs/playbook.md#do-not-pre-run-the-gates`](docs/playbook.md#do-not-pre-run-the-gates). What deviates upstream is in [boilerplate-only conventions](docs/get-started/boilerplate-only-conventions.md). <!-- boilerplate-only:line -->
 
@@ -334,7 +313,7 @@ the discipline is here because it binds every turn.
   missing things while looking complete.
 - **Never report a gate, a test or a lint through it.** `rtk log` and `rtk read` — at every level, not
   only `-l` — are denied for that reason, which is where a rule like this belongs
-  ([0144](docs/adr/0144-decision-enforcement-pairing.md)).
+  ([0066](docs/adr/0066-decision-enforcement-pairing.md)).
 - The arbitrary-command wrappers (`run` / `summary` / `smart`) are not in `allow`, and the hook
   `scripts/command-guard` strips them and judges the wrapped command: the allow list is written at inner-command
   granularity, and a wrapper would otherwise route around it.
@@ -351,7 +330,7 @@ the discipline is here because it binds every turn.
 
 ## Git Rules
 
-[0150](docs/adr/0150-git-workflow.md) is authoritative. Key points only.
+[0069](docs/adr/0069-git-workflow.md) is authoritative. Key points only.
 
 ### Critical Rules
 
@@ -392,14 +371,14 @@ Targets:
 - Code comments
 - PR titles and bodies
 - Commit messages
-- Test `it` strings. The outermost `describe` is the exported symbol's own name, so it stays as written in the source ([0090](docs/adr/0090-testing-strategy.md))
+- Test `it` strings. The outermost `describe` is the exported symbol's own name, so it stays as written in the source ([0049](docs/adr/0049-testing-strategy.md))
 - Inline documentation generated by the AI
 
 Technical terms (HTTP status code names / API names / command names, etc.) may stay in English.
 
 **Exception — comments in a workflow definition (`.github/workflows/**` and
 `.github/actions/**`) are written in English**
-([0140](docs/adr/0140-documentation-operations.md)). Everything else under `.github/` — the issue
+([0062](docs/adr/0062-documentation-operations.md)). Everything else under `.github/` — the issue
 and PR templates, `settings/`, a tool's own config — follows the Japanese rule.
 
 ### Response Discipline
@@ -415,7 +394,7 @@ reason to skip a confirmation this file requires.
 - **Report the scope asked for, plus what blocks it.** Anything adjacent you noticed is one line or an
   issue, never an unrequested section.
 - **Report a deterministic check as it reported itself** — never through a filter that drops rows,
-  counts, or coverage ([0157](docs/adr/0157-inspection-declaration-discipline.md)).
+  counts, or coverage ([0076](docs/adr/0076-inspection-declaration-discipline.md)).
 - **Generated artifacts carry no decorative Unicode.** Code, config and commit messages use plain
   hyphens and straight quotes; prose written for humans keeps ordinary typography.
 
@@ -454,5 +433,3 @@ These require deliberate human review before modification:
 
 Do not edit them directly — present the proposed change and edit only after explicit approval. Even
 when a new file appears necessary, **prefer modifying an existing one** if it suffices.
-
-> Below v1.0.0 this approval requirement is lifted — see "Temporary Operating Rules until v1.0.0" above.

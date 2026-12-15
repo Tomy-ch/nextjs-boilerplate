@@ -65,7 +65,7 @@ In every case, if the basis ({{BASIS}}) has project conventions, they take prece
 **When the target is a test file (`*.test.ts` / `*.spec.tsx`, etc.)**, also look at the cleanliness of the tests in addition to the above:
 descriptiveness of case names, separation of setup and verification, excessive mocking, duplication, brittle assertions, dependence on implementation internals.
 However, if the basis ({{BASIS}}) states test conventions, follow them; if not, judge by general principles only
-(test conventions are owned by ADR 0090 / 0091 and `docs/testing-conventions.md`. If they are not in the basis, do not dig deeper).
+(test conventions are owned by ADR 0049 / 0050 and `docs/testing-conventions.md`. If they are not in the basis, do not dig deeper).
 
 Generated files (`*.gen.*` / `next-env.d.ts` / `.next/**` / lock files, etc.) are **out of scope for verification**. Observe them but do not report them.
 

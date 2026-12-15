@@ -5,7 +5,7 @@ serves them alongside the app's `public/`, and **both are visible from the catal
 
 ## Why it is separate from the app's `public/`
 
-**So that verification assets are not mixed into what production serves** ([0054](../../docs/adr/0054-ui-catalog-storybook.md)).
+**So that verification assets are not mixed into what production serves** ([0029](../../docs/adr/0029-ui-catalog-storybook.md)).
 What is placed here does not enter the app build, and it is not caught up when the side that created the repository from the template discards the sample.
 
 Conversely, **images the app outputs are not placed here**. The fallback image shown for a subject without an image
@@ -32,7 +32,7 @@ With one design repeated, neither the baseline image nor the eye can tell whethe
   which one is served depends on the serving order
 - **Do not point a story directly at a file under `/src/...`.** The dev server serves it straight through, but it is
   not part of the `storybook build` output, so **capturing a baseline image approves the broken picture as is**
-  ([0091](../../docs/adr/0091-test-verification-methods.md)). If the catalog needs a picture, place it here and
+  ([0050](../../docs/adr/0050-test-verification-methods.md)). If the catalog needs a picture, place it here and
   reference it from the serving root
 - **An unresolved URL fails.** That a root-absolute asset URL is missing from the serving root, and that one points
   at `/src/...`, is checked by [`scripts/catalog-assets.gate.test.ts`](../../scripts/catalog-assets.gate.test.ts).

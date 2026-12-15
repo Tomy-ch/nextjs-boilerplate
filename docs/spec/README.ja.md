@@ -45,7 +45,7 @@ route group は URL に現れないため、括弧を外した名前で置きま
 `route/<group>/<segment>/page.screen.md`）。
 
 **開発専用の route も仕様書を持ちます。**`page.dev.tsx` は build から外れますが
-（[0113](../adr/0113-development-access-surface.ja.md)）、**build から外れることと、約束を持たないことは
+（[0057](../adr/0057-development-access-surface.ja.md)）、**build から外れることと、約束を持たないことは
 別**です。置き場の写し方は他と同じです。
 
 **layout の仕様はその配下すべてに効きます。** 画面をまたぐ約束（外枠が供給する状態、認証の扱い、
@@ -103,7 +103,7 @@ route group は URL に現れないため、括弧を外した名前で置きま
 <!-- sample:replace-end -->
 
 **このインベントリが画面の一覧です。** 画面の約束はここが持ち、ほかの文書が代わりに持つことはありません
-（[0143](../adr/0143-spec-driven-development.ja.md)）。
+（[0065](../adr/0065-spec-driven-development.ja.md)）。
 
 **仕様書を先に固めることは求めません。** 書ける時点は見た目が確定した後なので、画面実装の順序
 （[`playbook.md`](../playbook.ja.md)）では story のレビューを通ったあとに置きます。ただし

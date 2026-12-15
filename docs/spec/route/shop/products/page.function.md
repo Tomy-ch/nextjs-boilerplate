@@ -7,7 +7,7 @@
 **No authentication required.** The same list appears whoever views it.
 
 **The backend owns filter matching.** This screen builds the conditions, passes them, and lists what comes back;
-it owns neither price comparison nor stock judgment ([0070](../../../../adr/0070-backend-role-separation.md)).
+it owns neither price comparison nor stock judgment ([0036](../../../../adr/0036-backend-role-separation.md)).
 
 ## The URL holds the search conditions
 
@@ -98,13 +98,13 @@ aborted.
 
 **Fetches from the screen side go through the same origin.** Timeout, retry and circuit breaking are owned by the server-side boundary,
 so that two retries do not run under separate retry budgets for the same request
-([0073](../../../../adr/0073-pagination-fetch-boundary.md)).
+([0039](../../../../adr/0039-pagination-fetch-boundary.md)).
 
 ## Reading On
 
 **The rest is read automatically when nearing the end.** Numbered pagination cannot be built (the cursor holds neither the total count nor
 a jump target for an arbitrary page). This is the path that
-[0073](../../../../adr/0073-pagination-fetch-boundary.md) allowed as a limited exception.
+[0039](../../../../adr/0039-pagination-fetch-boundary.md) allowed as a limited exception.
 
 **The number of items read so far is written back to the URL.** Without writing it back, both the back operation and a reload would return to a screen with only the first
 page, losing what was read along with the scroll position. **It can be restored only up to the count the contract
@@ -126,7 +126,7 @@ just before display.
 ## Add to Cart
 
 **This screen does not own the operation.** It is a change to the cart, and this screen only places the endpoint that `cart` exposes
-([0026](../../../../adr/0026-layout-shell-mount.md)). It cannot be pressed for a product with no stock at all.
+([0013](../../../../adr/0013-layout-shell-mount.md)). It cannot be pressed for a product with no stock at all.
 
 ## Inquiries
 
@@ -137,7 +137,7 @@ Only the entry point's position has been settled in advance.
 
 | Failure | Scope |
 | --- | --- |
-| Fetching the list | The whole screen. The route's `error` boundary receives it ([0080](../../../../adr/0080-error-handling.md)) |
+| Fetching the list | The whole screen. The route's `error` boundary receives it ([0046](../../../../adr/0046-error-handling.md)) |
 | Fetching the total count | Only the total count. It switches to the number loaded so far, and the list is shown as is |
 | Conditions fall outside the contract | The keys that could not be mapped are shown in place of the list. Not thrown as a failure |
 | Fetching the rest | Only that fetch. What has been read stays |

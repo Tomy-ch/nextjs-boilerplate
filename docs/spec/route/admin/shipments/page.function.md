@@ -6,7 +6,7 @@
 
 **Requires the admin role.** The definitive authorization of whether one can enter is held by the layout shell
 (`app/admin/layout.tsx`), and the shipping submission checks the role again on receipt. The submission can be called without going
-through the screen, so it is the last line of defense ([0079](../../../../adr/0079-auth-frontend-seam.md)).
+through the screen, so it is the last line of defense ([0045](../../../../adr/0045-auth-frontend-seam.md)).
 
 ## Fetching
 
@@ -42,7 +42,7 @@ with the admin role can specify it; otherwise the contract returns 403.
 **There is no axis to group by.** The contract's delivery confirmation is per purchase, and whether something arrived also differs
 per order. No shipment groups like those for dispatch are built.
 
-**No pagination.** Adding it would need an incremental fetch endpoint ([0073](../../../../adr/0073-pagination-fetch-boundary.md)).
+**No pagination.** Adding it would need an incremental fetch endpoint ([0039](../../../../adr/0039-pagination-fetch-boundary.md)).
 When the limit is reached, the rest appear as confirmations proceed.
 
 ## Dispatch
@@ -95,7 +95,7 @@ certain to conflict when pressed.
 ## Failures
 
 A fetch failure affects the whole screen, showing a generic message regardless of classification, an inquiry number, and a retry
-link ([0080](../../../../adr/0080-error-handling.md)). Zero orders awaiting dispatch is not a failure.
+link ([0046](../../../../adr/0046-error-handling.md)). Zero orders awaiting dispatch is not a failure.
 
 ## Related
 

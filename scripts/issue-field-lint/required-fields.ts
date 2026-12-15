@@ -2,7 +2,7 @@
 //
 // テンプレートの `required: true` が縛るのは GitHub の Web フォームだけで、
 // `gh issue create --body-file` は素通りする。**そしてそれが AI が起票する経路である。**
-// 起票の時点で欄を見る理由は ADR 0144 が持つ。
+// 起票の時点で欄を見る理由は ADR 0066 が持つ。
 
 /** 検査する issue 1 件。 */
 export type IssueBody = {

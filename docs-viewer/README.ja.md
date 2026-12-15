@@ -6,7 +6,7 @@
 
 ドキュメントポータルのビューアーです。アプリ本体とは**別パッケージ**で、Next.js のランタイムには
 乗らず、静的サイトとして単体でビルドされて GitHub Pages へ配信されます
-（[ADR 0141](../docs/adr/0141-portal-operations.ja.md)）。
+（[ADR 0063](../docs/adr/0063-portal-operations.ja.md)）。
 
 読み込む `docs.json` は生成物で、`docs/portal/manifest.yaml` を単一ソースとして `scripts/portal/`
 が組み立てます。ビューアーは内容の出所を持たず、生成物をレンダリングするだけです。ビルドのエントリポイントはルートの
@@ -101,7 +101,7 @@ schema は `sanitize/document.definition.ts` が持ち、**このパッケージ
 ## 表示状態と経路
 
 - **共有・履歴・戻る操作に対して復元可能なのは位置ハッシュだけです。** 静的配信されるため経路を
-  サーバーへ問い合わせられません（[0141](../docs/adr/0141-portal-operations.ja.md)）。ハッシュは
+  サーバーへ問い合わせられません（[0063](../docs/adr/0063-portal-operations.ja.md)）。ハッシュは
   `#/<group>/<section>` で、解釈できない入力は「未指定」として扱い、空表示に落としません。
 - **ハッシュに載せるのは「どの文書を見ているか」だけです。** 検索語と表示言語は一時的な絞り込みで
   あり、ハッシュに載せません。検索欄が client island なのは入力の操作性のためで、静的サイトには
@@ -155,14 +155,14 @@ schema は `sanitize/document.definition.ts` が持ち、**このパッケージ
 ## テストの責務
 
 frontmatter が `test-requirement: [unit, component]` と 2 つ挙げるのは、この配下が両方を抱える
-ためです（[0090](../docs/adr/0090-testing-strategy.ja.md)）。文書の解釈・整形・検索・経路は純粋
+ためです（[0049](../docs/adr/0049-testing-strategy.ja.md)）。文書の解釈・整形・検索・経路は純粋
 ロジックとして確かめ、レンダリングするコンポーネントは React Testing Library で確かめます。どちらを負うかは対象が
 レンダリングを返すかで決まります。
 
 テストはルートの vitest suite（[`vitest.config.ts`](../vitest.config.ts)）に載り、アプリ本体と同じ
 カバレッジのゲートを受けます。別 suite にすると片方だけが緑という状態を作れてしまうためです。
 カバレッジから外すモジュールは frontmatter の `coverage-exclusions` が記録します
-（[0090](../docs/adr/0090-testing-strategy.ja.md)）。
+（[0049](../docs/adr/0049-testing-strategy.ja.md)）。
 
 この配下で繰り返す書き方:
 
@@ -175,7 +175,7 @@ frontmatter が `test-requirement: [unit, component]` と 2 つ挙げるのは�
 - jsdom が実装しない `scrollIntoView` は `Element.prototype` へ差し替え、呼ばれたことだけを見ます。
 - 打鍵に追従する検索欄は fake timers（`shouldAdvanceTime: true`）で待ち時間を進めます。
 - Dialog は Portal で `body` 直下へレンダリングするため、面を開いた状態の axe は `container` ではなく
-  `baseElement` へ掛けます。axe で無効化する規則は [0091](../docs/adr/0091-test-verification-methods.ja.md)
+  `baseElement` へ掛けます。axe で無効化する規則は [0050](../docs/adr/0050-test-verification-methods.ja.md)
   が決めます。
 - 起動関数が root を返さない場合は `createRoot` を差し替えて生成物を捕まえ、テスト側で畳みます
   （[`docs/testing-conventions.md`](../docs/testing-conventions.ja.md)）。

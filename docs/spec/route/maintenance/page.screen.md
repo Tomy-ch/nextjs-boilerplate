@@ -37,4 +37,4 @@ raises a notification, so it stays empty.
 ## Related
 
 - Implementation `src/features/maintenance/` — [README](../../../../src/features/maintenance/README.md)
-- Swap decision `src/proxy.ts` — [0043](../../../adr/0043-middleware-policy.md)
+- Swap decision `src/proxy.ts` — [0022](../../../adr/0022-middleware-policy.md)

@@ -6,7 +6,7 @@
 
 ブラウザー発のシグナルを組み立てて中継へ送る面と、ブラウザー側の計装です。
 
-**import の上限はここが宣言しません。** 境界を宣言するのは要素の根で、このディレクトリを含む要素の根は [`adapters/`](../../README.ja.md) です（[0021](../../../../docs/adr/0021-frontend-responsibility.ja.md)）。
+**import の上限はここが宣言しません。** 境界を宣言するのは要素の根で、このディレクトリを含む要素の根は [`adapters/`](../../README.ja.md) です（[0008](../../../../docs/adr/0008-frontend-responsibility.ja.md)）。
 
 ## 親と違う点
 
@@ -23,7 +23,7 @@
 | [`route-pattern.ts`](route-pattern.ts) | `unit` | パスから route の型を復元する |
 | [`browser-tracer.ts`](browser-tracer.ts) | `unit` | OTel の provider と計装を組み立てて登録する。実送信は SDK が持つ |
 
-**span の名前にクエリを含めません。** 要求ごとに条件が違うため、含めると同じ経路への要求が別の名前へ散ります（[0082](../../../../docs/adr/0082-client-observability.ja.md)）。既定の計装は、BFF へ span を送るときに `url.full` にクエリを含めます。中継は collector へ送る前に [0081](../../../../docs/adr/0081-observability-logging.ja.md) のブラウザー span の伏せ字規則を適用します。
+**span の名前にクエリを含めません。** 要求ごとに条件が違うため、含めると同じ経路への要求が別の名前へ散ります（[0048](../../../../docs/adr/0048-client-observability.ja.md)）。既定の計装は、BFF へ span を送るときに `url.full` にクエリを含めます。中継は collector へ送る前に [0047](../../../../docs/adr/0047-observability-logging.ja.md) のブラウザー span の伏せ字規則を適用します。
 
 ## 受け入れるもの
 
@@ -39,6 +39,6 @@
 （[docs/rules.ja.md](../../../../docs/rules.ja.md#comments)）。レイヤー全体の一覧は
 [親の README](../../README.ja.md) が持ちます。
 
-- [0082](../../../../docs/adr/0082-client-observability.ja.md) — 何を測って何を送るか。span の名前に載せてよいもの
-- [0077](../../../../docs/adr/0077-bff-abuse-protection-boundary.ja.md) — 受信エンドポイントが持つ上限。送る側の切り詰めはそのコピーであること
-- [0090](../../../../docs/adr/0090-testing-strategy.ja.md) — レイヤー別の検証責務（`unit` として扱う理由）
+- [0048](../../../../docs/adr/0048-client-observability.ja.md) — 何を測って何を送るか。span の名前に載せてよいもの
+- [0043](../../../../docs/adr/0043-bff-abuse-protection-boundary.ja.md) — 受信エンドポイントが持つ上限。送る側の切り詰めはそのコピーであること
+- [0049](../../../../docs/adr/0049-testing-strategy.ja.md) — レイヤー別の検証責務（`unit` として扱う理由）

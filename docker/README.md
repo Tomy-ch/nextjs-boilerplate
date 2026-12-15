@@ -3,10 +3,10 @@
 Holds the definitions of containers that support development, and the digest lockfile for the images used there.
 
 **Nothing here is a shipped artifact.** The application itself is meant to go straight onto a PaaS / static CDN
-and is not run in Docker ([0011](../docs/adr/0011-no-docker.md)). Instead of a plain `docker-compose.yml`,
+and is not run in Docker ([0006](../docs/adr/0006-no-docker.md)). Instead of a plain `docker-compose.yml`,
 [`docker-compose.dev-tools.yml`](../docker-compose.dev-tools.yml) is started by name, so that it is not
 mistaken for shipping the application. The uses for which Docker may be adopted, and the rules for file
-names / start commands when it is, are owned by [0011](../docs/adr/0011-no-docker.md).
+names / start commands when it is, are owned by [0006](../docs/adr/0006-no-docker.md).
 
 ## Contents
 
@@ -26,14 +26,14 @@ The lockfile's coverage extends beyond this directory. Three places are scanned.
 The third is the notation for a step in which GitHub Actions runs a registry image directly; it is a `uses:`
 line, but what it references is not a GitHub repository. actions-pin, which handles SHA pinning, resolves a
 tag to a commit with `git ls-remote` and so has no effect on a registry; this side, which handles digests,
-owns it ([0153](../docs/adr/0153-ci-configuration.md)). **The tag is required**; omitting it points at
+owns it ([0072](../docs/adr/0072-ci-configuration.md)). **The tag is required**; omitting it points at
 `:latest`, so it is failed as something missed.
 
 ## Pin images by digest
 
 **The tag stays on the referencing side as the version SSOT, and the lockfile holds the digest.** Why images
 are pinned, the quarantine window, and why tag re-pointing is not detected are owned by
-[0011](../docs/adr/0011-no-docker.md); this file holds only the procedure and the notation.
+[0006](../docs/adr/0006-no-docker.md); this file holds only the procedure and the notation.
 
 ```bash
 make images-pin-resolve   # tag を digest へ解決してロックファイルを更新する（唯一ネットワークに出る）
@@ -53,7 +53,7 @@ as a tag.
 - Resolution uses `docker buildx imagetools inspect`. It needs a local docker and its credentials
 - In an emergency, the quarantine is lifted **only by stating** `make images-pin-resolve IMAGES_PIN_MIN_AGE_DAYS=0`.
   Scoring the evidence on whether a version caught by the window may be adopted is owned by the
-  `supply-chain-triage` skill ([0154](../docs/adr/0154-claude-skills-operations.md))
+  `supply-chain-triage` skill ([0073](../docs/adr/0073-claude-skills-operations.md))
 
 ### Writing references
 
@@ -104,7 +104,7 @@ Each service in [`docker-compose.dev-tools.yml`](../docker-compose.dev-tools.yml
 What each service is responsible for is owned by the comment at the head of that service.
 
 - **Write `image:` with a digest** (the mechanism above pins it). Why tools are put in compose services
-  rather than left to official actions that accept images only by tag is in [0011](../docs/adr/0011-no-docker.md)
+  rather than left to official actions that accept images only by tag is in [0006](../docs/adr/0006-no-docker.md)
 - **A service whose image guarantees unique output also pins `platform`.** Font rasterization varies with
   CPU architecture as well, so leaving it out makes Apple Silicon and CI pull different architectures, and
   generated artifacts (baseline images and the like) do not match between them

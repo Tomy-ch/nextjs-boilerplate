@@ -6,7 +6,7 @@ description: >-
   by the contract-generated MSW handlers rather than a hand-written stub. Use it when a new client function
   lands under `adapters`, when a Route Handler is added under `src/app/`, when a regenerated contract (`make
   api-gen`) changes a wire type, or on 「この API クライアントの結合テストを書いて」「契約どおりに動くか確かめるテストが欲しい」「route handler
-  の境界をテストして」. ADR 0090 scopes these to the boundary only: what is asserted is the shape and type at the seam,
+  の境界をテストして」. ADR 0049 scopes these to the boundary only: what is asserted is the shape and type at the seam,
   not the business value, which unit tests own. Read-only on the subject. Do NOT use it for pure logic with no
   HTTP boundary (`scaffold-test`), to review existing tests (`test-review`), to hand-write MSW handlers (they
   are generated), or for browser end-to-end tests.
@@ -23,7 +23,7 @@ A Japanese reference translation of this skill is available at `SKILL.ja.md` in 
 
 ## When to Use
 
-- A new API client function landed under `src/adapters/server/**` (or the client-side counterpart once ADR 0024's split lands on disk).
+- A new API client function landed under `src/adapters/server/**` (or the client-side counterpart once ADR 0011's split lands on disk).
 - A Route Handler (`route.ts`) was added under `src/app/`.
 - `make api-gen` regenerated a wire type and the seam needs a test that would have caught the drift.
 - An existing seam is covered only by unit tests that stub `fetch` by hand, and the boundary itself
@@ -38,7 +38,7 @@ A Japanese reference translation of this skill is available at `SKILL.ja.md` in 
   only wires them (`stableHandlers`). Hand-writing one lets the mock and the contract drift apart, which is
   exactly the failure the generated set exists to prevent. If a handler is missing, the contract is
   what needs regenerating.
-- **Browser end-to-end** — that is Playwright, a different row of ADR 0090's table.
+- **Browser end-to-end** — that is Playwright, a different row of ADR 0049's table.
 
 ## What this skill reads and writes
 
@@ -46,8 +46,8 @@ Read **at runtime**; nothing about the conventions is frozen into this file.
 
 | Source | What it decides |
 | --- | --- |
-| [ADR 0090](../../../docs/adr/0090-testing-strategy.md) | integration = HTTP boundary only / inside mocked / shape and type asserted; structure and naming |
-| [ADR 0091](../../../docs/adr/0091-test-verification-methods.md) | Verification methods, including where async RSC tests sit |
+| [ADR 0049](../../../docs/adr/0049-testing-strategy.md) | integration = HTTP boundary only / inside mocked / shape and type asserted; structure and naming |
+| [ADR 0050](../../../docs/adr/0050-test-verification-methods.md) | Verification methods, including where async RSC tests sit |
 | `mocks/handlers.ts` / `mocks/node.ts` | The generated handler set and the wiring around it |
 | [`vitest.setup.msw.ts`](../../../vitest.setup.msw.ts) | The server the test imports rather than boots, and `serveJson` for the cases that assign a response |
 | `src/adapters/gen/**` | The wire types and zod schemas the seam validates against |
@@ -62,7 +62,7 @@ established form). The subject is **read-only**.
 
 Take the subject from the argument, or ask with `AskUserQuestion` offering the clients and Route
 Handlers that have no contract test yet. Detect what exists rather than assuming the full layout —
-ADR [0024](../../../docs/adr/0024-adapters-server-client-split.md) creates the client half when its
+ADR [0011](../../../docs/adr/0011-adapters-server-client-split.md) creates the client half when its
 decision lands, and Route Handlers arrive with the features that need them.
 
 Then confirm it is actually an HTTP seam. Read the subject and check that it issues a request through
@@ -76,7 +76,7 @@ a seam, that is a documentation gap — report it and continue.
 
 ## Step 1. Read the inputs
 
-1. ADR 0090 and ADR 0091.
+1. ADR 0049 and ADR 0050.
 2. `mocks/handlers.ts`, `mocks/node.ts`, and `vitest.setup.msw.ts` — learn what the generated set
    covers, and that the interception is started by **`vitest.setup.msw.ts`**, which the test file
    imports. It runs with `onUnhandledRequest: "error"`, so a request the generated set does not cover
@@ -151,7 +151,7 @@ information and whether the layer's duty is actually exercised.
 
 ## Constraints
 
-- ✅ Read ADR 0090 / 0091, `mocks/**`, the generated types, and a sibling contract test at runtime
+- ✅ Read ADR 0049 / 0050, `mocks/**`, the generated types, and a sibling contract test at runtime
 - ✅ Drive the boundary through the generated handlers only
 - ✅ Assert shape and type at the seam; leave value correctness to unit tests
 - ✅ Confirm the case plan before writing
@@ -163,7 +163,7 @@ information and whether the layer's duty is actually exercised.
 ## Checklist
 
 - [ ] Subject confirmed to be an HTTP seam; `test-requirement` checked
-- [ ] ADR 0090 / 0091, `mocks/**`, generated types, and a sibling contract test read this run
+- [ ] ADR 0049 / 0050, `mocks/**`, generated types, and a sibling contract test read this run
 - [ ] Cases derived from the contract's declared responses, including a schema-mismatch case
 - [ ] Case plan confirmed with the user
 - [ ] File written with the sibling naming convention and the export-name `describe`

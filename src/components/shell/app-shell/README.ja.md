@@ -21,7 +21,7 @@
 
 ## 利用ケース
 
-ユーザー向けの route group の layout で一度だけ使います。レイアウトシェルをどこに mount するかは [0026](../../../../docs/adr/0026-layout-shell-mount.ja.md) が決めます。
+ユーザー向けの route group の layout で一度だけ使います。レイアウトシェルをどこに mount するかは [0013](../../../../docs/adr/0013-layout-shell-mount.ja.md) が決めます。
 
 導線を 1 つも持たないレイアウトシェル（`navItems` も `navSlot` も空）では、header の `nav` 自体を置きません。中身の無い landmark は、支援技術の一覧に行き先の無い項目として残るためです。
 

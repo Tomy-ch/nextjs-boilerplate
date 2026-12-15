@@ -7,7 +7,7 @@
 長寿命接続を**開いて読む**面です。接続を保持するのはバックエンドで、ここが持つのは購読 1 本の
 状態機械と、それを組み立てるコンポーネントだけです（[親の README](../../README.ja.md#購読は開いて読む側だけを持つ)）。
 
-**import の上限はここが宣言しません。** 境界を宣言するのは要素の根で、このディレクトリを含む要素の根は [`adapters/`](../../README.ja.md) です（[0021](../../../../docs/adr/0021-frontend-responsibility.ja.md)）。
+**import の上限はここが宣言しません。** 境界を宣言するのは要素の根で、このディレクトリを含む要素の根は [`adapters/`](../../README.ja.md) です（[0008](../../../../docs/adr/0008-frontend-responsibility.ja.md)）。
 
 ## 親と違う点
 
@@ -42,5 +42,5 @@
 （[docs/rules.ja.md](../../../../docs/rules.ja.md#comments)）。レイヤー全体の一覧は
 [親の README](../../README.ja.md) が持ちます。
 
-- [0074](../../../../docs/adr/0074-runtime-communication-seam.ja.md) — 購読 seam の選択と却下、責務分界。ticket を文言・ログ・span へ載せない制約
-- [0090](../../../../docs/adr/0090-testing-strategy.ja.md) — レイヤー別の検証責務（`unit` と `integration` を分けて宣言する理由）
+- [0040](../../../../docs/adr/0040-runtime-communication-seam.ja.md) — 購読 seam の選択と却下、責務分界。ticket を文言・ログ・span へ載せない制約
+- [0049](../../../../docs/adr/0049-testing-strategy.ja.md) — レイヤー別の検証責務（`unit` と `integration` を分けて宣言する理由）

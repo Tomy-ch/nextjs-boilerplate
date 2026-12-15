@@ -70,6 +70,6 @@
 
 ## 関連する ADR
 
-- [0043](../../../docs/adr/0043-middleware-policy.ja.md) — エントリポイント（`src/proxy.ts`）の役割。止めるかどうかの判定と差し替えはそちらが持つ
-- [0054](../../../docs/adr/0054-ui-catalog-storybook.ja.md) — カタログの方針。画面まるごとの story を置かない判断はその例外にあたる
-- [0090](../../../docs/adr/0090-testing-strategy.ja.md) — レイヤー別のテスト責務。見た目の確認を E2E の画面比較へ寄せる線引き
+- [0022](../../../docs/adr/0022-middleware-policy.ja.md) — エントリポイント（`src/proxy.ts`）の役割。止めるかどうかの判定と差し替えはそちらが持つ
+- [0029](../../../docs/adr/0029-ui-catalog-storybook.ja.md) — カタログの方針。画面まるごとの story を置かない判断はその例外にあたる
+- [0049](../../../docs/adr/0049-testing-strategy.ja.md) — レイヤー別のテスト責務。見た目の確認を E2E の画面比較へ寄せる線引き

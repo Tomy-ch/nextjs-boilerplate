@@ -26,15 +26,15 @@ can be said with the two words "ownership" and "translation", imported vocabular
 | **Backend** | The other side (it defines its own) | **Yes** — wire types are mapped to display types before they leave `adapters` | Its own contract (OpenAPI / GraphQL) | [`data-fetching.md`](data-fetching.md) |
 | **IdP** | The other side (follows the OIDC standard) | **Yes** — the assertion received is resealed into this side's session | OpenID Connect | [`auth.md`](auth.md) |
 | **Observability backend** | The standard (OTel) | **No** — sent as OTLP unchanged | OpenTelemetry | [`observability.md`](observability.md) |
-| **Media origin** | The other side | **No** — it only builds URLs | The origin's URL conventions | [`security.md`](security.md) / [0045](../adr/0045-fonts-and-images.md) |
-| **Tag manager** (optional) | The other side | **No** — it holds only the endpoint that loads it | The vendor's embedding spec | [`security.md`](security.md) / [0131](../adr/0131-cookie-consent.md) |
+| **Media origin** | The other side | **No** — it only builds URLs | The origin's URL conventions | [`security.md`](security.md) / [0024](../adr/0024-fonts-and-images.md) |
+| **Tag manager** (optional) | The other side | **No** — it holds only the endpoint that loads it | The vendor's embedding spec | [`security.md`](security.md) / [0061](../adr/0061-cookie-consent.md) |
 
 ## Incoming Edges
 
 | Party | Boundary ownership | Translation | Contract source | Document that holds the mechanism |
 | --- | --- | --- | --- | --- |
 | **Callers of `/api/*`** | **This side** — this repository decides the endpoint's shape | **Yes** — the received shape is validated before it becomes an internal type | This repository | [`data-fetching.md`](data-fetching.md) / [`observability.md`](observability.md) |
-| **Crawlers and indexes** | The standard (robots / sitemap / OG) | **No** | Each spec | [0044](../adr/0044-seo-metadata-strategy.md) |
+| **Crawlers and indexes** | The standard (robots / sitemap / OG) | **No** | Each spec | [0023](../adr/0023-seo-metadata-strategy.md) |
 
 **Only the relay endpoints split on ownership.** Even under the same `/api/*`, there are endpoints whose shape this side decides, and
 endpoints that validate only the envelope and forward it without reinterpreting it. Which one is which is held column by column in
@@ -45,7 +45,7 @@ endpoints that validate only the envelope and forward it without reinterpreting 
 - **The mechanism of each edge.** How to connect, what to send and how to fold failures belong to the "document that holds the mechanism" in the tables above.
   If this page held them, two places would go stale at once whenever an edge is added
 - **Configuration values.** Where each endpoint lives is held by the purpose-scoped modules in `src/config/`, which are authoritative
-  ([0030](../adr/0030-environment-variable-management.md))
+  ([0017](../adr/0017-environment-variable-management.md))
 - **Whether the other party actually exists.** This table lists **the shapes of contact**.
   Which parties are actually connected depends on the use case
 

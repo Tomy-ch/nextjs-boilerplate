@@ -6,7 +6,7 @@
 
 `server/` の要求境界が共有する、応答と本体の扱いと、接続先ごとの接続ポイントです。
 
-**import の上限はここが宣言しません。** 境界を宣言するのは要素の根で、このディレクトリを含む要素の根は [`adapters/`](../../README.ja.md) です（[0021](../../../../docs/adr/0021-frontend-responsibility.ja.md)）。
+**import の上限はここが宣言しません。** 境界を宣言するのは要素の根で、このディレクトリを含む要素の根は [`adapters/`](../../README.ja.md) です（[0008](../../../../docs/adr/0008-frontend-responsibility.ja.md)）。
 
 ## 親と違う点
 
@@ -63,7 +63,7 @@
 **接続先ごとに別の値を与えられます**（`ResilienceProfile` を差し替える形）。劣化の許容度が接続先の
 性質で変わるためで、1 本のデフォルトで足りないときはプロファイルを増やします。
 
-値を選ぶ根拠は [0071](../../../../docs/adr/0071-bff-api-integration.ja.md) が持ちます。
+値を選ぶ根拠は [0037](../../../../docs/adr/0037-bff-api-integration.ja.md) が持ちます。
 
 ## 関連する ADR
 
@@ -71,10 +71,10 @@
 （[docs/rules.ja.md](../../../../docs/rules.ja.md#comments)）。レイヤー全体の一覧は
 [親の README](../../README.ja.md) が持ちます。
 
-- [0080](../../../../docs/adr/0080-error-handling.ja.md) — 失敗の分類と status の対応表、応答に出す文言
-- [0071](../../../../docs/adr/0071-bff-api-integration.ja.md) — fetch wrapper の責務と、timeout / retry / breaker の値
-- [0112](../../../../docs/adr/0112-data-classification-cache-boundary.ja.md) — 取得エンドポイントの分類（`public` / `user-scoped`）と、キャッシュ・資格情報の関所
-- [0079](../../../../docs/adr/0079-auth-frontend-seam.ja.md) — 資格情報を組むのは要求境界だけであること
-- [0077](../../../../docs/adr/0077-bff-abuse-protection-boundary.ja.md) — 認証を要求しないエンドポイントの最小の防御（型と大きさ）
-- [0075](../../../../docs/adr/0075-file-upload-seam.ja.md) — 本体がバイト列になる要求の扱い
-- [0090](../../../../docs/adr/0090-testing-strategy.ja.md) — レイヤー別の検証責務（`integration` が掛かる範囲）
+- [0046](../../../../docs/adr/0046-error-handling.ja.md) — 失敗の分類と status の対応表、応答に出す文言
+- [0037](../../../../docs/adr/0037-bff-api-integration.ja.md) — fetch wrapper の責務と、timeout / retry / breaker の値
+- [0056](../../../../docs/adr/0056-data-classification-cache-boundary.ja.md) — 取得エンドポイントの分類（`public` / `user-scoped`）と、キャッシュ・資格情報の関所
+- [0045](../../../../docs/adr/0045-auth-frontend-seam.ja.md) — 資格情報を組むのは要求境界だけであること
+- [0043](../../../../docs/adr/0043-bff-abuse-protection-boundary.ja.md) — 認証を要求しないエンドポイントの最小の防御（型と大きさ）
+- [0041](../../../../docs/adr/0041-file-upload-seam.ja.md) — 本体がバイト列になる要求の扱い
+- [0049](../../../../docs/adr/0049-testing-strategy.ja.md) — レイヤー別の検証責務（`integration` が掛かる範囲）

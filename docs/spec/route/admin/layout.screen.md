@@ -7,7 +7,7 @@ The admin outer frame. It is a **separate layout shell** from the customer-facin
 ## Why not a single frame
 
 The audience differs, and so do the number and depth of the links. Merging them into one means the layout shell carries a branch
-that swaps links by audience ([0026](../../../adr/0026-layout-shell-mount.md)). Admin operations grow per target (products,
+that swaps links by audience ([0013](../../../adr/0013-layout-shell-mount.md)). Admin operations grow per target (products,
 users, aggregates), and they grow vertically, so they do not fit in a horizontal header.
 
 ## What It Shows
@@ -35,7 +35,7 @@ within admin and the next destination at once.
 
 **Links are grouped by target, and each group has a heading.** Pressing a heading does not navigate — if it did, the user would
 have to check every time whether to press the heading or the first item directly beneath it
-([0053](../../../adr/0053-ui-component-interaction-seam.md)).
+([0028](../../../adr/0028-ui-component-interaction-seam.md)).
 
 **Groups can be collapsed.** Opening and closing rides on the native `details` / `summary` mechanism. Holding browser state just
 for opening and closing would show everything expanded once on the first render.
@@ -53,7 +53,7 @@ With prefix matching, adding a screen beneath marks both the list and the create
 **The links shown are the same at every width.** Changing the lineup by width creates places that cannot be reached only on narrow screens.
 
 **The collapse control and the open control are separate components.** This keeps the result of a control at the same position
-from changing with width. The band boundaries are held by [0051](../../../adr/0051-styling-system.md).
+from changing with width. The band boundaries are held by [0026](../../../adr/0026-styling-system.md).
 
 **The collapsed state is not remembered.** It would have to be remembered in a cookie, adding a per-request read just for the
 layout shell. It persists across screens because navigation does not recreate the layout shell.

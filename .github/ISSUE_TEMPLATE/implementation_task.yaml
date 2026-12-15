@@ -17,7 +17,7 @@ body:
       label: 対象 ADR
       description: 実装対象の ADR を列挙してください。ここに無い ADR の決定は実装しません
       placeholder: |
-        - docs/adr/0021-frontend-responsibility.md
+        - docs/adr/0008-frontend-responsibility.md
     validations:
       required: true
 

@@ -1,6 +1,6 @@
 # The Front Side of Authentication
 
-This page explains end to end, after reading the implementation, **what this presentation layer holds and does not hold** about authentication. The decisions themselves — the shape of the seam, the two tiers of authorization, the Resolver approach, the line around the screens it owns — belong to [ADR 0079](../adr/0079-auth-frontend-seam.md); the reach of the entry point (`proxy.ts`) belongs to [ADR 0043](../adr/0043-middleware-policy.md), and the control surface of the development endpoints to [ADR 0113](../adr/0113-development-access-surface.md). What this page holds is the background needed to read them, where the implementation lives, and the pitfalls you step into if you touch it without reading.
+This page explains end to end, after reading the implementation, **what this presentation layer holds and does not hold** about authentication. The decisions themselves — the shape of the seam, the two tiers of authorization, the Resolver approach, the line around the screens it owns — belong to [ADR 0045](../adr/0045-auth-frontend-seam.md); the reach of the entry point (`proxy.ts`) belongs to [ADR 0022](../adr/0022-middleware-policy.md), and the control surface of the development endpoints to [ADR 0057](../adr/0057-development-access-surface.md). What this page holds is the background needed to read them, where the implementation lives, and the pitfalls you step into if you touch it without reading.
 
 When in doubt, the ADR wins. This document is an explanation, not a rule.
 
@@ -55,7 +55,7 @@ Both have the attributes `httpOnly` / `sameSite: "lax"` / `path: "/"`, and `secu
 
 **The session's lifetime equals the Access Token's lifetime.** The Resolver surface has no `refresh` — because there is no default implementation that would use it; if the IdP has refresh, it is completed inside `restore`. For an expired session `restore` returns `null`, indistinguishable from unauthenticated (a broken cookie is the same). If the caller could tell expiry, tampering and key rotation apart, that distinction would become a clue for an attacker.
 
-**The role is fetched only once, when the session is established.** The default Resolver takes `resolveRole` as a dependency and calls it with the Access Token partway through `completeAuthorization`. This is the only round trip in which the cookie does not exist yet, so the fetch endpoint is handed the already-resolved value under the spelling `bearerToken` rather than through `getBearerToken` (the exception in [ADR 0112](../adr/0112-data-classification-cache-boundary.md)). **If `resolveRole` is not passed, it falls to the unprivileged side.** The source of roles (the backend's role endpoint) is connected by the adopter in `resolver.ts`.
+**The role is fetched only once, when the session is established.** The default Resolver takes `resolveRole` as a dependency and calls it with the Access Token partway through `completeAuthorization`. This is the only round trip in which the cookie does not exist yet, so the fetch endpoint is handed the already-resolved value under the spelling `bearerToken` rather than through `getBearerToken` (the exception in [ADR 0056](../adr/0056-data-classification-cache-boundary.md)). **If `resolveRole` is not passed, it falls to the unprivileged side.** The source of roles (the backend's role endpoint) is connected by the adopter in `resolver.ts`.
 
 <!-- sample:begin -->
 The bundled sample connects the backend's role endpoint, but that adapter disappears with the sample, so the surviving side reconnects the source of roles.
@@ -148,7 +148,7 @@ The development authorization code seals **not only the specification (principal
 The development IdP that `local` connects to (started by the backend's compose) has what this layer needs — OIDC Discovery, Authorization Code + PKCE, `end_session_endpoint`, and a password grant that can name the principal. **At the same time, it lacks three things a real IdP has, and the design is built on that assumption.** This was checked against the running instance.
 
 1. **It does not return a refresh token.** The token endpoint's response is only `access_token` / `id_token` / `expires_in` (3600 seconds), which matches the Resolver surface having no `refresh`. **There are two ways to reach expiry: wait, or sign in through `/dev/session` with a short expiry.** How things look after expiry (being sent to login with a return destination) is exercised with the latter.
-2. **It holds no user records and no roles.** The name entered on the login screen (or in the password grant) becomes `sub` as is, and anyone authenticates successfully. This is why this layer fetches roles from the backend rather than reading them from the IdP's claims: a principal not registered with the backend gets a token but a 401 from the API. **To switch between the privileged and unprivileged sides, use different registered principals, or assign the role directly in `/dev/session`** ([ADR 0113](../adr/0113-development-access-surface.md) — the control surface is decided by the states you want to reach, not narrowed by the real system's policy). Note that the `mock` side cannot produce the "authenticated but no record" state either — the handlers generated from the contract do not return 404.
+2. **It holds no user records and no roles.** The name entered on the login screen (or in the password grant) becomes `sub` as is, and anyone authenticates successfully. This is why this layer fetches roles from the backend rather than reading them from the IdP's claims: a principal not registered with the backend gets a token but a 401 from the API. **To switch between the privileged and unprivileged sides, use different registered principals, or assign the role directly in `/dev/session`** ([ADR 0057](../adr/0057-development-access-surface.md) — the control surface is decided by the states you want to reach, not narrowed by the real system's policy). Note that the `mock` side cannot produce the "authenticated but no record" state either — the handlers generated from the contract do not return 404.
 3. **It does not reject what a real IdP rejects.** `redirect_uri` is not checked against a registration, and PKCE advertises `plain` too and is not enforced. So **every check that protects the authorization round trip is on this side** — `pkce.ts`, which implements only S256; matching `state` / `nonce` / `azp`; exact equality between `iss` and Discovery's `issuer`; deriving the return destination and `post_logout_redirect_uri` from `redirectUri`. Passing against the development IdP does not guarantee passing against a real IdP. Conversely, the values registered with a real IdP (the callback URL, the post-logout return destination) are easy to forget, precisely because the development IdP never needed them.
 
 ## Boundaries Credentials Must Not Cross
@@ -163,9 +163,9 @@ The development IdP that `local` connects to (started by the backend's compose) 
 
 **Responsibility for a value that only passes through expands the moment you start storing, logging or deriving from it.** The ID Token alone is the exception: it leaves as `id_token_hint` embedded in the logout destination — RP-Initiated Logout is the procedure that delivers it to the IdP via the user's browser, and without it the IdP side does not end. This one use is the only way it leaves, and the Access Token still never leaves.
 
-## The credential entry surface — the current implementation versus ADR 0079
+## The credential entry surface — the current implementation versus ADR 0045
 
-**The shape [ADR 0079](../adr/0079-auth-frontend-seam.md) prescribes and the current implementation do not match.** Which one is reality is stated first.
+**The shape [ADR 0045](../adr/0045-auth-frontend-seam.md) prescribes and the current implementation do not match.** Which one is reality is stated first.
 
 | | The shape the ADR prescribes (own the authentication screens including their design; borrowed screens only for federation) | The current implementation |
 | --- | --- | --- |
@@ -200,13 +200,13 @@ When the chain is resolved, what changes is that `/login` holds the entry surfac
 
 ## Related ADRs
 
-- [0079](../adr/0079-auth-frontend-seam.md) — the seam on the front side of authentication. The ownership line, two tiers of authorization, the Resolver approach, owning the authentication screens including their design
-- [0043](../adr/0043-middleware-policy.md) — `proxy.ts` goes only as far as optimistic pre-screening. It is never the only line of defense
-- [0113](../adr/0113-development-access-surface.md) — the control surface of the development endpoints, and the environment check that closes them
-- [0112](../adr/0112-data-classification-cache-boundary.md) — the checkpoints along the path credentials travel. The `bearerToken` exception
-- [0030](../adr/0030-environment-variable-management.md) — how `AUTH_*` is read, the secret boundary, taint
-- [0011](../adr/0011-no-docker.md) — the definition of environments, and the environments in which the development-only endpoints open
-- [0070](../adr/0070-backend-role-separation.md) — authentication itself is out of scope. The authoritative copy of roles is the backend's
-- [0021](../adr/0021-frontend-responsibility.md) — which layers may touch `adapters/server/auth`
-- [0080](../adr/0080-error-handling.md) — classifying 401 / 403, and not folding `unauthenticated`
-- [0111](../adr/0111-csp-security-headers.md) — where response headers are placed. The `Cache-Control` held by `proxy.ts`
+- [0045](../adr/0045-auth-frontend-seam.md) — the seam on the front side of authentication. The ownership line, two tiers of authorization, the Resolver approach, owning the authentication screens including their design
+- [0022](../adr/0022-middleware-policy.md) — `proxy.ts` goes only as far as optimistic pre-screening. It is never the only line of defense
+- [0057](../adr/0057-development-access-surface.md) — the control surface of the development endpoints, and the environment check that closes them
+- [0056](../adr/0056-data-classification-cache-boundary.md) — the checkpoints along the path credentials travel. The `bearerToken` exception
+- [0017](../adr/0017-environment-variable-management.md) — how `AUTH_*` is read, the secret boundary, taint
+- [0006](../adr/0006-no-docker.md) — the definition of environments, and the environments in which the development-only endpoints open
+- [0036](../adr/0036-backend-role-separation.md) — authentication itself is out of scope. The authoritative copy of roles is the backend's
+- [0008](../adr/0008-frontend-responsibility.md) — which layers may touch `adapters/server/auth`
+- [0046](../adr/0046-error-handling.md) — classifying 401 / 403, and not folding `unauthenticated`
+- [0055](../adr/0055-csp-security-headers.md) — where response headers are placed. The `Cache-Control` held by `proxy.ts`

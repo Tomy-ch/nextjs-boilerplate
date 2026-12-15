@@ -6,7 +6,7 @@
 
 **It sits inside the registered-user area.** Opened unauthenticated, it sends the user to login with an instruction to return to this screen.
 An actor that is authenticated but not registered as a user is sent to registration (`/onboarding`) with an instruction to return to this
-screen. The decision is made before rendering the actor's information (the outer frame does not protect; [0079](../../../../adr/0079-auth-frontend-seam.md)).
+screen. The decision is made before rendering the actor's information (the outer frame does not protect; [0045](../../../../adr/0045-auth-frontend-seam.md)).
 
 **The backend owns both the line items and the amounts.** What this screen owns is having the user confirm whether to place the order, and
 sending the confirmation exactly once.

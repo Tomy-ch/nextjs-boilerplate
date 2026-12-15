@@ -12,7 +12,7 @@ and returned to this screen after registering.
 There are no state transitions (close / reopen) and no assignee (the contract has none).
 
 The backend owns the content of the conversation. This screen decides only the ordering and the wording
-([0070](../../../../../adr/0070-backend-role-separation.md)).
+([0036](../../../../../adr/0036-backend-role-separation.md)).
 
 ## Fetching
 
@@ -27,7 +27,7 @@ An actor with no inquiry yet gets an empty conversation and start position `0` a
 
 ## Subscription
 
-**The browser connects directly to the backend's stream** ([0074](../../../../../adr/0074-runtime-communication-seam.md)).
+**The browser connects directly to the backend's stream** ([0040](../../../../../adr/0040-runtime-communication-seam.md)).
 
 | Stage | What happens |
 | --- | --- |
@@ -49,7 +49,7 @@ end it (reconnecting would take the same path). No reconnection happens while th
 ## Submission
 
 `POST /v1/inquiries/me/messages` is sent as a Server Action round trip
-([0061](../../../../../adr/0061-form-mutation-ux.md)).
+([0033](../../../../../adr/0033-form-mutation-ux.md)).
 
 - **Only the body is sent.** The server decides the sender type
 - **An idempotency key is always attached.** A message has no natural key, so a resend just because the response did not arrive would become

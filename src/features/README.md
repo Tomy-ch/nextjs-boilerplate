@@ -52,7 +52,7 @@ What the bundled sample adds:
 ## Vocabulary Inside a Slice
 
 The two axes of the directory layout (screen × nature) and what `page-content` / `view` / `ui/` / `facade/`
-mean are owned by [0027](../../docs/adr/0027-directory-structure.md). **What this section owns is the list of
+mean are owned by [0014](../../docs/adr/0014-directory-structure.md). **What this section owns is the list of
 modules beneath that where the same name carries the same role** — a vocabulary whose spelling and contents
 match in every slice. When the names match, "what can be called, and what verifies it" is settled without
 opening the file. Whether a component goes in `ui/` or is promoted to `components` is decided by
@@ -80,10 +80,10 @@ opening the file. Whether a component goes in `ui/` or is promoted to `component
 | `<scope>.fixture.ts` | Fixed values read by stories and tests. Aligned to the display model with `satisfies`; images come from `~catalog/lib/sample-asset`. Mix in long names, items without images and items with a special status so the container width and the branches appear in stories | Judgments |
 | `__mocks__/actions.ts` | Replacing Server Actions in the catalog. Give `fn(async () => succeededActionState(...))` a `.mockName` | Imports from the production path |
 | `facade/<part>/` | The surface lent to other features — routes, URL contracts, UI carrying the subject's vocabulary, Actions triggered from other features, and their `__mocks__` | References into the feature's internals (stopped by `features-facade` in `architecture.ts`) |
-| `use-<target>.ts` | Policies that carry state or subscriptions. The criterion for cutting a hook is in [0021](../../docs/adr/0021-frontend-responsibility.md) (how a feature splits its components) | Pure computation (a function suffices) |
+| `use-<target>.ts` | Policies that carry state or subscriptions. The criterion for cutting a hook is in [0008](../../docs/adr/0008-frontend-responsibility.md) (how a feature splits its components) | Pure computation (a function suffices) |
 
 - **While there is only one screen, `<screen>/` may be omitted and files placed directly under the feature**
-  ([0027](../../docs/adr/0027-directory-structure.md)). `pnpm gen feature` creates a screen directory from the
+  ([0014](../../docs/adr/0014-directory-structure.md)). `pnpm gen feature` creates a screen directory from the
   start — this removes the work of moving the first screen when the second arrives, and the second and later
   screens are added with the same `--screen`
 - **A nested README (`<name>/<resource>/README.md`) declares only `test-requirement` and `coverage-exclusions`,
@@ -91,7 +91,7 @@ opening the file. Whether a component goes in `ui/` or is promoted to `component
   `<name>/README.md` may declare them (`scripts/architecture/readme-scan.ts` fails otherwise)
 - **List `__mocks__/**` and `*.fixture.ts` in `coverage-exclusions`.** The reason for the exclusion and its
   removal condition are held by the declaration in `scripts/lib/untested-modules.ts`; the README holds only
-  the list ([0090](../../docs/adr/0090-testing-strategy.md))
+  the list ([0049](../../docs/adr/0049-testing-strategy.md))
 
 ## Fetching and Loading Boundaries
 
@@ -151,8 +151,8 @@ would be a single `Default`, adding only VRT run time.
 ## Submission Shape
 
 The canonical mechanism of `<form action>` + Server Action + `ActionState` is owned by
-[0061](../../docs/adr/0061-form-mutation-ux.md), where Actions live by
-[0021](../../docs/adr/0021-frontend-responsibility.md) (its rule for placing Server Actions), and the rules for
+[0033](../../docs/adr/0033-form-mutation-ux.md), where Actions live by
+[0008](../../docs/adr/0008-frontend-responsibility.md) (its rule for placing Server Actions), and the rules for
 idempotency keys, 409 and confirmation dialogs by [docs/rules.md](../../docs/rules.md#forms).
 What this section owns is how that is divided inside a slice.
 
@@ -162,7 +162,7 @@ What this section owns is how that is divided inside a slice.
 3. Call `adapters`, and map a failure to a classification with `actionStateFromError`. **A failure classified
    `UNAUTHENTICATED` is not returned** — on `isUnauthenticated(error)`, first in the `catch`, redirect to sign-in with
    the screen the form lives on as the return destination (`loginPath` from `auth/facade/`;
-   [0043](../../docs/adr/0043-middleware-policy.md))
+   [0022](../../docs/adr/0022-middleware-policy.md))
 4. On success, `refresh()` (staying on a screen whose data is not cached), `revalidatePath` (another route must show it) or
    `redirect`. **If the value also appears in the outer frame (header, sidebar),
    invalidating a single path leaves the outer frame stale** — use `revalidatePath("/", "layout")`, with a
@@ -263,7 +263,7 @@ them into one leaves a component whose look cannot be checked without a fetch.
 
 ## Testing Approach
 
-The methods are owned by [0091](../../docs/adr/0091-test-verification-methods.md) (async RSC is
+The methods are owned by [0050](../../docs/adr/0050-test-verification-methods.md) (async RSC is
 `render(await X(props))`), and how to write them by
 [docs/testing-conventions.md](../../docs/testing-conventions.md). The shapes that recur in this layer are these
 three.
@@ -294,7 +294,7 @@ three.
   component under `ui/<part>/` takes the `component` shape** — that one component's rendering contract and
   a11y — and **things that return values** (pure functions, hooks, Server Action helpers) are verified in the
   `unit` shape. The distinction is made by the degree of composition, not by the method
-  ([0090](../../docs/adr/0090-testing-strategy.md) responsibilities per layer). Declaring `feature` alone applies
+  ([0049](../../docs/adr/0049-testing-strategy.md) responsibilities per layer). Declaring `feature` alone applies
   it uniformly to every file under the feature, imposing composition criteria even on subjects that need no
   React tree, so the declaration disagrees with tests that are correct
 
@@ -302,14 +302,14 @@ three.
 
 | Criterion | How It Is Judged | Basis |
 | --- | --- | --- |
-| `forbidden: features` — do not import another feature's internals. Only its `facade/` and whole-screen stories pass | violation | [0021](../../docs/adr/0021-frontend-responsibility.md) (no `features ↔ features` imports, and how to promote instead). Mechanical: ESLint boundaries (`features-facade` / `feature-story` in `architecture.ts`) |
-| What is placed in `facade/` is something no kernel can accept (UI carrying a specific domain's vocabulary, identifiers and builders for owned routes), and a second feature actually uses it | Something in a shape promotable to a kernel, or used by only one feature, is a suggestion | [0021](../../docs/adr/0021-frontend-responsibility.md) (a feature's `facade/` as what cannot be promoted) |
-| Paths and URLs of routes another feature owns are not copied; they are taken from the owner's `facade/` | violation if it writes the same string as a spelling the other's `facade/` exports | [0021](../../docs/adr/0021-frontend-responsibility.md) (what cannot be promoted) / [docs/rules.md](../../docs/rules.md#url) |
-| Several features do not each hold the same display logic, UI or hook. When a second appears, it is moved up to the kernel matching its responsibility | suggestion (a human judges whether they change for the same reason) | [0021](../../docs/adr/0021-frontend-responsibility.md) (how a feature splits its components) / this README's Operations |
-| Holds no backend business logic. Does not compute and output values the contract does not return | violation. suggestion when formatting for display cannot be told apart from a business judgment | [0021](../../docs/adr/0021-frontend-responsibility.md) (kernel acceptance criterion 4) / [0070](../../docs/adr/0070-backend-role-separation.md) Prohibitions |
-| A feature's `actions.ts` holds only orchestration, and is limited to what needs no assertion of the actor. A change that needs the assertion lives in `src/app/**/actions.ts` | violation if it holds business logic. suggestion if it sends an actor-bound change without the assertion | [0021](../../docs/adr/0021-frontend-responsibility.md) (where Server Actions live) / this README's Operations |
+| `forbidden: features` — do not import another feature's internals. Only its `facade/` and whole-screen stories pass | violation | [0008](../../docs/adr/0008-frontend-responsibility.md) (no `features ↔ features` imports, and how to promote instead). Mechanical: ESLint boundaries (`features-facade` / `feature-story` in `architecture.ts`) |
+| What is placed in `facade/` is something no kernel can accept (UI carrying a specific domain's vocabulary, identifiers and builders for owned routes), and a second feature actually uses it | Something in a shape promotable to a kernel, or used by only one feature, is a suggestion | [0008](../../docs/adr/0008-frontend-responsibility.md) (a feature's `facade/` as what cannot be promoted) |
+| Paths and URLs of routes another feature owns are not copied; they are taken from the owner's `facade/` | violation if it writes the same string as a spelling the other's `facade/` exports | [0008](../../docs/adr/0008-frontend-responsibility.md) (what cannot be promoted) / [docs/rules.md](../../docs/rules.md#url) |
+| Several features do not each hold the same display logic, UI or hook. When a second appears, it is moved up to the kernel matching its responsibility | suggestion (a human judges whether they change for the same reason) | [0008](../../docs/adr/0008-frontend-responsibility.md) (how a feature splits its components) / this README's Operations |
+| Holds no backend business logic. Does not compute and output values the contract does not return | violation. suggestion when formatting for display cannot be told apart from a business judgment | [0008](../../docs/adr/0008-frontend-responsibility.md) (kernel acceptance criterion 4) / [0036](../../docs/adr/0036-backend-role-separation.md) Prohibitions |
+| A feature's `actions.ts` holds only orchestration, and is limited to what needs no assertion of the actor. A change that needs the assertion lives in `src/app/**/actions.ts` | violation if it holds business logic. suggestion if it sends an actor-bound change without the assertion | [0008](../../docs/adr/0008-frontend-responsibility.md) (where Server Actions live) / this README's Operations |
 | The top of a screen (`page-content` / `view`, compositions on the static shell's side that hold fetches) is wrapped with `withScreenSpan`, and `<screen>/ui/**` with `withPartSpan`. Span names match the module path from `src/` and mix in no user input. Files with `"use client"` are not wrapped | A top left unwrapped, a name not matching the path, and a wrapped client component are each a violation | this README's Putting rendering on spans / [docs/rules.md](../../docs/rules.md#layers) |
-| Every rendering component under `<screen>/ui/**` and `facade/**` has its own story. Only components that cannot be rendered in the browser may lack one, and their doc states why and where the contents can be seen | violation if there is no story and no reason in the doc. suggestion if a composition holding fetches and a component holding the appearance are bundled into one | this README's Putting it in the catalog / [0054](../../docs/adr/0054-ui-catalog-storybook.md) |
+| Every rendering component under `<screen>/ui/**` and `facade/**` has its own story. Only components that cannot be rendered in the browser may lack one, and their doc states why and where the contents can be seen | violation if there is no story and no reason in the doc. suggestion if a composition holding fetches and a component holding the appearance are bundled into one | this README's Putting it in the catalog / [0029](../../docs/adr/0029-ui-catalog-storybook.md) |
 
 ## Related ADRs
 
@@ -318,12 +318,12 @@ what the layer itself — its acceptance criteria, import boundaries and shared 
 Slice-specific ones are held by the section of the same name in `features/<name>/README.md` (the template is the
 [feature README template](../../docs/templates/feature-readme.md)).
 
-- [0021](../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. Forbids direct dependencies between features; what is lent goes out through `facade/`. Where Server Actions live
-- [0027](../../docs/adr/0027-directory-structure.md) — Physical layout of `src/` and co-location. Screen use cases, dedicated UI, hooks and Actions are co-located in `features/<name>/`
-- [0029](../../docs/adr/0029-type-design-discipline.md) — Discriminated unions and parsing at the boundary. Where the boundaries that decode `FormData` and `searchParams` into types are placed
-- [0041](../../docs/adr/0041-cache-components-decision.md) — Whether to use Cache Components (PPR). The basis for one route having several top-level spans
-- [0054](../../docs/adr/0054-ui-catalog-storybook.md) — Catalog policy. Which things have stories, and the replacement declarations for Server Actions
-- [0061](../../docs/adr/0061-form-mutation-ux.md) — The canonical `<form action>` + Server Action mechanism and `ActionState<T>`. The container `form-state.ts` closes over
-- [0080](../../docs/adr/0080-error-handling.md) — Error handling. The line between handing a body's failure to the boundary and turning an accessory's failure into a value
-- [0090](../../docs/adr/0090-testing-strategy.md) — Test responsibilities per layer. What each layer's `test-requirement` points to, and how fixtures / `coverage-exclusions` are placed
-- [0091](../../docs/adr/0091-test-verification-methods.md) — Verification methods. The basis for rendering async RSC with `render(await X())`
+- [0008](../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. Forbids direct dependencies between features; what is lent goes out through `facade/`. Where Server Actions live
+- [0014](../../docs/adr/0014-directory-structure.md) — Physical layout of `src/` and co-location. Screen use cases, dedicated UI, hooks and Actions are co-located in `features/<name>/`
+- [0016](../../docs/adr/0016-type-design-discipline.md) — Discriminated unions and parsing at the boundary. Where the boundaries that decode `FormData` and `searchParams` into types are placed
+- [0020](../../docs/adr/0020-cache-components-decision.md) — Whether to use Cache Components (PPR). The basis for one route having several top-level spans
+- [0029](../../docs/adr/0029-ui-catalog-storybook.md) — Catalog policy. Which things have stories, and the replacement declarations for Server Actions
+- [0033](../../docs/adr/0033-form-mutation-ux.md) — The canonical `<form action>` + Server Action mechanism and `ActionState<T>`. The container `form-state.ts` closes over
+- [0046](../../docs/adr/0046-error-handling.md) — Error handling. The line between handing a body's failure to the boundary and turning an accessory's failure into a value
+- [0049](../../docs/adr/0049-testing-strategy.md) — Test responsibilities per layer. What each layer's `test-requirement` points to, and how fixtures / `coverage-exclusions` are placed
+- [0050](../../docs/adr/0050-test-verification-methods.md) — Verification methods. The basis for rendering async RSC with `render(await X())`

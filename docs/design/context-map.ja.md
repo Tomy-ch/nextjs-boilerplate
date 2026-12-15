@@ -30,15 +30,15 @@ DDD への整合を謳わない（[`docs/project/out-of-scope.md`](../project/ou
 | **バックエンド** | 相手（自分で定義する） | **あり** —— wire 型は `adapters` を出る前に表示用の型へ写す | 自分の契約（OpenAPI / GraphQL） | [`data-fetching.md`](data-fetching.ja.md) |
 | **IdP** | 相手（OIDC の標準に従う） | **あり** —— 受け取った表明を、こちらの session へ封緘し直す | OpenID Connect | [`auth.md`](auth.ja.md) |
 | **観測基盤** | 標準（OTel） | **なし** —— OTLP のまま送る | OpenTelemetry | [`observability.md`](observability.ja.md) |
-| **メディア配信元** | 相手 | **なし** —— URL を組むだけ | 配信元の URL 規約 | [`security.md`](security.ja.md) / [0045](../adr/0045-fonts-and-images.ja.md) |
-| **タグマネージャー**（任意） | 相手 | **なし** —— 読み込むエンドポイントだけを持つ | ベンダーの埋め込み仕様 | [`security.md`](security.ja.md) / [0131](../adr/0131-cookie-consent.ja.md) |
+| **メディア配信元** | 相手 | **なし** —— URL を組むだけ | 配信元の URL 規約 | [`security.md`](security.ja.md) / [0024](../adr/0024-fonts-and-images.ja.md) |
+| **タグマネージャー**（任意） | 相手 | **なし** —— 読み込むエンドポイントだけを持つ | ベンダーの埋め込み仕様 | [`security.md`](security.ja.md) / [0061](../adr/0061-cookie-consent.ja.md) |
 
 ## 入ってくる辺
 
 | 相手 | 境界の所有 | 翻案 | 契約の出所 | 機構を持つ文書 |
 | --- | --- | --- | --- | --- |
 | **`/api/*` を叩く側** | **こちら** —— エンドポイントの形をこのリポジトリが決める | **あり** —— 受けた形を検証してから内側の型にする | このリポジトリ | [`data-fetching.md`](data-fetching.ja.md) / [`observability.md`](observability.ja.md) |
-| **クローラー・インデックス** | 標準（robots / sitemap / OG） | **なし** | 各仕様 | [0044](../adr/0044-seo-metadata-strategy.ja.md) |
+| **クローラー・インデックス** | 標準（robots / sitemap / OG） | **なし** | 各仕様 | [0023](../adr/0023-seo-metadata-strategy.ja.md) |
 
 **中継のエンドポイントだけは所有が割れる。**同じ `/api/*` の下でも、こちらが形を決めるエンドポイントと、
 エンベロープだけ検証して読み替えずに転送するエンドポイントがある。どちらなのかは
@@ -49,7 +49,7 @@ DDD への整合を謳わない（[`docs/project/out-of-scope.md`](../project/ou
 - **各辺の仕組み。**どう繋ぐか・何を送るか・失敗をどう畳むかは、上の表の「機構を持つ文書」が持つ。
   ここが持つと、辺が増えたときに 2 か所が同時に古くなる
 - **設定値。**エンドポイントの在り処は `src/config/` の目的別モジュールが持ち、正はそこである
-  （[0030](../adr/0030-environment-variable-management.ja.md)）
+  （[0017](../adr/0017-environment-variable-management.ja.md)）
 - **相手が実在するかどうか。**この表は**接触の形**を並べる。
   どの相手を実際に繋ぐかは用途で決まる
 

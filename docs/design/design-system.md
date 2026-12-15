@@ -1,6 +1,6 @@
 # Design System
 
-This page explains end to end, from design tokens to a feature's screen components, **how the things that decide appearance stack up, and which layer decides what and what it does not decide**. The decisions themselves belong to [ADR 0050](../adr/0050-styling-strategy.md)–[0055](../adr/0055-design-system-export.md), and the day-to-day prohibitions to two sections of [`docs/rules.md`](../rules.md#ui-parts): UI Components and Interaction, and Layout and Bands (`#layout`). What this page holds is the background needed to read them, and **the paths and pitfalls you only find by opening the implementation**.
+This page explains end to end, from design tokens to a feature's screen components, **how the things that decide appearance stack up, and which layer decides what and what it does not decide**. The decisions themselves belong to [ADR 0025](../adr/0025-styling-strategy.md)–[0030](../adr/0030-design-system-export.md), and the day-to-day prohibitions to two sections of [`docs/rules.md`](../rules.md#ui-parts): UI Components and Interaction, and Layout and Bands (`#layout`). What this page holds is the background needed to read them, and **the paths and pitfalls you only find by opening the implementation**.
 
 What `src/components/` accepts and its inventory are owned by [`src/components/README.md`](../../src/components/README.md), which this page does not copy. When they disagree, the ADRs and the layer README win.
 
@@ -17,7 +17,7 @@ What `src/components/` accepts and its inventory are owned by [`src/components/R
 
 From top to bottom, **a lower tier does not know the tier above it, and an upper tier only combines the tiers below**. The layers `components` may import are limited to `model` and `errors` (`architecture.ts`), while `features` reaches `components` freely. A feature using `cn()` follows this direction.
 
-**A component does not know which surface it has been placed on.** The difference between surfaces is fully expressed by re-mapping semantic tokens ([0051](../adr/0051-styling-system.md)); there is no branching inside components and no per-surface component. For the same reason, a component does not know where it is placed either (pinned to the bottom, or permanently at the side) — that is the screen's decision, and the end of [`docs/rules.md`](../rules.md#ui-parts) forbids it.
+**A component does not know which surface it has been placed on.** The difference between surfaces is fully expressed by re-mapping semantic tokens ([0026](../adr/0026-styling-system.md)); there is no branching inside components and no per-surface component. For the same reason, a component does not know where it is placed either (pinned to the bottom, or permanently at the side) — that is the screen's decision, and the end of [`docs/rules.md`](../rules.md#ui-parts) forbids it.
 
 ## Tokens — where values come from and how they arrive
 
@@ -60,9 +60,9 @@ The side that sets the surface attribute is `shell/admin-shell`, which puts `dat
 
 **`cn()`** (`src/components/cn.ts`) is a single function combining `clsx` + `tailwind-merge`, and the only entry point for conditional classes and resolving conflicts between Tailwind utilities. Do not import `clsx` / `tailwind-merge` directly from the consuming side.
 
-**Variants** are written with `class-variance-authority` and placed in `<component>.definition.ts` (`BUTTON_VARIANT` / `BUTTON_SIZE` in `button.definition.ts` are that shape). The `<component>.tsx` that renders imports the definition and uses it. A variant expresses only **appearances that cannot hold at the same time**; the presence of a state or a swap of structure is not made into a variant ([0052](../adr/0052-ui-component-policy.md)). When boolean props start multiplying, that is the signal to switch to slots (`children` / `asChild`) or to split the component.
+**Variants** are written with `class-variance-authority` and placed in `<component>.definition.ts` (`BUTTON_VARIANT` / `BUTTON_SIZE` in `button.definition.ts` are that shape). The `<component>.tsx` that renders imports the definition and uses it. A variant expresses only **appearances that cannot hold at the same time**; the presence of a state or a swap of structure is not made into a variant ([0027](../adr/0027-ui-component-policy.md)). When boolean props start multiplying, that is the signal to switch to slots (`children` / `asChild`) or to split the component.
 
-**CSS Modules** are permitted in a limited way by [0050](../adr/0050-styling-strategy.md), but **there is currently not a single `*.module.css`**. The only `.css` files in `src/` are `globals.css` and the five in `foundation/` (`scrollbar` / `typeset` / `shimmer` / `print` / `scroll-fade`), and these are not modules but **global foundations** imported by `globals.css`. When you think "this cannot be written with utilities, so it goes into a CSS file", there are two destinations, and they mean different things.
+**CSS Modules** are permitted in a limited way by [0025](../adr/0025-styling-strategy.md), but **there is currently not a single `*.module.css`**. The only `.css` files in `src/` are `globals.css` and the five in `foundation/` (`scrollbar` / `typeset` / `shimmer` / `print` / `scroll-fade`), and these are not modules but **global foundations** imported by `globals.css`. When you think "this cannot be written with utilities, so it goes into a CSS file", there are two destinations, and they mean different things.
 
 | Destination | Scope | Example |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ The location is decided after first separating the `patterns` or `shell` candida
 
 ### After Taking It In
 
-Upstream is **a reference implementation, not something to follow** ([0052](../adr/0052-ui-component-policy.md)). This repository owns it and may modify it. Four things must be fixed right after taking it in, and if left alone, none of them shows up until you look in a browser.
+Upstream is **a reference implementation, not something to follow** ([0027](../adr/0027-ui-component-policy.md)). This repository owns it and may modify it. Four things must be fixed right after taking it in, and if left alone, none of them shows up until you look in a browser.
 
 | What to fix | Why | Detection |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ shadcn/ui's Blocks are finished app fragments, and **are not copied in as `compo
 
 ### Do not add upstreams
 
-The registry sometimes ships items that presuppose a different headless upstream (Base UI and the like). Such items are not taken in; they are built by composing components already held, or by implementing only the needed mechanism in-house. An upstream can be added only as a migration decision — "do we replace the current upstream with that one?" — and coexistence is not chosen ([0052](../adr/0052-ui-component-policy.md)).
+The registry sometimes ships items that presuppose a different headless upstream (Base UI and the like). Such items are not taken in; they are built by composing components already held, or by implementing only the needed mechanism in-house. An upstream can be added only as a migration decision — "do we replace the current upstream with that one?" — and coexistence is not chosen ([0027](../adr/0027-ui-component-policy.md)).
 
 ## Icons — containing the vendor
 
@@ -173,7 +173,7 @@ export { IconChevronRight as ChevronRightIcon, … } from "@tabler/icons-react";
 
 ## Stacking-Order Bands
 
-z-index is not tokenized. Only Tailwind's step values are used ([`docs/rules.md`](../rules.md#layout)), and **which step value is which band** belongs to [0051](../adr/0051-styling-system.md), which assigns z-index steps to bands. This section maps where those bands appear in the implementation.
+z-index is not tokenized. Only Tailwind's step values are used ([`docs/rules.md`](../rules.md#layout)), and **which step value is which band** belongs to [0026](../adr/0026-styling-system.md), which assigns z-index steps to bands. This section maps where those bands appear in the implementation.
 
 | Band | Value | How it appears in the implementation |
 | --- | --- | --- |
@@ -190,7 +190,7 @@ z-index is not tokenized. Only Tailwind's step values are used ([`docs/rules.md`
 
 ## The Catalog (Storybook)
 
-Storybook is **the one and only list of components** ([0054](../adr/0054-ui-catalog-storybook.md)). The README narrates responsibilities and design intent, and the story shows the visual spec and states on the canvas — the same thing is not written in both. Stories are co-located next to the component, and `.storybook/` holds only configuration and the inventories that are not components (`Tokens/` / `Icons/`).
+Storybook is **the one and only list of components** ([0029](../adr/0029-ui-catalog-storybook.md)). The README narrates responsibilities and design intent, and the story shows the visual spec and states on the canvas — the same thing is not written in both. Stories are co-located next to the component, and `.storybook/` holds only configuration and the inventories that are not components (`Tokens/` / `Icons/`).
 
 ### The sidebar and the inventory share the same zones
 
@@ -221,11 +221,11 @@ The catalog has no server, but leaves no interaction that breaks when pressed. O
 
 ### a11y is checked on every story in the catalog
 
-`axe` runs on every story in the same digest-pinned container as visual regression ([0091](../adr/0091-test-verification-methods.md)). `addon-a11y` is a local interactive panel, not a gate. It sees different things from `vitest-axe` at the component layer — jsdom has no color, so measured contrast only comes out at the story layer.
+`axe` runs on every story in the same digest-pinned container as visual regression ([0050](../adr/0050-test-verification-methods.md)). `addon-a11y` is a local interactive panel, not a gate. It sees different things from `vitest-axe` at the component layer — jsdom has no color, so measured contrast only comes out at the story layer.
 
 ## Exporting Outward
 
-`pnpm design:bundle` (`scripts/design-bundle/`) writes three things to `tmp/design-bundle/`: `r/*.json` (component sources in shadcn registry format), `catalog.md` (an inventory of purpose, responsibility boundaries and story names) and `tokens.css` (the generated tokens). The script does not know the destination; the delivery procedure to Figma or to an assistant that reads files is held by the `design-export` skill ([0055](../adr/0055-design-system-export.md)).
+`pnpm design:bundle` (`scripts/design-bundle/`) writes three things to `tmp/design-bundle/`: `r/*.json` (component sources in shadcn registry format), `catalog.md` (an inventory of purpose, responsibility boundaries and story names) and `tokens.css` (the generated tokens). The script does not know the destination; the delivery procedure to Figma or to an assistant that reads files is held by the `design-export` skill ([0030](../adr/0030-design-system-export.md)).
 
 - The purpose and responsibility boundaries in `catalog.md` are read from each component README's `## Purpose` / `## Responsibility Boundaries` sections, and story names from `storybook-static/index.json`. **Without the index it stops** — emitting empty story names would make "components without stories" appear to exist, so `pnpm build-storybook` must come first
 - The bundle is a generated artifact and is not committed. There is also no path that writes a design tool's output back into the repo. Implementing a proposal is ordinary implementation work that a human reads and decides on
@@ -306,14 +306,14 @@ It takes story names from `storybook-static/index.json`, so it stops without the
 
 ## Related ADRs
 
-- [0050](../adr/0050-styling-strategy.md) — Tailwind as the main axis / limited permission for CSS Modules / where `cn()` lives / the division of work that puts the surface attribute at the Portal's exit
-- [0051](../adr/0051-styling-system.md) — the two token tiers and two axes / bands and container queries / motion / print / stacking-order bands / Japanese typefaces
-- [0052](../adr/0052-ui-component-policy.md) — copy-in of shadcn/ui / do not add upstreams / variants only for mutually exclusive appearances / containing icons
-- [0053](../adr/0053-ui-component-interaction-seam.md) — built-in first / the overlay a11y contract and history / the state a component holds and what is passed from outside / receiving through slots
-- [0054](../adr/0054-ui-catalog-storybook.md) — Storybook as the one and only list of components / swapping on surfaces without a server / 15 topics per component
-- [0055](../adr/0055-design-system-export.md) — export artifacts are tool-independent / dependencies run one way, repo → design
-- [0021](../adr/0021-frontend-responsibility.md) — the basis for `components` reaching only `model` and `errors` / the promotion rules
-- [0026](../adr/0026-layout-shell-mount.md) — the path that mounts `shell/` layout shells and Providers in the root layout
-- [0027](../adr/0027-directory-structure.md) — co-location of implementation, test, story and README
-- [0091](../adr/0091-test-verification-methods.md) — a11y checks on every story / the adoption of visual regression
-- [0100](../adr/0100-accessibility-target.md) — WCAG 2.x AA. The source of the tokens' contrast targets
+- [0025](../adr/0025-styling-strategy.md) — Tailwind as the main axis / limited permission for CSS Modules / where `cn()` lives / the division of work that puts the surface attribute at the Portal's exit
+- [0026](../adr/0026-styling-system.md) — the two token tiers and two axes / bands and container queries / motion / print / stacking-order bands / Japanese typefaces
+- [0027](../adr/0027-ui-component-policy.md) — copy-in of shadcn/ui / do not add upstreams / variants only for mutually exclusive appearances / containing icons
+- [0028](../adr/0028-ui-component-interaction-seam.md) — built-in first / the overlay a11y contract and history / the state a component holds and what is passed from outside / receiving through slots
+- [0029](../adr/0029-ui-catalog-storybook.md) — Storybook as the one and only list of components / swapping on surfaces without a server / 15 topics per component
+- [0030](../adr/0030-design-system-export.md) — export artifacts are tool-independent / dependencies run one way, repo → design
+- [0008](../adr/0008-frontend-responsibility.md) — the basis for `components` reaching only `model` and `errors` / the promotion rules
+- [0013](../adr/0013-layout-shell-mount.md) — the path that mounts `shell/` layout shells and Providers in the root layout
+- [0014](../adr/0014-directory-structure.md) — co-location of implementation, test, story and README
+- [0050](../adr/0050-test-verification-methods.md) — a11y checks on every story / the adoption of visual regression
+- [0051](../adr/0051-accessibility-target.md) — WCAG 2.x AA. The source of the tokens' contrast targets

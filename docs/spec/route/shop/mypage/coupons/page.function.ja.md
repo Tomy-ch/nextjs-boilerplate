@@ -23,7 +23,7 @@
 
 ## 送信
 
-`<form action>` + `useActionState` + `useFormStatus`（[0061](../../../../../adr/0061-form-mutation-ux.ja.md)）で
+`<form action>` + `useActionState` + `useFormStatus`（[0033](../../../../../adr/0033-form-mutation-ux.ja.md)）で
 `POST /v1/campaigns/claims` へ。
 
 - **コードは入力のまま送る。** 前後の空白と大文字・小文字の違いは契約が無視する。送る前に止めるのは
@@ -43,7 +43,7 @@
 
 | どこで | 何が起きるか |
 | --- | --- |
-| 一覧の取得 | route の境界が画面全体を受け、再試行を出す（[0080](../../../../../adr/0080-error-handling.ja.md)） |
+| 一覧の取得 | route の境界が画面全体を受け、再試行を出す（[0046](../../../../../adr/0046-error-handling.ja.md)） |
 | 受け取り: コードが受け付けられない（`422`） | **理由によらず 1 つの文言。** 契約が区別しないため。区別すると有効なコードを言い当てる手がかりになる |
 | 受け取り: 競合（`409`） | 待ってから同じキーで送り直す。契約が宣言するのは汎用の競合だけで、ここは IETF の Idempotency-Key の draft（`draft-ietf-httpapi-idempotency-key-header` §2.7）に従う —— 同じキーの同時要求に `409` を充て、直さずに送り直してよいとする |
 | 受け取り: 要求を読めなかった（`400`、またはキーが無い） | 画面を読み込み直す。コードを直しても通らない |

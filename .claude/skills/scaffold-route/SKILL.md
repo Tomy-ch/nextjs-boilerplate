@@ -5,7 +5,7 @@ description: >-
   Scaffold one `app` entry point that is not a screen — a Route Handler (`route.ts`) as a thin proxy over
   `adapters`, or an `app`-level Server Action (`actions.ts`) that asserts the principal itself — shaped to pass
   the `app` audit: element, allowed imports, `test-requirement` and the `## Audit Criteria` rows are read from
-  `src/app/README.md`, `src/app/api/README.md` and ADR 0025 at runtime. Chains the matching test skill. Use it
+  `src/app/README.md`, `src/app/api/README.md` and ADR 0012 at runtime. Chains the matching test skill. Use it
   when the browser needs a same-origin endpoint, when a mutation needs a principal assertion features cannot
   reach, when `scaffold-slice` reaches its route step, or on 「route handler を足したい」「主体の断言が要る Server
   Action を置きたい」. Do NOT use it for a page or layout (`new-feature`), or a feature-local Server Action.
@@ -19,7 +19,7 @@ Place one `app` element that is an entry point rather than a screen, and shape i
 audit has nothing to report.
 
 `app` holds several elements with different rights, and the element is decided by the path and file name
-together ([ADR 0025](../../../docs/adr/0025-app-layer-elements.md)). This skill covers the two that carry
+together ([ADR 0012](../../../docs/adr/0012-app-layer-elements.md)). This skill covers the two that carry
 a request into the rest of the tree: the **Route Handler** and the **`app`-level Server Action**. `pnpm gen`
 has no kind for either, so the placement is derived here from the READMEs — and the first thing derived is
 whether the element is needed at all.
@@ -38,7 +38,7 @@ A Japanese reference translation of this skill is available at `SKILL.ja.md` in 
 ## Do NOT use this skill for
 
 - **A route segment** (`page.tsx` / `layout.tsx` / `loading.tsx` / `error.tsx`) — a page settles a look and
-  carries a specification ([ADR 0143](../../../docs/adr/0143-spec-driven-development.md)); `new-feature` owns
+  carries a specification ([ADR 0065](../../../docs/adr/0065-spec-driven-development.md)); `new-feature` owns
   that order.
 - **A Server Action that needs no principal assertion** — it stays in the feature
   (`src/features/<name>/<screen>/actions.ts`), and the feature's author writes it. Step 1 settles which.
@@ -53,7 +53,7 @@ reported.
 
 | Source | What it decides |
 | --- | --- |
-| [ADR 0025](../../../docs/adr/0025-app-layer-elements.md) | The element table — which file is which element, what each may import, and which rows the machine enforces |
+| [ADR 0012](../../../docs/adr/0012-app-layer-elements.md) | The element table — which file is which element, what each may import, and which rows the machine enforces |
 | `src/app/README.md` — frontmatter, `## Operations`, `## Audit Criteria` | `forbidden` tags, which `test-requirement` each element is held to, and the rows the element must satisfy |
 | `src/app/api/README.md` | What a Route Handler accepts and refuses, and where its failure responses are built |
 | `architecture.ts` — `APP_ELEMENTS` | The per-element import restriction the boundary check applies |
@@ -74,13 +74,13 @@ From the argument, from `scaffold-slice`'s context, or with `AskUserQuestion`:
 
 ## Step 1. Decide whether the element is needed, and which
 
-Read ADR 0025, `src/app/README.md` and `src/app/api/README.md` in full, and the reverse-index row in
+Read ADR 0012, `src/app/README.md` and `src/app/api/README.md` in full, and the reverse-index row in
 `docs/playbook.md` for Server Actions.
 
 - **Route Handler**: `src/app/api/README.md` lists what a handler accepts. A server-rendered screen that
   only needs data calls the adapter from the feature; it does not need a handler. When none of the
   accepted cases applies, say so and stop.
-- **Server Action**: ADR 0025 decides the home by whether the action needs a principal assertion. When it
+- **Server Action**: ADR 0012 decides the home by whether the action needs a principal assertion. When it
   does not, it belongs in the feature — say so and stop; `scaffold-slice` passes that to the feature step.
 - **A route segment** asked for through this skill: stop and point at `new-feature`.
 
@@ -148,7 +148,7 @@ with the rows set aside, the tests produced, and any README gap. Do not commit.
 
 ## Constraints
 
-- ✅ Decide from ADR 0025 and the READMEs whether the element is needed, and stop when it is not
+- ✅ Decide from ADR 0012 and the READMEs whether the element is needed, and stop when it is not
 - ✅ Answer every applicable `## Audit Criteria` row in the plan, and confirm the plan before writing
 - ✅ Assert the principal inside every exported `app`-level action
 - ✅ Chain `scaffold-integration-test` for a Route Handler
@@ -161,7 +161,7 @@ with the rows set aside, the tests produced, and any README gap. Do not commit.
 ## Checklist
 
 - [ ] Element, route path, adapter functions and caller resolved
-- [ ] Need and home decided from ADR 0025 / the READMEs; stopped when not needed
+- [ ] Need and home decided from ADR 0012 / the READMEs; stopped when not needed
 - [ ] Plan answers every applicable audit row; set-aside rows named; README gaps reported; plan confirmed
 - [ ] Element written without comments; principal asserted in every exported action
 - [ ] Boundary change named in the report

@@ -128,7 +128,7 @@ The product list URL comes from the `facade/` of `products` (keys are not copied
 | `cancelPurchaseAction` | `actions.ts` | `PurchaseTransitionState` | `refresh()` | Keeps the confirmation open and reports inside it |
 | `payPurchaseAction` | `actions.ts` | `PurchaseTransitionState` | Same as above | Same as above |
 
-On `UNAUTHENTICATED`, every action redirects to sign-in with this screen as the return destination ([0043](../../../docs/adr/0043-middleware-policy.md)).
+On `UNAUTHENTICATED`, every action redirects to sign-in with this screen as the return destination ([0022](../../../docs/adr/0022-middleware-policy.md)).
 
 **Only conflicts (409) are distinguished.** This is the case where someone else or another tab advanced the state first, and the action
 the person who pressed can take (reloading the screen) differs from other failures.
@@ -186,16 +186,16 @@ the person who pressed can take (reloading the screen) differs from other failur
 
 ## Related ADRs
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. What is lent is exposed in `facade/`, and other features' internals are not looked at
-- [0026](../../../docs/adr/0026-layout-shell-mount.md) — Mounting the shell and Providers. Where cross-cutting UI that is not placed per screen goes
-- [0027](../../../docs/adr/0027-directory-structure.md) — Physical placement and co-location. Organize per screen and split by nature inside
-- [0029](../../../docs/adr/0029-type-design-discipline.md) — Discriminated unions and parsing at the boundary. Separating the effective condition from the in-progress input form
-- [0051](../../../docs/adr/0051-styling-system.md) — Design tokens and per-band variation
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.md) — The a11y seam of interaction. The seams for confirmation, sheets and print
-- [0054](../../../docs/adr/0054-ui-catalog-storybook.md) — The catalog policy. Replacing Server Actions
-- [0070](../../../docs/adr/0070-backend-role-separation.md) — The line of responsibility with the backend. Screens do not decide amounts or state transition rules
-- [0073](../../../docs/adr/0073-pagination-fetch-boundary.md) — The pagination / incremental fetching boundary. Where to read the rest from
-- [0079](../../../docs/adr/0079-auth-frontend-seam.md) — The authentication front-end seam. Screens hold no path that reaches someone else's purchases
-- [0080](../../../docs/adr/0080-error-handling.md) — Error handling. Who handles `error` / `not-found`, and where the wait is placed
-- [0100](../../../docs/adr/0100-accessibility-target.md) — The accessibility target level. Do not distinguish by color alone
-- [0120](../../../docs/adr/0120-locale-aware-formatting.md) — Date and number formatting
+- [0008](../../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. What is lent is exposed in `facade/`, and other features' internals are not looked at
+- [0013](../../../docs/adr/0013-layout-shell-mount.md) — Mounting the shell and Providers. Where cross-cutting UI that is not placed per screen goes
+- [0014](../../../docs/adr/0014-directory-structure.md) — Physical placement and co-location. Organize per screen and split by nature inside
+- [0016](../../../docs/adr/0016-type-design-discipline.md) — Discriminated unions and parsing at the boundary. Separating the effective condition from the in-progress input form
+- [0026](../../../docs/adr/0026-styling-system.md) — Design tokens and per-band variation
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.md) — The a11y seam of interaction. The seams for confirmation, sheets and print
+- [0029](../../../docs/adr/0029-ui-catalog-storybook.md) — The catalog policy. Replacing Server Actions
+- [0036](../../../docs/adr/0036-backend-role-separation.md) — The line of responsibility with the backend. Screens do not decide amounts or state transition rules
+- [0039](../../../docs/adr/0039-pagination-fetch-boundary.md) — The pagination / incremental fetching boundary. Where to read the rest from
+- [0045](../../../docs/adr/0045-auth-frontend-seam.md) — The authentication front-end seam. Screens hold no path that reaches someone else's purchases
+- [0046](../../../docs/adr/0046-error-handling.md) — Error handling. Who handles `error` / `not-found`, and where the wait is placed
+- [0051](../../../docs/adr/0051-accessibility-target.md) — The accessibility target level. Do not distinguish by color alone
+- [0058](../../../docs/adr/0058-locale-aware-formatting.md) — Date and number formatting

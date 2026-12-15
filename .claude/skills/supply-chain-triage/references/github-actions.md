@@ -4,7 +4,7 @@ Covers every `uses:` in `.github/workflows/**` and `.github/actions/**`. This ec
 richest evidence of the three, because **a real commit range is available** — you can read exactly
 what changed between the pinned SHA and the candidate.
 
-The pins themselves live in `.github/actions-pin.toml`; ADR 0153 owns that mechanism. This file only
+The pins themselves live in `.github/actions-pin.toml`; ADR 0072 owns that mechanism. This file only
 says how to judge one candidate.
 
 ## Axis P — publisher

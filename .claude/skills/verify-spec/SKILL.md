@@ -22,7 +22,7 @@ not loaded as a skill).
 
 ## When to Use
 
-- Once, for every screen — [0143](../../../docs/adr/0143-spec-driven-development.md) settles that
+- Once, for every screen — [0065](../../../docs/adr/0065-spec-driven-development.md) settles that
   reading all screens is needed only once.
 - After a change that alters a screen's promises — that screen only.
 - When a specification and the screen seem to disagree.
@@ -44,7 +44,7 @@ not loaded as a skill).
 
 ## The two reconciliations, and which one this is
 
-[0143](../../../docs/adr/0143-spec-driven-development.md) splits the reconciliation in two, and the
+[0065](../../../docs/adr/0065-spec-driven-development.md) splits the reconciliation in two, and the
 split is by **what a machine can reach**:
 
 | | Who owns it |

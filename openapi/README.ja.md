@@ -5,7 +5,7 @@
 # API 契約の取り込み
 
 バックエンドの OpenAPI 契約をこのリポジトリへ取り込む場所です。契約は SSOT をバックエンドが持ち、
-こちら側は**取得して固定する**だけを行います([0072](../docs/adr/0072-api-type-generation.ja.md))。
+こちら側は**取得して固定する**だけを行います([0038](../docs/adr/0038-api-type-generation.ja.md))。
 
 ## 構成
 
@@ -48,7 +48,7 @@ make api-fetch NAME=api   # 契約を 1 本だけ取得する
 取得は生成を伴いません。取得したら `make api-gen` で型 / zod / MSW ハンドラーを生成します。
 取得したまま生成し忘れた状態は `make api-gen-check` が検出します。commit 時の hook は
 この突合だけを回し、CI は再生成して差分まで見ます。どちらもネットワークへは出ません
-([0072](../docs/adr/0072-api-type-generation.ja.md) の drift ゲート)。
+([0038](../docs/adr/0038-api-type-generation.ja.md) の drift ゲート)。
 
 生成物の置き場と読み方は [src/adapters/gen/README.md](../src/adapters/gen/README.ja.md) が持ちます。 <!-- sample:line -->
 
@@ -140,7 +140,7 @@ make api-fetch NAME=api   # 契約を 1 本だけ取得する
 3 と 4 を落とすと、型検査も lint も通ったまま `make api-gen-check` が「生成物がありません」で
 止まります。突合は `src/adapters/gen/<name>/` と `mocks/<name>/` を契約ごとに見るためです。
 契約が定める定数だけをコピーした `limits.ts` は、定数を 1 つも持たない契約では作られません
-([0072](../docs/adr/0072-api-type-generation.ja.md))。
+([0038](../docs/adr/0038-api-type-generation.ja.md))。
 
 **認証の契約はここに置きません。** フロントが認証で使うのは OIDC Discovery が実行時に示すエンドポイント
 だけで（[`src/adapters/server/auth/`](../src/adapters/server/auth/README.ja.md)）、契約から生成した

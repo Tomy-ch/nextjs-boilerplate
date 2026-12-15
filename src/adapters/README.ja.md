@@ -8,7 +8,7 @@
 `server/` と `client/` に分けます —— **これは置き場の分けであって、境界検査の要素の分けではありません**
 （要素の分かれ目は下記「このレイヤーの要素」）。
 
-**このアプリが送信を組み立てないものは、ここを通りません。** 同梱のタグマネージャーはコンテナーを読み込むだけで、送信はコンテナーの中身が行うため、`app` の client island が受け持ちます（[0082](../../docs/adr/0082-client-observability.ja.md)）。
+**このアプリが送信を組み立てないものは、ここを通りません。** 同梱のタグマネージャーはコンテナーを読み込むだけで、送信はコンテナーの中身が行うため、`app` の client island が受け持ちます（[0048](../../docs/adr/0048-client-observability.ja.md)）。
 実行文脈を持たない規則——どちらの面が送る要求にも等しく効くもの——は `http/` に置き、契約からの生成物は `gen/` に置きます。どちらも `adapters` の中からだけ import できます。
 
 ## 受け入れるもの
@@ -48,7 +48,7 @@ import の許可はどちらも同じ `adapters` のものだからです。分�
 | マッパー | `function to<資源>(wire: Wire<資源>): <資源>` | 契約の形から `model` の表示用の型へ。`Date` への変換、識別子の branded 型への変換、表示に使わない項目を落とすのはここ |
 | エンドポイント | `export const get<資源> = cache(async (...) => to<資源>(await get<分類>Client().request({ ... })))` | 接続ポイントを引いてマッピングした値を返す。公開面はこれだけ |
 
-- **読むエンドポイントは `react` の `cache()` で包み、書くエンドポイントは包みません**（[0071](../../docs/adr/0071-bff-api-integration.ja.md)、重複排除）。
+- **読むエンドポイントは `react` の `cache()` で包み、書くエンドポイントは包みません**（[0037](../../docs/adr/0037-bff-api-integration.ja.md)、重複排除）。
   同じレンダリングの中で外枠と画面が同じ値を読むことは普通で、呼び出し側へ「1 回だけ呼ぶ」規律を要求すると、
   ツリーを組み替えるたびに取得の回数が変わります。
 - **無いことの表し方は接頭辞で分けます。** 無いことが正常なエンドポイント（契約が空や `404` をそう定めている）は
@@ -70,7 +70,7 @@ import の許可はどちらも同じ `adapters` のものだからです。分�
   「今日」「今月」を暦の上で解くのは画面の側です。
 
 **契約が定めた上限・enum・書式は、数や綴りを書き写さず生成物から再輸出します**
-（[0072](../../docs/adr/0072-api-type-generation.ja.md)、[docs/rules.ja.md](../../docs/rules.ja.md#url)）。
+（[0038](../../docs/adr/0038-api-type-generation.ja.md)、[docs/rules.ja.md](../../docs/rules.ja.md#url)）。
 `export const <資源>_MAX: number = <生成された定数>` の形で、外へ渡すのはこのレイヤーです —— `gen/` を引けるのは
 ここまでだからです。綴りの表（並び順の名前など）は
 `as const satisfies Readonly<Record<string, Wire<資源>Query["sort"]>>` のように生成スキーマの型へ照らします。
@@ -84,7 +84,7 @@ import の許可はどちらも同じ `adapters` のものだからです。分�
   2 件目になります。キーを作るのは呼び出し側（画面を開いた地点）です —— 送信のたびに作ると二重送信が 2 件に
   なり、キーは「1 つの試み」に結び付いていなければなりません。キーを渡したエンドポイントだけが `idempotent: true` を宣言
   します。宣言しない `POST` / `PATCH` は wrapper が再試行しません
-  （[0071](../../docs/adr/0071-bff-api-integration.ja.md)）。キーの無い `idempotent: true` は型も検査も落としません。
+  （[0037](../../docs/adr/0037-bff-api-integration.ja.md)）。キーの無い `idempotent: true` は型も検査も落としません。
 - **再送できない操作は再送しません。** 自然キーの無い作成、加算（相対更新）、multipart の保存、状態遷移は
   いずれも 2 度届くと 2 度起きるか `conflict` になります。応答が返らなかったときに成立したかは、取り直して
   確かめる以外にありません。
@@ -121,7 +121,7 @@ import の許可はどちらも同じ `adapters` のものだからです。分�
 
 ## 値の分類は取得エンドポイントが宣言する
 
-**`createHttpClient` は分類を必ず受け取ります**（[0112](../../docs/adr/0112-data-classification-cache-boundary.ja.md)）。
+**`createHttpClient` は分類を必ず受け取ります**（[0056](../../docs/adr/0056-data-classification-cache-boundary.ja.md)）。
 client を組むのは分類ごとに 1 つの接続ポイント（[`server/http/`](server/http/README.ja.md) の `getPublicClient()` /
 `getUserScopedClient()`）で、取得エンドポイントは分類に合う接続ポイントを引きます。
 
@@ -146,7 +146,7 @@ user-scoped な値をキャッシュしたいときの手段は `use cache: priv
 
 ## リクエストをまたいで残すのは `use cache` の側
 
-**寿命を持つのは取得エンドポイントです**（[0071](../../docs/adr/0071-bff-api-integration.ja.md)）。残すエンドポイントの中で
+**寿命を持つのは取得エンドポイントです**（[0037](../../docs/adr/0037-bff-api-integration.ja.md)）。残すエンドポイントの中で
 `use cache` を宣言し、寿命は `cacheLife`、捨てるマーカーは `cacheTag` が持ちます。呼ぶ側（feature / page）へ
 置くと、同じ取得が呼び出しの数だけ別の寿命を持ち、マーカーの付け先が散ります。
 
@@ -182,7 +182,7 @@ user-scoped な client も組める状態にあり、`project-rules/no-user-scop
 状態として載るため、同じ downstream へ client を分けると、劣化したかどうかの判断が分けた数だけ割れます。
 **user-scoped 側も同じ理由で `getUserScopedClient()` 1 つに寄せてあり、帰結として user-scoped のエンドポイントは
 すべて遮断器を共有します** —— あるエンドポイントで失敗が続いて遮断されると、同じ module graph の中の他の
-user-scoped のエンドポイントも接続せずに落ちます（[0071](../../docs/adr/0071-bff-api-integration.ja.md)、fetch wrapper の
+user-scoped のエンドポイントも接続せずに落ちます（[0037](../../docs/adr/0037-bff-api-integration.ja.md)、fetch wrapper の
 resilience）。
 
 **client を組めるのは接続ポイント（`architecture.ts` の `CONNECTION_PORTS`）だけです。** 外で組むと
@@ -270,13 +270,13 @@ cookie がまだ無い session 確立の 1 往復だけは `bearerToken` とい�
 判定は `http/url-budget.ts` の 1 つで、呼ぶのは 2 つの要求境界——`server/http/request.ts` と
 `client/http/request.ts`——だけです。**画面ごとの事前チェックは置きません。** しきい値は画面からは
 原理的に分からず、置けば画面の数だけ当て推量の定数が増えます。超過は `uri-too-long` として落ち、
-画面には `errors` の分類 1 つとして現れます（[0080](../../docs/adr/0080-error-handling.ja.md)）。
+画面には `errors` の分類 1 つとして現れます（[0046](../../docs/adr/0046-error-handling.ja.md)）。
 
 ## ブラウザー発の取得エンドポイント
 
 `client/api/<資源>.ts` が持つのは、同一オリジンの BFF（`app/api/**`）を
 [`client/http/request.ts`](client/http/request.ts) の `request()` で叩くエンドポイントと、購読が運ぶ本文の形だけです
-（[0073](../../docs/adr/0073-pagination-fetch-boundary.ja.md)）。
+（[0039](../../docs/adr/0039-pagination-fetch-boundary.ja.md)）。
 
 - **検証スキーマは手で書きます。** この経路が受け取るのはバックエンドの応答ではなく BFF が組んだ表示用の
   形なので、契約の生成物は形が違って通りません。それでも検証するのは、応答を検証せずに UI へ流さない原則が
@@ -290,7 +290,7 @@ cookie がまだ無い session 確立の 1 往復だけは `bearerToken` とい�
   取得と、発券のように引数を持たない `POST` だけです。
 - **timeout・再試行・遮断を持ちません。** それは `adapters/server` が BFF の向こうで持っており、ここにも
   持つと同じ要求に 2 つの再試行が別々の勘定で走ります。
-- **`401` / `403` / `404` を内部の失敗へ畳みません**（[0080](../../docs/adr/0080-error-handling.ja.md)）。
+- **`401` / `403` / `404` を内部の失敗へ畳みません**（[0046](../../docs/adr/0046-error-handling.ja.md)）。
   読み進めている最中に session が切れた画面は入り直しを促す必要があり、張り直しを繰り返す購読は直らない
   相手を見分けられないと止まりません。
 - **失敗を握り潰すエンドポイントは、投げるエンドポイントとは別名で置きます。** 引けなくても「何もしない」が正しい補完のようなエンドポイントだけで、
@@ -302,7 +302,7 @@ cookie がまだ無い session 確立の 1 往復だけは `bearerToken` とい�
 
 ## ブラウザー発のテレメトリの中継
 
-**ブラウザーから collector を直接叩かせません**（[0081](../../docs/adr/0081-observability-logging.ja.md)）。
+**ブラウザーから collector を直接叩かせません**（[0047](../../docs/adr/0047-observability-logging.ja.md)）。
 endpoint も資格情報もブラウザーへ出さず、同一オリジンの BFF が受けて OTLP へ載せます。この経路は
 3 つに分かれ、境界ごとに持ち物が違います。
 
@@ -316,18 +316,18 @@ endpoint も資格情報もブラウザーへ出さず、同一オリジンの B
 
 **検証は受け側にしかありません。** 送る側にも同じ長さの宣言がありますが、それは通信量を抑える
 ためのもので、送信者は差し替えられます。認証を要求しないエンドポイントなので、受け側が自分で確かめます
-（[0077](../../docs/adr/0077-bff-abuse-protection-boundary.ja.md)）。
+（[0043](../../docs/adr/0043-bff-abuse-protection-boundary.ja.md)）。
 
 **`observability` を import できるのは受け側だけです。** Web Vitals は指標ごとのヒストグラムとして
 出すため OTel の Metrics API へ、例外は返ってきた `traceparent` の文脈で記録するため trace 相関の口へ
-触ります（[0082](../../docs/adr/0082-client-observability.ja.md)）。
+触ります（[0048](../../docs/adr/0048-client-observability.ja.md)）。
 **この許可は `client/` にも機械的に及びます。** 境界検査は `server/` と `client/` を区別しません ——
 要素を分けているのは実行文脈ではなく区画で、`server/` も `client/` も同じ `adapters` の要素に居ます
 （下記「このレイヤーの要素」）。効いているのは **`observability` の側が module ごとに `server-only` を
 名乗っていること**で、client から引いた時点でビルドが落ちます。**名乗っていないのは
 `render-span.ts` の 1 本だけ**で、それは feature が import する面なので意図的にブラウザーのバンドルへ入ります
 （[observability/README.md](../observability/README.ja.md)）—— **そこはレイヤー検査も `server-only` も止めません。**
-同じ形は `config` にもあります —— ADR 0021 は server config を `adapters/server` だけに許しますが、
+同じ形は `config` にもあります —— ADR 0008 は server config を `adapters/server` だけに許しますが、
 機械強制はレイヤーの粒度で当たります。
 
 **ブラウザー側の計装は動的な import でだけ読みます。** 要求境界（`client/http/request.ts`）は画面を
@@ -341,7 +341,7 @@ span にするのは `fetch` を包む計装のほうで、要求境界のコー
 ## 購読は開いて読む側だけを持つ
 
 長寿命接続を**保持する側**はバックエンドで、このレイヤーは**開いて読む側**です
-（[0074](../../docs/adr/0074-runtime-communication-seam.ja.md)）。持つのは下の置き場だけで、接続の保持も
+（[0040](../../docs/adr/0040-runtime-communication-seam.ja.md)）。持つのは下の置き場だけで、接続の保持も
 event の採番も、誰に何を配るかも持ちません。
 
 | 置き場 | 持つもの |
@@ -372,7 +372,7 @@ event の採番も、誰に何を配るかも持ちません。
 
 ## client へ渡してはいけないものを登録する
 
-`server/taint/taint.ts` が [0030](../../docs/adr/0030-environment-variable-management.ja.md) の口です。
+`server/taint/taint.ts` が [0017](../../docs/adr/0017-environment-variable-management.ja.md) の口です。
 汚した object や値を Client Component へ渡すと、**レンダリングが実行時に落ちます**。
 
 | 汚すもの | 例 | 登録する場所 | 寿命 |
@@ -382,7 +382,7 @@ event の採番も、誰に何を配るかも持ちません。
 | 文字列の秘密 | 署名鍵・外部サービスのキー | その値を**読む側**（`config` は react を持ち込めない） | 値を持つ singleton |
 
 **何が PII かはここが決めません。** 分類とその置き場は
-[0112](../../docs/adr/0112-data-classification-cache-boundary.ja.md) が持ち、ここはその分類を実行時の
+[0056](../../docs/adr/0056-data-classification-cache-boundary.ja.md) が持ち、ここはその分類を実行時の
 関所へ写すだけです。
 
 ### 参照実装
@@ -417,7 +417,7 @@ taintUniqueValue("署名鍵は server 専用です", config, config.sessionSecre
 
 **主機構ではありません。** 参照でしか追えないので、コピー（`{ ...record }`）にも派生値
 （`` `Bearer ${token}` ``）にも及びません。主防御は取得範囲と Client DTO の最小化で、これはそこを
-抜けた誤送信を実行時に捕まえる補助です（[0112](../../docs/adr/0112-data-classification-cache-boundary.ja.md)）。
+抜けた誤送信を実行時に捕まえる補助です（[0056](../../docs/adr/0056-data-classification-cache-boundary.ja.md)）。
 
 **`react` を直接呼ばず、この口を通します。** テストはこのモジュール境界を差し替え、本物が効くことは
 `taint/taint.test.ts` が RSC の直列化器で確かめます。防御の中に「口があれば呼ぶ」分岐を置かないため
@@ -427,7 +427,7 @@ taintUniqueValue("署名鍵は server 専用です", config, config.sessionSecre
 
 - **`integration` の宣言が掛かるのは、外部との往復を持つモジュールです**。`fetch`（または注入された
   `fetchImpl`）を直接持つものが対象で、そこでは HTTP 境界だけを対象に、内側を mock して型と形を
-  確かめます（[0090](../../docs/adr/0090-testing-strategy.ja.md)）。**外部 IO を持たない純粋な変換**
+  確かめます（[0049](../../docs/adr/0049-testing-strategy.ja.md)）。**外部 IO を持たない純粋な変換**
   （`http/url-budget.ts` / `server/http/search-params.ts` / `server/http/retry-policy.ts` /
   `server/http/error-status.ts` / `server/http/error-response.ts` / `server/http/json-request.ts` /
   `client/telemetry/route-pattern.ts` / `server/telemetry/browser-telemetry.ts` など、境界の前後で
@@ -458,17 +458,17 @@ taintUniqueValue("署名鍵は server 専用です", config, config.sessionSecre
 
 | 観点 | 判定の形 | 根拠 |
 | --- | --- | --- |
-| `forbidden: components` — UI コンポーネントを import しない | violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md) 依存マトリクス。機械: ESLint boundaries |
-| `forbidden: capabilities` — `capabilities` を import しない。storage / clipboard / cookie の読みといった local ブラウザー API もここに置かない | import は violation（機械が落とす）。`localStorage` / `sessionStorage` / `navigator.clipboard` / `document.cookie` の参照も violation | [0024](../../docs/adr/0024-adapters-server-client-split.ja.md) 禁止事項。機械: ESLint boundaries（import のみ） |
-| `forbidden: stores` — `stores` を import しない | violation | [0021](../../docs/adr/0021-frontend-responsibility.ja.md) 依存マトリクス。機械: ESLint boundaries |
-| `forbidden: business-logic` — 持つのは接続と、外部の形から表示の型への変換だけ。契約が返さない値を計算しない | violation。変換か業務の判定かが読み分けられないときは suggestion | [0070](../../docs/adr/0070-backend-role-separation.ja.md) 禁止事項 / [0021](../../docs/adr/0021-frontend-responsibility.ja.md) の、各カーネルへ割り当てる責務 |
-| `client/` は server config（`*.server.ts`）を import せず、secret を持たない。`NEXT_PUBLIC_` の公開定数は読んでよい | violation | [0024](../../docs/adr/0024-adapters-server-client-split.ja.md) 禁止事項 / この README「ブラウザー発のテレメトリの中継」。機械はレイヤーの粒度でしか見ず、`server/` と `client/` を区別しない |
-| `server/` に client hook や `"use client"` を置かない。逆に `client/` に `server-only` の module を置かない | violation | [0024](../../docs/adr/0024-adapters-server-client-split.ja.md) 禁止事項 |
-| 公開面が返す型は表示の型で、`gen/` の生成型を素通しにしない | 公開面の宣言が生成型を名指していれば violation。推論を経て生成型が出ていくなら suggestion | [0070](../../docs/adr/0070-backend-role-separation.ja.md) 禁止事項 / この README「運用」。機械は `gen/` の直接の import までを落とす |
+| `forbidden: components` — UI コンポーネントを import しない | violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md) 依存マトリクス。機械: ESLint boundaries |
+| `forbidden: capabilities` — `capabilities` を import しない。storage / clipboard / cookie の読みといった local ブラウザー API もここに置かない | import は violation（機械が落とす）。`localStorage` / `sessionStorage` / `navigator.clipboard` / `document.cookie` の参照も violation | [0011](../../docs/adr/0011-adapters-server-client-split.ja.md) 禁止事項。機械: ESLint boundaries（import のみ） |
+| `forbidden: stores` — `stores` を import しない | violation | [0008](../../docs/adr/0008-frontend-responsibility.ja.md) 依存マトリクス。機械: ESLint boundaries |
+| `forbidden: business-logic` — 持つのは接続と、外部の形から表示の型への変換だけ。契約が返さない値を計算しない | violation。変換か業務の判定かが読み分けられないときは suggestion | [0036](../../docs/adr/0036-backend-role-separation.ja.md) 禁止事項 / [0008](../../docs/adr/0008-frontend-responsibility.ja.md) の、各カーネルへ割り当てる責務 |
+| `client/` は server config（`*.server.ts`）を import せず、secret を持たない。`NEXT_PUBLIC_` の公開定数は読んでよい | violation | [0011](../../docs/adr/0011-adapters-server-client-split.ja.md) 禁止事項 / この README「ブラウザー発のテレメトリの中継」。機械はレイヤーの粒度でしか見ず、`server/` と `client/` を区別しない |
+| `server/` に client hook や `"use client"` を置かない。逆に `client/` に `server-only` の module を置かない | violation | [0011](../../docs/adr/0011-adapters-server-client-split.ja.md) 禁止事項 |
+| 公開面が返す型は表示の型で、`gen/` の生成型を素通しにしない | 公開面の宣言が生成型を名指していれば violation。推論を経て生成型が出ていくなら suggestion | [0036](../../docs/adr/0036-backend-role-separation.ja.md) 禁止事項 / この README「運用」。機械は `gen/` の直接の import までを落とす |
 | `observability` を import するのは中継の受け側（`server/telemetry/`）だけ | violation | この README「ブラウザー発のテレメトリの中継」。機械はレイヤーの粒度でしか見ない |
-| client へ渡してはいけない値は取得エンドポイントで汚し、呼び出し側では汚さない。`react` の taint API は `server/taint/taint.ts` を通して呼ぶ | `taint.ts` の外で `react` の taint API を直に呼んでいれば violation。PII を含む取得エンドポイントが汚していなければ suggestion（何が PII かは 0112 が持つ） | この README「client へ渡してはいけないものを登録する」/ [0112](../../docs/adr/0112-data-classification-cache-boundary.ja.md) |
-| 契約由来の上限・enum・書式は `gen/` から再輸出し、数や綴りを書き写さない | 生成物に同じ宣言がある数リテラルや文字列の表を別に宣言していれば violation。`satisfies` で生成型へ照らした表は通す | [0072](../../docs/adr/0072-api-type-generation.ja.md) / [docs/rules.ja.md](../../docs/rules.ja.md#url) / この README「取得エンドポイントの形」 |
-| 自然キーを持たない作成のエンドポイントは冪等キーを受け取り、`idempotent: true` はキーと同時にだけ立てる | `idempotent: true` の要求に `Idempotency-Key` ヘッダーが無ければ violation。キーを受け取らない作成のエンドポイントは suggestion（自然キーの有無は契約が持つ） | [0071](../../docs/adr/0071-bff-api-integration.ja.md) 禁止事項 / この README「書き込みのエンドポイント」 |
+| client へ渡してはいけない値は取得エンドポイントで汚し、呼び出し側では汚さない。`react` の taint API は `server/taint/taint.ts` を通して呼ぶ | `taint.ts` の外で `react` の taint API を直に呼んでいれば violation。PII を含む取得エンドポイントが汚していなければ suggestion（何が PII かは 0056 が持つ） | この README「client へ渡してはいけないものを登録する」/ [0056](../../docs/adr/0056-data-classification-cache-boundary.ja.md) |
+| 契約由来の上限・enum・書式は `gen/` から再輸出し、数や綴りを書き写さない | 生成物に同じ宣言がある数リテラルや文字列の表を別に宣言していれば violation。`satisfies` で生成型へ照らした表は通す | [0038](../../docs/adr/0038-api-type-generation.ja.md) / [docs/rules.ja.md](../../docs/rules.ja.md#url) / この README「取得エンドポイントの形」 |
+| 自然キーを持たない作成のエンドポイントは冪等キーを受け取り、`idempotent: true` はキーと同時にだけ立てる | `idempotent: true` の要求に `Idempotency-Key` ヘッダーが無ければ violation。キーを受け取らない作成のエンドポイントは suggestion（自然キーの有無は契約が持つ） | [0037](../../docs/adr/0037-bff-api-integration.ja.md) 禁止事項 / この README「書き込みのエンドポイント」 |
 
 ## 関連する ADR
 
@@ -482,19 +482,19 @@ ADR は番号もセクションも動くので、動いたことに気づける�
 <!-- = [`client/stream`](client/stream) / [`client/telemetry`](client/telemetry)）は、そちらのセクションが持ちます。 -->
 <!-- sample:replace-end -->
 
-- [0024](../../docs/adr/0024-adapters-server-client-split.ja.md) — `server/` と `client/` の分割と、client 側の外部接続境界
-- [0021](../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界（server config を引けるのは `server/` だけ）
-- [0020](../../docs/adr/0020-adopted-architecture.ja.md) — 内向きの依存と、外部型を内層へ漏らさないこと
-- [0070](../../docs/adr/0070-backend-role-separation.ja.md) — バックエンドとの責務の線。業務ロジックを持たないこと
-- [0071](../../docs/adr/0071-bff-api-integration.ja.md) — 外部 API クライアントと fetch wrapper、取得エンドポイントが寿命を持つこと
-- [0072](../../docs/adr/0072-api-type-generation.ja.md) — 契約からの生成物と、上限・書式の定数を `gen/` から引くこと
-- [0073](../../docs/adr/0073-pagination-fetch-boundary.ja.md) — ページングと増分取得の取得境界
-- [0075](../../docs/adr/0075-file-upload-seam.ja.md) — ファイルアップロードの seam（署名付き直接 PUT と多重部の例外）
-- [0079](../../docs/adr/0079-auth-frontend-seam.ja.md) — 資格情報を組む境界と、主体を名乗る要求の扱い
-- [0080](../../docs/adr/0080-error-handling.ja.md) — バックエンド由来の失敗を分類へ正規化すること
-- [0081](../../docs/adr/0081-observability-logging.ja.md) — ブラウザーから collector を直接叩かせず、BFF が中継すること
-- [0082](../../docs/adr/0082-client-observability.ja.md) — Web Vitals と client 例外の収集、送信面の置き場
-- [0112](../../docs/adr/0112-data-classification-cache-boundary.ja.md) — 取得エンドポイントが分類を宣言し、キャッシュと資格情報の口を型で塞ぐこと
-- [0030](../../docs/adr/0030-environment-variable-management.ja.md) — secret の扱いと、client へ渡せないものを登録する口
-- [0040](../../docs/adr/0040-routing-rendering-strategy.ja.md) — 再検証の契機（取り直しが起きるまで古い値が残ること）
-- [0090](../../docs/adr/0090-testing-strategy.ja.md) — レイヤー別の検証責務（`integration` が掛かる範囲）
+- [0011](../../docs/adr/0011-adapters-server-client-split.ja.md) — `server/` と `client/` の分割と、client 側の外部接続境界
+- [0008](../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界（server config を引けるのは `server/` だけ）
+- [0007](../../docs/adr/0007-adopted-architecture.ja.md) — 内向きの依存と、外部型を内層へ漏らさないこと
+- [0036](../../docs/adr/0036-backend-role-separation.ja.md) — バックエンドとの責務の線。業務ロジックを持たないこと
+- [0037](../../docs/adr/0037-bff-api-integration.ja.md) — 外部 API クライアントと fetch wrapper、取得エンドポイントが寿命を持つこと
+- [0038](../../docs/adr/0038-api-type-generation.ja.md) — 契約からの生成物と、上限・書式の定数を `gen/` から引くこと
+- [0039](../../docs/adr/0039-pagination-fetch-boundary.ja.md) — ページングと増分取得の取得境界
+- [0041](../../docs/adr/0041-file-upload-seam.ja.md) — ファイルアップロードの seam（署名付き直接 PUT と多重部の例外）
+- [0045](../../docs/adr/0045-auth-frontend-seam.ja.md) — 資格情報を組む境界と、主体を名乗る要求の扱い
+- [0046](../../docs/adr/0046-error-handling.ja.md) — バックエンド由来の失敗を分類へ正規化すること
+- [0047](../../docs/adr/0047-observability-logging.ja.md) — ブラウザーから collector を直接叩かせず、BFF が中継すること
+- [0048](../../docs/adr/0048-client-observability.ja.md) — Web Vitals と client 例外の収集、送信面の置き場
+- [0056](../../docs/adr/0056-data-classification-cache-boundary.ja.md) — 取得エンドポイントが分類を宣言し、キャッシュと資格情報の口を型で塞ぐこと
+- [0017](../../docs/adr/0017-environment-variable-management.ja.md) — secret の扱いと、client へ渡せないものを登録する口
+- [0019](../../docs/adr/0019-routing-rendering-strategy.ja.md) — 再検証の契機（取り直しが起きるまで古い値が残ること）
+- [0049](../../docs/adr/0049-testing-strategy.ja.md) — レイヤー別の検証責務（`integration` が掛かる範囲）

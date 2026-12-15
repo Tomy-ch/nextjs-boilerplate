@@ -38,7 +38,7 @@ would have the user read numbers for a period different from the one they meant 
 
 The contract returns 400 both for **a `range` missing a date** and for **a `range` with start and end reversed**. But both
 have the same URL shape as **the state of being about to pick dates**. So as not to make them a shape that is rejected after a round trip, the screen
-checks before sending ([0062](../../../../adr/0062-form-input-validation.md)).
+checks before sending ([0034](../../../../adr/0034-form-input-validation.md)).
 
 | State | Handling |
 | --- | --- |
@@ -93,7 +93,7 @@ Received by the `/admin` error boundary. There is exactly one boundary, directly
 ## The period is sent as a half-open interval of instants
 
 What the contract receives is `[orderedAfter, orderedBefore)`, and it has no role in resolving calendar kinds (today, this month, range).
-**Resolving them is the screen's side, and the calendar and time zone are held by `model/time-window.ts`** (ADR 0120).
+**Resolving them is the screen's side, and the calendar and time zone are held by `model/time-window.ts`** (ADR 0058).
 
 **Both ends are sent as RFC3339 with an offset.** A string without an offset leaves its interpretation to implementation differences in the connection target.
 

@@ -16,7 +16,7 @@
 
 - 認証そのもの（IdP との往復、トークンの交換、session の作成）。すべて `/api/auth/*` の
   Route Handler と `adapters/server/auth` が持ちます
-- メールアドレスとパスワードの入力欄。**この構成では**資格情報を IdP の画面が受け取るため、この画面を通りません。[0079](../../../docs/adr/0079-auth-frontend-seam.ja.md) は**入力面を所有画面へ置く**ことを決めており、ここはその到達点にまだ居ません
+- メールアドレスとパスワードの入力欄。**この構成では**資格情報を IdP の画面が受け取るため、この画面を通りません。[0045](../../../docs/adr/0045-auth-frontend-seam.ja.md) は**入力面を所有画面へ置く**ことを決めており、ここはその到達点にまだ居ません
 - session の読み取り（画面は認証済みかどうかを知らない。判定は `verifySession()` と `proxy.ts`）
 
 ## Route と契約
@@ -77,14 +77,14 @@ Action の `redirect()` は Route Handler へ遷移できません** —— clie
 
 ## 隣に置くもの
 
-- 保護ルートの判定と未認証時のリダイレクトは、画面の要求については [`src/proxy.ts`](../../proxy.ts)。Server Action の呼び出しはそこを素通りし、`loginPath` で自分でリダイレクトする（[0043](../../../docs/adr/0043-middleware-policy.ja.md)）
+- 保護ルートの判定と未認証時のリダイレクトは、画面の要求については [`src/proxy.ts`](../../proxy.ts)。Server Action の呼び出しはそこを素通りし、`loginPath` で自分でリダイレクトする（[0022](../../../docs/adr/0022-middleware-policy.ja.md)）
 - 認証の往復は [`src/app/api/auth/`](../../app/api/auth)
 - 確定認可は [`adapters/server/auth`](../../adapters/server/auth)
 
 ## 関連する ADR
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。他 feature へ貸すものを `facade/` に出す
-- [0025](../../../docs/adr/0025-app-layer-elements.ja.md) — app レイヤーの構成要素。Route Handler が引ける先は feature の `facade/` まで
-- [0027](../../../docs/adr/0027-directory-structure.ja.md) — 物理配置と co-location。画面が 1 つなら画面ディレクトリを挟まない
-- [0043](../../../docs/adr/0043-middleware-policy.ja.md) — エントリポイント（proxy）の役割。保護ルートの判定と未認証時の送り先はそちらが持つ
-- [0079](../../../docs/adr/0079-auth-frontend-seam.ja.md) — 認証の前面のシーム。資格情報を持たず、IdP との往復を Route Handler へ渡す
+- [0008](../../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。他 feature へ貸すものを `facade/` に出す
+- [0012](../../../docs/adr/0012-app-layer-elements.ja.md) — app レイヤーの構成要素。Route Handler が引ける先は feature の `facade/` まで
+- [0014](../../../docs/adr/0014-directory-structure.ja.md) — 物理配置と co-location。画面が 1 つなら画面ディレクトリを挟まない
+- [0022](../../../docs/adr/0022-middleware-policy.ja.md) — エントリポイント（proxy）の役割。保護ルートの判定と未認証時の送り先はそちらが持つ
+- [0045](../../../docs/adr/0045-auth-frontend-seam.ja.md) — 認証の前面のシーム。資格情報を持たず、IdP との往復を Route Handler へ渡す

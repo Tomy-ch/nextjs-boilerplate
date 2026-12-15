@@ -25,13 +25,13 @@ an inventory, and the two cannot live in the same place.
    it on purpose" is also an ADR — but it **carries, in the same body, the condition for reopening the
    question**. The condition is a change in premise (a tool gained the capability, a standard settled
    it), not a state (the count is 0, it is fast right now); a "won't do" whose condition cannot be
-   written is a postponement ([0140](adr/0140-documentation-operations.md))
+   written is a postponement ([0062](adr/0062-documentation-operations.md))
 2. **Is it a criterion that answers which way to lean the next time something of the same kind comes
    along? Does it span several layers or components?**
    → [`design/`](design/README.md)
 3. **Can it be stated mechanically as "doing this is a violation"?**
    → [`rules.md`](rules.md). Link to the governing ADR and write **what enforces it** (types / lint /
-   gate / tests / prose) in the same place ([0144](adr/0144-decision-enforcement-pairing.md)). The
+   gate / tests / prose) in the same place ([0066](adr/0066-decision-enforcement-pairing.md)). The
    rules for writing and reviewing tests are split into
    [`testing-conventions.md`](testing-conventions.md) for volume's sake, and the routing is the
    same
@@ -84,7 +84,7 @@ Whether a procedural document (a layer README / `SKILL.md` /
 [`.makefiles/README.md`](../.makefiles/README.md)) keeps a reason is settled by one more question —
 **would a reader who skipped it perform a different operation?** If not, it is a reason, and the ADR
 holds it alone. The procedural side holds only behavior and usage, and covers the reason with a back
-reference `> Rationale: [NNNN](...)` ([0140](adr/0140-documentation-operations.md)).
+reference `> Rationale: [NNNN](...)` ([0062](adr/0062-documentation-operations.md)).
 
 ## The default is "do not move it"
 
@@ -106,9 +106,9 @@ and the writer cannot tell generalizing something apart from folding away the or
   ([`rules.md`](rules.md#comments))
 - **Parent and child READMEs keep a boundary.** If a child has its own README, the parent limits that
   child to a one-line digest and a reference link and does not expand its contents recursively
-  ([0140](adr/0140-documentation-operations.md))
+  ([0062](adr/0062-documentation-operations.md))
 - **Specifications only point to contracts, tokens, component vocabulary, rules and ADRs; they do not
-  copy them** ([0143](adr/0143-spec-driven-development.md))
+  copy them** ([0065](adr/0065-spec-driven-development.md))
 - **Reverse-lookup and procedure tables hold only "where to open".** The moment a criterion is copied
   into them, an old version survives twice ([`playbook.md`](playbook.md) and
   [`tutorial/`](tutorial/README.md) take this shape)
@@ -119,7 +119,7 @@ For the same subject, each node answers a different question.
 
 | Node | Question | Temporal nature |
 | --- | --- | --- |
-| [`adr/`](adr/) | **What was decided, and what was rejected** | A record. Whether the body may be overwritten is held by [0140](adr/0140-documentation-operations.md) |
+| [`adr/`](adr/) | **What was decided, and what was rejected** | A record. Whether the body may be overwritten is held by [0062](adr/0062-documentation-operations.md) |
 | [`design/`](design/README.md) | **How to judge the case in front of you** | **Grows.** Extended each time a criterion sharpens |
 | [`rules.md`](rules.md) | **What counts as a violation** | Enforceable prohibitions only. Holds no rationale for judgments; links to the two above |
 | [`tutorial/`](tutorial/README.md) | **How to actually write it** | One screen end to end. **Starts from the state after the sample is removed** |
@@ -157,9 +157,8 @@ live**. Do not confuse not choosing a place as a destination with not going to l
 | Location | Why it does not receive knowledge |
 | --- | --- |
 | [`playbook.md`](playbook.md) | A reverse-lookup index and the work order for building a screen. Both hold only "where to open"; the criteria are held by what they point to. When a destination is added, only the index is updated |
-| [`traceability.md`](traceability.md) | Aggregation. It declares so itself. The rule tally is generated from `rules.md`, and no hand-counted figures are placed there ([0146](adr/0146-rule-reference-stability.md)) |
-| [`adr/BACKLOG.md`](adr/BACKLOG.md) | A progress board. Holds neither decisions nor reversal conditions; points to the bodies of the ADRs that hold them <!-- boilerplate-only:line --> |
-| [`portal/`](portal/) | A generated view. The generator rewrites it. `*.md` directly under `docs/<dir>/` is discovered automatically by a scan, and where it appears is decided by `meta` in [`manifest.yaml`](portal/manifest.yaml) ([0141](adr/0141-portal-operations.md)) |
+| [`traceability.md`](traceability.md) | Aggregation. It declares so itself. The rule tally is generated from `rules.md`, and no hand-counted figures are placed there ([0068](adr/0068-rule-reference-stability.md)) |
+| [`portal/`](portal/) | A generated view. The generator rewrites it. `*.md` directly under `docs/<dir>/` is discovered automatically by a scan, and where it appears is decided by `meta` in [`manifest.yaml`](portal/manifest.yaml) ([0063](adr/0063-portal-operations.md)) |
 | `plan/` | Artifacts of the process. Not part of what is distributed <!-- boilerplate-only:line --> |
 | `get-started/` | Procedures. Holds only ordering and the steps needing a human, and falls out of use once the premise of creating from the template is gone |
 | [`screens.md`](spec/screens.md) | The sample's screen table. Not a document on the side that remains <!-- sample:line --> |
@@ -168,7 +167,7 @@ live**. Do not confuse not choosing a place as a destination with not going to l
 `<name>.ja.md`, a translation that follows it, not a separate location.** The suffix is the namespace:
 agents never read a `*.ja.md`. Searching for knowledge, applying the routing and rewriting are all done
 against the canonical, and the mirror follows it in the same change
-([0140](adr/0140-documentation-operations.md)). Reading both means reading the same thing twice, and
+([0062](adr/0062-documentation-operations.md)). Reading both means reading the same thing twice, and
 writing both means one of them falls behind.
 
 **Development history, migration history and "why we switched from X" go to `.github/release/`.**
@@ -207,12 +206,12 @@ This README can avoid restating each document's contents because every document 
 - **Point to an ADR only by its number `[NNNN](path)`, without a section number.** When sections are
   added or reordered, a number points to a different section without changing its spelling. To say
   which section, do not copy the target's section name; **write a summary of the content you are
-  using** ([0146](adr/0146-rule-reference-stability.md))
+  using** ([0068](adr/0068-rule-reference-stability.md))
 - **Point to a `rules.md` section by the `<a id>` anchor just before its heading.** A slug derived from
   the heading disappears when the heading is translated or reworded (same 0146)
 - **Route issues / PRs in other repositories through `redirect.github.com`.** A plain link leaves a
   trace upstream that cannot be withdrawn
-  ([0159-1](adr/0159-1-cross-repository-references.md))
+  ([0079](adr/0079-cross-repository-references.md))
 - **Do not bake in section numbers of private documents (an issue's requirement `§30`, a plan's step
   number).** Readers cannot resolve them. Section references to public standards are fine
   ([`rules.md`](rules.md#comments))

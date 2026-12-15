@@ -59,7 +59,7 @@ a reader can notice a fake line, but a machine moves on as if it "read it correc
 ## Shape of Entry Points
 
 What `index.ts` carries is receiving arguments, exchanges with the outside, and exit codes; any decision that can be made without those goes in a neighbouring
-module ([0159](../docs/adr/0159-script-structure.md)). On top of that, these are the shapes entry points share.
+module ([0078](../docs/adr/0078-script-structure.md)). On top of that, these are the shapes entry points share.
 
 - **The opening comment lists the subcommands and names the modules that own the decisions.** It answers, right there, which file a reader
   who opened the entry point should open next.
@@ -67,7 +67,7 @@ module ([0159](../docs/adr/0159-script-structure.md)). On top of that, these are
   reads (one line with a branch name, one path per line, a markdown body).
 - **Exit codes are split three ways.** 0 is no violations, 1 is violations, **2 is the check did not hold**
   (a declaration could not be read, zero scan targets, a publication time could not be looked up, the base could not be obtained). 1 and 2 are kept apart so that
-  zero items is not pushed toward "no violations" ([0157](../docs/adr/0157-inspection-declaration-discipline.md)).
+  zero items is not pushed toward "no violations" ([0076](../docs/adr/0076-inspection-declaration-discipline.md)).
   "No targets" (not a single pin moved in the diff) is zero items of a check that did hold, so it exits 0.
 - **A tool called from an agent hook falls the other way.** When it cannot decide (the configuration cannot be read,
   a dependency is missing, the payload is broken), it lets the call through. "Not knowing what to block" is not "nothing to block",
@@ -246,36 +246,36 @@ an addition to `SAMPLE_PATHS`). **If the word may stay on the surviving side, re
 
 The decisions the tools here follow in their own operation, and the decisions the gates enforce on behalf of `src/`.
 
-- [0010](../docs/adr/0010-standards-and-non-lockin.md) — output that does not tie the destination to a specific SaaS
-- [0011](../docs/adr/0011-no-docker.md) — the line of responsibility for surfaces that reference container images
-- [0021](../docs/adr/0021-frontend-responsibility.md) — reconciling layer README frontmatter against dependencies
-- [0024](../docs/adr/0024-adapters-server-client-split.md) — expressing server-only by location rather than spelling
-- [0025](../docs/adr/0025-app-layer-elements.md) — the kinds of app-layer elements, and the dependencies each kind allows
-- [0027](../docs/adr/0027-directory-structure.md) — where generated artifacts go, and the notation for a conventional location
-- [0028](../docs/adr/0028-naming-convention.md) — names of generated targets
-- [0029](../docs/adr/0029-type-design-discipline.md) — the entry point for schemas that reach the client
-- [0030](../docs/adr/0030-environment-variable-management.md) — direct reads of `process` and where the server guard sits
-- [0043](../docs/adr/0043-middleware-policy.md) — classification of boot / boundary entries
-- [0054](../docs/adr/0054-ui-catalog-storybook.md) — catalog-only replacements
-- [0071](../docs/adr/0071-bff-api-integration.md) — fetch targets that need a build, and the decision not to use the generated client
-- [0072](../docs/adr/0072-api-type-generation.md) — the decision not to impose checks on generated artifacts
-- [0090](../docs/adr/0090-testing-strategy.md) — per-layer responsibility table / 1:1 mapping / exclusion discipline
-- [0091](../docs/adr/0091-test-verification-methods.md) — the perspectives a real browser owes, and what cannot run standalone
-- [0101](../docs/adr/0101-performance-budget.md) — how the budget is split, and the metrics measured
-- [0102](../docs/adr/0102-browser-support.md) — the browserslist that decides what is counted
-- [0110](../docs/adr/0110-security-operations.md) — audit thresholds / reversal conditions for suppressions / the SAST rule set
-- [0112](../docs/adr/0112-data-classification-cache-boundary.md) — the classification a fetch endpoint spells out
-- [0113](../docs/adr/0113-development-access-surface.md) — the line that keeps development endpoints out of the build
-- [0141](../docs/adr/0141-portal-operations.md) — portal URLs and the family of replacement markers
-- [0143](../docs/adr/0143-spec-driven-development.md) — reconciling routes against the existence of screen requirements
-- [0146](../docs/adr/0146-rule-reference-stability.md) — pointing at rules by section anchor / not counting the tally by hand / the three verdicts
-- [0150](../docs/adr/0150-git-workflow.md) — branch naming / the promotion chain / the source of versions
-- [0151](../docs/adr/0151-git-hooks.md) — local gate bands and whether bypass is allowed
-- [0152](../docs/adr/0152-agents-md-policy.md) — body language and translation-pair operation / why the boilerplate-only marker stands on its own <!-- boilerplate-only:line -->
-- [0153](../docs/adr/0153-ci-configuration.md) — job splitting / SHA pinning / the character set allowed onto public surfaces
-- [0154](../docs/adr/0154-claude-skills-operations.md) — the procedure for adopting external skills (`bootstrap-external-skills`)
-- [0155](../docs/adr/0155-claude-skills-development.md) — which assets are taken from official plugins and which are not (`bootstrap-plugins`)
-- [0157](../docs/adr/0157-inspection-declaration-discipline.md) — a check that did not hold is not collapsed into "no violations"
-- [0159](../docs/adr/0159-script-structure.md) — one tool, one directory / separating the entry point from the decision / 1:1 between exports and tests
-- [0160](../docs/adr/0160-agent-environment-loop.md) — the mechanism that measures gains from timestamps and records
-- [0161](../docs/adr/0161-development-window-as-feedback-unit.md) — the approach of measuring per window
+- [0005](../docs/adr/0005-standards-and-non-lockin.md) — output that does not tie the destination to a specific SaaS
+- [0006](../docs/adr/0006-no-docker.md) — the line of responsibility for surfaces that reference container images
+- [0008](../docs/adr/0008-frontend-responsibility.md) — reconciling layer README frontmatter against dependencies
+- [0011](../docs/adr/0011-adapters-server-client-split.md) — expressing server-only by location rather than spelling
+- [0012](../docs/adr/0012-app-layer-elements.md) — the kinds of app-layer elements, and the dependencies each kind allows
+- [0014](../docs/adr/0014-directory-structure.md) — where generated artifacts go, and the notation for a conventional location
+- [0015](../docs/adr/0015-naming-convention.md) — names of generated targets
+- [0016](../docs/adr/0016-type-design-discipline.md) — the entry point for schemas that reach the client
+- [0017](../docs/adr/0017-environment-variable-management.md) — direct reads of `process` and where the server guard sits
+- [0022](../docs/adr/0022-middleware-policy.md) — classification of boot / boundary entries
+- [0029](../docs/adr/0029-ui-catalog-storybook.md) — catalog-only replacements
+- [0037](../docs/adr/0037-bff-api-integration.md) — fetch targets that need a build, and the decision not to use the generated client
+- [0038](../docs/adr/0038-api-type-generation.md) — the decision not to impose checks on generated artifacts
+- [0049](../docs/adr/0049-testing-strategy.md) — per-layer responsibility table / 1:1 mapping / exclusion discipline
+- [0050](../docs/adr/0050-test-verification-methods.md) — the perspectives a real browser owes, and what cannot run standalone
+- [0052](../docs/adr/0052-performance-budget.md) — how the budget is split, and the metrics measured
+- [0053](../docs/adr/0053-browser-support.md) — the browserslist that decides what is counted
+- [0054](../docs/adr/0054-security-operations.md) — audit thresholds / reversal conditions for suppressions / the SAST rule set
+- [0056](../docs/adr/0056-data-classification-cache-boundary.md) — the classification a fetch endpoint spells out
+- [0057](../docs/adr/0057-development-access-surface.md) — the line that keeps development endpoints out of the build
+- [0063](../docs/adr/0063-portal-operations.md) — portal URLs and the family of replacement markers
+- [0065](../docs/adr/0065-spec-driven-development.md) — reconciling routes against the existence of screen requirements
+- [0068](../docs/adr/0068-rule-reference-stability.md) — pointing at rules by section anchor / not counting the tally by hand / the three verdicts
+- [0069](../docs/adr/0069-git-workflow.md) — branch naming / the promotion chain / the source of versions
+- [0070](../docs/adr/0070-git-hooks.md) — local gate bands and whether bypass is allowed
+- [0071](../docs/adr/0071-agents-md-policy.md) — body language and translation-pair operation / why the boilerplate-only marker stands on its own <!-- boilerplate-only:line -->
+- [0072](../docs/adr/0072-ci-configuration.md) — job splitting / SHA pinning / the character set allowed onto public surfaces
+- [0073](../docs/adr/0073-claude-skills-operations.md) — the procedure for adopting external skills (`bootstrap-external-skills`)
+- [0074](../docs/adr/0074-claude-skills-development.md) — which assets are taken from official plugins and which are not (`bootstrap-plugins`)
+- [0076](../docs/adr/0076-inspection-declaration-discipline.md) — a check that did not hold is not collapsed into "no violations"
+- [0078](../docs/adr/0078-script-structure.md) — one tool, one directory / separating the entry point from the decision / 1:1 between exports and tests
+- [0080](../docs/adr/0080-agent-environment-loop.md) — the mechanism that measures gains from timestamps and records
+- [0081](../docs/adr/0081-development-window-as-feedback-unit.md) — the approach of measuring per window

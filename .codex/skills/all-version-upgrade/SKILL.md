@@ -5,7 +5,7 @@ description: "Inventory and coordinate a whole-repository refresh of direct tool
 
 # All Version Upgrade
 
-1. Read `AGENTS.md`, `docs/rules.md`, ADRs 0001, 0003, 0004, 0110, 0150 and 0153, the owning READMEs, and the procedures for every pin family present. Resolve the base with `make -s base-branch`, except that an existing PR's base takes precedence. Work on a feature branch.
+1. Read `AGENTS.md`, `docs/rules.md`, ADRs 0001, 0003, 0004, 0054, 0069 and 0072, the owning READMEs, and the procedures for every pin family present. Resolve the base with `make -s base-branch`, except that an existing PR's base takes precedence. Work on a feature branch.
 2. Discover direct declarations from the current tree and each pinner's scanner: `mise.toml`, mise's own pin in the setup action, every pnpm importer, external Actions, and managed images. Treat lockfile transitives and resolved SHAs or digests as results, not independent direct pins. Record the current vulnerability baseline across the complete lockfile graph.
 3. For each pin, establish current, newest stable, newest eligible, publication and eligibility dates, the governing cooldown and trust gate, and a reasoned `eligible`, `fresh`, `current`, `held` or `unresolved` disposition. Check older eligible releases even when the latest is fresh, but never propose a downgrade: an eligible target must exceed the current pin. Do not infer a release date or bypass an unresolved resolver. Apply `$dep-vuln-upgrade`'s smallest safe fix rule to advisory-named packages.
 4. Offer fresh exact versions for optional, read-only `$supply-chain-triage`, deselected by default. Its findings do not authorize adoption. Keep other fresh versions held.

@@ -9,7 +9,7 @@ coverage-exclusions:
 The screen slice for comparing the inquiries that arrived and answering one of them
 (`/admin/inquiries` and `/admin/inquiries/[inquiryId]`).
 
-**This README does not declare the import ceiling.** Boundaries are declared at an element's root, and the root of the element containing this directory is [`admin/`](../README.md) ([0021](../../../../docs/adr/0021-frontend-responsibility.md)).
+**This README does not declare the import ceiling.** Boundaries are declared at an element's root, and the root of the element containing this directory is [`admin/`](../README.md) ([0008](../../../../docs/adr/0008-frontend-responsibility.md)).
 
 ## What Belongs Here
 
@@ -145,7 +145,7 @@ and the handling screen display and send while left in the stopped-subscription 
 
 ## Related ADRs
 
-- [0074](../../../../docs/adr/0074-runtime-communication-seam.md) — The contract of the subscription seam
-- [0073](../../../../docs/adr/0073-pagination-fetch-boundary.md) — Cursor-based pagination
-- [0061](../../../../docs/adr/0061-form-mutation-ux.md) — Submission is a Server Action round trip
-- [0070](../../../../docs/adr/0070-backend-role-separation.md) — The responsibility line with the backend
+- [0040](../../../../docs/adr/0040-runtime-communication-seam.md) — The contract of the subscription seam
+- [0039](../../../../docs/adr/0039-pagination-fetch-boundary.md) — Cursor-based pagination
+- [0033](../../../../docs/adr/0033-form-mutation-ux.md) — Submission is a Server Action round trip
+- [0036](../../../../docs/adr/0036-backend-role-separation.md) — The responsibility line with the backend

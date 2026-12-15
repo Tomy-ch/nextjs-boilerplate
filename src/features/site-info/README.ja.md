@@ -97,6 +97,6 @@ E2E の画面比較が受け持ちます（`e2e/lib/screens.ts` に `about` / `p
 
 ## 関連する ADR
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。他 feature へ貸すものを `facade/` に出す
-- [0040](../../../docs/adr/0040-routing-rendering-strategy.ja.md) — レンダリング戦略。取得を持たない面を静的に配る
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。補足を読めなくても導線が成立する条件
+- [0008](../../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。他 feature へ貸すものを `facade/` に出す
+- [0019](../../../docs/adr/0019-routing-rendering-strategy.ja.md) — レンダリング戦略。取得を持たない面を静的に配る
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。補足を読めなくても導線が成立する条件

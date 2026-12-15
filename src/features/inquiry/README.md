@@ -137,7 +137,7 @@ are run against** — without the refusal, reconnecting would never stop and the
 
 ## Related ADRs
 
-- [0074](../../../docs/adr/0074-runtime-communication-seam.md) — The contract of the subscription seam (transport / authentication / ordering / reconnection)
-- [0061](../../../docs/adr/0061-form-mutation-ux.md) — Sending is a Server Action round trip
-- [0060](../../../docs/adr/0060-state-management.md) — Do not keep a copy of server state on the client
-- [0027](../../../docs/adr/0027-directory-structure.md) — Physical placement and co-location
+- [0040](../../../docs/adr/0040-runtime-communication-seam.md) — The contract of the subscription seam (transport / authentication / ordering / reconnection)
+- [0033](../../../docs/adr/0033-form-mutation-ux.md) — Sending is a Server Action round trip
+- [0032](../../../docs/adr/0032-state-management.md) — Do not keep a copy of server state on the client
+- [0014](../../../docs/adr/0014-directory-structure.md) — Physical placement and co-location

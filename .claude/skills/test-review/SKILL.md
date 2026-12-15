@@ -43,8 +43,8 @@ The rule sources are the ADRs, `docs/testing-conventions.md`, and the kernel REA
 | Source | What it decides |
 | --- | --- |
 | [testing-conventions](../../../docs/testing-conventions.md) | Semantic coverage over line coverage, assertion strength, the Testing Library principles for component / hook targets, the mock boundary, what goes where |
-| [ADR 0090](../../../docs/adr/0090-testing-strategy.md) | Framework split (Vitest / RTL / MSW / Playwright), export-name `describe`, `正常系` / `異常系` comment separators, per-case naming, one-test-per-subject, skip / todo discipline, per-layer responsibilities, integration = HTTP boundary only |
-| [ADR 0091](../../../docs/adr/0091-test-verification-methods.md) | Where async RSC tests live, how a11y automated checks are integrated |
+| [ADR 0049](../../../docs/adr/0049-testing-strategy.md) | Framework split (Vitest / RTL / MSW / Playwright), export-name `describe`, `正常系` / `異常系` comment separators, per-case naming, one-test-per-subject, skip / todo discipline, per-layer responsibilities, integration = HTTP boundary only |
+| [ADR 0050](../../../docs/adr/0050-test-verification-methods.md) | Where async RSC tests live, how a11y automated checks are integrated |
 | The kernel `README.md` frontmatter (`test-requirement: unit \| component \| integration \| route \| feature`) | Which test layer the target belongs to |
 | [AGENTS.md](../../../AGENTS.md) | `describe` / `it` strings are Japanese |
 | Sibling test files in the same directory | Established local patterns (fixture style, helper signatures, MSW wiring) |
@@ -87,7 +87,7 @@ returning an empty result that reads as a pass).
 For each target test file, resolve its **subject source file** — the same directory, the basename
 without `.test`. Required by Lenses 4 and 5.
 
-**When an invoking skill passes the answer** ([0154](../../../docs/adr/0154-claude-skills-operations.md)):
+**When an invoking skill passes the answer** ([0073](../../../docs/adr/0073-claude-skills-operations.md)):
 this scope question is pre-answered by the user's own scope answer earlier in the same run, passed
 verbatim; a scope the invoking skill chose is offered as the recommended option instead. Step 5
 declares its own clause.
@@ -98,11 +98,11 @@ For every target:
 
 1. Walk up from the file to the nearest kernel `README.md` and read its `test-requirement`
    frontmatter and body.
-2. Read ADR 0090 and ADR 0091 once per run.
+2. Read ADR 0049 and ADR 0050 once per run.
 3. Read the subject source file.
 4. Read sibling test files in the same directory.
 
-`test-requirement` is what ADR 0090's per-layer table keys off. A `unit` kernel and a `component`
+`test-requirement` is what ADR 0049's per-layer table keys off. A `unit` kernel and a `component`
 kernel are not held to the same viewpoints, and a target whose kernel declares `integration` is
 bound by "HTTP 境界のみ / 内側は mock / 型・形状をアサート".
 
@@ -116,7 +116,7 @@ enters their field of view. That is the blind spot a test-file-first read struct
 
 ### Lens 1: Structural Compliance
 
-Mechanical adherence to ADR 0090 — read it this run and apply what it currently says. The rules
+Mechanical adherence to ADR 0049 — read it this run and apply what it currently says. The rules
 live in its "Test structure: 1:1 export-to-describe mapping" section (the export-name `describe`, comment
 separators rather than nested `describe`s, the "choosing the axis" rule — "The axis is chosen by where
 success and failure appear" — that decides whether a subject splits on `正常系` / `異常系` or on display
@@ -139,10 +139,10 @@ Output: findings with `file:line` and the violated rule.
 
 Compares what the layer owes to what the test actually exercises.
 
-- The kernel's `test-requirement` selects the row of ADR 0090's per-layer table; check the test
+- The kernel's `test-requirement` selects the row of ADR 0049's per-layer table; check the test
   against that row's duty (unit = pure logic, component = 描画・振る舞い, integration = HTTP 境界の
   型・形状, route / feature per the ADR).
-- For component tests, ADR 0091 makes the a11y automated check part of the duty — a component test
+- For component tests, ADR 0050 makes the a11y automated check part of the duty — a component test
   with no `axe` assertion is a viewpoint gap.
 - `components/README.md` states which UI owns which states: a component that owns
   loading / empty / error / success must exercise them; one that does not own them must not have
@@ -259,7 +259,7 @@ verifier 通過: CONFIRMED <n> 件 / PLAUSIBLE <m> 件 / REFUTED <k> 件（除�
 
 ## 構造準拠（修正必須）
 - [<severity>] <file>:<line> — <違反した規則>
-  - 出典: ADR 0090 の該当節
+  - 出典: ADR 0049 の該当節
   - verifier: CONFIRMED / PLAUSIBLE
 
 ## 観点カバレッジ（補完推奨）
@@ -274,7 +274,7 @@ verifier 通過: CONFIRMED <n> 件 / PLAUSIBLE <m> 件 / REFUTED <k> 件（除�
 
 Severity mapping:
 
-- **修正必須** — Lens 1. ADR 0090 の規則違反。CONFIRMED → 修正必須 / PLAUSIBLE → 確認推奨
+- **修正必須** — Lens 1. ADR 0049 の規則違反。CONFIRMED → 修正必須 / PLAUSIBLE → 確認推奨
 - **補完推奨** — Lens 2 と Lens 5。層が負う観点が未実施、またはシンボルにテストが 1 つも無い
 - **再考** — Lens 3 と Lens 4 Axis B。通るが何も明らかにしない
 - **追加検討** — Lens 4 Axis A。subject 起点で見つけた未カバー分岐
@@ -310,7 +310,7 @@ review, pre-answers nothing: ask.
 Then, per finding:
 
 1. Add the case under the subject's existing `describe`, on the side the outcome puts it
-   (ADR 0090), with a Japanese `it` name.
+   (ADR 0049), with a Japanese `it` name.
 2. **Prove the case earns its place.** Break the branch it covers — invert the condition, drop the
    guard — confirm the new case fails, then restore. A case that passes against the broken
    implementation verifies nothing and must not be kept. Report what you broke and that it failed.
@@ -343,7 +343,7 @@ reporter. This skill never chains onward.
   closed, only after the confirmation, and only in test files.
 - ❌ Running the tests (`make test-full` is a separate, heavier gate — `repo-ops` §7).
 - ❌ Trusting finder output without verification, unless the caller passed `skip_verifier: true`.
-- ❌ Hardcoding the rule list — ADR 0090 / 0091 and the kernel READMEs are read at runtime.
+- ❌ Hardcoding the rule list — ADR 0049 / 0050 and the kernel READMEs are read at runtime.
 - ❌ Importing a convention that exists to work around a different runner (a per-test parallel
   opt-in, a fatal / non-fatal assertion split, generated stub-type mocks).
 - ❌ Inventing a convention where the rule sources are silent — report the gap instead.
@@ -356,7 +356,7 @@ reporter. This skill never chains onward.
 ## Checklist
 
 - [ ] Scope resolved, and each target's subject source located.
-- [ ] ADR 0090 / 0091 and the kernel `test-requirement` were read this run.
+- [ ] ADR 0049 / 0050 and the kernel `test-requirement` were read this run.
 - [ ] All five lenses ran in parallel.
 - [ ] Lens 5 ran before Lens 4's branch analysis and the two did not double-report a zero-test symbol.
 - [ ] Lens 4 ran both axes.

@@ -5,12 +5,12 @@ import { canonicalOf, isMirror, mirrorOf } from "./mirror";
 describe("isMirror", () => {
   // ----- 正常系 -----
   it("兄弟の `.ja.md` はミラーである", () => {
-    expect(isMirror("docs/adr/0140-documentation-operations.ja.md")).toBe(true);
+    expect(isMirror("docs/adr/0062-documentation-operations.ja.md")).toBe(true);
   });
 
   // ----- 異常系 -----
   it.each([
-    "docs/adr/0140-documentation-operations.md",
+    "docs/adr/0062-documentation-operations.md",
     "docs/ja.md",
     "docs/readme.ja",
     "docs/readme.ja.mdx",

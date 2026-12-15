@@ -22,7 +22,7 @@ This action itself carries `print-hidden`. An unpressable action left on paper p
 
 It does not own the presentation on paper (margins, page breaks and repeating table header rows belong to the print base).
 
-It does not own PDF generation either. Building it on a server is the backend's responsibility (ADR [0070](../../../../../docs/adr/0070-backend-role-separation.md)).
+It does not own PDF generation either. Building it on a server is the backend's responsibility (ADR [0036](../../../../../docs/adr/0036-backend-role-separation.md)).
 
 ## Storybook and Tests
 

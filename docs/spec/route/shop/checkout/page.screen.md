@@ -30,7 +30,7 @@ Both are shown without dropping either (line items seen in the cart do not silen
 and the only thing this screen adds is a single sentence, "excluded" or "checked when placing the order."
 
 **Only the product name is dimmed; the row is not faded as a whole.** Applying transparency to the row would also fade the text giving the reason it is not included,
-and its contrast against the background would fall below what [0100](../../../../adr/0100-accessibility-target.md) requires.
+and its contrast against the background would fall below what [0051](../../../../adr/0051-accessibility-target.md) requires.
 
 ## How Amounts Are Shown
 

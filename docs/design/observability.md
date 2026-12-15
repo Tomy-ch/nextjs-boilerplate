@@ -1,6 +1,6 @@
 # Observability
 
-This document explains end to end **how logs, traces and measurements connect from the browser to the server and on to the collector**. The decisions on what to adopt and what not to belong to [ADR 0081](../adr/0081-observability-logging.md) (server side) and [ADR 0082](../adr/0082-client-observability.md) (browser side); this document covers **where in the code, and in what order,** those decisions are carried out, and the pitfalls you hit without reading the implementation.
+This document explains end to end **how logs, traces and measurements connect from the browser to the server and on to the collector**. The decisions on what to adopt and what not to belong to [ADR 0047](../adr/0047-observability-logging.md) (server side) and [ADR 0048](../adr/0048-client-observability.md) (browser side); this document covers **where in the code, and in what order,** those decisions are carried out, and the pitfalls you hit without reading the implementation.
 
 The README of `src/logging/` and of `src/observability/` are each the entry point to their kernel. This document draws one line across both of them and `adapters` / `app` / `instrumentation.ts`. When in doubt, the ADR wins.
 
@@ -100,7 +100,7 @@ The limits are set per endpoint. The report endpoint allows **16 KB** (worked ba
 
 The trace endpoint additionally owns two things. **Overwriting `service.name`** — passing the self-declared name through would let anyone write spans into the trace of any service, so it is aligned to the `OBS_SERVICE_NAME` the server knows. **Not surfacing failures in the response** — the collector being down is not a relay failure, and rethrowing would turn an observability-platform problem into a 500 from an unauthenticated endpoint. It emits one `warn` log line and returns 204.
 
-Rate limiting and global circuit breaking are not here. Those are the responsibility of the edge / WAF ([ADR 0077](../adr/0077-bff-abuse-protection-boundary.md)).
+Rate limiting and global circuit breaking are not here. Those are the responsibility of the edge / WAF ([ADR 0043](../adr/0043-bff-abuse-protection-boundary.md)).
 
 ## Rendering Instrumentation
 
@@ -145,7 +145,7 @@ The table of names to redact is **one: `REDACTED_FIELD_NAMES` in `src/logging/lo
 
 **Redact by name, ignore the shape of the value.** The span side applies it at the relay because that is the only place everything passes through — applying it in the browser would still leave the sender able to swap it out.
 
-On the browser side, `nameByPath` renames spans to `<method> <pathname>` and sets `url.path`. The fetch instrumentation includes the query in `url.full` when it sends the span to the BFF. Before export to the collector, the relay strips the query from that attribute under the browser telemetry rule in [0081](../adr/0081-observability-logging.md).
+On the browser side, `nameByPath` renames spans to `<method> <pathname>` and sets `url.path`. The fetch instrumentation includes the query in `url.full` when it sends the span to the BFF. Before export to the collector, the relay strips the query from that attribute under the browser telemetry rule in [0047](../adr/0047-observability-logging.md).
 
 ## No Vendor SDK in the Inner Layers
 
@@ -173,7 +173,7 @@ If another signal is enabled, the tracer provider is set up, and rendering spans
 
 ### Propagation goes only to the API origin
 
-`traceparent` / `baggage` are attached only to requests to the same origin as `APP_API_BASE_URL`, not to the IdP's or third parties' origins. Do not treat a trace that breaks at another origin as a "bug" and widen the propagation targets — this narrows who may receive `Baggage` ([ADR 0081](../adr/0081-observability-logging.md)).
+`traceparent` / `baggage` are attached only to requests to the same origin as `APP_API_BASE_URL`, not to the IdP's or third parties' origins. Do not treat a trace that breaks at another origin as a "bug" and widen the propagation targets — this narrows who may receive `Baggage` ([ADR 0047](../adr/0047-observability-logging.md)).
 
 ### Attribute names differ by the span's origin
 
@@ -217,10 +217,10 @@ The `/api/telemetry` family of handlers calls neither `initializeObservability` 
 
 ## Related ADRs
 
-- [0081](../adr/0081-observability-logging.md) — structured logging / OTLP-only / per-signal gates / trace correlation / redaction. The foundation of this document
-- [0082](../adr/0082-client-observability.md) — the decision to put browser-side traces / Web Vitals / exceptions onto the BFF relay, and why they are taken as metrics
-- [0077](../adr/0077-bff-abuse-protection-boundary.md) — the minimal defenses the relay endpoints hold themselves, and the scope delegated to the edge
-- [0021](../adr/0021-frontend-responsibility.md) — the line by which kernels do not read config directly but receive injection from the boot boundary
-- [0024](../adr/0024-adapters-server-client-split.md) — the home of the sending surface (`adapters/client`) and the receiving side (`adapters/server`)
-- [0030](../adr/0030-environment-variable-management.md) — supplying `OBS_*`, and not exposing the endpoint through `NEXT_PUBLIC_`
-- [0101](../adr/0101-performance-budget.md) — the decision to make Core Web Vitals the primary metric. The good / poor thresholds are not in this document either
+- [0047](../adr/0047-observability-logging.md) — structured logging / OTLP-only / per-signal gates / trace correlation / redaction. The foundation of this document
+- [0048](../adr/0048-client-observability.md) — the decision to put browser-side traces / Web Vitals / exceptions onto the BFF relay, and why they are taken as metrics
+- [0043](../adr/0043-bff-abuse-protection-boundary.md) — the minimal defenses the relay endpoints hold themselves, and the scope delegated to the edge
+- [0008](../adr/0008-frontend-responsibility.md) — the line by which kernels do not read config directly but receive injection from the boot boundary
+- [0011](../adr/0011-adapters-server-client-split.md) — the home of the sending surface (`adapters/client`) and the receiving side (`adapters/server`)
+- [0017](../adr/0017-environment-variable-management.md) — supplying `OBS_*`, and not exposing the endpoint through `NEXT_PUBLIC_`
+- [0052](../adr/0052-performance-budget.md) — the decision to make Core Web Vitals the primary metric. The good / poor thresholds are not in this document either

@@ -34,7 +34,7 @@ const docs: DocsJson = {
           subgroups: [
             {
               title: "Layer",
-              items: [{ name: "ADR 0021", path: "./guides/0021.md", lang: "all" }],
+              items: [{ name: "ADR 0008", path: "./guides/0021.md", lang: "all" }],
             },
           ],
         },
@@ -143,7 +143,7 @@ describe("PortalApp", () => {
     render(<PortalApp docs={docs} />);
 
     expect(screen.getByRole("button", { name: "ADR 0001" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "ADR 0021" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "ADR 0008" })).toBeInTheDocument();
   });
 
   it("表示言語を切り替えると絞り込みが変わる", async () => {
@@ -324,7 +324,7 @@ describe("PortalApp", () => {
     render(<PortalApp docs={docs} />);
     // 面が開くと背後は支援技術から隠れるので、カードは開く前に掴んでおく。
     const earlier = screen.getByRole("button", { name: "ADR 0001" });
-    const later = screen.getByRole("button", { name: "ADR 0021" });
+    const later = screen.getByRole("button", { name: "ADR 0008" });
 
     earlier.click();
     await screen.findByRole("dialog");
@@ -335,7 +335,7 @@ describe("PortalApp", () => {
     await waitFor(() => expect(parseMarkdownDocument).toHaveBeenCalledTimes(2));
     await settle();
 
-    expect(screen.getByRole("dialog", { name: "ADR 0021" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "ADR 0008" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "後の節" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 2, name: "先の節" })).not.toBeInTheDocument();
   });
@@ -418,7 +418,7 @@ describe("PortalApp", () => {
 
     render(<PortalApp docs={docs} />);
     const earlier = screen.getByRole("button", { name: "ADR 0001" });
-    const later = screen.getByRole("button", { name: "ADR 0021" });
+    const later = screen.getByRole("button", { name: "ADR 0008" });
 
     earlier.click();
     await screen.findByRole("dialog");
@@ -431,7 +431,7 @@ describe("PortalApp", () => {
     });
     await settle();
 
-    expect(screen.getByRole("dialog", { name: "ADR 0021" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "ADR 0008" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "後の節" })).toBeInTheDocument();
   });
 });

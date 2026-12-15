@@ -2,11 +2,11 @@
 
 This document walks through the **defenses this presentation layer holds itself**. They cover two surfaces: **what is shipped to the browser** (delivery headers, CSP, values that enter the bundle) and **how values arriving from behind are handled** (classification and placement, the line drawn against upstream-originated values, rich text). The entry point (`src/proxy.ts`) is treated as the place where those two surfaces meet.
 
-The ADRs own the decisions. [ADR 0111](../adr/0111-csp-security-headers.md) is authoritative for the headers and the CSP, [ADR 0112](../adr/0112-data-classification-cache-boundary.md) for value classification, [ADR 0030](../adr/0030-environment-variable-management.md) for the env boundary, and [ADR 0043](../adr/0043-middleware-policy.md) for the entry point's responsibilities; this document rereads them from **where the implementation lives and where the pitfalls are**. The CI-side checks (secret scanning, SAST, dependency audit, DAST wiring) are owned by [ADR 0110](../adr/0110-security-operations.md) and [`.github/workflows/README.md`](../../.github/workflows/README.md), and are not restated. The authentication round trip itself belongs to [ADR 0079](../adr/0079-auth-frontend-seam.md); all that appears here is "how the entry point handles it".
+The ADRs own the decisions. [ADR 0055](../adr/0055-csp-security-headers.md) is authoritative for the headers and the CSP, [ADR 0056](../adr/0056-data-classification-cache-boundary.md) for value classification, [ADR 0017](../adr/0017-environment-variable-management.md) for the env boundary, and [ADR 0022](../adr/0022-middleware-policy.md) for the entry point's responsibilities; this document rereads them from **where the implementation lives and where the pitfalls are**. The CI-side checks (secret scanning, SAST, dependency audit, DAST wiring) are owned by [ADR 0054](../adr/0054-security-operations.md) and [`.github/workflows/README.md`](../../.github/workflows/README.md), and are not restated. The authentication round trip itself belongs to [ADR 0045](../adr/0045-auth-frontend-seam.md); all that appears here is "how the entry point handles it".
 
 ## Overall Shape
 
-The defenses are not gathered in one place; they sit **at each stage of the path a value travels**. Every stage sees something the other stages cannot ([ADR 0112](../adr/0112-data-classification-cache-boundary.md)), so do not read one of them and conclude "this is what protects us".
+The defenses are not gathered in one place; they sit **at each stage of the path a value travels**. Every stage sees something the other stages cannot ([ADR 0056](../adr/0056-data-classification-cache-boundary.md)), so do not read one of them and conclude "this is what protects us".
 
 ```text
 Browser ──(request)──▶ proxy.ts ──▶ Route Handler / screen / Server Action ──▶ adapters/server ──▶ backend
@@ -43,7 +43,7 @@ As the last row shows, **the shape of the headers changes with whether the bundl
 
 The CSP `script-src` is `'self' 'unsafe-inline'`. **No nonce is used.** Next.js itself emits the RSC payload as inline scripts (`self.__next_f.push`), so with neither a nonce nor a hash, this is the only way to allow inline.
 
-Taking the nonce path (seam B of [ADR 0111](../adr/0111-csp-security-headers.md)) means `src/proxy.ts` generates a nonce per request and Next.js attaches it to every script. At that moment **every route becomes dynamic rendering**. A static shell can no longer be served, neither CDN caching nor ISR works, and it is incompatible with Cache Components, which this repository enables ([rendering.md](rendering.md#this-repository-enables-it) — "This repository enables it"). A requirement to "tighten the CSP" comes with a decision to replace the whole delivery model.
+Taking the nonce path (seam B of [ADR 0055](../adr/0055-csp-security-headers.md)) means `src/proxy.ts` generates a nonce per request and Next.js attaches it to every script. At that moment **every route becomes dynamic rendering**. A static shell can no longer be served, neither CDN caching nor ISR works, and it is incompatible with Cache Components, which this repository enables ([rendering.md](rendering.md#this-repository-enables-it) — "This repository enables it"). A requirement to "tighten the CSP" comes with a decision to replace the whole delivery model.
 
 `Content-Security-Policy-Report-Only` is not used either. Instead of a staged rollout, violations are found in real browsers by the checks in the next subsection.
 
@@ -62,7 +62,7 @@ The declaration (`next.config.ts`), what the browser receives, and what the brow
 
 A change touching `next.config.ts` or `src/config/security-headers/` makes `scripts/deferred-checks/recommend.ts` name `run-e2e`. It steers toward the real-browser check so that a header change does not feel done on unit tests alone.
 
-**CI runs with the tag manager's container ID empty.** So the CSP with Google's origins added, and the state in which `Cross-Origin-Embedder-Policy` is dropped, are not checked in a real browser. Only the unit tests pin the assembly ([ADR 0110](../adr/0110-security-operations.md)).
+**CI runs with the tag manager's container ID empty.** So the CSP with Google's origins added, and the state in which `Cross-Origin-Embedder-Policy` is dropped, are not checked in a real browser. Only the unit tests pin the assembly ([ADR 0054](../adr/0054-security-operations.md)).
 
 ### What Sits Next to the Delivery Headers
 
@@ -170,7 +170,7 @@ Server config (`*.server.ts`) is a runtime object and carries the `server-only` 
 
 | Responsibility | Implementation | Notes |
 | --- | --- | --- |
-| Optimistic authorization | Decrypts the cookie with `readOptimisticSession()` and checks it against `allowedRolesFor()` from `model/authz` | Unauthenticated goes to login (the return destination passes through `toSafeReturnUrl()`); insufficient role goes to `/`. It **does not send back to login** because retrying would produce the same result. **A Server Action call (a `POST` carrying `Next-Action`) is passed through** — the client cannot act on a redirect answered on the action path, so the action itself owns both checks ([ADR 0043](../adr/0043-middleware-policy.md)) |
+| Optimistic authorization | Decrypts the cookie with `readOptimisticSession()` and checks it against `allowedRolesFor()` from `model/authz` | Unauthenticated goes to login (the return destination passes through `toSafeReturnUrl()`); insufficient role goes to `/`. It **does not send back to login** because retrying would produce the same result. **A Server Action call (a `POST` carrying `Next-Action`) is passed through** — the client cannot act on a redirect answered on the action path, so the action itself owns both checks ([ADR 0022](../adr/0022-middleware-policy.md)) |
 | Declaring the protected paths | `ROUTE_POLICIES` in `model/authz` | **It enumerates the protected side.** Enumerating the public side would make a newly added screen public by default. Definitive authorization draws on the same declaration |
 | Origin validation | `judgeOrigin()` + `isStateChanging()` | Same-origin is judged on **host only** (`X-Forwarded-Host`, then `Host`). Behind a TLS-terminating proxy the scheme disagrees, so it is not compared. A declared cross origin requires an exact origin match |
 | CORS | `openCors()` | `/api/` only. It returns `Access-Control-Allow-Credentials: true`, so `*` cannot be used, and it adds `Vary: Origin`. Preflight allows the requested methods and headers as is — once the origin is allowed the counterpart is trusted, and keeping a separate list would split the declaration in two |
@@ -180,8 +180,8 @@ Server config (`*.server.ts`) is a runtime object and carries the `server-only` 
 
 - **Definitive authorization.** The place closest to the data source (`verifySession()` in `adapters/server/auth/session.ts`) owns it, and the screen, Server Action and Route Handler each call it. The pre-handler only reads the cookie and does not consult the data source. If the Proxy were the only check, the paths that bypass the Proxy (`matcher` exclusions, direct Server Action calls) would become holes as they are
 - **Request-independent headers.** Owned by `next.config.ts` (see above)
-- **Rate limiting, DDoS mitigation, WAF.** Cut out by name as infra / edge responsibilities ([ADR 0077](../adr/0077-bff-abuse-protection-boundary.md)). The minimal defense left in the app is **type and size**, applied before a Route Handler that does not require authentication reads the body, held by `readJsonBody()` in [`adapters/server/http/json-request.ts`](../../src/adapters/server/http/json-request.ts). If the content-type does not claim JSON, `415`; if the declared length exceeds the limit, `413` without reading; if there is no declaration or it lies, `413` from the measured size after reading. **It does not go as far as cutting off before reading** — stopping an endlessly streamed body is the delivery path's job
-- **Opening and closing the development-only endpoints.** `route.dev.ts` / `page.dev.tsx` are excluded from the build by `pageExtensions`, and in the remaining artifacts `isDevelopmentAccessAllowed()` in [`adapters/server/auth/development-access.ts`](../../src/adapters/server/auth/development-access.ts) looks at `APP_ENV` and the destination (that `Host` / `X-Forwarded-Host` is a local name). When closed it returns `404` and does not reveal that it exists ([ADR 0113](../adr/0113-development-access-surface.md))
+- **Rate limiting, DDoS mitigation, WAF.** Cut out by name as infra / edge responsibilities ([ADR 0043](../adr/0043-bff-abuse-protection-boundary.md)). The minimal defense left in the app is **type and size**, applied before a Route Handler that does not require authentication reads the body, held by `readJsonBody()` in [`adapters/server/http/json-request.ts`](../../src/adapters/server/http/json-request.ts). If the content-type does not claim JSON, `415`; if the declared length exceeds the limit, `413` without reading; if there is no declaration or it lies, `413` from the measured size after reading. **It does not go as far as cutting off before reading** — stopping an endlessly streamed body is the delivery path's job
+- **Opening and closing the development-only endpoints.** `route.dev.ts` / `page.dev.tsx` are excluded from the build by `pageExtensions`, and in the remaining artifacts `isDevelopmentAccessAllowed()` in [`adapters/server/auth/development-access.ts`](../../src/adapters/server/auth/development-access.ts) looks at `APP_ENV` and the destination (that `Host` / `X-Forwarded-Host` is a local name). When closed it returns `404` and does not reveal that it exists ([ADR 0057](../adr/0057-development-access-surface.md))
 
 ### The Range `matcher` Selects
 
@@ -191,7 +191,7 @@ The excluded spellings are fixed to their full length. Excluding `icon` by prefi
 
 ## Handling Values That Arrive from Behind
 
-**This layer does not exhaustively sanitize values that arrive from upstream (the backend, the IdP, third parties).** It cleans up only **the values it produced itself** ([ADR 0070](../adr/0070-backend-role-separation.md), which assigns ownership of boundary values).
+**This layer does not exhaustively sanitize values that arrive from upstream (the backend, the IdP, third parties).** It cleans up only **the values it produced itself** ([ADR 0036](../adr/0036-backend-role-separation.md), which assigns ownership of boundary values).
 
 The reason for drawing the line is that trying to be exhaustive leaks the supplier's concerns into the structure of the presentation side, and still never becomes complete. To the challenge "this upstream value would be dangerous if it arrived like this", what the presentation layer can answer is **where it places** that value, not scrubbing the value's contents. What must be prevented is closed at the supplier or at the boundary.
 
@@ -316,13 +316,13 @@ As in the previous section. If you add a limit, place it at the entry of `Saniti
 
 ## Related ADRs
 
-- [0111](../adr/0111-csp-security-headers.md) — the CSP and its accompanying headers. The decision to make seam A (static) the default and the nonce opt-in
-- [0112](../adr/0112-data-classification-cache-boundary.md) — the decision to have the fetch endpoint hold the classification, and the checkpoints at each stage
-- [0030](../adr/0030-environment-variable-management.md) — the env validation point, the `NEXT_PUBLIC_` boundary, and the two-tier `server-only` + taint arrangement
-- [0043](../adr/0043-middleware-policy.md) — `proxy.ts` is a thin last resort. Limited to optimistic checks; definitive authorization sits at the data boundary
-- [0077](../adr/0077-bff-abuse-protection-boundary.md) — the decision to cut rate limiting / WAF out to the edge and leave only the minimal type-and-size defense in the app
-- [0079](../adr/0079-auth-frontend-seam.md) — the pre-handler is not a line of defense. The definitive authorization side owns it
-- [0113](../adr/0113-development-access-surface.md) — the development-only endpoints. Control surface and safety decided on separate axes
-- [0080](../adr/0080-error-handling.md) — redacting errors that contain confidential information
-- [0131](../adr/0131-cookie-consent.md) — placing third-party scripts behind the consent gate. Tied to the CSP's external origins
-- [0110](../adr/0110-security-operations.md) — the CI-side checks (secret scanning, SAST, dependency audit, DAST). Not restated here
+- [0055](../adr/0055-csp-security-headers.md) — the CSP and its accompanying headers. The decision to make seam A (static) the default and the nonce opt-in
+- [0056](../adr/0056-data-classification-cache-boundary.md) — the decision to have the fetch endpoint hold the classification, and the checkpoints at each stage
+- [0017](../adr/0017-environment-variable-management.md) — the env validation point, the `NEXT_PUBLIC_` boundary, and the two-tier `server-only` + taint arrangement
+- [0022](../adr/0022-middleware-policy.md) — `proxy.ts` is a thin last resort. Limited to optimistic checks; definitive authorization sits at the data boundary
+- [0043](../adr/0043-bff-abuse-protection-boundary.md) — the decision to cut rate limiting / WAF out to the edge and leave only the minimal type-and-size defense in the app
+- [0045](../adr/0045-auth-frontend-seam.md) — the pre-handler is not a line of defense. The definitive authorization side owns it
+- [0057](../adr/0057-development-access-surface.md) — the development-only endpoints. Control surface and safety decided on separate axes
+- [0046](../adr/0046-error-handling.md) — redacting errors that contain confidential information
+- [0061](../adr/0061-cookie-consent.md) — placing third-party scripts behind the consent gate. Tied to the CSP's external origins
+- [0054](../adr/0054-security-operations.md) — the CI-side checks (secret scanning, SAST, dependency audit, DAST). Not restated here

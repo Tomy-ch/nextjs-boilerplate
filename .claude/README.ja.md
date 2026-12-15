@@ -10,9 +10,9 @@ Codex 固有の設定とスキルの正本は [`.codex/README.md`](../.codex/REA
 
 | パス | 中身 |
 | --- | --- |
-| `skills/` | 本リポジトリが著作・保守するスキル。`/<slug>` で起動する（[ADR 0154](../docs/adr/0154-claude-skills-operations.ja.md) / [0155](../docs/adr/0155-claude-skills-development.ja.md)）。配置・命名・frontmatter・必須のセクションは ADR が持ち、下の「`skills/` —— ADR が定めない共通形」は既存のスキルが揃えている残りを述べる |
-| `agents/` | スキルが呼び出すサブエージェントの定義。read-only / `sonnet` デフォルト / 基準は `skills/<slug>/prompts/` の 1 ファイル、という規約は [0155](../docs/adr/0155-claude-skills-development.ja.md) が持ち、下の「`agents/` —— 定義の共通形」はそれ以外を述べる |
-| `settings.json` | `env`（送信をデフォルトで止めるという [0156](../docs/adr/0156-browser-observation-tooling.ja.md) の決定に従い、道具のデフォルトを環境変数で固定する。機械ごとに違う観測ブラウザーの実行ファイルはここに置かず、レンダリングエンジンをゲートに揃えるという 0156 の決定から来る `scripts/chromium-path` が答える）/ `permissions`（`allow` / `ask` / `deny`）/ `hooks`（登録だけ。下記）/ プラグイン宣言 |
+| `skills/` | 本リポジトリが著作・保守するスキル。`/<slug>` で起動する（[ADR 0073](../docs/adr/0073-claude-skills-operations.ja.md) / [0074](../docs/adr/0074-claude-skills-development.ja.md)）。配置・命名・frontmatter・必須のセクションは ADR が持ち、下の「`skills/` —— ADR が定めない共通形」は既存のスキルが揃えている残りを述べる |
+| `agents/` | スキルが呼び出すサブエージェントの定義。read-only / `sonnet` デフォルト / 基準は `skills/<slug>/prompts/` の 1 ファイル、という規約は [0074](../docs/adr/0074-claude-skills-development.ja.md) が持ち、下の「`agents/` —— 定義の共通形」はそれ以外を述べる |
+| `settings.json` | `env`（送信をデフォルトで止めるという [0075](../docs/adr/0075-browser-observation-tooling.ja.md) の決定に従い、道具のデフォルトを環境変数で固定する。機械ごとに違う観測ブラウザーの実行ファイルはここに置かず、レンダリングエンジンをゲートに揃えるという 0075 の決定から来る `scripts/chromium-path` が答える）/ `permissions`（`allow` / `ask` / `deny`）/ `hooks`（登録だけ。下記）/ プラグイン宣言 |
 | `worktrees/` | 追跡外。並行作業の git worktree が置かれる。`skill-lint` のインデックスからも外れる —— 別ブランチのツリーなので、ここに在るファイルは「このブランチのソース」ではない |
 
 個々のスキル・エージェントの棚卸しはここに手書きしない。`/tool-map` が実体から生成する。
@@ -44,7 +44,7 @@ Codex 固有の設定とスキルの正本は [`.codex/README.md`](../.codex/REA
 | --- | --- | --- |
 | 壊す | 取り消せない × 打ち間違いで起こりうる × 正当な用途が無い | `rm -rf` / `git reset --hard` / `gh api *DELETE*` |
 | 書き換える | 履歴や参照を作り直す | `git rebase` / `git filter-branch` / `git push --force` |
-| 観測を歪める | ゲートの判定を欠落つきで報告させる（[0157](../docs/adr/0157-inspection-declaration-discipline.ja.md)） | `rtk log` / `rtk read` |
+| 観測を歪める | ゲートの判定を欠落つきで報告させる（[0076](../docs/adr/0076-inspection-declaration-discipline.ja.md)） | `rtk log` / `rtk read` |
 | 外部と繋ぐ | 中身がマシンの外へ出る、または導入・信頼付与になる | `agent-browser --cdp` / `pnpm dlx` / `mise trust` |
 
 **「取り戻せるか」を問うのは「壊す」帯だけである。** 他の 3 つは取り戻せても載る —— 作り直した
@@ -55,7 +55,7 @@ Codex 固有の設定とスキルの正本は [`.codex/README.md`](../.codex/REA
 **採否が決まっているものが `deny`、可否が場面で決まるものが `ask`。**
 
 実ブラウザーへ繋ぐ経路（`--cdp` / `--profile` / `connect` / `attach`）は `ask` に置く。
-[0156](../docs/adr/0156-browser-observation-tooling.ja.md) が禁じているのは接続そのものではなく
+[0075](../docs/adr/0075-browser-observation-tooling.ja.md) が禁じているのは接続そのものではなく
 **確認なしの接続**で、実ブラウザーでしか再現しない事象を裏取りする場面は実在する。拒否にすると、
 人が「今回は使う」と決める余地まで消える。
 
@@ -74,7 +74,7 @@ Codex 固有の設定とスキルの正本は [`.codex/README.md`](../.codex/REA
 ### 載せないもの
 
 - **作業ツリーの外を変えるだけの操作。** タグを打つ、リリースを切る、リポジトリの設定を変える
-  —— [0154](../docs/adr/0154-claude-skills-operations.ja.md) は `deny` に残すものを「コミット済みの
+  —— [0073](../docs/adr/0073-claude-skills-operations.ja.md) は `deny` に残すものを「コミット済みの
   作業を失い、取り戻す手段が無い操作」と `gh api` の `DELETE` / ref 操作に限り、それ以外の外向き
   書き込みは**実行前の 1 度の確認**へ置いている。外向きであることは、それ自体では理由にならない
 - **git 自身が断る操作。** `git branch -d` は未マージなら git が拒否する。二重に止めると、安全な
@@ -87,7 +87,7 @@ Codex 固有の設定とスキルの正本は [`.codex/README.md`](../.codex/REA
 
 ## `allow` と `ask` へ何を載せるか
 
-`allow` は「機械が止めない」だけを意味し、確認を省く根拠にはならない（[0154](../docs/adr/0154-claude-skills-operations.ja.md)
+`allow` は「機械が止めない」だけを意味し、確認を省く根拠にはならない（[0073](../docs/adr/0073-claude-skills-operations.ja.md)
 は外向き操作の統制を permissions ではなくスキル自身の確認ステップに置いている）。一般に許可する操作は次の表に従う。個別の例外として、利用者が承認した PR のマージは `gh pr merge` で実行でき、ツール側の再確認を省く。
 
 | 種 | 基準 | 例 |
@@ -130,7 +130,7 @@ test -x "$CLAUDE_PROJECT_DIR/<実体>" && "$CLAUDE_PROJECT_DIR/<実体>" --hook 
 ## `agents/` —— 定義の共通形
 
 配置・read-only・`sonnet` デフォルト・基準は `skills/<slug>/prompts/` の 1 ファイルに置き定義は入力の受け取り方だけを持つ、
-という規約は [0155](../docs/adr/0155-claude-skills-development.ja.md) が持つ。既存の定義がそれに加えて揃えている形は次のとおりで、新しい定義も同じ形で書く。
+という規約は [0074](../docs/adr/0074-claude-skills-development.ja.md) が持つ。既存の定義がそれに加えて揃えている形は次のとおりで、新しい定義も同じ形で書く。
 
 - **ゲートを回さない。** 判定の権威は CI で、fan-out された worker が回すと同じ判定が worker の
   数だけ走る。統括側が静的判定を 1 度だけ決めて `staticVerdict` として渡し、**渡されなければ
@@ -149,7 +149,7 @@ test -x "$CLAUDE_PROJECT_DIR/<実体>" && "$CLAUDE_PROJECT_DIR/<実体>" --hook 
 - **他の worker の所見と順位付けしない**（見えていない）。**修正が高くつきそうでも所見を弱めない。**
 - `tools:` は `Read, Grep, Glob` を基本にし、`Bash` は read-only の git 照会（`git diff` / `git show` /
   `git ls-files` / `git check-attr`）に要るときだけ足す。
-- `description` の上限 800 字はスキルと同じく掛かる（[0154](../docs/adr/0154-claude-skills-operations.ja.md)）。
+- `description` の上限 800 字はスキルと同じく掛かる（[0073](../docs/adr/0073-claude-skills-operations.ja.md)）。
   エージェント定義は `usage-class` を持たない。
 
 基準ファイル（`skills/<slug>/prompts/*.md`）の形も揃えてある —— 与えられる入力の表 / 実行時に先に
@@ -159,7 +159,7 @@ test -x "$CLAUDE_PROJECT_DIR/<実体>" && "$CLAUDE_PROJECT_DIR/<実体>" --hook 
 ## `skills/` —— ADR が定めない共通形
 
 必須のセクション（When to Use / Do NOT use / Step / 検証）と、扉になるスキルだけが置く Contract は
-[0154](../docs/adr/0154-claude-skills-operations.ja.md) が持ち、著作のエントリポイントは `/manage-skill` である。既存のスキルが加えて揃えているセクションと約束は次のとおり。
+[0073](../docs/adr/0073-claude-skills-operations.ja.md) が持ち、著作のエントリポイントは `/manage-skill` である。既存のスキルが加えて揃えているセクションと約束は次のとおり。
 
 | セクション | 何を書くか |
 | --- | --- |
@@ -172,7 +172,7 @@ test -x "$CLAUDE_PROJECT_DIR/<実体>" && "$CLAUDE_PROJECT_DIR/<実体>" --hook 
 - **引数は `--key=value` の形で `argument-hint` に並べ、問う前に読む。** 統括側から連鎖されるスキルは
   `AskUserQuestion` でなく引数で変化を受け取る。差分か全体かは `--scope=changed|full`、書かない
   実行は `--dry-run` / `--report-only` と綴りを揃える。
-- **書くスキルは書く前に 1 度だけ確認する**（[0154](../docs/adr/0154-claude-skills-operations.ja.md)）。
+- **書くスキルは書く前に 1 度だけ確認する**（[0073](../docs/adr/0073-claude-skills-operations.ja.md)）。
   読むだけの扉（`repo-truth` など）は問わずに始め、変化は引数で表す。
 - **worker は 1 メッセージで全部起動する。** 1 つずつ起動すると並列にならない。
 - **成果物でない出力は追跡外の `tmp/` 配下へ。** 検証の所見・転送契約・eval の作業場を
@@ -223,7 +223,7 @@ marketplace の実体をローカルへ解決する。`claude` CLI が `PATH` �
   `settings.json` を手で編集して宣言を足さない。
 - 新たに有効化したプラグインは**次のセッションから**読み込まれる。
 - プラグインは資産のバンドルであって、有効化はバンドルごと採る宣言ではない。**何を採り、何を採らないか**は
-  [0155](../docs/adr/0155-claude-skills-development.ja.md) の、公式プラグインのどの資産を採りどれを採らないかを並べた表が持つ。
+  [0074](../docs/adr/0074-claude-skills-development.ja.md) の、公式プラグインのどの資産を採りどれを採らないかを並べた表が持つ。
 
 ### 外部スキル
 
@@ -237,7 +237,7 @@ pnpm exec tsx scripts/bootstrap-external-skills
 全プラットフォーム分のマーカーを一括で書き換えるので、マーカーの一致は本体が新しい証明にならない。
 
 導入対象は [`scripts/bootstrap-external-skills/skills.ts`](../scripts/bootstrap-external-skills/skills.ts)
-が持つ。任意であり、実行しなくてもビルド・lint・CI は何も変わらない（[0154](../docs/adr/0154-claude-skills-operations.ja.md): 外部スキルはどのゲートにも繋がない）。
+が持つ。任意であり、実行しなくてもビルド・lint・CI は何も変わらない（[0073](../docs/adr/0073-claude-skills-operations.ja.md): 外部スキルはどのゲートにも繋がない）。
 
 ## graphify
 
@@ -247,7 +247,7 @@ pnpm exec tsx scripts/bootstrap-external-skills
 - 上流: `Graphify-Labs/graphify`（Apache-2.0）
 - PyPI パッケージ名は **`graphifyy`**（y 2 つ）で、CLI 名が `graphify`。取り違えやすいので、手順を書く
   ときは必ず `graphifyy` を使う（理由は [`mise.toml`](../mise.toml) のコメント）
-- バージョンの SSOT は [`mise.toml`](../mise.toml)。bump の検疫は [ADR 0110](../docs/adr/0110-security-operations.ja.md)
+- バージョンの SSOT は [`mise.toml`](../mise.toml)。bump の検疫は [ADR 0054](../docs/adr/0054-security-operations.ja.md)
 
 **以下は `mise.toml` で pin しているバージョンの挙動**。デフォルト値もサブコマンドも上流のバージョンに紐づくため、pin を
 上げたらこのセクションも突き合わせる（同 1.1 がレビュー項目として要求している）。
@@ -304,7 +304,7 @@ graphify uninstall --purge
 の形で元のツールを包む。
 
 - 上流: `rtk-ai/rtk`
-- バージョンの SSOT は [`mise.toml`](../mise.toml)。bump の検疫は [ADR 0110](../docs/adr/0110-security-operations.ja.md)
+- バージョンの SSOT は [`mise.toml`](../mise.toml)。bump の検疫は [ADR 0054](../docs/adr/0054-security-operations.ja.md)
 - **build / test / CI のどの経路も呼ばない。** 入っていない checkout でも挙動は変わらず、変わるのは
   エージェントのコンテキスト量だけである
 
@@ -325,7 +325,7 @@ graphify uninstall --purge
 | `rtk grep -rn` | 21,557B | 21,557B | **✗ 使わない。** 小さい対象では素通しだが、大きい対象では**黙って打ち切る**（30,372B → 20,718B）。切り捨てた側に答えがあるかは出力から分からない |
 | `rtk tree` | — | — | **✗ 採らない。** `tree` 本体は mise の registry にも GitHub のリリース資材にも無く pin できない（[0003](../docs/adr/0003-version-manager.ja.md)）。ディレクトリ構造は `rtk find <dir> -type d` が 16,153B → 611B（26x）で同じ答えを出す |
 
-**`grep` と `read` を包まない。** どちらも欠損する側で、[ADR 0157](../docs/adr/0157-inspection-declaration-discipline.ja.md)
+**`grep` と `read` を包まない。** どちらも欠損する側で、[ADR 0076](../docs/adr/0076-inspection-declaration-discipline.ja.md)
 が禁じる「欠けているのに完全に見える出力」を作る。
 
 ### 塞いである 3 種類と、その理由
@@ -342,8 +342,8 @@ graphify uninstall --purge
 - **報告の真正性を壊す mode** — `log` と `read -l` は、**欠けているのに完全に見える出力**を作る。
   実測では、失敗した CI ログに `log` を当てたとき失敗理由そのものが消え（残ったのは、ファイル名に
   `error` を含む通過行を「エラー」と数えた要約だった）、`read -l aggressive` は 40 行のファイルを
-  5 行にした。ゲートが何と言ったかを報告する義務（[ADR 0157](../docs/adr/0157-inspection-declaration-discipline.ja.md)）は
-  散文では守れないので、[ADR 0144](../docs/adr/0144-decision-enforcement-pairing.ja.md) に従って機械側で塞ぐ。
+  5 行にした。ゲートが何と言ったかを報告する義務（[ADR 0076](../docs/adr/0076-inspection-declaration-discipline.ja.md)）は
+  散文では守れないので、[ADR 0066](../docs/adr/0066-decision-enforcement-pairing.ja.md) に従って機械側で塞ぐ。
   `deny` は `read` をサブコマンドごと塞いでおり、`-l` を付けない呼び方も通らない
 - **マシンを触るもの** — `init` はホームディレクトリへグローバルフックを書く。マシン設定は人間のもの
 

@@ -62,7 +62,7 @@ and `AI Modification Scope`.
 - **Do not bake a particular deployment's situation into the surviving side.** But this is subordinate to the rule above — a knob is justified
   only when the variation is genuinely situational **and** neither the standard nor the architecture has settled it.
   A knob placed where a standard has already decided is a departure from the standard, and must either carry the declaration
-  [0010](../adr/0010-standards-and-non-lockin.md) requires or go.
+  [0005](../adr/0005-standards-and-non-lockin.md) requires or go.
 - **The criterion is never "more abstraction / less abstraction"** — move toward the shape the standard or the architecture derives,
   and drop the situational label.
 
@@ -75,6 +75,16 @@ With a single working tree, pre-running is cheap and this deviation disappears.
 ## Solo-maintainer branch protection
 
 The upstream template repository has one maintainer, who cannot approve their own pull requests. Its live GitHub branch-protection ruleset therefore requires zero approving reviews and does not require approval of the last push or dismiss earlier approvals on push. Pull requests, required status checks, and resolution of review threads remain required. This exception applies only to the upstream repository's live settings; the distributed `.github/settings/branch-protection.json` still requires one approval and is applied when a new repository is set up. Setup deletes this document, so the upstream exception does not become a rule of the new repository.
+
+## Upstream ADR maintenance
+
+The human maintainer of the upstream template may revise the body of an Accepted ADR in a pull
+request. Agent edit restrictions apply in the upstream repository too. Keep each decision in its
+current form and record the reason for the revision in the pull request.
+
+Assign each new ADR the next sequential ID. In the ADR index, place it alongside related decisions,
+after any decisions readers need to understand it. Resolve its references before adding it. Moving an
+entry in the index keeps its existing ID.
 
 ## Recount after adding a removal marker
 
@@ -115,7 +125,7 @@ A surviving document may state only two things.
 
 **Reversal conditions are the same.** What may be set as a trigger is a change outside the tree — a tool gained the capability, a standard
 defined it, the role of a mechanism you own changed. "That screen does not exist yet" is a state, not a change of premise,
-and the test in [0140](../adr/0140-documentation-operations.md) applies as is.
+and the test in [0062](../adr/0062-documentation-operations.md) applies as is.
 
 **Do not write the name of a point in time either.** `v1` is a name attached to an upstream phase, and the copying side has no such stage.
 
@@ -123,7 +133,7 @@ The general form is held by *What to Recommend* above — "Do not bake a particu
 is one point: **the contents are part of that "situation" too**.
 
 **This is a different rule from "do not place an empty interface alone".** That one is a convention about whether an implementation exists,
-and it also holds on the copying side, so a surviving document holds it ([0053](../adr/0053-ui-component-interaction-seam.md)).
+and it also holds on the copying side, so a surviving document holds it ([0028](../adr/0028-ui-component-interaction-seam.md)).
 Only this one looks at the contents, and it means something only upstream.
 
 Enforcement: the vocabulary 「この木の在庫を根拠にした除外」 (exclusion based on what this tree contains) in [`scripts/premise-lint`](../../scripts/premise-lint).

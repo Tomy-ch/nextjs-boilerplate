@@ -13,7 +13,7 @@ Discontinuation cannot be undone, and this screen offers no way back from it.
 
 **The backend owns everything that decides the outcome** — which carts hold the product, who receives a coupon, whether a purchase
 in progress blocks the discontinuation, and which conditions are acceptable. This screen builds the conditions, sends them, and
-shows what came back ([0070](../../../../../../adr/0070-backend-role-separation.md)).
+shows what came back ([0036](../../../../../../adr/0036-backend-role-separation.md)).
 
 ## The Product Is Read Including Unpublished Ones
 
@@ -38,7 +38,7 @@ the response to the execution.
 
 **The purchases in progress are fetched separately and fail separately.** They answer "what is blocking it", which is secondary to
 the estimate; a failure to read them does not take the estimate away
-([0080](../../../../../../adr/0080-error-handling.md)).
+([0046](../../../../../../adr/0046-error-handling.md)).
 
 ## Three Standings
 

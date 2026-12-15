@@ -12,12 +12,12 @@ former is resolved only by login, the latter only by registration. An unauthenti
 registered actor is sent back to the return destination. This is **so the action that creates a second user is never shown**.
 
 **The entry points of protected screens go through the same check.** The check on authentication and registration is held closest to
-the data source, and the screen side only turns its result into a destination ([0079](../../../../adr/0079-auth-frontend-seam.md)).
+the data source, and the screen side only turns its result into a destination ([0045](../../../../adr/0045-auth-frontend-seam.md)).
 Where a bounced actor was is carried around as the return destination and released when registration succeeds.
 
 **The backend owns business validity.** This screen checks only shape (empty or not, matching the format, length within the limit);
 it judges neither whether the address exists nor whether the contact details belong to the person
-([0070](../../../../adr/0070-backend-role-separation.md)).
+([0036](../../../../adr/0036-backend-role-separation.md)).
 
 ## What Is Sent
 
@@ -35,7 +35,7 @@ it judges neither whether the address exists nor whether the contact details bel
 
 **The same validation runs both before sending and after receiving.** It is checked before sending because learning it on the spot is
 easier to fix than being told "missing" only after a round trip. It is checked after receiving because the sender can replace the
-pre-send check ([0062](../../../../adr/0062-form-input-validation.md)).
+pre-send check ([0034](../../../../adr/0034-form-input-validation.md)).
 
 **One place owns both the validation and the messages.** Registration and changing registration information go through the same
 rules. Copying them to both sides creates two ways of saying the same error, and a state where only one of them can be fixed.
@@ -48,7 +48,7 @@ are not part of autocomplete, so the town area is filled only when the district 
 
 **Registration can continue even if the lookup fails.** The contract specifies that failures of the external lookup are returned not
 as a failure but as empty candidates, and the screen lets the user continue entering by hand
-([0080](../../../../adr/0080-error-handling.md)).
+([0046](../../../../adr/0046-error-handling.md)).
 
 **Separate "no match" from "the autocomplete mechanism is not working".** The former fills in if the postal code is corrected; the
 latter never fills in however many times it is looked up. The contract returns these two separately, so **what the screen tells the
@@ -73,5 +73,5 @@ completed by then, this screen cannot be entered.
 from one that duplicates another registration.
 
 **On success, move to another screen.** Registration is not an operation that stays here; there are **screens that can be opened only
-after registering** ([0063](../../../../adr/0063-mutation-result-notification.md)). The destination is the carried return destination,
+after registering** ([0035](../../../../adr/0035-mutation-result-notification.md)). The destination is the carried return destination,
 or My Page if there is none.

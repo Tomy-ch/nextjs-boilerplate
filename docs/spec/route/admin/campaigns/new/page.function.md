@@ -15,7 +15,7 @@ itself too**. The submission is an entry point separate from the screen and can 
 **The backend owns business validity.** This screen checks shape and the order relations it can see — that a code is spelled as
 the contract allows, that the dates follow one another, that the per-user limit does not exceed the total. Whether a code is
 already used, and whether the definition is acceptable as a whole, is judged by the backend
-([0070](../../../../../adr/0070-backend-role-separation.md)).
+([0036](../../../../../adr/0036-backend-role-separation.md)).
 
 **Defining distributes nothing.** No coupon exists until someone receives one with the code, and what a receiver gets is fixed at
 that moment. A definition cannot be edited afterwards; it can only be suspended from the list.

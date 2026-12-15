@@ -213,8 +213,8 @@ without waiting.
 
 ## Related ADRs
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. The basis for only the app layer touching session sealing
-- [0025](../../../docs/adr/0025-app-layer-elements.md) — The elements of the app layer. A Route Handler stays a thin proxy, with judgment placed next to it
-- [0029](../../../docs/adr/0029-type-design-discipline.md) — Discriminated unions and parsing at the boundary. How submitted `FormData` is decoded
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.md) — The a11y seam of interaction. The seam the input surface keeps
-- [0079](../../../docs/adr/0079-auth-frontend-seam.md) — The frontend seam of authentication. The property that the session cannot be observed from the browser
+- [0008](../../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. The basis for only the app layer touching session sealing
+- [0012](../../../docs/adr/0012-app-layer-elements.md) — The elements of the app layer. A Route Handler stays a thin proxy, with judgment placed next to it
+- [0016](../../../docs/adr/0016-type-design-discipline.md) — Discriminated unions and parsing at the boundary. How submitted `FormData` is decoded
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.md) — The a11y seam of interaction. The seam the input surface keeps
+- [0045](../../../docs/adr/0045-auth-frontend-seam.md) — The frontend seam of authentication. The property that the session cannot be observed from the browser

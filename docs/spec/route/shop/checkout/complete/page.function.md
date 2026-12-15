@@ -32,5 +32,5 @@ The reference converted amount in the display currency is added only to the tota
 Loading is shown only for the receipt's contents. The heading and introduction are served without waiting.
 
 **Even a URL with no target returns 200.** The response streams from the static shell, so by the time `notFound()` is reached the
-headers have already gone out with 200. This cannot be solved by how it is written (under Cache Components a dynamic route streams from the static shell; ADR 0041 / ADR 0080). That it was not found is
+headers have already gone out with 200. This cannot be solved by how it is written (under Cache Components a dynamic route streams from the static shell; ADR 0020 / ADR 0046). That it was not found is
 conveyed by the not-found screen and `noindex`.

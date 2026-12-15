@@ -189,7 +189,7 @@ keeps behind a human gate unconditionally.
 | `ask` *(default)* | Surface it and wait. The run stops on the question |
 | `derive` | Read the ADRs, `docs/rules.md`, and the layer READMEs first; for what they leave open, decide from the de-facto standard (RFC / specification / the platform's own definition) and record the derivation |
 
-**`derive` does not authorize preference.** [0010](../../../docs/adr/0010-standards-and-non-lockin.md) names exactly two
+**`derive` does not authorize preference.** [0005](../../../docs/adr/0005-standards-and-non-lockin.md) names exactly two
 authorities — a de-facto standard, and the shape this repository's architecture derives — and this
 mode delegates only those. A question that neither answers is not derivable, and it goes back to the
 user however the mode is set. Every derivation is written to the run record with the clause it rested
@@ -368,10 +368,10 @@ first** — the read-only agent from the official `feature-dev` plugin, which fo
 entry point to output and returns the files worth reading. Run two or three in one message on
 different aspects, read what they name, and hand that to 3b as input. It answers 「いまどう動いて
 いるか」, which is not what 3b is for: 3b decides what to change. **Nothing else from that plugin is
-used here** — see ADR [0155](../../../docs/adr/0155-claude-skills-development.md).
+used here** — see ADR [0074](../../../docs/adr/0074-claude-skills-development.md).
 
 **Point it at the documents that own the answers** rather than restating them: `docs/playbook.md`'s
-reverse index for placement, ADR [0021](../../../docs/adr/0021-frontend-responsibility.md)'s dependency
+reverse index for placement, ADR [0008](../../../docs/adr/0008-frontend-responsibility.md)'s dependency
 matrix for what a layer may import, the layer `README.md` frontmatter for the per-layer instance of it,
 and `docs/rules.md` for the rules the change must satisfy. It owes an answer to **every** 3a question.
 
@@ -407,7 +407,7 @@ Present the plan and **wait for approval. Do not implement before it.** That app
 
 The plan is approved and implementation begins — the boundary between deciding and building, which
 only this skill knows. Stamp it, so this repository's own feedback loop can later say how long each
-phase actually took (ADR [0161](../../../docs/adr/0161-development-window-as-feedback-unit.md)):
+phase actually took (ADR [0081](../../../docs/adr/0081-development-window-as-feedback-unit.md)):
 
 ```sh
 .agents/closed-loop/marks.sh planApprovedAt 2>/dev/null || true
@@ -512,7 +512,7 @@ Without the link, a reader of the issue cannot find the work from it.
 
 It is part of opening the PR, so the confirmation `submit-pr` took for the PR covers it — provided the
 only issue linked is the one this run was handed (ADR
-[0154](../../../docs/adr/0154-claude-skills-operations.md)).
+[0073](../../../docs/adr/0073-claude-skills-operations.md)).
 
 No API or `gh` command creates the link; the PR's **Development** sidebar does. Drive it through the
 browser automation tool, then verify it deterministically rather than from what the page showed:
@@ -542,7 +542,7 @@ requires that what was dropped is stated rather than silently discarded.
 **The gate is the same one `impl-review` Step 4-2 uses**: a touched Route Handler (`src/app/**/route.ts`),
 Server Action, `src/proxy.ts`, the response header configuration, or the layout shell / Provider
 composition. When none of those moved, say so and skip the stage — the run must not claim a check it
-had no reason to make (ADR [0157](../../../docs/adr/0157-inspection-declaration-discipline.md)).
+had no reason to make (ADR [0076](../../../docs/adr/0076-inspection-declaration-discipline.md)).
 
 When the gate is open, this is a run of `pnpm build` and `pnpm start`, which are neither lint nor test
 but spend the same machine. **Say so before starting them**, and pick a port that no parallel worktree
@@ -642,7 +642,7 @@ rather than a copy here. A receiver whose clause does not accept an answer asks,
 Pass each answer **verbatim**, as the user gave it: a value this skill derived, defaulted or
 recommended is not an answer, and the receiver offers it as the recommended option instead.
 
-**Leave every confirmation [0154](../../../docs/adr/0154-claude-skills-operations.md) marks never
+**Leave every confirmation [0073](../../../docs/adr/0073-claude-skills-operations.md) marks never
 pre-answerable to the receiver** — every stopping point `AGENTS.md`'s *Where You May Stop* takes per
 case.
 

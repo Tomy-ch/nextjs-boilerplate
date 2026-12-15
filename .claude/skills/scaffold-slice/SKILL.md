@@ -76,7 +76,7 @@ confirm it.
 Check that each operation is in `openapi/*.gen.yaml`, and that `make ai-api-gen-check` is green. <!-- skill-lint-ignore -->
 
 - **An operation is missing** → the contract is the backend's
-  ([ADR 0072](../../../docs/adr/0072-api-type-generation.md)). If the backend has not published it, stop
+  ([ADR 0038](../../../docs/adr/0038-api-type-generation.md)). If the backend has not published it, stop
   and hand off. If it has, propose moving `ref` in `openapi/sources.yaml` to the commit that carries it,
   and confirm with `AskUserQuestion` before editing.
 - **After a `ref` move**, run `make ai-api-fetch` then `make ai-api-gen`. Never edit `openapi/*.gen.yaml` <!-- skill-lint-ignore -->

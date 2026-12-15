@@ -6,7 +6,7 @@ test-requirement: unit
 
 The receiving side that validates signals relayed from the browser and puts them onto signals.
 
-**This directory does not declare the import ceiling.** Boundaries are declared at an element's root, and the root of the element containing this directory is [`adapters/`](../../README.md) ([0021](../../../../docs/adr/0021-frontend-responsibility.md)).
+**This directory does not declare the import ceiling.** Boundaries are declared at an element's root, and the root of the element containing this directory is [`adapters/`](../../README.md) ([0008](../../../../docs/adr/0008-frontend-responsibility.md)).
 
 ## Differences from the Parent
 
@@ -34,6 +34,6 @@ The decisions this compartment's code depends on. **Comments do not point at ADR
 ([docs/rules.md](../../../../docs/rules.md#comments)). The list for the whole layer is held by the
 [parent README](../../README.md).
 
-- [0081](../../../../docs/adr/0081-observability-logging.md) — How things are put onto OTLP, and the rules for structured logs
-- [0082](../../../../docs/adr/0082-client-observability.md) — Which signals browser-originated Web Vitals and exceptions are mapped to
-- [0077](../../../../docs/adr/0077-bff-abuse-protection-boundary.md) — A receiving endpoint that requires no authentication checks for itself
+- [0047](../../../../docs/adr/0047-observability-logging.md) — How things are put onto OTLP, and the rules for structured logs
+- [0048](../../../../docs/adr/0048-client-observability.md) — Which signals browser-originated Web Vitals and exceptions are mapped to
+- [0043](../../../../docs/adr/0043-bff-abuse-protection-boundary.md) — A receiving endpoint that requires no authentication checks for itself

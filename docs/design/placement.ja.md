@@ -6,7 +6,7 @@
 
 新しく作るもの（表示・hook・client 状態）を**どこへ置くか**を決めるための手順書である。
 
-**判断そのものはここが持たない。** レイヤーの責務は [ADR 0021](../adr/0021-frontend-responsibility.ja.md)、物理配置は [ADR 0027](../adr/0027-directory-structure.ja.md)、レイアウトシェルへの mount は [ADR 0026](../adr/0026-layout-shell-mount.ja.md)、各カーネルの受け入れ範囲はレイヤー別 README が正である。ここが持つのは**それらを引くための順序**と、**引き当てを間違えやすい点**だけである。食い違う場合は ADR を優先する。
+**判断そのものはここが持たない。** レイヤーの責務は [ADR 0008](../adr/0008-frontend-responsibility.ja.md)、物理配置は [ADR 0014](../adr/0014-directory-structure.ja.md)、レイアウトシェルへの mount は [ADR 0013](../adr/0013-layout-shell-mount.ja.md)、各カーネルの受け入れ範囲はレイヤー別 README が正である。ここが持つのは**それらを引くための順序**と、**引き当てを間違えやすい点**だけである。食い違う場合は ADR を優先する。
 
 ## 先に効く 1 つの問い
 
@@ -30,7 +30,7 @@
 ```
 
 - `components` の区分は [`components/README.md`](../../src/components/README.ja.md) が正
-- feature 内の 3 段は [ADR 0027](../adr/0027-directory-structure.ja.md) の co-location 方針、`facade/` の条件は [ADR 0021](../adr/0021-frontend-responsibility.ja.md)「昇格できないもの」が正
+- feature 内の 3 段は [ADR 0014](../adr/0014-directory-structure.ja.md) の co-location 方針、`facade/` の条件は [ADR 0008](../adr/0008-frontend-responsibility.ja.md)「昇格できないもの」が正
 - **上げるのは実際に使われてからである。** 「使いそう」で先に上げない。使う側が 1 つに戻ったら下ろす
 
 ## hook
@@ -44,7 +44,7 @@
 ```
 
 - `capabilities` の受け入れ範囲は [`capabilities/README.md`](../../src/capabilities/README.ja.md) が正
-- **UI に密着した挙動 hook（focus trap、scroll 制御、gesture の観測など）は `capabilities` ではない。** そのコンポーネントの隣に置く（[ADR 0022](../adr/0022-capabilities-kernel.ja.md)）
+- **UI に密着した挙動 hook（focus trap、scroll 制御、gesture の観測など）は `capabilities` ではない。** そのコンポーネントの隣に置く（[ADR 0009](../adr/0009-capabilities-kernel.ja.md)）
 - `components` は `capabilities` を import できない。`components` のコンポーネントに要る hook は、そのコンポーネントの隣に置く
 
 ## client 状態
@@ -56,8 +56,8 @@
 └─ 単一 feature に閉じる              → その feature の中（local state）
 ```
 
-- [ADR 0023](../adr/0023-stores-kernel.ja.md) と [ADR 0060](../adr/0060-state-management.ja.md) が正
-- 横断 UI が自分の状態を持つ形は [ADR 0026](../adr/0026-layout-shell-mount.ja.md)「横断 UI 状態の帰属」で決まっている
+- [ADR 0010](../adr/0010-stores-kernel.ja.md) と [ADR 0032](../adr/0032-state-management.ja.md) が正
+- 横断 UI が自分の状態を持つ形は [ADR 0013](../adr/0013-layout-shell-mount.ja.md)「横断 UI 状態の帰属」で決まっている
 - **サーバーの応答から組み立て直せないものは、見せていた側が持つ。** 取り消しの材料（消えた対象と、消えた時点の並び）がその典型で、消えた対象はもう応答に無く、並びは画面の見え方そのものである。応答から直前の姿を復元しようとせず、表示側の状態として覚える
 
 ## 引き当てを間違えやすい点
@@ -70,15 +70,15 @@
 
 ### 昇格できないものがある
 
-[ADR 0021](../adr/0021-frontend-responsibility.ja.md) の昇格表は「UI → `components`」と書いているが、**題材の語彙を持つ UI にはこの行が使えない**。上げ先が無いまま複数 feature が必要とした場合だけ、`facade/` を使う。
+[ADR 0008](../adr/0008-frontend-responsibility.ja.md) の昇格表は「UI → `components`」と書いているが、**題材の語彙を持つ UI にはこの行が使えない**。上げ先が無いまま複数 feature が必要とした場合だけ、`facade/` を使う。
 
 ### 「使いそう」で上げると戻らない
 
-予測で上げたものは、予測が外れても誰も下ろさない。**現に 2 つ以上が使っていること**を条件にすると、判断が観測可能になる。[ADR 0027](../adr/0027-directory-structure.ja.md) が「再利用予定」の軸を禁じているのはこのためで、現在の事実で決めることは禁止に当たらない。
+予測で上げたものは、予測が外れても誰も下ろさない。**現に 2 つ以上が使っていること**を条件にすると、判断が観測可能になる。[ADR 0014](../adr/0014-directory-structure.ja.md) が「再利用予定」の軸を禁じているのはこのためで、現在の事実で決めることは禁止に当たらない。
 
 ### レイアウトシェルへ置くものは props のスロットから差す
 
-横断的な操作を足したくなったとき、レイアウトシェルそのものを client 側へ倒すと、レイアウトシェルが import しているものが全部ブラウザーへ送られる。レイアウトシェルにスロットを開けて小さいコンポーネントを渡す（[rendering.md](rendering.ja.md)、[ADR 0026](../adr/0026-layout-shell-mount.ja.md)）。
+横断的な操作を足したくなったとき、レイアウトシェルそのものを client 側へ倒すと、レイアウトシェルが import しているものが全部ブラウザーへ送られる。レイアウトシェルにスロットを開けて小さいコンポーネントを渡す（[rendering.md](rendering.ja.md)、[ADR 0013](../adr/0013-layout-shell-mount.ja.md)）。
 
 ### アイランドを切り出しても、並びの見た目は 1 か所が決める
 

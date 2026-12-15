@@ -41,7 +41,7 @@ pnpm workspace also accommodates future structural expansion (moving to a monore
 
 The Node.js and pnpm versions are declared in `mise.toml` as the **single source of truth (SSOT)**.
 Local development uses [mise](https://mise.jdx.dev/) to obtain exactly the declared versions.
-How CI delivers them is left to that layer's native means (the delivery layer does not use Docker: [0011-no-docker.md](0011-no-docker.md). See [0003-version-manager.md](0003-version-manager.md) for details).
+How CI delivers them is left to that layer's native means (the delivery layer does not use Docker: [0006-no-docker.md](0006-no-docker.md). See [0003-version-manager.md](0003-version-manager.md) for details).
 
 ```toml
 # mise.toml
@@ -88,7 +88,7 @@ pnpm fetch
 pnpm install --offline --frozen-lockfile
 ```
 
-> The delivery layer does not use Docker ([0011-no-docker.md](0011-no-docker.md)). This repository is a presentation-layer application foundation that primarily assumes PaaS / static CDN delivery, and does not bundle a `Dockerfile` for delivering the application itself.
+> The delivery layer does not use Docker ([0006-no-docker.md](0006-no-docker.md)). This repository is a presentation-layer application foundation that primarily assumes PaaS / static CDN delivery, and does not bundle a `Dockerfile` for delivering the application itself.
 
 ## Prohibitions
 

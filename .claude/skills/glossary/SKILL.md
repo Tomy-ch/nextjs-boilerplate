@@ -52,8 +52,8 @@ amount of scanning supplies.
 ## Do NOT use this skill for
 
 - **Defining business vocabulary.** Its source is the backend contract and the types generated from
-  it ([0070](../../../docs/adr/0070-backend-role-separation.md) /
-  [0072](../../../docs/adr/0072-api-type-generation.md)). The glossary says so itself; read it.
+  it ([0036](../../../docs/adr/0036-backend-role-separation.md) /
+  [0038](../../../docs/adr/0038-api-type-generation.md)). The glossary says so itself; read it.
 - **Fixing a document the glossary points at.** The pointer is this skill's; the target is not.
 - Reviewing a diff.
 
@@ -151,7 +151,7 @@ and a vocabulary that cannot contradict the documents can never tell anyone a do
 ## Step 5 — Write
 
 Write `docs/spec/glossary.md` — the English canonical — and nothing else by hand. Its Japanese
-mirror is the sibling `glossary.ja.md` ([0140](../../../docs/adr/0140-documentation-operations.md), the
+mirror is the sibling `glossary.ja.md` ([0062](../../../docs/adr/0062-documentation-operations.md), the
 canonical language model): chain `canonicalize-doc` to sync it in the same change. Each screen-side term has one
 English name in the canonical and one Japanese rendering in the mirror; keep that mapping when
 syncing, so `glossary.ja.md` and every other mirror write the term the same way.

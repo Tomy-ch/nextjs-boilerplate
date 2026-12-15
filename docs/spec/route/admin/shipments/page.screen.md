@@ -45,7 +45,7 @@ the habit of pressing without reading it and does not reduce mistaken presses. T
 pressing.
 
 **Disabled while pressing.** This both stops double submission and shows that the pressed action is in progress
-([0061](../../../../adr/0061-form-mutation-ux.md)).
+([0033](../../../../adr/0033-form-mutation-ux.md)).
 
 ## How Results Are Shown
 

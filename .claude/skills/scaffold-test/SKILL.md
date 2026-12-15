@@ -6,7 +6,7 @@ description: >-
   which only judges tests that already exist. Use it when a callable export has no test and the 1:1 gate is
   about to fail (`missing-test-file` / `missing-describe`), when a screen has just been implemented and its
   modules need their tests placed together, when coverage falls below the 100 % gate, or on
-  「テストを書いて」「このコンポーネントのテストを足して」「カバレッジが足りないので埋めて」. It hardcodes no viewpoints: ADR 0090 / 0091, the nearest
+  「テストを書いて」「このコンポーネントのテストを足して」「カバレッジが足りないので埋めて」. It hardcodes no viewpoints: ADR 0049 / 0050, the nearest
   README's `test-requirement`, the 1:1 gate, sibling tests, and the subject source are read at runtime.
   Read-only on the subject. Do NOT use it to critique existing tests (`test-review`), to write HTTP-boundary
   tests (`scaffold-integration-test`), or to run the suite.
@@ -51,8 +51,8 @@ gates follow the sources, not this skill.
 
 | Source | What it decides |
 | --- | --- |
-| [ADR 0090](../../../docs/adr/0090-testing-strategy.md) | `describe` = export name, which axis the comment separators use, per-case naming, skip / todo discipline, per-layer duties, mock boundaries |
-| [ADR 0091](../../../docs/adr/0091-test-verification-methods.md) | Where async RSC tests live, how the a11y automated check is integrated |
+| [ADR 0049](../../../docs/adr/0049-testing-strategy.md) | `describe` = export name, which axis the comment separators use, per-case naming, skip / todo discipline, per-layer duties, mock boundaries |
+| [ADR 0050](../../../docs/adr/0050-test-verification-methods.md) | Where async RSC tests live, how the a11y automated check is integrated |
 | The nearest ancestor `README.md` frontmatter (`test-requirement`) | Which layer duty the subject is held to |
 | `scripts/lib/untested-modules.ts` | What is deliberately excluded — a subject listed there does not get a test |
 | Sibling tests in the same directory | The established local shape (fixture style, helper signatures, MSW wiring) |
@@ -128,7 +128,7 @@ take it: a constant's exact members and ordering are worth pinning even though t
 
 - Subject `src/foo/bar.ts` → `src/foo/bar.test.ts`
 - A subject that renders JSX → `.test.tsx`
-- The test sits **next to** the subject. A `__tests__/` directory is a violation of ADR 0090.
+- The test sits **next to** the subject. A `__tests__/` directory is a violation of ADR 0049.
 
 ### Group the set for confirmation
 
@@ -151,7 +151,7 @@ not one.
    when it has one.** Those lines are perspectives a human wrote for this slice, and they are the one
    part of the input this skill did not derive. They are declarations with a reader: a slice README
    that lists a perspective nothing ever asserts is a checklist that rots unwatched.
-2. Read ADR 0090 and ADR 0091.
+2. Read ADR 0049 and ADR 0050.
 3. Read the subject source in full.
 4. Read the sibling tests in the same directory.
 
@@ -160,9 +160,9 @@ not one.
 | Value | Duty |
 | --- | --- |
 | `unit` | Pure logic. Assert returned values and thrown error kinds |
-| `component` | Rendering and behavior through Testing Library, **plus the `axe` assertion ADR 0091 requires** |
+| `component` | Rendering and behavior through Testing Library, **plus the `axe` assertion ADR 0050 requires** |
 | `integration` | HTTP boundary only — inside is mocked, shape and type are asserted |
-| `route` / `feature` | Per ADR 0090's table — read it rather than assuming |
+| `route` / `feature` | Per ADR 0049's table — read it rather than assuming |
 
 ### The duty follows the symbol, not the directory
 
@@ -193,7 +193,7 @@ red permanently. Write it here, mocking HTTP at the layer's own boundary, and sa
 report whether a contract test is also warranted.
 
 **When no ancestor declares `test-requirement` at all**, derive the duty from sibling tests plus
-ADR 0090, and report the missing declaration. Do not invent a duty silently — the gap is the finding.
+ADR 0049, and report the missing declaration. Do not invent a duty silently — the gap is the finding.
 
 ## Step 2. Derive the case set from the subject
 
@@ -216,7 +216,7 @@ that distinguishes *this* branch from its neighbours: which error, which rendere
 **A symbol with no branches still gets a test.** A component that only forwards props still has a
 contract — where it forwards them and what its defaults are.
 
-**The axis the cases are grouped on depends on what the subject returns, and ADR 0090 decides it** —
+**The axis the cases are grouped on depends on what the subject returns, and ADR 0049 decides it** —
 read its 軸の選び方 rather than reaching for a fixed pair. As it stands, a subject that returns a
 *value* splits on `正常系` / `異常系`, and a subject that returns *rendering* must not be split that
 way at all: for it an upstream failure is one of the states it displays, so the axis is the state
@@ -231,7 +231,7 @@ a returned error state and a silently dropped value all belong on the same side.
 
 Before listing anything yourself, spawn one `test-perspective-enumerator` per subject group
 (`agentType: "test-perspective-enumerator"`, `label` like `perspectives:<group>`). It reads the
-subject, the nearest `test-requirement` README including its `## Test Perspectives`, and ADR 0090 / 0091,
+subject, the nearest `test-requirement` README including its `## Test Perspectives`, and ADR 0049 / 0050,
 and returns one line per perspective with the assertion that would distinguish it.
 
 **The split is the point.** A model that writes a test decides what to test while deciding how to
@@ -242,12 +242,12 @@ assert. Holding a list you did not produce does not make the list complete; it m
 Reconcile its output against your own derivation:
 
 - Every returned perspective becomes a case, **or is declined in the Step 3 confirmation with the
-  reason.** "Covered by another test" is not a reason (ADR 0090).
+  reason.** "Covered by another test" is not a reason (ADR 0049).
 - A `宣言` perspective the subject does not appear to implement is **not** dropped. Put it to the
   user: the README and the code disagree, and which one is wrong is not this skill's call.
 - Its 「区別できない」 block feeds Step 5 — those are subjects that cannot be verified as written.
 - Its 「読めなかった」 block goes into the report verbatim. An input that could not be read is not an
-  input that held nothing ([0157](../../../docs/adr/0157-inspection-declaration-discipline.md)).
+  input that held nothing ([0076](../../../docs/adr/0076-inspection-declaration-discipline.md)).
 
 **When the README has no `## Test Perspectives` section, or it holds only the template placeholder, say so
 and do not invent one.** The absence is reportable: it means this slice's perspectives live only in
@@ -313,7 +313,7 @@ Apply what Step 1 read. As the conventions stand today that means:
   server; it guards `fetch` so an unmocked request fails loudly). Do not hand-roll a `fetch` stub.
   `vi.mock` for a module boundary, `vi.stubEnv` for configuration.
 - **Components need `// @vitest-environment jsdom`** at the top of the file, and the `axe` assertion
-  ADR 0091 requires.
+  ADR 0050 requires.
 - **Query the way a user reaches the element**: `getByRole` with an accessible name first, then
   label / placeholder / text. `data-*` is a last resort for something with no accessible handle.
   Use `user-event` over `fireEvent`, and `await waitFor` / `findBy*` rather than a timer.
@@ -334,7 +334,7 @@ subject.** Report it as a finding:
   and branches up to it.
 - Let the user decide. The extraction is a change to production code, which is outside this skill.
 
-This is the same bar ADR 0090 sets for `it.skip`: a skip is allowed only for what survives the
+This is the same bar ADR 0049 sets for `it.skip`: a skip is allowed only for what survives the
 extraction, and "covered by another test" is never a reason.
 
 ## Step 6. Verify
@@ -342,7 +342,7 @@ extraction, and "covered by another test" is never a reason.
 Run these and report the results honestly, including anything that did not run:
 
 Report each command below as **passed / failed / not run** — a check that did not run is never
-reported as one that passed ([0157](../../../docs/adr/0157-inspection-declaration-discipline.md)).
+reported as one that passed ([0076](../../../docs/adr/0076-inspection-declaration-discipline.md)).
 When none of them ran, say plainly that the written tests have **never been executed**, that CI (Test /
 Scripts Check) owns the verdict, and that 100 % coverage on the subjects is **unconfirmed**.
 
@@ -391,8 +391,8 @@ reads them as tests that pass.
 
 ## Constraints
 
-- ✅ Read ADR 0090 / 0091, the `test-requirement` frontmatter, and sibling tests at runtime
-- ✅ Japanese `it` strings; export-name `describe`; separators on the axis ADR 0090 assigns
+- ✅ Read ADR 0049 / 0050, the `test-requirement` frontmatter, and sibling tests at runtime
+- ✅ Japanese `it` strings; export-name `describe`; separators on the axis ADR 0049 assigns
 - ✅ Confirm the case plan before writing, per group
 - ✅ Narrow the set to this branch's files; leave another session's subjects alone
 - ✅ Verify with the 1:1 gate and per-subject coverage, or report each check that did not run as not run
@@ -407,7 +407,7 @@ reads them as tests that pass.
 
 - [ ] Subject set resolved from the gate — or, when it could not run, from CI / diff candidates / a named
       subject with that source reported — narrowed to this branch's files, and grouped by `test-requirement` owner
-- [ ] ADR 0090 / 0091 and the nearest `test-requirement` read this run
+- [ ] ADR 0049 / 0050 and the nearest `test-requirement` read this run
 - [ ] Case set derived from the subject's branches, each with a distinctive assertion
 - [ ] Case plan confirmed with the user, one group at a time
 - [ ] File written next to the subject, with the export-name `describe` and separators

@@ -99,6 +99,6 @@ None. These three screens have no operations.
 
 ## Related ADRs
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. What is lent to other features is exposed in `facade/`
-- [0040](../../../docs/adr/0040-routing-rendering-strategy.md) — Rendering strategy. A surface with no fetching is served statically
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.md) — The a11y seam of interaction. The conditions under which a link works even when the supplement cannot be read
+- [0008](../../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. What is lent to other features is exposed in `facade/`
+- [0019](../../../docs/adr/0019-routing-rendering-strategy.md) — Rendering strategy. A surface with no fetching is served statically
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.md) — The a11y seam of interaction. The conditions under which a link works even when the supplement cannot be read

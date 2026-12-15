@@ -1,6 +1,6 @@
 # Understanding Rendering
 
-This document collects only **the places that are easy to get wrong** about rendering in the Next.js App Router. The policy on what to render where belongs to [ADR 0040](../adr/0040-routing-rendering-strategy.md) (routing / rendering strategy), and how to write the inside of a component belongs to [ADR 0042](../adr/0042-react19-rendering-api.md) (React 19 rendering APIs). This page sits before those, to prevent **designing while the meaning of the terms is misunderstood**.
+This document collects only **the places that are easy to get wrong** about rendering in the Next.js App Router. The policy on what to render where belongs to [ADR 0019](../adr/0019-routing-rendering-strategy.md) (routing / rendering strategy), and how to write the inside of a component belongs to [ADR 0021](../adr/0021-react19-rendering-api.md) (React 19 rendering APIs). This page sits before those, to prevent **designing while the meaning of the terms is misunderstood**.
 
 When in doubt, the ADR wins. This document is an explanation, not a rule.
 
@@ -173,7 +173,7 @@ This repository's [`capabilities/use-media-query.ts`](../../src/capabilities/use
 
 From this property, the following division of use follows.
 
-- **Do not use it to switch content in ways that change the width or order of the body**. The layout moves before and after hydration. Do it with CSS media queries (Tailwind's `lg:` and the like) ([ADR 0051](../adr/0051-styling-system.md))
+- **Do not use it to switch content in ways that change the width or order of the body**. The layout moves before and after hydration. Do it with CSS media queries (Tailwind's `lg:` and the like) ([ADR 0026](../adr/0026-styling-system.md))
 - **Do not use it for whether an interaction that must be pressable exists either**. It creates interactions that cannot be pressed until JavaScript arrives
 - **What may use it is what cannot work while leaving the DOM in place** (focus traps and the like), and **what does not move position when it appears**
 
@@ -225,13 +225,13 @@ The cost is that a plain submission cannot carry state over. **Per-field errors 
 | Layer | Default | Notes |
 | --- | --- | --- |
 | `page.tsx` / `layout.tsx` in `app/` | Server | Kept a thin layer; fetching and assembly belong to `features` |
-| `app/**/route.ts` | Server only | HTTP endpoints. [ADR 0025](../adr/0025-app-layer-elements.md) |
+| `app/**/route.ts` | Server only | HTTP endpoints. [ADR 0012](../adr/0012-app-layer-elements.md) |
 | `features/` | Server in principle. A Client Island only for parts that need interaction | Cut islands small, and keep the layout shell Server |
 | `components/` | Depends on the component | Components with interaction are Client |
-| `capabilities/` | Client | Hooks that subscribe to browser capabilities. [ADR 0022](../adr/0022-capabilities-kernel.md) |
-| `stores/` | Client | Cross-cutting client state. [ADR 0023](../adr/0023-stores-kernel.md) |
+| `capabilities/` | Client | Hooks that subscribe to browser capabilities. [ADR 0009](../adr/0009-capabilities-kernel.md) |
+| `stores/` | Client | Cross-cutting client state. [ADR 0010](../adr/0010-stores-kernel.md) |
 | `adapters/server` | Server only | Declares `server-only` |
-| `adapters/client` | Client | Thin same-origin fetching. [ADR 0024](../adr/0024-adapters-server-client-split.md) |
+| `adapters/client` | Client | Thin same-origin fetching. [ADR 0011](../adr/0011-adapters-server-client-split.md) |
 
 **Do not make the layout shell Client; insert islands.** When you want to add a cross-cutting interaction, making the outer frame itself `"use client"` sends everything the outer frame imports to the browser. Open a props slot on the outer frame and pass a small Client Component into it, and the outer frame stays Server. This is why [`components/shell/app-shell`](../../src/components/shell/app-shell/) has the `headerActions` / `sidebar` slots.
 
@@ -309,7 +309,7 @@ memoization is not working.
 
 | Term | Meaning | Confusion |
 | --- | --- | --- |
-| Error Boundary | The mechanism that catches exceptions thrown beneath it and shows a substitute. `error.tsx` is this | **It must be a Client Component.** Also, in production the body of an exception thrown from a Server Component is hidden, and only a generic message and `digest` reach the boundary ([ADR 0080](../adr/0080-error-handling.md)) |
+| Error Boundary | The mechanism that catches exceptions thrown beneath it and shows a substitute. `error.tsx` is this | **It must be a Client Component.** Also, in production the body of an exception thrown from a Server Component is hidden, and only a generic message and `digest` reach the boundary ([ADR 0046](../adr/0046-error-handling.md)) |
 
 ### More Routing
 
@@ -379,7 +379,7 @@ In Next 16 it is bundled into the single `cacheComponents: true`, and enabling i
 
 #### This repository enables it
 
-`next.config.ts` has `cacheComponents: true`. So it runs on **this model**: only fetches marked `use cache` go into the prerender, and everything else arrives later as a dynamic hole. The decision and its basis belong to [ADR 0041](../adr/0041-cache-components-decision.md).
+`next.config.ts` has `cacheComponents: true`. So it runs on **this model**: only fetches marked `use cache` go into the prerender, and everything else arrives later as a dynamic hole. The decision and its basis belong to [ADR 0020](../adr/0020-cache-components-decision.md).
 
 As a result of enabling it, the following three come into effect as implementation practice.
 
@@ -413,12 +413,12 @@ The following are Next.js-specific terms, but **a separate ADR holds the decisio
 
 | Term | Where the decision lives |
 | --- | --- |
-| Metadata | [ADR 0044](../adr/0044-seo-metadata-strategy.md) |
-| Font Optimization / Image Optimization | [ADR 0045](../adr/0045-fonts-and-images.md) |
-| Redirect / Rewrite | [ADR 0043](../adr/0043-middleware-policy.md) |
-| Not Found | [ADR 0080](../adr/0080-error-handling.md) |
-| Environment Variables | [ADR 0030](../adr/0030-environment-variable-management.md) |
-| Import Aliases | [ADR 0027](../adr/0027-directory-structure.md) |
+| Metadata | [ADR 0023](../adr/0023-seo-metadata-strategy.md) |
+| Font Optimization / Image Optimization | [ADR 0024](../adr/0024-fonts-and-images.md) |
+| Redirect / Rewrite | [ADR 0022](../adr/0022-middleware-policy.md) |
+| Not Found | [ADR 0046](../adr/0046-error-handling.md) |
+| Environment Variables | [ADR 0017](../adr/0017-environment-variable-management.md) |
+| Import Aliases | [ADR 0014](../adr/0014-directory-structure.md) |
 
 ## Verify it yourself
 

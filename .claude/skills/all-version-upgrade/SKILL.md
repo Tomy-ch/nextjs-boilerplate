@@ -34,7 +34,7 @@ plan, and report in Japanese. Display choices by number, with the recommendation
 
 ## Step 0. Read authority and establish a branch
 
-Read `AGENTS.md`, `docs/rules.md`, ADR 0001, 0003, 0004, 0110, 0150, 0153, and the owning skills
+Read `AGENTS.md`, `docs/rules.md`, ADR 0001, 0003, 0004, 0054, 0069, 0072, and the owning skills
 for the surfaces present. Read the relevant README for every directory that may be changed. Resolve
 the live numeric `release/*` base with `make -s base-branch`; an existing PR's `baseRefName` takes
 precedence. Work on a feature branch, never a release branch. Inspect the worktree before writing so
@@ -68,9 +68,9 @@ stable release is still inside the window. The exact adoption-plan confirmation 
 whether to update that eligible version.
 
 Read the actual gates this run: `pnpm-workspace.yaml` (`minimumReleaseAge`, exact dated exclusions,
-and trust policy), ADR 0110 and `.makefiles` tool windows, and the Actions/image pin resolver
+and trust policy), ADR 0054 and `.makefiles` tool windows, and the Actions/image pin resolver
 defaults. Dependabot's PR-opening cooldown is not the adoption window. A language runtime is
-exempt only where ADR 0110 says so. If a candidate is already fixed by an advisory, apply
+exempt only where ADR 0054 says so. If a candidate is already fixed by an advisory, apply
 `dep-vuln-upgrade`'s smallest-safe-fix rule before considering a blind latest bump.
 
 ## Step 2. Classify and offer fresh-version triage

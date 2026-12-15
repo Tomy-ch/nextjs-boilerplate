@@ -26,7 +26,7 @@ for whom, what is included, what is deliberately left out, and how versions adva
 ## How to Read This
 
 - **The decisions themselves are not here.** Each document is a summary and index of decisions, and the basis is where the links to the ADRs point.
-  If they disagree, the ADR is authoritative ([0140](../adr/0140-documentation-operations.md))
+  If they disagree, the ADR is authoritative ([0062](../adr/0062-documentation-operations.md))
 - **out-of-scope is not a backlog.** An item leaves it only when the reason written for it no longer holds,
   and that is an ADR decision
 - **This is where your own documents go.** Rewrite scope / out-of-scope

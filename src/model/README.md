@@ -58,8 +58,8 @@ The pure kernel that holds display Value Objects, formatters, unit conversion, d
 
 ## How Display Types Are Shaped
 
-Why display types are kept separately instead of copying the contract's wire types is owned by [0070](../../docs/adr/0070-backend-role-separation.md) and
-[0029](../../docs/adr/0029-type-design-discipline.md). What sits here is the discipline of **how to cut** those types.
+Why display types are kept separately instead of copying the contract's wire types is owned by [0036](../../docs/adr/0036-backend-role-separation.md) and
+[0016](../../docs/adr/0016-type-design-discipline.md). What sits here is the discipline of **how to cut** those types.
 
 - **Types are split per reading party and per fetch endpoint.** Even for the same subject, a list row, a detail and an aggregate result
   receive different values from their fetch endpoints, and merging them into one type leaves "fields that are always missing on this screen". So that the
@@ -78,7 +78,7 @@ Why display types are kept separately instead of copying the contract's wire typ
   selected" (whether asking is allowed is reversed), and "no matches" and "the mechanism is not running" (whether fixing it fills the gap
   differs) are split. "The subject cannot be looked up" and "the subject has no images" are both, from the user's view,
   "no picture to show", so they fold into a single `null`. Split states are expressed as discriminated unions
-  ([0029](../../docs/adr/0029-type-design-discipline.md)).
+  ([0016](../../docs/adr/0016-type-design-discipline.md)).
 - **Amounts are held in the form the contract returns.** Amounts that arrive as decimal strings stay strings
   ([`docs/rules.md`](../../docs/rules.md#formatting)), totals that arrive as integers in the minor unit stay integers, and
   conversion back to the major unit happens only right before display, through `formatMoney`. A value converted to another currency is held together with the rate and the reference date
@@ -92,7 +92,7 @@ Why display types are kept separately instead of copying the contract's wire typ
 
 ## Identifiers
 
-The decision to make externally sourced identifiers branded types is owned by [0029](../../docs/adr/0029-type-design-discipline.md).
+The decision to make externally sourced identifiers branded types is owned by [0016](../../docs/adr/0016-type-design-discipline.md).
 The shape in this layer is as follows.
 
 - `<subject>IdSchema = z.string().brand<"<subject>">()`, `type <Subject>Id = z.infer<typeof …>`, and
@@ -106,7 +106,7 @@ The shape in this layer is as follows.
 - A brand is a type-only marker; a value that crossed JSON stays a plain string. A single test
   pins this.
 - Whether a schema is written with `zod` or `zod/mini` depends on whether it reaches the browser
-  ([0029](../../docs/adr/0029-type-design-discipline.md)). `model` is also imported from client-side layers,
+  ([0016](../../docs/adr/0016-type-design-discipline.md)). `model` is also imported from client-side layers,
   so schemas that may be imported as values are written with `zod/mini`. An `import type` that pulls only types
   does not land in the bundle, and if it does, `scripts/client-schema-weight.gate.test.ts` fails.
   Building blocks the caller assembles with `zod` chains (`.catch()` / `.optional()`) (`search-params.ts`)
@@ -114,7 +114,7 @@ The shape in this layer is as follows.
 
 ## Display Validation Schemas
 
-Why they are hand-written and the two-layer separation are owned by [0062](../../docs/adr/0062-form-input-validation.md), and the grammatical subject of messages by
+Why they are hand-written and the two-layer separation are owned by [0034](../../docs/adr/0034-form-input-validation.md), and the grammatical subject of messages by
 [`docs/rules.md`](../../docs/rules.md#forms). Two points are added here.
 
 - **Limits follow the contract's update request side.** The response side sometimes declares a looser limit, but there is no reason
@@ -124,7 +124,7 @@ Why they are hand-written and the two-layer separation are owned by [0062](../..
 
 ## Formatters and Time
 
-The decision to display with `Intl` and to put the default locale in a single seam is owned by [0120](../../docs/adr/0120-locale-aware-formatting.md).
+The decision to display with `Intl` and to put the default locale in a single seam is owned by [0058](../../docs/adr/0058-locale-aware-formatting.md).
 The shape for adding one more formatter is as follows.
 
 - **The locale is received as the last argument, and `DEFAULT_LOCALE` is used when omitted.** The time zone is
@@ -178,7 +178,7 @@ References across subjects are limited to `import type`, in one direction: ident
 subject's fetch result embeds as it arrives. Enforcement: Prose — no gate checks imports between subject modules. While a subject module
 is used by only one feature, it stays inside that feature, and is raised here once it is referenced from several, or once another subject
 module embeds its type — `model` cannot import from a feature
-([0021](../../docs/adr/0021-frontend-responsibility.md), its acceptance criteria for kernels).
+([0008](../../docs/adr/0008-frontend-responsibility.md), its acceptance criteria for kernels).
 
 ## What to Change When Adopting
 
@@ -212,24 +212,24 @@ The two files in `generated/` are generated artifacts from `tokens/` and are not
 
 | Criterion | How It Is Judged | Basis |
 | --- | --- | --- |
-| `forbidden: fetch` — holds no external IO such as `fetch` | violation. Imports of `adapters` and building subscriptions (`EventSource` / `WebSocket`) are failed by machines, so what is checked here is calls to the global `fetch` | [0021](../../docs/adr/0021-frontend-responsibility.md), what it assigns to each kernel. Machine: ESLint boundaries and `no-restricted-syntax` (`eslint.config.ts`) |
-| `forbidden: config` — does not import `config` and does not read `process.env`. Configuration values that are needed are received as arguments | violation | The dependency matrix of [0021](../../docs/adr/0021-frontend-responsibility.md). Machine: ESLint boundaries and `NODE_RUNTIME_ACCESS` in `architecture.ts` |
-| `forbidden: business-logic` — holds no business rules owned by the backend. What sits here goes only as far as types and minimal display functions | violation if it computes and outputs values the contract does not return. suggestion when a minimal function cannot be told apart from judgment logic | The prohibitions in [0029](../../docs/adr/0029-type-design-discipline.md) / the prohibitions in [0070](../../docs/adr/0070-backend-role-separation.md) / [0021](../../docs/adr/0021-frontend-responsibility.md), the fourth of its acceptance criteria for kernels |
-| Does not copy the backend contract into hand-written types. What sits here are display types, and conversion to and from the contract's shape is owned by `adapters` | suggestion (cannot be told apart from a display type that happens to have the same shape) | The prohibitions in [0070](../../docs/adr/0070-backend-role-separation.md) / this README, "What Does Not Belong Here" |
-| What is placed here is referenced from multiple places. Something used by only one feature goes inside that feature | suggestion if there is only one reference | [0021](../../docs/adr/0021-frontend-responsibility.md), the first and second of its acceptance criteria for kernels / this README, "What Belongs Here" |
-| Type design discipline readable from the shape of types — do not express states that cannot hold at once as a set of booleans, do not carry `unknown` into inner layers but check it once at the boundary (a boundary function taking `unknown` and establishing it is exactly that shape), do not expose externally sourced identifiers as a plain `string` | suggestion | The type design decisions and prohibitions of [0029](../../docs/adr/0029-type-design-discipline.md) |
+| `forbidden: fetch` — holds no external IO such as `fetch` | violation. Imports of `adapters` and building subscriptions (`EventSource` / `WebSocket`) are failed by machines, so what is checked here is calls to the global `fetch` | [0008](../../docs/adr/0008-frontend-responsibility.md), what it assigns to each kernel. Machine: ESLint boundaries and `no-restricted-syntax` (`eslint.config.ts`) |
+| `forbidden: config` — does not import `config` and does not read `process.env`. Configuration values that are needed are received as arguments | violation | The dependency matrix of [0008](../../docs/adr/0008-frontend-responsibility.md). Machine: ESLint boundaries and `NODE_RUNTIME_ACCESS` in `architecture.ts` |
+| `forbidden: business-logic` — holds no business rules owned by the backend. What sits here goes only as far as types and minimal display functions | violation if it computes and outputs values the contract does not return. suggestion when a minimal function cannot be told apart from judgment logic | The prohibitions in [0016](../../docs/adr/0016-type-design-discipline.md) / the prohibitions in [0036](../../docs/adr/0036-backend-role-separation.md) / [0008](../../docs/adr/0008-frontend-responsibility.md), the fourth of its acceptance criteria for kernels |
+| Does not copy the backend contract into hand-written types. What sits here are display types, and conversion to and from the contract's shape is owned by `adapters` | suggestion (cannot be told apart from a display type that happens to have the same shape) | The prohibitions in [0036](../../docs/adr/0036-backend-role-separation.md) / this README, "What Does Not Belong Here" |
+| What is placed here is referenced from multiple places. Something used by only one feature goes inside that feature | suggestion if there is only one reference | [0008](../../docs/adr/0008-frontend-responsibility.md), the first and second of its acceptance criteria for kernels / this README, "What Belongs Here" |
+| Type design discipline readable from the shape of types — do not express states that cannot hold at once as a set of booleans, do not carry `unknown` into inner layers but check it once at the boundary (a boundary function taking `unknown` and establishing it is exactly that shape), do not expose externally sourced identifiers as a plain `string` | suggestion | The type design decisions and prohibitions of [0016](../../docs/adr/0016-type-design-discipline.md) |
 
 ## Related ADRs
 
-- [0021](../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries. The basis for this kernel importing only `errors`
-- [0029](../../docs/adr/0029-type-design-discipline.md) — Type design with discriminated unions, branded ids and parsing once at the boundary, and how to choose a zod flavor
-- [0031](../../docs/adr/0031-policy-state-supply.md) — The shape of supplying policy state such as consent
-- [0045](../../docs/adr/0045-fonts-and-images.md) — The image delivery origin, and built URLs not leaving it
-- [0061](../../docs/adr/0061-form-mutation-ux.md) — The container for the result a Server Action returns to the screen (`ActionState`)
-- [0062](../../docs/adr/0062-form-input-validation.md) — Input validation for display, and the line that keeps generated schemas out
-- [0063](../../docs/adr/0063-mutation-result-notification.md) — Choosing how results are notified (inline / toast / redirect)
-- [0070](../../docs/adr/0070-backend-role-separation.md) — The division where the backend owns business rules and this kernel holds only display types
-- [0073](../../docs/adr/0073-pagination-fetch-boundary.md) — The fetch boundaries for cursor-based and offset-based paging
-- [0079](../../docs/adr/0079-auth-frontend-seam.md) — The front side's share of session contents, return destinations and authorization decisions
-- [0120](../../docs/adr/0120-locale-aware-formatting.md) — Locale-dependent formatting, and pinning date arithmetic to a time zone
-- [0131](../../docs/adr/0131-cookie-consent.md) — The decision not to adopt consent management, and the categories and expiry kept regardless
+- [0008](../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries. The basis for this kernel importing only `errors`
+- [0016](../../docs/adr/0016-type-design-discipline.md) — Type design with discriminated unions, branded ids and parsing once at the boundary, and how to choose a zod flavor
+- [0018](../../docs/adr/0018-policy-state-supply.md) — The shape of supplying policy state such as consent
+- [0024](../../docs/adr/0024-fonts-and-images.md) — The image delivery origin, and built URLs not leaving it
+- [0033](../../docs/adr/0033-form-mutation-ux.md) — The container for the result a Server Action returns to the screen (`ActionState`)
+- [0034](../../docs/adr/0034-form-input-validation.md) — Input validation for display, and the line that keeps generated schemas out
+- [0035](../../docs/adr/0035-mutation-result-notification.md) — Choosing how results are notified (inline / toast / redirect)
+- [0036](../../docs/adr/0036-backend-role-separation.md) — The division where the backend owns business rules and this kernel holds only display types
+- [0039](../../docs/adr/0039-pagination-fetch-boundary.md) — The fetch boundaries for cursor-based and offset-based paging
+- [0045](../../docs/adr/0045-auth-frontend-seam.md) — The front side's share of session contents, return destinations and authorization decisions
+- [0058](../../docs/adr/0058-locale-aware-formatting.md) — Locale-dependent formatting, and pinning date arithmetic to a time zone
+- [0061](../../docs/adr/0061-cookie-consent.md) — The decision not to adopt consent management, and the categories and expiry kept regardless

@@ -9,7 +9,7 @@
 ここはそれを並べ、**「散文のみ」で終わっているものに決着が付いているか**を見る場所である。
 
 **ここに新しい規約を書かない。** 書きたくなったら、それは決定なので所有する文書へ置く
-（[0144](adr/0144-decision-enforcement-pairing.ja.md)：集計は決定を持たない）。
+（[0066](adr/0066-decision-enforcement-pairing.ja.md)：集計は決定を持たない）。
 
 ## なぜ集計するのか
 
@@ -22,10 +22,10 @@
 ## 規約（`docs/rules.md`）
 
 セクション冒頭の `> Rationale: …; enforced via …` は、そのセクションをどの機械が見ているかを述べる。セクション冒頭の手段に
-載らない規約だけが、その場で寄せられるかどうかを自分で述べる（[0144](adr/0144-decision-enforcement-pairing.ja.md)）。
+載らない規約だけが、その場で寄せられるかどうかを自分で述べる（[0066](adr/0066-decision-enforcement-pairing.ja.md)）。
 
 **次のセクションは生成している。手で書き換えない。** `pnpm docs:tally` が `docs/rules.md` から書き出し、
-`scripts/rules-tally.gate.test.ts` が陳腐化を落とす（[0146](adr/0146-rule-reference-stability.ja.md)）。
+`scripts/rules-tally.gate.test.ts` が陳腐化を落とす（[0068](adr/0068-rule-reference-stability.ja.md)）。
 手で数えた件数を置かないのは、**後から読む人がそれを検証できない**からである。
 
 <!-- generated: rules-tally -->
@@ -56,7 +56,7 @@
 混ぜると、やれば済むものが「やれない」に埋もれる。
 
 **寄せ先と、いま着手しない理由は、規約の側が持つ。** ここへコピーすると二重管理になる
-（[0144](adr/0144-decision-enforcement-pairing.ja.md)：集計は決定を持たない）。
+（[0066](adr/0066-decision-enforcement-pairing.ja.md)：集計は決定を持たない）。
 
 **寄せる作業そのものはここでは行わない。** 判定を持つことと規則を書くことは別の PR である
 （設計判断待ちの 2 件を除く分は #634）。
@@ -68,7 +68,7 @@
 その後に増えた分を含まない。
 
 **決定の単位は、各 ADR の `## 禁止事項` の箇条 1 行である。** 禁止事項を持たない ADR
-（[0121](adr/0121-i18n-strategy.ja.md) / [0130](adr/0130-pwa-strategy.ja.md)。どちらも exclusion）は、
+（[0059](adr/0059-i18n-strategy.ja.md) / [0060](adr/0060-pwa-strategy.ja.md)。どちらも exclusion）は、
 `## 決定` の筆頭の箇条を 1 件と数える。本文の散文から決定を拾い出す数え方は採らない ——
 どこまでを 1 つの決定と読むかが数える人によって変わり、同じ件数を誰も再現できない。行の数なら
 `## 禁止事項` の箇条を数えれば誰でも同じ母数に着く。**本文にだけ在って禁止事項にコピーされていない決定は
@@ -106,25 +106,25 @@ ADR の改定を伴う。守る機械を生やしても、落とす対象が無�
 検出の形を書き、「規則は無い」と述べている行（68 本）。散文のうち「寄せられる」「一部寄せられる」の
 寄せられる側と、機械が一部を落とす行の残りのうち形が書けるものがここに入る。道が在って歩いていない
 状態で、`docs/adr/` の禁止事項を「規則は無い」で探せば並ぶ。**寄せ先と形は行の側が持つ。** ここへ
-コピーすると二重管理になる（[0144](adr/0144-decision-enforcement-pairing.ja.md)：集計は決定を持たない）。
+コピーすると二重管理になる（[0066](adr/0066-decision-enforcement-pairing.ja.md)：集計は決定を持たない）。
 
 ### 置き場の逸脱 39 件
 
-ADR が自分では述べず、`rules.md` のセクション冒頭が引き受けているもの。[0144](adr/0144-decision-enforcement-pairing.ja.md)
+ADR が自分では述べず、`rules.md` のセクション冒頭が引き受けているもの。[0066](adr/0066-decision-enforcement-pairing.ja.md)
 「決定と同じ場所に書く」からは外れるが、**書き戻すと二重管理になる**ため単純に直せばよいもので
 もない。
 
 ### 在り処が 4 通りに散っている
 
-[0144](adr/0144-decision-enforcement-pairing.ja.md) は様式を文書ごとに委ねている。その結果として、
+[0066](adr/0066-decision-enforcement-pairing.ja.md) は様式を文書ごとに委ねている。その結果として、
 強制手段は次のいずれかの形で現れる。
 
 | 形 | 例 |
 | --- | --- |
-| 本文に `強制:` を直書き | [0074](adr/0074-runtime-communication-seam.ja.md)（9 決定すべて。散文の場合も寄せられるかまで書いた唯一の完全な例）、[0060](adr/0060-state-management.ja.md)、[0150](adr/0150-git-workflow.ja.md) |
-| `## Enforcement` セクション | [0021](adr/0021-frontend-responsibility.ja.md) |
-| どこまで機械が届くかの表 | [0025](adr/0025-app-layer-elements.ja.md) |
-| 地の文で「機械強制は〜が持つ」 | [0154](adr/0154-claude-skills-operations.ja.md)、[0101](adr/0101-performance-budget.ja.md) |
+| 本文に `強制:` を直書き | [0040](adr/0040-runtime-communication-seam.ja.md)（9 決定すべて。散文の場合も寄せられるかまで書いた唯一の完全な例）、[0032](adr/0032-state-management.ja.md)、[0069](adr/0069-git-workflow.ja.md) |
+| `## Enforcement` セクション | [0008](adr/0008-frontend-responsibility.ja.md) |
+| どこまで機械が届くかの表 | [0012](adr/0012-app-layer-elements.ja.md) |
+| 地の文で「機械強制は〜が持つ」 | [0073](adr/0073-claude-skills-operations.ja.md)、[0052](adr/0052-performance-budget.ja.md) |
 
 **綴り一致では数えられない。** 数え直すときは本文を読むこと。
 
@@ -152,7 +152,7 @@ ADR が自分では述べず、`rules.md` のセクション冒頭が引き受�
 ## 機械が届かないと分かっているところ
 
 `app` の element 分割は、行ごとに強制の届き方が違う。表は
-[0025](adr/0025-app-layer-elements.ja.md) が持ち、`architecture.ts` の `APP_ELEMENTS` が
+[0012](adr/0012-app-layer-elements.ja.md) が持ち、`architecture.ts` の `APP_ELEMENTS` が
 **`import` 先の集合として書ける分**を強制する。書けないものが 2 つ残る。
 
 - `server config` と `NEXT_PUBLIC` の公開定数は同じ `config` カーネルに居る
@@ -170,7 +170,7 @@ ADR が自分では述べず、`rules.md` のセクション冒頭が引き受�
   ここでは分からない（[実装規約](rules.ja.md) 側は `doc-reviewer` の accuracy が見る）
 - **散文のままでよいという判断が正しいか。** 理由が書かれているかまでを見る
 - **規約 1 件を名指しできるか。** 指せるのはセクションまでで、規約の要旨は生成のたびにコピーし直される引用で
-  あって識別子ではない（[0146](adr/0146-rule-reference-stability.ja.md)）。指し先を失わないのはセクションの
+  あって識別子ではない（[0068](adr/0068-rule-reference-stability.ja.md)）。指し先を失わないのはセクションの
   アンカーだけで、その実在は `scripts/doc-links.gate.test.ts` が見ている
 - **ADR の集計が現在のものか。** 規約と違って生成していない。強制手段の在り処が文書ごとに 4 通りへ
   散っており、一致では数えられないためである。**上の ADR の章の件数は ADR 82 本の時点で手で数えた

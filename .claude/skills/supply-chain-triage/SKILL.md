@@ -22,7 +22,7 @@ It exists because of a property the security ADR records: **the window is a prox
 discharged by direct evidence.** Waiting N days is a cheap stand-in for four questions. Answering
 them beats counting days — **skipping both does not.**
 
-[0110](../../../docs/adr/0110-security-operations.md) is the **source of truth** for that reasoning.
+[0054](../../../docs/adr/0054-security-operations.md) is the **source of truth** for that reasoning.
 Read it at runtime rather than trusting this paragraph: the policy lives there, and this skill is
 only its instrument.
 
@@ -44,7 +44,7 @@ command recipes, not prose for human readers.
 - A Dependabot security update wants to skip the window, and someone must decide whether taking a
   same-day publish is worth it.
 - Before any deliberate window override. **Overriding without evidence is the one combination
-  [0110](../../../docs/adr/0110-security-operations.md) rules out.**
+  [0054](../../../docs/adr/0054-security-operations.md) rules out.**
 - pnpm's trust policy refused a version (`ERR_PNPM_TRUST_DOWNGRADE`): it carries weaker publish evidence
   than the releases before it, and someone must decide whether the downgrade is explained.
 - The user asks, in any phrasing, whether a specific release is safe to take.
@@ -112,7 +112,7 @@ Score on what the evidence says, not on how it feels:
 **A trust-downgraded capture leaves axis A `?` by construction** — the provenance that would answer it
 is what was lost, so the band is capped at MEDIUM. Say so on axis A rather than searching for a
 substitute, and let axis P carry what explains the downgrade (an upstream announcement, a pipeline
-that moved): [0110](../../../docs/adr/0110-security-operations.md) admits a per-version exemption
+that moved): [0054](../../../docs/adr/0054-security-operations.md) admits a per-version exemption
 only when the downgrade is explained.
 
 **The baseline is the version the caller would otherwise keep** — the currently-pinned SHA, the
@@ -167,7 +167,7 @@ Two rules override the sum, because **averaging is the wrong operation for this 
 ### Exposure is reported next to the score, never folded into it
 
 The score measures **how likely this publish is malicious**. How much damage it would do is a
-different quantity, and [0110](../../../docs/adr/0110-security-operations.md) is explicit that window
+different quantity, and [0054](../../../docs/adr/0054-security-operations.md) is explicit that window
 length tracks upstream detection latency rather than blast radius — **mixing them corrupts both
 numbers.** Report exposure as a separate line:
 
@@ -178,7 +178,7 @@ numbers.** Report exposure as a separate line:
 - **Build / dev-time only** — a generator, a linter, a `mise`-managed CLI. **A tool that distributes
   agent skills sits above this line rather than on it**: it runs with the developer's privileges on a
   workstation holding repository write access, and it decides for itself what leaves the machine
-  ([0110](../../../docs/adr/0110-security-operations.md)).
+  ([0054](../../../docs/adr/0054-security-operations.md)).
 
 ## Procedure
 
@@ -208,7 +208,7 @@ cannot answer.
   evidence here, because a real commit range is available
 - [`references/container-images.md`](references/container-images.md) — image digests. The thinnest
 
-Also read [0110](../../../docs/adr/0110-security-operations.md) for the window that applies —
+Also read [0054](../../../docs/adr/0054-security-operations.md) for the window that applies —
 what the toolchain already guarantees decides whether an axis is free or absent.
 
 ### 3. Gather, score, band
@@ -264,7 +264,7 @@ Restate the walls whenever they apply — **a LOW score does not make a blocked 
   window or turning off its strict mode.
 - **`make tools-cooldown-check` fails the build.** A blocked pin is blocked by a check this
   repository owns, and a LOW score does not clear it. The escape hatch is the exemption comment
-  [0110](../../../docs/adr/0110-security-operations.md) requires — **a triage verdict is the
+  [0054](../../../docs/adr/0054-security-operations.md) requires — **a triage verdict is the
   evidence that belongs in that comment's reason, not permission to write it.**
 - **`pnpm-workspace.yaml`'s trust policy** (`trustPolicy`) is enforced by the resolver the same way, in
   CI too. The exit is a per-version `trustPolicyExclude` entry, written only when the downgrade is
@@ -279,7 +279,7 @@ Restate the walls whenever they apply — **a LOW score does not make a blocked 
   to be recent. Saying so with citations is what lets a team act on a CVE inside the window instead
   of guessing.
 - **`?` is not failure.** The ecosystems differ in what they can prove, **by construction** — that
-  asymmetry is recorded in [0110](../../../docs/adr/0110-security-operations.md), not a gap in this
+  asymmetry is recorded in [0054](../../../docs/adr/0054-security-operations.md), not a gap in this
   skill. Reporting it honestly is what keeps the score meaningful.
 - **A transparency log proves immutability, not benignity.** A publish attestation tells you the
   artifact was not swapped after publication. **A maliciously published version is faithfully,
@@ -294,7 +294,7 @@ Restate the walls whenever they apply — **a LOW score does not make a blocked 
 
 ## Checklist
 
-- [ ] [0110](../../../docs/adr/0110-security-operations.md) and §1.2 read at runtime.
+- [ ] [0054](../../../docs/adr/0054-security-operations.md) and §1.2 read at runtime.
 - [ ] Candidate fixed: ecosystem, name, candidate version, **the baseline the caller would keep**,
       window `N`, disposition, urgency.
 - [ ] The one matching `references/` file read; its unanswerable axes honored.

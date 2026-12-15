@@ -4,7 +4,7 @@
 
 # All Version Upgrade
 
-1. `AGENTS.md`、`docs/rules.md`、ADR 0001・0003・0004・0110・0150・0153、対象の README と各ピン群の手順を読む。`make -s base-branch` でベースを解決する。既存 PR ではそのベースを優先し、feature ブランチで作業する。
+1. `AGENTS.md`、`docs/rules.md`、ADR 0001・0003・0004・0054・0069・0072、対象の README と各ピン群の手順を読む。`make -s base-branch` でベースを解決する。既存 PR ではそのベースを優先し、feature ブランチで作業する。
 2. 現在のツリーと各検出器から、`mise.toml`、setup action にある mise 本体の pin、全 pnpm importer、外部 Actions、管理対象イメージの直接宣言を列挙する。lockfile の推移依存や解決済み SHA・digest は独立候補にしない。全 lockfile の脆弱性を更新前に記録する。
 3. 各ピンの現在値、安定版の最新値と適格な最新値、公開日・適格日、クールダウンと trust policy、`eligible`・`fresh`・`current`・`held`・`unresolved` の理由を示す。最新が新鮮でも古い適格版を探すが、現在の pin 以下には戻さない。適格な目標は現在値より新しい版に限る。日付を推測せず、解決失敗を免除としない。advisory が指定するパッケージには `$dep-vuln-upgrade` の最小安全修正を適用する。
 4. 新鮮な厳密バージョンについて `$supply-chain-triage` の任意の読み取り調査を、既定では選択せず提示する。調査結果だけでは採用できない。未選択の新鮮な版は保留する。

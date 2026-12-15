@@ -39,7 +39,7 @@ Do NOT use this skill for:
 ## Step 0. Resolve the quarantine window per backend
 
 **The window is not a single number, and it is not this file's to choose.** ADR
-[0110](../../../docs/adr/0110-security-operations.md) sets one per backend, because the window
+[0054](../../../docs/adr/0054-security-operations.md) sets one per backend, because the window
 tracks how fast a malicious release gets detected and revoked on that distribution channel — not how
 much damage the tool could do. A single value applied to every backend silently under-quarantines
 whichever channel has the longer window. Waiting buys most of the protection: typical malicious
@@ -47,13 +47,13 @@ releases (npm `ua-parser-js` 2021, PyPI `ctx` 2022) were detected and yanked wit
 
 Procedure:
 
-1. **Read ADR 0110 1.1 this run** and build the backend → window table from what it currently says.
+1. **Read ADR 0054 1.1 this run** and build the backend → window table from what it currently says.
    Do not keep a copy of the numbers in this file: a value written here is a second source of truth
    that goes stale the moment the ADR moves.
 2. If a value is present in the skill arguments (e.g. `/tools-upgrade 14`), treat it as a proposed
    override applying to **every** backend, and say so in the question.
 3. Always invoke `AskUserQuestion`, presenting the table from step 1 as the default:
-    - Question: 「リリースを自動適用の対象にするまでの最小経過日数を確認してください（既定は ADR 0110 1.1 の backend 別の窓）」
+    - Question: 「リリースを自動適用の対象にするまでの最小経過日数を確認してください（既定は ADR 0054 1.1 の backend 別の窓）」
     - Options: 「ADR どおり（backend 別）」 / 「全 backend に同じ日数を当てる（値を指定）」 / 「キャンセル」
 4. Validate every resolved value is a non-negative integer. Carry the result as
    `<MIN_AGE_DAYS(backend)>` through the rest of the procedure.
@@ -74,7 +74,7 @@ Per the "Exception: Skill Execution" clause in `AGENTS.md`, the following paths 
 The following remain protected even during skill execution:
 
 - `AGENTS.md` / `CLAUDE.md`
-- Generated artifacts (`src/adapters/gen/**` and the imported `openapi.gen.yaml` — [0072](../../../docs/adr/0072-api-type-generation.md)) <!-- skill-lint-ignore -->
+- Generated artifacts (`src/adapters/gen/**` and the imported `openapi.gen.yaml` — [0038](../../../docs/adr/0038-api-type-generation.md)) <!-- skill-lint-ignore -->
 - Any file unrelated to the version bump
 
 ## Step 1. Parse `mise.toml`
@@ -120,7 +120,7 @@ Sanity rule: refuse to "upgrade" to a strictly lower version per semver — if t
 Print a Japanese-language summary grouped by class. Example:
 
 ```text
-ツールバージョン監査結果（窓: backend 別 / ADR 0110 1.1）
+ツールバージョン監査結果（窓: backend 別 / ADR 0054 1.1）
 
 ✅ 更新候補（backend の窓を満たした / supply-chain quarantine 通過）:
   - actionlint: 1.7.11 → 1.7.12 （公開 2026-05-18, 17 日前）
@@ -138,7 +138,7 @@ Print a Japanese-language summary grouped by class. Example:
   - pipx:graphifyy: PyPI への接続失敗
 ```
 
-A `pending` release is a candidate for `supply-chain-triage`: it scores the version on direct evidence over four axes so the window can be discharged by evidence rather than only by waiting. **Report the band; never adopt on the strength of a low score** — that decision is the user's ([0110](../../../docs/adr/0110-security-operations.md)).
+A `pending` release is a candidate for `supply-chain-triage`: it scores the version on direct evidence over four axes so the window can be discharged by evidence rather than only by waiting. **Report the band; never adopt on the strength of a low score** — that decision is the user's ([0054](../../../docs/adr/0054-security-operations.md)).
 
 ## Step 4. Confirm Per-tool Update Set
 
@@ -165,7 +165,7 @@ runs, `mise.toml` and the installed toolchain disagree and every later step veri
 
 There is no downstream propagation step: `mise.toml` is the single source of truth and no delivery-layer
 file — no Dockerfile, no runtime manifest — carries a duplicated version
-([0003](../../../docs/adr/0003-version-manager.md) / [0011](../../../docs/adr/0011-no-docker.md)).
+([0003](../../../docs/adr/0003-version-manager.md) / [0006](../../../docs/adr/0006-no-docker.md)).
 
 ## Step 7. Verify
 
@@ -190,7 +190,7 @@ Do NOT commit, stage, or push. The user reviews the resulting working tree and r
 
 ## Notes
 
-- **Supply-chain quarantine rationale**: Step 0 — the window per backend is ADR [0110](../../../docs/adr/0110-security-operations.md)'s decision, not this skill's, and it moves.
+- **Supply-chain quarantine rationale**: Step 0 — the window per backend is ADR [0054](../../../docs/adr/0054-security-operations.md)'s decision, not this skill's, and it moves.
 - **Pre-release exclusion**: this skill always selects the latest **stable** release. Pre-release tags are visible in upstream but never chosen as `latest`.
 - **Calendar versioning**: for tools using calendar versioning (e.g., `2024.12.30`), comparison is lexicographic with semver fallback. The "potential downgrade" guard remains active.
 - **Rate limits**: GitHub API anonymous limit is 60 req/h per IP. The skill SHOULD use `gh api` which authenticates via `GITHUB_TOKEN` (1000 req/h authenticated).
@@ -201,7 +201,7 @@ Do NOT commit, stage, or push. The user reviews the resulting working tree and r
 
 Confirm the following before reporting completion:
 
-- [ ] Backend 別の窓を ADR 0110 1.1 から読み、`AskUserQuestion` で確認した
+- [ ] Backend 別の窓を ADR 0054 1.1 から読み、`AskUserQuestion` で確認した
 - [ ] Every `[tools]` entry's backend was resolved (or surfaced as resolution_failed with a reason)
 - [ ] Each tool was classified (up-to-date / eligible / pending / resolution_failed)
 - [ ] Classification table presented to the user

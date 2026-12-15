@@ -49,7 +49,7 @@ describe("isCounted", () => {
   });
 
   it("挙げていないパスは数えない", () => {
-    expect(isCounted("docs/adr/0091-test-verification-methods.md")).toBe(false);
+    expect(isCounted("docs/adr/0050-test-verification-methods.md")).toBe(false);
     expect(isCounted("package.json")).toBe(false);
   });
 });
@@ -61,7 +61,7 @@ describe("countChangedLines", () => {
       countChangedLines([
         change("src/app/page.tsx", 30),
         change("tokens/color.json", 12),
-        change("docs/adr/0091-test-verification-methods.md", 400),
+        change("docs/adr/0050-test-verification-methods.md", 400),
         change("src/app/page.test.tsx", 200),
       ]),
     ).toBe(42);

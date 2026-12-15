@@ -4,7 +4,7 @@ usage-class: situational
 description: >-
   Place one display type or pure display function in the `model` kernel so that it passes that kernel's
   audit on the first read: acceptance, `forbidden`, `test-requirement` and the `## Audit Criteria` table are read
-  from `src/model/README.md` at runtime, the type discipline from ADR 0029, and the written types are
+  from `src/model/README.md` at runtime, the type discipline from ADR 0016, and the written types are
   scored by the read-only `type-design-reviewer` before hand-off. `pnpm gen` has no model kind, so this skill
   is the placement rail. Use it when a display type is about to be shared by several features or returned by
   an adapter, when `scaffold-slice` reaches its model step, or on 「表示用の型を model に足したい」「この型は model
@@ -20,7 +20,7 @@ Place one module in the `model` kernel — a display type, the brand constructor
 minimal pure function over them — shaped so that the kernel's own audit has nothing to report.
 
 The skill carries no rule of its own. What `model` accepts, what it refuses and how each refusal is
-judged are read from the kernel README each run; the type discipline is read from ADR 0029. What this
+judged are read from the kernel README each run; the type discipline is read from ADR 0016. What this
 file owns is the **order** — decide whether the module belongs here at all, plan against the audit
 rows, write, and have a different model score the types before anyone builds on them.
 
@@ -40,7 +40,7 @@ A Japanese reference translation of this skill is available at `SKILL.ja.md` in 
 - **A type only one feature uses** — it lives inside that feature. Step 1 settles this and stops.
 - **A copy of a contract type** — the wire shape stays in `src/adapters/gen/`, and the mapping from it to <!-- skill-lint-ignore -->
   the display type is the adapter's. Mirroring the contract by hand is refused by
-  [ADR 0072](../../../docs/adr/0072-api-type-generation.md).
+  [ADR 0038](../../../docs/adr/0038-api-type-generation.md).
 - **Changing an existing model module** — edit it directly.
 - **Writing its tests** — `scaffold-test`, which this skill chains when it runs standalone.
 
@@ -54,8 +54,8 @@ reported.
 | `src/model/README.md` — frontmatter | `forbidden` tags, `test-requirement`, `imports-allowed` |
 | `src/model/README.md` — `## What Belongs Here` / `## What Does Not Belong Here` / `## Operations` | Whether the module belongs here, and file / type / function naming |
 | `src/model/README.md` — `## Audit Criteria` | The rows the written module must satisfy; the plan answers each one |
-| [ADR 0029](../../../docs/adr/0029-type-design-discipline.md) | Discriminated unions, branded identifiers, parse-once-at-the-boundary, `satisfies` |
-| [ADR 0027](../../../docs/adr/0027-directory-structure.md) / [ADR 0028](../../../docs/adr/0028-naming-convention.md) | Flat file or subdirectory, and the spelling |
+| [ADR 0016](../../../docs/adr/0016-type-design-discipline.md) | Discriminated unions, branded identifiers, parse-once-at-the-boundary, `satisfies` |
+| [ADR 0014](../../../docs/adr/0014-directory-structure.md) / [ADR 0015](../../../docs/adr/0015-naming-convention.md) | Flat file or subdirectory, and the spelling |
 | Sibling modules in `src/model/` | The local shape — how a brand and its constructor are written, how a union is discriminated |
 | [`type-design-reviewer`](../../agents/type-design-reviewer.md) | Scores the written types; its criteria are `.claude/skills/impl-review/prompts/type-design.md` |
 
@@ -91,7 +91,7 @@ A stop here is a result, not a failure. Report which section decided it.
 
 ## Step 2. Read the audit rows and plan against them
 
-Read the frontmatter and the `## Audit Criteria` table of `src/model/README.md`, then ADR 0029, then one or two
+Read the frontmatter and the `## Audit Criteria` table of `src/model/README.md`, then ADR 0016, then one or two
 sibling modules as the concrete reference (on any conflict, the README and the ADR win).
 
 Build the plan as a table with **one line per audit row**:
@@ -115,7 +115,7 @@ Write exactly what the plan names, and nothing the plan does not:
 
 - **No comments.** The implementation writes none; Step 6 decides which ones the module earned.
 - **No `as`, no `unknown` in the public surface, no bare `string` for an identifier from outside** —
-  these are the rows ADR 0029 and the README audit; the plan already answered them.
+  these are the rows ADR 0016 and the README audit; the plan already answered them.
 - **No import beyond `imports-allowed`.** A value the module seems to need from `config` arrives as an
   argument.
 - **No new dependency.** If the module cannot be written without one, stop: adding a dependency is a
@@ -158,7 +158,7 @@ findings with what was applied and what was left, and the README gaps found. Do 
 
 ## Constraints
 
-- ✅ Read `src/model/README.md`, ADR 0029 and sibling modules this run
+- ✅ Read `src/model/README.md`, ADR 0016 and sibling modules this run
 - ✅ Answer every `## Audit Criteria` row in the plan, and confirm the plan before writing
 - ✅ Stop when Step 1 says the module does not belong in `model`
 - ✅ Score the written types with `type-design-reviewer` on `sonnet`
@@ -166,7 +166,7 @@ findings with what was applied and what was left, and the README gaps found. Do 
 - ❌ Copy a contract type, or import from `src/adapters/gen/` <!-- skill-lint-ignore -->
 - ❌ Write comments while writing the code
 - ❌ Add a dependency, or route around one
-- ❌ Restate a README row or an ADR 0029 rule in this file
+- ❌ Restate a README row or an ADR 0016 rule in this file
 
 ## Checklist
 

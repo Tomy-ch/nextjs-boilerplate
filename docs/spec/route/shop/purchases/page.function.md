@@ -6,7 +6,7 @@
 
 **It sits inside the registered-user area.** Opened unauthenticated, it sends the user to login with an instruction to return to this screen.
 An actor that is authenticated but not registered as a user is sent to registration (`/onboarding`) with an instruction to return to this
-screen. This route makes the decision (the outer frame's pre-check is not the line of defense; [0079](../../../../adr/0079-auth-frontend-seam.md)).
+screen. This route makes the decision (the outer frame's pre-check is not the line of defense; [0045](../../../../adr/0045-auth-frontend-seam.md)).
 
 Only the authenticated actor's own purchases are returned; the contract owns filtering by ownership.
 
@@ -24,7 +24,7 @@ the detail's.
 
 The URL holds a period type (all time / calendar month / date range / last N days) and that type's values. **The contract accepts not that
 but only an instant half-open interval `[orderedAfter, orderedBefore)`.** Resolving the period type on the calendar is the screen side's job, and
-the calendar and time zone are owned by `model/time-window.ts` ([0120](../../../../adr/0120-locale-aware-formatting.md)).
+the calendar and time zone are owned by `model/time-window.ts` ([0058](../../../../adr/0058-locale-aware-formatting.md)).
 
 **Both ends are sent as RFC3339 with an offset.** A string without an offset leaves its interpretation to differences in the connected implementation.
 
@@ -60,7 +60,7 @@ skip orders at the boundary. The interval resolved when fetching the first page 
 stopping it.
 
 **The server fetches the first page, and the client fetches only the rest.** The client's incremental fetches are limited to a thin
-same-origin endpoint ([0073](../../../../adr/0073-pagination-fetch-boundary.md)). Calling the backend directly from the client
+same-origin endpoint ([0039](../../../../adr/0039-pagination-fetch-boundary.md)). Calling the backend directly from the client
 would create another line of credential handling and timeout / retry.
 
 The number loaded at once is the same for the first page and the rest. If they differed, the amount added at once would change each time the user reads on.
@@ -84,7 +84,7 @@ the value used for the next fetch are the same, so no separate identifier is car
 ## Failures
 
 A fetch failure affects the whole screen. A generic message regardless of classification, an inquiry number and a retry link are shown
-([0080](../../../../adr/0080-error-handling.md)). In production the body of a failure that occurred on the server is
+([0046](../../../../adr/0046-error-handling.md)). In production the body of a failure that occurred on the server is
 hidden, and only the inquiry number reaches the boundary, so the classification cannot be read. The outer frame (header, nav) remains.
 
 A failure fetching the rest does not bring down the whole list. What has been read stays, and only the end offers a reload.

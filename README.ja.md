@@ -7,7 +7,7 @@
 **Next.js / React のプレゼンテーションレイヤーのアプリケーション基盤**。バックエンド（DB / 認証 /
 ビジネスロジック）は別リポジトリまたはサービスが持ち、本リポジトリはプレゼンテーションレイヤーだけを
 受け持って PaaS または静的 CDN へデプロイします（Docker は採らない —
-[ADR 0011](docs/adr/0011-no-docker.ja.md)）。
+[ADR 0006](docs/adr/0006-no-docker.ja.md)）。
 
 ツールチェーン、lint / format、git hook、セキュリティスキャン、ドキュメント運用は配線済みで、規約は
 暗黙知にせずすべて ADR として明文化しています。
@@ -28,11 +28,11 @@
 - **pnpm のみ**（lockfile はコミット必須）— [ADR 0001](docs/adr/0001-package-manager.ja.md)
 - **ツールバージョンの SSOT は mise**（[`mise.toml`](mise.toml)）— [ADR 0003](docs/adr/0003-version-manager.ja.md)
 - **biome 優先の lint / format**（ESLint は biome で表現できない検査のみ）— [ADR 0002](docs/adr/0002-formatter-linter.ja.md)
-- **lefthook による git hook**（pre-commit / commit-msg / pre-push）— [ADR 0151](docs/adr/0151-git-hooks.ja.md)
-- **ローカルのセキュリティスキャン**（gitleaks / Trivy）と抑止ポリシー — [ADR 0110](docs/adr/0110-security-operations.ja.md)
-- **GitHub Actions 定義の lint**（actionlint + shellcheck）— [ADR 0153](docs/adr/0153-ci-configuration.ja.md)
-- **story 単位の visual regression**（digest 固定した Playwright コンテナーで撮る）— [ADR 0091](docs/adr/0091-test-verification-methods.ja.md) / [`vrt/README.md`](vrt/README.ja.md) / [機構](docs/design/vrt.ja.md)
-- **ブランチ / コミット / リリース運用** — [ADR 0150](docs/adr/0150-git-workflow.ja.md)
+- **lefthook による git hook**（pre-commit / commit-msg / pre-push）— [ADR 0070](docs/adr/0070-git-hooks.ja.md)
+- **ローカルのセキュリティスキャン**（gitleaks / Trivy）と抑止ポリシー — [ADR 0054](docs/adr/0054-security-operations.ja.md)
+- **GitHub Actions 定義の lint**（actionlint + shellcheck）— [ADR 0072](docs/adr/0072-ci-configuration.ja.md)
+- **story 単位の visual regression**（digest 固定した Playwright コンテナーで撮る）— [ADR 0050](docs/adr/0050-test-verification-methods.ja.md) / [`vrt/README.md`](vrt/README.ja.md) / [機構](docs/design/vrt.ja.md)
+- **ブランチ / コミット / リリース運用** — [ADR 0069](docs/adr/0069-git-workflow.ja.md)
 - **リポジトリ運用の make ターゲット** — [`.makefiles/README.md`](.makefiles/README.ja.md)
 
 ## スコープと対象外
@@ -110,7 +110,7 @@ pnpm dev
 | 同梱サンプル | 破棄すると画面横断のテストから何が消えるか | [e2e](e2e/README.ja.md#同梱サンプルを破棄すると何が消えるか) <!-- sample:line --> |
 
 **この表はデフォルト値を持ちません。** 値を 2 か所に置くと片方が遅れるためで、canonical はどれもリンク先です
-（[ADR 0140](docs/adr/0140-documentation-operations.ja.md)）。
+（[ADR 0062](docs/adr/0062-documentation-operations.ja.md)）。
 
 ## 運用が普通と違うところ
 
@@ -195,7 +195,7 @@ make help                       # 全 make ターゲットとその説明
 
 本プロジェクトは Semantic Versioning に従います。バージョンはリリースブランチ `release/v<X.Y.Z>` の名前で
 表し、タグは `production` の HEAD に打ちます — [docs/project/versioning.md](docs/project/versioning.ja.md)。
-ブランチ・コミット・リリースの運用は [ADR 0150](docs/adr/0150-git-workflow.ja.md) です。
+ブランチ・コミット・リリースの運用は [ADR 0069](docs/adr/0069-git-workflow.ja.md) です。
 
 ## セキュリティ
 

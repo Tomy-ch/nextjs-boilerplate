@@ -55,7 +55,7 @@
    そう言って Step 2 を回す。プロダクトの中身を勝手に作らない。
 3. その route の**仕様書が既に `docs/spec/route/**` にあるか** —— 英語の canonical を見て、`*.ja.md` ミラーはすべて無視する。
 
-**呼び出し元のスキルが答えを渡すとき**（[0154](../../../docs/adr/0154-claude-skills-operations.ja.md)）:
+**呼び出し元のスキルが答えを渡すとき**（[0073](../../../docs/adr/0073-claude-skills-operations.ja.md)）:
 項目 1 と 2 は、同じ run の先行する時点で user が承認した計画が逐語で渡され、それが feature・route・ディレクションを
 名指しているとき、事前回答される。計画が触れていないことはやはり問い、項目 3 はどちらの場合もツリーから読む ——
 それは回答ではなく状態である。
@@ -69,7 +69,7 @@
 その `app` → `features` → `adapters` の全経路、新しい画面が触るカーネルの慣習、消費する契約とモック
 ハンドラー。返ってきたファイルを読んでから設計し、見つかった型を `file:line` 付きで提示する。
 
-既存の `Explore` / `Plan` のエージェント型を再利用する。新しい型を定義しない（ADR 0155）。
+既存の `Explore` / `Plan` のエージェント型を再利用する。新しい型を定義しない（ADR 0074）。
 
 ## Step 2. ディレクション（工程 1）
 
@@ -126,7 +126,7 @@ script 側が `APP_ENV` を `local` にデフォルトしているので、前�
 カタログ / ADR は**指すだけ**で、写さない。
 
 仕様書と slice の README は英語の canonical で、それぞれ兄弟の `.ja.md` ミラーを持つ
-（[0140](../../../docs/adr/0140-documentation-operations.ja.md) の canonical 言語モデル）。この実行で書いた canonical すべてに
+（[0062](../../../docs/adr/0062-documentation-operations.ja.md) の canonical 言語モデル）。この実行で書いた canonical すべてに
 対して `canonicalize-doc` を一括モードで 1 回連鎖させ、ミラーを同じ変更で追従させる。
 
 ## Step 7. テスト（工程 6）とコメント

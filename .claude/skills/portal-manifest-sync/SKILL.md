@@ -17,7 +17,7 @@ allowed-tools: Bash, Read, Edit, Glob, Grep, AskUserQuestion
 # Portal Manifest Sync
 
 This skill audits [`docs/portal/manifest.yaml`](../../../docs/portal/manifest.yaml) — the single
-source of the documentation portal's structure ([ADR 0141](../../../docs/adr/0141-portal-operations.md))
+source of the documentation portal's structure ([ADR 0063](../../../docs/adr/0063-portal-operations.md))
 — against the READMEs on disk and against the generators that read it.
 
 A Japanese reference translation of this skill is available at `SKILL.ja.md` in the same directory
@@ -46,7 +46,7 @@ A Japanese reference translation of this skill is available at `SKILL.ja.md` in 
 ### 1. The manifest is a manual, not a dictionary
 
 The portal is a curated narrative for humans. An on-disk README that is not registered is **not
-drift** — it is a candidate awaiting curation judgment (ADR 0141). Bulk additions destroy the
+drift** — it is a candidate awaiting curation judgment (ADR 0063). Bulk additions destroy the
 curation and bury the conceptual flow under per-component noise.
 
 ### 2. Two generators already own part of the answer
@@ -71,7 +71,7 @@ running them leaves no diff to clean up.
   TSDoc. Reporting all of them as candidates makes the report unreadable.
 - **A registered canonical whose mirror is not registered.** A README pair is published as two
   entries — `src: X/README.md` → `dst: …/<name>.md` and `src: X/README.ja.md` → `dst: …/<name>.ja.md`
-  ([0140](../../../docs/adr/0140-documentation-operations.md) / [0141](../../../docs/adr/0141-portal-operations.md)).
+  ([0062](../../../docs/adr/0062-documentation-operations.md) / [0063](../../../docs/adr/0063-portal-operations.md)).
   When the canonical is registered and its existing mirror is not, the portal serves the page in one
   language only. That is **drift to fix**, not a curation candidate — the curation decision was
   already made on the canonical.
@@ -237,7 +237,7 @@ Then, per file: present the inferred section and `dst`, confirm, and apply — b
 pair when the README has a mirror.
 
 Edit the YAML **in place** — locate the section's last entry and insert the entry's two lines (four
-for a pair, the mirror right after its canonical) after it, at the same indentation. Never re-serialize the document; the manifest's comments carry ADR 0141's
+for a pair, the mirror right after its canonical) after it, at the same indentation. Never re-serialize the document; the manifest's comments carry ADR 0063's
 reasoning and a round-trip drops them.
 
 **An addition to a section that has `meta.subgroups` is not finished until the new guide id is
@@ -255,7 +255,7 @@ git status --porcelain docs/portal
 ```
 
 The first two must succeed with no new `⚠` line. The last must print nothing — the generated
-`docs/portal/guides/**` tree and `docs/portal/docs.json` are gitignored (ADR 0141: the artifacts are
+`docs/portal/guides/**` tree and `docs/portal/docs.json` are gitignored (ADR 0063: the artifacts are
 assembled at delivery and not tracked), so anything appearing there means something was written that
 should not have been.
 

@@ -4,7 +4,7 @@
 
 # 観測
 
-この文書は、ログ・trace・測定が**ブラウザーからサーバー、その先の collector までどう繋がっているか**を通しで説明する。何を採り何を採らないかの判断は [ADR 0081](../adr/0081-observability-logging.ja.md)（サーバー側）と [ADR 0082](../adr/0082-client-observability.ja.md)（ブラウザー側）が持ち、ここはその判断が**コードのどこで、どの順に**実現されているかと、実装を読まないと踏む落とし穴を扱う。
+この文書は、ログ・trace・測定が**ブラウザーからサーバー、その先の collector までどう繋がっているか**を通しで説明する。何を採り何を採らないかの判断は [ADR 0047](../adr/0047-observability-logging.ja.md)（サーバー側）と [ADR 0048](../adr/0048-client-observability.ja.md)（ブラウザー側）が持ち、ここはその判断が**コードのどこで、どの順に**実現されているかと、実装を読まないと踏む落とし穴を扱う。
 
 `src/logging/` と `src/observability/` の各 README は、それぞれのカーネルの窓口である。この文書は両者と `adapters` / `app` / `instrumentation.ts` を跨いだ 1 本の線を引く。判断に迷ったら ADR を優先する。
 
@@ -104,7 +104,7 @@ SSR からブラウザーの取得、その先のバックエンドまでが 1 �
 
 trace のエンドポイントはさらに 2 つを持つ。**`service.name` の上書き** —— 名乗りをそのまま通すと誰でも任意の service の trace へ span を書けるので、サーバーが知る `OBS_SERVICE_NAME` に揃える。**失敗を応答へ出さない** —— collector が落ちていることは中継の失敗ではなく、投げ直すと観測基盤の不調が無認証のエンドポイントの 500 になる。`warn` ログを 1 行出して 204 を返す。
 
-レート制限・大域的な遮断はここに無い。それは edge / WAF の責務である（[ADR 0077](../adr/0077-bff-abuse-protection-boundary.ja.md)）。
+レート制限・大域的な遮断はここに無い。それは edge / WAF の責務である（[ADR 0043](../adr/0043-bff-abuse-protection-boundary.ja.md)）。
 
 ## レンダリングの計装
 
@@ -149,7 +149,7 @@ trace のエンドポイントはさらに 2 つを持つ。**`service.name` の
 
 **名前で伏せ、値の形は見ない。** span 側で掛けるのが中継なのは、そこが全部を通る唯一の場所だからである —— ブラウザー側で掛けても送信者は差し替えられる。
 
-ブラウザー側では、`nameByPath` が span の名前を `<method> <pathname>` に変え、`url.path` を設定する。fetch の計装は `url.full` にクエリを含めて BFF へ span を送る。中継は [0081](../adr/0081-observability-logging.ja.md) のブラウザーテレメトリ規則に沿って、collector へ送る前にその属性からクエリを除く。
+ブラウザー側では、`nameByPath` が span の名前を `<method> <pathname>` に変え、`url.path` を設定する。fetch の計装は `url.full` にクエリを含めて BFF へ span を送る。中継は [0047](../adr/0047-observability-logging.ja.md) のブラウザーテレメトリ規則に沿って、collector へ送る前にその属性からクエリを除く。
 
 ## vendor SDK が内層に無いこと
 
@@ -177,7 +177,7 @@ Sentry / Datadog / Faro のような SaaS SDK は同梱しない。向け先は�
 
 ### 伝播先は API の origin だけである
 
-`traceparent` / `baggage` が付くのは `APP_API_BASE_URL` と同じ origin への要求だけで、IdP や第三者の origin には付かない。別の origin で trace が切れているのを「バグ」として伝播先を広げてはならない —— `Baggage` を渡してよい相手を絞っている（[ADR 0081](../adr/0081-observability-logging.ja.md)）。
+`traceparent` / `baggage` が付くのは `APP_API_BASE_URL` と同じ origin への要求だけで、IdP や第三者の origin には付かない。別の origin で trace が切れているのを「バグ」として伝播先を広げてはならない —— `Baggage` を渡してよい相手を絞っている（[ADR 0047](../adr/0047-observability-logging.ja.md)）。
 
 ### 属性名が span の出所で違う
 
@@ -221,10 +221,10 @@ OTLP sink（`toOtlpValue`）は `string` / `number` / `boolean` / `null` / `Uint
 
 ## 関連する ADR
 
-- [0081](../adr/0081-observability-logging.ja.md) — 構造化ログ / OTLP-only / signal 別 gate / trace 相関 / redaction。この文書の土台
-- [0082](../adr/0082-client-observability.ja.md) — ブラウザー側の trace / Web Vitals / 例外を BFF 中継に載せる判断と、metric で採る理由
-- [0077](../adr/0077-bff-abuse-protection-boundary.ja.md) — 中継のエンドポイントが自分で持つ最小防御と、edge へ委ねる範囲
-- [0021](../adr/0021-frontend-responsibility.ja.md) — カーネルが config を直読せず起動境界から注入を受ける線
-- [0024](../adr/0024-adapters-server-client-split.ja.md) — 送信面（`adapters/client`）と受け側（`adapters/server`）の家
-- [0030](../adr/0030-environment-variable-management.ja.md) — `OBS_*` の供給と、endpoint を `NEXT_PUBLIC_` に出さないこと
-- [0101](../adr/0101-performance-budget.ja.md) — Core Web Vitals を一次指標に置く判断。good / poor のしきい値はこの文書にも無い
+- [0047](../adr/0047-observability-logging.ja.md) — 構造化ログ / OTLP-only / signal 別 gate / trace 相関 / redaction。この文書の土台
+- [0048](../adr/0048-client-observability.ja.md) — ブラウザー側の trace / Web Vitals / 例外を BFF 中継に載せる判断と、metric で採る理由
+- [0043](../adr/0043-bff-abuse-protection-boundary.ja.md) — 中継のエンドポイントが自分で持つ最小防御と、edge へ委ねる範囲
+- [0008](../adr/0008-frontend-responsibility.ja.md) — カーネルが config を直読せず起動境界から注入を受ける線
+- [0011](../adr/0011-adapters-server-client-split.ja.md) — 送信面（`adapters/client`）と受け側（`adapters/server`）の家
+- [0017](../adr/0017-environment-variable-management.ja.md) — `OBS_*` の供給と、endpoint を `NEXT_PUBLIC_` に出さないこと
+- [0052](../adr/0052-performance-budget.ja.md) — Core Web Vitals を一次指標に置く判断。good / poor のしきい値はこの文書にも無い

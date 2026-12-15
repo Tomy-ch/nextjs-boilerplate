@@ -53,7 +53,7 @@ describe("LoginView", () => {
     expect(screen.getByText(/アカウントを作りません/)).toBeVisible();
   });
 
-  it("ADR 0011 が例示する認証基盤の名前を出さない", () => {
+  it("ADR 0006 が例示する認証基盤の名前を出さない", () => {
     const { container } = render(<LoginView notice={null} returnUrl={toSafeReturnUrl("/")} />);
 
     for (const name of ["Cognito", "Keycloak"]) {

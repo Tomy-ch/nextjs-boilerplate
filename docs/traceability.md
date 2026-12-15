@@ -6,7 +6,7 @@ and the issues of implementation tasks. This is where they are lined up, to see 
 in "prose only" have been settled**.
 
 **Do not write new rules here.** If you want to, it is a decision, so put it in the document that owns it
-([0144](adr/0144-decision-enforcement-pairing.md): the tally holds no decisions).
+([0066](adr/0066-decision-enforcement-pairing.md): the tally holds no decisions).
 
 ## Why Tally
 
@@ -20,10 +20,10 @@ what has been forgotten to mechanize**. The former carries a reason; the latter 
 
 A section header's `> Rationale: …; enforced via …` states which machine checks that section. Only a rule not
 covered by its section header's means states for itself, on the spot, whether it can be mechanized
-([0144](adr/0144-decision-enforcement-pairing.md)).
+([0066](adr/0066-decision-enforcement-pairing.md)).
 
 **The next part is generated. Do not edit it by hand.** `pnpm docs:tally` writes it out from `docs/rules.md`,
-and `scripts/rules-tally.gate.test.ts` fails when it goes stale ([0146](adr/0146-rule-reference-stability.md)).
+and `scripts/rules-tally.gate.test.ts` fails when it goes stale ([0068](adr/0068-rule-reference-stability.md)).
 Hand-counted numbers are not placed here because **later readers cannot verify them**.
 
 <!-- generated: rules-tally -->
@@ -54,7 +54,7 @@ Of these, 18 sections name a mechanical means in their header, and 32 rules stat
 no one has walked. Mixing them buries what would be done by doing it under "cannot be done".
 
 **Where to mechanize, and why it is not being started now, are held by the rule side.** Copying them here
-makes double bookkeeping ([0144](adr/0144-decision-enforcement-pairing.md): the tally holds no decisions).
+makes double bookkeeping ([0066](adr/0066-decision-enforcement-pairing.md): the tally holds no decisions).
 
 **The mechanizing work itself is not done here.** Holding a verdict and writing the rule are separate PRs
 (excluding the 2 awaiting a design judgment, the rest is #634).
@@ -66,7 +66,7 @@ document and cannot be counted by exact match (see *Locations are scattered four
 following are **values counted at the point of 82 ADRs**, and do not include those added since.
 
 **The unit of decision is one bullet line in each ADR's `## Prohibitions`.** An ADR without prohibitions
-([0121](adr/0121-i18n-strategy.md) / [0130](adr/0130-pwa-strategy.md); both exclusions) counts the
+([0059](adr/0059-i18n-strategy.md) / [0060](adr/0060-pwa-strategy.md); both exclusions) counts the
 first bullet of `## Decision` as one. Picking decisions out of the body prose is not adopted as a way of
 counting — how much to read as one decision varies by who counts, and no one can reproduce the same number.
 Counting lines, anyone who counts the bullets of `## Prohibitions` arrives at the same population.
@@ -109,26 +109,26 @@ mechanizable side of "mechanizable" and "partly mechanizable" among the prose ve
 of lines where a machine catches part whose shape can be written. It is the state of a road that no one has
 walked, and searching the prohibitions in `docs/adr/` for "there is no rule" lists them. **Where to mechanize
 and the shape are held by the line.** Copying them here makes double bookkeeping
-([0144](adr/0144-decision-enforcement-pairing.md): the tally holds no decisions).
+([0066](adr/0066-decision-enforcement-pairing.md): the tally holds no decisions).
 
 ### 39 Placement Deviations
 
 What the ADR does not state itself and a `rules.md` section header takes on. This departs from
-[0144](adr/0144-decision-enforcement-pairing.md)'s requirement that enforcement be written in the same place
+[0066](adr/0066-decision-enforcement-pairing.md)'s requirement that enforcement be written in the same place
 as the decision, but **writing it back would create double bookkeeping**, so it is not simply a matter of
 fixing it either.
 
 ### Locations are scattered four ways
 
-[0144](adr/0144-decision-enforcement-pairing.md) leaves the format to each document. As a result,
+[0066](adr/0066-decision-enforcement-pairing.md) leaves the format to each document. As a result,
 enforcement appears in one of the following forms.
 
 | Form | Example |
 | --- | --- |
-| `Enforcement:` written directly in the body | [0074](adr/0074-runtime-communication-seam.md) (all 9 decisions; the only complete example that also writes, for prose, whether it can be mechanized), [0060](adr/0060-state-management.md), [0150](adr/0150-git-workflow.md) |
-| An `## Enforcement` section | [0021](adr/0021-frontend-responsibility.md) |
-| A table of how far machines reach | [0025](adr/0025-app-layer-elements.md) |
-| "Machine enforcement is held by ~" in running text | [0154](adr/0154-claude-skills-operations.md), [0101](adr/0101-performance-budget.md) |
+| `Enforcement:` written directly in the body | [0040](adr/0040-runtime-communication-seam.md) (all 9 decisions; the only complete example that also writes, for prose, whether it can be mechanized), [0032](adr/0032-state-management.md), [0069](adr/0069-git-workflow.md) |
+| An `## Enforcement` section | [0008](adr/0008-frontend-responsibility.md) |
+| A table of how far machines reach | [0012](adr/0012-app-layer-elements.md) |
+| "Machine enforcement is held by ~" in running text | [0073](adr/0073-claude-skills-operations.md), [0052](adr/0052-performance-budget.md) |
 
 **They cannot be counted by matching spelling.** When recounting, read the body.
 
@@ -158,7 +158,7 @@ change the implementation that already landed. Only open ones will be read from 
 ## Where machines are known not to reach
 
 The element split of `app` differs, row by row, in how enforcement reaches it. The table is held by
-[0025](adr/0025-app-layer-elements.md), and `APP_ELEMENTS` in `architecture.ts` enforces **the part that can be
+[0012](adr/0012-app-layer-elements.md), and `APP_ELEMENTS` in `architecture.ts` enforces **the part that can be
 written as a set of `import` targets**. Two things that cannot be written remain.
 
 - `server config` and the public `NEXT_PUBLIC` constants live in the same `config` kernel
@@ -180,7 +180,7 @@ become a gate that returns green.
   written
 - **Whether a single rule can be named.** What can be pointed at goes only down to the section; a rule's
   summary is a quotation recopied on every generation, not an identifier
-  ([0146](adr/0146-rule-reference-stability.md)). Only the section anchors keep their target, and their
+  ([0068](adr/0068-rule-reference-stability.md)). Only the section anchors keep their target, and their
   existence is checked by `scripts/doc-links.gate.test.ts`
 - **Whether the ADR tally is current.** Unlike the rules, it is not generated. Where enforcement is stated is
   scattered four ways across documents and cannot be counted by exact match. **The counts in the ADR chapter

@@ -38,7 +38,7 @@ Rows are not pressable. The list is for reading.
 | The request could not be read | A message beside the form, with the input kept |
 
 **Even on success the screen does not move.** The proof of the claim is the row that appears in the list, which stays after a reload
-([0063](../../../../../adr/0063-mutation-result-notification.md)).
+([0035](../../../../../adr/0035-mutation-result-notification.md)).
 
 ## Empty State
 
@@ -66,7 +66,7 @@ The list is one column at every width.
 ## Breadcrumbs
 
 `マイページ > クーポン` is placed. It has an ancestor that cannot be reached in one step from the global nav
-([0026](../../../../../adr/0026-layout-shell-mount.md)).
+([0013](../../../../../adr/0013-layout-shell-mount.md)).
 
 ## Checking in the Catalog
 

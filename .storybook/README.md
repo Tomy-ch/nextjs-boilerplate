@@ -13,7 +13,7 @@ coverage-exclusions:
 # .storybook
 
 Home of the component catalog (Storybook) configuration and of the checks the catalog itself owns
-([0054](../docs/adr/0054-ui-catalog-storybook.md)). Stories themselves sit next to their component, not
+([0029](../docs/adr/0029-ui-catalog-storybook.md)). Stories themselves sit next to their component, not
 here. The exception is **an inventory whose subject is not a particular component but the whole of a
 public surface or an SSOT**: the design token inventory
 [`design-token.stories.tsx`](design-token.stories.tsx) and the icon inventory
@@ -51,9 +51,9 @@ below), so the decisions placed in them are written here.
   deployment), and with the defaults it would reach outward every time. The sender would not be this
   repository's user but the CI of whoever received it as a template, and neither the values sent nor the
   destination are something the side that created it from the template chose
-  ([0010](../docs/adr/0010-standards-and-non-lockin.md), which keeps outbound sending off by default)
+  ([0005](../docs/adr/0005-standards-and-non-lockin.md), which keeps outbound sending off by default)
 - **The interception service worker is copied from the dependency into `public/` when the configuration is
-  loaded.** Why the start command does not do it is in [0054](../docs/adr/0054-ui-catalog-storybook.md).
+  loaded.** Why the start command does not do it is in [0029](../docs/adr/0029-ui-catalog-storybook.md).
   The copied file is not tracked ([`public/README.md`](public/README.md))
 - Serving lists the app's `public/` and the catalog's `public/` side by side in `staticDirs`. **Both are
   visible from the serving root**, so when names collide, which one is served depends on the serving order
@@ -73,7 +73,7 @@ below), so the decisions placed in them are written here.
   value as an attribute, the absence is created
 - **The cross-cutting Providers are placed not per story but as a decorator shared by every story, at the
   same position where the real app mounts them in the layout shell**
-  ([0026](../docs/adr/0026-layout-shell-mount.md)). If each story wrapped itself, a story that forgot to
+  ([0013](../docs/adr/0013-layout-shell-mount.md)). If each story wrapped itself, a story that forgot to
   wrap would render Storybook's error screen instead of the component, and that could be approved as a
   baseline image
 - **Story exceptions are caught by `lib/story-error-boundary`** (the decision is in that component's doc).
@@ -86,12 +86,12 @@ below), so the decisions placed in them are written here.
   return value of another story. Even an implementation given through `fn(impl)` is reset, so the
   replacement's default response comes back
 - **Same-origin `/api/*` is intercepted by `loaders` shared by every story before rendering.** Stories do
-  not replace `fetch` themselves ([0054](../docs/adr/0054-ui-catalog-storybook.md))
+  not replace `fetch` themselves ([0029](../docs/adr/0029-ui-catalog-storybook.md))
 - **`parameters.nextjs.appDirectory` is `true`.** This repository uses the App Router only, and navigation
   hooks such as `useRouter` throw without the App Router context
 - `parameters.a11y.test` is `error`. The panel is for local checking; pass/fail is owned by axe running in
   the same container as vrt
-  ([0054](../docs/adr/0054-ui-catalog-storybook.md) / [0091](../docs/adr/0091-test-verification-methods.md))
+  ([0029](../docs/adr/0029-ui-catalog-storybook.md) / [0050](../docs/adr/0050-test-verification-methods.md))
 - The rationale for the sidebar order (`storySort`) and `tags: ["autodocs"]` is owned by
   [`src/components/README.md`](../src/components/README.md#storybook-display-conventions) — Storybook Display Conventions
 
@@ -120,7 +120,7 @@ decision, and **configuration and stories call that decision instead of copying 
 | Module | Decision it holds |
 | --- | --- |
 | `sample-asset` | **The only place** that publishes the spelling of the assets the catalog serves. Stories read URLs from nowhere else, so renaming an asset leaves one place to fix. It writes root-absolute paths so that assets copied to the serving root are referenced regardless of where the story sits |
-| `pending-action` | A submission target that never resolves. **Used only by stories that capture the submitting state.** `useFormStatus` collapses when the submission completes, so with a target that returns immediately it is over before capture. The default replacement remains a resolved success ([0054](../docs/adr/0054-ui-catalog-storybook.md)); holding is limited to stories whose subject is the submitting state itself |
+| `pending-action` | A submission target that never resolves. **Used only by stories that capture the submitting state.** `useFormStatus` collapses when the submission completes, so with a target that returns immediately it is over before capture. The default replacement remains a resolved success ([0029](../docs/adr/0029-ui-catalog-storybook.md)); holding is limited to stories whose subject is the submitting state itself |
 | `story-error-boundary` | Shows an exception thrown while rendering or interacting with a story as a single panel in place. It is not there to silence anything but to replace the red stack-trace screen with an explanation, and **it keeps what happened** (text, `data-story-error`, console). It is also where a Server Action that fails loading `config` in the server-less catalog is caught |
 | `unhandled-request` | Whether a request that was not intercepted counts as a warning. **Only `/api/*` is reported** — warning on the catalog's own assets and document fetches too would bury the real oversights every time it is opened |
 | `contrast` | The contrast ratio of two colors (the WCAG definition). **It is not a pass/fail value.** a11y pass/fail is owned by axe; this outputs a number so whoever reviews the palette can read the difference from the background. It reads only the numeric sequence of `rgb()`, and returns `null` as "could not read" for `color-mix()` and named colors |

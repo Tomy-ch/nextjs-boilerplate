@@ -9,7 +9,7 @@
 **Only actors with the admin role can enter.** Neither unauthenticated actors nor authenticated actors without the role can enter.
 
 The canonical source of roles is the backend, not the IdP. The IdP holds only identity; what an actor may do is business-side
-data ([0070](../../../adr/0070-backend-role-separation.md) / [0079](../../../adr/0079-auth-frontend-seam.md)).
+data ([0036](../../../adr/0036-backend-role-separation.md) / [0045](../../../adr/0045-auth-frontend-seam.md)).
 
 **One place declares which role each route requires.** If the pre-check and the definitive authorization each hold their own
 conditions, there is no telling which is right when the two disagree.
@@ -22,7 +22,7 @@ conditions, there is no telling which is right when the two disagree.
 | Definitive authorization | Verifies the session and checks the role before building the content | Does not trust the pre-check's result |
 
 **The pre-check is not a line of defense.** It is a check that only reads a cookie, and any path that does not go through it is
-simply a hole. The line of defense is on the definitive authorization side ([0043](../../../adr/0043-middleware-policy.md)).
+simply a hole. The line of defense is on the definitive authorization side ([0022](../../../adr/0022-middleware-policy.md)).
 
 **The definitive authorization does not assume the pre-check let the request through.** A request may arrive without passing the
 pre-check, so the same check is made again.
@@ -51,4 +51,4 @@ that an admin area exists. Whether to show it uses the same predicate as the def
 ## Keep out of search indexes
 
 Screens beneath this are not to be picked up by search engines. They sit behind authorization and cannot be reached from an
-index, and only their existence would leak out ([0044](../../../adr/0044-seo-metadata-strategy.md)).
+index, and only their existence would leak out ([0023](../../../adr/0023-seo-metadata-strategy.md)).

@@ -2,7 +2,7 @@
 
 This is a procedure for deciding **where to put** something new (display, a hook, client state).
 
-**The decision itself is not held here.** Layer responsibilities are owned by [ADR 0021](../adr/0021-frontend-responsibility.md), physical placement by [ADR 0027](../adr/0027-directory-structure.md), mounting into the layout shell by [ADR 0026](../adr/0026-layout-shell-mount.md), and what each kernel accepts by the per-layer READMEs. What this page holds is only **the order in which to look them up** and **where the lookup is easy to get wrong**. When they disagree, the ADR wins.
+**The decision itself is not held here.** Layer responsibilities are owned by [ADR 0008](../adr/0008-frontend-responsibility.md), physical placement by [ADR 0014](../adr/0014-directory-structure.md), mounting into the layout shell by [ADR 0013](../adr/0013-layout-shell-mount.md), and what each kernel accepts by the per-layer READMEs. What this page holds is only **the order in which to look them up** and **where the lookup is easy to get wrong**. When they disagree, the ADR wins.
 
 ## One Question That Comes First
 
@@ -26,7 +26,7 @@ Does it carry subject-matter vocabulary?
 ```
 
 - The divisions of `components` are owned by [`components/README.md`](../../src/components/README.md)
-- The three levels inside a feature are owned by the co-location policy of [ADR 0027](../adr/0027-directory-structure.md), and the conditions for `facade/` by [ADR 0021](../adr/0021-frontend-responsibility.md), on UI that carries subject-matter vocabulary and so has no kernel to be promoted to
+- The three levels inside a feature are owned by the co-location policy of [ADR 0014](../adr/0014-directory-structure.md), and the conditions for `facade/` by [ADR 0008](../adr/0008-frontend-responsibility.md), on UI that carries subject-matter vocabulary and so has no kernel to be promoted to
 - **Promote only once it is actually used.** Do not promote ahead of time because "it looks like it will be used". When the users drop back to one, move it back down
 
 ## Hooks
@@ -40,7 +40,7 @@ What does it depend on?
 ```
 
 - What `capabilities` accepts is owned by [`capabilities/README.md`](../../src/capabilities/README.md)
-- **Behavior hooks tied closely to UI (focus traps, scroll control, observing gestures and the like) are not `capabilities`.** Put them next to that component ([ADR 0022](../adr/0022-capabilities-kernel.md))
+- **Behavior hooks tied closely to UI (focus traps, scroll control, observing gestures and the like) are not `capabilities`.** Put them next to that component ([ADR 0009](../adr/0009-capabilities-kernel.md))
 - `components` cannot import `capabilities`. A hook that a component in `components` needs goes next to that component
 
 ## Client State
@@ -52,8 +52,8 @@ Who holds it?
 └─ Closed within a single feature                   → inside that feature (local state)
 ```
 
-- Owned by [ADR 0023](../adr/0023-stores-kernel.md) and [ADR 0060](../adr/0060-state-management.md)
-- The shape in which cross-cutting UI holds its own state is settled by [ADR 0026](../adr/0026-layout-shell-mount.md), where it decides which side owns that state together with the mount
+- Owned by [ADR 0010](../adr/0010-stores-kernel.md) and [ADR 0032](../adr/0032-state-management.md)
+- The shape in which cross-cutting UI holds its own state is settled by [ADR 0013](../adr/0013-layout-shell-mount.md), where it decides which side owns that state together with the mount
 - **What cannot be rebuilt from the server's response is held by the side that was showing it.** The material for an undo (the item that disappeared, and the order at the moment it disappeared) is the typical case: the item that disappeared is no longer in the response, and the order is the screen's appearance itself. Do not try to restore the previous state from the response; remember it as display-side state
 
 ## Where the Lookup Goes Wrong
@@ -66,15 +66,15 @@ For the same reason, `components` cannot import `capabilities` either.
 
 ### Some things cannot be promoted
 
-The promotion table of [ADR 0021](../adr/0021-frontend-responsibility.md) says "UI → `components`", but **that row cannot be used for UI that carries the subject matter's vocabulary**. Only when several features need it with nowhere to promote it to is `facade/` used.
+The promotion table of [ADR 0008](../adr/0008-frontend-responsibility.md) says "UI → `components`", but **that row cannot be used for UI that carries the subject matter's vocabulary**. Only when several features need it with nowhere to promote it to is `facade/` used.
 
 ### Promoting on "it looks like it will be used" never comes back
 
-What is promoted on a prediction is moved back down by nobody, even when the prediction misses. Making **two or more actually using it now** the condition makes the decision observable. This is why [ADR 0027](../adr/0027-directory-structure.md) forbids the "planned for reuse" axis; deciding on present facts does not fall under that prohibition.
+What is promoted on a prediction is moved back down by nobody, even when the prediction misses. Making **two or more actually using it now** the condition makes the decision observable. This is why [ADR 0014](../adr/0014-directory-structure.md) forbids the "planned for reuse" axis; deciding on present facts does not fall under that prohibition.
 
 ### What goes into the layout shell is inserted through a props slot
 
-When you want to add a cross-cutting interaction, flipping the layout shell itself to the client side sends everything the layout shell imports to the browser. Open a slot in the layout shell and pass a small component into it ([rendering.md](rendering.md), [ADR 0026](../adr/0026-layout-shell-mount.md)).
+When you want to add a cross-cutting interaction, flipping the layout shell itself to the client side sends everything the layout shell imports to the browser. Open a slot in the layout shell and pass a small component into it ([rendering.md](rendering.md), [ADR 0013](../adr/0013-layout-shell-mount.md)).
 
 ### Even after an island is split out, one place decides how the row looks
 

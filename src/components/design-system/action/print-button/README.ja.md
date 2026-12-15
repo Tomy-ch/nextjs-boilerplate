@@ -28,7 +28,7 @@ props はありません。文言と見た目は固定で、押した結果は b
 
 紙面の体裁は持ちません（余白・改ページ・表の見出し行の繰り返しは印刷基盤の側です）。
 
-PDF の生成も持ちません。サーバーで組む場合は backend の責務です（ADR [0070](../../../../../docs/adr/0070-backend-role-separation.ja.md)）。
+PDF の生成も持ちません。サーバーで組む場合は backend の責務です（ADR [0036](../../../../../docs/adr/0036-backend-role-separation.ja.md)）。
 
 ## Storybook とテスト
 

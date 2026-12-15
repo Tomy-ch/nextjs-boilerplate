@@ -77,7 +77,7 @@ that product is. The destination is the customer-facing page because the admin s
 | It does not fit | Wraps | 2 columns / bars then table, stacked | **Price hidden** |
 
 On the narrow band, best sellers keep two things: **which sold, and how much**. Price is not a clue for reading best sellers.
-The band boundaries are held by [0051](../../../../adr/0051-styling-system.md).
+The band boundaries are held by [0026](../../../../adr/0026-styling-system.md).
 
 ## When the period is not settled
 

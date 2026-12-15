@@ -87,7 +87,7 @@ mise への依存は **配送層の host と CI の `setup-mise`** に閉じて�
   - 明示をやめる判断は前提の側からしか起きない —— mise がレジストリのマッピング固定を宣言の外で保証するようになるか、明示した backend が解決できない環境の事例が出るかのどちらかである。記述が冗長であることは理由にならない
   - これが守るのはレジストリのマッピング差し替えだけである。配布物そのものの改竄は mise デフォルトの checksum / cosign 検証が担う。両者は別のレイヤーであり、片方が他方を代替しない
 - mise の機能利用を前提とした追加機能（タスク定義 `[tasks]` / 環境変数 `[env]` 等）はここに置かない。SSOT の純度を保つため、mise 固有の付加機能は別ファイル / Makefile 側で扱う
-- **バージョンの宣言の同期検査は持たない。撤回条件は、バージョンの宣言が `mise.toml` の外にもう 1 箇所現れたとき。** 本リポジトリは Docker を持たない（[0011](0011-no-docker.ja.md)）ため宣言が 1 箇所しか無く、CI のツールも `setup-mise` が `mise.toml` から読むのでコピーが無い。`mise.toml` に書けない mise 自身のバージョンは `setup-mise` が持ち、同じ action 内の digest / キャッシュキーとの整合を `make actions-mise-pin-lint` が見る。`mise.toml` の管理外のツールを workflow が単独で固定するバージョンは、同期の相手を持たないので対象外である。**「他所が持っているから」は条件にならない** —— 同期の検査は、同期すべき 2 つ目が在って初めて意味を持つ
+- **バージョンの宣言の同期検査は持たない。撤回条件は、バージョンの宣言が `mise.toml` の外にもう 1 箇所現れたとき。** 本リポジトリは Docker を持たない（[0006](0006-no-docker.ja.md)）ため宣言が 1 箇所しか無く、CI のツールも `setup-mise` が `mise.toml` から読むのでコピーが無い。`mise.toml` に書けない mise 自身のバージョンは `setup-mise` が持ち、同じ action 内の digest / キャッシュキーとの整合を `make actions-mise-pin-lint` が見る。`mise.toml` の管理外のツールを workflow が単独で固定するバージョンは、同期の相手を持たないので対象外である。**「他所が持っているから」は条件にならない** —— 同期の検査は、同期すべき 2 つ目が在って初めて意味を持つ
 
 ## 配送層の扱い
 
@@ -98,14 +98,14 @@ mise への依存は **配送層の host と CI の `setup-mise`** に閉じて�
 
 ### Docker
 
-- **アプリ本体を動かす `Dockerfile` は同梱しない**([0011](0011-no-docker.ja.md))。したがって配送する image のタグと `mise.toml` を突き合わせる問題は起きない
+- **アプリ本体を動かす `Dockerfile` は同梱しない**([0006](0006-no-docker.ja.md))。したがって配送する image のタグと `mise.toml` を突き合わせる問題は起きない
 - **開発を支える周辺サービス**（観測基盤 / 開発用 IdP 等）だけが container で立つ。そこへ mise を持ち込まない —— 配送層に mise 依存を広げないため
 - 周辺サービスの image は**タグではなく digest で固定**し、固定値はロックファイルが持つ（`make images-pin-check` が差分で落とす）。人がコピーする工程を作らない
 
 ### CI
 
 - **CI のエントリポイントは composite action `.github/actions/setup-mise` 1 つ**。digest で照合した mise 本体を入れ、ジョブが名指ししたツールだけを `mise.toml` のバージョンで `mise install` する。ジョブが渡すのはツール名だけで、バージョンは `mise.toml` からしか来ないため、CI 側にバージョンのコピーが生まれない
-- エントリポイントを 1 つに閉じるのは、mise 本体の取得・検証・キャッシュを 1 箇所で持つためである（`actions/setup-node` を採らない理由を含め [0153](0153-ci-configuration.ja.md) ランタイム供給）。workflow の `run:` から mise を直接呼ばない
+- エントリポイントを 1 つに閉じるのは、mise 本体の取得・検証・キャッシュを 1 箇所で持つためである（`actions/setup-node` を採らない理由を含め [0072](0072-ci-configuration.ja.md) ランタイム供給）。workflow の `run:` から mise を直接呼ばない
 - ジョブ内で `mise.toml` を **読み取り** はしてよいが、`mise.toml` 自体や `make install-tools` を CI で書き換えない
 
 ## 基本コマンド
@@ -129,13 +129,13 @@ mise への依存は **配送層の host と CI の `setup-mise`** に閉じて�
 - ❌ `mise.toml` を別の version manager で二重管理すること（SSOT が壊れる）（強制: 散文 —— **寄せられる**（`.nvmrc` / `.node-version` / `.tool-versions` の存在と、`package.json` の `packageManager` / `volta` を gate で見る。規則は無い））
 - ❌ 配送層に mise コマンドを撒くこと（Dockerfile に `RUN mise install ...`、CI ジョブで `setup-mise` を経ずに `mise` を呼ぶ等）。Docker は各環境のネイティブ手段で完結させ、CI は `setup-mise` 1 箇所に閉じる（強制: 散文 —— **寄せられる**（workflow の `run:` と `docker/**/Dockerfile` に現れる `mise` の呼び出しを、`.github/actions/setup-mise` を除いて検出する。規則は無い））
 - ❌ `mise.toml` に mise 固有のタスク / 環境変数定義を入れること（SSOT の純度を保つ）（強制: 散文 —— **寄せられる**（`mise.toml` を TOML として読み、`[tasks]` / `[env]` の表が無いことを gate で見る。規則は無い））
-- ❌ npm パッケージを `npm:` backend で取ること。mise 経由の npm パッケージは lockfile にも `pnpm audit` にも載らず、[0001](0001-package-manager.ja.md) の単一経路と冷却期間の検疫を迂回する 2 つ目の npm 供給経路になる。Node で動くものは `pnpm add -DE` で取る（[0156](0156-browser-observation-tooling.ja.md) 取得経路）。見直すのは pnpm が冷却期間・lockfile・公開日時を返さないレジストリの拒否を提供しなくなったときだけで、「mise に寄せると SSOT が 1 つになる」は理由にならない —— バイナリと npm パッケージでは配布経路も検疫の手段も異なる（強制: 散文 —— **寄せられる**（`mise.toml` の `[tools]` のキーが `npm:` で始まらないことを gate で見る。規則は無い））
+- ❌ npm パッケージを `npm:` backend で取ること。mise 経由の npm パッケージは lockfile にも `pnpm audit` にも載らず、[0001](0001-package-manager.ja.md) の単一経路と冷却期間の検疫を迂回する 2 つ目の npm 供給経路になる。Node で動くものは `pnpm add -DE` で取る（[0075](0075-browser-observation-tooling.ja.md) 取得経路）。見直すのは pnpm が冷却期間・lockfile・公開日時を返さないレジストリの拒否を提供しなくなったときだけで、「mise に寄せると SSOT が 1 つになる」は理由にならない —— バイナリと npm パッケージでは配布経路も検疫の手段も異なる（強制: 散文 —— **寄せられる**（`mise.toml` の `[tools]` のキーが `npm:` で始まらないことを gate で見る。規則は無い））
 - ❌ **`mise exec -- <command>` でコマンドを包むこと（全面禁止）**。手で打つコマンド・`.lefthook.yaml` の hook・`.makefiles/` のレシピ・スクリプトのいずれでも使わない。1 コマンドに 2 通りの書き方が生まれ、どちらが正か読めなくなる。加えて、包み込みは PATH の不備をその呼び出しの中だけで覆い隠すため、包み忘れた次の呼び出し側に同じ失敗が回る（強制: 散文 —— **一部寄せられる**。`.lefthook.yaml` / `.makefiles/` / scripts / workflow の `mise exec` は綴りで落とせるが規則は無い。手で打つコマンドはコードに現れない）
 - ❌ メジャーのみ・マイナーのみのバージョン指定（再現性が劣化する）（強制: 散文 —— **寄せられる**（`mise.toml` の `[tools]` の値がパッチまでの 3 つ組であることを gate で見る。規則は無い））
 
 ## 補足
 
-- **コマンドは activate を前提に素で呼ぶ**。`make install-tools` 後に shell activate を済ませ、`node` / `pnpm` / mise 管理ツールをそのまま実行する。手で打つ場合も、`.lefthook.yaml` の hook や `.makefiles/` のレシピの中でも同じ（[0151](0151-git-hooks.ja.md)）
+- **コマンドは activate を前提に素で呼ぶ**。`make install-tools` 後に shell activate を済ませ、`node` / `pnpm` / mise 管理ツールをそのまま実行する。手で打つ場合も、`.lefthook.yaml` の hook や `.makefiles/` のレシピの中でも同じ（[0070](0070-git-hooks.ja.md)）
 - 素で呼んだツールが mise の pin と食い違う、あるいは PATH に無い場合は **環境側が壊れている**。activate と PATH を直す。壊れ方の実例と復旧手順は `repo-ops` スキルが持つ
 - **`mise activate` を経ない実行環境（GUI クライアントから起動した git hook / エージェントのシェル / CI）は、shims ディレクトリ（`~/.local/share/mise/shims`）を PATH に載せて揃える**（`mise activate --shims`）。解決を PATH 側で直す点は対話シェルと同じで、呼び出しごとの包み込みには落とさない
 - ツールを呼ぶエントリポイント（hook / make レシピ / スクリプト）は、前段で `command -v <tool>` を確認し、無ければ `make install-tools` と activate を促して落とす。包んで動かすのではなく、環境の不足をその場で名指しする

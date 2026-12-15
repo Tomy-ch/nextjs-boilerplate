@@ -11,7 +11,7 @@ This layout shell belongs to no route group. It holds the supply of fonts, instr
 
 Consent is asked as a binary: "what is needed to display the screen" and "what the screen works without". Finer categories depend on
 the products connected and the jurisdiction, so they are not decided in advance while nothing is connected
-([0131](../../adr/0131-cookie-consent.md)).
+([0061](../../adr/0061-cookie-consent.md)).
 
 **What is needed is not asked about.** If asked and refused, the screen would not work, so presenting it as an option would be a lie.
 
@@ -39,7 +39,7 @@ of users who have not seen the new wording.
 
 **Reading happens on the browser side.** Consent applies to every screen, so the only place to read it is the root layout. Reading it
 there on the server side would make **that read a dynamic hole shared by every screen, dropping even screens currently delivered fully
-static into ones with dynamic holes** ([0041](../../adr/0041-cache-components-decision.md)). It would change how screens unrelated to
+static into ones with dynamic holes** ([0020](../../adr/0020-cache-components-decision.md)). It would change how screens unrelated to
 consent are delivered, just for the consent panel. As a consequence of this choice, **the panel appears after the browser finishes
 reading**.
 
@@ -52,7 +52,7 @@ While open, the asking panel hides the background from assistive technology the 
 
 **The screen body is wrapped in one element rendered by this layer.** This keeps the marker attached to the background from rewriting
 elements that have not yet hydrated and causing a mismatch. The reason, and the basis for not delaying it with a timer, are held by
-[0026](../../adr/0026-layout-shell-mount.md) and [rendering.md](../../design/rendering.md#hydration-mismatches-are-not-accidental)'s
+[0013](../../adr/0013-layout-shell-mount.md) and [rendering.md](../../design/rendering.md#hydration-mismatches-are-not-accidental)'s
 "Hydration mismatches are not accidental".
 
 **Cross-cutting notifications are placed outside this layout shell.** A continuously announced region (`aria-live`) is not hidden even
@@ -70,16 +70,16 @@ Assets that require consent **do not have their elements placed at all** until c
 **What has been placed cannot necessarily be removed later.** In deployments that add a way to withdraw consent, **withdrawal takes
 effect from the next load**. What the gate protects is the "not yet loaded" side, not the "unload what was loaded" side.
 
-**A tag manager sits behind the gate** ([0131](../../adr/0131-cookie-consent.md)). It loads only in deployments that declare a container
+**A tag manager sits behind the gate** ([0061](../../adr/0061-cookie-consent.md)). It loads only in deployments that declare a container
 ID, and if empty, its element itself is not rendered. **Empty is not "unset" but a specification to "not load"**, and this is the lever
 that removes the dependency on Google.
 
 This path does not go through the relay; it goes directly from the browser to the distribution origin (the sole exception to what
-[0082](../../adr/0082-client-observability.md) prohibits; the reason is in [0131](../../adr/0131-cookie-consent.md)). In deployments
-that declare a container ID, the delivery headers also change to allow Google's origin ([0111](../../adr/0111-csp-security-headers.md)).
+[0048](../../adr/0048-client-observability.md) prohibits; the reason is in [0061](../../adr/0061-cookie-consent.md)). In deployments
+that declare a container ID, the delivery headers also change to allow Google's origin ([0055](../../adr/0055-csp-security-headers.md)).
 
 **Operational instrumentation does not pass through the gate.** Failure and performance measurement are kept distinct from behavior
-tracking ([0082](../../adr/0082-client-observability.md)). If jurisdictional requirements make these subject to consent too, the same
+tracking ([0048](../../adr/0048-client-observability.md)). If jurisdictional requirements make these subject to consent too, the same
 predicate is reused.
 
 ## The measurement id is issued only behind consent
@@ -95,4 +95,4 @@ handing out the identifier and then asking for consent.
 ## Related
 
 - Implementation: `src/app/layout.tsx` / `src/app/consent.tsx` / `src/proxy.ts`
-- Shape of the supply: [0031](../../adr/0031-policy-state-supply.md) / mount position: [0026](../../adr/0026-layout-shell-mount.md)
+- Shape of the supply: [0018](../../adr/0018-policy-state-supply.md) / mount position: [0013](../../adr/0013-layout-shell-mount.md)

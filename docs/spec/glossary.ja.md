@@ -13,7 +13,7 @@
 語のところだけである。
 
 **業務の語彙は持たない。**その正は契約と、契約から生成した型である
-（[0070](../adr/0070-backend-role-separation.ja.md) / [0072](../adr/0072-api-type-generation.ja.md)）。
+（[0036](../adr/0036-backend-role-separation.ja.md) / [0038](../adr/0038-api-type-generation.ja.md)）。
 別に持つと二重になり、契約が変わったときに表の側だけが黙って古くなる。
 
 **定義そのものも、ほとんどはここに無い。**下の表が持つのは「その語を決めている文書はどれか」で、
@@ -24,11 +24,11 @@
 
 | 語 | 何を指すか | 定義を持つ文書 |
 | --- | --- | --- |
-| **レイアウトシェル** | route group と layout が作る、配下を包む単位。レンダリングする時点と unmount の境界がここで決まる | [0026](../adr/0026-layout-shell-mount.ja.md) |
+| **レイアウトシェル** | route group と layout が作る、配下を包む単位。レンダリングする時点と unmount の境界がここで決まる | [0013](../adr/0013-layout-shell-mount.ja.md) |
 | **外枠** | ユーザーから見える共通の枠。**レイアウトシェルを分けても外枠は同じにする** —— レイアウトシェルを分けるのはレンダリングする時点の都合で、同じサイトの続きに見えなくてよい理由にはならない | [`docs/rules.md`](../rules.ja.md#layout) |
-| **バンド** | viewport の幅の段。どこに何を置くか・出すか出さないかを決める。コンポーネントの中身の分岐には使わない（そちらはコンテナークエリ） | [`docs/rules.md`](../rules.ja.md#layout) / [0051](../adr/0051-styling-system.ja.md) |
+| **バンド** | viewport の幅の段。どこに何を置くか・出すか出さないかを決める。コンポーネントの中身の分岐には使わない（そちらはコンテナークエリ） | [`docs/rules.md`](../rules.ja.md#layout) / [0026](../adr/0026-styling-system.ja.md) |
 | **サイドバー** | バンドが広いときだけ常設できる副次の領域。無いバンドでは、常に届く必要のある操作を画面下端へ固定する | [`docs/rules.md`](../rules.ja.md#layout) |
-| **パンくず** | 現在地までの経路を示す導線。**レイアウトシェルが一律に置くものではなく、条件を満たす画面が持つ** | [0026 § パンくずを置く画面](../adr/0026-layout-shell-mount.ja.md) |
+| **パンくず** | 現在地までの経路を示す導線。**レイアウトシェルが一律に置くものではなく、条件を満たす画面が持つ** | [0013 § パンくずを置く画面](../adr/0013-layout-shell-mount.ja.md) |
 
 ## レンダリング
 
@@ -67,7 +67,7 @@
 どこまでを含むか、確定前か —— これが無いと、ユーザーは表示を額面どおりに読む。
 
 **置く位置は画面の約束であって、コンポーネントの都合ではない。**そのため仕様書が位置を書き、実装はそれに従う
-（[0143](../adr/0143-spec-driven-development.ja.md)）。読み上げの順で内容より後ろへ回ると、注記を
+（[0065](../adr/0065-spec-driven-development.ja.md)）。読み上げの順で内容より後ろへ回ると、注記を
 読む前に内容を読み終える。
 
 ## 語を足すとき
@@ -77,7 +77,7 @@
 
 足す前に、その語が次のどれかに当たらないかを見る。当たるなら、家はそちらで、ここへは書かない。
 
-- 業務の語 → 契約と生成型（[0070](../adr/0070-backend-role-separation.ja.md) / [0072](../adr/0072-api-type-generation.ja.md)）
-- レイヤー・カーネル・app レイヤーの要素の名前 → `architecture.ts` と [0021](../adr/0021-frontend-responsibility.ja.md) / [0027](../adr/0027-directory-structure.ja.md) / [0028](../adr/0028-naming-convention.ja.md)
+- 業務の語 → 契約と生成型（[0036](../adr/0036-backend-role-separation.ja.md) / [0038](../adr/0038-api-type-generation.ja.md)）
+- レイヤー・カーネル・app レイヤーの要素の名前 → `architecture.ts` と [0008](../adr/0008-frontend-responsibility.ja.md) / [0014](../adr/0014-directory-structure.ja.md) / [0015](../adr/0015-naming-convention.ja.md)
 - レンダリングの語 → [`design/rendering.md` § 用語](../design/rendering.ja.md)
 - 日々強制される制約の語 → [`rules.md`](../rules.ja.md)

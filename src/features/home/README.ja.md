@@ -118,6 +118,6 @@
 
 ## 関連する ADR
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。他 feature へは `facade/` 越しにだけ触る
-- [0027](../../../docs/adr/0027-directory-structure.ja.md) — 物理配置と co-location。画面が 1 つなら画面ディレクトリを挟まない
-- [0080](../../../docs/adr/0080-error-handling.ja.md) — エラーの扱い。片方が落ちても残りを配る部分エラー
+- [0008](../../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。他 feature へは `facade/` 越しにだけ触る
+- [0014](../../../docs/adr/0014-directory-structure.ja.md) — 物理配置と co-location。画面が 1 つなら画面ディレクトリを挟まない
+- [0046](../../../docs/adr/0046-error-handling.ja.md) — エラーの扱い。片方が落ちても残りを配る部分エラー

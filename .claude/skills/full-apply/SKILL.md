@@ -191,7 +191,7 @@ pnpm exec vitest run <the test files of the touched subjects>
 ```
 
 The coverage gate is what makes a fix's blast radius visible — ADR
-[0090](../../../docs/adr/0090-testing-strategy.md) holds every callable export to a 1:1 `describe`,
+[0049](../../../docs/adr/0049-testing-strategy.md) holds every callable export to a 1:1 `describe`,
 so a fix that leaves a branch uncovered is rejected by the hook rather than passing quietly. Read
 that verdict from the hook (Step 6) or CI; do not reproduce it here. If a change touches runtime UI
 behavior that no gate can catch, drive it via the `run` skill, or note the residual risk in the ledger.

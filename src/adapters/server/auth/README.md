@@ -11,7 +11,7 @@ The authentication boundary. It holds sealing and restoring the session, round t
 ## Differences from the Parent
 
 The parent (`src/adapters/`) declares `integration`. That is
-[0090](../../../../docs/adr/0090-testing-strategy.md)'s requirement to "target only the HTTP boundary, mock the inside, and
+[0049](../../../../docs/adr/0049-testing-strategy.md)'s requirement to "target only the HTTP boundary, mock the inside, and
 assert types and shapes", and **it means something only for modules that communicate externally**.
 
 Only three modules in this compartment communicate externally.
@@ -34,7 +34,7 @@ does not go outside itself (what `startAuthorization` returns is a surface on th
 ## What Does Not Belong Here
 
 - Deciding protected routes, validating `returnUrl`, and role-based authorization. These do not change when the method changes, so
-  they are held outside the Resolver (`model` and `proxy.ts`) ([0079](../../../../docs/adr/0079-auth-frontend-seam.md))
+  they are held outside the Resolver (`model` and `proxy.ts`) ([0045](../../../../docs/adr/0045-auth-frontend-seam.md))
 - Exposing `SessionRecord`. It contains the Access Token, so only `Session` is passed inward.
   However, **the ID Token is exposed embedded in the logout destination** — RP-Initiated Logout is a procedure that
   delivers `id_token_hint` to the IdP via the user's browser, and it cannot finish without it.
@@ -45,7 +45,7 @@ does not go outside itself (what `startAuthorization` returns is a surface on th
 The record `session.ts` restores contains the Access Token and the ID Token. It is registered with
 [taint](../taint/taint.ts) at the moment of restoration, so passing the record as is to a Client Component makes rendering fail.
 The signing key (`AUTH_SESSION_SECRET`) is registered by `resolver.ts`, the side that reads it — `config` has
-`imports-allowed: []` and cannot bring in react ([0030](../../../../docs/adr/0030-environment-variable-management.md)).
+`imports-allowed: []` and cannot bring in react ([0017](../../../../docs/adr/0017-environment-variable-management.md)).
 
 The primary safeguard is the promise that only the identity `verifySession()` returns may be passed to inner layers; registration is an aid that
 catches at runtime whatever gets past it.
@@ -86,9 +86,9 @@ The decisions this compartment's code depends on. **Comments do not point at ADR
 ([docs/rules.md](../../../../docs/rules.md#comments)). The list for the whole layer is held by the
 [parent README](../../README.md).
 
-- [0079](../../../../docs/adr/0079-auth-frontend-seam.md) — The authentication front seam. Relaying credentials without verifying the IdP, and owning the sign-in surface
-- [0030](../../../../docs/adr/0030-environment-variable-management.md) — How secrets are read, and the hook that registers values that cannot be passed to the client
-- [0070](../../../../docs/adr/0070-backend-role-separation.md) — Handling identity, and not taking authorization decisions away from the backend
-- [0043](../../../../docs/adr/0043-middleware-policy.md) — The entry point (`proxy.ts`) can hold no more than an optimistic check
-- [0021](../../../../docs/adr/0021-frontend-responsibility.md) — Layer responsibilities and import boundaries
-- [0090](../../../../docs/adr/0090-testing-strategy.md) — Per-layer verification responsibilities (the range the `integration` declaration covers)
+- [0045](../../../../docs/adr/0045-auth-frontend-seam.md) — The authentication front seam. Relaying credentials without verifying the IdP, and owning the sign-in surface
+- [0017](../../../../docs/adr/0017-environment-variable-management.md) — How secrets are read, and the hook that registers values that cannot be passed to the client
+- [0036](../../../../docs/adr/0036-backend-role-separation.md) — Handling identity, and not taking authorization decisions away from the backend
+- [0022](../../../../docs/adr/0022-middleware-policy.md) — The entry point (`proxy.ts`) can hold no more than an optimistic check
+- [0008](../../../../docs/adr/0008-frontend-responsibility.md) — Layer responsibilities and import boundaries
+- [0049](../../../../docs/adr/0049-testing-strategy.md) — Per-layer verification responsibilities (the range the `integration` declaration covers)

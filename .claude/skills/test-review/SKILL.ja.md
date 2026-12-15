@@ -26,8 +26,8 @@
 
 | 出所 | 何を決めるか |
 | --- | --- |
-| [ADR 0090](../../../docs/adr/0090-testing-strategy.ja.md) | フレームワークの分担（Vitest / RTL / MSW / Playwright）、export 名の `describe`、`正常系` / `異常系` のコメント区切り、ケースごとの命名、1 対象 1 テスト、skip / todo の規律、レイヤー別責務、integration = HTTP 境界のみ |
-| [ADR 0091](../../../docs/adr/0091-test-verification-methods.ja.md) | 非同期 RSC テストの置き場、a11y 自動検査の組込 |
+| [ADR 0049](../../../docs/adr/0049-testing-strategy.ja.md) | フレームワークの分担（Vitest / RTL / MSW / Playwright）、export 名の `describe`、`正常系` / `異常系` のコメント区切り、ケースごとの命名、1 対象 1 テスト、skip / todo の規律、レイヤー別責務、integration = HTTP 境界のみ |
+| [ADR 0050](../../../docs/adr/0050-test-verification-methods.ja.md) | 非同期 RSC テストの置き場、a11y 自動検査の組込 |
 | カーネル `README.md` の frontmatter（`test-requirement: unit \| component \| integration \| route \| feature`） | 対象がどのテスト層に属するか |
 | [AGENTS.md](../../../AGENTS.ja.md) | `describe` / `it` の文字列は日本語 |
 | 同じディレクトリの sibling テスト | その場所で確立している書き方（fixture の形、helper の signature、MSW の配線） |
@@ -59,7 +59,7 @@
 
 対象ごとに **subject のソース**（同じディレクトリの、`.test` を除いた basename）を解決する。Lens 4 / 5 が必要とする。
 
-**呼び出し元のスキルが答えを渡すとき**（[0154](../../../docs/adr/0154-claude-skills-operations.ja.md)）:
+**呼び出し元のスキルが答えを渡すとき**（[0073](../../../docs/adr/0073-claude-skills-operations.ja.md)）:
 このスコープの問いは、同じ run の先行するユーザー自身のスコープの回答が逐語で渡されたとき事前回答される。呼び出し元の
 スキルが選んだスコープは、代わりに推奨選択肢として提示する。Step 5 は自身の条項を宣言している。
 
@@ -68,11 +68,11 @@
 対象ごとに:
 
 1. ファイルから遡って最も近いカーネル `README.md` を見つけ、`test-requirement` frontmatter と本文を読む
-2. ADR 0090 と ADR 0091 を実行ごとに 1 回読む
+2. ADR 0049 と ADR 0050 を実行ごとに 1 回読む
 3. subject のソースを読む
 4. 同じディレクトリの sibling テストを読む
 
-`test-requirement` が ADR 0090 のレイヤー別表を引く鍵である。`unit` のカーネルと `component` のカーネルは同じ観点を負わないし、`integration` を宣言するカーネル配下の対象は「HTTP 境界のみ / 内側は mock / 型・形状をアサート」に縛られる。
+`test-requirement` が ADR 0049 のレイヤー別表を引く鍵である。`unit` のカーネルと `component` のカーネルは同じ観点を負わないし、`integration` を宣言するカーネル配下の対象は「HTTP 境界のみ / 内側は mock / 型・形状をアサート」に縛られる。
 
 ## Step 2. 敵対的レビュアーを 5 つ並列に立てる
 
@@ -82,7 +82,7 @@
 
 ### Lens 1: 構造準拠
 
-ADR 0090 への機械的な適合。今回の実行で読み、その時点の記述を適用する。規則は「Test structure: 1:1 export-to-describe mapping」セクション（export 名の `describe`、入れ子の `describe` ではなくコメント区切り、対象が `正常系` / `異常系` で割れるか表示状態で割れるかを決める「choosing the axis」の規則 ——「The axis is chosen by where success and failure appear」、ケースがどちら側に居るか、ケースごとの命名、skip / todo の規律）、「Mock Strategy」（MSW 境界）、「Placement and Naming」（co-location）、「Prohibitions」の一覧が持ち、ケース名が日本語であることは `AGENTS.md` の Language Rules が持つ。このレンズは規則の写しを持たない —— finding は違反したセクションを引き、ADR が沈黙している範囲は補遺へ回す。
+ADR 0049 への機械的な適合。今回の実行で読み、その時点の記述を適用する。規則は「Test structure: 1:1 export-to-describe mapping」セクション（export 名の `describe`、入れ子の `describe` ではなくコメント区切り、対象が `正常系` / `異常系` で割れるか表示状態で割れるかを決める「choosing the axis」の規則 ——「The axis is chosen by where success and failure appear」、ケースがどちら側に居るか、ケースごとの命名、skip / todo の規律）、「Mock Strategy」（MSW 境界）、「Placement and Naming」（co-location）、「Prohibitions」の一覧が持ち、ケース名が日本語であることは `AGENTS.md` の Language Rules が持つ。このレンズは規則の写しを持たない —— finding は違反したセクションを引き、ADR が沈黙している範囲は補遺へ回す。
 
 **ゲートが既に落とすものを再報告しない。** `scripts/one-to-one.gate.test.ts` が名前レベルの 4 形（`missing-test-file` / `missing-describe` / `duplicate-describe` / `unknown-describe`。最上位の `正常系` 束ねはここに落ちる）を機械判定する。それらは CI で既に赤なので言及は 1 行に留め、このレンズはゲートが読めないもの — 区切りによる束ね、ケースがどちら側に居るか、ケース名の質、ケースごとの命名、skip / todo の規律、MSW 境界、co-location — に使う。**テストが 1 つも無い subject は Lens 5 の所管**であり、このレンズは既にあるテストの形だけを見る（二重報告しないため）。
 
@@ -92,8 +92,8 @@ ADR 0090 への機械的な適合。今回の実行で読み、その時点の�
 
 層が負うものと、テストが実際に確かめているものを突き合わせる。
 
-- カーネルの `test-requirement` が ADR 0090 のレイヤー別表の行を選ぶ。その行の責務（unit = 純粋ロジック、component = レンダリング・振る舞い、integration = HTTP 境界の型・形状、route / feature は ADR に従う）に照らす
-- component のテストでは、ADR 0091 により a11y 自動検査が責務に含まれる。`axe` のアサーションが無い component テストは観点の欠落である
+- カーネルの `test-requirement` が ADR 0049 のレイヤー別表の行を選ぶ。その行の責務（unit = 純粋ロジック、component = レンダリング・振る舞い、integration = HTTP 境界の型・形状、route / feature は ADR に従う）に照らす
+- component のテストでは、ADR 0050 により a11y 自動検査が責務に含まれる。`axe` のアサーションが無い component テストは観点の欠落である
 - `components/README.md` が「どの UI がどの状態を所有するか」を定めている。loading / empty / error / success を所有する component はそれらを確かめる必要があり、所有しない component に無意味な state ケースを作ってはならない。component が対象のときは読む
 
 **観点はカーネル README の `test-requirement` frontmatter から取る。** ADR と frontmatter から観点を導けない対象については、黙って何も返さず（合格と読めてしまう）、補遺でドキュメントの欠落として報告する。
@@ -175,7 +175,7 @@ verifier 通過: CONFIRMED <n> 件 / PLAUSIBLE <m> 件 / REFUTED <k> 件（除�
 
 severity の対応:
 
-- **修正必須** — Lens 1。ADR 0090 の規則違反。CONFIRMED → 修正必須 / PLAUSIBLE → 確認推奨
+- **修正必須** — Lens 1。ADR 0049 の規則違反。CONFIRMED → 修正必須 / PLAUSIBLE → 確認推奨
 - **補完推奨** — Lens 2 と Lens 5。層が負う観点が未実施、またはシンボルにテストが 1 つも無い
 - **再考** — Lens 3 と Lens 4 Axis B。通るが何も明らかにしない
 - **追加検討** — Lens 4 Axis A。subject 起点で見つけた未カバー分岐
@@ -204,7 +204,7 @@ severity の対応:
 
 その後、finding ごとに:
 
-1. subject の既存 `describe` の下に、結果が決める側（ADR 0090）へ、日本語の `it` 名でケースを足す
+1. subject の既存 `describe` の下に、結果が決める側（ADR 0049）へ、日本語の `it` 名でケースを足す
 2. **そのケースが役に立つことを示す。** 対象の分岐を壊し（条件を反転する、ガードを落とす）、新しいケースが落ちることを確かめてから戻す。壊した実装に対しても通るケースは何も検証していないので残さない。何を壊してどう落ちたかを報告する
 3. 場所を空けるために既存のケースを弱めない。削除もしない
 
@@ -227,7 +227,7 @@ Lens 5 が「テストが 1 つも無い」を、Lens 4 が分岐 × 意味を�
 - ❌ Step 5 の範囲外の編集。報告は read-only で、塞ぐのは意味論の穴だけ、確認の後だけ、テストファイルの中だけ
 - ❌ テストの実行（`make test-full` は別の重い gate — `repo-ops` §7）
 - ❌ 検証を経ない finder 出力の採用（`skip_verifier` が指定された場合を除く）
-- ❌ 規則一覧の焼き込み。ADR 0090 / 0091 とカーネル README を実行時に読む
+- ❌ 規則一覧の焼き込み。ADR 0049 / 0050 とカーネル README を実行時に読む
 - ❌ 別のランナー固有の規約の持ち込み（テストごとの並列 opt-in、致命 / 非致命のアサーションの使い分け、生成スタブ型の mock）
 - ❌ 規則の出所が沈黙している箇所での規約の発明。代わりに欠落として報告する
 - ✅ verifier はデフォルトで懐疑的に倒す
@@ -239,7 +239,7 @@ Lens 5 が「テストが 1 つも無い」を、Lens 4 が分岐 × 意味を�
 ## チェックリスト
 
 - [ ] スコープを解決し、対象ごとに subject のソースを特定した
-- [ ] ADR 0090 / 0091 とカーネルの `test-requirement` をこの実行で読んだ
+- [ ] ADR 0049 / 0050 とカーネルの `test-requirement` をこの実行で読んだ
 - [ ] 5 つのレンズを並列に走らせた
 - [ ] Lens 5 を Lens 4 の分岐解析より先に走らせ、テスト 0 のシンボルを二重報告しなかった
 - [ ] Lens 4 は 2 軸とも走らせた

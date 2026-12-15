@@ -12,16 +12,16 @@ This is where the MSW handlers that `make api-gen` generates from the contract l
 The place exists to keep one direction — when the contract changes, the mocks change automatically —
 and adding a hand-written mock makes the contract and the mocks start moving separately.
 
-It sits outside `src/` per the rule in [0027](../docs/adr/0027-directory-structure.md).
+It sits outside `src/` per the rule in [0014](../docs/adr/0014-directory-structure.md).
 
 The `/api/*` handlers the catalog (Storybook) answers itself do not live here. What those return is not
 a backend response but a display shape assembled by a Route Handler, which cannot be generated from the contract
-([0054](../docs/adr/0054-ui-catalog-storybook.md)). They live in `.storybook/msw/`.
+([0029](../docs/adr/0029-ui-catalog-storybook.md)). They live in `.storybook/msw/`.
 
 ## Test Responsibilities
 
 The frontmatter `test-requirement: unit` applies to the decisions the mechanism owns — the order of the handlers, and
-the assembly that makes the same request return the same response ([0090](../docs/adr/0090-testing-strategy.md)).
+the assembly that makes the same request return the same response ([0049](../docs/adr/0049-testing-strategy.md)).
 The generated artifacts themselves are outside the test denominator; their correctness is guaranteed by regenerating from the contract.
 
 **The wiring side (`handlers.ts`) has tests too.** What they check is not the correctness of the rules but
@@ -40,7 +40,7 @@ Those are the pairs the wiring tests name.
 
 **Using `setupServer` and `fetch` does not make it `integration`.** In the per-layer responsibility table, `integration`
 refers to the HTTP boundary of the `adapters` API clients and Route Handlers, and what it checks is types and shapes against
-the contract ([0090](../docs/adr/0090-testing-strategy.md)). What is checked here is **the determinism of the assembly** — whether a handler returns the same response
+the contract ([0049](../docs/adr/0049-testing-strategy.md)). What is checked here is **the determinism of the assembly** — whether a handler returns the same response
 to the same request — and `setupServer` just happens to be the only way to drive it from outside.
 It is the same reason a hook checked through RTL is still `unit`.
 
@@ -82,7 +82,7 @@ the tests alone would keep passing on the old shape when the contract changes.
 **Only the build needs an HTTP endpoint.** Interception works only inside the process that started it, and `next build`'s
 prerendering runs in separate worker processes (we confirmed by measurement that neither `src/instrumentation.ts` nor `next.config.ts`
 reaches them). Fetches with `use cache` are evaluated at build time
-([0071](../docs/adr/0071-bff-api-integration.md)), so in mock mode `pnpm build`
+([0037](../docs/adr/0037-bff-api-integration.md)), so in mock mode `pnpm build`
 starts [`serve.ts`](serve.ts) at the `APP_API_BASE_URL` endpoint before running `next build`.
 
 **Responses are produced by interception.** `serve.ts` only passes the incoming request straight to `fetch`, and MSW
@@ -103,7 +103,7 @@ freeze a build that believes it is connected to the real thing on the generated 
 **On the test side, interception is started only by the files that load it.** Applying it to every file costs about 480ms per
 file, making Vitest's setup longer than the tests themselves. The files that load it are limited to those with an HTTP boundary
 — the `adapters` API clients and Route Handlers —
-([0090](../docs/adr/0090-testing-strategy.md)).
+([0049](../docs/adr/0049-testing-strategy.md)).
 
 **The mock app is not a separate application.** The mock app is the same application started with `APP_API_MODE=mock`,
 and it adds no deliverable. That the build passes without a backend and that it starts and returns responses is checked by
@@ -286,7 +286,7 @@ still in its waiting state (`.storybook/msw/handlers.ts`). **It does not return 
 actually try to connect and reconnect on every failure, never holding still.
 
 The state a feature takes as the result of a subscription is given to the story through props
-([0054](../docs/adr/0054-ui-catalog-storybook.md)).
+([0029](../docs/adr/0029-ui-catalog-storybook.md)).
 
 ## Contract-Conformance Test
 
@@ -314,7 +314,7 @@ disagree with each other.
 ## Why an unused client lives here
 
 orval requires an output destination (`target`) for the client. Meanwhile, outbound resilience is owned by the hand-written wrapper in
-`adapters/server` ([0071](../docs/adr/0071-bff-api-integration.md)), so production never uses the generated client.
+`adapters/server` ([0037](../docs/adr/0037-bff-api-integration.md)), so production never uses the generated client.
 Putting it in `src/adapters/gen/` would leave "which one do we call through" ambiguous from the generated side,
 so it is gathered here as a by-product of mock generation. The MSW handlers do not depend on this client.
 
@@ -336,7 +336,7 @@ The fetch coordinates of the contract itself are owned by [`openapi/README.md`](
 ## Why authentication is not mocked here
 
 **Authentication does not pass through this layer.** The round trip with the IdP goes out to the endpoints OIDC Discovery exposes at runtime,
-and neither types generated from the contract nor MSW handlers sit in between ([0079](../docs/adr/0079-auth-frontend-seam.md)).
+and neither types generated from the contract nor MSW handlers sit in between ([0045](../docs/adr/0045-auth-frontend-seam.md)).
 
 There are two ways to reach an authenticated state locally, and neither is here. Either start a development IdP and
 go through the normal login, or issue a session directly from `/dev/session`

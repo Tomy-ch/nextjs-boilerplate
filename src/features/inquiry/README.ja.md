@@ -132,7 +132,7 @@
 
 ## 関連する ADR
 
-- [0074](../../../docs/adr/0074-runtime-communication-seam.ja.md) — 購読 seam の契約（transport / 認証 / 順序 / 再接続）
-- [0061](../../../docs/adr/0061-form-mutation-ux.ja.md) — 送信は Server Action の往復
-- [0060](../../../docs/adr/0060-state-management.ja.md) — server state のコピーを client に持たない
-- [0027](../../../docs/adr/0027-directory-structure.ja.md) — 物理配置と co-location
+- [0040](../../../docs/adr/0040-runtime-communication-seam.ja.md) — 購読 seam の契約（transport / 認証 / 順序 / 再接続）
+- [0033](../../../docs/adr/0033-form-mutation-ux.ja.md) — 送信は Server Action の往復
+- [0032](../../../docs/adr/0032-state-management.ja.md) — server state のコピーを client に持たない
+- [0014](../../../docs/adr/0014-directory-structure.ja.md) — 物理配置と co-location

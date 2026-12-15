@@ -20,12 +20,12 @@ A PR that adds a new library runs the following checks and records the results i
 
 ### Primary Judgment: Single Responsibility × Single Upstream
 
-**Only a library that corresponds to "a replaceable responsibility that can be given one name" may be adopted.** This is a yes/no test derived from [0010](0010-standards-and-non-lockin.md) (who is doing the choosing), and it is applied before the quantitative checks.
+**Only a library that corresponds to "a replaceable responsibility that can be given one name" may be adopted.** This is a yes/no test derived from [0005](0005-standards-and-non-lockin.md) (who is doing the choosing), and it is applied before the quantitative checks.
 
 - **Single responsibility**: what the library is responsible for can be said in one word. Anything that cannot (a bundle of multipurpose utilities, anything calling itself a "framework") is broken down into narrow libraries that carry only the needed responsibilities and reconsidered
 - **Single upstream**: a library that **stands between** two independently versioned upstreams (bridge / instrumentation) structurally cannot satisfy this criterion. It goes through the **exception path** described below
 
-**How upstreams are counted (this repository's reading)**: `react` / `next` are the **runtime foundation** and are not counted as upstreams. Bindings tied to React (`react-hook-form` / `zustand` / `@tabler/icons-react`, etc.) treat React as "chosen by a separate, already settled decision" ([0010](0010-standards-and-non-lockin.md)) and are **regarded as single upstream**. Without this reading nearly everything in the npm ecosystem would be an exception and the test would not work.
+**How upstreams are counted (this repository's reading)**: `react` / `next` are the **runtime foundation** and are not counted as upstreams. Bindings tied to React (`react-hook-form` / `zustand` / `@tabler/icons-react`, etc.) treat React as "chosen by a separate, already settled decision" ([0005](0005-standards-and-non-lockin.md)) and are **regarded as single upstream**. Without this reading nearly everything in the npm ecosystem would be an exception and the test would not work.
 
 **Handling copy-in distribution**: a distribution form that copies source into your own repository (shadcn/ui, etc.) is not an npm dependency and is outside this judgment (= your own code). However, **the real dependencies it requires** (the underlying layer such as Radix) are in scope, and the full underlying set a copy-in requires is evaluated together as **one adoption decision**.
 
@@ -47,7 +47,7 @@ A PR that adds a new library runs the following checks and records the results i
 | Community size | Record npm weekly downloads / GitHub stars as reference indicators (not absolute indicators) |
 | Number of dependencies | Check the extent of transitive dependencies with `pnpm why <pkg>`; if extremely many, compare with alternatives. Look at **the actual number of publishers rather than the count itself** (a swarm of micro-packages may be numerous yet have few trust points, while concentration on one publisher is itself a risk) |
 
-**Why the upper bound on fork cost takes priority over "governance / ownership"**: "whether the maintainer is an individual, a company or a community" easily drifts into subjective judgment; even if owned by a single company, the real danger is small if the library is small. Conversely, even community-owned, the danger is large if it is huge and cannot be forked. Asking **whether the worst-case upper bound is known** is more deterministic, and ties directly to [0010](0010-standards-and-non-lockin.md)'s "were you able to choose among alternatives on independent grounds". Ownership is enough to record as input for estimating the fork cost; it is not a criterion in itself.
+**Why the upper bound on fork cost takes priority over "governance / ownership"**: "whether the maintainer is an individual, a company or a community" easily drifts into subjective judgment; even if owned by a single company, the real danger is small if the library is small. Conversely, even community-owned, the danger is large if it is huge and cannot be forked. Asking **whether the worst-case upper bound is known** is more deterministic, and ties directly to [0005](0005-standards-and-non-lockin.md)'s "were you able to choose among alternatives on independent grounds". Ownership is enough to record as input for estimating the fork cost; it is not a criterion in itself.
 
 ### Exception Path: Bridge / Instrumentation
 
@@ -95,7 +95,7 @@ A PR claiming the exception states the following three points in its body.
 | Other dependencies / devDependencies | UI / utilities / `@types/*` / auxiliary tools | exact | See below |
 
 **The reason ranges are not used is to keep a single entry point for updates.** The benefit of ranges is "making it lighter to take in patches", but in this repository Dependabot brings those in as PRs
-([0110](0110-security-operations.md)). With ranges, such a PR would move only the lockfile without changing `package.json`, and **a version change would no longer show up in the `package.json` diff**. With exact pins,
+([0054](0054-security-operations.md)). With ranges, such a PR would move only the lockfile without changing `package.json`, and **a version change would no longer show up in the `package.json` diff**. With exact pins,
 a version change always appears as one line and can be traced from both review and `git log`.
 
 **This distinction does not change "whether an update is allowed".** Every category goes through Dependabot's cooldown and
@@ -164,11 +164,11 @@ Run the following periodically. As a guide, monthly for individual operation and
 
 - Items where "absolute indicators" and "numeric borders" are deliberately avoided (community size, bundle size, etc.) are kept that way to keep the repository general-purpose. A real project may layer its own thresholds on top
 - Whether to adopt an individual library is decided in the PR review that refers to this ADR. This ADR does not maintain lists such as "do not add X" or "Y is prohibited"
-- **A list is inventory, not a decision** (the taxonomy of [0140](0140-documentation-operations.md)). The primary source for the currently adopted libraries is `package.json`; once decision inputs such as responsibility names, exception categories and the upper bound on fork cost need to be kept, `docs/reference/dependencies.md` is created to hold them separately. This ADR holds **only the policy**, not a list
+- **A list is inventory, not a decision** (the taxonomy of [0062](0062-documentation-operations.md)). The primary source for the currently adopted libraries is `package.json`; once decision inputs such as responsibility names, exception categories and the upper bound on fork cost need to be kept, `docs/reference/dependencies.md` is created to hold them separately. This ADR holds **only the policy**, not a list
 
 ## Related ADRs
 
 - [0001-package-manager.md](0001-package-manager.md) — adopting pnpm / lockfile handling
 - [0002-formatter-linter.md](0002-formatter-linter.md) — adopting Biome (an example dev tool) / exact pinning of the ESLint complement and the move decision
 - [0003-version-manager.md](0003-version-manager.md) — pinning the versions of Node / pnpm themselves (mise.toml)
-- [0010-standards-and-non-lockin.md](0010-standards-and-non-lockin.md) — the parent principle. The primary judgment (single responsibility × single upstream) and the upper bound on fork cost derive from its §2 on who is doing the choosing
+- [0005-standards-and-non-lockin.md](0005-standards-and-non-lockin.md) — the parent principle. The primary judgment (single responsibility × single upstream) and the upper bound on fork cost derive from its §2 on who is doing the choosing

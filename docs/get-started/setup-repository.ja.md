@@ -31,7 +31,7 @@ pnpm exec lefthook install   # 自動では入らない。clone 後に 1 度だ�
 **`lefthook install` はベースライン画像の追随にも要る。** git はブランチを移っても submodule の実体を
 動かさないため、撮り直しで指し先が進むと実体が取り残され、`git status` に `baseline/images` が
 出続ける。**その汚れを commit すると間違った指し先が載る。** hook が移動と pull のたびに実体を
-指し先へ合わせるので、入れておけば手で直すことはない（[0151](../adr/0151-git-hooks.ja.md)）。
+指し先へ合わせるので、入れておけば手で直すことはない（[0070](../adr/0070-git-hooks.ja.md)）。
 
 入れ忘れても壊れはしない。リリースブランチを切る口はこの汚れだけを見分け、合わせ直す手を
 名指しで案内する（`scripts/release`）。
@@ -59,7 +59,7 @@ make setup-repo
 
 1. **Actions を有効にする** — 作成直後は無効になっていることがある
 2. **Dependency graph を有効にする** — Settings → Security → Dependency graph。Dependabot が依存のツリーを
-   読むのに要る（[0110](../adr/0110-security-operations.ja.md)）。有効化そのものに課金は無い
+   読むのに要る（[0054](../adr/0054-security-operations.ja.md)）。有効化そのものに課金は無い
    （**このリポジトリでは `dependency-review` job もこれを読む**ため、無効のままだと「このリポジトリでは使えない」で落ちる。設定を入れるまでコード側では直せない）
 3. **必須チェックを確認する** — `make setup-repo` が適用したルールセットの `required_status_checks` が、
    1 度 CI を回した後に実際の context 名と一致しているか見る（[`.github/workflows/README.md`](../../.github/workflows/README.ja.md)）
@@ -87,7 +87,7 @@ URL の形は Pages の有効化ではなく `<owner>/<repo>` が決めるため
 
 <!-- boilerplate-only:begin -->
 3 つ目は**この template を配る側にしか意味を持たない記述**を剥がす
-（[0152](../adr/0152-agents-md-policy.ja.md)）。飛ばす選択肢は無い —— テンプレートから作った時点で前提が
+（[0071](../adr/0071-agents-md-policy.ja.md)）。飛ばす選択肢は無い —— テンプレートから作った時点で前提が
 失効しているので、残すと自分に効かない規則に従うことになる。剥がし終えると道具自身も消える。
 <!-- boilerplate-only:end -->
 

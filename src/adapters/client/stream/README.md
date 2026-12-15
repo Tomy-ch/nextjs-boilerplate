@@ -7,7 +7,7 @@ test-requirement: [unit, integration]
 The surface that **opens and reads** long-lived connections. The backend holds the connection; what this directory holds is the state
 machine of one subscription and the components that assemble it ([parent README](../../README.md#a-subscription-holds-only-the-opening-and-reading-side)).
 
-**This directory does not declare the import ceiling.** Boundaries are declared at an element's root, and the root of the element containing this directory is [`adapters/`](../../README.md) ([0021](../../../../docs/adr/0021-frontend-responsibility.md)).
+**This directory does not declare the import ceiling.** Boundaries are declared at an element's root, and the root of the element containing this directory is [`adapters/`](../../README.md) ([0008](../../../../docs/adr/0008-frontend-responsibility.md)).
 
 ## Differences from the Parent
 
@@ -42,5 +42,5 @@ The decisions this compartment's code depends on. **Comments do not point at ADR
 ([docs/rules.md](../../../../docs/rules.md#comments)). The list for the whole layer is held by the
 [parent README](../../README.md).
 
-- [0074](../../../../docs/adr/0074-runtime-communication-seam.md) — The choice and rejections of the subscription seam, and the division of responsibility. The constraint that tickets do not go into UI text, logs or spans
-- [0090](../../../../docs/adr/0090-testing-strategy.md) — Per-layer verification responsibilities (why `unit` and `integration` are declared separately)
+- [0040](../../../../docs/adr/0040-runtime-communication-seam.md) — The choice and rejections of the subscription seam, and the division of responsibility. The constraint that tickets do not go into UI text, logs or spans
+- [0049](../../../../docs/adr/0049-testing-strategy.md) — Per-layer verification responsibilities (why `unit` and `integration` are declared separately)

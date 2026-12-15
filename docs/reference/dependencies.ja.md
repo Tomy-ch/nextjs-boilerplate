@@ -39,41 +39,41 @@
 
 | 領域 | パッケージ | 担うこと |
 | --- | --- | --- |
-| ランタイム基盤 | `next` | フレームワーク本体。App Router / build / server runtime（[0040](../adr/0040-routing-rendering-strategy.ja.md)） |
-| ランタイム基盤 | `react` / `react-dom` | UI ランタイムと DOM / server レンダリング（[0042](../adr/0042-react19-rendering-api.ja.md)） |
+| ランタイム基盤 | `next` | フレームワーク本体。App Router / build / server runtime（[0019](../adr/0019-routing-rendering-strategy.ja.md)） |
+| ランタイム基盤 | `react` / `react-dom` | UI ランタイムと DOM / server レンダリング（[0021](../adr/0021-react19-rendering-api.ja.md)） |
 | ランタイム基盤 | `server-only` | server 専用 module が client のバンドルへ入ったら build を落とす番人。`*.server.ts` の先頭 import に置き、有無は `scripts/lib/server-only.ts` が検査する |
-| 状態・フォーム・検証 | `zod` | 境界での parse とスキーマ（[0029](../adr/0029-type-design-discipline.ja.md) / [0030](../adr/0030-environment-variable-management.ja.md) / [0062](../adr/0062-form-input-validation.ja.md)） |
-| 状態・フォーム・検証 | `react-hook-form` | フォーム状態（[0060](../adr/0060-state-management.ja.md) / [0062](../adr/0062-form-input-validation.ja.md)） |
-| 状態・フォーム・検証 | `zustand` | client 状態の store（[0023](../adr/0023-stores-kernel.ja.md) / [0060](../adr/0060-state-management.ja.md)） |
-| スタイリング | `tailwind-merge` | Tailwind class の競合解決。`cn()` の中身（[0050](../adr/0050-styling-strategy.ja.md)） |
+| 状態・フォーム・検証 | `zod` | 境界での parse とスキーマ（[0016](../adr/0016-type-design-discipline.ja.md) / [0017](../adr/0017-environment-variable-management.ja.md) / [0034](../adr/0034-form-input-validation.ja.md)） |
+| 状態・フォーム・検証 | `react-hook-form` | フォーム状態（[0032](../adr/0032-state-management.ja.md) / [0034](../adr/0034-form-input-validation.ja.md)） |
+| 状態・フォーム・検証 | `zustand` | client 状態の store（[0010](../adr/0010-stores-kernel.ja.md) / [0032](../adr/0032-state-management.ja.md)） |
+| スタイリング | `tailwind-merge` | Tailwind class の競合解決。`cn()` の中身（[0025](../adr/0025-styling-strategy.ja.md)） |
 | スタイリング | `clsx` | 条件付きの class 連結。`cn()` の中身 |
-| スタイリング | `class-variance-authority` | variant から class へのマッピング（[0050](../adr/0050-styling-strategy.ja.md) / [0052](../adr/0052-ui-component-policy.ja.md)） |
-| UI コンポーネントの下地 | `radix-ui` | headless な UI primitive。shadcn/ui の copy-in が要求する下地（[0052](../adr/0052-ui-component-policy.ja.md)） |
+| スタイリング | `class-variance-authority` | variant から class へのマッピング（[0025](../adr/0025-styling-strategy.ja.md) / [0027](../adr/0027-ui-component-policy.ja.md)） |
+| UI コンポーネントの下地 | `radix-ui` | headless な UI primitive。shadcn/ui の copy-in が要求する下地（[0027](../adr/0027-ui-component-policy.ja.md)） |
 | UI コンポーネントの下地 | `cmdk` | command palette の下地 |
 | UI コンポーネントの下地 | `vaul` | drawer の下地 |
 | UI コンポーネントの下地 | `input-otp` | 区切り入力の下地 |
 | UI コンポーネントの下地 | `react-resizable-panels` | 分割 pane の下地 |
 | UI コンポーネントの下地 | `react-day-picker` | calendar の下地 |
 | UI コンポーネントの下地 | `recharts` | chart の下地 |
-| UI コンポーネントの下地 | `@tabler/icons-react` | アイコンの供給元。`src/components/icon.ts` に閉じる（[0052](../adr/0052-ui-component-policy.ja.md)） |
-| リッチテキスト | `@tiptap/core` / `@tiptap/react` / `@tiptap/pm` | エディター本体・React binding・同梱 ProseMirror（[0052](../adr/0052-ui-component-policy.ja.md) / [0053](../adr/0053-ui-component-interaction-seam.ja.md)） |
+| UI コンポーネントの下地 | `@tabler/icons-react` | アイコンの供給元。`src/components/icon.ts` に閉じる（[0027](../adr/0027-ui-component-policy.ja.md)） |
+| リッチテキスト | `@tiptap/core` / `@tiptap/react` / `@tiptap/pm` | エディター本体・React binding・同梱 ProseMirror（[0027](../adr/0027-ui-component-policy.ja.md) / [0028](../adr/0028-ui-component-interaction-seam.ja.md)） |
 | リッチテキスト | `@tiptap/extensions` / `@tiptap/extension-*`（13 本） | 使う書式を 1 つずつ有効化する extension。document / paragraph / text / heading / bold / italic / strike / code / link / list / blockquote / hard-break / horizontal-rule |
-| リッチテキスト | `hast-util-from-html` | HTML を hast のツリーにするパーサー（[0053](../adr/0053-ui-component-interaction-seam.ja.md)） |
+| リッチテキスト | `hast-util-from-html` | HTML を hast のツリーにするパーサー（[0028](../adr/0028-ui-component-interaction-seam.ja.md)） |
 | リッチテキスト | `hast-util-sanitize` | hast のツリーを allowlist で検査する |
 | リッチテキスト | `hast-util-to-jsx-runtime` | 検査済みのツリーから直接 React 要素を組む。HTML 文字列を経由しないレンダリング |
-| 日付 | `date-fns` | 日付演算（[0120](../adr/0120-locale-aware-formatting.ja.md)）。書式化は `Intl` が担う |
-| 設定 | `dotenv` | `env/.env.*` の読み込み（[0030](../adr/0030-environment-variable-management.ja.md)） |
-| 認証 seam | `jose` | session トークンの署名と検証（[0079](../adr/0079-auth-frontend-seam.ja.md)） |
-| 観測性（server） | `@opentelemetry/api` / `@opentelemetry/api-logs` | trace / metric / log の API（[0081](../adr/0081-observability-logging.ja.md)） |
+| 日付 | `date-fns` | 日付演算（[0058](../adr/0058-locale-aware-formatting.ja.md)）。書式化は `Intl` が担う |
+| 設定 | `dotenv` | `env/.env.*` の読み込み（[0017](../adr/0017-environment-variable-management.ja.md)） |
+| 認証 seam | `jose` | session トークンの署名と検証（[0045](../adr/0045-auth-frontend-seam.ja.md)） |
+| 観測性（server） | `@opentelemetry/api` / `@opentelemetry/api-logs` | trace / metric / log の API（[0047](../adr/0047-observability-logging.ja.md)） |
 | 観測性（server） | `@opentelemetry/sdk-node` | Node SDK。exporter と instrumentation の組み立て |
 | 観測性（server） | `@opentelemetry/sdk-logs` / `@opentelemetry/sdk-metrics` | log / metric の SDK |
 | 観測性（server） | `@opentelemetry/exporter-{trace,metrics,logs}-otlp-http` | OTLP/HTTP の exporter |
 | 観測性（server） | `@opentelemetry/core` / `@opentelemetry/resources` | context 伝播と Resource 属性の共通コンポーネント |
 | 観測性（server） | `@opentelemetry/semantic-conventions` | 属性名の標準定義 |
-| 観測性（server） | `pino` | 構造化ログ（[0081](../adr/0081-observability-logging.ja.md)） |
-| 観測性（browser） | `@opentelemetry/sdk-trace-web` | ブラウザー側の tracer（[0082](../adr/0082-client-observability.ja.md)） |
+| 観測性（server） | `pino` | 構造化ログ（[0047](../adr/0047-observability-logging.ja.md)） |
+| 観測性（browser） | `@opentelemetry/sdk-trace-web` | ブラウザー側の tracer（[0048](../adr/0048-client-observability.ja.md)） |
 | 観測性（browser） | `@opentelemetry/otlp-transformer` | ブラウザーの span を OTLP の形へ変換し、BFF 中継へ渡す |
-| サードパーティ script | `@next/third-parties` | タグマネージャーの埋め込み。同意ゲートの裏に置く（[0131](../adr/0131-cookie-consent.ja.md) / [0082](../adr/0082-client-observability.ja.md)） |
+| サードパーティ script | `@next/third-parties` | タグマネージャーの埋め込み。同意ゲートの裏に置く（[0061](../adr/0061-cookie-consent.ja.md) / [0048](../adr/0048-client-observability.ja.md)） |
 
 観測性の 2 グループは、安定版（`2.x`）と experimental（`0.x`）の 2 本のバージョンの系列にまたがるが、
 いずれも **単一** の上流（OpenTelemetry 自身）であり、2 つではない。例外扱いはしない。
@@ -84,38 +84,38 @@
 | --- | --- | --- |
 | 言語・型 | `typescript` | 型検査（`pnpm typecheck`）と、`scripts/` が構文木を読むための compiler API |
 | 言語・型 | `@types/node` / `@types/react` / `@types/react-dom` / `@types/hast` | 型定義 |
-| 言語・型 | `tsx` | `scripts/**` を TypeScript のまま実行する（[0159](../adr/0159-script-structure.ja.md)） |
+| 言語・型 | `tsx` | `scripts/**` を TypeScript のまま実行する（[0078](../adr/0078-script-structure.ja.md)） |
 | 言語・型 | `jiti` | ESLint が `eslint.config.ts` を読むための loader |
 | lint / format | `@biomejs/biome` | formatter と linter の本体（[0002](../adr/0002-formatter-linter.ja.md)） |
 | lint / format | `eslint` | biome が表現できない検査だけを載せる（[0002](../adr/0002-formatter-linter.ja.md)） |
-| lint / format | `eslint-plugin-boundaries` | レイヤー境界の import 検査（[0021](../adr/0021-frontend-responsibility.ja.md)） |
+| lint / format | `eslint-plugin-boundaries` | レイヤー境界の import 検査（[0008](../adr/0008-frontend-responsibility.ja.md)） |
 | lint / format | `eslint-plugin-react-hooks` | hooks の規則（render 中の ref 書き込み・effect 内の setState など） |
-| lint / format | `eslint-plugin-security` | 編集時 SAST（[0110](../adr/0110-security-operations.ja.md)） |
+| lint / format | `eslint-plugin-security` | 編集時 SAST（[0054](../adr/0054-security-operations.ja.md)） |
 | lint / format | `knip` | 未使用の file / export / dependency の検出 |
-| lint / format | `markdownlint-cli2` | Markdown の lint（[0153](../adr/0153-ci-configuration.ja.md)） |
-| スタイリングのビルド | `tailwindcss` | Tailwind v4 本体（[0050](../adr/0050-styling-strategy.ja.md)） |
+| lint / format | `markdownlint-cli2` | Markdown の lint（[0072](../adr/0072-ci-configuration.ja.md)） |
+| スタイリングのビルド | `tailwindcss` | Tailwind v4 本体（[0025](../adr/0025-styling-strategy.ja.md)） |
 | スタイリングのビルド | `postcss` | CSS 変換のパイプライン。Next の CSS 処理が要求する |
-| React Compiler | `babel-plugin-react-compiler` | `reactCompiler`（annotation mode）の実体（[0042](../adr/0042-react19-rendering-api.ja.md)） |
-| UI コンポーネントの取り込み | `shadcn` | shadcn/ui の copy-in CLI（`pnpm add:ui`。[0052](../adr/0052-ui-component-policy.ja.md)） |
-| 単体テスト | `vitest` | テストランナー（[0090](../adr/0090-testing-strategy.ja.md)） |
+| React Compiler | `babel-plugin-react-compiler` | `reactCompiler`（annotation mode）の実体（[0021](../adr/0021-react19-rendering-api.ja.md)） |
+| UI コンポーネントの取り込み | `shadcn` | shadcn/ui の copy-in CLI（`pnpm add:ui`。[0027](../adr/0027-ui-component-policy.ja.md)） |
+| 単体テスト | `vitest` | テストランナー（[0049](../adr/0049-testing-strategy.ja.md)） |
 | 単体テスト | `vite` | Vitest と Storybook の基盤 bundler。portal の preview |
 | 単体テスト | `@vitejs/plugin-react` | Vitest で tsx を変換する |
 | 単体テスト | `jsdom` | DOM を要するテストの環境 |
 | 単体テスト | `@testing-library/react` / `@testing-library/dom` | レンダリングとクエリ |
 | 単体テスト | `@testing-library/user-event` | ユーザー操作の再現 |
 | 単体テスト | `@testing-library/jest-dom` | DOM 向けの matcher |
-| モック / 契約 | `msw` | HTTP mock。test / Storybook / dev で共有（[0090](../adr/0090-testing-strategy.ja.md)） |
-| モック / 契約 | `orval` | OpenAPI から型・client・zod・mock を生成する（[0072](../adr/0072-api-type-generation.ja.md)） |
+| モック / 契約 | `msw` | HTTP mock。test / Storybook / dev で共有（[0049](../adr/0049-testing-strategy.ja.md)） |
+| モック / 契約 | `orval` | OpenAPI から型・client・zod・mock を生成する（[0038](../adr/0038-api-type-generation.ja.md)） |
 | モック / 契約 | `@faker-js/faker` | 生成 mock が返す値の供給。seed を固定して安定させる |
-| a11y 検査 | `axe-core` | a11y ルールエンジン（[0091](../adr/0091-test-verification-methods.ja.md) / [0100](../adr/0100-accessibility-target.ja.md)） |
-| UI カタログ | `storybook` / `@storybook/addon-docs` | Storybook 本体と docs（[0054](../adr/0054-ui-catalog-storybook.ja.md)） |
-| E2E / VRT | `@playwright/test` | ブラウザー駆動の journey と画面比較（[0090](../adr/0090-testing-strategy.ja.md) / [0091](../adr/0091-test-verification-methods.ja.md)） |
-| ブラウザー実測 | `lighthouse` | lab 計測。子プロセスとして起動する（[0101](../adr/0101-performance-budget.ja.md) / [0156](../adr/0156-browser-observation-tooling.ja.md)） |
-| ブラウザー実測 | `chrome-devtools-mcp` | 「掘る」レーンの CLI（[0156](../adr/0156-browser-observation-tooling.ja.md)） |
-| git hooks / commit | `lefthook` | pre-commit / pre-push（[0151](../adr/0151-git-hooks.ja.md)） |
-| git hooks / commit | `@commitlint/cli` / `@commitlint/types` | commit subject の規約検査（[0150](../adr/0150-git-workflow.ja.md)） |
+| a11y 検査 | `axe-core` | a11y ルールエンジン（[0050](../adr/0050-test-verification-methods.ja.md) / [0051](../adr/0051-accessibility-target.ja.md)） |
+| UI カタログ | `storybook` / `@storybook/addon-docs` | Storybook 本体と docs（[0029](../adr/0029-ui-catalog-storybook.ja.md)） |
+| E2E / VRT | `@playwright/test` | ブラウザー駆動の journey と画面比較（[0049](../adr/0049-testing-strategy.ja.md) / [0050](../adr/0050-test-verification-methods.ja.md)） |
+| ブラウザー実測 | `lighthouse` | lab 計測。子プロセスとして起動する（[0052](../adr/0052-performance-budget.ja.md) / [0075](../adr/0075-browser-observation-tooling.ja.md)） |
+| ブラウザー実測 | `chrome-devtools-mcp` | 「掘る」レーンの CLI（[0075](../adr/0075-browser-observation-tooling.ja.md)） |
+| git hooks / commit | `lefthook` | pre-commit / pre-push（[0070](../adr/0070-git-hooks.ja.md)） |
+| git hooks / commit | `@commitlint/cli` / `@commitlint/types` | commit subject の規約検査（[0069](../adr/0069-git-workflow.ja.md)） |
 | スクリプトの読み書き | `yaml` | YAML 設定（manifest / budget / portal）の読み書き |
-| スクリプトの読み書き | `smol-toml` | TOML の抑止ファイルの読み込み（`scripts/suppression-expiry`。[0157](../adr/0157-inspection-declaration-discipline.ja.md)） |
+| スクリプトの読み書き | `smol-toml` | TOML の抑止ファイルの読み込み（`scripts/suppression-expiry`。[0076](../adr/0076-inspection-declaration-discipline.ja.md)） |
 | スクリプトの読み書き | `linkedom` | mermaid の構文検査に要る DOM（`scripts/mermaid-lint`） |
 | スクリプトの読み書き | `mermaid` | Markdown 内の mermaid 図の構文検査 |
 
@@ -145,7 +145,7 @@
 | `@storybook/addon-a11y` | Storybook × axe | story ごとの a11y 検査 |
 | `@axe-core/playwright` | axe × Playwright | E2E / VRT の画面に対する a11y 検査 |
 | `vitest-axe` | axe × Vitest | 単体テストでの a11y 検査 |
-| `@vitest/coverage-istanbul` | Vitest × istanbul | カバレッジ計測（[0090](../adr/0090-testing-strategy.ja.md)） |
+| `@vitest/coverage-istanbul` | Vitest × istanbul | カバレッジ計測（[0049](../adr/0049-testing-strategy.ja.md)） |
 
 ## 依存どうしの結び付き
 

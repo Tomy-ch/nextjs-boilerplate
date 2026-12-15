@@ -124,7 +124,7 @@ error は route の `error` 境界（`src/app/(shop)/checkout/error.tsx`）が�
 | --- | --- | --- | --- | --- |
 | `placeOrderAction` | `actions.ts` | `PlaceOrderFormState` | 完了画面へ `redirect`。購入した明細をカートから取り除く | 分類を確定の操作の隣に出す |
 
-`UNAUTHENTICATED` のときは、action はこの画面を戻り先としてサインインへ redirect します（[0043](../../../docs/adr/0043-middleware-policy.ja.md)）。
+`UNAUTHENTICATED` のときは、action はこの画面を戻り先としてサインインへ redirect します（[0022](../../../docs/adr/0022-middleware-policy.ja.md)）。
 
 冪等キーと、承知の合図が無い送信の扱いは「設計上の判断」に書いてあります。
 
@@ -193,12 +193,12 @@ HTTP クライアントの再試行の予算とサーキットブレーカーが
 
 ## 関連する ADR
 
-- [0021](../../../docs/adr/0021-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。`cart` / `purchases` の `facade/` 越しにだけ触る
-- [0027](../../../docs/adr/0027-directory-structure.ja.md) — 物理配置と co-location。画面ごとにディレクトリを作り、その中を性質で分ける
-- [0040](../../../docs/adr/0040-routing-rendering-strategy.ja.md) — レンダリング戦略。取得の境界をどこへ置くか
-- [0053](../../../docs/adr/0053-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。確認と送信のシーム
-- [0054](../../../docs/adr/0054-ui-catalog-storybook.ja.md) — カタログの方針。Server Action の差し替え
-- [0063](../../../docs/adr/0063-mutation-result-notification.ja.md) — 送信結果の伝え方。成立の知らせと戻り先
-- [0070](../../../docs/adr/0070-backend-role-separation.ja.md) — バックエンドとの責務線。金額と成立の判定を画面で決めない
-- [0080](../../../docs/adr/0080-error-handling.ja.md) — エラーの扱い。`error` 境界の受け持ちと部分エラー
-- [0100](../../../docs/adr/0100-accessibility-target.ja.md) — アクセシビリティの目標水準。色だけで区別させない
+- [0008](../../../docs/adr/0008-frontend-responsibility.ja.md) — レイヤーの責務と import 境界。`cart` / `purchases` の `facade/` 越しにだけ触る
+- [0014](../../../docs/adr/0014-directory-structure.ja.md) — 物理配置と co-location。画面ごとにディレクトリを作り、その中を性質で分ける
+- [0019](../../../docs/adr/0019-routing-rendering-strategy.ja.md) — レンダリング戦略。取得の境界をどこへ置くか
+- [0028](../../../docs/adr/0028-ui-component-interaction-seam.ja.md) — 操作の a11y シーム。確認と送信のシーム
+- [0029](../../../docs/adr/0029-ui-catalog-storybook.ja.md) — カタログの方針。Server Action の差し替え
+- [0035](../../../docs/adr/0035-mutation-result-notification.ja.md) — 送信結果の伝え方。成立の知らせと戻り先
+- [0036](../../../docs/adr/0036-backend-role-separation.ja.md) — バックエンドとの責務線。金額と成立の判定を画面で決めない
+- [0046](../../../docs/adr/0046-error-handling.ja.md) — エラーの扱い。`error` 境界の受け持ちと部分エラー
+- [0051](../../../docs/adr/0051-accessibility-target.ja.md) — アクセシビリティの目標水準。色だけで区別させない

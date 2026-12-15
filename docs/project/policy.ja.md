@@ -21,7 +21,7 @@
 ## Disclaimer
 
 このプロジェクトは善意のもとで提供する。特定用途への適合性・セキュリティ・運用安定性について、
-いかなる保証も行わない（MIT。[0142](../adr/0142-license.ja.md)）。利用にあたっては、依存ライブラリの
+いかなる保証も行わない（MIT。[0064](../adr/0064-license.ja.md)）。利用にあたっては、依存ライブラリの
 脆弱性・セキュリティ設定・運用環境との互換性を自ら確認すること。
 
 ## Maintenance Policy
@@ -31,7 +31,7 @@
 対応期限、バグ修正、長期的な継続は保証しない。問題を見つけたら Issue を作成すること。
 
 貢献は inbound = outbound —— 投稿された貢献は成果物と同じ MIT の条件で受け取り、CLA や著作権譲渡は
-求めない（[0142](../adr/0142-license.ja.md)）。
+求めない（[0064](../adr/0064-license.ja.md)）。
 <!-- boilerplate-only:replace-with -->
 <!-- = メンテナンスが対象とするのは、依存関係の更新・セキュリティ更新・アーキテクチャ改善である。 -->
 <!-- = -->
@@ -42,19 +42,19 @@
 ## 受け入れの判定軸
 
 **判断の宛先は、いまこのリポジトリが在る状態であって、それを作った履歴ではない**
-（[0010](../adr/0010-standards-and-non-lockin.ja.md)）。足すか足さないかは、このリポジトリを見たことが
+（[0005](../adr/0005-standards-and-non-lockin.ja.md)）。足すか足さないかは、このリポジトリを見たことが
 なく git log も読まない読み手に、一貫したものとして読めるかで判断する。
 
 - **品質と一貫性が、到達の費用より優先する。** ここだけ守られていない規約、直す手間だけを理由に残る
   名前は、直す側に倒す。費用は判断に添えて示し、費用に答えを選ばせない
 - **投資するのは、迷いが発生する前に介入できる仕組みである。** 置き場と書き方を先に決める scaffold
   と仕様書がそれで、lint と CI は事後の防波堤、playbook は迷子の救済に過ぎない。同じ費用なら前者へ
-  置く（[0143](../adr/0143-spec-driven-development.ja.md) / [0155](../adr/0155-claude-skills-development.ja.md)）
+  置く（[0065](../adr/0065-spec-driven-development.ja.md) / [0074](../adr/0074-claude-skills-development.ja.md)）
 - **決定には、それを守る手段を併記する。** 機械で強制できる規約はツールへ移し、散文でしか守れない
-  なら、寄せられない理由を書く（[0144](../adr/0144-decision-enforcement-pairing.ja.md)）
+  なら、寄せられない理由を書く（[0066](../adr/0066-decision-enforcement-pairing.ja.md)）
 - **ユーザーが選ぶべき判断を、デフォルトで下さない。** 外部へ送る値と送り先をユーザー側が選んでいないなら、
   デフォルトは送らない。外部アカウントを要する層は、未設定なら黙って何もしない形でしか同梱しない
-  （[0010](../adr/0010-standards-and-non-lockin.ja.md)）
+  （[0005](../adr/0005-standards-and-non-lockin.ja.md)）
 - **含めないものには理由を書く。** 理由を書けない「やらない」は判断ではなく先送りである。一覧は
   [out-of-scope.md](out-of-scope.ja.md)
 
@@ -70,16 +70,16 @@
 - **すべて exact pin。** 更新のエントリポイントを Dependabot の PR 1 つに保ち、バージョンの変化を必ず `package.json` の
   1 行に現す。メジャー更新は別 PR
 - **公開直後のバージョンは採らない。** cooldown による検疫は、上流が乗っ取りを検知して取り消すまでの時間を
-  稼ぐ（[0110](../adr/0110-security-operations.ja.md)）
+  稼ぐ（[0054](../adr/0054-security-operations.ja.md)）
 
 ## Vendor Neutrality
 
 **接続点の形はプラットフォームのデファクトに乗り、中身の選択は固定しない**
-（[0010](../adr/0010-standards-and-non-lockin.ja.md)）。乗ることと縛られることは別で、判定は「そのベンダーを
+（[0005](../adr/0005-standards-and-non-lockin.ja.md)）。乗ることと縛られることは別で、判定は「そのベンダーを
 正当化から抜いても、そのパターンは正当か」である。
 
 - フレームワーク固有 API の使用は「Next.js を選んだ」という既決の帰結であり、機能固有のロックインではない
-- 観測性の出口は OTLP 一本で、vendor SDK を同梱しない（[0081](../adr/0081-observability-logging.ja.md)）
+- 観測性の出口は OTLP 一本で、vendor SDK を同梱しない（[0047](../adr/0047-observability-logging.ja.md)）
 - ベンダー直参照を `features` / `components` へ散らさず、`adapters` とカーネル境界の裏で差し替え
-  可能に保つ（[0021](../adr/0021-frontend-responsibility.ja.md)）
-- 外部のデザインツールとの依存は repo → ツールの一方向（[0055](../adr/0055-design-system-export.ja.md)）
+  可能に保つ（[0008](../adr/0008-frontend-responsibility.ja.md)）
+- 外部のデザインツールとの依存は repo → ツールの一方向（[0030](../adr/0030-design-system-export.ja.md)）

@@ -33,7 +33,7 @@ To gather content in the center of the screen and draw attention to it, use `Dia
 
 In the SSR-first selection it is rated `△`. The default is ordinary links and buttons with content assembled on the server; choose this client island when overlay open/close, focus management, Escape or animation become necessary. It needs hydration for the open state and the focus trap, and cannot be rendered directly from a Server Component. When the content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
 
-While open it holds one history entry, and **the back action closes only itself** ([0053](../../../../../docs/adr/0053-ui-component-interaction-seam.md)). It pushes only a history entry for the same URL; the URL itself does not change.
+While open it holds one history entry, and **the back action closes only itself** ([0028](../../../../../docs/adr/0028-ui-component-interaction-seam.md)). It pushes only a history entry for the same URL; the URL itself does not change.
 
 It does not own the text it displays, fetching, saving, business decisions, or the choice of whether to put the open state in the URL. `side` decides only which screen edge it appears from; the feature owns the decision to switch between a sheet and a permanent display depending on viewport width.
 

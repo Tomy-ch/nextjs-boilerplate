@@ -74,7 +74,7 @@ make base-merge            # 衝突が残れば exit 1 で未解決のパスを 
 hotfix を名指さない。ブランチ名からベースを推測するのは、**推測が最も高くつく瞬間に推測すること**である。
 `--base=<ref>` を人から受け取る。
 
-**呼び出し元のスキルが答えを渡すとき**（[0154](../../../docs/adr/0154-claude-skills-operations.ja.md)）:
+**呼び出し元のスキルが答えを渡すとき**（[0073](../../../docs/adr/0073-claude-skills-operations.ja.md)）:
 base が事前回答されるのは、同じ run の先行する時点でユーザーが逐語で名指した ref によってだけである —— それは
 本スキルの `--base=<ref>` として届き、`make base-merge` には `BASE=<ref>` として渡る。呼び出し元のスキルが自分で
 解決した base は回答ではない: 上記のとおり解決する。`make base-merge` を実行する前に、名指された ref を

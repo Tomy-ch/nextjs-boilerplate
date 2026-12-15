@@ -30,7 +30,7 @@ Opens a modal panel that slides out from a screen edge and can also be closed by
 
 It is a client island that needs hydration for following the drag, inertia and deciding when to close. It cannot be rendered directly from a Server Component. When the content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
 
-While open it holds one history entry, and **the back action closes only itself** ([0053](../../../../../docs/adr/0053-ui-component-interaction-seam.md)). It pushes only a history entry for the same URL; the URL itself does not change.
+While open it holds one history entry, and **the back action closes only itself** ([0028](../../../../../docs/adr/0028-ui-component-interaction-seam.md)). It pushes only a history entry for the same URL; the URL itself does not change.
 
 It owns no display text, fetching, saving, business decisions, or the choice of whether to put the open state in the URL. `direction` decides only the direction it slides out from; the decision to switch between a drawer and an always-visible display depending on viewport width belongs to the feature.
 

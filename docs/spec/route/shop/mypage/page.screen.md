@@ -44,7 +44,7 @@ buttons look like one group and invites mispresses.
 ## Breadcrumbs
 
 None. The global nav points directly at this screen, and the hierarchy is one level deep
-([0026](../../../../adr/0026-layout-shell-mount.md)).
+([0013](../../../../adr/0013-layout-shell-mount.md)).
 
 ## Empty State
 

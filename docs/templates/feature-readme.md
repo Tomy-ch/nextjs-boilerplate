@@ -104,7 +104,7 @@ types to features / components.
 ## Test Perspectives
 
 <!--
-Do not restate the layer's declaration (`test-requirement: [feature, component, unit]`) or ADR 0090's
+Do not restate the layer's declaration (`test-requirement: [feature, component, unit]`) or ADR 0049's
 per-layer responsibilities. Write here only the perspectives that arise in this slice alone.
 -->
 
@@ -152,6 +152,6 @@ is an index, so it comes last in reading order).
 -->
 
 ```markdown
-- [0027](../../../docs/adr/0027-directory-structure.md) — Physical placement and co-location
-- [0070](../../../docs/adr/0070-backend-role-separation.md) — The line of responsibility with the backend
+- [0014](../../../docs/adr/0014-directory-structure.md) — Physical placement and co-location
+- [0036](../../../docs/adr/0036-backend-role-separation.md) — The line of responsibility with the backend
 ```

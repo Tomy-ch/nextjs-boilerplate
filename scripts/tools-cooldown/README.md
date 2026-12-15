@@ -104,6 +104,6 @@ pin. Writing the reason in a comment follows the same shape as `overrides` /
 
 ## Related ADRs
 
-- [0110](../../docs/adr/0110-security-operations.md) — a window per distribution channel, and the exclusion of language runtimes
-- [0157](../../docs/adr/0157-inspection-declaration-discipline.md) — a check that did not hold is not collapsed into "no violations"
-- [0159](../../docs/adr/0159-script-structure.md) — separating the entry point from the decision
+- [0054](../../docs/adr/0054-security-operations.md) — a window per distribution channel, and the exclusion of language runtimes
+- [0076](../../docs/adr/0076-inspection-declaration-discipline.md) — a check that did not hold is not collapsed into "no violations"
+- [0078](../../docs/adr/0078-script-structure.md) — separating the entry point from the decision
