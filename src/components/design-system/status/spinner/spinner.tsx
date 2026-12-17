@@ -23,8 +23,9 @@ export type SpinnerProps = Omit<ComponentProps<"svg">, "aria-hidden" | "aria-lab
  * 最終コンテンツの形状を示せる待機には `Skeleton` を使う。進捗が取得できる場合は割合を示せる
  * UI を選ぶ。spinner は進捗も残り時間も表現しない。
  *
- * `prefers-reduced-motion` 時は回転を停止する。停止しても位置と大きさは変わらないため表示は
- * 崩れない。
+ * `prefers-reduced-motion` 時は回転を停止する。
+ *
+ * 大きさと色は `className` で調整する。色を指定しなければ `currentColor` を継承する。
  *
  * @example
  * ```tsx
@@ -35,9 +36,6 @@ export type SpinnerProps = Omit<ComponentProps<"svg">, "aria-hidden" | "aria-lab
  *
  * <Spinner className="size-8" label="読み込んでいます" />
  * ```
- *
- * @param props - native `svg` 属性。`className` で大きさと色を調整できる。色を指定しなければ
- *   `currentColor` を継承する。
  *
  * @see Storybook `Status/Spinner`
  */

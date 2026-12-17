@@ -86,7 +86,10 @@ export const Preview: Story = {
   },
 };
 
-/** 送信中や権限が無いときなど、読み取り専用にする場合。toolbar の操作も効かない。 */
+/**
+ * 送信中や権限が無いときなど、読み取り専用にする場合。書式の操作は効かず、プレビューの
+ * 切り替えは効く。
+ */
 export const Disabled: Story = {
   render: () => <RichTextEditorFixture defaultValue={SAMPLE_HTML} disabled />,
 };

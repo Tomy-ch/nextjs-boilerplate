@@ -25,7 +25,7 @@ When only local scrolling is needed and following is not, use `ScrollArea`, whic
 
 ## Responsibility Boundaries
 
-A client island. It uses browser APIs to observe the scroll position and detect changes in element dimensions, so hydration is needed and it cannot be rendered directly from a Server Component. In the SSR-first selection, following itself only works on the client, so no native counterpart implementation is provided.
+A client island. It uses browser APIs to observe the scroll position and detect changes in element dimensions, so hydration is needed. In the SSR-first selection, following itself only works on the client, so no native counterpart implementation is provided.
 
 It does not own the list's content, fetching, order, or a limit on the count. It does not detect new items either; it only watches for changes in the content's dimensions.
 

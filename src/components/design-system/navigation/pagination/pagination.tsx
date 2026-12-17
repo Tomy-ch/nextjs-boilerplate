@@ -9,8 +9,6 @@ import { Button, type ButtonProps } from "../../action/button/button";
 /**
  * URL 遷移型のページ移動を構成する SSR first の navigation。
  *
- * @param props - native `nav` 属性。
- *
  * @see Storybook `Navigation/Pagination`
  */
 export function Pagination({ className, ...props }: ComponentProps<"nav">) {
@@ -34,8 +32,6 @@ export function Pagination({ className, ...props }: ComponentProps<"nav">) {
  * **入り切らなければ折り返す。** 並ぶ数は呼び出し元が決めるもので、狭い段で何個まで収まるかは
  * 部品からは判らない。折り返さないと、はみ出した分がページごと横へあふれ、他の内容まで横送り
  * しないと読めなくなる。
- *
- * @param props - native `ul` 属性。
  *
  * @see Storybook `Navigation/Pagination`
  */
@@ -85,8 +81,6 @@ export type PaginationLinkProps = ComponentProps<typeof Link> &
  *
  * 現在ページには `isActive` を指定する。`aria-current="page"` が付き、支援技術へ現在地を伝える。
  *
- * @param props - `next/link` の `Link` の props と、大きさ・現在ページの指定。
- *
  * @see Storybook `Navigation/Pagination`
  */
 export function PaginationLink({
@@ -124,8 +118,6 @@ export type PaginationStepProps = Omit<PaginationLinkProps, "href" | "isActive">
 
 /**
  * 前後移動を 1 つ描く。行き先があれば link、無ければ操作できない control になる。
- *
- * @param props - {@link PaginationStepProps} に、必須の `aria-label` を加えたもの。
  */
 function PaginationStep({
   "aria-label": ariaLabel,
@@ -161,11 +153,10 @@ function PaginationStep({
  * 一つ前のページへ戻る操作。
  *
  * @remarks
- * 既定のアクセシブルな名前は「前へ（前のページ）」で、`children` を渡すと見た目だけが差し替わる。
- * 名前も変える場合は `aria-label` を明示する。先頭ページで押せなくする制御は呼び出し元が持つ。
+ * `children` を省略すると矢印と「前へ」を表示する。既定のアクセシブルな名前は「前へ（前のページ）」で、
+ * `children` を渡すと見た目だけが差し替わる。名前も変える場合は `aria-label` を明示する。先頭
+ * ページで押せなくする制御は呼び出し元が持つ。
  *
- * @param props - {@link PaginationLink} の props。
- * @param props.children - 表示内容。省略すると矢印と「前へ」を表示する。
  * @see Storybook `Navigation/Pagination`
  */
 export function PaginationPrevious({
@@ -189,11 +180,10 @@ export function PaginationPrevious({
  * 一つ次のページへ進む操作。
  *
  * @remarks
- * 既定のアクセシブルな名前は「次へ（次のページ）」で、`children` を渡すと見た目だけが差し替わる。
- * 名前も変える場合は `aria-label` を明示する。最終ページで押せなくする制御は呼び出し元が持つ。
+ * `children` を省略すると「次へ」と矢印を表示する。既定のアクセシブルな名前は「次へ（次のページ）」で、
+ * `children` を渡すと見た目だけが差し替わる。名前も変える場合は `aria-label` を明示する。最終
+ * ページで押せなくする制御は呼び出し元が持つ。
  *
- * @param props - {@link PaginationLink} の props。
- * @param props.children - 表示内容。省略すると「次へ」と矢印を表示する。
  * @see Storybook `Navigation/Pagination`
  */
 export function PaginationNext({
@@ -219,8 +209,6 @@ export function PaginationNext({
  * @remarks
  * 記号自体は装飾として支援技術から隠し、「省略されたページ」という文字列だけを読み上げる。
  * 操作を持たないため、省略した範囲へ移動する手段は前後のページ番号が担う。
- *
- * @param props - native `span` 属性。
  *
  * @see Storybook `Navigation/Pagination`
  */

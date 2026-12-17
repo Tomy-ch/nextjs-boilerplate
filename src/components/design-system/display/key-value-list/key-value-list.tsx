@@ -25,8 +25,6 @@ import { cn } from "@/components/cn";
  * </KeyValueList>
  * ```
  *
- * @param props - native `dl` 属性。
- *
  * @see Storybook `Display/KeyValueList`
  */
 export function KeyValueList({ className, ...props }: ComponentProps<"dl">) {
@@ -45,8 +43,6 @@ export function KeyValueList({ className, ...props }: ComponentProps<"dl">) {
  * @remarks
  * 狭い幅では label を上、value を下に積み、`sm` 以上で横に並べる。`dl` の直下に `div` を置くのは
  * HTML が認める組で、一対を一つの grid 行として扱うために必要になる。
- *
- * @param props - native `div` 属性。
  *
  * @see Storybook `Display/KeyValueList`
  */
@@ -72,8 +68,6 @@ export function KeyValueItem({ className, ...props }: ComponentProps<"div">) {
  * @remarks
  * 補足が要る場合は value 側へ書く。
  *
- * @param props - native `dt` 属性。
- *
  * @see Storybook `Display/KeyValueList`
  */
 export function KeyValueLabel({ className, ...props }: ComponentProps<"dt">) {
@@ -88,8 +82,6 @@ export function KeyValueLabel({ className, ...props }: ComponentProps<"dt">) {
  * @remarks
  * 改行を含む値をそのまま見せる場合は、呼び出し元が `className` で
  * `whitespace-pre-line` を指定する。値が無い場合は `KeyValueEmpty` を置く。
- *
- * @param props - native `dd` 属性。
  *
  * @see Storybook `Display/KeyValueList`
  */
@@ -111,7 +103,7 @@ export function KeyValueValue({ className, ...props }: ComponentProps<"dd">) {
  * 代わりに読み上げ用の語を添える。行ごと消さないのは、項目が存在すること自体が情報であり、
  * 消すと他の項目の位置が動いて読み取りにくくなるためである。
  *
- * @param props - native `span` 属性。`children` に読み上げる語を渡す。既定は「未設定」。
+ * `children` に読み上げる語を渡す（既定は「未設定」）。
  *
  * @see Storybook `Display/KeyValueList`
  */

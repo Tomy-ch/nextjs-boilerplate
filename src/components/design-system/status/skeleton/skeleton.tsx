@@ -10,7 +10,6 @@ import { cn } from "@/components/cn";
  * `LoadingAnnouncement`（`components/shell/loading-announcer`）で、Skeleton は最終コンテンツに近い
  * 大きさだけを表現する。`prefers-reduced-motion` 時は animation を停止する。
  *
- * @param props - native `div` 属性。
  * @see Storybook `Status/Skeleton`
  */
 function Skeleton({ className, ...props }: ComponentProps<"div">) {

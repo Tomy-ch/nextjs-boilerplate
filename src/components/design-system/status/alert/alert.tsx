@@ -33,17 +33,17 @@ const alertVariants = cva(
  *
  * 先頭に icon を置く場合は、`Alert` の直下の子として渡すと見出しと本文の左へ配置される。
  *
+ * `variant` は伝える深刻度を表す。`default` は補足、`warning` は続行できる注意、`destructive` は
+ * 失敗や不可逆な結果に使う。
+ *
  * @example
  * ```tsx
  * <Alert variant="warning">
  *   <AlertTitle>保存されていない変更があります</AlertTitle>
- *   <AlertDescription>数量を減らすか、入荷通知を受け取ってください。</AlertDescription>
+ *   <AlertDescription>内容を保存してから、ページを離れてください。</AlertDescription>
  * </Alert>
  * ```
  *
- * @param props - native `div` 属性と `variant`。
- * @param props.variant - 伝える深刻度。`default` は補足、`warning` は続行できる注意、
- *   `destructive` は失敗や不可逆な結果を表す。
  * @see Storybook `Status/Alert`
  */
 function Alert({
@@ -68,7 +68,6 @@ function Alert({
  * 1 行に収まらない分は省略される。詳細は `AlertDescription` へ書く。見た目のみを持つ `div`
  * であり、文書構造上の見出しにはならない。
  *
- * @param props - native `div` 属性。
  * @see Storybook `Status/Alert`
  */
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
@@ -88,7 +87,6 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
  * 行数の制限を持たないため、`AlertTitle` に収まらない説明はここへ書く。原因の技術的な内訳では
  * なく、**利用者が次に何をすればよいか**を書く。
  *
- * @param props - native `div` 属性。
  * @see Storybook `Status/Alert`
  */
 function AlertDescription({ className, ...props }: React.ComponentProps<"div">) {

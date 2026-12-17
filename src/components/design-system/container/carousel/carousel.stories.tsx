@@ -169,7 +169,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 一枚ずつ送る既定の形。scrollbar・drag・矢印キーで送る。 */
+/** 一枚ずつ送る既定の形。scrollbar・touch・trackpad・矢印キーで送る。 */
 export const Default: Story = {};
 
 /** 目的の slide を直接指す link を添える場合。link は表示中の slide を示す状態を持たない。 */

@@ -25,8 +25,6 @@ export type SeparatorProps = ComponentProps<"hr"> & {
  * 装飾だけなら `decorative` を指定して screen reader の読み上げ対象から外す。操作・状態・余白を
  * 持たないため、client runtime は必要ない。
  *
- * @param props - native `hr` 属性と、以下の表示用 props。
- *
  * @see Storybook `Display/Separator`
  */
 export function Separator({

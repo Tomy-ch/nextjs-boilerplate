@@ -26,7 +26,7 @@
 
 ## 責務境界
 
-React context を配るため hydration が必要な client island です。Server Component からは直接 render できません。内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
+React context を配るため hydration が必要な client island です。内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
 
 **このリポジトリはデフォルトを `ltr` に固定し、ユーザーが向きを切り替える機能を持ちません。** RTL の locale を提供する決定がされていないためです。`rtl` は Provider を差し替えたときに配下がどう変わるかを示すための値であり、向きを画面から切り替える UI が要るなら locale の決定が先になります。
 

@@ -14,6 +14,8 @@
 | --- | --- |
 | `CheckboxNative` | native `input[type="checkbox"]` を保持した、SSR first の checkbox です。form の値として送信できます。 |
 
+入っていることは、塗りと印の 2 つで示します。塗りだけだと、候補が縦に並ぶ場でどれが入っているかを色の違いだけで読むことになります。印は `CheckboxClient` と同じ位置・同じ token の色で描いており、同じ checkbox が場所によって違う顔になりません。
+
 ## 利用ケース
 
 通常の checkbox 入力に `name` と `value` を与えて使います。

@@ -100,7 +100,7 @@ Which tags are required and which are written only when applicable — `@param` 
 | --- | --- |
 | First line | This component's responsibility. Write what it takes on, not a paraphrase of its name |
 | `@remarks` | Constraints a caller misuses it without knowing: the SSR / client-island boundary, required a11y attributes, and responsibilities this component does **not** own |
-| `@param props` | Required (the rule is in rules.md). This layer adds only whether native attributes are passed through |
+| `@param props` | Only when the parameter is a named `props`; a destructured parameter has no frame on the implementation side, and its meaning sits on the `<Component>Props` members (rules.md). Where it is written, this layer adds only whether native attributes are passed through |
 | `@see` | The Storybook title. Write it in the form ``@see Storybook `Action/Button` `` |
 
 `<Component>Props` itself carries a `{@link}` to its component, and a constant for a value set enumerates when to use each value.

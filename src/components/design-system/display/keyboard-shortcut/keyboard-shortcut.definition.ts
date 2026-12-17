@@ -50,8 +50,7 @@ export type ShortcutPlatform = (typeof SHORTCUT_PLATFORM)[keyof typeof SHORTCUT_
  * 修飾キーをプラットフォームごとの表記へ引く表。
  *
  * @remarks
- * ここに無いキーは受け取った文字列をそのまま表示する。`K` や `Enter` のように表記が変わらない
- * キーを列挙しないのは、増やし続ける表を持たないためである。
+ * ここに無いキー（`K` や `Enter` など）は受け取った文字列をそのまま表示する。
  */
 export const SHORTCUT_MODIFIER_LABEL: Readonly<
   Record<ShortcutPlatform, Readonly<Record<ShortcutModifier, string>>>
@@ -83,12 +82,9 @@ function isShortcutModifier(key: string): key is ShortcutModifier {
 /**
  * キー 1 つを、そのプラットフォームで表示する文字列へ変換する。
  *
- * @remarks
- * {@link SHORTCUT_MODIFIER} に無いキーは受け取った文字列をそのまま返す。
- *
  * @param key - 表示するキー。
  * @param platform - 表記を引くプラットフォーム。
- * @returns そのプラットフォームで表示する文字列。
+ * @returns 修飾キーであればそのプラットフォームでの表記、それ以外は `key` をそのまま。
  */
 export function shortcutKeyLabel(key: string, platform: ShortcutPlatform): string {
   return isShortcutModifier(key) ? SHORTCUT_MODIFIER_LABEL[platform][key] : key;

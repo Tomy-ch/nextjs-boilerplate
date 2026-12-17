@@ -59,15 +59,14 @@ export type SegmentedInputSlotProps = ComponentProps<"div"> & {
  *
  * @remarks
  * 実体は 1 本の `input` で、桁の見た目は {@link SegmentedInputSlot} が描く。桁間の focus 移動・
- * 貼り付け・削除の巻き戻しを引き受けるため hydration が必要な client island であり、Server
- * Component からは直接 render できない。
+ * 貼り付け・削除の巻き戻しを引き受けるため hydration が必要な client island である。
  *
  * `maxLength` で桁数を決める。子には {@link SegmentedInputGroup} と {@link SegmentedInputSlot} を、
  * 桁数と同じ数だけ並べる。数が食い違うと、入力できるのに描かれない桁が生まれる。
  *
  * **用途はこの component が決めない。** 確認コード、暗証番号、二要素認証、招待コード、ライセンス
  * キーなど、長さが決まっていて桁の区切りに意味がある入力すべてに使う。用途ごとの差は次の四つで
- * 与える。互いに独立した軸なので、まとめた「用途」の値は持たない。
+ * 与える。
  *
  * - `pattern` — 受け付ける文字種。`SEGMENTED_INPUT_PATTERN` の値を渡す
  * - `autoComplete` — 補完の手掛かり。SMS やメールで配信されるコードのときだけ `one-time-code` に
@@ -110,8 +109,6 @@ export type SegmentedInputSlotProps = ComponentProps<"div"> & {
  * </SegmentedInput>
  * ```
  *
- * @param props - 実体の `input` へ渡る属性と `containerClassName` / `mask` / `maskChar`。
- *   `maxLength` は必須。
  * @see Storybook `Form/SegmentedInput`
  */
 export function SegmentedInput({
@@ -143,7 +140,6 @@ export function SegmentedInput({
  * 桁の枠は隣と接して描かれ、区画の両端だけが丸くなる。`3` 桁ずつなど、読み上げやすい単位で
  * {@link SegmentedInputSlot} を包む。
  *
- * @param props - native `div` 属性。
  * @see Storybook `Form/SegmentedInput`
  */
 export function SegmentedInputGroup({ className, ...props }: ComponentProps<"div">) {
@@ -167,7 +163,6 @@ export function SegmentedInputGroup({ className, ...props }: ComponentProps<"div
  *
  * {@link SegmentedInput} の外に置いた場合は何も映さない空の枠になる。
  *
- * @param props - native `div` 属性と `index` / `mask`。
  * @see Storybook `Form/SegmentedInput`
  */
 export function SegmentedInputSlot({ className, index, mask, ...props }: SegmentedInputSlotProps) {

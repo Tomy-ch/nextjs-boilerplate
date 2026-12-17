@@ -35,7 +35,7 @@
 
 ## 責務境界
 
-SSR first の選定では `△` に当たります。デフォルトは通常の link / button と Server 側で組み立てた内容であり、overlay の開閉・focus 管理・Escape・animation が必要になった場合にこの client island を選びます。開閉状態と focus trap のため hydration が必要で、Server Component からは直接 render できません。内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
+SSR first の選定では `△` に当たります。デフォルトは通常の link / button と Server 側で組み立てた内容であり、overlay の開閉・focus 管理・Escape・animation が必要になった場合にこの client island を選びます。開閉状態と focus trap のため hydration が必要です。内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
 
 開いているあいだは履歴を 1 つ持ち、**戻る操作で自分だけを閉じます**（[0028](../../../../../docs/adr/0028-ui-component-interaction-seam.ja.md)）。積むのは同じ URL の履歴 entry だけで、URL 自体は変わりません。
 

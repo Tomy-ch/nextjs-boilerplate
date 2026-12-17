@@ -40,7 +40,7 @@ If it is saved and still there the next time it is opened, use `Switch`; if it o
 
 It does not own how the toggled result is saved or how it reverts on failure. The caller handles them through `checked` / `onCheckedChange`. It has no label either, so associate what the setting is with `Label` or similar.
 
-It cannot be rendered directly from a Server Component. Radix sets `role="switch"`.
+Radix sets `role="switch"`.
 
 The vendor is currently Radix, but the public API contains no vendor name.
 

@@ -14,7 +14,6 @@ import {
 } from "./multi-select-client";
 
 beforeAll(() => {
-  // Popover が使う表示位置・寸法計測の API を jsdom が持たないため、ここで補う。
   Element.prototype.scrollIntoView = vi.fn();
   globalThis.ResizeObserver ??= class {
     observe() {}

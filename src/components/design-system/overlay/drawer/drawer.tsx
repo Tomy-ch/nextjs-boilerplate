@@ -11,9 +11,8 @@ import { useOverlayHistory } from "../use-overlay-history";
  * 画面端から引き出し、drag でも閉じられる modal panel の root。
  *
  * @remarks
- * drag の追従と慣性、閉じる判定を browser 側で行うため hydration が必要で、Server Component からは
- * 直接 render できない。内容自体に client runtime が要らない場合は、Server Component で組み立てた
- * 要素を `children` として渡す。
+ * drag の追従と慣性、閉じる判定を browser 側で行うため hydration が必要である。内容自体に client
+ * runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡す。
  *
  * `Sheet` との使い分けは操作方法で決める。drag で閉じる、掴んで動かす、といった touch 前提の操作が
  * 要る場合にこの component を選ぶ。pointer と keyboard だけで完結し、固定された面を出せば足りる
@@ -23,8 +22,7 @@ import { useOverlayHistory } from "../use-overlay-history";
  * 内部で開閉を持つ経路がすべて塞がるため、この指定をする場合は `open` / `onOpenChange` で
  * 呼び出し元が開閉を制御し、閉じる条件を自分で決める。
  *
- * @param props - vaul `Drawer.Root` の props。`direction` で引き出す方向、`open` / `onOpenChange`
- *   で開閉を制御できる。
+ * `direction` で引き出す方向、`open` / `onOpenChange` で開閉を制御できる。
  *
  * @see Storybook `Overlay/Drawer`
  */
@@ -53,8 +51,6 @@ function Drawer({
  * 既定では `button` を render する。`Button` や link を trigger にする場合は `asChild` を指定して
  * 単一の子要素へ合成する。
  *
- * @param props - vaul `Drawer.Trigger` の props。
- *
  * @see Storybook `Overlay/Drawer`
  */
 function DrawerTrigger({ ...props }: ComponentProps<typeof DrawerPrimitive.Trigger>) {
@@ -66,8 +62,6 @@ function DrawerTrigger({ ...props }: ComponentProps<typeof DrawerPrimitive.Trigg
  *
  * @remarks
  * `DrawerContent` が内部で使うため、通常は直接指定しない。
- *
- * @param props - vaul `Drawer.Portal` の props。
  *
  * @see Storybook `Overlay/Drawer`
  */
@@ -85,8 +79,6 @@ function DrawerPortal({ ...props }: ComponentProps<typeof DrawerPrimitive.Portal
  * `Drawer` に `dismissible={false}` を指定した場合、この操作でも閉じない（{@link Drawer} の
  * `dismissible` を参照）。
  *
- * @param props - vaul `Drawer.Close` の props。
- *
  * @see Storybook `Overlay/Drawer`
  */
 function DrawerClose({ ...props }: ComponentProps<typeof DrawerPrimitive.Close>) {
@@ -98,8 +90,6 @@ function DrawerClose({ ...props }: ComponentProps<typeof DrawerPrimitive.Close>)
  *
  * @remarks
  * `DrawerContent` が内部で描画するため、通常は直接指定しない。
- *
- * @param props - vaul `Drawer.Overlay` の props。
  *
  * @see Storybook `Overlay/Drawer`
  */
@@ -130,8 +120,6 @@ function DrawerOverlay({ className, ...props }: ComponentProps<typeof DrawerPrim
  * 内容が高さを超える場合のスクロールは持たない。必要な場合は呼び出し元が `className` で overflow を
  * 指定する。drag と内容のスクロールは競合しうるため、スクロールする領域を作るときは実機で操作を
  * 確認する。
- *
- * @param props - vaul `Drawer.Content` の props。
  *
  * @see Storybook `Overlay/Drawer`
  */
@@ -172,8 +160,6 @@ function DrawerContent({
  * @remarks
  * `top` / `bottom` では小さい viewport で中央寄せになり、`md` 以上で左寄せへ戻る。
  *
- * @param props - native `div` 属性。
- *
  * @see Storybook `Overlay/Drawer`
  */
 function DrawerHeader({ className, ...props }: ComponentProps<"div">) {
@@ -196,8 +182,6 @@ function DrawerHeader({ className, ...props }: ComponentProps<"div">) {
  * 配置だけを担い、操作そのものは持たない。閉じる操作は `DrawerClose` を `Button` へ合成して
  * 呼び出し元が置く。`mt-auto` により、内容が短いときは drawer の下端へ寄る。
  *
- * @param props - native `div` 属性。
- *
  * @see Storybook `Overlay/Drawer`
  */
 function DrawerFooter({ className, ...props }: ComponentProps<"div">) {
@@ -216,8 +200,6 @@ function DrawerFooter({ className, ...props }: ComponentProps<"div">) {
  * @remarks
  * `aria-labelledby` は自動で結び付くため、`id` を手で振る必要はない。
  *
- * @param props - vaul `Drawer.Title` の props。
- *
  * @see Storybook `Overlay/Drawer`
  */
 function DrawerTitle({ className, ...props }: ComponentProps<typeof DrawerPrimitive.Title>) {
@@ -235,8 +217,6 @@ function DrawerTitle({ className, ...props }: ComponentProps<typeof DrawerPrimit
  *
  * @remarks
  * `aria-describedby` は自動で結び付く。
- *
- * @param props - vaul `Drawer.Description` の props。
  *
  * @see Storybook `Overlay/Drawer`
  */

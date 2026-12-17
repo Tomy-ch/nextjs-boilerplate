@@ -29,7 +29,7 @@ When the selection is sent as a form value or put in the URL, use `ToggleGroupNa
 
 ## Responsibility Boundaries
 
-In the SSR-first selection it is the exception to `○`. The default is `ToggleGroupNative`; choose this one when an immediate switch that goes neither into the URL nor into a form is needed. It needs hydration and cannot be rendered directly from a Server Component.
+In the SSR-first selection it is the exception to `○`. The default is `ToggleGroupNative`; choose this one when an immediate switch that goes neither into the URL nor into a form is needed. It needs hydration.
 
 Passing `value` makes it a controlled component and `defaultValue` an uncontrolled one. It holds no saving of the selection, reflection in the URL or submission.
 

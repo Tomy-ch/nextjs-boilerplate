@@ -24,16 +24,15 @@ export type SurfacePortalBridgeProps = {
  * （[`tokens/README.md`](../../../../../tokens/README.md#where-the-attribute-goes-must-contain-the-portal)）。
  * この component はその出口にも同じ系統を載せます。
  *
- * **本文の側の属性を置き換えるものではありません。** 本文は server が描いた時点で正しい系統を
- * 持ち、初回の描画に切り替わりが現れません。ここが受け持つのは、**hydration より前には存在
- * し得ない** overlay の中身だけです —— overlay はいずれも操作で開くもので、開けるのは
- * hydration の後だからです。
+ * **本文の側の属性を置き換えるものではありません。** 受け持つのは Portal で `body` 直下へ出る
+ * overlay の中身だけで、本文の系統は server が描く時点で決まります（`README.md`）。
  *
  * **外れるときに消します。** 系統を持つ部分木から出ても `body` に残ると、次に開いた overlay が
  * 前の画面の系統で描かれます。
  *
  * **消すのは自分が置いた値だけです。** `body` の属性を書くのはここだけとは限らないため
- * （`README.md`）、無条件に消すと直前に別の書き手が置いた値まで落とします。
+ * （Storybook の preview globals も同じ属性を置く。`README.md`）、無条件に消すと直前に別の
+ * 書き手が置いた値まで落とします。
  *
  * @example
  * ```tsx
@@ -43,7 +42,6 @@ export type SurfacePortalBridgeProps = {
  * </div>
  * ```
  *
- * @param props - 部分木が名乗っている系統。
  * @see Storybook `Foundation/Surface`
  */
 export function SurfacePortalBridge({ surface }: SurfacePortalBridgeProps): null {
@@ -51,8 +49,6 @@ export function SurfacePortalBridge({ surface }: SurfacePortalBridgeProps): null
     document.body.setAttribute(SURFACE_ATTRIBUTE, surface);
 
     return () => {
-      // React は 1 つのコミットの中で後始末を新しい effect よりも先に走らせるため、この時点で
-      // 既に別の書き手が値を置き直している場合がある。
       if (document.body.getAttribute(SURFACE_ATTRIBUTE) === surface) {
         document.body.removeAttribute(SURFACE_ATTRIBUTE);
       }

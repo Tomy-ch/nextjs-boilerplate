@@ -26,7 +26,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 既定。比率を指定しない場合は画像本来の比率で表示する。 */
+/** 既定。比率を指定しない場合は `STANDARD`（4:3）の枠で表示する。 */
 export const Default: Story = {};
 
 /** 比率を固定する場合。枠が先に確保されるため、読み込み後にレイアウトが動かない。 */

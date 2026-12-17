@@ -23,8 +23,7 @@ export type ScrollAreaProps = ComponentProps<"section"> & {
  * 画面全体のスクロールで足りる場合は使わない。局所スクロールは、周囲の内容が視界に留まることに
  * 意味がある場合にだけ選ぶ。
  *
- * スクロールできる領域は keyboard だけで操作する利用者も到達できる必要があるため、`tabIndex` を
- * `0` にしている。要素は `section` で、`aria-label` か `aria-labelledby` を与えると `region` として
+ * `tabIndex` は `0` で、外すと keyboard だけでは到達できなくなる。要素は `section` で、`aria-label` か `aria-labelledby` を与えると `region` として
  * 公開される。**アクセシブルな名前は必ず与える**。名前がないと `section` は landmark にならず、
  * focus したときに何の領域へ入ったのか判らない。
  *
@@ -35,10 +34,7 @@ export type ScrollAreaProps = ComponentProps<"section"> & {
  * 既定ではスクロールを親へ連鎖させない（`overscroll-contain`）。下層と独立した面として重なる領域を
  * 想定した既定なので、本文の流れに置く領域は `className` に `overscroll-auto` を渡して連鎖させる。
  *
- * scrollbar は browser と OS が描画するため、見た目は環境で異なる。統一した scrollbar が要件に
- * なった場合は、client island の scroll area を別途追加する。
- *
- * @param props - native `section` 属性。`aria-label` または `aria-labelledby` は必須。
+ * scrollbar は browser と OS が描画するため、見た目は環境で異なる。
  *
  * @see Storybook `Container/ScrollArea`
  */

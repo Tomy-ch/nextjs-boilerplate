@@ -33,7 +33,8 @@ export function alignSlideToStart(container: Element, target: Element): void {
  * 位置には使えません。
  *
  * 判定は領域との重なり幅で行い、同点（送っている途中に 2 枚が同じだけ見えている状態）は DOM 順で
- * 先を取ります。追従表示を担う `CarouselThumbnails` の割合による判定と同じ結果になります。
+ * 先を取ります。追従表示を担う `CarouselThumbnails` の割合による判定とは、slide の幅が揃っていれば
+ * 同じ結果になります。
  *
  * @param container - slide を並べている、横スクロールする領域
  * @returns 最も見えている slide の 0 起点の位置

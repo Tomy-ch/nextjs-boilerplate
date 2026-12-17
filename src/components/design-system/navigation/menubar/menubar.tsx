@@ -21,10 +21,9 @@ import { MENUBAR_ITEM_VARIANT, type MenubarItemVariant } from "./menubar.definit
  * menubar の本体であり、`DropdownMenu` を横に並べても代わりにはならない。
  *
  * 開閉・roving focus・型入力による項目移動・Escape・外側クリックを browser 側で行うため
- * hydration が必要で、Server Component からは直接 render できない。項目の内容自体に
- * client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡す。
+ * hydration が必要である。項目の内容自体に client runtime が要らない場合は、Server Component で
+ * 組み立てた要素を `children` として渡す。
  *
- * @remarks
  * 同じ画面に menubar が複数ある場合は、`aria-label` でそれぞれを区別する。
  *
  * @example
@@ -38,9 +37,6 @@ import { MENUBAR_ITEM_VARIANT, type MenubarItemVariant } from "./menubar.definit
  *   </MenubarMenu>
  * </Menubar>
  * ```
- *
- * @param props - Radix `Menubar.Root` の props。`value` / `defaultValue` / `onValueChange` で
- *   開いている menu を制御でき、`loop` で端から端への移動を繋げる。
  *
  * @see Storybook `Navigation/Menubar`
  */
@@ -64,9 +60,6 @@ function Menubar({ className, ...props }: ComponentProps<typeof MenubarPrimitive
  * `MenubarTrigger` と `MenubarContent` を子に置く。`Menubar` の直下に並べた順が、そのまま
  * 左右キーで移動する順になる。
  *
- * @param props - Radix `Menubar.Menu` の props。`value` を与えると、root 側から
- *   この menu を開いた状態として指定できる。
- *
  * @see Storybook `Navigation/Menubar`
  */
 function MenubarMenu({ ...props }: ComponentProps<typeof MenubarPrimitive.Menu>) {
@@ -79,8 +72,6 @@ function MenubarMenu({ ...props }: ComponentProps<typeof MenubarPrimitive.Menu>)
  * @remarks
  * 見た目の区切り線は引かない。線が必要な場合は `MenubarSeparator` を併せて置く。群に名前を
  * 与える場合は `MenubarLabel` を先頭に置く。
- *
- * @param props - Radix `Menubar.Group` の props。
  *
  * @see Storybook `Navigation/Menubar`
  */
@@ -95,8 +86,6 @@ function MenubarGroup({ ...props }: ComponentProps<typeof MenubarPrimitive.Group
  * `MenubarContent` は内部で Portal を通すため、通常は明示的に置く必要がない。描画先の
  * container を差し替える場合だけ使う。
  *
- * @param props - Radix `Menubar.Portal` の props。`container` で描画先を指定する。
- *
  * @see Storybook `Navigation/Menubar`
  */
 function MenubarPortal({ ...props }: ComponentProps<typeof MenubarPrimitive.Portal>) {
@@ -109,8 +98,6 @@ function MenubarPortal({ ...props }: ComponentProps<typeof MenubarPrimitive.Port
  * @remarks
  * `MenubarRadioItem` を子に置き、`value` と `onValueChange` で選択値を扱う。選択は即座に
  * 反映されるため、確定操作を挟みたい場合は menu ではなく form を使う。
- *
- * @param props - Radix `Menubar.RadioGroup` の props。
  *
  * @see Storybook `Navigation/Menubar`
  */
@@ -127,8 +114,6 @@ function MenubarRadioGroup({ ...props }: ComponentProps<typeof MenubarPrimitive.
  *
  * 別の menu が開いている間は、hover するだけでこの menu へ切り替わる。単独で操作を実行する
  * button として使ってはならない。
- *
- * @param props - Radix `Menubar.Trigger` の props。`disabled` でこの menu だけを無効にできる。
  *
  * @see Storybook `Navigation/Menubar`
  */
@@ -155,8 +140,7 @@ function MenubarTrigger({ className, ...props }: ComponentProps<typeof MenubarPr
  *
  * 面はページ内容の上へ重なるため不透明である必要がある。
  *
- * @param props - Radix `Menubar.Content` の props。既定では trigger の左端へ寄せて開く。
- *   `align` / `alignOffset` / `sideOffset` で位置を調整する。
+ * 既定では trigger の左端へ寄せて開く。`align` / `alignOffset` / `sideOffset` で位置を調整する。
  *
  * @see Storybook `Navigation/Menubar`
  */
@@ -192,12 +176,10 @@ function MenubarContent({
  * 既定動作を止める。
  *
  * `variant` に {@link MENUBAR_ITEM_VARIANT} の `destructive` を指定すると、取り消せない操作で
- * あることを配色で示す。確認が必要な操作は、選択後に `AlertDialog` を開いて確定させる。
+ * あることを配色で示す。
  *
  * `inset` は、同じ menu 内に checkbox / radio 項目があるときに左端の余白を揃えるための表示
  * 指定であり、意味論は変えない。
- *
- * @param props - Radix `Menubar.Item` の props と、表示用の props。
  *
  * @see Storybook `Navigation/Menubar`
  */
@@ -235,10 +217,8 @@ function MenubarItem({
  *
  * @remarks
  * `role="menuitemcheckbox"` として選択状態が読み上げられる。左端の check は表示用であり、状態
- * そのものは `checked` が表す。確定操作を挟みたい場合の判断は {@link MenubarRadioGroup} と同じ。
- *
- * @param props - Radix `Menubar.CheckboxItem` の props。`checked` と `onCheckedChange` で
- *   状態を扱う。
+ * そのものは `checked` が表す。選択は即座に反映されるため、確定操作を挟みたい場合は menu では
+ * なく form を使う。
  *
  * @see Storybook `Navigation/Menubar`
  */
@@ -275,8 +255,6 @@ function MenubarCheckboxItem({
  * `role="menuitemradio"` として選択状態が読み上げられる。`MenubarRadioGroup` の子に置き、群の
  * `value` と一致する項目が選択状態になる。
  *
- * @param props - Radix `Menubar.RadioItem` の props。`value` で項目を識別する。
- *
  * @see Storybook `Navigation/Menubar`
  */
 function MenubarRadioItem({
@@ -310,8 +288,6 @@ function MenubarRadioItem({
  * それ自体は選択できない。項目の並びが何の集まりかを示す場合に、menu の先頭または
  * `MenubarGroup` の先頭へ置く。
  *
- * @param props - Radix `Menubar.Label` の props と、表示用の props。
- *
  * @see Storybook `Navigation/Menubar`
  */
 function MenubarLabel({
@@ -338,8 +314,6 @@ function MenubarLabel({
  * @remarks
  * 装飾であり、支援技術には項目として扱われない。群の意味を伝える必要がある場合は
  * `MenubarLabel` を使う。
- *
- * @param props - Radix `Menubar.Separator` の props。
  *
  * @see Storybook `Navigation/Menubar`
  */
@@ -374,8 +348,6 @@ function MenubarSeparator({
  * </MenubarShortcut>
  * ```
  *
- * @param props - native `kbd` 属性。
- *
  * @see Storybook `Navigation/Menubar`
  */
 function MenubarShortcut({ className, ...props }: ComponentProps<"kbd">) {
@@ -395,8 +367,6 @@ function MenubarShortcut({ className, ...props }: ComponentProps<"kbd">) {
  * `MenubarSubTrigger` と `MenubarSubContent` を子に置く。階層を深くするほど pointer の移動が
  * 難しくなるため、入れ子は一段に留め、それ以上の分岐が必要なら別の画面か `Dialog` を使う。
  *
- * @param props - Radix `Menubar.Sub` の props。
- *
  * @see Storybook `Navigation/Menubar`
  */
 function MenubarSub({ ...props }: ComponentProps<typeof MenubarPrimitive.Sub>) {
@@ -409,8 +379,6 @@ function MenubarSub({ ...props }: ComponentProps<typeof MenubarPrimitive.Sub>) {
  * @remarks
  * 右端に開く向きを示す装飾のアイコンを伴う。項目自体は操作を実行せず、`MenubarSubContent` を
  * 開くだけである。
- *
- * @param props - Radix `Menubar.SubTrigger` の props と、表示用の props。
  *
  * @see Storybook `Navigation/Menubar`
  */
@@ -445,8 +413,6 @@ function MenubarSubTrigger({
  * @remarks
  * `MenubarSubTrigger` の隣へ開き、収まらない場合は自動で向きを変える。面が不透明である理由は
  * {@link MenubarContent} と同じ。
- *
- * @param props - Radix `Menubar.SubContent` の props。
  *
  * @see Storybook `Navigation/Menubar`
  */

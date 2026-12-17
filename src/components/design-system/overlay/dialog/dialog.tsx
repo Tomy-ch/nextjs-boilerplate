@@ -13,15 +13,15 @@ import { useOverlayHistory } from "../use-overlay-history";
  * 内容の補助表示や通常の編集操作を、画面を覆う modal として開く client island root。
  *
  * @remarks
- * 開閉状態・focus trap・Escape・背面の inert 化を browser 側で行うため hydration が必要で、
- * Server Component からは直接 render できない。内容自体に client runtime が要らない場合は、
- * Server Component で組み立てた要素を `children` として渡す。
+ * 開閉状態・focus trap・Escape・背面の inert 化を browser 側で行うため hydration が必要である。
+ * 内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として
+ * 渡す。
  *
  * 退会・削除のような取り消せない操作の確認には使わない。その用途は専用の意味論
  * (`role="alertdialog"`) を持つ `AlertDialog` を使う。
  *
- * @param props - Radix `Dialog.Root` の props。`open` / `defaultOpen` / `onOpenChange` で
- *   開閉を制御でき、省略時は trigger と close の操作だけで開閉する。
+ * `open` / `defaultOpen` / `onOpenChange` で開閉を制御でき、省略時は trigger と close の操作だけで
+ * 開閉する。
  *
  * @see Storybook `Overlay/Dialog`
  */
@@ -50,8 +50,6 @@ function Dialog({
  * 既定では `button` を render する。`Button` や link を trigger にする場合は `asChild` を
  * 指定して単一の子要素へ合成する。
  *
- * @param props - Radix `Dialog.Trigger` の props。
- *
  * @see Storybook `Overlay/Dialog`
  */
 function DialogTrigger({ ...props }: ComponentProps<typeof DialogPrimitive.Trigger>) {
@@ -64,8 +62,6 @@ function DialogTrigger({ ...props }: ComponentProps<typeof DialogPrimitive.Trigg
  * @remarks
  * `DialogContent` が内部で使うため、通常は直接指定しない。描画先の container を差し替える
  * 場合だけ使う。
- *
- * @param props - Radix `Dialog.Portal` の props。
  *
  * @see Storybook `Overlay/Dialog`
  */
@@ -80,8 +76,6 @@ function DialogPortal({ ...props }: ComponentProps<typeof DialogPrimitive.Portal
  * footer の「キャンセル」や「閉じる」など、内容側に置く閉じる操作へ使う。`Button` を使う
  * 場合は `asChild` で合成する。右上の閉じる操作は `DialogContent` が既定で描画する。
  *
- * @param props - Radix `Dialog.Close` の props。
- *
  * @see Storybook `Overlay/Dialog`
  */
 function DialogClose({ ...props }: ComponentProps<typeof DialogPrimitive.Close>) {
@@ -93,8 +87,6 @@ function DialogClose({ ...props }: ComponentProps<typeof DialogPrimitive.Close>)
  *
  * @remarks
  * `DialogContent` が内部で描画するため、通常は直接指定しない。
- *
- * @param props - Radix `Dialog.Overlay` の props。
  *
  * @see Storybook `Overlay/Dialog`
  */
@@ -119,14 +111,11 @@ function DialogOverlay({ className, ...props }: ComponentProps<typeof DialogPrim
  * 必ず子に置く。説明が要る場合は `DialogDescription` を添え、不要な場合は
  * `aria-describedby={undefined}` を明示する。どちらも無いと Radix が警告する。
  *
- * 背景は `bg-background`、境界は `border-border` を使う。面が透明だと背後の内容と重なって
- * 可読性と contrast を失う。
+ * 面は不透明に保つ。ページ内容の上へ重ねるため、透明だと背後の文字と重なって可読性と contrast を
+ * 失う。
  *
  * 閉じると、開いたときに focus があった要素へ focus を戻す（消えていれば、focus を受けられる最も
  * 近い祖先へ）。`onCloseAutoFocus` で `preventDefault()` すれば、戻し先は呼び出し側が決める。
- *
- * @param props - Radix `Dialog.Content` の props。`showCloseButton` を `false` にすると右上の
- *   閉じる操作を描画しない。閉じる手段を内容側で用意する場合だけ使う。
  *
  * @see Storybook `Overlay/Dialog`
  */
@@ -138,7 +127,11 @@ function DialogContent({
   onOpenAutoFocus,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & {
-  /** @defaultValue true */
+  /**
+   * 右上の閉じる操作を描画するか。`false` にする場合は、閉じる手段を内容側で用意する。
+   *
+   * @defaultValue true
+   */
   showCloseButton?: boolean;
 }) {
   const focusReturn = useFocusReturn({ onCloseAutoFocus, onOpenAutoFocus });
@@ -174,8 +167,6 @@ function DialogContent({
 /**
  * title と説明をまとめる領域。
  *
- * @param props - native `div` 属性。
- *
  * @see Storybook `Overlay/Dialog`
  */
 function DialogHeader({ className, ...props }: ComponentProps<"div">) {
@@ -195,8 +186,6 @@ function DialogHeader({ className, ...props }: ComponentProps<"div">) {
  * 配置だけを担い、操作そのものは持たない。閉じる操作は `DialogClose` を `Button` へ合成して
  * 呼び出し元が置く。
  *
- * @param props - native `div` 属性。
- *
  * @see Storybook `Overlay/Dialog`
  */
 function DialogFooter({ className, ...props }: ComponentProps<"div">) {
@@ -215,8 +204,6 @@ function DialogFooter({ className, ...props }: ComponentProps<"div">) {
  * @remarks
  * Radix が `aria-labelledby` を自動で結び付けるため、`id` を手で振る必要はない。
  *
- * @param props - Radix `Dialog.Title` の props。
- *
  * @see Storybook `Overlay/Dialog`
  */
 function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
@@ -234,8 +221,6 @@ function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimit
  *
  * @remarks
  * Radix が `aria-describedby` を自動で結び付ける。
- *
- * @param props - Radix `Dialog.Description` の props。
  *
  * @see Storybook `Overlay/Dialog`
  */

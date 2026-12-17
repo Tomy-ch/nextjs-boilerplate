@@ -9,7 +9,6 @@ export type TextareaProps = ComponentProps<"textarea">;
  * 複数行の値を受け取る、native `textarea` の見た目を統一する基礎部品。
  *
  * @remarks
- * `name`、`value`、`defaultValue`、`rows`、`required` などの native 属性はそのまま渡せる。
  * `<form action>` と組み合わせる場合は、送信する値を識別するため `name` を指定する。
  *
  * 入力項目の意味を利用者へ伝える `label`、説明文、検証エラーはこの部品の責務ではない。
@@ -27,7 +26,6 @@ export type TextareaProps = ComponentProps<"textarea">;
  * <Textarea aria-invalid={hasError} aria-describedby="note-error" name="note" />
  * ```
  *
- * @param props - native `textarea` 属性。`className` は既定の見た目へ追加・上書きできる。
  * @see Storybook `Form/Textarea`
  */
 export function Textarea({ className, ...props }: TextareaProps) {

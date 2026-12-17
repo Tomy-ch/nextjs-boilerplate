@@ -22,7 +22,7 @@ Do not use it for content that includes actions — use `Popover` — nor for a 
 
 ## Responsibility Boundaries
 
-In the SSR-first selection it is rated `△`. The default is static supplementary text, the `title` attribute, focus-aware CSS, and an explicit details link; choose this client island when position calculation, display delay or hover interaction become necessary. It needs hydration to compute the position and control the delay, and cannot be rendered directly from a Server Component. When the content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
+In the SSR-first selection it is rated `△`. The default is static supplementary text, the `title` attribute, focus-aware CSS, and an explicit details link; choose this client island when position calculation, display delay or hover interaction become necessary. It needs hydration to compute the position and control the delay. When the content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
 
 It does not own the text it displays, fetching, or business decisions. Where to mount `TooltipProvider` is also the feature's decision. Mount it once, outside the screen that uses tooltips, and do not nest one per `Tooltip`. Splitting the Provider loses the continuity that skips the delay when moving between triggers.
 

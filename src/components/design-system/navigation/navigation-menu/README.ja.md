@@ -34,7 +34,7 @@ PC の header で、カテゴリなど階層のあるサイト遷移を提供す
 
 ## 責務境界
 
-開閉・hover 遅延・focus 移動のため hydration が必要な client island です。Server Component から直接 render できません。
+開閉・hover 遅延・focus 移動のため hydration が必要な client island です。
 
 遷移先の決定、現在地の判定、権限による項目の出し分けは持ちません。現在地を示す場合は `NavigationMenuLink` に `active` を渡すと `aria-current="page"` が付きます。
 

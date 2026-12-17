@@ -33,8 +33,8 @@ export type ProgressClientProps = Omit<
  * 依存せず見た目を揃えられる。値が変わると幅の変化が CSS transition で補間されるため、送信量の
  * 計測値のように短い間隔で更新される進捗に向く。`prefers-reduced-motion` 時は補間しない。
  *
- * hydration が必要で、Server Component からは直接 render できない。値の保持と更新は呼び出し元の
- * client island が持ち、この component は state も timer も購読も持たない。URL や Server 側で
+ * hydration が必要である。値の保持と更新は呼び出し元の client island が持ち、この component は
+ * state も timer も購読も持たない。URL や Server 側で
  * 確定した進捗を表示するだけなら `ProgressNative` を使う。骨格を見せるだけでよい待機には
  * `Skeleton` を使う。
  *
@@ -45,8 +45,6 @@ export type ProgressClientProps = Omit<
  *
  * 完了時期が不明な進捗（indeterminate）は扱わない。待機の表現は `Skeleton` / `Shimmer` が担う
  * ため、進捗部品は値の判っている進捗だけを引き受ける。
- *
- * @param props - Radix `Progress.Root` の props と、進捗の値および進捗部分の class。
  *
  * @see Storybook `Status/ProgressClient`
  */

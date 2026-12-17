@@ -37,15 +37,15 @@ const sheetContentVariants = cva(
  * 画面端から現れる modal パネルとして、補助的な navigation や絞り込み面を開く client island root。
  *
  * @remarks
- * 開閉状態・focus trap・Escape・背面の inert 化を browser 側で行うため hydration が必要で、
- * Server Component からは直接 render できない。内容自体に client runtime が要らない場合は、
- * Server Component で組み立てた要素を `children` として渡す。
+ * 開閉状態・focus trap・Escape・背面の inert 化を browser 側で行うため hydration が必要である。
+ * 内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として
+ * 渡す。
  *
  * 画面中央へ内容を集めて注視させる場合は `Dialog`、取り消せない操作の確認には専用の意味論
  * (`role="alertdialog"`) を持つ `AlertDialog` を使う。
  *
- * @param props - Radix `Dialog.Root` の props。`open` / `defaultOpen` / `onOpenChange` で開閉を
- *   制御でき、省略時は trigger と close の操作だけで開閉する。
+ * `open` / `defaultOpen` / `onOpenChange` で開閉を制御でき、省略時は trigger と close の操作だけで
+ * 開閉する。
  *
  * @see Storybook `Overlay/Sheet`
  */
@@ -74,8 +74,6 @@ function Sheet({
  * 既定では `button` を render する。`Button` や link を trigger にする場合は `asChild` を指定して
  * 単一の子要素へ合成する。
  *
- * @param props - Radix `Dialog.Trigger` の props。
- *
  * @see Storybook `Overlay/Sheet`
  */
 function SheetTrigger({ ...props }: ComponentProps<typeof SheetPrimitive.Trigger>) {
@@ -88,8 +86,6 @@ function SheetTrigger({ ...props }: ComponentProps<typeof SheetPrimitive.Trigger
  * @remarks
  * footer の「キャンセル」や、内容側に置く任意の閉じる操作へ使う。`Button` を使う場合は `asChild`
  * で合成する。右上の閉じる操作は `SheetContent` が既定で描画する。
- *
- * @param props - Radix `Dialog.Close` の props。
  *
  * @see Storybook `Overlay/Sheet`
  */
@@ -104,8 +100,6 @@ function SheetClose({ ...props }: ComponentProps<typeof SheetPrimitive.Close>) {
  * `SheetContent` が内部で使うため、通常は直接指定しない。描画先の container を差し替える場合だけ
  * 使う。
  *
- * @param props - Radix `Dialog.Portal` の props。
- *
  * @see Storybook `Overlay/Sheet`
  */
 function SheetPortal({ ...props }: ComponentProps<typeof SheetPrimitive.Portal>) {
@@ -117,8 +111,6 @@ function SheetPortal({ ...props }: ComponentProps<typeof SheetPrimitive.Portal>)
  *
  * @remarks
  * `SheetContent` が内部で描画するため、通常は直接指定しない。
- *
- * @param props - Radix `Dialog.Overlay` の props。
  *
  * @see Storybook `Overlay/Sheet`
  */
@@ -171,8 +163,6 @@ type SheetContentProps = ComponentProps<typeof SheetPrimitive.Content> &
  * 閉じると、開いたときに focus があった要素へ focus を戻す（消えていれば、focus を受けられる最も
  * 近い祖先へ）。`onCloseAutoFocus` で `preventDefault()` すれば、戻し先は呼び出し側が決める。
  *
- * @param props - Radix `Dialog.Content` の props に `side` と `showCloseButton` を加えたもの。
- *
  * @see Storybook `Overlay/Sheet`
  */
 function SheetContent({
@@ -214,8 +204,6 @@ function SheetContent({
 /**
  * title と説明をまとめる領域。
  *
- * @param props - native `div` 属性。
- *
  * @see Storybook `Overlay/Sheet`
  */
 function SheetHeader({ className, ...props }: ComponentProps<"div">) {
@@ -234,8 +222,6 @@ function SheetHeader({ className, ...props }: ComponentProps<"div">) {
  * @remarks
  * 配置だけを担い、操作そのものは持たない。閉じる操作は `SheetClose` を `Button` へ合成して
  * 呼び出し元が置く。`mt-auto` により、内容が短いときは sheet の下端へ寄る。
- *
- * @param props - native `div` 属性。
  *
  * @see Storybook `Overlay/Sheet`
  */
@@ -256,8 +242,6 @@ function SheetFooter({ className, ...props }: ComponentProps<"div">) {
  * Radix が `aria-labelledby` を自動で結び付けるため、`id` を手で振る必要はない。既定では `h2` を
  * render する。見出しの階層を合わせる必要がある場合は `asChild` で別の heading 要素へ合成する。
  *
- * @param props - Radix `Dialog.Title` の props。
- *
  * @see Storybook `Overlay/Sheet`
  */
 function SheetTitle({ className, ...props }: ComponentProps<typeof SheetPrimitive.Title>) {
@@ -275,8 +259,6 @@ function SheetTitle({ className, ...props }: ComponentProps<typeof SheetPrimitiv
  *
  * @remarks
  * Radix が `aria-describedby` を自動で結び付ける。
- *
- * @param props - Radix `Dialog.Description` の props。
  *
  * @see Storybook `Overlay/Sheet`
  */

@@ -29,7 +29,7 @@
 
 ## 責務境界
 
-recharts がレンダリングに DOM の実寸を必要とするため hydration が必要な client island です。Server Component からは直接 render できません。
+recharts がレンダリングに DOM の実寸を必要とするため hydration が必要な client island です。
 
 データの取得・集計・並べ替えは持ちません。レンダリングに必要な形へ整えた配列を呼び出し元が渡します。軸の刻みや書式も持たないため、日時や金額の整形は `model/` の formatter を通した値を渡します。
 

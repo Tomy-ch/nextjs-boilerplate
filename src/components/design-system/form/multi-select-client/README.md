@@ -29,7 +29,7 @@ Selects several values at once while keeping the options collapsed. The result a
 
 **It has no required setting.** Hidden inputs are outside constraint validation, so the browser does not validate them even with `required`. Show that the field is required with `Field`, and enforce it in the Server Action or server-side validation.
 
-It needs hydration and cannot be rendered directly from a Server Component.
+It is a client island that needs hydration.
 
 ### Choosing which to use
 

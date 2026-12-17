@@ -28,7 +28,7 @@ Opens a modal panel that slides out from a screen edge and can also be closed by
 
 ## Responsibility Boundaries
 
-It is a client island that needs hydration for following the drag, inertia and deciding when to close. It cannot be rendered directly from a Server Component. When the content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
+It is a client island that needs hydration for following the drag, inertia and deciding when to close. When the content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
 
 While open it holds one history entry, and **the back action closes only itself** ([0028](../../../../../docs/adr/0028-ui-component-interaction-seam.md)). It pushes only a history entry for the same URL; the URL itself does not change.
 

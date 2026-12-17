@@ -104,9 +104,8 @@ const CAROUSEL_STEP_CLASS =
  * 一つ前の slide へ送る、slide の左端に重なる操作。
  *
  * @remarks
- * 送り先を `CarouselContent` の横スクロールだけで表すため hydration が必要な client island であり、
- * Server Component からは直接 render できない。`Carousel` と slide の中身は Server Component の
- * ままで、この操作だけを分けている。
+ * 送り先を `CarouselContent` の横スクロールだけで表すため hydration が必要な client island である。
+ * `Carousel` と slide の中身は Server Component のままで、この操作だけを分けている。
  *
  * markup は `href` を持つ link のままなので、hydration 前でも押せば送れる。ただし fragment 遷移は
  * carousel を画面内へ引き寄せるためにページごとスクロールさせ、履歴も 1 件積む。hydration 後は
@@ -128,7 +127,6 @@ const CAROUSEL_STEP_CLASS =
  * slide ごとに繰り返されるので、枚数が多いと tab 順に同じ操作が並ぶ。`CarouselNav` で keyboard
  * からの送り先を用意している場合は `tabIndex={-1}` を渡して外す。
  *
- * @param props - native `a` 属性。`href` は必須。
  * @see Storybook `Container/Carousel`
  */
 export function CarouselPrevious({
@@ -156,13 +154,12 @@ export function CarouselPrevious({
  * 一つ次の slide へ送る、slide の右端に重なる操作。
  *
  * @remarks
- * hydration の要否、hydration 前後の挙動の差、当たり判定の広さ、半透明の扱い、tab 順の扱いは
+ * hydration の要否、hydration 前後の挙動の差、当たり判定の広さ、tab 順の扱いは
  * {@link CarouselPrevious} と同じである。`href` には一つ次の slide の `id` を渡す。
  * **末尾の slide では要素ごと置かない。**
  *
  * 記号だけを描くため、アクセシブルな名前は `aria-label` が担う。省略時は「次へ」になる。
  *
- * @param props - native `a` 属性。`href` は必須。
  * @see Storybook `Container/Carousel`
  */
 export function CarouselNext({
@@ -200,7 +197,6 @@ export function CarouselNext({
  * する場合は `aria-label` でアクセシブルな名前を与える。** 装飾として `alt=""` の画像だけを置くと、
  * link に名前がなくなる。
  *
- * @param props - native `a` 属性。`href` は必須。
  * @see Storybook `Container/Carousel`
  */
 export function CarouselLink({ className, href, onClick, ...props }: CarouselNavigationProps) {
@@ -237,9 +233,8 @@ export type CarouselThumbnailsProps = ComponentProps<"ul"> & {
  * {@link CarouselLink} だけを置き、中身は文字でも画像でもよい。画像を置く場合は link へ
  * `aria-label` でアクセシブルな名前を与える。
  *
- * 表示中の slide を観測するため hydration が必要な client island であり、Server Component からは
- * 直接 render できない。子は props として受け渡すだけなので、画像は Server Component のまま
- * 出力される。
+ * 表示中の slide を観測するため hydration が必要な client island である。子は props として
+ * 受け渡すだけなので、画像は Server Component のまま出力される。
  *
  * **{@link Carousel} の中に置く。** 観測先は同じ carousel の最初の {@link CarouselContent} であり、
  * 外に置くと追従しない。押した slide へ送る動作は {@link CarouselLink} が単独で担うため、追従が
@@ -256,7 +251,6 @@ export type CarouselThumbnailsProps = ComponentProps<"ul"> & {
  * 何の一覧かを示す `aria-label` を必ず与える。hydration 前は `defaultCurrentId` を指定した場合
  * だけ印が付く。
  *
- * @param props - native `ul` 属性と `defaultCurrentId`。
  * @see Storybook `Container/Carousel`
  */
 export function CarouselThumbnails({

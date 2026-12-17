@@ -44,7 +44,7 @@ hydration の要否が分かれ目です。form 送信と初期表示だけで�
 
 切り替えの結果をどう保存するか、失敗時にどう戻すかは持ちません。`checked` / `onCheckedChange` を通じて呼び出し元が扱います。ラベルも持たないため、何の設定かは `Label` などで関連付けます。
 
-Server Component からは直接 render できません。`role="switch"` は Radix が付与します。
+`role="switch"` は Radix が付与します。
 
 vendor は現在 Radix ですが、公開 API に vendor 名は含めません。
 

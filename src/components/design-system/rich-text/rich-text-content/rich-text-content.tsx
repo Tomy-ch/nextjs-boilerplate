@@ -25,7 +25,6 @@ export type RichTextContentProps = Omit<
  * @remarks
  * 受け取れるのは {@link SanitizedRichText} だけで、HTML 文字列を受け取りません。sanitize を
  * 経ていない値はこの型を構築できないため、この component が未検査の HTML の入口になりません。
- * 描画も HTML 文字列を経由せず、木から React 要素を直接作ります。
  *
  * 書く側の相方は `RichTextEditor` で、この component は表示だけを担います。editor が返した
  * HTML 文字列を検証済みとして扱わず、表示のたびに `SanitizedRichText.from` を通します。
@@ -61,8 +60,6 @@ export type RichTextContentProps = Omit<
  *   <RichTextContent className="typeset-docs" content={SanitizedRichText.from(html)} />
  * </article>
  * ```
- *
- * @param props - `content` のほかは native `div` 属性。
  *
  * @see Storybook `Rich Text/RichTextContent`
  */

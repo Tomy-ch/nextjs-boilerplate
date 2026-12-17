@@ -63,7 +63,7 @@ export type ButtonGroupProps = ComponentProps<"div"> & {
  * 選ばれている状態を示すなら `ToggleGroupNative` / `ToggleGroupClient` を、単に余白を空けて
  * 並べるだけなら `flex` と `gap-*` を使う。
  *
- * まとまりに名前が要るため `aria-label` を渡す。子の大きさは繋がらないので、並べる `Button` の
+ * `role="group"` を持つため、まとまりに名前が要る。`aria-label` を渡す。子の大きさは繋がらないので、並べる `Button` の
  * `size` は揃える。子は `Button` に限らず、`ButtonGroupText`・`Input`・`SelectClient` の trigger も
  * 置ける。
  *
@@ -75,7 +75,6 @@ export type ButtonGroupProps = ComponentProps<"div"> & {
  * </ButtonGroup>
  * ```
  *
- * @param props - native `div` 属性。`role="group"` は既定で付与する。
  * @see Storybook `Action/ButtonGroup`
  */
 export function ButtonGroup({
@@ -119,7 +118,6 @@ export type ButtonGroupTextProps = ComponentProps<"div"> & {
  * </ButtonGroupText>
  * ```
  *
- * @param props - native `div` 属性。
  * @see Storybook `Action/ButtonGroup`
  */
 export function ButtonGroupText({ className, asChild = false, ...props }: ButtonGroupTextProps) {
@@ -152,7 +150,6 @@ export type ButtonGroupSeparatorProps = ComponentProps<typeof Separator>;
  * 色は `bg-border` なので、面を塗らない `outline` / `ghost` の帯でそのまま見える。面を塗る
  * `default` の帯では塗りに沈むため、`bg-background/40` のように面と対比する色を渡す。
  *
- * @param props - {@link Separator} の props。
  * @see Storybook `Action/ButtonGroup`
  */
 export function ButtonGroupSeparator({

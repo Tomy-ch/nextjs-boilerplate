@@ -42,7 +42,7 @@ JavaScript が無くても送信できる形が要る場合や、検索が主導
 
 ## 責務境界
 
-入力の保持と待ち時間の制御のため hydration が必要な client island です。Server Component からは直接 render できません。
+入力の保持と待ち時間の制御のため hydration が必要な client island です。
 
 検索の実行、結果の取得、URL の組み立ては持ちません。確定すると `onSearch` を呼ぶだけで、router の操作も行いません。この分担は `Pagination` と同じで、`components` は URL を解釈しません。
 
@@ -64,7 +64,7 @@ JavaScript が無くても送信できる形が要る場合や、検索が主導
 
 ### `search` 要素と landmark
 
-支援技術の landmark 一覧から到達できます。同じ画面に検索欄を複数置く場合は、`aria-label` で landmark を区別します。
+支援技術の landmark 一覧から到達できます。native 属性を透過しないため、landmark に固有の名前は与えられません。
 
 `commit` が `typing` のときは Enter による確定は行いません。`submit` を選ぶと Enter でも送信ボタンでも確定しますが、どちらの場合も form は持ちません。form にすると hydration が終わる前の操作で browser のデフォルトの送信が走り、いま効いている条件を伴わないまま現在の URL へ遷移するためです。
 

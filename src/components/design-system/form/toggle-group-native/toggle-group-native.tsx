@@ -22,7 +22,6 @@ export type ToggleGroupNativeProps = ComponentProps<"fieldset">;
  * 排他選択は項目を `type="radio"`、複数選択は `type="checkbox"` にし、同じ `name` を与える。
  * 選択肢どうしの移動は browser の標準動作に従う（radio は矢印キー、checkbox は Tab）。
  *
- * @param props - native `fieldset` 属性。
  * @see Storybook `Form/ToggleGroupNative`
  */
 export function ToggleGroupNative({ className, ...props }: ToggleGroupNativeProps) {
@@ -60,9 +59,6 @@ export type ToggleGroupNativeItemProps = Omit<ComponentProps<"input">, "size" | 
  * variant の見た目も `Toggle` と揃う。
  *
  * `children` が項目のアクセシブルな名前になる。icon だけを置く場合は `aria-label` を添える。
- *
- * @param props - native `input` 属性と `variant` / `size`。`name` は集合内で共通にし、`value` は
- *   送信する値を表す。
  *
  * @see Storybook `Form/ToggleGroupNative`
  */

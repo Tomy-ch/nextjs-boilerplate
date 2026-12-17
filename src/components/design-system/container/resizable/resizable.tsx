@@ -25,8 +25,8 @@ export type ResizableHandleProps = ResizablePrimitive.SeparatorProps & {
  * 境界をドラッグして表示領域の配分を変えられる、pane の集合。
  *
  * @remarks
- * 配分の保持と境界の操作に hydration が必要な client island であり、Server Component からは直接
- * render できない。pane の中身は Server Component のまま `children` として渡せる。
+ * 配分の保持と境界の操作に hydration が必要な client island である。pane の中身は Server Component
+ * のまま `children` として渡せる。
  *
  * **常用する部品ではない。** 表示領域の配分は本来デザインが決めるものであり、利用者に決めさせる
  * のは、どちらをどれだけ見たいかが人と場面で変わる場合に限られる。当てがあるのは、dialog の中で
@@ -42,6 +42,8 @@ export type ResizableHandleProps = ResizablePrimitive.SeparatorProps & {
  *
  * 向きは `orientation` が決める。既定は横並びで、`vertical` を渡すと縦に積む。
  *
+ * `className` で高さを与える。与えないと内容の高さのままになり、境界を動かせる幅が生まれない。
+ *
  * @example
  * ```tsx
  * <ResizablePanelGroup className="h-96" orientation="horizontal">
@@ -53,8 +55,6 @@ export type ResizableHandleProps = ResizablePrimitive.SeparatorProps & {
  * </ResizablePanelGroup>
  * ```
  *
- * @param props - `react-resizable-panels` の Group props。`className` で高さを与える。高さを
- *   与えないと内容の高さのままになり、境界を動かせる幅が生まれない。
  * @see Storybook `Container/Resizable`
  */
 export function ResizablePanelGroup({ className, ...props }: ResizablePanelGroupProps) {
@@ -78,7 +78,6 @@ export function ResizablePanelGroup({ className, ...props }: ResizablePanelGroup
  * あるものは `ScrollArea` を中に置く。pane 自体をスクロールさせないのは、そこへ keyboard の
  * focus を与える手段が無く、送れない領域ができるためである。
  *
- * @param props - `react-resizable-panels` の Panel props。
  * @see Storybook `Container/Resizable`
  */
 export function ResizablePanel({ style, ...props }: ResizablePanelProps) {
@@ -102,8 +101,8 @@ export function ResizablePanel({ style, ...props }: ResizablePanelProps) {
  * `withHandle` を指定すると掴む場所の標識を中央へ置く。境界は 1px しかなく、標識が無いと動かせる
  * ことに気付けない。標識そのものは装飾で、操作は境界全体が受ける。
  *
- * @param props - `react-resizable-panels` の Separator props と `withHandle`。`role` と
- *   `tabIndex` は vendor が決めるため渡せない。
+ * `role` と `tabIndex` は vendor が決めるため渡せない。
+ *
  * @see Storybook `Container/Resizable`
  */
 export function ResizableHandle({

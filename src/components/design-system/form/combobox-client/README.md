@@ -22,7 +22,7 @@ If the options are few and static, prefer `SelectNative`. Using it where no filt
 
 **It is not a standalone shadcn CLI component but an implementation pattern composing `Popover` and `Command`.** The shadcn registry's `combobox` assumes a different headless library that does not match the vendors this repository adopts, so it is not copied in; it serves only as a reference and is rebuilt. It is registered in the ledger as `kind: reimplemented` (`registryItem: combobox`). That is where it differs from `date-picker-client` (`kind: original`), which has no upstream.
 
-It needs hydration and cannot be rendered directly from a Server Component. The selected value is held as a hidden input, so it goes into a native form as is.
+It is a client island that needs hydration. The selected value is held as a hidden input, so it goes into a native form as is.
 
 It does not own fetching options, their order or limits on their count. It handles the array passed as `options` as is, and `Command` does the filtering against the label. When the search must happen on the server, the caller receives the typed text through `onSearchChange` and replaces `options`; passing it stops the local filtering, which would otherwise cut the fetched options down again by label. Keeping the selected option inside `options` is then the caller's job — once it drops out, the trigger falls back to the placeholder.
 

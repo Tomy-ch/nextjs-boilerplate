@@ -29,7 +29,7 @@
 
 ## 責務境界
 
-client island です。scroll 位置の観測と要素の寸法変化の検出に browser API を使うため hydration が必要で、Server Component から直接 render できません。SSR first の選定では、追従そのものが client でしか成立しないため native の対になる実装を置いていません。
+client island です。scroll 位置の観測と要素の寸法変化の検出に browser API を使うため hydration が必要です。SSR first の選定では、追従そのものが client でしか成立しないため native の対になる実装を置いていません。
 
 一覧の中身・取得・並び順・件数の上限は持ちません。新着の検出も持たず、内容の寸法が変わったことだけを見ます。
 
