@@ -26,12 +26,10 @@ export type AdminProductFilterSelectProps = {
  * 選んだ時点で反映する絞り込み。脇に畳まず常に見えている幅で使う。
  *
  * @remarks
- * **1 つ入り切りするたびに反映します。** 選んだ結果が同じ画面にそのまま出るため、確定を待たせる
- * 理由がありません。複数選ぶときは往復が増えますが、1 つ選ぶたびに件数が変わるのが見えるほうが、
- * 組み終えるまで結果が判らないより速く目的へ着きます。overlay の中では結果が隠れるので、そちらは
- * まとめて確定します。
+ * **1 つ入り切りするたびに反映します。** 理由は
+ * [画面要件](../../../../../../../docs/spec/route/admin/products/page.screen.md)（When a Condition Takes Effect）。
  *
- * 選び直すと読み進めた位置を捨てます。前の条件の途中の位置は、新しい条件では別の場所を指します。
+ * 選び直すと読み進めた位置を捨てます（{@link toConditionHref}）。
  *
  * @param props - {@link AdminProductFilterSelectProps} を受け取る。
  *

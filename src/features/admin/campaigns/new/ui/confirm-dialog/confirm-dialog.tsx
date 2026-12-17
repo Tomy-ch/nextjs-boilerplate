@@ -55,8 +55,7 @@ function CampaignSubmit() {
  * キャンペーンを定義する前の確認。
  *
  * @remarks
- * **定義した後は直せないため、確認を挟みます。** 契約は定義を変える口を持たず、配った時点で
- * クーポンへ焼かれます。使ったコードは二度と使えません。
+ * **定義した後は直せないため、確認を挟みます。**
  *
  * 送信は dialog の中の form が担い、押した瞬間には閉じません。結果は外側が受け、閉じるかどうかも
  * 外側が決めます。値は外側の欄が持つものを、送るときに載せ直します。
@@ -73,8 +72,13 @@ export function CampaignConfirmDialog({
   onDismiss,
   open,
 }: CampaignConfirmDialogProps) {
-  // 開くのは画面の操作が選ばれたときだけで、この面は trigger を持たない。開閉の合図が来るのは
-  // 閉じるときに限られる。
+  /**
+   * 確認をやめたことを呼び出し元へ伝える。
+   *
+   * @remarks
+   * 開くのは画面の操作が選ばれたときだけで、この面は trigger を持たない。したがって開閉の合図が
+   * 来るのは閉じるときに限られる。
+   */
   const close = useCallback(() => onDismiss(), [onDismiss]);
 
   return (

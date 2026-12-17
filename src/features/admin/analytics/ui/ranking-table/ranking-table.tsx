@@ -62,7 +62,6 @@ const COLUMNS: readonly StaticDataTableColumn<AdminRankingRow>[] = [
     align: "end",
     headerClassName: `${WIDE_ONLY} w-24`,
     cellClassName: WIDE_ONLY,
-    // 契約が decimal 文字列で返す値をそのまま出す。数値へ直すと、丸めの規則を画面が持つ。
     cell: (row) => <span className="tabular-nums">{formatDecimalMoney(row.price)}</span>,
   },
 ];
@@ -92,7 +91,6 @@ function rowKey(row: AdminRankingRow): string {
  * ではありません。一覧（`../../../products/list/ui/table/`）が行いっぱいの導線を持つのは、そこが操作を
  * 目的にした画面だからです。ここは読む画面なので、押せる範囲を名前に留めます。
  *
- * @param props - {@link RankingTableProps} を参照。
  * @see Storybook `Features/Admin/Analytics/RankingTable`
  */
 export const RankingTable = withPartSpan(

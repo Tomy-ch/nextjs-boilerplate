@@ -12,7 +12,6 @@ import { type AdminInquiryListLocation, CURSOR_KEY, TRAIL_KEY } from "./query";
  * 同じで、読む地点と組む地点が別の束に載るためです。
  */
 
-/** 1 つしか受け取らない条件。読めなければ未指定（空文字）として扱う。 */
 const textSchema = singleValue(z.string()).catch("");
 
 /**

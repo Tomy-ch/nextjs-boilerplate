@@ -12,7 +12,7 @@ const RANKING_DAYS = 30;
 
 /** `AnalyticsRankingSection` の props。 */
 export type AnalyticsRankingSectionProps = {
-  /** 区間を解く基準の瞬時。描画のたびに実時計を読ませないため、外から渡す。 */
+  /** 区間を解く基準の瞬時。 */
   now: Date;
 };
 
@@ -24,10 +24,8 @@ export type AnalyticsRankingSectionProps = {
  * 期間の選択には従いません。期間を変えても内容が変わらないため、集計と同じ待機に入れると、
  * 変わらないものが変わるもののたびに消えて戻ります。
  *
- * 選択に従わせないのは、売れ筋を「いま何が動いているか」として読むためです。集計と同じ期間に
- * 揃えると、過去の月を選んだときに当時の順位が出て、いまの品揃えの判断には使えなくなります。
- *
- * @param props - {@link AnalyticsRankingSectionProps} を参照。
+ * 期間に従わせない理由は
+ * [機能要件](../../../../docs/spec/route/admin/analytics/page.function.md#best-sellers-do-not-follow-the-period-selection)。
  */
 export async function AnalyticsRankingSection({ now }: AnalyticsRankingSectionProps) {
   const ranking = await getProductRanking({

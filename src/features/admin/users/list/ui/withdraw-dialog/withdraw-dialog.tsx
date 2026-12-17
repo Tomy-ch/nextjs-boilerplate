@@ -30,14 +30,11 @@ export type UserWithdrawDialogProps = {
  * 退会させる前の確認。
  *
  * @remarks
- * **不可逆なので確認を挟みます。**押し間違いが取り返せない操作で、`AlertDialog` は閉じる操作を
- * 明示的に選ばせます（背景を押しても閉じません）。
- *
  * 本文が何を書くか（戻せないこと / 後始末が同時には終わらないこと）は
  * [画面要件](../../../../../../../docs/spec/route/admin/users/page.screen.md#confirming-account-closure)。
  *
- * 送信は dialog の中の form が担い、結果は外側が受けます。成立すれば dialog は閉じ、そこに
- * 出した結果ごと消えるためです。
+ * 結果は外側の [`WithdrawFeedback`](../withdraw-feedback/withdraw-feedback.tsx) が受けます。成立すれば dialog は閉じ、
+ * dialog の中に出した結果は一緒に消えるためです。
  *
  * @param props - {@link UserWithdrawDialogProps} を参照。
  */

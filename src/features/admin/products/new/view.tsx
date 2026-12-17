@@ -80,9 +80,6 @@ export function AdminProductCreateView({
   /**
    * 描いている説明を書き換え、結果の表示を取り下げる。
    *
-   * @remarks
-   * 他の項目は form 全体の `onInput` が取り下げを担うが、説明の編集面は input event を出さない。
-   *
    * @param value - 新しい説明の値。
    */
   const changeDescription = useCallback(

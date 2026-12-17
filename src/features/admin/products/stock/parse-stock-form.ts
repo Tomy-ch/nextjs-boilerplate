@@ -26,11 +26,10 @@ export type StockFormParseResult =
  * 送られてきた在庫の変更を読む。
  *
  * @remarks
- * 量として読めるかの規則は [`toStockQuantity`](./stock-quantity.ts) が持ちます。見込みを出す側と
- * 同じ規則を使うためで、片方だけに書くと画面と送信で判定が食い違います。
+ * 量として読めるかの規則は [`toStockQuantity`](./stock-quantity.ts) が持ちます。
  *
- * 向きが読めない値は既定へ倒さず弾きます。「補充のつもりが差し引かれた」を黙って起こさない
- * ためで、どちらか判らないまま在庫を動かす筋はありません。
+ * 向きが読めない値は既定へ倒さず弾きます。理由は機能要件
+ * （`docs/spec/route/admin/products/[id]/stock/page.function.md#taking-direction-and-quantity-separately`）。
  *
  * @param formData - 送信された form の値。
  * @returns 読めた結果。読めなければ `ok: false` にエラーの内訳を添えて返す。

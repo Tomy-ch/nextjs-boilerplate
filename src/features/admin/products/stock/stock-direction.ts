@@ -2,9 +2,8 @@
  * 在庫を動かす向き。
  *
  * @remarks
- * 符号を画面が持たず向きで表すのは、入力する人が「補充」と「差し引き」のどちらをしているかを
- * 先に選ぶためです。1 つの欄で符号付きの数を受けると、マイナスの入れ忘れがそのまま逆向きの
- * 更新になり、しかも取り消す手段が「反対向きにもう一度送る」しかありません。
+ * 符号を人に書かせず向きで受けます。理由は機能要件
+ * （`docs/spec/route/admin/products/[id]/stock/page.function.md#taking-direction-and-quantity-separately`）。
  */
 export const STOCK_DIRECTION = {
   /** 在庫を増やす。 */

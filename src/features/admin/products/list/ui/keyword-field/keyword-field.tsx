@@ -18,8 +18,8 @@ export type AdminProductKeywordFieldProps = {
  * 管理側の商品一覧の検索欄。
  *
  * @remarks
- * **打鍵では検索しません。** 一覧はページ送りで見る前提なので、打鍵のたびに取り直すと、読んでいる
- * 途中で行が入れ替わります。分類と状態は候補から選ぶ操作で選び終わりが判るため、確定の契機が違います。
+ * **打鍵では検索しません。** 理由は
+ * [画面要件](../../../../../../../docs/spec/route/admin/products/page.screen.md)（When a Condition Takes Effect）。
  *
  * 入力の保持はこの欄自身が持ちます。まとめて確定する条件が他に無いためで、確定した検索語は
  * URL が持ちます。
@@ -27,8 +27,7 @@ export type AdminProductKeywordFieldProps = {
  * **URL の変化を「自分が送ったもの」と「外から来たもの」で区別します。** 外から来た変化
  * （chip の解除）でだけ下書きを揃えます。
  *
- * **空のまま押せるのは、いま検索語が効いているときだけです。** 効いている検索語を消すには空の
- * 送信が要る一方、何も効いていない状態での送信は結果が変わりません。
+ * **空のまま押せるのは、いま検索語が効いているときだけです。**
  *
  * @param props - {@link AdminProductKeywordFieldProps} を受け取る。
  *

@@ -2,7 +2,7 @@ import { calendarDate, calendarMonth } from "@/model/time-window";
 import { DASHBOARD_PERIOD, type DashboardPeriodSelection } from "./period";
 
 /**
- * その月の最終日。月をまたぐ加算は `Date` に数えさせる。
+ * その月の最終日。
  *
  * @param year - 対象の年。
  * @param month - 対象の月（1〜12）。
@@ -35,8 +35,7 @@ export type PeriodWindow = {
  * いるときは、対象が決まっていないので返しません。
  *
  * @param query - URL が表す条件
- * @param now - 判定に使う時刻。呼び出し側が渡すのは、描画のたびに実時計を読むと基準画像が
- *   撮った時刻に依存するため
+ * @param now - 暦日を解く基準の時刻
  * @returns 対象になる暦日の範囲。`range` で両端が揃っていない、または前後が入れ替わっているときは `undefined`。
  */
 export function toPeriodWindow(
@@ -48,8 +47,6 @@ export function toPeriodWindow(
   if (period === DASHBOARD_PERIOD.RANGE) {
     const { from, to } = query;
 
-    // 前後が入れ替わった組も対象が決まっていない。集計を求めない条件（`period.ts`）と
-    // 揃えないと、何も集計していない画面に「この期間を集計しています」という添え書きが出る。
     return from === undefined || to === undefined || from > to ? undefined : { from, to };
   }
 

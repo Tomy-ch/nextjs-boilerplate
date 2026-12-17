@@ -21,7 +21,7 @@ export type AdminProductDiscontinuedSelectProps = {
  *
  * @remarks
  * 排他の 1 つを選ぶ欄で、結果が同じ画面にそのまま出るため、確定を待たせません。選び直すと
- * 読み進めた位置を捨てます。
+ * 読み進めた位置を捨てます（{@link toConditionHref}）。
  *
  * @param props - {@link AdminProductDiscontinuedSelectProps} を参照。
  *

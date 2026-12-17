@@ -14,8 +14,6 @@ export type AdminInquiryListViewProps = {
  * 管理側の問い合わせ一覧の画面。
  *
  * @remarks
- * 取得を持ちません。一覧本体は `children` として受け取ります。
- *
  * **購読は一覧本体の外に置きます。** 中に置くと、取り直しのたびに購読ごと unmount され、
  * 取り直すたびに発券からやり直すことになります。
  *

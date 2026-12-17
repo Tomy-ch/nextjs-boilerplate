@@ -124,7 +124,6 @@ export function useProductValues(
     const found: Partial<Record<ProductValidatedField, string>> = {};
 
     for (const field of PRODUCT_VALIDATED_FIELD_ORDER) {
-      // 在庫数は作るときだけ尋ねる。編集では別の口が持つため、空欄でも欠けたことにならない。
       if (field === "quantity" && !withQuantity) continue;
 
       const message = PRODUCT_FIELD_RULES[field](values[field]);

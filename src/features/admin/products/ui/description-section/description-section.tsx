@@ -15,7 +15,13 @@ export type ProductDescriptionSectionProps = {
   initialValue: string;
   /** 今の本文。送信に載せる値でもある。 */
   value: string;
-  /** 本文が変わったことを伝える。 */
+  /**
+   * 本文が変わったことを伝える。
+   *
+   * @remarks
+   * 編集面は input event を出さないため、form 全体の `onInput` では拾えない。呼び側は結果の取り下げも
+   * ここで行う。
+   */
   onValueChange: (value: string) => void;
 };
 

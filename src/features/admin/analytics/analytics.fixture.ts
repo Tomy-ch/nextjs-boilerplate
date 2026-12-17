@@ -1,13 +1,7 @@
 import { toProductId } from "@/model/product/product";
 import type { AdminRankingRow } from "./ranking-rows";
 
-/**
- * 売れ筋として並ぶ商品。
- *
- * @remarks
- * 実測した契約の応答と同じ顔ぶれです。価格は decimal 文字列のまま持ちます —— 数値へ直すと
- * サブセントの桁が落ち、契約が返した値と別の数を並べることになります。
- */
+/** 売れ筋として並ぶ商品。 */
 export const RANKING_ROWS: readonly AdminRankingRow[] = [
   {
     id: toProductId("0195f0c2-3000-7000-8000-000000000001"),

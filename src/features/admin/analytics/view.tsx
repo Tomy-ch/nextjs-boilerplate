@@ -32,13 +32,11 @@ export type AnalyticsViewProps = {
  * **数値カードと内訳は入口（`../dashboard/view.tsx`）と同じ部品です。** 同じ値を別の形で出すと、期間を変えた
  * だけのつもりで読み方まで変わります。
  *
- * @param props - {@link AnalyticsViewProps} を参照。
  * @see Storybook `Page/Admin/Analytics`
  */
 export const AnalyticsView = withScreenSpan(
   "features/admin/analytics/view",
   ({ query, window, summary, ranking }: AnalyticsViewProps) => {
-    // 読めなかった期間は既定の今日へ倒さない。倒すと、集計していない今日が現在地として示される。
     const period = query === undefined ? undefined : (query.period ?? DASHBOARD_PERIOD.TODAY);
 
     return (

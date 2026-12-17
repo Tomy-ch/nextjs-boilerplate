@@ -59,7 +59,11 @@ export function SuspendableCampaignList({
     (current) => current.target.id === answer.row,
   );
 
-  /** 停止する行を受け取り、その行の試みの冪等キーとともに確認を開く。 */
+  /**
+   * 停止する行を受け取り、その行の試みの冪等キーとともに確認を開く。
+   *
+   * @param target - 停止する行
+   */
   const confirm = useCallback(
     (target: AdminCampaignRow) => open({ target, idempotencyKey: keyFor(target.id) }),
     [keyFor, open],

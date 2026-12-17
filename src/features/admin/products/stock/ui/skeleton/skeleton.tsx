@@ -5,10 +5,6 @@ import { withPartSpan } from "@/observability/render-span";
 /**
  * 現在の在庫・向きの選択・数量の欄・送信を、実際と同じ高さで出す待機表示。
  *
- * @remarks
- * 一覧の待機表示を流用すると、表の行が並んでからフォームが現れることになり、何を待っているかが
- * 伝わりません。
- *
  * @see Storybook `Features/Admin/Products/Stock/Skeleton`
  */
 export const AdminProductStockSkeleton = withPartSpan(
