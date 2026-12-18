@@ -8,11 +8,22 @@ type SarifResult = { suppressions?: unknown };
 
 type SarifLog = { runs?: unknown };
 
+/**
+ * null でないオブジェクトか判定する。
+ *
+ * @param value - 判定する値
+ * @returns オブジェクトなら true
+ */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-/** ソースで抑止された所見かどうか。SARIF はそれを `suppressions` の空でない配列で表す。 */
+/**
+ * ソースで抑止された所見かどうか。SARIF はそれを `suppressions` の空でない配列で表す。
+ *
+ * @param result - SARIF の結果 1 件
+ * @returns 抑止されていれば true
+ */
 function isSuppressed(result: unknown): boolean {
   if (!isRecord(result)) {
     return false;
@@ -27,8 +38,8 @@ function isSuppressed(result: unknown): boolean {
  * 取り込める形へ整えた SARIF を返す。
  *
  * @remarks
- * 抑止済みの所見を落とし、`results` を必ず配列にします（`null` は SARIF 2.1.0 に無い値で、
- * 取り込みがそこで弾かれます）。**読めない形はそのまま返します** —— ここが落とすと、SARIF を
+ * 抑止済みの所見を落とし、`null` / 未定義の `results` を空配列にします（`null` は SARIF 2.1.0 に
+ * 無い値で、取り込みがそこで弾かれます）。**読めない形はそのまま返します** —— ここが落とすと、SARIF を
  * 書き出した側の問題がこの工程の失敗として現れ、原因の在り処がずれます。
  *
  * @param sarif - スキャナが書き出した SARIF

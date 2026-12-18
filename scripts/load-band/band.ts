@@ -25,9 +25,8 @@ const BUSY_UTILIZATION = 0.5;
 /**
  * 実測の使用率と作業ツリーの数から帯を決める。
  *
- * @param worktrees 作業ツリーの数。1 未満は 1 として扱う。
- * @param cpus 論理 CPU 数。1 未満は 1 として扱う。
- * @param loadAverage 直近 1 分の load average。負値は 0 として扱う。
+ * @param input - 作業ツリーの数（1 未満は 1）・論理 CPU 数（1 未満は 1）・直近 1 分の load average（負値は 0）
+ * @returns 帯と、1 窓あたりの CPU 数と、帯を決めた根拠
  */
 export function resolveBand(input: {
   worktrees: number;

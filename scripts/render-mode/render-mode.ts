@@ -30,6 +30,9 @@ export type PrerenderManifest = {
  * @remarks
  * 知らない綴りは `blocking` へ倒します。**黙って通す側へ倒すと、Next.js が値を増やした日に
  * ゲートが何も言わなくなります。**
+ *
+ * @param compute - `prerender-manifest.json` の `compute` の値
+ * @returns 畳んだ扱い
  */
 function toRenderMode(compute: string | undefined): RenderMode {
   if (compute === "static") {
@@ -39,7 +42,12 @@ function toRenderMode(compute: string | undefined): RenderMode {
   return compute === "resuming" ? "partial" : "blocking";
 }
 
-/** route ごとに、build が実際に採った扱いを引く。 */
+/**
+ * route ごとに、build が実際に採った扱いを引く。
+ *
+ * @param manifest - `prerender-manifest.json` の中身
+ * @returns route から扱いへの対応
+ */
 export function renderModes(manifest: PrerenderManifest): Map<string, RenderMode> {
   const found = new Map<string, RenderMode>();
 
@@ -62,7 +70,12 @@ export function renderModes(manifest: PrerenderManifest): Map<string, RenderMode
  */
 const ALLOW_BLOCKING = /^[ \t]*export[ \t]+const[ \t]+instant[ \t]*=[ \t]*false/m;
 
-/** その内容が、ブロッキングを許す宣言を持つか。 */
+/**
+ * その内容が、ブロッキングを許す宣言を持つか。
+ *
+ * @param content - segment のファイルの中身
+ * @returns `export const instant = false` を持てば true
+ */
 export function allowsBlocking(content: string): boolean {
   return ALLOW_BLOCKING.test(content);
 }
@@ -76,6 +89,11 @@ export function allowsBlocking(content: string): boolean {
  * のにプリレンダーされている**route は、宣言のほうが古く、外せる印が残ったままです。
  *
  * 片方だけを見ると、宣言が実態から離れていく方向にだけ緩みます。
+ *
+ * @param observed - build が採った扱い
+ * @param declared - route ごとの、ブロッキングを許す宣言の有無
+ * @param exempt - 突合しない route
+ * @returns 食い違った route。route の順
  */
 export function findRenderModeDrift(
   observed: ReadonlyMap<string, RenderMode>,
@@ -107,7 +125,12 @@ export function findRenderModeDrift(
   return drift.sort((left, right) => left.route.localeCompare(right.route));
 }
 
-/** 検出結果を、直せる形の文言へ整える。違反が無ければ空文字。 */
+/**
+ * 検出結果を、直せる形の文言へ整える。
+ *
+ * @param drift - 食い違った route
+ * @returns route ごとの直し方の行。違反が無ければ空文字
+ */
 export function formatRenderModeDrift(drift: readonly RenderModeDrift[]): string {
   return drift
     .map(({ route, reason }) =>
@@ -125,7 +148,12 @@ const MODE_LABELS: Record<RenderMode, string> = {
   blocking: "ƒ 動的",
 };
 
-/** 扱いを、報告に使う綴りへ直す。 */
+/**
+ * 扱いを、報告に使う綴りへ直す。
+ *
+ * @param mode - 扱い
+ * @returns 報告に使う綴り
+ */
 function labelOf(mode: RenderMode): string {
   return MODE_LABELS[mode];
 }
@@ -136,6 +164,11 @@ function labelOf(mode: RenderMode): string {
  * @remarks
  * 突合の対象外にした route は内訳から外れますが、冒頭の枚数には数えます。内訳の合計が枚数に
  * 満たないのはそのためです。
+ *
+ * @param routes - 突合した route
+ * @param observed - build が採った扱い
+ * @param exempt - 突合しない route
+ * @returns 枚数と扱いごとの内訳の 1 行
  */
 export function formatRenderModeSummary(
   routes: readonly string[],

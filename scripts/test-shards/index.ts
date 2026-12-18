@@ -11,6 +11,7 @@ import { readdirSync } from "node:fs";
 import { expectedShardTotal } from "../lib/shard-completeness.js";
 import { readBlobTotal } from "./blob.js";
 
+/** 置き場の結果が全台ぶん揃っているかを確かめ、足りなければ終了コード 1 で落とす。 */
 function main(): void {
   const [command, directory] = process.argv.slice(2);
 

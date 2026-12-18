@@ -7,7 +7,12 @@ import { buildTargetListing, type MakefileSource } from "./targets.js";
 
 const MAKEFILES_DIR = ".makefiles";
 
-/** `.makefiles` 配下の `*.mk` を再帰的に集め、パス名で並べる。 */
+/**
+ * `.makefiles` 配下の `*.mk` を再帰的に集める。
+ *
+ * @param dir - 走査するディレクトリ
+ * @returns `*.mk` のパス。走査した順
+ */
 function collectMakefiles(dir: string): string[] {
   const files: string[] = [];
 
@@ -24,6 +29,7 @@ function collectMakefiles(dir: string): string[] {
   return files;
 }
 
+/** `.mk` をパス名で並べて一覧を出し、説明を持たない `.PHONY` 行を警告する。 */
 function main(): void {
   const sources: MakefileSource[] = collectMakefiles(MAKEFILES_DIR)
     .sort()

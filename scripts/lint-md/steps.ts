@@ -18,8 +18,8 @@ export type LintStep = {
  * 通す順の段。
  *
  * @remarks
- * 前の段が落ちたら後ろは走らせません。`&&` で繋いでいたときと同じで、体裁が崩れたままの本文へ
- * 意味の検査を当てても、読む価値のある指摘になりません。
+ * 前の段が落ちたら後ろは走らせません。体裁が崩れたままの本文へ意味の検査を当てても、読む価値の
+ * ある指摘になりません。
  */
 export const LINT_STEPS: readonly LintStep[] = [
   { name: "markdownlint", command: ["markdownlint-cli2"] },

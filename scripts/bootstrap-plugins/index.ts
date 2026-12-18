@@ -23,6 +23,11 @@ const SCOPE = "project";
 // `/feature-dev` コマンドと `code-architect` / `code-reviewer` は使わない。
 const PLUGINS = ["skill-creator", "feature-dev"];
 
+/**
+ * リポジトリのルートを求める。
+ *
+ * @returns git が答えたルート。git の外なら現在のディレクトリ
+ */
 function repoRoot(): string {
   try {
     return execFileSync("git", ["rev-parse", "--show-toplevel"], {
@@ -34,10 +39,16 @@ function repoRoot(): string {
   }
 }
 
+/**
+ * claude CLI を実行する。非 0 で終われば投げる。
+ *
+ * @param args - claude へ渡す引数
+ */
 function run(args: string[]): void {
   execFileSync("claude", args, { stdio: "inherit" });
 }
 
+/** marketplace とプラグインを project スコープで宣言し、ディスク上に解決できるかを確かめる。 */
 function main(): void {
   if (!isCommandOnPath("claude")) {
     console.error("✘ bootstrap-plugins: 'claude' CLI が PATH に見つかりません");
@@ -47,7 +58,6 @@ function main(): void {
 
   const settingsPath = path.join(repoRoot(), ".claude", "settings.json");
 
-  // 1. 公式 marketplace を project スコープで宣言する（宣言済みなら no-op）。
   if (settingsDeclares(settingsPath, MARKETPLACE)) {
     console.log(`✔ marketplace は宣言済み (project): ${MARKETPLACE}`);
   } else {
@@ -55,7 +65,6 @@ function main(): void {
     run(["plugin", "marketplace", "add", MARKETPLACE_SOURCE, "--scope", SCOPE]);
   }
 
-  // 2. 各プラグインを project スコープで有効化する（有効化済みなら no-op）。
   for (const plugin of PLUGINS) {
     const ref = `${plugin}@${MARKETPLACE}`;
 
@@ -67,7 +76,6 @@ function main(): void {
     }
   }
 
-  // 3. 実体がディスク上に解決できることを確認する。
   for (const plugin of PLUGINS) {
     const resolved = resolvedPluginPath(plugin);
 
@@ -85,8 +93,8 @@ function main(): void {
 try {
   main();
 } catch (error) {
-  // `claude` サブコマンドが非 0 で終わった場合はその終了コードをそのまま伝播させる
-  // (シェル版の set -e と同じ)。それ以外の想定外エラーだけを 2 に丸める。
+  // `claude` サブコマンドが非 0 で終わった場合はその終了コードをそのまま伝播させる。
+  // それ以外の想定外エラーだけを 2 に丸める。
   const status = (error as { status?: unknown }).status;
 
   if (typeof status === "number" && status !== 0) {

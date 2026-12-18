@@ -31,6 +31,10 @@ export type ResolvedCopyEntry = CopyEntry & { section: string };
  * @remarks
  * `meta` 以外の値が配列でない場合は拒否します。section のつもりで書いたマップが黙って
  * 無視されると、登録したはずのドキュメントが portal から欠ける形で現れるためです。
+ *
+ * @param manifest - 読み込んだ manifest の値
+ * @returns section 名を添えたコピー対の並び
+ * @throws manifest が形に合わないとき、または `meta` 以外の値が配列でないとき
  */
 export function resolveCopyEntries(manifest: unknown): ResolvedCopyEntry[] {
   const parsed = portalManifestSchema.parse(manifest);
@@ -62,7 +66,10 @@ export function resolveCopyEntries(manifest: unknown): ResolvedCopyEntry[] {
  * manifest はリポジトリ内のテキストですが、`dst` はそのままファイル書き込み先になります。
  * `../` を含む値が通ると出力ディレクトリの外を上書きできるため、複製の前に弾きます。
  *
+ * @param entries - 検査するコピー対
+ * @param outputRoot - 出力ディレクトリ
  * @param resolve - 相対パスを絶対パスへ解決する関数。呼び出し元が `node:path` を渡す。
+ * @throws `dst` が出力ディレクトリの外を指すとき
  */
 export function assertWithinOutputRoot(
   entries: readonly ResolvedCopyEntry[],
@@ -90,7 +97,10 @@ export function assertWithinOutputRoot(
  * 「読み出して公開する」経路になります。manifest はレビューを経るファイルですが、書き込み先だけ
  * 守って読み出し元を素通しにすると、防御の非対称が残ります。
  *
+ * @param entries - 検査するコピー対
+ * @param repositoryRoot - リポジトリのルート
  * @param resolve - 相対パスを絶対パスへ解決する関数。呼び出し元が `node:path` を渡す
+ * @throws `src` がリポジトリの外を指すとき
  */
 export function assertWithinRepositoryRoot(
   entries: readonly ResolvedCopyEntry[],

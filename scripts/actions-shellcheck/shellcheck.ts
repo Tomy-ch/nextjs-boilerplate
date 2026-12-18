@@ -32,7 +32,14 @@ const SHEBANG_LINES = 1;
 
 export class ShellcheckError extends Error {}
 
-// shellcheck が PATH に無ければ検査範囲が黙って縮むため、実行前に確かめる。
+/**
+ * shellcheck が PATH にあるか確かめる。
+ *
+ * @remarks
+ * 無ければ検査範囲が黙って縮むため、実行前に確かめる。
+ *
+ * @throws {ShellcheckError} shellcheck を起動できないとき
+ */
 export function assertShellcheckAvailable(): void {
   const probe = spawnSync(SHELLCHECK_BIN, ["--version"], { encoding: "utf8" });
   if (!probe.error) return;
@@ -41,7 +48,12 @@ export function assertShellcheckAvailable(): void {
   );
 }
 
-// 対象外の方言なら null を返す。
+/**
+ * `shell:` の値から shellcheck に渡す shebang を決める。
+ *
+ * @param shell - `shell:` の値
+ * @returns shebang の行。対象外の方言なら null
+ */
 export function shebangFor(shell: string): string | null {
   // 方言そのものが式で与えられている場合は静的に決められない。
   if (shell.includes(EXPRESSION_OPEN)) return null;
@@ -54,9 +66,17 @@ export function shebangFor(shell: string): string | null {
   return null;
 }
 
-// `${{ }}` を行数を保つプレースホルダへ置き換える。式はシェルの構文ではないため、そのまま
-// 渡すと展開結果と無関係な構文エラーになる。actionlint がワークフローの `run:` に対して
-// 採るのと同じ方式。
+/**
+ * `${{ }}` を行数を保つプレースホルダへ置き換える。
+ *
+ * @remarks
+ * 式はシェルの構文ではないため、そのまま渡すと展開結果と無関係な構文エラーになる。actionlint が
+ * ワークフローの `run:` に対して採るのと同じ方式。
+ *
+ * @param script - 抽出したシェルスクリプト
+ * @returns 式をプレースホルダへ置き換えたスクリプト
+ * @throws {ShellcheckError} 閉じていない `${{` があるとき
+ */
 export function maskExpressions(script: string): string {
   let rest = script;
   let masked = "";
@@ -76,7 +96,12 @@ export function maskExpressions(script: string): string {
   }
 }
 
-// 式の終端。クォートの中の `}}` で打ち切らない。
+/**
+ * 式の終端を探す。クォートの中の `}}` で打ち切らない。
+ *
+ * @param body - `${{` の直後からの文字列
+ * @returns `}}` の位置。無ければ -1
+ */
 function expressionEnd(body: string): number {
   let quoted = false;
   for (let i = 0; i < body.length; i++) {
@@ -89,7 +114,14 @@ function expressionEnd(body: string): number {
   return -1;
 }
 
-// ステップ 1 件を検査し、指摘を action.yaml の位置へ写し戻した行の配列で返す。
+/**
+ * ステップ 1 件を shellcheck で検査する。
+ *
+ * @param step - 検査する run ステップ
+ * @param shebang - 先頭に足す shebang
+ * @returns action.yaml の位置へ写し戻した指摘の行
+ * @throws {ShellcheckError} 式を潰せないとき、または shellcheck の実行そのものが失敗したとき
+ */
 export function checkStep(step: CompositeStep, shebang: string): string[] {
   let script: string;
   try {
@@ -112,7 +144,16 @@ export function checkStep(step: CompositeStep, shebang: string): string[] {
   return remapFindings(step, result.stdout);
 }
 
-// shellcheck は shebang を含む合成スクリプト上の位置を報告するため、action.yaml の位置へ直す。
+/**
+ * shellcheck の指摘を action.yaml の位置へ直す。
+ *
+ * @remarks
+ * shellcheck は shebang を含む合成スクリプト上の位置を報告する。
+ *
+ * @param step - 検査した run ステップ
+ * @param output - shellcheck の `--format=gcc` の出力
+ * @returns action.yaml の行と列を指す指摘の行
+ */
 export function remapFindings(step: CompositeStep, output: string): string[] {
   const lineBase = step.firstLine - SHEBANG_LINES - 1;
   const findings: string[] = [];

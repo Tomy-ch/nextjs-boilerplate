@@ -1,4 +1,10 @@
-/** 取得先の URL から、待ち受けるポートを読む。既定のポートは URL に現れないので補う。 */
+/**
+ * 取得先の URL から、待ち受けるポートを読む。既定のポートは URL に現れないので補う。
+ *
+ * @param baseUrl - 取得先の URL
+ * @returns ポート番号。省略されていれば https は 443、それ以外は 80
+ * @throws URL として読めないとき
+ */
 export function portOf(baseUrl: string): number {
   const parsed = new URL(baseUrl);
 
@@ -15,6 +21,9 @@ export function portOf(baseUrl: string): number {
  * @remarks
  * 立てるのは mock のときだけです。live は実物の取得先を指しているので、そこへ割り込むと、
  * 実物へ繋がっているつもりの build が生成ハンドラの応答で固まります。
+ *
+ * @param mode - 取得先の切り替えの値
+ * @returns `mock` なら true
  */
 export function servesMockApi(mode: string | undefined): boolean {
   return mode === "mock";

@@ -14,6 +14,11 @@ import { diffLabels, LABELS_PATH, parseLabelSpecs } from "./labels.js";
 /** 一度に読むラベルの上限。gh の既定は 30 件で、宣言の全数に届かない。 */
 const LIST_LIMIT = 1000;
 
+/**
+ * サブコマンドに応じてラベルを作るか消す。
+ *
+ * @param argv - コマンドライン引数
+ */
 function main(argv: readonly string[]): void {
   const [command] = argv;
 
@@ -29,6 +34,7 @@ function main(argv: readonly string[]): void {
   }
 }
 
+/** 宣言のうち実在しないラベルだけを作る。 */
 function create(): void {
   console.log("🏷 ラベルを作成します...");
 
@@ -45,6 +51,7 @@ function create(): void {
   }
 }
 
+/** リポジトリのラベルをすべて消す。 */
 function deleteAll(): void {
   console.log("🗑 既存のラベルを削除します...");
 
@@ -54,6 +61,11 @@ function deleteAll(): void {
   }
 }
 
+/**
+ * リポジトリに実在するラベル名を gh で引く。
+ *
+ * @returns ラベル名の全数
+ */
 function listLabelNames(): string[] {
   const listed: { name: string }[] = JSON.parse(
     gh(["label", "list", "--limit", String(LIST_LIMIT), "--json", "name"]),
@@ -62,10 +74,22 @@ function listLabelNames(): string[] {
   return listed.map((label) => label.name);
 }
 
+/**
+ * gh を実行して stdout を返す。
+ *
+ * @param args - gh へ渡す引数
+ * @returns 標準出力
+ * @throws gh が非ゼロで終わったとき
+ */
 function gh(args: readonly string[]): string {
   return execFileSync("gh", [...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 }
 
+/**
+ * 失敗を出して終了コード 1 で終える。
+ *
+ * @param message - 出す文言
+ */
 function fail(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(1);

@@ -24,6 +24,9 @@ export const NO_RELEASE_LINE_MESSAGE = "release/vX.Y.Z 形式のブランチが 
  * @remarks
  * 黙って捨てると、フラグのつもりで渡された指定が無視されたまま、もっともらしいブランチ名が
  * 返ります。
+ *
+ * @param argv - コマンドライン引数
+ * @returns 案内の 1 行。引数が無ければ null
  */
 export function unexpectedArguments(argv: readonly string[]): string | null {
   return argv.length === 0 ? null : `使い方: base-branch(引数は取りません): ${argv.join(" ")}`;
@@ -32,6 +35,9 @@ export function unexpectedArguments(argv: readonly string[]): string | null {
 /**
  * `<sha>\t<ref>` の 1 行から、リリースラインの参照なら版の位置の文字列を取り出す。
  * 版として読めるかはここでは見ない。
+ *
+ * @param line - `git ls-remote --heads` の出力の 1 行
+ * @returns `release/` より後ろの文字列。リリースラインの参照でなければ null
  */
 function releaseVersionOf(line: string): string | null {
   const [, ref] = line.split("\t");
