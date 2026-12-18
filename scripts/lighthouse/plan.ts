@@ -29,6 +29,8 @@ export type Target = {
  * URL の組み立てを `URL` に任せるのは、宣言のパスが query を持つことと、ASCII の外の文字を
  * 持つことがあるためです（`/この経路は存在しない`）。文字列の連結で組むと、前者は二重の `?` に、
  * 後者は Chrome が拒む URL になります。
+ *
+ * @returns 画面ごとの計測の指示
  */
 export function planTargets(screens: readonly Screen[], baseUrl: string): Target[] {
   return screens.map((screen) => ({
@@ -57,11 +59,12 @@ export type ScreenPlan = {
  * **割らない実行では足しません。** 全画面が同じ機械で測られるので、床は既に居ます。
  *
  * **絞りが床を落としたときも足しません。** 1 枚を見たいだけの実行に、頼んでいない画面が増える
- * のは筋が違います（絞った実行はそもそも割りません）。
+ * のは筋が違います。
  *
  * @param selected - 絞りを通した後の全画面。
  * @param shard - 何台目か / 何台に割ったか。
  * @param floorScreen - 床の画面の名前。
+ * @returns この台が測る画面と、足した床の画面
  */
 export function planScreens(
   selected: readonly Screen[],

@@ -81,6 +81,7 @@ export function readMetrics(lhr: unknown): MetricValues {
     throw code === "NO_NAVSTART" ? new MissingNavigationStart(detail) : new Error(detail);
   }
 
+  /** 指標 1 つを audit から読む。欠けていれば投げる。 */
   const read = (key: MetricKey): number => {
     const audit = auditSchema.safeParse(parsed.audits[AUDIT_IDS[key]]);
 
@@ -97,6 +98,8 @@ export function readMetrics(lhr: unknown): MetricValues {
 /**
  * 中央値を返す。偶数個のときは小さい側を採る。
  *
+ * @param values - 試行ごとの値
+ * @returns 中央値
  * @throws 値が 1 つも無い場合。
  *
  * @remarks
@@ -126,6 +129,7 @@ export function median(values: readonly number[]): number {
  * なります。
  */
 export function aggregate(runs: readonly MetricValues[]): MetricValues {
+  /** 指標 1 つの中央値を採る。 */
   const of = (key: MetricKey): number => median(runs.map((run) => run[key]));
 
   return { lcpMs: of("lcpMs"), clsScore: of("clsScore"), tbtMs: of("tbtMs") };

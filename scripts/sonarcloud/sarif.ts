@@ -66,7 +66,12 @@ export type SarifLog = {
   }[];
 };
 
-/** 深刻度を code scanning の段へ移す。 */
+/**
+ * 深刻度を code scanning の段へ移す。
+ *
+ * @param severity - SonarCloud の深刻度
+ * @returns `error` / `warning` / `note` のいずれか。表に無ければ `warning`
+ */
 export function severityLevel(severity: string): string {
   return LEVELS[severity] ?? DEFAULT_LEVEL;
 }
@@ -78,6 +83,9 @@ export function severityLevel(severity: string): string {
  * **project key を綴りとして探して消しません。** key は利用者が決める文字列で、正規表現の
  * 特殊文字を含みえます。逃がし損ねが 1 文字あれば、すべての所見が黙って別の場所を指します。
  * `:` で切って先頭を落とせば、key の中身に関わらず同じ結果になります。
+ *
+ * @param component - 所見の `component`
+ * @returns リポジトリ相対のパス。`:` を含まなければそのまま
  */
 export function componentPath(component: string): string {
   const parts = component.split(":");
@@ -90,6 +98,7 @@ export function componentPath(component: string): string {
  *
  * @param payload - `/api/issues/search` の応答
  * @param serverUrl - 規則の説明を引くための待ち受け先
+ * @returns code scanning へ渡す SARIF
  */
 export function toSarif(payload: unknown, serverUrl: string): SarifLog {
   const issues = itemsOf(fieldOf(payload, "issues"));
@@ -112,17 +121,35 @@ export function toSarif(payload: unknown, serverUrl: string): SarifLog {
   };
 }
 
-/** 所見が名乗った規則を重複なく並べる。SARIF は結果の `ruleId` がここに在ることを求める。 */
+/**
+ * 所見が名乗った規則を重複なく並べる。SARIF は結果の `ruleId` がここに在ることを求める。
+ *
+ * @param issues - 所見の一覧
+ * @param serverUrl - 規則の説明を引くための待ち受け先
+ * @returns 規則名の順に並べた規則
+ */
 function rulesOf(issues: readonly unknown[], serverUrl: string): SarifRule[] {
   return [...new Set(issues.map(ruleOf))]
     .sort()
     .map((id) => ({ id, helpUri: `${serverUrl}/coding_rules?open=${id}` }));
 }
 
+/**
+ * 所見が名乗る規則名。
+ *
+ * @param issue - 所見 1 件
+ * @returns 規則名。読めなければ `unknown`
+ */
 function ruleOf(issue: unknown): string {
   return textOf(fieldOf(issue, "rule"), DEFAULT_RULE);
 }
 
+/**
+ * 所見 1 件を SARIF の結果へ直す。
+ *
+ * @param issue - 所見 1 件
+ * @returns SARIF の結果 1 件
+ */
 function toResult(issue: unknown): SarifResult {
   return {
     ruleId: ruleOf(issue),
@@ -145,6 +172,9 @@ function toResult(issue: unknown): SarifResult {
  * @remarks
  * ファイル全体に対する所見には行が付きません。**それでも 1 行目へ置きます** —— 行の無い結果は
  * 取り込みで落ち、指摘そのものが消えます。
+ *
+ * @param issue - 所見 1 件
+ * @returns 所見の行。付いていなければ 1
  */
 function lineOf(issue: unknown): number {
   return numberOf(

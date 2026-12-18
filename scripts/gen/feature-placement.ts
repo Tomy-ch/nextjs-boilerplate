@@ -27,6 +27,7 @@ export type FeaturePlacementResult =
  * オプション列から、feature に足す画面を決める。
  *
  * @param options - `<name>` より後ろの引数。`--screen=<画面>` は必須。
+ * @returns 定まった配置か、利用者へ見せる 1 行
  */
 export function readFeaturePlacement(options: readonly string[]): FeaturePlacementResult {
   const unknown = options.find((argument) => !argument.startsWith(`${SCREEN_OPTION}=`));

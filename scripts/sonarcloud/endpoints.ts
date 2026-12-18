@@ -19,6 +19,10 @@ const ISSUE_PAGE_SIZE = "500";
  * 末尾の `/` を落としてから継ぐのは、`report-task.txt` が持つ綴りに `/` が付いていても
  * 同じ URL になるようにするためです。`new URL(path, base)` で組まないのは、先頭が `/` の path が
  * **base の持つ path を丸ごと捨てる**ためで、下位パスに置かれた SonarQube では宛先が変わります。
+ *
+ * @param serverUrl - `report-task.txt` が名乗る待ち受け先
+ * @param path - 継ぐ path（先頭は `/`）
+ * @returns 継いだ URL
  */
 function endpoint(serverUrl: string, path: string): URL {
   const base = serverUrl.endsWith("/") ? serverUrl.slice(0, -1) : serverUrl;
@@ -26,7 +30,13 @@ function endpoint(serverUrl: string, path: string): URL {
   return new URL(`${base}${path}`);
 }
 
-/** 積んだ解析の entry。 */
+/**
+ * 積んだ解析の entry を問う URL を組む。
+ *
+ * @param serverUrl - 待ち受け先
+ * @param ceTaskId - queue の entry の id
+ * @returns `/api/ce/task` の URL
+ */
 export function ceTaskUrl(serverUrl: string, ceTaskId: string): string {
   const url = endpoint(serverUrl, "/api/ce/task");
 
@@ -36,11 +46,15 @@ export function ceTaskUrl(serverUrl: string, ceTaskId: string): string {
 }
 
 /**
- * 品質ゲートの判定。
+ * 品質ゲートの判定を問う URL を組む。
  *
  * @remarks
  * **project ではなく解析を名指しで問います。** project で問うと、同時に走った別の実行の解析が
  * 答えになりえます。
+ *
+ * @param serverUrl - 待ち受け先
+ * @param analysisId - 問う解析の id
+ * @returns `/api/qualitygates/project_status` の URL
  */
 export function qualityGateUrl(serverUrl: string, analysisId: string): string {
   const url = endpoint(serverUrl, "/api/qualitygates/project_status");
@@ -51,13 +65,16 @@ export function qualityGateUrl(serverUrl: string, analysisId: string): string {
 }
 
 /**
- * 未解決の所見。
+ * 未解決の所見を問う URL を組む。
  *
  * @remarks
  * **PR の解析は branch ではなく PR に紐づいて保存されます。** 走査が置いたのと同じ絞りで
  * 問わないと、所見があっても 0 件が返ります。
  *
+ * @param serverUrl - 待ち受け先
+ * @param projectKey - project key
  * @param pullRequest - PR 番号。branch の解析なら空か `undefined`
+ * @returns `/api/issues/search` の URL
  */
 export function issuesSearchUrl(
   serverUrl: string,

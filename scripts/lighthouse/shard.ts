@@ -30,6 +30,10 @@ const SHARD_PATTERN = /^([1-9]\d*)\/([1-9]\d*)$/;
  * @remarks
  * 案内の綴りに山括弧を使いません。SAST が「変数を挿した HTML に見える文字列」として拾い、
  * 0 件を保つゲートが落ちます。実例を挙げるほうが、書式の記法より読む側に速く届きます。
+ *
+ * @param spec - 分割の指定（例「1/4」）
+ * @returns 何台目か / 何台に割ったか
+ * @throws 書式が読めないとき、台目が台数を超えるとき
  */
 export function parseShard(spec: string): Shard {
   const matched = SHARD_PATTERN.exec(spec.trim());
@@ -52,14 +56,24 @@ export function parseShard(spec: string): Shard {
  * この台が担当するぶんを取り出す。
  *
  * @remarks
- * 前から順に切らず、1 つ飛ばしで配ります。画面ごとに計測の重さが違うため、続きで切ると重い画面が
- * 同じ台へ固まり、その台だけが長引きます。飛ばして配ると重さが台へ散ります。
+ * 前から順に切らず、台数ごとに 1 つずつ配ります（round-robin）。画面ごとに計測の重さが違うため、
+ * 続きで切ると重い画面が同じ台へ固まり、その台だけが長引きます。順に配ると重さが台へ散ります。
+ *
+ * @typeParam T - 配るものの型
+ * @param items - 全台ぶんの並び
+ * @param shard - 何台目か / 何台に割ったか
+ * @returns この台が担当するぶん
  */
 export function selectShard<T>(items: readonly T[], shard: Shard): T[] {
   return items.filter((_, position) => position % shard.total === shard.index - 1);
 }
 
-/** この台の結果を書き出す名前。台数を綴りに持たせ、束ねる側が読み戻せるようにする。 */
+/**
+ * この台の結果を書き出す名前を組む。台数を綴りに持たせ、束ねる側が読み戻せるようにする。
+ *
+ * @param shard - 何台目か / 何台に割ったか
+ * @returns 書き出すファイル名
+ */
 export function shardFileName(shard: Shard): string {
   return `measurements-${shard.index}-${shard.total}.json`;
 }
@@ -71,6 +85,9 @@ const FILE_PATTERN = /^measurements-([1-9]\d*)-([1-9]\d*)\.json$/;
  *
  * @remarks
  * 綴りの所有についてはこのファイル冒頭の `@remarks` を参照。
+ *
+ * @param fileName - ファイルの名前（パスではない）
+ * @returns 台の書いた結果の綴りなら true
  */
 export function isShardFile(fileName: string): boolean {
   return FILE_PATTERN.test(fileName);
@@ -89,6 +106,7 @@ export function isShardFile(fileName: string): boolean {
  *
  * @param fileNames - 置き場にあるファイルの名前（パスではない）
  * @returns 割った台数
+ * @throws 結果が全台ぶん揃っていないとき
  */
 export function expectedTotal(fileNames: readonly string[]): number {
   return expectedShardTotal(fileNames, (name) => {

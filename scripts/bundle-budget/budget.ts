@@ -8,9 +8,6 @@ import { z } from "zod";
  * 値そのものは [`performance-budget.yaml`](../../performance-budget.yaml) が持ちます。コードの外へ
  * 出してあるのは、具体値が用途依存だからです。触るのは値だけで、判定を読む必要はありません。
  *
- * 根拠を必須項目にしてあるのは、宣言だけが増えて理由が残らない状態を作らないためです。空文字は
- * 読み込みの時点で落ちます。
- *
  * **増分は初期 JS・合計 JS・CSS へ別々に効きます。**
  */
 
@@ -80,6 +77,7 @@ const BYTES_PER_KB = 1024;
  * 宣言を読む。
  *
  * @param text - `performance-budget.yaml` の中身。
+ * @returns 読み取った宣言
  * @throws 形が合わない場合と、根拠が空の場合。
  */
 export function parseBudget(text: string): Budget {
@@ -119,7 +117,15 @@ export function growthModeFor(baseRef: string | undefined): GrowthMode {
   return baseRef !== undefined && PROMOTION_TARGETS.has(baseRef) ? "report" : "gate";
 }
 
-/** 1 つの量を、base と増分の上限に照らす。 */
+/**
+ * 1 つの量を、base と増分の上限に照らす。
+ *
+ * @param current - この PR の計測（byte）
+ * @param base - base での同じ計測。base に無い route なら `undefined`
+ * @param limit - 増分の上限（byte）
+ * @param mode - 増分の扱い。`report` なら超過を記録しない
+ * @returns 量 1 つぶんの判定
+ */
 function judgeQuantity(
   current: number,
   base: number | undefined,
@@ -178,7 +184,12 @@ export function judge(
   });
 }
 
-/** 判定が 1 つでも超過しているか。 */
+/**
+ * 判定が 1 つでも超過しているか。
+ *
+ * @param verdicts - route ごとの判定
+ * @returns 上限か増分のどちらかを超えた route があれば `true`
+ */
 export function hasFailure(verdicts: readonly Verdict[]): boolean {
   return verdicts.some(
     (v) =>
@@ -195,6 +206,10 @@ export function hasFailure(verdicts: readonly Verdict[]): boolean {
  * @remarks
  * route の名前が変わると、宣言はそのまま残るのに誰も照らされなくなります。上限を持つ route が
  * 消えたことは、予算に収まったことと見分けが付かないため、別に検出します。
+ *
+ * @param current - この PR の計測
+ * @param budget - 宣言
+ * @returns 宣言にあって計測に無い route
  */
 export function missingRoutes(current: readonly Measurement[], budget: Budget): string[] {
   const measured = new Set(current.map((row) => row.route));

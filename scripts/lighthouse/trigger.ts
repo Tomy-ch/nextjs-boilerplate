@@ -37,6 +37,9 @@ const SHELL_COMPONENTS = "src/components/shell/";
  * @remarks
  * どちらも「その差分が何を意味するか」で選んでいます。画面を足すと宣言が必ず動くので、前者は
  * **一度も測られていない画面が生まれた**ことを指します。後者は全画面が通る器です。
+ *
+ * @param path - 変更されたファイルのパス
+ * @returns 待たずに測る理由。当たらなければ `undefined`
  */
 function forceReasonOf(path: string): string | undefined {
   if (path === SCREEN_DECLARATION) {
@@ -57,6 +60,7 @@ function forceReasonOf(path: string): string | undefined {
  * 差分を判定する。
  *
  * @param changes - 変更されたファイルと、その変更行数。
+ * @returns 測るなら理由付きの `force`、任せるなら `skip`
  *
  * @remarks
  * 器を 1 行だけ直した差分は量では拾えませんが、効く範囲は全画面です。構造で見るのはそのためです。

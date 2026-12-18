@@ -49,6 +49,12 @@ const WS_PATH_SHAPE = /^\/devtools\/browser\/[0-9a-fA-F-]+$/;
  *
  * 2 行目が揃うまで待ちます。書き出しは 1 度に終わるとは限らず、ポートだけ読めた時点で進むと
  * 口の経路が空のまま組み立てることになります。
+ *
+ * @param profile - 起動に渡した profile の置き場
+ * @param child - 起動したブラウザのプロセス
+ * @param timeoutMs - 待つ上限
+ * @returns 待ち受けているポートと browser の口の経路
+ * @throws 起動前にプロセスが終わったとき、書き出された綴りが読めないとき、上限までに書き出されないとき
  */
 async function waitForPortFile(
   profile: string,
@@ -97,6 +103,8 @@ async function waitForPortFile(
  * @param executablePath - 起動する実体。版は lockfile の `@playwright/test` が決める。
  * @param flags - 起動時の指定（`buildChromeFlags`）。
  * @param timeoutMs - 立ち上がるのを待つ上限。
+ * @returns 立ち上げたブラウザ
+ * @throws 上限までに待ち受けを始めなかったとき（{@link waitForPortFile}）
  */
 export async function startBrowser(
   executablePath: string,
@@ -117,8 +125,13 @@ export async function startBrowser(
     { stdio: "ignore" },
   );
 
-  // 後片付けは、落ちても計測を落とさない。終了しきる前に消しに行くと書き込み中のファイルが
-  // 残って `ENOTEMPTY` になるが、それは残骸であって計測の失敗ではない。
+  /**
+   * ブラウザを落として profile を消す。
+   *
+   * @remarks
+   * 後片付けは、落ちても計測を落とさない。終了しきる前に消しに行くと書き込み中のファイルが
+   * 残って `ENOTEMPTY` になるが、それは残骸であって計測の失敗ではない。
+   */
   const close = () => {
     child.kill();
 
@@ -149,6 +162,7 @@ export async function startBrowser(
  *
  * @param wsUrl - `startBrowser` が返した browser の口。
  * @param cookies - 置く cookie。1 つも無ければ繋ぎません。
+ * @throws 口へ繋げないとき、置くことを拒まれたとき
  */
 export async function putCookies(wsUrl: string, cookies: readonly BrowserCookie[]): Promise<void> {
   if (cookies.length === 0) {
