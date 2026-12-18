@@ -2,31 +2,18 @@ import * as z from "zod/mini";
 
 import type { ProductCategoryId, ProductId } from "../product/product";
 
-/**
- * クーポンの識別子を確定させるスキーマ。
- *
- * @remarks
- * 外へは出しません。確定させる口は {@link toCouponId} だけで、二重に入口を設けると境界の外でも
- * 通せてしまいます。
- */
+/** クーポンの識別子を確定させるスキーマ。 */
 const couponIdSchema = z.string().brand<"coupon">();
 
-/**
- * クーポンを指す識別子。
- *
- * @remarks
- * 素の `string` を代入できない形にしてあります。クーポンの識別子も UUID の文字列で、商品や購入の
- * 識別子と取り違えても型では止まらないためです。
- */
+/** クーポンを指す識別子。 */
 export type CouponId = z.infer<typeof couponIdSchema>;
 
 /**
  * 文字列をクーポンの識別子として確定させる。
  *
  * @remarks
- * **呼んでよいのは境界だけ**です。契約の応答を検証する `adapters` の出口と、識別子を送信として
- * 受け取る口が、それぞれ 1 度だけ通します。実在するかは検査しません。保有していない・使えない
- * 識別子を拒むのは、それを受け取る契約の側です。
+ * 呼んでよいのは境界だけです（`src/model/README.md` の「Identifiers」）。
+ * 保有していない・使えない識別子を拒むのは、それを受け取る契約の側です。
  *
  * @param value - 確定させる文字列
  * @returns クーポンの識別子

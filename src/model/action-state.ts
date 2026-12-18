@@ -24,8 +24,8 @@ export type FieldErrors<TField extends string = string> = Readonly<
  * `useActionState` の境界を越えてシリアライズされるため、素の値だけで構成します。`Error` も
  * `Date` も往復しません。
  *
- * @typeParam T 成功時に画面へ返す値
- * @typeParam TField 項目エラーのキーになり得る項目名
+ * @typeParam T - 成功時に画面へ返す値
+ * @typeParam TField - 項目エラーのキーになり得る項目名
  */
 export type ActionState<T, TField extends string = string> =
   | { readonly status: "idle" }

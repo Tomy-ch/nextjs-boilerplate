@@ -50,9 +50,9 @@ function isDecimal(value: string): value is `${number}` {
  * decimal 文字列を、数へ直さずに `Intl.NumberFormat` へ渡せる形として受け取る。
  *
  * @remarks
- * 数へ直さないのは、double へ戻した時点で桁を失うためです（`docs/rules.md`「Display and
- * Formatting」）。形は契約の pattern と同じで、値は境界の zod が先に確かめています。ここで
- * 同じ形を見るのは型を絞るためで、外れた値は別の表記へ倒さず失敗として投げます。
+ * 数へ直さない理由は `docs/rules.md#formatting` です。形は契約の pattern と同じで、値は境界の zod が
+ * 先に確かめています。ここで同じ形を見るのは型を絞るためで、外れた値は別の表記へ倒さず失敗として
+ * 投げます。
  *
  * @param value - 契約が返した decimal 文字列
  * @returns `Intl.NumberFormat#format` が受け取れる十進表記
@@ -78,6 +78,7 @@ const rateFormatters = new Map<string, Intl.NumberFormat>();
  * @param rate - 掛ける率の decimal 文字列
  * @param locale - 用いる locale。省略時は {@link DEFAULT_LOCALE}
  * @returns 百分率の表記
+ * @throws {RangeError} rate が十進表記でないとき
  */
 export function formatRate(rate: string, locale: string = DEFAULT_LOCALE): string {
   let formatter = rateFormatters.get(locale);

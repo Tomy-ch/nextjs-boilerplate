@@ -13,6 +13,7 @@ import type { CouponDiscount } from "./coupon";
  * @param discount - 値引きの決まり方
  * @param locale - 用いる locale。省略時は {@link DEFAULT_LOCALE}
  * @returns `10% 引き` / `$5.00 引き` の形の文言
+ * @throws {RangeError} 値が decimal 文字列でないとき
  */
 export function formatCouponDiscount(
   discount: CouponDiscount,

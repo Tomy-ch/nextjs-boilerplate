@@ -27,9 +27,6 @@ const formatters = new Map<string, Intl.NumberFormat>();
 /**
  * locale と通貨の組ごとの整形器。
  *
- * @remarks
- * 生成には locale データの解決が伴うため、描画ごとに作ると件数に比例して積み上がります。
- *
  * @param locale - 用いる locale
  * @param currency - 用いる通貨
  * @returns 対応する `Intl.NumberFormat`
@@ -50,9 +47,7 @@ function formatterOf(locale: string, currency: string): Intl.NumberFormat {
  * 最小単位の整数を、その通貨の表記にする。
  *
  * @remarks
- * 1 単位あたりの最小単位の数は通貨ごとに違う（`USD` は 100、`JPY` は 1）ため、`Intl` が
- * その通貨に用いる小数桁から導きます。通貨と桁数の対応を手元の表に持つと、扱う通貨が
- * 増えるたびに 2 か所を揃えることになります。
+ * 小数桁は `Intl` の `resolvedOptions()` から導きます。
  *
  * @param minorUnits - 最小単位の整数で表した金額
  * @param currency - 用いる通貨

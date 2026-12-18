@@ -48,7 +48,6 @@ export function calendarDate(now: Date): string {
 /**
  * 年月日を `YYYY-MM-DD` へ。桁は暦の表記に合わせて 0 で埋める。
  *
- * @param calendar - 変換する年月日
  * @returns `YYYY-MM-DD` の文字列
  */
 function formatDate({ year, month, day }: CalendarDate): string {
@@ -68,8 +67,8 @@ function formatDate({ year, month, day }: CalendarDate): string {
  * 瞬時を、基準のタイムゾーンで見たときの暦月（`YYYY-MM`）にする。
  *
  * @remarks
- * 「今月」を解く画面が使います。暦日から切り出さないのは、切り出す桁を呼び出し側ごとに書くと、
- * 1 か所だけ桁を間違えても他が正しく動いてしまうためです。
+ * 「今月」を解く画面が使います。呼び出し側が暦日から桁を切り出さずに済むよう、切り出しはここ
+ * 1 か所に持ちます。桁を各所で書くと、1 か所だけ間違えても他が正しく動いてしまうためです。
  *
  * @param now - 判定に使う瞬時。呼び出し側が渡す
  * @returns `YYYY-MM` の暦月
@@ -85,9 +84,7 @@ const MONTH_LENGTH = 7;
  * 瞬時を、基準のタイムゾーンで見たときの年月日へ写す。
  *
  * @remarks
- * ランタイムのタイムゾーンを使いません。サーバは配信先の既定（多くは UTC）で動き、ブラウザは
- * 閲覧者の現在地で動くため、「今日」がどの日かが実行場所ごとに変わります
- * （{@link DEFAULT_TIME_ZONE}）。
+ * 基準のタイムゾーンは {@link DEFAULT_TIME_ZONE} です。
  *
  * @param instant - 変換する瞬時
  * @returns 基準のタイムゾーンで見た年月日
@@ -158,7 +155,6 @@ function startOfDay(calendar: CalendarDate): string {
  * 解決し、{@link DEFAULT_TIME_ZONE} への固定と両立しません（同層の README「Related ADRs」）。
  * 閏年と月末の繰り上げは `Date.UTC` が持っています。
  *
- * @param calendar - 起点の年月日
  * @param months - 加える月数
  * @param days - 加える日数
  * @returns 動かした後の年月日
@@ -178,6 +174,7 @@ function shift({ year, month, day }: CalendarDate, months: number, days: number)
  *
  * @param month - `YYYY-MM`
  * @returns 暦月 1 つを対象にする窓
+ * @throws {Error} 暦の日付として読めない文字列のとき
  */
 export function monthWindow(month: string): TimeWindow {
   const first = parseDate(month);
@@ -195,6 +192,7 @@ export function monthWindow(month: string): TimeWindow {
  * @param from - `YYYY-MM-DD`。含む
  * @param to - `YYYY-MM-DD`。含む
  * @returns 開始日と終了日で挟む窓
+ * @throws {Error} 暦の日付として読めない文字列のとき
  */
 export function dateRangeWindow(from: string, to: string): TimeWindow {
   return {
@@ -254,7 +252,7 @@ const CALENDAR_DATE_PATTERN = /^(\d{4})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01])
  *
  * @param date - 変換する文字列
  * @returns 変換した年月日
- * @throws 形が合わないとき
+ * @throws {Error} 形が合わないとき
  */
 function parseDate(date: string): CalendarDate {
   const matched = CALENDAR_DATE_PATTERN.exec(date);

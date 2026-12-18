@@ -123,7 +123,7 @@ export function corsHeadersFor(origin: string): Readonly<Record<string, string>>
  * おり、メソッドやヘッダの一覧を別に持っても、宣言が 2 つに割れるだけです。
  *
  * @param origin - 許可した別 origin
- * @param requestedMethod - `Access-Control-Request-Method`
+ * @param requestedMethod - `Access-Control-Request-Method`。無ければ `GET` を許可する
  * @param requestedHeaders - `Access-Control-Request-Headers`。無ければ載せない
  * @returns 付与する preflight 応答ヘッダ
  */

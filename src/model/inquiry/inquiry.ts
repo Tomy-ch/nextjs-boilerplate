@@ -11,21 +11,14 @@ import type { CursorPage } from "../pagination";
  */
 export const inquiryIdSchema = z.string().brand<"inquiry">();
 
-/**
- * 問い合わせを指す識別子。
- *
- * @remarks
- * 素の `string` を代入できない形にしてあります。問い合わせ・メッセージ・利用者の識別子はいずれも
- * UUID の文字列で、取り違えても型では止まらないためです。
- */
+/** 問い合わせを指す識別子。 */
 export type InquiryId = z.infer<typeof inquiryIdSchema>;
 
 /**
  * 文字列を問い合わせの識別子として確定させる。
  *
  * @remarks
- * **呼んでよいのは境界だけ**です。外から来た値を確定させる場所（`adapters` の検証の出口・
- * route の動的セグメント）で 1 度だけ通し、内側では確定した型を持ち回ります。
+ * 呼んでよいのは境界だけです（`src/model/README.md` の「Identifiers」）。
  *
  * @param value - 確定させる文字列
  * @returns 問い合わせの識別子
@@ -55,7 +48,7 @@ type InquiryAuthorKind = (typeof INQUIRY_AUTHOR_KIND)[keyof typeof INQUIRY_AUTHO
  * 問い合わせのメッセージ 1 通。
  *
  * @remarks
- * 契約の wire 型ではなく、表示のための型です。追記しかされないため、同じ `id` の 2 通が別の
+ * 追記しかされないため、同じ `id` の 2 通が別の
  * 内容を持つことはありません。届いた順が前後しても `id` で重複を落とせるのはこのためです。
  */
 export type InquiryMessage = {
