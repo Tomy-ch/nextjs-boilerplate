@@ -19,12 +19,9 @@ export type PurchaseLineListProps = {
  * @remarks
  * 単価と商品名が別の時点を指す理由は {@link PurchaseLine} が持ちます。
  *
- * 購入完了と購入詳細の両方がこれを出すため `facade` に置いています（README 参照）。
+ * 行ごとの金額は出さない
+ * （[画面要件](<../../../../../docs/spec/route/shop/purchases/[code]/page.screen.md#what-it-shows>)）。
  *
- * 行ごとの金額は出しません。単価と数量を掛けると、画面が金額を作ることになります。合算した
- * 値は内訳が持ちます。
- *
- * @param props - 受け取る内容。個々の意味は {@link PurchaseLineListProps} の各メンバーが持つ。
  * @see Storybook `Features/Purchases/LineList`
  */
 export function PurchaseLineList({ lines }: PurchaseLineListProps) {

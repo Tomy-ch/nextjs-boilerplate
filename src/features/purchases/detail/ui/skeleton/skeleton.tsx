@@ -8,13 +8,11 @@ const PLACEHOLDER_LINES = 3;
 const LINES = Array.from({ length: PLACEHOLDER_LINES }, (_, index) => index);
 
 /**
- * 実物と同じ段組み・同じ高さで枠を出す、購入詳細の待機表示。
+ * 実物と同じ段組みで枠を出す、購入詳細の待機表示。
  *
  * @remarks
  * 控えと集計の 2 枚、購入した商品の一覧、戻る導線まで、届いたときに位置が動く要素をすべて先に
- * 場所取りします。枠が実物より短いと、穴が埋まった瞬間に下の要素が押し下げられます（`docs/rules.md#states` の
- * "Loading prefers a skeleton close in shape, and suppresses CLS with delayed display and `aspect-ratio`" と
- * `docs/rules.md#ui-parts` の "Do not let a display that comes and goes with state move the position of controls"）。
+ * 場所取りします。枠が実物より短いと、穴が埋まった瞬間に下の要素が押し下げられます。
  *
  * @see Storybook `Features/Purchases/Detail/Skeleton`
  */

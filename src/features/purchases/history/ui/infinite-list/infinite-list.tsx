@@ -23,13 +23,10 @@ export type PurchaseInfiniteListProps = {
  *
  * @remarks
  * 取得と見た目をつなぐだけです。見た目は {@link PurchaseLoadMoreList} が持ち、取得と末尾到達の
- * 検知は `useInfinitePurchases` が持ちます。分けてあるのは、見え方の確認に取得を必要としない
- * ようにするためです。
+ * 検知は `useInfinitePurchases` が持ちます。
  *
  * 詳細への行き先をここで組みます。ルートを知っているのはこの feature で、行の側は渡された
  * 行き先を描くだけです。
- *
- * @param props - Server Component が取得した最初のページ、いま効いている期間の区間、1 度に読み込む件数
  *
  * @see Storybook `Features/Purchases/History/InfiniteList`
  */

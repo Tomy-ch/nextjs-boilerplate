@@ -14,14 +14,7 @@ export type TransitionPresentation = {
   readonly confirmVariant: ButtonVariant;
 };
 
-/**
- * 遷移ごとの言葉。
- *
- * @remarks
- * **開く操作と確定する操作で見た目を分けます。** 開く側は並んだ操作の中でどれを主に見せるかを表し、
- * 確定する側は起きることの重さを表します。取り消しを縁だけにするのは進む操作に前を譲るためで、
- * 戻せないことは確認の中の実行ボタンが赤で伝えます。
- */
+/** 遷移ごとの言葉。 */
 export const PRESENTATIONS: Readonly<Record<PurchaseTransition, TransitionPresentation>> = {
   [PURCHASE_TRANSITION.PAY]: {
     label: "支払う",

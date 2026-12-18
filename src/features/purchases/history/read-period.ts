@@ -5,11 +5,7 @@ import { CALENDAR_MONTH_PATTERN } from "@/model/time-window";
 
 import { ALL_PERIOD, MAX_RECENT_DAYS, PERIOD_KEY, type PeriodSelection } from "./period";
 
-/**
- * URL を読む側。**組む側（[`period.ts`](period.ts)）と分けてある**（`docs/rules.md#url`の
- * 「`searchParams` を読むスキーマは URL へ組む側と別 module へ置く」）。組むのは期間の入力欄や
- * 続きの読み込みといった client の部品です。
- */
+// URL を読む側。組む側（period.ts）へ寄せない。組む側は client の部品が import する。
 
 /** 暦月 1 つを表す `YYYY-MM`。書式は区間を組む側（`model`）が宣言したものを使う。 */
 const monthSchema = singleValue(z.string().regex(CALENDAR_MONTH_PATTERN));
@@ -30,10 +26,8 @@ const daysSchema = singleValue(z.coerce.number().int().min(1).max(MAX_RECENT_DAY
  * 効いている期間の条件を読むスキーマ。
  *
  * @remarks
- * **読めない条件は全期間へ倒します。** URL は利用者が直接編集できるので、区分だけがあって必須の値が
- * 無い URL も、日付として読めない値も届きます。そのまま契約へ渡すと一覧そのものが 400 になり、
- * 画面には何も出せません。倒した結果は入力欄にそのまま現れるので、指定が効いていないことは
- * 画面から読み取れます。
+ * 読めない条件は全期間へ倒す
+ * （[機能要件](../../../../docs/spec/route/shop/purchases/page.function.md#filtering-by-period)）。
  *
  * 日付の前後関係もここで見ます。終了日が開始日より前の要求は契約が 400 で返すため、渡す前に
  * 落とします。
@@ -73,9 +67,7 @@ const periodSchema = z
  * 素の `searchParams` から、効いている期間の条件を読む。
  *
  * @remarks
- * 判定は {@link periodSchema} が持ちます（`docs/rules.md#url`の「`searchParams` は zod で
- * 検証する」）。区分ごとに必須の値が違うため、区分ごとの姿を並べて照らします。手で条件を並べると、
- * 区分と値の組み合わせのうちどれを見ていないのかが読み取れません。
+ * 判定は {@link periodSchema} が持つ。
  *
  * @param params - page が受け取った素の検索条件
  * @returns 読み取れなければ全期間へ倒した、いま効いている期間
