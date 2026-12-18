@@ -18,10 +18,6 @@ export const metadata: Metadata = {
 
 /**
  * ダッシュボードの中身。
- *
- * @remarks
- * **「いま」を読むのは穴の内側です。** 実時計はプリレンダーの最中には値が定まらないため、
- * `io()` を待って静的なシェルから外してから読みます。
  */
 async function AdminDashboardContent() {
   await io();

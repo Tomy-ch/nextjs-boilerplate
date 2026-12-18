@@ -19,7 +19,9 @@ import {
 } from "@/model/action-state";
 import { assertAdmin } from "../assert-admin";
 
-/** 管理者を確かめて一括発行を受け付け、画面の送信状態へ写す。
+/**
+ * 管理者を確かめて一括発行を受け付け、画面の送信状態へ写す。
+ *
  * @param _previous - 直前の送信状態
  * @param formData - 確認から送られた入力
  * @returns 発行結果または拒否の状態

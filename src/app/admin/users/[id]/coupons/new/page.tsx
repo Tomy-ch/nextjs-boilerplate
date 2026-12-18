@@ -20,9 +20,6 @@ export const metadata: Metadata = {
 
 /**
  * 発行の画面の中身。
- *
- * @remarks
- * **`params` を解くのはここです。** 器の側で待つと、待っている間は殻すら配れません。
  */
 async function AdminUserCouponNewContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

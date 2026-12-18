@@ -16,6 +16,7 @@ export default function AdminProductDiscontinueBreadcrumb({
   );
 }
 
+/** 廃番画面の階層を、`params` を解いてから描く。 */
 async function AdminProductDiscontinueBreadcrumbData({
   params,
 }: {

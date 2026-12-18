@@ -17,7 +17,6 @@ export const metadata: Metadata = {
  * やり取りの中身。
  *
  * @remarks
- * **動的セグメントを確定させるのはここです。** 器の側で待つと、待っている間は殻すら配れません。
  * 識別子の形が契約に合わない要求は、取得が `not-found` として返します。
  */
 async function AdminInquiryDetailContent({ params }: { params: Promise<{ inquiryId: string }> }) {
