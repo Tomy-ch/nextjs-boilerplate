@@ -17,11 +17,8 @@ export type ConnectionContext = {
  * 購読の状態を、画面へ出す 1 語へ写す。
  *
  * @remarks
- * **回線の有無を先に見ます。** 回線が切れているときの購読は必ず張り直しの途中にあり、そこで
- * 「再接続中」とだけ出すと、直すべき相手が backend に見えます。
- *
- * 購読していない間を「接続中」と言いません。繋ぎにいっていないものを繋ぎにいっていると言うと、
- * 待っていれば繋がるように読めます。
+ * **回線の有無を先に見ます。** 購読していない間は「接続中」と言いません
+ * （[画面要件](../../../docs/spec/route/shop/mypage/inquiry/page.screen.md)）。
  *
  * @param state - 購読ストリームの現在の状態。
  * @param context - 画面側の事情（{@link ConnectionContext}）。

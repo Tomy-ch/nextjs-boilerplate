@@ -18,10 +18,8 @@ export type InquiryThreadViewProps = {
  *
  * @remarks
  * **高さをここで確定させます。** 中の枠は与えられた高さを分け合うだけなので、やり取りが何通
- * あっても送信欄の位置は動きません。画面が縦に流れない理由は同 feature の
- * [README](../README.md)。
- *
- * @param props - 取得した正本と、購読の開始位置。
+ * あっても送信欄の位置は動きません。画面が縦に流れない理由は
+ * [画面要件](../../../../docs/spec/route/shop/mypage/inquiry/page.screen.md)。
  */
 export const InquiryThreadView = withScreenSpan(
   "features/inquiry/thread/view",
@@ -31,7 +29,6 @@ export const InquiryThreadView = withScreenSpan(
         className="flex min-h-0 flex-col gap-4"
         style={{ height: `calc(100dvh - ${APP_SHELL_HEADER_HEIGHT}px - ${VERTICAL_PADDING})` }}
       >
-        {/* 画面には出さない見出し（画面要件「見出し」）。 */}
         <h1 className="sr-only">お問い合わせ</h1>
         <InquiryConversation history={history} />
       </div>

@@ -47,8 +47,6 @@ const LOCKED_MESSAGE =
  * **結果が定まらないあいだは本文を書き換えさせません。** 受け取る側は同じ鍵の再送に初回の結果を
  * 返すため、書き換えた本文には書き換える前の本文の結果が黙って返ります（`model/idempotency-key.ts`）。
  * 値を送信に載せ続けるよう、`disabled` ではなく `readOnly` で止め、理由を欄に結びます。
- *
- * @param props - 送信の受け口、直前の送信結果、この送信に使う冪等キー、送信中かどうか、結果が定まっていないか。
  */
 export function InquiryComposer({
   action,
@@ -65,7 +63,6 @@ export function InquiryComposer({
   } = useEmptyGuard(draft, EMPTY_BODY_MESSAGE);
   const [seenState, setSeenState] = useState(state);
 
-  // 送信が成立したら書きかけを片付ける。通らなかったときに残すのは、打ち直させないためである。
   if (seenState !== state) {
     setSeenState(state);
 

@@ -18,11 +18,8 @@ const MESSAGES = Array.from({ length: PLACEHOLDER_MESSAGES }, (_, index) => inde
 const COMPOSER_HEIGHT = "h-24";
 
 /**
- * 問い合わせの待機表示。
- *
- * @remarks
- * 出来上がりと同じ高さの器を先に置きます。枠の高さが後から決まる形にすると、やり取りが届いた
- * 瞬間に送信欄の位置が動きます。
+ * 問い合わせの待機表示。出来上がりと同じ高さの器を先に置き、やり取りが届いても送信欄が
+ * 動かないようにします（[画面要件](../../../../../../docs/spec/route/shop/mypage/inquiry/page.screen.md)）。
  */
 export const InquiryThreadSkeleton = withPartSpan(
   "features/inquiry/thread/ui/skeleton/skeleton",
