@@ -26,9 +26,11 @@ export type ScreenFailure = {
  *
  * 1 対 1 の対応を見る spec は画面ではないので外します。あの検査が落ちたときに要るのは、孤児を
  * 消すことと欠けているぶんを撮ることで、どちらも別の一覧が運びます
- * （{@link collectOrphanScreenBaselines} / {@link collectMissingScreenBaselines}）。
+ * （`scripts/lib/baseline-gap.ts` の `orphanedBaselines` / `baselinelessTargets`）。
  *
  * @param json - Playwright の JSON レポート
+ * @returns 食い違った画面。名前と帯で並べる
+ * @throws 画面を比べている spec が 1 つも無いとき
  */
 export function collectFailedScreens(json: string): ScreenFailure[] {
   const specs = parseSpecs(json).filter(
@@ -58,7 +60,12 @@ export function collectFailedScreens(json: string): ScreenFailure[] {
   return failures.sort((a, b) => a.name.localeCompare(b.name) || a.band.localeCompare(b.band));
 }
 
-/** 手元で見直す範囲として渡す画面の名前。帯違いは同じ名前なので 1 件に畳む。 */
+/**
+ * 手元で見直す範囲として渡す画面の名前。帯違いは同じ名前なので 1 件に畳む。
+ *
+ * @param failures - 食い違った画面
+ * @returns 重複を除いて並べた画面名のカンマ区切り
+ */
 export function formatScreenNames(failures: readonly ScreenFailure[]): string {
   return [...new Set(failures.map((failure) => failure.name))].sort().join(",");
 }

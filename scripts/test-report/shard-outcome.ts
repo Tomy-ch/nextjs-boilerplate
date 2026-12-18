@@ -24,10 +24,11 @@ const TAIL_MARKER = "--- tail ---";
  * @remarks
  * 読めない綴りは**捨てずに終了コード不明として残す**。台が書いたファイルが在る以上その台は走って
  * おり、形が変わったことを「異常なし」へ倒すと、変わった瞬間から永久に通る。
+ *
+ * @param content - 台が書き出したファイルの中身
+ * @returns 台の名乗り・終了コード（読めなければ NaN）・末尾のログ
  */
 export function parseShardOutcome(content: string): ShardOutcome {
-  // 位置で割る。`split` の戻りは要素ごとに `undefined` を含む型になるため既定値が要り、
-  // その既定値は評価されない分岐として残る。
   const separator = `${TAIL_MARKER}\n`;
   const separatorAt = content.indexOf(separator);
   const hasTail = separatorAt !== -1;
@@ -47,7 +48,12 @@ export function parseShardOutcome(content: string): ShardOutcome {
   return { shard: fields.get("shard") || "(不明な台)", exitCode, tail: tail.trimEnd() };
 }
 
-/** 落ちた台だけを、名乗りの順で返す。 */
+/**
+ * 落ちた台だけを、名乗りの順で返す。
+ *
+ * @param outcomes - 全台の結果
+ * @returns 終了コードが 0 でない台
+ */
 export function failedShards(outcomes: readonly ShardOutcome[]): readonly ShardOutcome[] {
   return outcomes
     .filter((outcome) => outcome.exitCode !== 0)
@@ -60,6 +66,10 @@ export function failedShards(outcomes: readonly ShardOutcome[]): readonly ShardO
  * @remarks
  * **テストの集計より前に置く。** 集計は「通った」としか言えないので、後ろに置くと読み手は先に
  * 緑を読み、赤の理由に辿り着く前に納得してしまう。
+ *
+ * @param outcomes - 全台の結果
+ * @param fence - 末尾のログを記法として読まれない塊にする関数
+ * @returns 報告の本文の一節。落ちた台が無ければ空文字
  */
 export function formatShardOutcomes(
   outcomes: readonly ShardOutcome[],

@@ -23,6 +23,7 @@ export type ReviewLink = {
  *
  * @param baseURL - 立てた Storybook の場所（末尾に `/` を含まない）
  * @param ids - CI の報告が出した story の id
+ * @returns id ごとの開く先
  */
 export function storyLinks(baseURL: string, ids: readonly string[]): ReviewLink[] {
   return ids.map((id) => ({
@@ -47,6 +48,7 @@ export function storyLinks(baseURL: string, ids: readonly string[]): ReviewLink[
  * @param screens - 画面の宣言（`e2e/lib/screens.ts` の `SCREENS`）
  * @param sessionPath - 開発用 session の面のパス
  * @param returnParam - 戻り先を持ち回る検索条件の名前
+ * @returns 名前ごとの開く先。宣言に無い名前は URL を null にして残す
  */
 export function screenLinks(
   baseURL: string,
@@ -89,6 +91,7 @@ export function screenLinks(
  *
  * @param kind - 見る対象（`vrt` / `e2e`）
  * @param links - 開ける先
+ * @returns 端末へ出す案内文
  */
 export function announce(kind: "vrt" | "e2e", links: readonly ReviewLink[]): string {
   const unit = kind === "vrt" ? "story" : "画面";
@@ -108,6 +111,7 @@ export function announce(kind: "vrt" | "e2e", links: readonly ReviewLink[]): str
  * 一覧を端末へ出す形へ整える。
  *
  * @param links - 開ける先
+ * @returns 名前の幅を揃えた 1 行 1 件の一覧
  */
 export function formatLinks(links: readonly ReviewLink[]): string {
   const width = Math.max(...links.map((link) => link.name.length));

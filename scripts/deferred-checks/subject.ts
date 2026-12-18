@@ -17,7 +17,12 @@
  */
 const MOVES_NOTHING = /\.test\.tsx?$|\.md$/;
 
-/** その差分が、先送りにした検査の結果を動かしうるか。 */
+/**
+ * その差分が、先送りにした検査の結果を動かしうるか。
+ *
+ * @param path - 変更されたファイル
+ * @returns 結果を動かしうるなら true
+ */
 export function movesResult(path: string): boolean {
   return !MOVES_NOTHING.test(path);
 }

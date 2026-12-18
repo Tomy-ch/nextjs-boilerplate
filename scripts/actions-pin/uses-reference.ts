@@ -9,23 +9,30 @@ import {
 } from "../lib/composite-action-files.js";
 import { groupsAt } from "../lib/regex-groups.js";
 
-// GitHub Actions の参照 1 件。repo は owner/repo、sub は `codeql-action/init` のようなサブパス、
-// tag は固定対象の版。
+/** GitHub Actions の参照 1 件。 */
 export type ActionRef = {
+  /** `owner/repo`。 */
   repo: string;
+  /** `codeql-action/init` のようなサブパス。無ければ空文字。 */
   sub: string;
+  /** 固定対象の版。 */
   tag: string;
 };
 
-// uses: [-] owner/repo[/sub]@<ref> [# <tag>] に一致する走査用パターン。
-//
-// 空白を `[ \t]` に限定するのは、`\s` だと改行を食って複数行が 1 マッチに結合するため。
-// 引用符を値から締め出すのは、含めると `uses: "owner/repo@v1"` が引用符ごと一致し、
-// `"owner` を owner として取り込んで固定対象に載せてしまうため。締め出せば一致しなくなり、
-// unparsedUsesLines が対応記法の外として拾う。
-//
-// 呼び出しごとに作るのは、`g` 付きの RegExp が `lastIndex` を持ち回り、`matchAll` はその時点の
-// 値から走査するため。共有すると collectRefs が先頭付近の `uses:` を黙って読み飛ばしうる。
+/**
+ * `uses: [-] owner/repo[/sub]@<ref> [# <tag>]` に一致する走査用パターン。
+ *
+ * @remarks
+ * 空白を `[ \t]` に限定するのは、`\s` だと改行を食って複数行が 1 マッチに結合するため。
+ * 引用符を値から締め出すのは、含めると `uses: "owner/repo@v1"` が引用符ごと一致し、
+ * `"owner` を owner として取り込んで固定対象に載せてしまうため。締め出せば一致しなくなり、
+ * {@link unparsedUsesLines} が対応記法の外として拾う。
+ *
+ * 呼び出しごとに作るのは、`g` 付きの RegExp が `lastIndex` を持ち回り、`matchAll` はその時点の
+ * 値から走査するため。共有すると {@link collectRefs} が先頭付近の `uses:` を黙って読み飛ばしうる。
+ *
+ * @returns 新しい `gm` 付きの RegExp
+ */
 export function usesPattern(): RegExp {
   return /^([ \t]*(?:-[ \t]*)?uses:[ \t]*)([^@\s'"]+)@([^\s#'"]+)(?:[ \t]*#[ \t]*(\S+))?[ \t]*$/gm;
 }
@@ -39,8 +46,16 @@ const USES_KEY_PATTERN = /\buses[ \t]*:/;
 // registry の image を直接実行するステップの記法。
 const DOCKER_SCHEME = "docker://";
 
-// container image への参照か。`git ls-remote` で解決できないため、この機構の対象ではない。
-// digest 固定は images-pin が担う（走査対象に workflow / composite action を含む）。
+/**
+ * container image への参照か。
+ *
+ * @remarks
+ * `git ls-remote` で解決できないため、この機構の対象ではない。digest 固定は images-pin が担う
+ * （走査対象に workflow / composite action を含む）。
+ *
+ * @param value - `uses:` の値
+ * @returns `docker://` で始まれば true
+ */
 function isDockerRef(value: string): boolean {
   return value.startsWith(DOCKER_SCHEME);
 }
@@ -55,22 +70,48 @@ const WORKFLOW_DIR = ".github/workflows";
 const YAML_EXTENSIONS = [".yml", ".yaml"];
 const REPO_SEGMENTS = 2;
 
+/**
+ * 版として受け付ける文字だけで書かれているか。
+ *
+ * @param tag - 版
+ * @returns 受け付けるなら true
+ */
 export function isSupportedTag(tag: string): boolean {
   return TAG_PATTERN.test(tag);
 }
 
+/**
+ * ロックファイルの参照キー。
+ *
+ * @param ref - 参照
+ * @returns `owner/repo@tag`
+ */
 export function refKey(ref: ActionRef): string {
   return `${ref.repo}@${ref.tag}`;
 }
 
-// `uses:` に書き戻すパス。サブパスを持つアクションは owner/repo/sub の形に復元する。
+/**
+ * `uses:` に書き戻すパス。サブパスを持つアクションは owner/repo/sub の形に復元する。
+ *
+ * @param ref - 参照
+ * @returns `owner/repo` または `owner/repo/sub`
+ */
 export function refPath(ref: ActionRef): string {
   return ref.sub === "" ? ref.repo : `${ref.repo}/${ref.sub}`;
 }
 
-// uses: 行の path / ref / 末尾コメントから参照を組み立てる。ローカル参照（`./...`）、
-// container image 参照（`docker://...`）、owner/repo の形を成さないものは固定対象外として
-// null を返す。
+/**
+ * `uses:` 行の path / ref / 末尾コメントから参照を組み立てる。
+ *
+ * @remarks
+ * ローカル参照（`./...`）、container image 参照（`docker://...`）、owner/repo の形を成さない
+ * ものは固定対象外として null を返す。
+ *
+ * @param usesPath - `@` より前の値
+ * @param ref - `@` より後ろの値
+ * @param comment - 末尾コメントの版。無ければ undefined
+ * @returns 参照。固定対象外なら null
+ */
 export function parseUses(
   usesPath: string,
   ref: string,
@@ -88,7 +129,12 @@ export function parseUses(
   };
 }
 
-// 固定対象ファイルの一覧。workflow 定義と、リポジトリ内 composite action の定義を集める。
+/**
+ * 固定対象ファイルの一覧。workflow 定義と、リポジトリ内 composite action の定義を集める。
+ *
+ * @param root - リポジトリルート
+ * @returns 対象ファイルの絶対パス（整列済み）
+ */
 export function targetFiles(root: string): string[] {
   const files: string[] = [];
 
@@ -103,7 +149,12 @@ export function targetFiles(root: string): string[] {
   return files.sort();
 }
 
-// 対象ファイル群から固定対象の参照をキー単位で集める。同一キーが複数箇所に現れても 1 件に畳む。
+/**
+ * 対象ファイル群から固定対象の参照をキー単位で集める。同一キーが複数箇所に現れても 1 件に畳む。
+ *
+ * @param files - 対象ファイルの絶対パス
+ * @returns 参照キーから参照への対応
+ */
 export function collectRefs(files: string[]): Map<string, ActionRef> {
   const refs = new Map<string, ActionRef>();
   for (const file of files) {
@@ -117,15 +168,21 @@ export function collectRefs(files: string[]): Map<string, ActionRef> {
   return refs;
 }
 
-// usesPattern で解釈できなかった `uses:` の行番号を返す。
-//
-// usesPattern が見るのは 1 行 1 ステップのブロック記法だけで、YAML として正当な他の書き方
-// （flow mapping・引用符・anchor / alias・タグ・キーと値の行分け）には一致しない。一致しない
-// ものは未登録としても未固定としても数えられず、検査が「異常なし」を返してしまう。
-//
-// そのため判定は許可制にしてある。残った `uses:` は原則すべて対応記法の外と見なし、固定対象に
-// なりえない 2 つ——ローカル参照（`./...`）と、版を持たない `owner/repo`——だけを通す。列挙した
-// 記法を落とす形にすると、列挙から漏れた書き方が黙って網をすり抜ける。
+/**
+ * {@link usesPattern} で解釈できなかった `uses:` の行番号を返す。
+ *
+ * @remarks
+ * usesPattern が見るのは 1 行 1 ステップのブロック記法だけで、YAML として正当な他の書き方
+ * （flow mapping・引用符・anchor / alias・タグ・キーと値の行分け）には一致しない。一致しない
+ * ものは未登録としても未固定としても数えられず、検査が「異常なし」を返してしまう。
+ *
+ * そのため判定は許可制にしてある。残った `uses:` は原則すべて対応記法の外と見なし、固定対象に
+ * なりえない 2 つ——ローカル参照（`./...`）と、版を持たない `owner/repo`——だけを通す。列挙した
+ * 記法を落とす形にすると、列挙から漏れた書き方が黙って網をすり抜ける。
+ *
+ * @param data - workflow の内容
+ * @returns 対応記法の外にある `uses:` の行番号（1 始まり）
+ */
 export function unparsedUsesLines(data: string): number[] {
   // 解釈済みの `uses:` を同じ長さの空白へ潰し、残った `uses:` だけを緩いパターンで拾う。
   const rest = data.replace(usesPattern(), (line) => " ".repeat(line.length));
@@ -157,10 +214,16 @@ export function unparsedUsesLines(data: string): number[] {
   return lines;
 }
 
-// 対応記法として解釈できたが、版に使えない文字を含む `uses:` の行番号を返す。
-//
-// 解釈できない記法（unparsedUsesLines）とは別の失敗である。こちらは記法としては読めており、
-// 読めた版が信頼できないという話なので、直し方も別（記法を直すのではなく版を書き直す）。
+/**
+ * 対応記法として解釈できたが、版に使えない文字を含む `uses:` の行番号を返す。
+ *
+ * @remarks
+ * 解釈できない記法（{@link unparsedUsesLines}）とは別の失敗である。こちらは記法としては読めて
+ * おり、読めた版が信頼できないという話なので、直し方も別（記法を直すのではなく版を書き直す）。
+ *
+ * @param data - workflow の内容
+ * @returns 版に使えない文字を含む `uses:` の行番号（1 始まり）
+ */
 export function unsupportedTagLines(data: string): number[] {
   const lines: number[] = [];
   for (const match of data.matchAll(usesPattern())) {
@@ -172,7 +235,13 @@ export function unsupportedTagLines(data: string): number[] {
   return lines;
 }
 
-// 一致位置の行番号（1 始まり）。usesPattern は行頭に一致するため、位置までの改行数で決まる。
+/**
+ * 一致位置の行番号（1 始まり）。usesPattern は行頭に一致するため、位置までの改行数で決まる。
+ *
+ * @param data - 走査した内容
+ * @param index - 一致位置
+ * @returns 行番号
+ */
 function lineNumberAt(data: string, index: number): number {
   let count = 1;
   for (let i = 0; i < index; i += 1) {

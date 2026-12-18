@@ -42,6 +42,10 @@ const IMPORTS_ALLOWED_LINE = /^imports-allowed:\s*\[[^\]]*\].*$/m;
  * @remarks
  * frontmatter が無い、または境界のキーを欠く README は拒否します。宣言の欠落を空の宣言として
  * 素通しすると、「何も import できない層」と区別が付かなくなるためです。
+ *
+ * @param source - README の本文
+ * @returns 境界宣言
+ * @throws frontmatter が無いとき、境界のキーを欠くか値が読めないとき
  */
 export function parseBoundaryFrontmatter(source: string): BoundaryFrontmatter {
   const block = extractFrontmatter(source);
@@ -53,14 +57,24 @@ export function parseBoundaryFrontmatter(source: string): BoundaryFrontmatter {
   return boundaryFrontmatterSchema.parse(parse(block));
 }
 
-/** 境界のキーを 1 つでも持つか。値が読めるかは {@link parseBoundaryFrontmatter} が見る。 */
+/**
+ * 境界のキーを 1 つでも持つか。値が読めるかは {@link parseBoundaryFrontmatter} が見る。
+ *
+ * @param source - README の本文
+ * @returns `imports-allowed` か `forbidden` を持てば true
+ */
 export function declaresBoundary(source: string): boolean {
   const block = extractFrontmatter(source);
 
   return block !== null && /^(?:imports-allowed|forbidden):/m.test(block);
 }
 
-/** 生成する `imports-allowed` の 1 行。依存表の並びをそのまま写し、行に印を残す。 */
+/**
+ * 生成する `imports-allowed` の 1 行。依存表の並びをそのまま写し、行に印を残す。
+ *
+ * @param dependencies - 要素の依存
+ * @returns frontmatter に書く 1 行
+ */
 export function renderImportsAllowed(dependencies: readonly string[]): string {
   return `imports-allowed: [${dependencies.join(", ")}] ${GENERATED_MARKER}`;
 }
@@ -75,6 +89,8 @@ export function renderImportsAllowed(dependencies: readonly string[]): string {
  * **`forbidden` を人が書く以上、境界のキーは対にして人が起こします** —— 片方だけを機械が挿すと、
  * 対の片割れを欠いた frontmatter が生成の結果として残ります。
  *
+ * @param source - README の本文
+ * @param dependencies - 要素の依存
  * @returns 揃えた本文。フロー形式の `imports-allowed` の行が無ければ null
  */
 export function applyImportsAllowed(
@@ -102,6 +118,11 @@ export function applyImportsAllowed(
  *
  * `forbidden` は層名以外の語彙 (`fetch` / `business-logic` など) も含む散文寄りの列なので、層名と
  * して解釈できる要素だけを検査対象にします。
+ *
+ * @param dependencies - 要素の依存
+ * @param source - README の本文
+ * @param declaration - 読み取った境界宣言
+ * @returns 差分の説明
  */
 export function findBoundaryDrift(
   dependencies: readonly ElementDependency[],

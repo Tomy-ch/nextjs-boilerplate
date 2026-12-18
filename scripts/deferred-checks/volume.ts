@@ -32,12 +32,22 @@ const COUNTED_PREFIXES: readonly string[] = [
   "vrt/",
 ] as const;
 
-/** 量に数えるパスか。 */
+/**
+ * 量に数えるパスか。
+ *
+ * @param path - 変更されたファイル
+ * @returns 数える対象なら true
+ */
 export function isCounted(path: string): boolean {
   return COUNTED_PREFIXES.some((prefix) => path.startsWith(prefix)) && movesResult(path);
 }
 
-/** 数える対象の変更行数を合計する。 */
+/**
+ * 数える対象の変更行数を合計する。
+ *
+ * @param changes - 変更されたファイルと、その変更行数
+ * @returns 数える対象の変更行数の合計
+ */
 export function countChangedLines(changes: readonly Change[]): number {
   return changes
     .filter((change) => isCounted(change.path))
