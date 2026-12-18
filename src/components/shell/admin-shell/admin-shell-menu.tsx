@@ -31,8 +31,6 @@ export type AdminShellMenuProps = {
  * **選んだら閉じますが、閉じるのは移った後です。** 押した時点で閉じると、overlay が積んだ履歴
  * 1 件を戻す動きが遷移そのものと競合します。
  *
- * @param props - 受け取る内容。個々の意味は {@link AdminShellMenuProps} の各メンバーが持つ。
- *
  * @see Storybook `Layout/AdminShell`
  */
 export function AdminShellMenu({ groups }: AdminShellMenuProps) {
@@ -40,8 +38,7 @@ export function AdminShellMenu({ groups }: AdminShellMenuProps) {
   const pathname = usePathname();
   const [shownAt, setShownAt] = useState(pathname);
 
-  // 移った先で閉じる。effect ではなく描画中に畳むのは、閉じた姿を最初の描画で出すためで、
-  // 待つと移った先の内容がメニューに覆われたまま 1 フレーム出る。
+  // effect ではなく描画中に畳む。待つと、移った先の内容がメニューに覆われたまま 1 フレーム出る。
   if (shownAt !== pathname) {
     setShownAt(pathname);
     setOpen(false);

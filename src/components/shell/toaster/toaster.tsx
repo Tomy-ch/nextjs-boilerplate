@@ -67,13 +67,16 @@ const DEFAULT_REGION_LABEL = "通知";
  * ```tsx
  * "use client";
  *
+ * import { useState } from "react";
+ *
+ * import { Toaster } from "@/components/shell/toaster/toaster";
+ * import type { Toast } from "@/components/shell/toaster/toaster.definition";
+ *
  * const [toasts, setToasts] = useState<Toast[]>([]);
  * const dismiss = (id: string) => setToasts((prev) => prev.filter((t) => t.id !== id));
  *
  * <Toaster onDismiss={dismiss} toasts={toasts} />
  * ```
- *
- * @param props - 並べる通知と、同時に表示する上限、および見せ方。
  *
  * @see Storybook `Feedback/Toaster`
  */
@@ -111,9 +114,7 @@ export function Toaster({
     [onDismiss],
   );
 
-  // 呼び出し元が queue から外した id を抑制対象からも落とす。積みっぱなしにすると、
-  // 対象ごとに id を採る呼び出し元（同じ対象で再び失敗したら同じ id）では、二度目の
-  // 通知が二度と出せなくなる。
+  // 呼び出し元が queue から外した id は、抑制対象からも落とす。
   if (queued !== toasts) {
     setQueued(toasts);
     setDismissedIds((current) => {
@@ -179,6 +180,8 @@ const ToastContext = createContext<ToastControls | undefined>(undefined);
  *
  * @example
  * ```tsx
+ * import { ToastProvider, useToast } from "@/components/shell/toaster/toaster";
+ *
  * // app/layout.tsx
  * <ToastProvider>{children}</ToastProvider>
  *
@@ -186,8 +189,6 @@ const ToastContext = createContext<ToastControls | undefined>(undefined);
  * const { toast } = useToast();
  * toast({ title: "保存しました", duration: 5000 });
  * ```
- *
- * @param props - 通知を出せる範囲と、同時に表示する上限の初期値、および見せ方。
  *
  * @see Storybook `Feedback/Toaster`
  */
@@ -254,8 +255,7 @@ export function ToastProvider({
  * 配下から通知を出すための操作を取り出す。
  *
  * @remarks
- * {@link ToastProvider} の外で呼ぶと例外を投げる。通知は Provider が保持する queue へ入るため、
- * 呼び出し側は表示位置も閉じる操作も知らなくてよい。
+ * 通知は Provider が保持する queue へ入るため、呼び出し側は表示位置も閉じる操作も知らなくてよい。
  *
  * @returns 通知を出す・差し替える・取り除く操作と、同時表示上限の読み書き。
  * @throws Provider の外で呼ばれた場合。

@@ -14,17 +14,7 @@ import { cn } from "@/components/cn";
  *
  * Server Component として使える。hydration は不要。
  *
- * @example
- * ```tsx
- * <main>
- *   <ContentContainer>
- *     <PageHeader>…</PageHeader>
- *     <section>…</section>
- *   </ContentContainer>
- * </main>
- * ```
- *
- * @param props - native `div` 属性。`className` は既定の見た目へ追加・上書きできる。
+ * native `div` 属性をそのまま渡す。`className` は既定の見た目へ追加・上書きできる。
  *
  * @see Storybook `Layout/ContentContainer`
  */

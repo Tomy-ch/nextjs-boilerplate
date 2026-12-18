@@ -32,7 +32,6 @@ export type LoadingAnnouncerProviderProps = {
  * 読み込みが {@link ANNOUNCE_LOADING_AFTER_MS} を超えたときだけ始まりを告げ、告げた読み込みに
  * 限って終わりも告げます。文言を消すだけでは読まれないためです。
  *
- * @param props - 読み込みを告げる範囲。
  * @see Storybook `Feedback/LoadingAnnouncer`
  */
 export function LoadingAnnouncerProvider({ children }: LoadingAnnouncerProviderProps) {

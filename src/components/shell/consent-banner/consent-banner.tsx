@@ -46,8 +46,6 @@ export type ConsentBannerProps = {
  *
  * 理由は同層の README「Design」が持ちます。
  *
- * @param props - 受け取る内容。個々の意味は {@link ConsentBannerProps} の各メンバーが持つ。
- *
  * @see Storybook `Overlay/ConsentBanner`
  */
 export function ConsentBanner({ open, onDecide, policyHref }: ConsentBannerProps) {

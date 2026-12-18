@@ -33,7 +33,7 @@ export type AdminShellProps = {
   headerActions?: ReactNode;
   /** 脇の一覧の下端に置く要素。 */
   navFooter?: ReactNode;
-  /** `main` の先頭に置く、現在地までの階層。 */
+  /** `main` の先頭に置く、現在地までの階層。中身が空なら領域ごと畳む。 */
   breadcrumb?: ReactNode;
   /** `main` に追加する class 名。 */
   className?: string;
@@ -43,9 +43,6 @@ export type AdminShellProps = {
  * 管理画面の外枠。脇の導線一覧 / header / skip link / `main` を持つ。
  *
  * @remarks
- * 利用者向けの `AppShell` とは**別の器**です。1 枚にまとめると、見せる相手で導線を差し替える
- * 分岐を器の中に抱えます。導線の数と深さも違い、管理側は横並びに収まりません。
- *
  * **脇の一覧は畳めます。** 開閉は {@link AdminShellNavStateProvider} が持ち、器自身は Server
  * Component のままです。
  *
@@ -67,9 +64,7 @@ export type AdminShellProps = {
  * **現在地までの階層は器が位置を持ちます。** 画面ごとに置くと、同じものが画面ごとに違う高さへ
  * 現れます。中身は渡す側が組み、器が知るのは `main` の先頭という位置だけです。本文と同じ
  * `ContentContainer` へ入れるのは、階層と本文の左端が揃っていなければ現在地が本文の外側の
- * 飾りに見えるためで、`main` 自身は幅を持ったままではありません。
- *
- * @param props - 受け取る内容。個々の意味は {@link AdminShellProps} の各メンバーが持つ。
+ * 飾りに見えるためです。
  *
  * @see Storybook `Layout/AdminShell`
  */
@@ -91,8 +86,6 @@ export function AdminShell({
       data-surface={SURFACE.ADMIN}
     >
       <SurfacePortalBridge
-        // Radix の Portal は `document.body` 直下へ出るため、この要素に属性を置くだけでは overlay が
-        // 属性の外へ落ちる。
         surface={SURFACE.ADMIN}
       />
       <a
@@ -135,8 +128,7 @@ export function AdminShell({
         </header>
         <main id={ADMIN_SHELL_MAIN_ID} className={cn("min-w-0 flex-1", className)}>
           {breadcrumb === undefined ? null : (
-            // 中身が空なら器ごと畳む。階層を持たない画面にも slot は要素を渡すため、渡された
-            // かどうかでは判定できない。畳まないと、階層の無い画面が上端に空白を抱える。
+            // 中身が空なら畳む。slot は階層を持たない画面にも要素を渡すため、渡されたかでは判定できない。
             <ContentContainer className="print-hidden pt-6 empty:hidden">
               {breadcrumb}
             </ContentContainer>
