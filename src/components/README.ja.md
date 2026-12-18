@@ -121,6 +121,7 @@ subcomponent が多い compound では、root の `@example` で組み合わせ�
 - `ring` を focus に使わない理由は二つある。**forced-colors モードでは UA が `box-shadow` を強制的に `none` にする**ため focus ring が完全に消えること、および **`ring-offset` の隙間は透明ではなく `ring-offset-color` で塗った帯**であり、その色と一致しない面の上では帯が露出することである
 - **同じ要素に `outline-none` を併記しない。** Tailwind v4 の `outline-none` は要素へ `--tw-outline-style: none` を立て、`focus-visible:outline-2` が出力する `outline-style: var(--tw-outline-style)` をそこで打ち消すため、focus ring が一切レンダリングされなくなる。デフォルトの outline を抑えたいだけなら `focus-visible` 側の指定だけで足りる
 - 面の focus を塗りで示す menu 項目（`dropdown-menu`、`context-menu`、`command`、`select-client` の item）は例外で、`outline-hidden` と `focus:bg-accent` の組み合わせを使う
+- **プログラムから focus を受けるだけの容器（`tabIndex={-1}`。内容が変わった後に focus を移す先の領域など）は輪を描かない（`outline-hidden`）。** 操作の直後に中身が目に見えて変わるため輪が足す情報が無く、pointer で操作した人には押した場所と無関係な枠が現れる。行き先は要素のアクセシブルな名前が伝える。Tab で届かない要素だけが対象である
 
 ### 文字の太さ
 

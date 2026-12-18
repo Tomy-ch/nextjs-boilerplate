@@ -22,7 +22,7 @@ export type SelectAllCheckboxProps = Omit<
   /** すべて選択する / すべて外す。 */
   onSelectAllChange: (selectAll: boolean) => void;
   /**
-   * 操作のアクセシブルな名前。
+   * 全選択 checkbox のアクセシブルな名前。
    *
    * @defaultValue "すべて選択"
    */
@@ -33,15 +33,8 @@ export type SelectAllCheckboxProps = Omit<
  * 一覧の全件を選択・解除する checkbox。
  *
  * @remarks
- * 一部だけ選ばれているときは indeterminate になる。checked と unchecked の 2 値だと「一部選択」
- * が「未選択」と同じ見え方になり、押した結果がどちらへ転ぶか予測できない。
- *
- * indeterminate から押したときは全選択にする。一部選択の状態で利用者が求めるのは、選び直しでは
- * なく残りを含めた全選択のほうが多い。
- *
- * 選択状態そのものは持たない。件数を受け取り、変更を呼び出し元へ返す。
- *
- * @param props - 選択の件数と、全選択・全解除を受け取る callback。`CheckboxClient` の props をそのまま透過する。
+ * 一部だけ選ばれているときは indeterminate になり、そこから押すと全選択にする。選択状態そのものは
+ * 持たない。件数を受け取り、変更を呼び出し元へ返す。
  *
  * @see Storybook `Container/SelectionToolbar`
  */
@@ -99,20 +92,11 @@ export type SelectionToolbarProps = ComponentProps<"div"> & {
  * 選択された件数と、その選択に対して行える操作をまとめる領域。
  *
  * @remarks
- * 何も選ばれていないときも要素を残す。件数は `aria-live` で伝えるため、選択が始まってから領域ごと
- * 現れると、その最初の 1 件が読み上げられない。中身が空のあいだは高さも枠も持たない。
+ * 何も選ばれていないときも要素を残し、中身が空のあいだは高さも枠も持たない。操作の領域には件数を
+ * 含む名前を `fieldset` の group として与える。
  *
- * 操作をまとめる領域には件数を含む名前を与える。「削除」だけでは何件に対する操作か分からず、
- * 一覧のどこかにある別の削除操作と区別できない。名前は `fieldset` の group として与える。
- * `role="toolbar"` は矢印キーでの移動を約束することになるため使わない。
- *
- * 一覧が長い画面では `position` を `sticky` / `fixed` にして、scroll しても操作へ届くようにする。
- * どちらも内容の上へ重なるため、`fixed` にした場合は最後の項目が隠れないよう、本文側に下余白を
- * 置くのは呼び出し元の責務になる。
- *
- * 業務操作の実行、権限の判定、確認 dialog は持たない。呼び出し元が操作を `children` として渡す。
- *
- * @param props - 選択の件数と単位、解除の手段、出す位置、選択した対象への操作。
+ * `sticky` / `fixed` は内容の上へ重なるため、`fixed` では最後の項目が隠れないよう本文側に下余白を
+ * 置くのは呼び出し元の責務。業務操作の実行・権限の判定・確認 dialog は持たない。
  *
  * @see Storybook `Container/SelectionToolbar`
  */

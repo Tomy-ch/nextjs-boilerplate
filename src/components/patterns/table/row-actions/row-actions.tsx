@@ -16,7 +16,10 @@ export type RowActionsMenuProps<Row> = {
   actions: (row: Row) => readonly RowAction[];
   /** 操作の対象となる行。 */
   row: Row;
-  /** trigger のアクセシブルな名前。どの行に対する操作かが分かる文言を返す。 */
+  /**
+   * trigger（icon のみ）の唯一のアクセシブルな名前。行を特定できる文言を返さないと、同じ名前の
+   * 操作が行数ぶん並ぶ。
+   */
   triggerLabel: (row: Row) => string;
 };
 
@@ -29,21 +32,15 @@ export type RowActionsMenuProps<Row> = {
  * 行の束縛も呼び出し元の責務で、`actions` が受け取った行に対して確定済みの `href` と `onSelect`
  * を返す。
  *
- * trigger は icon だけなので、`triggerLabel` が唯一のアクセシブルな名前になる。行を特定できる
- * 文言を返さないと、支援技術からは同じ名前の操作が行数ぶん並ぶことになる。
- *
  * `link` だけで構成すれば Server Component から使える。`command` は関数を保持するため、
  * 呼び出し元が Client Component である必要がある。
  *
  * `command` の `onSelect` は、メニューが閉じて focus が trigger へ戻ってから呼ぶ。確認の面を開く
  * `command` でも、面を閉じた後の focus がこの trigger へ戻る。
  *
- * **操作が 1 つも無い行には trigger ごと出さない。** 押せる物が並んでいるのに開くと空、という
- * 面を作らないためで、行によって操作の有無が変わる一覧（すでに済んでいる行など）では `actions`
- * が空を返すのが自然な表し方になる。
+ * **操作が 1 つも無い行には trigger ごと出さない。** `actions` が空を返すと `null` になる。
  *
  * @typeParam Row - 1 行が表す値の型。
- * @param props - 操作の対象となる行と、その行に提供する操作の組み立て方。
  *
  * @see Storybook `Sugar/Table/RowActions`
  */
@@ -98,10 +95,6 @@ export type RowActionsColumnOptions<Row> = {
  *
  * @remarks
  * 一つの設定から、列の幅・見出し・alignment と、全行ぶんの `RowActionsMenu` を展開する。
- * 列そのものは表示専用で、業務型は `Row` の generics として呼び出し元に残る。
- *
- * 見出しは既定で視覚的に隠す。操作列に見える見出しは不要だが、column header が空だと table の
- * 意味論が崩れるため読み上げ用の文言は保持する。
  *
  * @example
  * ```tsx
@@ -121,7 +114,6 @@ export type RowActionsColumnOptions<Row> = {
  * ```
  *
  * @typeParam Row - 1 行が表す値の型。
- * @param options - 操作の組み立て方と、列の見た目。
  * @returns `StaticDataTable` へ渡す操作列の定義。
  *
  * @see Storybook `Sugar/Table/RowActions`

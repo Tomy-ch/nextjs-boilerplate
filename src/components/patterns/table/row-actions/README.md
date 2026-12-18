@@ -29,7 +29,7 @@ Business types stay with the caller as the `Row` generic, so this sugar holds no
 
 `triggerLabel` becomes the trigger's only accessible name. The trigger is icon-only, so unless it returns text that identifies the row (such as including the item's name), assistive technology sees as many identically named actions as there are rows.
 
-The actions column's header is visually hidden by default. A visible header is not needed, but an empty column header breaks the table's semantics, so the text for screen readers is kept.
+The actions column's header is always visually hidden; `header` changes only the text read by screen readers. A visible header is not needed, but an empty column header breaks the table's semantics, so the text for screen readers is kept.
 
 To make the same actions reachable from a right-click as well, a [`ContextMenu`](../../../design-system/overlay/context-menu/README.md) can be layered onto the row. A context menu shows no trigger on screen, so it cannot be the only path; the visible trigger this sugar renders remains the primary means of reaching the actions.
 

@@ -24,8 +24,6 @@ export type RowActionsMenuContentProps = {
  * command が確認の面を開くとき、面を閉じた後の focus をこの trigger へ戻せるのはこの順序のときだけ
  * である。順序は、Radix が `onCloseAutoFocus` を trigger へ focus を戻す処理より先に、同じ task の
  * 中で呼ぶことに依っている。
- *
- * @param props - {@link RowActionsMenuContentProps} を参照。
  */
 export function RowActionsMenuContent({ items }: RowActionsMenuContentProps) {
   const selected = useRef<(() => void) | null>(null);
@@ -75,11 +73,8 @@ type CommandItemProps = {
 
 /**
  * command の 1 項目。選ばれた command を預けるだけで、ここでは実行しない。
- *
- * @param props - {@link CommandItemProps} を参照。
  */
 function CommandItem({ action, onChoose }: CommandItemProps) {
-  /** この項目の command を預ける。 */
   const select = useCallback(() => onChoose(action.onSelect), [action.onSelect, onChoose]);
 
   return (

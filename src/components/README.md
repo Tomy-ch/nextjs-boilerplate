@@ -125,6 +125,7 @@ There are two ways to draw a ring around an element: CSS `outline` and `box-shad
 - There are two reasons not to use `ring` for focus: **in forced-colors mode the UA forces `box-shadow` to `none`**, so the focus ring disappears entirely; and **the `ring-offset` gap is not transparent but a band painted with `ring-offset-color`**, which shows on any surface whose color does not match it
 - **Do not put `outline-none` on the same element.** In Tailwind v4, `outline-none` sets `--tw-outline-style: none` on the element, which cancels the `outline-style: var(--tw-outline-style)` that `focus-visible:outline-2` emits, so no focus ring is rendered at all. If you only want to suppress the default outline, the `focus-visible` side alone is enough
 - Menu items that show focus with a fill (items in `dropdown-menu`, `context-menu`, `command`, `select-client`) are the exception and use the combination of `outline-hidden` and `focus:bg-accent`
+- **A container that only receives focus programmatically (`tabIndex={-1}`, such as the region focus is moved to after its content changes) draws no ring (`outline-hidden`).** The content change that follows the operation is itself visible, so a ring adds no information, and for a pointer user it shows a frame unrelated to where they pressed. The destination is conveyed by the element's accessible name. This applies only to elements a user cannot reach with Tab
 
 ### Font Weight
 
