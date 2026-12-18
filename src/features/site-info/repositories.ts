@@ -12,13 +12,7 @@ export type Repository = {
   readonly capabilities: readonly string[];
 };
 
-/**
- * このサイトを構成しているリポジトリ。
- *
- * @remarks
- * フッターの導線・「このサイトについて」のカード・補足の面が同じ表を読みます。別々に持つと、
- * 片方だけ名前や URL が古いまま残ります。
- */
+/** このサイトを構成しているリポジトリ。 */
 export const REPOSITORIES = [
   {
     name: "nextjs-boilerplate",

@@ -14,15 +14,9 @@ import { RepositorySupplement } from "../repository-supplement/repository-supple
  * リポジトリ 1 件のカード。
  *
  * @remarks
- * **カード全体がリポジトリへの導線ですが、link で包んではいません。** 包むと補足を開く操作が
- * link の内側に入り、操作の中に操作が居る形になります。代わりにリポジトリ名の link を疑似要素で
- * カードいっぱいに広げ、支援技術にはリポジトリ名だけが遷移先として見えるようにしています
- * （商品カードと同じ形）。
- *
- * 補足を開く操作は link の後ろに置き、`relative` で重なりの上へ出します。DOM の順序が後ろに
- * ある位置指定要素が上に描かれるため、段階値を持ち出さずに押せる状態を作れます。
- *
- * @param props - 並べるリポジトリ 1 件
+ * カード全体への導線は、リポジトリ名の link を疑似要素で広げて作ります。link で包まない理由と
+ * 重なりの扱いは[仕様書](../../../../../docs/spec/route/site-info/about/page.screen.md#repository-cards)です。
+ * 補足を開く操作は link より後ろに置いてください。
  */
 function RepositoryCard({ repository }: { readonly repository: Repository }) {
   return (
@@ -53,10 +47,6 @@ function RepositoryCard({ repository }: { readonly repository: Repository }) {
 
 /**
  * このサイトを構成しているリポジトリの説明。
- *
- * @remarks
- * フッターの導線より詳しく書きます。あちらはどの画面からでも辿れることを担い、ここは
- * 「何と何で出来ているのか」を読ませます。
  *
  * @see Storybook `Features/SiteInfo/RepositoryCards`
  */

@@ -15,10 +15,7 @@ import { REPOSITORIES } from "../../repositories";
  * リポジトリへの導線。
  *
  * @remarks
- * フッターへ置きます。どの画面からでも辿れる必要があり、かつ画面の主題ではないためです。
- *
- * 説明を HoverCard に載せるのは、常時出すとフッターが本文と同じ量の文字を持つことになるためです。
- * keyboard の focus でも開くので、hover を持たない利用者も読めます。
+ * 説明は HoverCard の中にだけ置きます（[README](../../README.md#operations)）。keyboard の focus でも開きます。
  *
  * @see Storybook `Features/SiteInfo/RepositoryLinks`
  */
