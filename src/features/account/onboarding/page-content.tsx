@@ -13,8 +13,6 @@ type OnboardingPageContentProps = {
  *
  * @remarks
  * 取るのは都道府県のマスタだけです。**まだ利用者の記録が無い**ので、埋めておける値がありません。
- *
- * @param props - 登録を終えた利用者を戻す先。
  */
 export const OnboardingPageContent = withScreenSpan(
   "features/account/onboarding/page-content",

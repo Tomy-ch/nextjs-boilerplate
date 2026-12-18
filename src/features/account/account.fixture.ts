@@ -54,8 +54,7 @@ export const PROFILE: UserProfile = {
  * 購入がある場合の集計。
  *
  * @remarks
- * 内訳には出現したステータスだけが並びます。**キャンセルの行は置きません** —— 契約が集計から
- * キャンセル済みを除くと定めており、内訳にも現れないためです。
+ * 内訳には出現したステータスだけが並びます。**キャンセルの行は置きません。**
  */
 export const PURCHASE_SUMMARY: PurchaseSummary = {
   totalCount: 11,

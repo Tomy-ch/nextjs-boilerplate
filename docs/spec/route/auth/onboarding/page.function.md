@@ -74,4 +74,4 @@ from one that duplicates another registration.
 
 **On success, move to another screen.** Registration is not an operation that stays here; there are **screens that can be opened only
 after registering** ([0035](../../../../adr/0035-mutation-result-notification.md)). The destination is the carried return destination,
-or My Page if there is none.
+or the top page (`/`) if there is none.

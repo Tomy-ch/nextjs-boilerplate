@@ -86,14 +86,11 @@ function WithdrawDialogBody() {
  * 退会。押すと確認 dialog を開く。
  *
  * @remarks
- * 確認は `AlertDialogAction` ではなく form の submit で行います。`AlertDialogAction` は押した
- * 時点で dialog を閉じるため、送信中の表示も失敗の文言も、利用者が見ていない場所に出ます。
- * 同じ理由で、失敗の文言も dialog の内側に置きます —— 開いているあいだ、外側は overlay の
- * 背後にあるうえ `aria-hidden` が付き、支援技術からも届きません。
- * 閉じるのは成立して画面が変わるときだけにしてあります。
+ * 確認は `AlertDialogAction` ではなく form の submit で行い、失敗の文言も dialog の内側に置きます
+ * （`docs/spec/route/shop/mypage/page.screen.md#account-closure`）。開いているあいだ外側は
+ * `aria-hidden` で支援技術から届かないためです。閉じるのは成立して画面が変わるときだけです。
  *
- * 完了を待たずに反映されるとは書きません。退会に伴う取り消しや在庫の戻しは結果整合で走るため、
- * 即時に終わると読ませると、直後に古い状態を見た利用者が失敗を疑います。
+ * 文言は即時反映を約束しません（`docs/spec/route/shop/mypage/page.function.md#account-closure`）。
  */
 export function WithdrawButton() {
   return (

@@ -48,8 +48,6 @@ const ACTIONS = Array.from({ length: PLACEHOLDER_ACTIONS }, (_, index) => index)
  * "Do not let a display that comes and goes with state move the position of controls"）
  * —— 器を共有していれば、余白と段組みは本物と同じ定義から来ます。
  *
- * 1 枚ずつ現れる形にすると、読み始めた位置が後から来たカードに押し下げられます。
- *
  * **下端の操作は、枠だけを置いて中身を置きません**。退会は戻せない操作なので、
  * 読み込み中に押せる位置へ現れてはいけません。
  */

@@ -28,10 +28,6 @@ export type RegistrationAddressSectionProps = {
  *
  * **郵便番号からの補完をここが配線します。** 補完そのものはフォームを持つ側が作って渡します。
  * 送信した時点で取得中の補完を打ち切るためです。埋める値の決め方は `useAddressField` が持ちます。
- *
- * 補完が起きたことを読み上げます。入力欄の値が変わるだけでは、そこを見ていない利用者に届きません。
- *
- * @param props - 入力欄の props を組む口、郵便番号からの補完、選べる都道府県。
  */
 export function RegistrationAddressSection({
   address,

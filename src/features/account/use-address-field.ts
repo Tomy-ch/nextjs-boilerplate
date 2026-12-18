@@ -12,8 +12,8 @@ import type { FieldRegistration, ProfileFields } from "./use-profile-fields";
  * 補完の結果に対応する読み上げ用の文言。
  *
  * @remarks
- * 待機中の文言を持ちません。取得の間だけ差し替えると、応答が速いときに直前の結果と入れ替わって
- * 戻り、文字が明滅します。進行中であることは操作の側（押せない状態）が示します。
+ * 待機中の文言を持ちません（`docs/spec/route/shop/mypage/edit/page.screen.md#how-address-autocomplete-looks`）。
+ * 進行中であることは操作の側が示します。
  */
 const COMPLETION_MESSAGES: Readonly<Record<AddressCompletionResult, string>> = {
   idle: "",
@@ -57,7 +57,6 @@ export type AddressField = {
  * 番地は補完に含まれないため、町域を入れるのは丁目・番地が空のときだけです。既に書いてある
  * 町域と番地を町域だけで置き換えません。
  *
- * @param fields - `useProfileFields` が返すもの。郵便番号の配線と値の書き込みに使う
  * @returns 郵便番号欄の配線・検索操作・取得中の補完を打ち切る操作・取得中かどうか・読み上げ用の文言
  */
 export function useAddressField({ fieldOf, getValues, setValue }: ProfileFields): AddressField {
