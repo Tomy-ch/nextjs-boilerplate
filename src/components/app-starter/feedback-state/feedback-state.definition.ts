@@ -9,7 +9,7 @@ const SUCCESS_FEEDBACK_STATE_KIND = "success";
  * `loading` は処理中、`empty` は正常だが表示対象がない状態、`error` は利用者の対応が
  * 必要な失敗、`success` は完了を表す。
  *
- * @see Storybook `View State/Feedback State`
+ * @see Storybook `View State/FeedbackState`
  */
 export const FEEDBACK_STATE_KIND: Readonly<{
   LOADING: "loading";

@@ -6,7 +6,7 @@ const DELETE_SAVED_VIEWS_DIALOG = "delete";
  * SavedViews が開く dialog の種類を表す定数。
  *
  * `CREATE` はいまの条件へ名前を付けて保存する入力、`RENAME` は選択中の条件の名前を書き換える
- * 入力、`DELETE` は選択中の条件を消す確認である。3 つは同時に開かない。
+ * 入力、`DELETE` は選択中の条件を消す確認である。
  *
  * @see Storybook `Container/SavedViews`
  */

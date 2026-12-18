@@ -48,8 +48,6 @@ export type FormValidationSummaryProps = {
  * />
  * ```
  *
- * @param props - 表示する検証エラーと、要約の見出し。
- *
  * @see Storybook `Feedback/FormValidationSummary`
  */
 export function FormValidationSummary({

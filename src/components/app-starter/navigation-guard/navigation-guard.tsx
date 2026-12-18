@@ -106,8 +106,6 @@ function resolveGuardedHref(anchor: HTMLAnchorElement): string | undefined {
  * </NavigationGuard>
  * ```
  *
- * @param props - 確認するかどうかと、監視する範囲および dialog の文言。
- *
  * @see Storybook `Navigation/NavigationGuard`
  */
 export function NavigationGuard({
@@ -170,8 +168,6 @@ export function NavigationGuard({
   }, [pendingHref, router]);
 
   return (
-    // 箱はレイアウトに参加させない。click を捕まえるために要素そのものは要るが、包んだ時点で
-    // 中身の配置が変わると、見張るために置いただけの器が見た目を動かすことになる。
     <div className="contents" data-slot="navigation-guard" onClickCapture={interceptNavigation}>
       {children}
       <AlertDialog onOpenChange={setOpen} open={open}>

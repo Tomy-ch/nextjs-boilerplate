@@ -22,9 +22,9 @@ Place it on a screen with a form being edited, and set `when` to `true` while th
 | Closing the tab / window | ✅ |
 | Navigating to an external site | ✅ |
 | In-app `Link` navigation | ❌ Handled by [`NavigationGuard`](../navigation-guard/README.md) |
-| The browser's back / forward | ❌ Cannot be blocked by either |
+| The browser's back / forward within the app (history moves inside the same document) | ❌ Cannot be blocked by either |
 
-The App Router has no API to stop a client-side navigation, so `beforeunload` does not fire for navigation through `Link`. Back / forward are history operations and are outside the scope of `beforeunload`.
+The App Router has no API to stop a client-side navigation, so `beforeunload` does not fire for navigation through `Link`. Back / forward within the app are history moves inside the same document and are outside the scope of `beforeunload`.
 
 ## Responsibility Boundaries
 

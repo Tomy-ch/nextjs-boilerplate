@@ -22,7 +22,7 @@ Not used when the conditions are loose and returning the Server Action's validat
 
 ## Responsibility Boundaries
 
-In the SSR-first selection, the native base is `Field` + `Input type="file"` + Server Action. This component is a client island that takes on only what that base cannot express: **validation before sending, displaying the selection, and suppression and progress while sending**. Hydration is needed to hold the selection, so it cannot be rendered directly from a Server Component.
+In the SSR-first selection, the native base is `Field` + `Input type="file"` + Server Action. This component is a client island that takes on only what that base cannot express: **validation before sending, displaying the selection, and suppression and progress while sending**. Hydration is needed to hold the selection.
 
 **It owns no submission path.** This component does not know where or how what was chosen is sent. Whether it is sending (`pending`), progress (`progress`), and handling identifiers after completion are all passed in and out by the caller through props and callbacks. It can be used without waiting for the path to be decided.
 

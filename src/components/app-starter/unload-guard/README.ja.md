@@ -26,9 +26,9 @@
 | タブ / window を閉じる | ✅ |
 | 外部サイトへの遷移 | ✅ |
 | アプリ内の `Link` 遷移 | ❌ [`NavigationGuard`](../navigation-guard/README.ja.md) が扱う |
-| browser の戻る / 進む | ❌ どちらでも塞げない |
+| アプリ内の browser の戻る / 進む（同一 document 内の履歴移動） | ❌ どちらでも塞げない |
 
-App Router は client 側の遷移を止める API を持たないため、`Link` による遷移では `beforeunload` が発火しません。戻る / 進むは history の操作であり、`beforeunload` の対象外です。
+App Router は client 側の遷移を止める API を持たないため、`Link` による遷移では `beforeunload` が発火しません。アプリ内の戻る / 進むは同一 document 内の履歴移動であり、`beforeunload` の対象外です。
 
 ## 責務境界
 

@@ -11,6 +11,10 @@ Placed at the end of a list that accumulates as you read on, it shows how loadin
 | `LoadMore` | A Server Component that renders fetching, failure and the end differently. |
 | `LoadMoreState` | A discriminated union representing the state of loading the next part. |
 
+## Layout shift while fetching
+
+While loading, `placeholder` reserves the space the incoming items will take, so appending at the end of the list does not move this box. The shift that appending causes happens only as the user reads on, so a synthetic (lab) measurement, which does not scroll, never sees it; only field data (RUM) does.
+
 ## The reload action appears only after a failure
 
 While reading on, simply approaching the end starts the next part, so placing an entry point that does the same thing only adds choices. Only after a failure is the situation different: detection of reaching the end never fires again as long as the user stays put, so the action becomes the only way to recover.

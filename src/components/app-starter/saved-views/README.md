@@ -84,7 +84,7 @@ Not placed on a screen with only one condition. There would be nothing to choose
 
 ## Responsibility Boundaries
 
-In the SSR-first selection it falls under `×`. Opening and closing the menu and dialogs happens on the browser side, so hydration is needed, and it cannot be rendered directly from a Server Component.
+In the SSR-first selection it falls under `×`. Opening and closing the menu and dialogs happens on the browser side, so hydration is needed.
 
 It does not own the content of conditions. Filter and sort values, where they are stored, syncing with the URL, and issuing `id`s are all owned by the caller. This component handles only `id`s and names.
 
