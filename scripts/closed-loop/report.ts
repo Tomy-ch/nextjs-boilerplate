@@ -26,6 +26,9 @@ export const NO_TRANSCRIPT_MESSAGE =
  *
  * @remarks
  * 黙って落とすと、見て何も無かった窓と、そもそも見ていない窓が区別できなくなります。
+ *
+ * @param window - 報告する窓
+ * @returns 報告の行
  */
 export function reportWindow(window: WindowMarks): readonly string[] {
   const phases = toPhases(window);
@@ -54,6 +57,9 @@ export function reportWindow(window: WindowMarks): readonly string[] {
 
 /**
  * 全窓の報告。0 件のときは「異常なし」ではなく、0 件であること自体を出す。
+ *
+ * @param windows - 報告する窓
+ * @returns 報告の行
  */
 export function reportAll(windows: readonly WindowMarks[]): readonly string[] {
   if (windows.length === 0) {
@@ -90,6 +96,11 @@ export type TranscriptContext = {
  * **宣言された名前だけを通します。**記録に現れる `/<名前>` にはツール自身の組み込みが混ざり、
  * それを名前で除外しようとすると、ツールが組み込みを増やすたびに追いかけることになります。
  * 数える対象はこのリポジトリが宣言したスキルなので、**宣言の側を通行証にします**。
+ *
+ * @param counts - 記録から数えた量
+ * @param declared - 宣言されているスキルの名前
+ * @param limit - 並べる上限
+ * @returns 起動のあったスキルの行
  */
 function invocationLines(
   counts: TranscriptCounts,
@@ -114,6 +125,10 @@ function invocationLines(
  *
  * **数えられなかった行は必ず出します。**記録の形はツールが決めており版が上がれば変わるので、
  * 黙って飛ばすと「読めた範囲だけの数」が全量として読まれます。
+ *
+ * @param counts - 記録から数えた量
+ * @param context - 数えられなかった量と宣言の突合
+ * @returns 報告の行
  */
 export function reportTranscript(
   counts: TranscriptCounts,

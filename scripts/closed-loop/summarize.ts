@@ -69,10 +69,13 @@ const KINDS_LINE = /^kinds:(.*)$/;
  * 最終行から分類を取り出す。
  *
  * @remarks
- * `kinds:` の接頭辞が付かずに分類名だけを並べる出力が実際にありました。接頭辞だけを見ると、
+ * `kinds:` の接頭辞が無く分類名だけを並べた行も分類として読みます。接頭辞だけを見ると、
  * **その行が本文に残ったまま分類が空になり**、issue が「分類なし」として集計されます。
- * だから**行の全体が既知の分類の並びなら、接頭辞が無くても分類として読みます** —— 本文の
- * 一部が偶然この形になることは、既知の名前だけで構成される必要があるためほぼ起きません。
+ * 読むのは**行の全体が既知の分類の並びであるとき**に限ります —— 本文の一部が偶然この形に
+ * なることは、既知の名前だけで構成される必要があるためほぼ起きません。
+ *
+ * @param lastLine - 出力の末尾の非空行
+ * @returns 既知の分類の並び。分類の行でなければ null
  */
 function kindsOf(lastLine: string): readonly FindingKind[] | null {
   const matched = KINDS_LINE.exec(lastLine);
@@ -186,6 +189,9 @@ export function buildPrompt(observation: Observation, candidates: readonly Candi
  * @remarks
  * 知らない見出しは捨てます。ここが緩いと、**モデルが見出しを言い換えただけで本文が丸ごと
  * 欠けたことに気づけません**。
+ *
+ * @param body - モデルの出力本文
+ * @returns 既知の見出しごとの本文。空の節は含めない
  */
 export function parseSections(body: string): Readonly<Record<string, string>> {
   const known = new Set(BODY_SECTIONS);
@@ -193,6 +199,7 @@ export function parseSections(body: string): Readonly<Record<string, string>> {
   let current: string | null = null;
   let buffer: string[] = [];
 
+  /** 溜めた行を、いまの節の本文として確定する。 */
   const flush = (): void => {
     if (current !== null) {
       const text = buffer.join("\n").trim();
@@ -234,6 +241,10 @@ export function parseSections(body: string): Readonly<Record<string, string>> {
  *
  * 既知の節が 1 つも取れなければ `undefined` を返し、呼び出し側は**読解が無かったものとして
  * 扱います** —— 空の節を並べると「読んだが何も無かった」と区別が付きません。
+ *
+ * @param output - モデルの出力
+ * @param candidates - 渡した候補。逐語の検査に使う
+ * @returns 読み分けた読解。既知の節が 1 つも取れなければ `undefined`
  */
 export function parseSummary(
   output: string,
@@ -265,7 +276,12 @@ export function parseSummary(
  */
 const QUOTE_RUN_CHARS = 40;
 
-/** 空白を潰して比較の土俵を揃える。書式の違いを一致の差にしない。 */
+/**
+ * 空白を潰して比較の土俵を揃える。書式の違いを一致の差にしない。
+ *
+ * @param text - 潰す文字列
+ * @returns 空白を除いた文字列
+ */
 function flatten(text: string): string {
   return text.replace(/\s+/g, "");
 }
@@ -279,6 +295,10 @@ function flatten(text: string): string {
  *
  * 判定できるのは**渡した候補との一致だけ**です。モデルが候補以外の記憶から書いた逐語は
  * ここでは捕まりません —— 捕まる範囲を広げたければ、渡す材料の側を絞ります。
+ *
+ * @param text - 検査する節の本文
+ * @param candidates - 渡した候補
+ * @returns 候補の逐語を含めば真
  */
 export function containsQuote(text: string, candidates: readonly Candidate[]): boolean {
   const flat = flatten(text);
@@ -309,7 +329,11 @@ export function containsQuote(text: string, candidates: readonly Candidate[]): b
  * 書き起こす余地があるためです。
  *
  * 落とす理由は 2 つ —— 秘密らしき形と、**候補の逐語**です。後者は
- * 「記録そのものを外へ出さない」に当たります（[README](../README.md)）。指示だけでは守られないことが実測で出たので、出口に検査を置いています。
+ * 「記録そのものを外へ出さない」に当たります（[README](../README.md)）。
+ *
+ * @param sections - 節ごとの本文
+ * @param candidates - 渡した候補
+ * @returns 残した節と、落とした節の名前
  */
 export function dropSecretSections(
   sections: Readonly<Record<string, string>>,
@@ -347,7 +371,10 @@ export type ReadingGap = "読解済み" | "読解を省いた" | "モデルを�
 /**
  * 読解の状態を決める。
  *
+ * @param summary - 読み分けた読解。無ければ `undefined`
+ * @param hasMaterial - 読解の材料（記録）があったか
  * @param skipped - 人が読解を省いたか
+ * @returns 読解の状態
  */
 export function readingGap(
   summary: Summary | undefined,
@@ -365,7 +392,12 @@ export function readingGap(
   return hasMaterial ? "モデルを呼べなかった" : "材料が無かった";
 }
 
-/** 分類を issue のラベル名にする。 */
+/**
+ * 分類を issue のラベル名にする。
+ *
+ * @param kinds - 分類
+ * @returns `feedback/<種別>` のラベル名
+ */
 export function kindLabels(kinds: readonly FindingKind[]): readonly string[] {
   return kinds.map((kind) => `${KIND_LABEL_PREFIX}${kind}`);
 }
@@ -377,6 +409,9 @@ export function kindLabels(kinds: readonly FindingKind[]): readonly string[] {
  * 分類のラベルは**読解できた窓にだけ**付きます。読めなかった窓に既定の分類を与えると、
  * 週次のクラスタが読んでいない窓で膨らみます —— そちらは `unclassified` として数えられる
  * のが正しい姿です。
+ *
+ * @param summary - 読み分けた読解。無ければ `undefined`
+ * @returns 付けるラベル名
  */
 export function issueLabels(summary: Summary | undefined): readonly string[] {
   return summary === undefined ? ["feedback"] : ["feedback", ...kindLabels(summary.kinds)];

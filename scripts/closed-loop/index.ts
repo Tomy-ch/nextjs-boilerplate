@@ -55,6 +55,8 @@ const reader: MarksReader = {
  * **どれがこのリポジトリのものかを決めるのは git です**。名前の似たディレクトリを拾うと、範囲の境界が推測になります。
  *
  * git が答えられなければ、いま居る作業ツリーだけを見ます。
+ *
+ * @returns 作業ツリーのルートの絶対パス
  */
 function workingTreeRoots(): readonly string[] {
   try {
@@ -76,6 +78,9 @@ function workingTreeRoots(): readonly string[] {
  * 置き場を決めているのはツールで、リポジトリの外にあります。**範囲はこのリポジトリのぶんだけ** ——
  * ツールは 1 人の全プロジェクトぶんを同じ親の下に並べるので、`workingTreeRoots` が挙げた
  * ディレクトリより外へ出ません。
+ *
+ * @param roots - 作業ツリーのルート
+ * @returns 実在する記録の置き場
  */
 function transcriptDirs(roots: readonly string[]): readonly string[] {
   const parent = path.join(os.homedir(), ".claude", "projects");
@@ -85,7 +90,12 @@ function transcriptDirs(roots: readonly string[]): readonly string[] {
     .filter((dir) => fs.existsSync(dir));
 }
 
-/** 記録の全行。置き場が無ければ空。 */
+/**
+ * 置き場にある記録の全行を読む。
+ *
+ * @param dirs - 記録の置き場
+ * @returns `.jsonl` の全行。置き場が無ければ空
+ */
 function readTranscripts(dirs: readonly string[]): readonly string[] {
   return dirs.flatMap((dir) =>
     fs
@@ -95,7 +105,11 @@ function readTranscripts(dirs: readonly string[]): readonly string[] {
   );
 }
 
-/** 宣言されているスキルの名前。 */
+/**
+ * 宣言されているスキルの名前。
+ *
+ * @returns スキルのディレクトリ名を名前順に並べたもの。置き場が無ければ空
+ */
 function declaredSkills(): readonly string[] {
   const dir = path.join(REPO_ROOT, SKILLS_DIR);
 
@@ -110,6 +124,7 @@ function declaredSkills(): readonly string[] {
     .sort();
 }
 
+/** 窓の段の区間と、記録の数え上げを端末へ報告する。 */
 function main(): void {
   const roots = workingTreeRoots();
 

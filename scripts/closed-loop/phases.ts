@@ -80,6 +80,10 @@ export const NO_WINDOWS_MESSAGE =
  * @remarks
  * 繰り返し刻まれた打刻でも**最初の 1 つ**を返します。段の境界を越えた時刻はその 1 回目で、
  * 2 回目以降は同じ段の中の出来事です。何回刻まれたかは `countOf` が持ちます。
+ *
+ * @param window - 打刻を読む窓
+ * @param name - 打刻の名前
+ * @returns 最初に刻まれた epoch 秒。刻まれていなければ null
  */
 export function markAt(window: WindowMarks, name: string): number | null {
   return window.marks[name]?.[0] ?? null;
@@ -216,7 +220,13 @@ export function toAnomalies(window: WindowMarks): readonly Anomaly[] {
   return found;
 }
 
-/** その名前が刻まれた回数。何を数えると所見になるかは `COUNTED_MARKS` が持つ。 */
+/**
+ * その名前が刻まれた回数。何を数えると所見になるかは `COUNTED_MARKS` が持つ。
+ *
+ * @param window - 打刻を読む窓
+ * @param name - 打刻の名前
+ * @returns 刻まれた回数。刻まれていなければ 0
+ */
 export function countOf(window: WindowMarks, name: string): number {
   return window.marks[name]?.length ?? 0;
 }
@@ -231,6 +241,9 @@ export function countOf(window: WindowMarks, name: string): number {
  *
  * 閉じているかどうかはここでは見ません —— 開いたままの窓を送らないのは送出側の判断で、
  * 理由が違うためです（半分の窓は遅れた窓より悪い）。
+ *
+ * @param window - 判定する窓
+ * @returns 開閉以外の打刻が 1 つでもあれば真
  */
 export function isSubstantive(window: WindowMarks): boolean {
   return MARK_ORDER.some(

@@ -15,6 +15,9 @@ import type { Event } from "./events.js";
  * 綴り換えの規則を決めているのはツールです。区切りだけを置き換えると `.claude/` の下に置いた
  * 作業ツリーを取り落とすので、**名前に使えない文字をすべて `-` にします** —— 規則が変わっても
  * 取りこぼしではなく空振りとして現れる側に倒しています。
+ *
+ * @param root - 作業ツリーのパス
+ * @returns 記録の置き場の名前
  */
 export function toProjectSlug(root: string): string {
   return root.replace(/[^A-Za-z0-9-]/g, "-");
@@ -37,7 +40,13 @@ export type TranscriptCounts = {
   readonly lastAt: number | null;
 };
 
-/** その種別の出来事を、名前ごとに数える。名前を持たない出来事は数えない。 */
+/**
+ * その種別の出来事を、名前ごとに数える。名前を持たない出来事は数えない。
+ *
+ * @param events - 出来事の列
+ * @param kind - 数える種別
+ * @returns 名前ごとの回数
+ */
 function countNames(
   events: readonly Event[],
   kind: Event["kind"],
@@ -59,6 +68,9 @@ function countNames(
  * @remarks
  * 時刻を持たない出来事（`at` が 0）は数えません。記録の側に時刻が無いだけで、その出来事が
  * 1970 年に起きたわけではないためです。
+ *
+ * @param events - 出来事の列
+ * @returns 最初と最後の時刻。時刻を持つ出来事が無ければどちらも null
  */
 function spanOf(events: readonly Event[]): {
   readonly firstAt: number | null;
@@ -80,6 +92,9 @@ function spanOf(events: readonly Event[]): {
  *
  * 指標ごとに列を歩き直します。1 度の走査へ畳むと、どの指標がどの出来事を数えるかが
  * 分岐の入れ子の中に沈み、指標を 1 つ足すたびにその入れ子を読む必要が出ます。
+ *
+ * @param events - 出来事の列
+ * @returns 数えた事実
  */
 export function countEvents(events: readonly Event[]): TranscriptCounts {
   return {
@@ -99,6 +114,10 @@ export function countEvents(events: readonly Event[]): TranscriptCounts {
  * **これは退役の根拠ではない**。
  * 機会を待つスキルは、機会が来なかった期間について何も語りません。判定は利用の型に対して行い、
  * ここが返すのは**その判定の入力**です。
+ *
+ * @param declared - 宣言されているスキルの名前
+ * @param counts - 記録から数えた事実
+ * @returns 一度も起動されなかったスキルの名前
  */
 export function neverInvoked(
   declared: readonly string[],

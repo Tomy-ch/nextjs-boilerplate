@@ -45,8 +45,6 @@ describe("issueNumberFrom", () => {
 
   // ----- 異常系 -----
   it("番号を読めなければ、落として先へ進まず例外で止める", () => {
-    // 投稿は成っているので、番号を落とすと「立ったが索引に無い」窓が残り、次の週次が
-    // 同じ窓をもう一度立てる。
     expect(() => issueNumberFrom("https://github.com/o/r/issues/")).toThrow(TypeError);
     expect(() => issueNumberFrom("まったく URL でない")).toThrow("番号を読めない");
   });
