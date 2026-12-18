@@ -25,6 +25,7 @@ export const STREAM_ORIGIN: StreamCursor = "0";
  *
  * @param value - 履歴の応答が返した位置（整数）
  * @returns stream の側で扱う文字列表現の位置
+ * @throws 負の値・小数・19 桁を超える値など、契約が許す位置の形に合わないとき
  */
 export function toStreamCursor(value: number): StreamCursor {
   return streamCursorSchema.parse(String(value));

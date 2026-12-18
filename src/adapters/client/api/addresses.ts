@@ -8,8 +8,7 @@ import { request } from "../http/request";
  * BFF が返す結果の形。
  *
  * @remarks
- * 契約から生成したスキーマではありません。`/api/addresses` が組み立てた表示用の形を受け取るため
- * です。検証する理由は `api/products.ts` の同種のスキーマと同じです。
+ * 契約から生成したスキーマではなく、`/api/addresses` が組み立てた表示用の形です（[adapters の README](../../README.md#browser-originated-fetch-endpoints)）。
  */
 const AddressLookupPayload = z.object({
   candidates: z.array(z.object({ prefecture: z.string(), city: z.string(), town: z.string() })),
@@ -23,8 +22,6 @@ const NOT_FOUND: AddressLookup = { candidates: [], isFallback: false };
  * 郵便番号から住所を引く。
  *
  * @remarks
- * 同一オリジンの `/api/addresses` を {@link request} で叩くだけです。
- *
  * **失敗を投げません。** 補完は入力を助けるためのもので、引けなかったときにすることは
  * 「何もしない」です。呼び出し側に握り潰しの判断を配ると、画面ごとに扱いが割れます。
  *

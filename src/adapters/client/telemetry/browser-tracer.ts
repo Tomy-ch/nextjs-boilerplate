@@ -67,7 +67,7 @@ class DocumentRootContextManager extends StackContextManager {
  */
 let started = false;
 
-/** span を OTLP の JSON へ直列化し、中継へ送る。公式 exporter の再送・圧縮の機構は要らない。 */
+/** span を OTLP の JSON へ直列化し、`sendBeacon` で中継へ渡す。送信の成否は見ず、常に成功で返す。 */
 const relayExporter = {
   export: (spans: ReadableSpan[], done: (result: { code: number }) => void): void => {
     const body = JsonTraceSerializer.serializeRequest(spans);
