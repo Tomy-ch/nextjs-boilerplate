@@ -19,7 +19,7 @@ const meta = {
       story: { inline: false, iframeHeight: 640 },
       description: {
         component: [
-          "header に置くカートの入口です。**幅で姿が変わります。** 脇に常設できる PC では点数だけを出し、",
+          "header に置くカートの入口です。**幅で姿が変わります。** 脇に常設できる PC では脇の領域を開け閉めする切り替えになり、",
           "タブレットとスマホでは本文へ被せる drawer の引き手になります（境界は `lg` = 1024px）。",
           "引き出す操作は押下だけで、画面端からの swipe は持ちません（browser の戻る操作と競合するため）。",
         ].join(""),
@@ -39,7 +39,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** PC。脇に常設できるため点数だけを出し、開く操作を持たない。 */
+/** PC。脇に常設できるため、脇の領域を開け閉めする切り替えになる。 */
 export const PC: Story = {
   globals: { viewport: { value: "desktop", isRotated: false } },
 };

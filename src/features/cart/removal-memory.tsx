@@ -34,16 +34,8 @@ const DisplayedOrderContext = createContext<readonly string[]>([]);
  * 画面の見え方そのものです。サーバの応答から直前の姿を組み立て直すのではなく、見せていた側が
  * そのまま覚えます。
  *
- * **1 件ずつではなく溜めます。** 続けて 2 件取り除いたときに先の 1 件を忘れると、戻す手段が
- * 消えた側だけ失われます。商品で引ける形にしてあるのは、取り除き直したときに古い記録を置き換える
- * ためです（数量が変わっています）。
- *
  * **カートの器よりも外に置きます。** 最後の 1 件を取り除くとカートの表示自体が空の姿へ変わるため、
  * 中身の側に持つとその切り替わりで記憶ごと失われます。
- *
- * `stores` へは置きません。これはカートの中だけで閉じる状態で、他の feature は読みません。
- *
- * @param props - 器の中に描画する子要素
  */
 export function CartRemovalNoticeProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<{
@@ -56,8 +48,6 @@ export function CartRemovalNoticeProvider({ children }: { children: ReactNode })
   const notify = useCallback((line: RemovedCartLine, displayedOrder: readonly string[]) => {
     setState((current) => {
       const removed = new Map(current.removed).set(line.productId, line);
-      // 残すのは、今も画面に並んでいるものと、まだ戻せるもの。どちらでもないものは戻された明細で、
-      // 覚えておく理由が無い。
       const kept = current.order.filter((id) => displayedOrder.includes(id) || removed.has(id));
 
       return {
@@ -94,13 +84,12 @@ export function useCartRemovalNotice(): RemovalNotice | null {
  * @remarks
  * 並びを知っているのは並べている器だけです。行 1 つずつに順を持たせると、行の数だけ同じ一覧を
  * 運ぶことになります。
- *
- * @param props - 描画する並びと子要素
  */
 export function CartDisplayedOrder({
   order,
   children,
 }: {
+  /** 描画する並び。 */
   order: readonly string[];
   children: ReactNode;
 }) {

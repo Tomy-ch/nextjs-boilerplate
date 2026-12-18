@@ -25,12 +25,9 @@ const LABEL = "購入手続きへ";
  * 購入手続きへ進む操作。
  *
  * @remarks
- * **買える明細が 1 つも無ければ押せません。** 進んだ先で「買えるものがない」と伝えるより、進めない
- * ことを明細の隣で見せるほうが、利用者が次に取る行動に近い場所にあります。判定は
- * [`canCheckout`](../../checkout.ts) が持ち、この部品は見せ方だけを持ちます。
- *
- * 押せない状態を link のままにしません。link は押せば必ず移動するもので、移動しない link は
- * 支援技術から見ると壊れた導線です。
+ * **買える明細が 1 つも無ければ押せません**（判定は [`canCheckout`](../../checkout.ts)）。押せない
+ * 状態は link のままにせず button にします
+ * （[spec](../../../../../docs/spec/route/shop/cart/page.screen.md#how-operations-look)）。
  *
  * @see Storybook `Features/Cart/CheckoutLink`
  */

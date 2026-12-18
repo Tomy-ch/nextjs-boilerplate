@@ -9,7 +9,7 @@ import { CartCount } from "../count/count";
 
 /** `CartHeaderToggle` の props。 */
 export type CartHeaderToggleProps = {
-  /** header に出す点数のもとになるカート。 */
+  /** header に出す点数（明細の行数）。 */
   count: number;
 };
 

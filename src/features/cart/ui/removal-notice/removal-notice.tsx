@@ -25,16 +25,8 @@ export type CartRemovalNoticeProps = {
  * 出すのは 1 行の削除だけです。カートを空にする操作は確認を挟んでおり、取り消しを二重に置くと
  * 「確認したのに戻せる」と「戻せるから確認は要らない」のどちらとも取れます。
  *
- * **押しても自分から消えません。** 送信の途中で自分を畳むと、投げ終える前に form ごと居なくなり、
- * 戻す要求が届きません。消えるのは明細がカートへ戻ったときで、判定は {@link usePendingRemovals}
- * が持ちます。
- *
- * 戻すのは数量の設定です。取り除いた時点の数量をそのまま入れ直すため、専用の口を持ちません。
- *
- * 操作の名前に商品名を含めます。案内は同時に複数並ぶため、文言だけではどれを戻す操作かを
- * 区別できません。
- *
- * @param props - {@link CartRemovalNoticeProps} を参照。
+ * **押しても自分から消えません。** 消えるのは明細がカートへ戻ったときで、判定は
+ * {@link usePendingRemovals} が持ちます（[spec](../../../../../docs/spec/route/shop/cart/page.screen.md#how-undo-looks)）。
  */
 export function CartRemovalNotice({ removed }: CartRemovalNoticeProps) {
   const [, formAction] = useActionState<CartActionState, FormData>(

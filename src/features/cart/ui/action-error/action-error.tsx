@@ -14,11 +14,8 @@ export type CartActionErrorProps = {
  * カートの操作が失敗したことを、その操作の隣に出す。
  *
  * @remarks
- * 成功したときは何も出しません。結果は更新後のカートそのものに現れるため、それ以上の通知は画面を
- * 騒がせるだけです。
- *
- * 操作ごとに置くのは、カートに操作が複数あり、どれが通らなかったのかを離れた場所の 1 行では
- * 指せないためです。
+ * 成功したときは何も出しません。失敗の出し方の約束は
+ * [spec](../../../../../docs/spec/route/shop/cart/page.screen.md#how-operations-look)。
  *
  * @see Storybook `Features/Cart/ActionError`
  */
