@@ -15,13 +15,19 @@ const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)/;
 /**
  * 冒頭の frontmatter ブロックを、YAML の本文として取り出す。
  *
- * @returns frontmatter が無ければ null
+ * @param source - Markdown の本文
+ * @returns frontmatter の YAML 本文。frontmatter が無ければ null
  */
 export function extractFrontmatter(source: string): string | null {
   return FRONTMATTER_PATTERN.exec(source)?.[1] ?? null;
 }
 
-/** 宣言の対応表として読める形か。 */
+/**
+ * 宣言の対応表として読める形か。
+ *
+ * @param value - 解いた YAML の値
+ * @returns 配列でない object なら true
+ */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

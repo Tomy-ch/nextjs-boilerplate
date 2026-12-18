@@ -51,7 +51,12 @@ const ASSIGNMENT = /^\s*(?:"([^"]+)"|([^\s=#"]+))\s*=/;
 /** テーブルの見出し。名前の前後の空白と行末のコメントは読み飛ばす。 */
 const TABLE_HEADER = /^\s*\[\s*([^\]\s]+)\s*\]\s*(?:#.*)?$/;
 
-/** pin を `<key>@<version>` の 1 語にする。免除の対象名と差分の同定に使う。 */
+/**
+ * pin を `<key>@<version>` の 1 語にする。免除の対象名と差分の同定に使う。
+ *
+ * @param pin - キーと版
+ * @returns `<key>@<version>`
+ */
 export function pinId(pin: Pick<MisePin, "key" | "version">): string {
   return `${pin.key}@${pin.version}`;
 }
@@ -83,6 +88,8 @@ export function readPins(text: string): readonly MisePin[] {
 /**
  * パーサが `[tools]` に読んだ、キーごとの版。
  *
+ * @param text - `mise.toml` の中身
+ * @returns キーから版への対応
  * @throws `[tools]` が無いとき、版が文字列でないとき
  */
 function versionsByParser(text: string): ReadonlyMap<string, string> {
@@ -108,6 +115,9 @@ function versionsByParser(text: string): ReadonlyMap<string, string> {
 /**
  * 生の行から読んだ `[tools]` の pin。位置と直上のコメント塊はここで取り、版はパーサの結果から引く。
  *
+ * @param text - `mise.toml` の中身
+ * @param versions - パーサが読んだ、キーごとの版
+ * @returns 書かれた順の pin
  * @throws 生の行の代入をパーサの結果と突き合わせられないとき
  */
 function pinsByLine(text: string, versions: ReadonlyMap<string, string>): MisePin[] {
@@ -153,14 +163,24 @@ function pinsByLine(text: string, versions: ReadonlyMap<string, string>): MisePi
   return pins;
 }
 
-/** その行が代入しているキー。代入の行でなければ undefined。 */
+/**
+ * その行が代入しているキー。代入の行でなければ undefined。
+ *
+ * @param raw - `mise.toml` の 1 行
+ * @returns 代入しているキー
+ */
 function assignedKeyIn(raw: string): string | undefined {
   const assignment = ASSIGNMENT.exec(raw);
 
   return assignment?.[1] ?? assignment?.[2];
 }
 
-/** pin の直上のコメント塊から免除を読む。宣言が無ければ null。 */
+/**
+ * pin の直上のコメント塊から免除を読む。宣言が無ければ null。
+ *
+ * @param block - pin の直上のコメント塊
+ * @returns 読んだ免除
+ */
 function ignoreIn(block: readonly CommentLine[]): CooldownIgnore | null {
   const start = block.find(({ text }) => text.startsWith(IGNORE_DIRECTIVE));
 

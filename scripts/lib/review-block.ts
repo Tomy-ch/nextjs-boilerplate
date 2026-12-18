@@ -30,7 +30,12 @@ export type ReviewBlockInput = {
   readonly lead: string;
 };
 
-/** その綴りが開ける対象の種類か。 */
+/**
+ * その綴りが開ける対象の種類か。
+ *
+ * @param value - 調べる綴り
+ * @returns 開ける対象の種類なら true
+ */
 function isReviewKind(value: string): value is ReviewKind {
   return value === REVIEW_KIND.story || value === REVIEW_KIND.screen;
 }

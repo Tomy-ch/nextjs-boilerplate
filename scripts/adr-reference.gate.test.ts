@@ -11,12 +11,6 @@ import { collectMarkdownFiles } from "./lib/markdown-files";
  * @remarks
  * 判定の中身は {@link findSectionedAdrReferences} が持ち、ここはツリーの走査だけを担う
  * （`doc-links.gate.test.ts` と同形）。
- *
- * **節番号はリンクと違って、切れても形が残る。** `doc-links` はリンク先のファイルが実在するかを
- * 見るが、その先の節までは見ない。節を足す・並べ替える・畳むと番号は動き、指していた側は
- * 綴りを変えないまま別の節を指す。落ちるものが無いので、誰も気付かない。
- *
- * 番号を直し続ける代わりに、**指す形から番号を外した**。どの節かは指す側が要旨を書いて示す。
  */
 
 const REPOSITORY_ROOT = resolve(import.meta.dirname, "..");

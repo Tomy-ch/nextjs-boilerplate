@@ -31,6 +31,11 @@ export type LockFormat = {
  * コメント行と空行以外が代入形でない、または値が `format` の形でない場合は例外を投げます。
  * 壊れた行を読み飛ばすと、そのエントリが未登録として扱われるか、不正な値がそのまま固定先へ
  * 書き込まれます。
+ *
+ * @param file - ロックファイルのパス
+ * @param format - 値の形と見出し
+ * @returns キーから固定先への対応
+ * @throws 読めないとき、行の形や値が `format` に合わないとき、キーが重複するとき
  */
 export function readLock(file: string, format: LockFormat): Map<string, string> {
   const lines = fs.readFileSync(file, "utf8").split("\n");
@@ -62,6 +67,11 @@ export function readLock(file: string, format: LockFormat): Map<string, string> 
  * @remarks
  * 権限エラーや壊れた行は握り潰しません。既存ピンが黙って脱落すると、検疫の「既存ピンを
  * 維持」が働かなくなります。
+ *
+ * @param file - ロックファイルのパス
+ * @param format - 値の形と見出し
+ * @returns キーから固定先への対応。ファイルが無ければ空
+ * @throws ファイル不在以外の理由で読めないとき、行が壊れているとき
  */
 export function readLockOrEmpty(file: string, format: LockFormat): Map<string, string> {
   try {
@@ -72,7 +82,13 @@ export function readLockOrEmpty(file: string, format: LockFormat): Map<string, s
   }
 }
 
-/** ロックファイルをキー順で書き出す。 */
+/**
+ * ロックファイルをキー順で書き出す。
+ *
+ * @param file - 書き出すパス
+ * @param lock - キーから固定先への対応
+ * @param format - 見出し
+ */
 export function writeLock(file: string, lock: Map<string, string>, format: LockFormat): void {
   const entries = [...lock.keys()].sort().map((key) => `"${key}" = "${lock.get(key)}"\n`);
   fs.writeFileSync(file, `${format.header.join("\n")}\n${entries.join("")}`, { mode: FILE_MODE });

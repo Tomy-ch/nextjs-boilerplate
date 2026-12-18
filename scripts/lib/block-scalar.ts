@@ -17,6 +17,9 @@ const BLOCK_SCALAR_HEADER = /:[ \t]*[|>][+-]?\d?[+-]?[ \t]*(?:#.*)?$/;
  * @remarks
  * 中身の範囲は字下げで決まります。ヘッダ行より深い字下げの行と、その途中の空行が中身で、
  * 字下げがヘッダ以下へ戻った行で終わります。ヘッダ行そのものは中身に含めません。
+ *
+ * @param data - YAML の本文
+ * @returns ブロックスカラーの中身に当たる行番号の集合
  */
 export function blockScalarLines(data: string): Set<number> {
   const content = new Set<number>();

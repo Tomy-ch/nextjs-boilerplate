@@ -39,7 +39,6 @@ describe("listStringLiterals", () => {
   });
 
   it("正規表現リテラルの中の引用符を、文字列の始まりとして読まない", () => {
-    // 読み違えると走査が乗っ取られ、同じ行の後続のリテラルが丸ごと消える。
     expect(listStringLiterals('if (/["]/.test(x)) goto("/maintenance");')).toEqual([
       "/maintenance",
     ]);
@@ -58,7 +57,6 @@ describe("listStringLiterals", () => {
   });
 
   it("値の直後の区切りは除算として読む", () => {
-    // 正規表現と読むと、次の区切りまでの `"` を飲み込む。
     expect(listStringLiterals('const half = width / 2; goto("/maintenance");')).toEqual([
       "/maintenance",
     ]);
@@ -93,7 +91,6 @@ describe("listStringLiterals", () => {
   });
 
   it("文字クラスの中で逃がした閉じ括弧でクラスを閉じない", () => {
-    // 閉じたと読むと正規表現が早く終わり、残りの引用符から文字列を読み始める。
     expect(listStringLiterals(String.raw`if (/[\]/"]/.test(x)) goto("/maintenance");`)).toEqual([
       "/maintenance",
     ]);

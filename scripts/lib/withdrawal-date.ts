@@ -61,6 +61,7 @@ export function dayAfter(published: Date, days: number): string {
  *
  * @param published - 公開の時刻
  * @param now - 現在の時刻
+ * @returns 経過日数（切り捨て）
  */
 export function daysSince(published: Date, now: Date): number {
   return Math.floor((now.getTime() - published.getTime()) / MS_PER_DAY);

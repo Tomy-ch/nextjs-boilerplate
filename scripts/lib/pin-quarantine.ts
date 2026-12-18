@@ -16,6 +16,13 @@ export type QuarantineResult = {
  * @remarks
  * 既存ピンがあればそれを維持し、無ければ採用を見送ります。minAgeDays が 0 以下なら検疫を
  * 行わず、経過日数の問い合わせもしません。
+ *
+ * @param ageOf - 解決先の経過日数を調べる
+ * @param key - ロックファイルのキー
+ * @param candidate - 新しく解決した固定先
+ * @param minAgeDays - 採用に要る経過日数
+ * @param existing - 既存のロックファイルの中身
+ * @returns 採用する固定先と、見送った理由
  */
 export async function quarantine(
   ageOf: () => Promise<number>,

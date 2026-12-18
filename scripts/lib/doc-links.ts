@@ -29,8 +29,7 @@ export type BrokenLink = {
  * 空白で切れるため、パスだけが残ります。
  *
  * **`(` `)` を含むパスは `<>` で囲む必要があります。** 囲まずに書くと最初の `)` で切れ、実在
- * するのに切れていると報告されます。囲みを要求するのは Markdown の記法そのものの制約で、
- * 括弧の対応を数える簡易パーサを持つより、記法に従わせるほうが読み手にも伝わります。
+ * するのに切れていると報告されます。
  *
  * **そのため囲みの中だけは `)` を通します。** 通さないと囲んでも同じ位置で切れ、
  * `src/app/(site-info)/**` のような route group を指すリンクが、書き手には打ちようが無いまま
@@ -75,6 +74,10 @@ const TRAILING_COMMENT = /\/\/(.*)$/;
  * ソースはコメントだけを見ます。文字列リテラルの中のリンクは、そのファイルからの相対ではなく
  * 生成先からの相対なので、同じ規則で解決すると誤って落ちます。行頭がコードでも、途中から
  * 始まる行コメントはコメントなので、その部分だけを取り出します。
+ *
+ * @param file - リポジトリ相対のファイルパス。拡張子で Markdown かソースかを決める
+ * @param content - そのファイルの中身
+ * @returns 元と同じ行数の並び。対象外の行と部分は空文字
  */
 function scannableLines(file: string, content: string): string[] {
   const lines = content.split("\n");
@@ -107,7 +110,12 @@ function scannableLines(file: string, content: string): string[] {
   });
 }
 
-/** その行に書かれた相対リンクをすべて取り出す。 */
+/**
+ * その行に書かれたリンクの宛先をすべて取り出す。
+ *
+ * @param text - 走査する 1 行
+ * @returns インラインリンクと参照形式の定義の宛先。相対かどうかは見ない
+ */
 function hrefsIn(text: string): string[] {
   const definition = LINK_DEFINITION.exec(text)?.[1];
 
@@ -138,6 +146,7 @@ function hrefsIn(text: string): string[] {
  * @param file - リポジトリ相対のファイルパス
  * @param content - そのファイルの中身
  * @param root - 相対パスを解決する起点（リポジトリルート）
+ * @returns 解決しなかったリンク。無ければ空
  */
 export function findBrokenDocLinks(file: string, content: string, root: string): BrokenLink[] {
   const broken: BrokenLink[] = [];
@@ -155,9 +164,15 @@ export function findBrokenDocLinks(file: string, content: string, root: string):
   return broken;
 }
 
-/** そのリンクが切れている理由。切れていなければ null。 */
+/**
+ * そのリンクが切れている理由。
+ *
+ * @param file - リンクを書いたファイル（リポジトリ相対）
+ * @param href - 書かれていた相対リンク
+ * @param root - リポジトリルート
+ * @returns 切れている理由。切れていなければ null
+ */
 function brokenReasonOf(file: string, href: string, root: string): BrokenLink["reason"] | null {
-  // `#` より前が指し先。見出しは `#` の直後の 1 区画。
   const hashAt = href.indexOf("#");
   const path = hashAt === -1 ? href : href.slice(0, hashAt);
   const [, fragment] = href.split("#");
@@ -165,8 +180,8 @@ function brokenReasonOf(file: string, href: string, root: string): BrokenLink["r
 
   if (escapesRoot(root, target) || !exists(target)) return "path";
 
-  // エージェントは canonical だけを読み、ミラーは canonical を追う翻訳なので、canonical から
-  // ミラーへ渡る経路を作らない。ミラーの名前を挙げるだけの散文（リンクでないもの）は対象外。
+  // canonical から翻訳のミラーへ渡る経路を作らない（docs/README.md）。ミラーの名前を挙げるだけの
+  // 散文（リンクでないもの）は対象外。
   if (!isMirror(file) && isMirror(path)) return "mirror";
 
   return lacksAnchor(target, fragment) ? "anchor" : null;
@@ -178,6 +193,10 @@ function brokenReasonOf(file: string, href: string, root: string): BrokenLink["r
  * @remarks
  * 在るかを確かめてから開くのではなく、開いて確かめる。2 度触ると、その間に消えた場合に
  * 「在ることになっているのに読めない」経路が生まれる。
+ *
+ * @param target - 指し先の絶対パス
+ * @param fragment - `#` より後ろ。無ければ undefined
+ * @returns 指し先が Markdown で、その見出しを持たなければ true
  */
 function lacksAnchor(target: string, fragment: string | undefined): boolean {
   if (!fragment) return false;
@@ -188,6 +207,12 @@ function lacksAnchor(target: string, fragment: string | undefined): boolean {
   return markdown !== null && !hasAnchor(markdown, fragment);
 }
 
+/**
+ * 指し先が在るか。
+ *
+ * @param target - 指し先の絶対パス
+ * @returns ファイルかディレクトリとして在れば true
+ */
 function exists(target: string): boolean {
   try {
     statSync(target);
@@ -204,6 +229,9 @@ function exists(target: string): boolean {
  * @remarks
  * `.md` で終わる**ディレクトリ**もここへ来ます。名前だけでは中身が読めるかは決まらないので、
  * 開いて確かめます。
+ *
+ * @param target - 指し先の絶対パス
+ * @returns 中身。読めなければ null
  */
 function readOf(target: string): string | null {
   try {
@@ -213,7 +241,13 @@ function readOf(target: string): string | null {
   }
 }
 
-/** 解決先がリポジトリの外か。 */
+/**
+ * 解決先がリポジトリの外か。
+ *
+ * @param root - リポジトリルート
+ * @param target - 解決先の絶対パス
+ * @returns リポジトリの外なら true
+ */
 function escapesRoot(root: string, target: string): boolean {
   return relative(root, target).startsWith("..");
 }
@@ -224,7 +258,13 @@ const REASON_LABEL: Record<BrokenLink["reason"], string> = {
   path: "ファイルが無い",
 };
 
-/** 見つかったものを、そのまま直せる形の文言にする。 */
+/**
+ * 見つかったものを、そのまま直せる形の文言にする。
+ *
+ * @param broken - {@link findBrokenDocLinks} の結果
+ * @param root - リポジトリルート
+ * @returns 1 件 1 行の文言
+ */
 export function formatBrokenDocLinks(broken: readonly BrokenLink[], root: string): string {
   return broken
     .map(

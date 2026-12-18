@@ -92,6 +92,12 @@ const ENGLISH_COUNTERS: ReadonlySet<string> = new Set([
 /** 空白を挟んで続く英語の語の全体。助数詞かどうかは {@link ENGLISH_COUNTERS} で引く。 */
 const FOLLOWING_WORD = /^[ 　]+(\w+)/;
 
+/**
+ * 直後に続く英語の語が助数詞か。
+ *
+ * @param after - 節番号より後ろの本文
+ * @returns 続く語が {@link ENGLISH_COUNTERS} にあれば true
+ */
 function isEnglishCounter(after: string): boolean {
   const word = FOLLOWING_WORD.exec(after)?.[1];
 

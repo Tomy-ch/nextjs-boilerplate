@@ -7,9 +7,7 @@ import ts from "typescript";
  * 原則は「呼べる export はすべて、自分の名前の最上位 `describe` を 1 つだけ持つ」。`describe` が
  * 主語で `it` が述語という JS/TS の一般的な構成に、export との 1 対 1 を機械判定として足したもの。
  *
- * `describe` の内側をどう束ねるかは判定しない。観点はコメント区切りで束ね、入れ子の `describe`
- * は共有 setup を持つ文脈にだけ置くという規約はあるが、束ね方はテストの中身しだいで妥当な形が
- * 変わり、名前を固定すると実態と合わないグループを置くだけの作業になる。ここが見るのは
+ * describe の内側の束ね方は判定しない（規約は `docs/testing-conventions.md`）。ここが見るのは
  * 「どの export の契約がどこに在るか」だけ。
  *
  * このモジュールは fs も `ts.Program` も持たない。走査と型解決はゲート側が担い、ここは
@@ -66,12 +64,23 @@ export type FileInput = {
   readonly describes: readonly DescribeNode[];
 };
 
-/** ノードの開始行(1 始まり)を返す。 */
+/**
+ * ノードの開始行(1 始まり)を返す。
+ *
+ * @param source - 構文木の根
+ * @param node - 行を知りたいノード
+ * @returns 開始行（1 始まり）
+ */
 function lineOf(source: ts.SourceFile, node: ts.Node): number {
   return source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
 }
 
-/** `describe` の第 1 引数がリテラル文字列なら取り出す。 */
+/**
+ * `describe` の第 1 引数がリテラル文字列なら取り出す。
+ *
+ * @param node - `describe` の呼び出し
+ * @returns 第 1 引数の文字列。リテラルでなければ null
+ */
 function literalTitle(node: ts.CallExpression): string | null {
   const [first] = node.arguments;
 
@@ -82,7 +91,12 @@ function literalTitle(node: ts.CallExpression): string | null {
   return ts.isStringLiteralLike(first) ? first.text : null;
 }
 
-/** 呼び出しが `describe(...)` / `describe.only(...)` などであれば true。 */
+/**
+ * 呼び出しが `describe(...)` / `describe.only(...)` などであれば true。
+ *
+ * @param node - 呼び出し式
+ * @returns `describe` の呼び出しなら true
+ */
 function isDescribeCall(node: ts.CallExpression): boolean {
   const callee = node.expression;
 
@@ -101,13 +115,22 @@ function isDescribeCall(node: ts.CallExpression): boolean {
  * テストファイルの最上位 describe を読む。
  *
  * @remarks
- * 型は見ない。`describe` は import 名で判別できる呼び出しであり、構文だけで拾える。
+ * 型は見ない。`describe` は識別子の綴りで判別でき、構文だけで拾える。
  * 入れ子へは降りない。降りると内側の観点名を「export に対応しない describe」として誤って咎める。
+ *
+ * @param sourceText - テストファイルの本文
+ * @param fileName - 構文木に付ける名前
+ * @returns 最上位 describe の名前と行。宣言順
  */
 export function collectTopLevelDescribes(sourceText: string, fileName: string): DescribeNode[] {
   const source = ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true);
   const found: DescribeNode[] = [];
 
+  /**
+   * 木を降りて `describe` の呼び出しを拾う。拾った呼び出しの内側へは降りない。
+   *
+   * @param node - 見るノード
+   */
   const visit = (node: ts.Node): void => {
     if (ts.isCallExpression(node) && isDescribeCall(node)) {
       const title = literalTitle(node);
@@ -134,6 +157,11 @@ export function collectTopLevelDescribes(sourceText: string, fileName: string): 
  * `isCallable` に「その名前が呼べる値か」を渡す。呼べないもの(定数・配列・zod スキーマ)は
  * 対象外にします。呼べるかどうかは構文では決まらない(`cva(...)` は関数を返し `z.object(...)` は
  * 返さない)ため、判定は型を持つ側へ委ねます。
+ *
+ * @param sourceText - production ファイルの本文
+ * @param fileName - 構文木に付ける名前
+ * @param isCallable - その export 名が呼べる値か
+ * @returns export された名前・行・テスト対象か
  */
 export function collectTestableExports(
   sourceText: string,
@@ -143,18 +171,46 @@ export function collectTestableExports(
   const source = ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true);
   const found: ExportedSymbol[] = [];
 
+  /**
+   * 見つけた export を 1 件積む。
+   *
+   * @param name - describe に要求する名前
+   * @param node - 行を取るノード
+   * @param exportedAs - 呼べるかを引く export 名
+   */
   const add = (name: string, node: ts.Node, exportedAs: string = name): void => {
     found.push({ name, line: lineOf(source, node), testable: isCallable(exportedAs) });
   };
 
+  /**
+   * ノードが修飾子を持つか。
+   *
+   * @param node - 見るノード
+   * @param kind - 修飾子の種類
+   * @returns 持てば true
+   */
   const hasModifier = (node: ts.Node, kind: ts.SyntaxKind): boolean =>
     ts.canHaveModifiers(node) && (ts.getModifiers(node) ?? []).some((m) => m.kind === kind);
 
+  /**
+   * export されたノードか。
+   *
+   * @param node - 見るノード
+   * @returns export されていれば true
+   */
   const exported = (node: ts.Node): boolean => hasModifier(node, ts.SyntaxKind.ExportKeyword);
 
-  // `export default function X` は module の export 名が `default` になる。呼べるかの判定は
-  // その名前で引き、describe に要求するのは宣言名の `X` 側。両者を分けないと Next.js の
-  // `layout.tsx` / `error.tsx` のような default export がまるごと検査から外れる。
+  /**
+   * module としての export 名。`export default` なら `default`。
+   *
+   * @remarks
+   * 呼べるかの判定はこの名前で引き、describe に要求するのは宣言名の `X` 側。両者を分けないと
+   * Next.js の `layout.tsx` / `error.tsx` のような default export がまるごと検査から外れる。
+   *
+   * @param node - 宣言のノード
+   * @param declaredName - 宣言の名前
+   * @returns export 名
+   */
   const exportedName = (node: ts.Node, declaredName: string): string =>
     hasModifier(node, ts.SyntaxKind.DefaultKeyword) ? "default" : declaredName;
 
@@ -222,6 +278,10 @@ export function collectTestableExports(
  * @remarks
  * describe を「要求する」のは呼べる export だけですが、「許す」のは export 全体です。
  * 定数の契約テストは production の関数に対応しませんが、退行を単独で捕まえるので違反ではない。
+ *
+ * @param input - 検査対象の 1 ファイル
+ * @param testFile - 対応するテストファイル
+ * @returns export に対応しない describe の違反
  */
 function unknownDescribes(input: FileInput, testFile: string): Violation[] {
   const exportNames = new Set(input.exports.map((s) => s.name));
@@ -245,6 +305,10 @@ function unknownDescribes(input: FileInput, testFile: string): Violation[] {
  * subject の性質ではないため、どちらかへ寄せると本体か検証のどちらかが歪む。
  *
  * 逆向きは受け付けません。`.tsx` の subject を JSX 無しで描画する手段はありません。
+ *
+ * @param sourcePath - production ファイルのパス
+ * @param exists - パスが実在するか
+ * @returns 実在するテストファイルのパス
  */
 export function resolveTestFile(
   sourcePath: string,
@@ -263,6 +327,10 @@ export function resolveTestFile(
  * @remarks
  * {@link resolveTestFile} の逆向きです。`.test.tsx` は `.ts` のモジュールにも対応しうるため、
  * 候補が 1 つに定まりません。
+ *
+ * @param testPath - テストファイルのパス
+ * @param exists - パスが実在するか
+ * @returns 実在するソースのパス
  */
 export function resolveSourceFile(
   testPath: string,
@@ -289,6 +357,7 @@ export function resolveSourceFile(
  * @param file - リポジトリ相対のテストファイル
  * @param sourceFile - 対応する production ファイル。無ければ null
  * @param declared - 主語を持たないテストとして宣言済みか
+ * @returns 主語を持たないテストの違反
  */
 export function checkTestFile(
   file: string,
@@ -316,6 +385,9 @@ export function checkTestFile(
  * 「export に describe が無い」と「describe に対応する export が無い」の両方向を見る。
  * 片方向だけだと、export を消してテストだけ残った状態や、テストを別名へ改名した状態が
  * 検査をすり抜ける。
+ *
+ * @param input - 検査対象の 1 ファイル
+ * @returns 1 対 1 の違反
  */
 export function checkFile(input: FileInput): Violation[] {
   const required = input.exports.filter((s) => s.testable);
@@ -380,7 +452,12 @@ export function checkFile(input: FileInput): Violation[] {
   return violations;
 }
 
-/** 違反一覧を、失敗メッセージとして読める 1 つの文字列へ整形する。 */
+/**
+ * 違反一覧を、失敗メッセージとして読める 1 つの文字列へ整形する。
+ *
+ * @param violations - 違反
+ * @returns 失敗メッセージ
+ */
 export function formatViolations(violations: readonly Violation[]): string {
   return violations
     .map((v) => `${v.file}:${v.line}: [${v.kind}] ${v.message}`)

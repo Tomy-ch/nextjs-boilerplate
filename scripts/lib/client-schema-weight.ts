@@ -44,7 +44,7 @@ const TYPE_ONLY = /^[ \t]*(?:import|export)\s+type\s[^;]*?;/gm;
 const ALL_NAMED_TYPES = /^[ \t]*import\s*\{([^}]*)\}\s*from\s*["'][^"']+["'];/gm;
 
 /**
- * 引いた先を挙げる。
+ * import / 動的 import の指定子。
  *
  * @remarks
  * **動的な `import(...)` も辿ります。** `next/dynamic(() => import("..."))` で読む部品も client へ
@@ -67,17 +67,32 @@ const FORBIDDEN: readonly {
   { test: (s) => /gen\/[^/]+\/endpoints\.zod$/.test(s), why: "生成した zod スキーマ" },
 ];
 
-/** その module が client の島の入口か。 */
+/**
+ * その module が client の島の入口か。
+ *
+ * @param content - module の本文
+ * @returns `"use client"` で始まれば true
+ */
 export function isClientEntry(content: string): boolean {
   return CLIENT_ENTRY.test(content);
 }
 
-/** その module から先が client bundle に載るか。 */
+/**
+ * その module が server 側で切れる境界か。真なら、そこから先は client bundle に載らない。
+ *
+ * @param content - module の本文
+ * @returns `"use server"` で始まるか `server-only` を引いていれば true
+ */
 export function crossesServerBoundary(content: string): boolean {
   return SERVER_BOUNDARY.test(content);
 }
 
-/** 実行時に残る import 先を挙げる。 */
+/**
+ * 実行時に残る import 先を挙げる。
+ *
+ * @param content - module の本文
+ * @returns 型だけの import を除いた、静的・動的 import の指定子
+ */
 export function runtimeSpecifiers(content: string): string[] {
   const withoutTypes = content
     .replace(TYPE_ONLY, "")
@@ -103,6 +118,8 @@ export function runtimeSpecifiers(content: string): string[] {
  * @remarks
  * **`"use client"` を根として辿ります。** 「どのディレクトリに置いてあるか」では判定できません ——
  * `model` も `adapters/client` も、client から引かれた瞬間に bundle へ載るためです。
+ *
+ * @returns 重い入口を引いている module と、その根
  */
 export function findHeavyClientImports(
   modules: readonly SourceModule[],
@@ -149,7 +166,12 @@ export function findHeavyClientImports(
   return found;
 }
 
-/** 見つかったものを人が読む形にする。 */
+/**
+ * 見つかったものを人が読む形にする。
+ *
+ * @param found - {@link findHeavyClientImports} の結果
+ * @returns 1 件 1 行で並べ替えた文字列
+ */
 export function formatHeavyClientImports(found: readonly HeavyImport[]): string {
   return found
     .map((entry) => `${entry.path}: ${entry.specifier}（${entry.from} から到達）`)

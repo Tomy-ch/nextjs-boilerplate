@@ -96,7 +96,6 @@ describe("hasAnchor", () => {
   });
 
   it("解けないエスケープでも例外にせず、判定を返す", () => {
-    // 1 本の書き損じで走査そのものが止まると、同じ実行の他の指摘が一つも出なくなる。
     expect(hasAnchor("## 置き場\n", "%")).toBe(false);
     expect(hasAnchor("## 置き場\n", "%zz")).toBe(false);
   });
