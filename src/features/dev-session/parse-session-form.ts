@@ -39,8 +39,8 @@ type DevSessionInput =
        * トークンを取りに行く先。
        *
        * @remarks
-       * 設定の `AUTH_ISSUER` を使いません。開発機ではバックエンドを複数の口で並行して立てるため、
-       * いま叩いている API が期待する issuer と設定の値がずれます。
+       * 設定の `AUTH_ISSUER` を使いません。呼び出し側が選んだ接続先を渡します
+       * （[画面要件](../../../docs/spec/route/dev/session/page.screen.md)）。
        */
       readonly issuer: string;
     });

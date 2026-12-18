@@ -38,12 +38,9 @@ export type DevSessionViewProps = {
  * 開発用 session の発行画面。
  *
  * @remarks
- * いまの状態を先に置き、発行の指定を後に置きます。**開いた人がまず知りたいのは「いま誰として
- * 入っているか」**で、それが判ってから入り直すかどうかを決めるためです。
+ * いまの session を先に、発行の指定を後に置きます（[画面要件](../../../docs/spec/route/dev/session/page.screen.md)）。
  *
  * 送信先を自分で決めません。理由は [`form-state.ts`](./form-state.ts) が持ちます。
- *
- * @param props - {@link DevSessionViewProps}。
  */
 export const DevSessionView = withScreenSpan(
   "features/dev-session/view",
