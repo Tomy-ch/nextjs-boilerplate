@@ -61,7 +61,7 @@ error の面を出すのは route の境界（`error.tsx`）で、上の story �
 | `list/page-content.tsx` | 取得条件の解釈と画面の組み立て。条件で変わらないものだけを取得する |
 | `list/results.tsx` | 条件に一致する一覧と件数の取得。ローディング表示の境界がここに掛かる |
 | `facade/list-url/` | 一覧の URL 契約（パス・絞り込みのキー・URL の組み立て）。他の feature も引く |
-| `list/query.ts` | 素の `searchParams` の均し、件数、選択肢の型 |
+| `list/query.ts` | 素の `searchParams` の均しと、選択肢の型 |
 | `list/page-size.ts` | 1 度に読み込む件数。条件の解釈から切り離し、client へ zod を持ち込ませない |
 | `list/price-range.ts` | 価格の目盛りと、URL の下限・上限とのマッピング |
 | `list/stock-availability.ts` | 在庫の有無と、URL の在庫数の条件とのマッピング |

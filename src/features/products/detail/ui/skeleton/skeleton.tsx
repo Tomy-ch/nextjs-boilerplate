@@ -5,11 +5,6 @@ import { withPartSpan } from "@/observability/render-span";
 /**
  * 実物と同じ 2 段組みの枠を出す、商品詳細の待機表示。
  *
- * @remarks
- * 1 本のスピナーで代用すると、届いた瞬間に段組みが立ち上がって読み始めた位置が動きます
- * （`docs/rules.md#states` の
- * "Loading prefers a skeleton close in shape, and suppresses CLS with delayed display and `aspect-ratio`"）。
- *
  * @example
  * ```tsx
  * <ProductDetailSkeleton />

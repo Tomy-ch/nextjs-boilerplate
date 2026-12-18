@@ -51,15 +51,11 @@ function toRange(values: number[]): PriceRange {
  * 完結し、レンジスライダーは下限と上限の関係を一目で示します。どちらも
  * [`price-range.ts`](../../price-range.ts) の目盛りの上を動くため、指せる値は完全に同じです。
  *
- * **スライダーは滑らせている間、外へ伝えません。** 指を離した時点だけを確定として扱います。
- * 通り過ぎた目盛りをすべて確定にすると、確定のたびに取得が走ります。
- *
- * 逆にセレクトボックスからは即座に伝えます。1 回の操作が 1 つの確定であり、途中の状態を持ちません。
+ * **スライダーは滑らせている間、外へ伝えません**
+ * （[画面要件](../../../../../../docs/spec/route/shop/products/page.screen.md#the-two-price-controls)）。
  *
  * 滑らせている間の位置は自分で持ちますが、離した後は外から来る位置に従います。持ち続けると、
  * セレクトボックスで選び直した値をスライダーが映さなくなります。
- *
- * @param props - いま選ばれている下限・上限、確定の通知。
  */
 export function ProductPriceField({ value, onChange }: ProductPriceFieldProps) {
   "use memo";

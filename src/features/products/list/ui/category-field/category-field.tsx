@@ -23,20 +23,9 @@ export type ProductCategoryFieldProps = {
  * 分類の絞り込み。
  *
  * @remarks
- * 複数選べます。1 つしか選べない形では「食器と雑貨を見たい」に応えられず、見たいものが分類を
- * またぐたびに検索をやり直すことになります。
- *
- * **「すべて」の選択肢を置きません。** 1 つも選んでいない状態がそのまま「すべて」であり、選択肢
- * として並べると、それを選ぶことと他を外すことのどちらが効いているのかが読めなくなります。
- *
- * **選べる数には上限があり、達するまで何も出しません。** 上限は契約が決める数で、多くの利用者は
- * そこへ到達しません。残り数を常に出すと、届かない制約のために全員の視界を占めることになります。
- *
- * **上限に達したら、まだ選んでいない分類を選べなくします。** 押せるのに何も起きない形にすると、
- * 壊れていると読まれます。`disabled` ではなく `aria-disabled` にするのは、`disabled` だと focus が
- * 当たらず、keyboard と支援技術の利用者が理由へ辿り着けないためです。外す操作は常に通します。
- *
- * @param props - 選べる分類、選択中の値、上限、変更の通知。
+ * 上限に達した未選択の分類は `disabled` ではなく `aria-disabled` にします（理由は
+ * [画面要件](../../../../../../docs/spec/route/shop/products/page.screen.md#how-many-can-be-selected)
+ * が持ちます）。外す操作は常に通します。
  */
 export function ProductCategoryField({
   options,
@@ -78,8 +67,6 @@ export function ProductCategoryField({
  *
  * @remarks
  * 独立した component にしているのは、切り替えを伝える関数を選択肢ごとに安定させるためです。
- *
- * @param props - 選択肢そのものと、選択済みか・上限に達しているかの状態、変更の通知。
  */
 function CategoryOption({
   checked,

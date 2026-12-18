@@ -51,8 +51,6 @@ async function loadProduct(id: string) {
  *
  * 構造化データもここで置きます。商品を知っているのは取得を済ませたこの層で、表示（`view`）は
  * 検索エンジンへ何を名乗るかを持ちません。
- *
- * @param props - 表示する商品の ID を持つ props
  */
 export const ProductDetailPageContent = withScreenSpan(
   "features/products/detail/page-content",

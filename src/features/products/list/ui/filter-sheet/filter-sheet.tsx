@@ -61,26 +61,12 @@ function countActive(selection: ProductListSelection): number {
  * 脇に領域を持てない幅での絞り込み。overlay の中で条件を組み、まとめて確定する。
  *
  * @remarks
- * **条件を組んでいる間、一覧は overlay の裏に隠れます。** 脇に常設する側と違って選んだ結果が
- * 見えないので、選んだ時点では反映せず、確定の操作を overlay の下端へ置きます。反映を待たずに
- * 結果の大きさが分かるよう、開いている間の該当件数もそこへ出します。
- *
- * **確定では閉じません。閉じるのは、確定した条件が一覧へ届いたときです。** 閉じる操作と遷移を
- * 同じ操作で撃つと、overlay が積んだ履歴を戻す動きが、まだ URL へ届いていない遷移を打ち消します
- * （[use-overlay-history](../../../../../components/design-system/overlay/use-overlay-history.ts)）。
- * 待っているあいだ overlay は開いたままなので、`aria-busy` で支援技術へ伝えます。
- *
- * **確定は履歴を積まずに差し替えます。** 開いた時点で overlay が 1 つ積んでいるので、そのうえで
- * 積むと戻る操作が 1 度空振りします（`applyInPlace`）。
- *
- * **開くときに下書きを捨てません。** 下書きは画面で 1 つで、閉じている間もキーワードの入力欄が
- * その一部を見せています。ここで戻すと、打ち込んだ検索語まで一緒に消えます。一覧に効いている条件が
- * 変われば下書きはそちらへ揃うので、確定した後に古い選択が残ることはありません。
- *
- * 開く操作を画面下端に固定するのは、一覧を読み進めた先でも絞り込みへ戻れるようにするためです
- * （`docs/rules.md#layout`）。
- *
- * @param props - 選べる分類、その上限、いま効いている条件。
+ * 確定では閉じず、確定した条件が一覧へ届いたときに閉じます（overlay が積んだ履歴との兼ね合い:
+ * [use-overlay-history](../../../../../components/design-system/overlay/use-overlay-history.ts)）。
+ * 確定は履歴を積まず差し替え（`applyInPlace`）、開くときに下書きを捨てません。待っているあいだは
+ * `aria-busy` で支援技術へ伝えます。理由は
+ * [画面要件](../../../../../../docs/spec/route/shop/products/page.screen.md#applying-the-conditions)
+ * が持ちます。
  */
 export function ProductFilterSheet({
   categories,
@@ -102,7 +88,6 @@ export function ProductFilterSheet({
   }
 
   const confirm = useCallback(() => {
-    // 条件が変わらないなら届くものが無いので、その場で閉じる。
     if (toProductListHref(draft) === appliedHref) {
       setOpen(false);
 

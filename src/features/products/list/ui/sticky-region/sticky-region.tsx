@@ -50,11 +50,8 @@ function useRegion(): StickyRegion {
  * 貼り付く領域をひとまとめにする。
  *
  * @remarks
- * 検索の帯と脇の絞り込みは、画面の別の列にありながら**上端を取り合います**。帯が出ているあいだ
- * 絞り込みはその下で止まり、帯が退いたら header の直下まで上がります。取り合う相手の高さは
- * 条件の数で変わる（条件が折り返すと帯が伸びる）ため、値を書き写さず測った値を配ります。
- *
- * @param props - `children` として貼り付く子要素を受け取る。
+ * 検索の帯と脇の絞り込みが上端を取り合うため、帯の高さを書き写さず測った値を配ります。止まる位置の
+ * 約束は [画面要件](../../../../../../docs/spec/route/shop/products/page.screen.md#where-things-stay-while-reading-on) が持ちます。
  */
 export function ProductStickyRegion({ children }: { children: ReactNode }) {
   "use memo";
@@ -74,16 +71,10 @@ export function ProductStickyRegion({ children }: { children: ReactNode }) {
  * 検索と並び替えの帯。
  *
  * @remarks
- * **下へ読み進めるあいだは退きます。** その間に見たいのは商品であり、検索し直す構えには入って
- * いません。上へ戻ろうとした時点で header の直下に現れるので、条件を変えたくなればすぐ届きます。
+ * 退く条件と背景の扱いは [画面要件](../../../../../../docs/spec/route/shop/products/page.screen.md#where-things-stay-while-reading-on) が持ちます。
  *
- * 退き方は「貼り付くのをやめる」ことで表します。位置をずらして隠すと、まだ本来の位置に居る
- * （画面の先頭に近い）ときにも見出しへ重なって上がってしまいます。貼り付きをやめるだけなら、
- * 本来の位置より上へは決して行きません。
- *
- * 背景を敷きます。貼り付いているあいだ商品がこの下を通るため、透けると文字が重なって読めません。
- *
- * @param props - `children` として帯の中身を受け取る。
+ * 退き方は「貼り付くのをやめる」ことで表します。位置をずらして隠してはいけません。まだ本来の位置に
+ * 居るときにも見出しへ重なって上がってしまいます。
  */
 export function ProductStickyBar({ children }: { children: ReactNode }) {
   "use memo";
@@ -121,16 +112,8 @@ export function ProductStickyBar({ children }: { children: ReactNode }) {
  * 脇に常設する絞り込みの居場所。
  *
  * @remarks
- * **読み進めても手元に残します。** 商品を見ながら条件を変えるのがこの画面の主な流れで、絞り込みが
- * 画面外へ去ると、変えるたびに先頭へ戻ることになります。
- *
- * 止まる位置は検索の帯の下です。帯が退いているあいだは header の直下まで上がります。
- *
- * **画面に収まらない高さになったら、自分の中で送ります。** 分類が増えると絞り込みは画面より高く
- * なり得ますが、外側の送りは商品のためのものなので、そちらに任せると絞り込みの下端へ到達できま
- * せん。自分の中で送れば、どれだけ分類が並んでも末尾の条件まで届きます。
- *
- * @param props - `children` として絞り込みの中身を受け取る。
+ * 止まる位置と、画面に収まらない高さを自分の中で送る理由は
+ * [画面要件](../../../../../../docs/spec/route/shop/products/page.screen.md#where-things-stay-while-reading-on) が持ちます。
  */
 export function ProductStickyAside({ children }: { children: ReactNode }) {
   "use memo";

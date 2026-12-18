@@ -13,8 +13,7 @@ const AVAILABILITY = {
  * 商品 1 件を schema.org の `Product` へ写す。
  *
  * @remarks
- * 載せるのは、画面に出ている値のうち語彙が受け取るものだけです。説明は markup を持つため
- * 載せません —— 構造化データは平文の場所で、切り詰めた要約は meta description が持ちます。
+ * 説明は markup を持つため載せません（[機能要件](<../../../../docs/spec/route/shop/products/[id]/page.function.md#metadata>)）。
  *
  * `url` は持ちません。絶対 URL を組めるのは外から見た origin を知っている `app` だけで、feature は
  * 設定を読みません。どこにあるかは画面の正規 URL が伝えます。

@@ -15,11 +15,8 @@ export type FilteredCount = {
    * 一致する件数。
    *
    * @remarks
-   * 数え直している間は 1 つ前の条件の件数が入ります。取得のたびに消すと、条件を選ぶたびに数が
-   * 現れては消え、読み取る前に入れ替わります。
-   *
-   * **数えられなかったときは `undefined` になります。** 前の条件の件数を残すと、いまの条件の
-   * 件数として読まれます。まだ一度も数えていないときも同じです。
+   * 数え直している間は 1 つ前の条件の件数が入ります。数えられなかったとき（まだ一度も数えて
+   * いないときを含む）は `undefined` です（[画面要件](../../../../docs/spec/route/shop/products/page.screen.md#applying-the-conditions)）。
    */
   readonly count: number | undefined;
   /** いまの条件で数え終えていないか。 */
