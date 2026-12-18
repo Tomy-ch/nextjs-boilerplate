@@ -30,11 +30,16 @@ const MAX_ERROR_REPORTS = 8;
  * 載せます。
  *
  * 送信そのものは `adapters/client` が持ちます。
- *
- * @param traceparent - この画面を組んだ要求の trace。器がサーバ側で取り出して渡す。例外の記録を
- *   その要求へ紐づけるために送り返す。静的生成された画面では渡らない
  */
-export function Telemetry({ traceparent }: Readonly<{ traceparent?: string }>): null {
+export function Telemetry({
+  traceparent,
+}: Readonly<{
+  /**
+   * この画面を組んだ要求の trace。器がサーバ側で取り出して渡す。例外の記録をその要求へ紐づけるために
+   * 送り返す。静的生成された画面では渡らない。
+   */
+  traceparent?: string;
+}>): null {
   const route = toRoutePattern(usePathname(), useParams());
   const loadRoute = useRef(route);
   const currentRoute = useRef(route);

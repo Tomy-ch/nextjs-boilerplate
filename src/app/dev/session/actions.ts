@@ -30,9 +30,6 @@ const INVALID_INPUT_MESSAGE = "指定を確認してください。";
  * 画面とは別の入口であり、画面を経由せずに呼べます。入口ごとに閉じていなければ、閉じたことに
  * なりません。
  *
- * app 層に置くのは、session の封緘が `adapters/server/auth` の領分で、そこへ触れてよいのが
- * app 層だからです（`architecture.ts` の `adapters-auth`）。画面の側は送信先を受け取るだけです。
- *
  * **トークンを IdP から取るかどうかの分岐は `to-session-input.ts` の `toSessionInput` が持ちます。**
  * 取れなかったときは発行そのものを行いません —— 検証される先があるのにトークンだけ偽物、という
  * session を作ると、失敗が API を叩くところまで遅れて現れます。

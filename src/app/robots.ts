@@ -10,15 +10,10 @@ const SITEMAP_PATH = "/sitemap.xml";
  * クローラ制御。
  *
  * @remarks
- * **索引させない環境では全経路を断ります**（`docs/rules.md#config`の「索引させてよい環境だけが
- * `SITE_INDEXABLE=on` を宣言する」）。画面の `noindex` と二重にしているのは、`robots.txt` が巡回そのものを止め、`noindex` が巡回した結果を索引から外すもので、
- * 効く相手が違うためです。
+ * **索引させない環境では全経路を断ります**（`docs/rules.md#config`）。
  *
- * 巡回を断る経路は、保護している経路の宣言（`model/authz`）から採ります。ここに書き写すと、
- * 保護を足した画面が巡回だけ許された状態を作れます。`robots.txt` の照合は接頭辞のままで区切りを
- * 見ませんが、広く断る側に外れるだけなので害はありません。
- *
- * 静的に描かれ、build 時の設定が焼き込まれます（`config/site/site.server.ts`）。
+ * 巡回を断る経路は、保護している経路の宣言（`model/authz`）から採ります。`noindex` と二重にしている
+ * 理由と接頭辞照合は [README](./README.md#metadata-base-and-per-route-differences) が持ちます。
  */
 export default function robots(): MetadataRoute.Robots {
   const site = getSiteConfig();

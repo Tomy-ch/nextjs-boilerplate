@@ -18,15 +18,6 @@ export const metadata: Metadata = {
 
 /**
  * 控えの中身。
- *
- * @remarks
- * **取得と判定を解くのはここです。** 器の側で待つと、待っている間は殻すら配れません。
- * 器は promise のまま渡し、穴の内側で解きます。
- *
- * **指し先の無い URL でも 200 が返ります。** 殻を先に流すため、`notFound()` に達した時点で応答の
- * ヘッダは出ています。書き方では解けないので、見つからないことは画面と `noindex` が伝えます。
- *
- * @param searchParams - 検証前の検索パラメータ。
  */
 async function CheckoutCompleteContent({
   searchParams,

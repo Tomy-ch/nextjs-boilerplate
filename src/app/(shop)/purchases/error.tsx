@@ -8,7 +8,6 @@ import { ContentContainer } from "@/components/shell/content-container/content-c
  * 購入履歴の error 境界。
  *
  * @remarks
- * 置かないと、取得の失敗が `global-error.tsx` まで抜けて header も nav も消えた画面になります。
  * この segment に境界を置く理由と、文言をここで組み立てない理由は、同層の README の
  * "Conventions for Failure and Absence Surfaces" が持ちます。
  */

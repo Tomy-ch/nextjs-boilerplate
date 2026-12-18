@@ -40,6 +40,11 @@ way to make it show arbitrary text.
 **Only the validated return destination is carried around.** Placing the received value as is would let the site's own links send
 users to an external URL (open redirect). Validation is done once, at the entry point.
 
+**The screen does not serve a static shell (`instant = false`).** What is visible — the notice for why the user was sent back, and
+the submission carrying the return destination — is decided entirely by `searchParams`. Splitting it would leave only the card heading in
+the shell and only increase the number of swaps with the waiting display. This is a judgment that splitting gains nothing, not a mark
+of unfinished work, and it holds until the screen's structure changes.
+
 ## Starting Authentication
 
 **Starting is an operation that creates state.** Building the authorization request and storing the temporary state its round trip

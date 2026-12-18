@@ -9,10 +9,8 @@ import { PURCHASE_HISTORY_PATH } from "@/features/purchases/facade/paths/paths";
  * 購入完了の not-found 境界。
  *
  * @remarks
- * 表示だけを持ちます。文言は分類ごとに `errors` が持つため、ここで組み立てません。
- *
- * ここへ来るのは、指し先の無い URL で開かれたときと、他人の購入を指していたときです。契約が
- * 両者を区別しないため、この画面も区別しません。
+ * ここへ来るのは、指し先の無い URL で開かれたときと、他人の購入を指していたときで、両者を区別
+ * しません（同層の README の "Conventions for Failure and Absence Surfaces"）。
  */
 export default function CheckoutCompleteNotFound() {
   return (

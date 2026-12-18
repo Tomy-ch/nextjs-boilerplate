@@ -27,8 +27,8 @@ export const metadata: Metadata = {
  * 待たずに配れる殻を持たない画面として宣言する。
  *
  * @remarks
- * 開発でしか build に含まれない面です（`next.config.ts` の `pageExtensions`）。実環境の配信に
- * 現れないので、殻と穴へ割く手間に見合いません。
+ * 開発でしか build に含まれない面で（`next.config.ts` の `pageExtensions`）、殻と穴へ割く手間に
+ * 見合わないため（`docs/spec/route/dev/session/page.function.md#not-included-in-the-production-build`）。
  */
 export const instant = false;
 
@@ -36,21 +36,19 @@ export const instant = false;
  * 開発用 session の発行。
  *
  * @remarks
- * **開発と CI でだけ開きます。** それ以外の環境では `not-found` になり、面ごと存在しません。
- * 403 にしないのは、存在を知らせないほうが設定を誤ったまま公開したときの被害が小さいためです。
+ * **開発と CI でだけ開きます。** それ以外では `not-found` になります
+ * （`docs/spec/route/dev/session/page.function.md#when-it-opens`）。
  *
  * 画面を並べる route group の外に置きます。利用者向けの導線とは別物で、header の nav に並べる
  * ものでもないためです。**そのぶん `main` はこの画面が自分で置きます**
  * （[README](../../README.md)）。
  *
- * **session の読み取りと送信先をここが持ちます。** `adapters/server/auth` へ触れてよいのは app 層で
- * （`architecture.ts` の `adapters-auth`）、画面の側は受け取った値と送信先を使うだけです。
+ * **session の読み取りと送信先をここが持ちます。** 画面の側は受け取った値と送信先を使うだけです。
  *
  * 戻り先の安全性は `toSafeReturnUrl`（`model/return-url.ts`）が持ちます。
  *
- * 要求と応答を対応づける値は**検証しません**。載っているかどうかだけを見て、そのまま送信へ渡します。
- * 正しさを判定するのは `/api/auth/callback` が復元する一時状態との突合であり、ここで別に判定すると
- * 判定が 2 か所に分かれます。
+ * 要求と応答を対応づける値は**検証しません**。載っているかどうかだけを見て、そのまま送信へ渡します
+ * （`docs/spec/route/dev/session/page.function.md#when-opened-as-the-authorization-start-point`）。
  *
  * **認可 endpoint が戻した理由は、対応づける値と一緒にして渡します。** 理由が立つのはその値がある
  * ときだけなので、別々に渡すと到達し得ない組み合わせが呼び出しの側に現れます。宣言に無い値を

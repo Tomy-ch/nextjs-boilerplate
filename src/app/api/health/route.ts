@@ -6,9 +6,7 @@
  * 見えるのは「応答が変わった」ことだけになり、計画停止と障害を区別できません。
  *
  * **プロセスが生きていること以外は答えません。** バックエンドへの到達性をここへ足すと、相手の
- * 不調がこちらの死活として報告されます。commit SHA や build 時刻も載せません
- * （`docs/rules.md#config` の "When exposing build info, state where the commit SHA and build
- * time come from, and include no sensitive environment variables"）。
+ * 不調がこちらの死活として報告されます。commit SHA や build 時刻も載せません（`docs/rules.md#config`）。
  *
  * @returns 生存していることだけを載せた応答
  */

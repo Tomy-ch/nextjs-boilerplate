@@ -18,8 +18,7 @@ export const metadata: Metadata = {
  * 利用規約。
  *
  * @remarks
- * 保護の対象にしません。閲覧した時点で同意とみなす以上、ログインする前に読めなければ成立
- * しません。
+ * 保護の対象にしません（`docs/spec/route/site-info/terms/page.function.md#authorization`）。
  */
 export default function TermsPage() {
   return (

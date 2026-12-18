@@ -19,13 +19,10 @@ export const metadata: Metadata = {
  * カート。
  *
  * @remarks
- * 認証を要しません。未ログインの利用者が中身を全画面で確かめられる唯一の経路であり、ここに
- * 認証を挟むと、脇の領域が出せない幅では中身を確かめる手段が無くなります。
+ * 認証を要しません（`docs/spec/route/shop/cart/page.function.md#actor-and-ownership`）。
  *
- * **待機表示は 1 つだけ置きます。** 見出しは殻に残し、中身だけを穴へ落とします。カートは外枠
- * （`(shop)/layout.tsx`）も読みますが、取得は 1 リクエストの中で memo 化されるため往復は増えません
- * （`adapters/server/api/cart.ts`）。境界をさらに割ると画面が二度継ぎ足され、読み始めた位置が
- * 動きます。
+ * **待機表示は 1 つだけ置きます。** 見出しは殻に残し、中身だけを穴へ落とします。境界を割ると画面が
+ * 二度継ぎ足され、読み始めた位置が動きます。外枠と取得を共有する点は同 `#fetching`。
  */
 export default function CartPage() {
   return (
