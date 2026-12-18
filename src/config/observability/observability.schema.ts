@@ -59,9 +59,8 @@ export function otlpExporterValidator() {
  * 描画を span に載せる範囲を検証する。
  *
  * @remarks
- * 既定を `screen` にするのは、画面 1 つあたり 2 span で済み、外向きの通信を画面へ結び付けるという
- * 目的がその範囲で満たされるためです。`part` は 1 描画の span が描く部品の数だけ増えるので、
- * 分岐した結果を読みたいときに開けます。
+ * 既定を `screen` にするのは、画面の最上位だけで外向きの通信を画面へ結び付けられるためです。
+ * `part` は描画する部品の数だけ span が増えます（[README](../../observability/README.md#rendering-instrumentation)）。
  *
  * @returns 描画 span の範囲の検証器
  */

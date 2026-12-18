@@ -203,9 +203,9 @@ While stopped, `src/proxy.ts` refuses everything other than `GET` / `HEAD` with 
 
 Calling `getLogger()` in an execution that does not pass through the boot boundary (tests, scripts that do not go through `instrumentation.ts`) throws. `reportQuietly()` exists **so that a failure to record does not also fail the thing being recorded**, and every receiving side of the relay is wrapped in it. Anyone newly adding observability uses the same shape inside processing whose success or failure is visible to the user.
 
-### Putting an `Error` or a `Date` straight into a field leaves it empty
+### Putting an `Error` or a `Date` straight into a field drops it
 
-The OTLP sink (`toOtlpValue`) drops everything other than `string` / `number` / `boolean` / `null` / `Uint8Array` / arrays / plain objects, and enumerates objects with `Object.entries`. An `Error`'s `message` / `stack` are non-enumerable, so it becomes `{}`, and a `Date` becomes `{}` too. Put values into log fields **after converting them to strings**, as in `exception.message`. The exception log in `browser-telemetry.ts` has that shape.
+The OTLP sink (`toOtlpValue`) keeps only `string` / `number` / `boolean` / `null` / `Uint8Array` / arrays / plain objects (an object whose prototype is `Object.prototype` or `null`). An `Error` or a `Date` is neither, so the field is dropped from the attributes altogether, and an array containing one is dropped as a whole. Put values into log fields **after converting them to strings**, as in `exception.message`. The exception log in `browser-telemetry.ts` has that shape.
 
 ### Never import `@opentelemetry/api` into `render-span.ts`
 

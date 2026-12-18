@@ -207,9 +207,9 @@ React の Strict Mode が effect を 2 度呼び、`useReportWebVitals` は購�
 
 起動境界を通らない実行（テスト、`instrumentation.ts` を経ない script）で `getLogger()` を呼ぶと投げる。**記録の失敗で記録の対象まで失敗させない**ために `reportQuietly()` があり、中継の受け側はすべてこれで包んでいる。新しく観測を足す側も、成否がユーザーへ見える処理の中では同じ形にする。
 
-### `Error` や `Date` をそのままフィールドに載せると空になる
+### `Error` や `Date` をそのままフィールドに載せると落ちる
 
-OTLP sink（`toOtlpValue`）は `string` / `number` / `boolean` / `null` / `Uint8Array` / 配列 / plain object 以外を落とし、object は `Object.entries` で列挙する。`Error` の `message` / `stack` は列挙不能なので `{}` になり、`Date` も `{}` になる。ログのフィールドには `exception.message` のように**文字列へ直してから**載せる。`browser-telemetry.ts` の例外ログがその形である。
+OTLP sink（`toOtlpValue`）が残すのは `string` / `number` / `boolean` / `null` / `Uint8Array` / 配列 / plain object（prototype が `Object.prototype` か `null` の object）だけである。`Error` も `Date` もそのどれでもないので、その項目は属性ごと落ち、それを含む配列も丸ごと落ちる。ログのフィールドには `exception.message` のように**文字列へ直してから**載せる。`browser-telemetry.ts` の例外ログがその形である。
 
 ### `render-span.ts` に `@opentelemetry/api` を import してはならない
 

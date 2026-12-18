@@ -31,8 +31,7 @@ type RenderSpanConfiguration = Readonly<{
  *
  * @remarks
  * **モジュール変数では届きません。** Next は起動境界と RSC を別のモジュールグラフとして組むため、
- * このファイルは 1 プロセスの中で 2 回インスタンス化されます（`process.pid` は同じで、モジュール
- * ごとの識別子だけが異なることを実測で確認しています）。realm は共有されているので、両方から
+ * このファイルは 1 プロセスの中で 2 回インスタンス化されます。realm は共有されているので、両方から
  * 見える場所として registered symbol を使います。
  */
 const CONFIGURATION_KEY = Symbol.for("nextjs-boilerplate.observability.render-spans");

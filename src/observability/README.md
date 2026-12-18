@@ -89,7 +89,7 @@ What this kernel handles is putting arriving measurements onto signals, and **wr
 | `browser.web_vital.inp` / `.fid` | `ms` | Interaction response (0 to 1,000; buckets start at one frame) |
 | `browser.web_vital.cls` | `1` | Amount of shift (0 to 1) |
 
-**Buckets are held per metric.** The default sequence assumes millisecond quantities, so `CLS`, which fits within 0 to 1, falls entirely into the first bucket and its percentiles are decided by interpolation within that bucket alone — a measured 0.03 comes out as 3.75. Buckets are a choice of how coarsely to hold the distribution, not the good / poor boundary. Load times stretch into seconds, so the upper end is coarser without cutting off the tail; interaction responses start at one frame (about 16 ms) and are fine-grained up to several hundred ms.
+**Buckets are held per metric.** The default sequence assumes millisecond quantities, so `CLS`, which mostly falls between 0 and about 1, falls entirely into the first bucket and its percentiles are decided by interpolation within that bucket alone — a measured 0.03 comes out as 3.75. Buckets are a choice of how coarsely to hold the distribution, not the good / poor boundary. Load times stretch into seconds, so the upper end is coarser without cutting off the tail; interaction responses start at one frame (about 16 ms) and are fine-grained up to several hundred ms.
 
 One instrument per metric is created at the first measurement and kept (not recreated on every measurement). The spelling of metrics that have instruments is a closed type, and if the relay contract adds any other, callers fail at the type level. **When adding a metric**, add it both to the instrument table (name, unit, description, buckets) and to the relay contract.
 
