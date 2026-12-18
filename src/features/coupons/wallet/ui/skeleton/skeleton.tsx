@@ -2,23 +2,12 @@ import { Skeleton } from "@/components/design-system/status/skeleton/skeleton";
 import { LoadingAnnouncement } from "@/components/shell/loading-announcer/loading-announcer";
 import { withPartSpan } from "@/observability/render-span";
 
-/**
- * 待機中に並べる行の数。
- *
- * @remarks
- * 何枚あるかは取得しないと分かりません。受け取り欄は一覧の上にあるため、行の数が実際と
- * 違っても欄の位置は動きません。
- */
+/** 待機中に並べる行の数。実際の枚数は取得するまで分からないため固定。 */
 export const PLACEHOLDER_ROWS = 3;
 
 const ROWS = Array.from({ length: PLACEHOLDER_ROWS }, (_, index) => index);
 
-/**
- * 保有クーポンの待機表示。
- *
- * @remarks
- * 受け取り欄と同じ高さの器を先に置き、一覧が届いた瞬間に欄が動かないようにします。
- */
+/** 保有クーポンの待機表示。受け取り欄の場所を保ち、一覧が届いても欄が動かないようにする（仕様 Loading）。 */
 export const WalletSkeleton = withPartSpan("features/coupons/wallet/ui/skeleton/skeleton", () => {
   return (
     <div aria-hidden className="flex flex-col gap-8">

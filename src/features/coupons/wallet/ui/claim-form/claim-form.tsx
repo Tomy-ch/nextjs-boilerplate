@@ -30,19 +30,15 @@ const FAILED_TITLE = "受け取れませんでした";
 
 const SUCCEEDED_TITLE = "クーポンを受け取りました";
 
-/** 受け取りの契約は競合（409）を、同じ鍵の受け取りが処理中であることに充てる。 */
 const CLAIM_CONFLICT = "in-progress" satisfies ConflictMeaning;
 
 /**
  * キャンペーンコードの受け取り欄。入力と冪等キーはここが持つ。
  *
  * @remarks
- * 成立したら一覧が取り直されて同じ画面に留まるため、成功は toast で伝え、入力を片付けます。
- * 通らなかったときは入力を残し、打ち直させません。
- *
- * 結果が定まらないあいだはコードを書き換えさせず、同じコードで送り直す案内を欄に結びます（理由は
+ * 結果が定まらないあいだはコードを書き換えさせず、同じコードで送り直す案内を欄に結ぶ（理由は
  * `model/idempotency-key.ts` の `leavesOutcomeOpen`）。値は送信に載り続けるよう、`disabled` ではなく
- * `readOnly` で止めます。
+ * `readOnly` で止める。
  *
  * @see Storybook `Features/Coupons/Wallet/ClaimForm`
  */
@@ -66,7 +62,6 @@ export function ClaimForm() {
     }
   }
 
-  // 知らせは画面の外の通知面へ出すため、描画を終えてから送る。
   useEffect(() => {
     if (state.status === "success") {
       toast({ title: SUCCEEDED_TITLE });
