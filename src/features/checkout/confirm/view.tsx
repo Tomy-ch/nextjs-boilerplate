@@ -36,12 +36,7 @@ export type CheckoutConfirmViewProps = {
  * 内容が伸びても確定の操作が画面の中に残るよう、届け先と内容を左に、集計と確定を右へ置く購入確認の器。
  *
  * @remarks
- * 脇に置けない幅では、画面の下端に固定した帯が同じ役割を持ちます
- * （`docs/rules.md#layout` の
- * "An area permanently placed beside the body (sidebar, rail) appears only at `lg` and above" と
- * "An action that must always be reachable is pinned to the bottom edge of the screen in the band
- * without a sidebar (below `lg`), and returns to normal placement at widths where a sidebar can be
- * permanent"）。
+ * 脇に置けない幅では、画面の下端に固定した帯が同じ役割を持ちます。
  *
  * 同じ集計を 2 か所に置いていますが、**出るのはどちらか一方だけ**です。器の出し分けは CSS で
  * 行い、hydration を待ちません。待つと、読み始めた後に画面の下へ器が現れて内容が動きます。
@@ -55,11 +50,7 @@ export type CheckoutConfirmViewProps = {
  *
  * 本文の下端には帯のぶんの余白を空けます。空けないと、最後の行が帯に隠れます。
  *
- * **確定の送信状態は `PlaceOrderStateProvider` が 1 つだけ持ちます**（`ui/place-order-state`）。集計が 2 か所に居るぶん
- * 送信の姿も 2 つ mount されるため、状態を姿ごとに持つと、送っている最中に幅が境界を跨いだとき
- * 表に出る側が「何も送っていない」姿になります。
- *
- * @param props - {@link CheckoutConfirmViewProps} を参照。
+ * **確定の送信状態は `PlaceOrderStateProvider` が 1 つだけ持ちます**（`ui/place-order-state`）。
  */
 export const CheckoutConfirmView = withScreenSpan(
   "features/checkout/confirm/view",

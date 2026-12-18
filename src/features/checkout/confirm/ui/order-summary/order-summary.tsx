@@ -24,16 +24,10 @@ export type OrderSummaryProps = {
  * 器を持ちません。広い幅では本文の脇に貼り付き、狭い幅では画面の下端に固定されるため、位置は
  * 呼び出し元が決めます。
  *
- * **出せるのは小計までです。** 税と送料は購入を作った応答で初めて決まるため、確定する前に
- * 総額を出せません。判らないものを 0 として並べず、いつ決まるかを添えます。
- *
- * **値の変わった明細は小計に入っていません。** 合算はバックエンドが事情の無い明細だけで行うため
- * です。その明細も購入には載るので、金額が変わったことは確定の操作が押された時点で確かめます。
+ * 出せるのは小計までです。値の変わった明細は小計に入りません（[機能要件](../../../../../../docs/spec/route/shop/checkout/page.function.md#amounts)）。
  *
  * **確定できないときは確かめの姿を出しません。** 載せる明細が 1 つも無い状態で「このまま進んで
  * よいか」を問うても、答えたところで進めません。
- *
- * @param props - {@link OrderSummaryProps}。
  */
 export const OrderSummary = withPartSpan(
   "features/checkout/confirm/ui/order-summary/order-summary",

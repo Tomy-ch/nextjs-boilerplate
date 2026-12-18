@@ -4,8 +4,6 @@ import { userEvent, within } from "storybook/test";
 import { PlaceOrderStateProvider } from "../place-order-state/place-order-state";
 import { PriceChangeConfirm } from "./price-change-confirm";
 
-/** 画面が組み立てた鍵の代わり。カタログでは確定を実行しないため、値そのものに意味はない。 */
-
 const meta = {
   title: "Features/Checkout/Confirm/PriceChangeConfirm",
   component: PriceChangeConfirm,
@@ -23,7 +21,6 @@ const meta = {
     },
   },
   decorators: [
-    // 送信の状態は画面が 1 つだけ持つ。実画面と同じ位置に置かないと、この姿が器を持たない。
     (Story) => (
       <PlaceOrderStateProvider coupons={[]}>
         <div className="w-72">

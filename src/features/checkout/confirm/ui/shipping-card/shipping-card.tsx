@@ -44,11 +44,8 @@ function formatAddress(profile: UserProfile): string {
  * 届け先の確認。
  *
  * @remarks
- * **この画面では編集しません。** 購入の作成が受け取るのは商品と数量だけで、届け先は登録情報から
- * 決まります。ここに入力欄を置くと、送っていない値を編集させることになります。変更は登録情報の
- * 側で行い、この画面はその導線だけを持ちます。
- *
- * @param props - {@link ShippingCardProps}。
+ * **この画面では編集しません**（[機能要件](../../../../../../docs/spec/route/shop/checkout/page.function.md#the-content-shown-is-refetched-on-this-screen)）。
+ * 変更は登録情報の側で行い、この画面はその導線だけを持ちます。
  */
 export const ShippingCard = withPartSpan(
   "features/checkout/confirm/ui/shipping-card/shipping-card",

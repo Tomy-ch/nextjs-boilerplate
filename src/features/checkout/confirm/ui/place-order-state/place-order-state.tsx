@@ -76,8 +76,6 @@ export type PlaceOrderStateProviderProps = {
  * 変えてはならない理由は `model/idempotency-key.ts` の `leavesOutcomeOpen`、送信中に止める理由は `../../../README.md`。
  *
  * ほかの拒否の文言を選び直しで消さないのは、クーポンを変えても直らないためです。
- *
- * @param props - {@link PlaceOrderStateProviderProps}。
  */
 export function PlaceOrderStateProvider({ coupons, children }: PlaceOrderStateProviderProps) {
   const [state, formAction, isPending] = useActionState<PlaceOrderFormState, FormData>(

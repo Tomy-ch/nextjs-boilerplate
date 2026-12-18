@@ -28,8 +28,7 @@ const ROWS = Array.from({ length: PLACEHOLDER_ROWS }, (_, index) => index);
  * 出来上がりと同じ器（`Card` / `KeyValueList`）で組む、購入確認の待機表示。
  *
  * @remarks
- * 高さを数値で予約しません
- * （`docs/rules.md#ui-parts` の "Do not align heights by reserving a numeric height"）。
+ * 高さを数値で予約しません。
  *
  * 集計は広い画面にしか出しません。狭い画面では固定の操作帯が持つため、器の側と同じく
  * `lg` から出し、下端の余白（`pb-40`）も同じだけ空けます。
