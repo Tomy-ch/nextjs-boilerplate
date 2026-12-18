@@ -230,11 +230,8 @@ export const DANGLING_PATTERN: string = DANGLING_WORDS.map(toBoundedPattern).joi
 export const SAMPLE_MARKER = "sample";
 
 /**
- * 走査から外すディレクトリ名。
- *
- * @remarks
- * 依存の取得物と VCS の内部、および生成物です。除去しても再生成で戻るものへ書き込むと、
- * 次の生成で消えるうえ drift ゲートが落ちます。
+ * 走査から外すディレクトリ名。理由は `remove-boilerplate-only/manifest.ts` の
+ * `EXCLUDED_DIRECTORIES` が持つ。
  */
 export const EXCLUDED_DIRECTORIES: Set<string> = new Set([
   ".git",

@@ -5,7 +5,6 @@
 //
 // マーカーはコメント（// / # / <!-- のいずれか）に書かれる前提。コメント記号を必須にして、
 // 文字列リテラルやドキュメント本文中の同一トークンを誤って拾わないようにする。
-// markdown（<!-- ... -->）コメント行も対象に含める。
 
 /** マーカー除去の結果。`removed` は取り除いた行数（マーカー行そのものを含む）。 */
 export type StripResult = {
@@ -31,6 +30,7 @@ const REPLACE_HTML_COMMENT = /^([ \t]*)<!--[ \t]*=[ \t]?(.*)-->$/;
 /**
  * 差し替え行の退避コメントを剥がす。
  *
+ * @param line - 差し替え側の 1 行
  * @returns 剥がした行。退避コメントとして書かれていなければ `null`。
  */
 function uncommentSubstitute(line: string): string | null {
@@ -50,12 +50,23 @@ function uncommentSubstitute(line: string): string | null {
 /** 引用行。継ぎ目の両側が引用なら、空行では分断されてしまう。 */
 const QUOTE_LINE = /^\s*>/;
 
-/** 正規表現の中でリテラルとして扱うための逃がし。 */
+/**
+ * 正規表現の中でリテラルとして扱うための逃がし。
+ *
+ * @param literal - 逃がす文字列
+ * @returns 正規表現の特殊文字を逃がした文字列
+ */
 function escapeForRegExp(literal: string): string {
   return literal.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }
 
-/** `<comment> <marker>:<suffix>` に当たる正規表現を組み立てる。 */
+/**
+ * `<comment> <marker>:<suffix>` に当たる正規表現を組み立てる。
+ *
+ * @param marker - マーカーの名前（`sample` など）
+ * @param suffix - `:` の後ろの語（`begin` など）
+ * @returns マーカー行に当たる正規表現
+ */
 function markerPattern(marker: string, suffix: string): RegExp {
   return new RegExp(String.raw`(?:\/\/|#|<!--)\s*${escapeForRegExp(marker)}:${suffix}\b`);
 }
@@ -76,6 +87,9 @@ function markerPattern(marker: string, suffix: string): RegExp {
  * **差し替える宣言の doc comment はマーカーの内側へ入れる。** 外に置くと、消えたコードを説明する
  * 散文だけが差し替え後に残る。
  *
+ * @param content - マーカーを含みうる本文
+ * @param marker - 除去するマーカーの名前
+ * @returns 除去後の本文と、取り除いた行数
  * @throws 対応の取れないマーカー、または差し替え側に退避コメント以外の行がある場合。
  */
 export function stripMarkers(content: string, marker: string): StripResult {
@@ -105,6 +119,8 @@ export function stripMarkers(content: string, marker: string): StripResult {
    * 引用どうしの継ぎ目はさらに一手要ります。空行 1 つで隔てられた 2 つの引用は、Markdown では
    * 「途中に空行のある 1 つの引用」と読まれて壊れるため、空行を `>`（引用内の段落区切り）へ
    * 置き換えます。両側を独立した注記のまま残せる唯一の形です。
+   *
+   * @param line - 残す行
    */
   const keep = (line: string): void => {
     if (cutJustBefore) {
@@ -171,13 +187,11 @@ export function stripMarkers(content: string, marker: string): StripResult {
       continue;
     }
     if (replaceState === ACTIVE) {
-      // 有効側（対象が在るときのコード）は除去する。
       removed++;
       cutJustBefore = true;
       continue;
     }
     if (replaceState === SUBSTITUTE) {
-      // 差し替え側は退避コメントをアンコメントして残す。
       const uncommented = uncommentSubstitute(line);
       if (uncommented === null) {
         throw new Error(

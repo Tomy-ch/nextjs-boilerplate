@@ -6,9 +6,7 @@
  * [`make actions-pin-check`](../../../.makefiles/tools/actions-pin.mk) が落ちます。workflow を
  * まるごと消す剥がしは、その workflow だけが使っていた pin を必ず孤児にします。
  *
- * **ロックファイル側にマーカーを置いて済ませられません。** 書き出しはヘッダと本文を毎回組み直す
- * ため、`make actions-pin-resolve` を 1 度でも回した時点でマーカーが消え、**剥がしが黙って
- * 何もしなくなります**。宣言はロックファイルの外に持ちます。
+ * 宣言をロックファイルの外に持つ理由は [lib](../lib/actions-pin.ts) が持ちます。
  */
 
 /**
