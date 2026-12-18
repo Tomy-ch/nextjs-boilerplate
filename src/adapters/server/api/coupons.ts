@@ -49,8 +49,7 @@ function toHeldCoupon(wire: WireHeldCoupon): HeldCoupon {
  * 自分の保有クーポンを取得する。
  *
  * @remarks
- * **使用済み・失効済みも並びます。** 契約が返すのは「使えるもの」ではなく「持っているもの」です。
- * 発行日時の新しい順で、ページングはありません。1 枚も無ければ空配列です。
+ * **使用済み・失効済みも含みます**（契約）。
  *
  * @returns 自分の保有クーポン。応答の順序のまま
  */
@@ -119,8 +118,7 @@ export async function readMyCartCoupons(): Promise<readonly CartCoupon[] | null>
  * 利用者 1 人にクーポンを 1 枚発行する。
  *
  * @remarks
- * **発行は取り消せず、冪等キーが再送を初回の結果へ畳みます。** 別のキーで送れば別の発行に
- * なります。キーを作るのは画面で、結果が定まるまで同じキーで送り直します。
+ * **発行は取り消せません。** 別のキーで送れば別の発行になります。
  *
  * 応答は写しません。発行した直後の画面が見せるのは、送った内容の復唱です。
  *
@@ -150,10 +148,16 @@ export async function issueCoupon(
   });
 }
 
-/** 全利用者への一括発行を送信し、backend が確定した件数と日時を返す。
+/**
+ * 全利用者へ同じクーポンを一括で発行する。
+ *
+ * @remarks
+ * 発行は取り消せず、冪等キーが再送を初回の結果へ畳みます。応答の件数と日時は、送った条件では
+ * なくバックエンドが確定した値です。
+ *
  * @param draft - 共通して発行するクーポンの条件
- * @param idempotencyKey - 同じ発行の再送を識別するキー
- * @returns 発行日時、期限、受給者数と発行枚数
+ * @param idempotencyKey - 再送を初回の結果へ畳むための鍵
+ * @returns 発行日時・期限・受給者数・発行枚数
  */
 export async function bulkIssueCoupons(
   draft: CouponBulkIssueDraft,

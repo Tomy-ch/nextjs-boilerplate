@@ -16,13 +16,7 @@ import { getPublicClient } from "../http/public-client";
 type WireCategories = z.infer<typeof GetProductCategoriesResponse>;
 type WireStatuses = z.infer<typeof GetProductStatusesResponse>;
 
-/**
- * 商品マスタのキャッシュタグ。
- *
- * @remarks
- * 商品そのものとは別のタグにしてあります。商品を 1 件更新するたびに分類の一覧まで取り直すのは、
- * 変わっていないものを捨てているだけです。
- */
+/** 商品マスタのキャッシュタグ。 */
 export const PRODUCT_MASTERS_TAG = "product-masters";
 
 /**
@@ -45,18 +39,10 @@ function toProductCategories(wire: WireCategories): readonly ProductCategory[] {
  * 商品カテゴリのマスタを取得する。
  *
  * @remarks
- * 分類は画面を開くたびに変わる種類のデータではないので、キャッシュへ入れます。
- * 寿命は `next.config.ts` の `masters` profile、捨てる印は {@link PRODUCT_MASTERS_TAG} が持ちます。
+ * 入れ物の性質は [adapters](../../README.md#use-cache-is-what-persists-across-requests)。
  *
- * **確実に残るのは、組み立て時に殻へ焼かれた分だけです**（入れ物の性質は
- * [adapters](../../README.md#use-cache-is-what-persists-across-requests)）。
- *
- * **このリポジトリから {@link PRODUCT_MASTERS_TAG} を撃つ経路はありません。** マスタの更新は
- * バックエンド側で起きるためで、古さの上限を決めているのは profile の時間だけです。タグは
- * webhook などの無効化口を持つ場合のために置いてあります。
- *
- * 外側の `cache()` は同一リクエスト内の重複を畳みます。`use cache` はリクエストをまたぐ層で、
- * 別物です。
+ * マスタの更新はバックエンド側で起きるため、古さの上限を決めるのは profile の時間です。
+ * {@link PRODUCT_MASTERS_TAG} は webhook などの無効化口を持つ場合のために置いてあります。
  *
  * @returns 商品カテゴリのマスタ
  */

@@ -19,13 +19,7 @@ import {
   toErrorKind,
 } from "./retry-policy";
 
-/**
- * 本文の符号化。JSON と form のどちらか一方だけを指定できる。
- *
- * @remarks
- * 型で排他にしているのは、両方を渡せると「どちらが送られるか」を読む側が推測することになるためです。
- * 送る形は 1 つに決まっていなければなりません。
- */
+/** 本文の符号化。JSON・form・multipart のうちどれか 1 つだけを指定できる。 */
 type RequestPayload =
   | {
       /** 送信する本文。JSON として送る。 */
@@ -166,6 +160,7 @@ export type UserScopedHttpClient = {
 
 /** 分類によらず要る、接続先ごとの実行環境。 */
 type BaseClientDeps = {
+  /** 接続先の起点となる URL。 */
   baseUrl: string;
   /**
    * 1 つの要求 URL に許すバイト数の上限。既定を持たない。
@@ -174,7 +169,21 @@ type BaseClientDeps = {
    * 何を数え、閾値をどこが持つかは [adapters](../../README.md#url-budget)が持ちます。
    */
   maxUrlBytes: number;
+  /**
+   * 接続先ごとの resilience 設定。
+   *
+   * @defaultValue `DEFAULT_PROFILE`
+   */
   profile?: ResilienceProfile;
+  /**
+   * 差し替え可能な fetch。
+   *
+   * @remarks
+   * 既定を `fetch` そのものではなく呼び出し時の解決にしています。client は接続先ごとに 1 つを長く
+   * 使い回すため、生成時点の実装を握ると、後から差し込まれた実装（モックなど）に切り替わりません。
+   *
+   * @defaultValue `(input, init) => fetch(input, init)`
+   */
   fetchImpl?: typeof fetch;
   /**
    * 経過時間を測る時計。既定は `performance.now`。
@@ -194,16 +203,21 @@ type BaseClientDeps = {
    * （RFC 9110 §10.2.3）、ここだけは経過時間の時計では答えられません。
    */
   wallClockNow?: () => number;
+  /**
+   * 再試行の待ちに掛ける乱数。
+   *
+   * @defaultValue `Math.random`
+   */
   random?: () => number;
+  /**
+   * 再試行までの待機。
+   *
+   * @defaultValue `setTimeout` で待つ Promise
+   */
   sleep?: (ms: number) => Promise<void>;
 };
 
-/**
- * 資格情報の解決方法。どちらか一方だけを指定できる。
- *
- * @remarks
- * 型で排他にしているのは {@link RequestPayload} と同じ理由です。
- */
+/** 資格情報の解決方法。どちらか一方だけを指定できる。 */
 type UserScopedCredential =
   | {
       /**
@@ -282,7 +296,7 @@ const UNPROCESSABLE_ENTITY_STATUS = 422;
  * 失敗した応答のうち、詳細識別子だけを読む形。
  *
  * @remarks
- * `message` も `code` も読みません。詳細は[同区画の README](README.md)。
+ * `message` も `code` も読みません。
  */
 const errorDetailsSchema = z.object({ details: z.array(z.string()).optional() });
 
@@ -338,7 +352,7 @@ function encodePayload(
   return undefined;
 }
 
-/** 絶対 URL かどうか。scheme から始まるものを絶対と見なす。 */
+/** 絶対 URL かどうか。`http` / `https` で始まるものだけを絶対と見なす。 */
 const ABSOLUTE_URL_PATTERN = /^https?:\/\//i;
 
 /**
@@ -357,8 +371,8 @@ const DOT_SEGMENT_PATTERN = /\/\.{1,2}(?:\/|$)/;
  * 路を組み立てる前に、畳み込む区間が無いことを確かめる。
  *
  * @remarks
- * **通した路をそのまま返します。** 先頭の `/` を補う整形も兼ねると、検査を通さずに組み立てる
- * 書き方が作れなくなります。
+ * **検査と先頭 `/` の補いを 1 つにしています。** 検査を通さずに路を組み立てる書き方が作れなく
+ * なります。
  *
  * 弾いたものは `invalid-argument` です。接続先の不調ではなく、渡された値が路として成り立って
  * いないためで、再試行しても結果は変わりません。
@@ -426,13 +440,16 @@ function buildUrl(
  * エラーの正規化をここだけが持つことで、呼び出し側は「失敗したときに何が起きるか」を
  * 呼び出しごとに設計せずに済みます。
  *
- * 時刻・乱数・待機・fetch は引数で受け取ります。これらを内部で直接掴むと、再試行や遮断の
- * 振る舞いを実時間を待たずに検証できなくなります。
- *
  * @param deps - 接続先ごとの実行環境。`scope` が `"public"` か `"user-scoped"` かで受け取れる項目が変わる
  * @returns `scope` に応じた client
  */
 export function createHttpClient(deps: PublicClientDeps): PublicHttpClient;
+/**
+ * user-scoped の接続先を運ぶ client を作る。
+ *
+ * @param deps - 接続先ごとの実行環境。資格情報の口（`getBearerToken` / `bearerToken`）を持てる
+ * @returns user-scoped の client
+ */
 export function createHttpClient(deps: UserScopedClientDeps): UserScopedHttpClient;
 export function createHttpClient({
   scope,
@@ -441,9 +458,6 @@ export function createHttpClient({
   getBearerToken,
   bearerToken,
   profile = DEFAULT_PROFILE,
-  // 既定を `fetch` そのものではなく呼び出し時の解決にする。クライアントは接続先ごとに
-  // 1 つを長く使い回すため、生成時点の実装を握ると、後から差し込まれた実装（モックなど）に
-  // 切り替わらない。
   fetchImpl = (input, init) => fetch(input, init),
   now = () => performance.now(),
   wallClockNow = Date.now,
@@ -460,7 +474,7 @@ export function createHttpClient({
    * 再試行の外側で 1 度だけ呼びます。試行のたびに解決すると、認証できないことが接続の失敗と
    * 同じ扱いになり、通るはずのない要求を最大試行回数ぶん送ります。
    *
-   * **接続先と生成元が違えば載せません。** 絶対 URL を渡された要求は接続先を離れるため、
+   * **接続先と origin が違えば載せません。** 絶対 URL を渡された要求は接続先を離れるため、
    * 載せると資格情報がその宛先へ渡ります。宛先は Discovery のような外の応答から来ることが
    * あり、呼び出し側が相対パスしか渡さない慣習だけでは止まりません。
    *

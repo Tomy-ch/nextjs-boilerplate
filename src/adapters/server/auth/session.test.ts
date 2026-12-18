@@ -24,8 +24,6 @@ const resolver = vi.hoisted(() => ({
 }));
 
 vi.mock("next/headers", () => ({ cookies: async () => cookieStore }));
-// 本物は experimental の React を要求する。効くことは `taint/taint.test.ts` が直列化器で確かめ、
-// ここは呼んだかどうかだけを見る。
 vi.mock("../taint/taint", () => ({ taintObjectReference }));
 vi.mock("./resolver", () => ({ getSessionResolver: () => resolver }));
 vi.mock("@/config/auth/auth.server", () => ({

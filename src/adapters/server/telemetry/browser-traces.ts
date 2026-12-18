@@ -19,7 +19,7 @@ import { getSignalEndpoint, OtelSignal } from "@/observability/initialize.server
  *
  * @remarks
  * ブラウザ側が 1 回に載せる span の数（`MAX_EXPORT_BATCH_SIZE`）を切っているので、その最大が
- * 収まる大きさで置いています。超過分を読む前に落とす仕組みは `readJsonBody` が持ちます。
+ * 収まる大きさで置いています。超過の判定は `readJsonBody` が持ちます。
  */
 export const MAX_TRACE_EXPORT_BYTES = 128 * 1024;
 
@@ -67,8 +67,10 @@ export function parseTraceExport(value: unknown): TraceExport | undefined {
  * **service 名はここで上書きします。** 名乗りをそのまま通すと、誰でも任意の service の trace へ
  * span を書けます。ブラウザは自分がどの service の一部かを知る必要がなく、知っているのはこちらです。
  *
- * trace が無効な構成では送りません。collector の endpoint も資格情報もブラウザへ出さないので、
- * 送るか捨てるかを決められるのはこちら側だけです。
+ * trace が無効な構成では送りません。collector の endpoint をブラウザへ出さないので、送るか捨てるかを
+ * 決められるのはこちら側だけです。
+ *
+ * 送る前に、秘匿名の属性値の伏せ字と `url.full` のクエリ除去を掛けます。
  *
  * **渡せなかったことを呼び出し元へ持ち出しません。** collector が落ちていることは中継の口の失敗では
  * なく、送り手（exporter）はどのみち再送しません。投げ直すと、観測基盤の不調がそのまま無認証の口の

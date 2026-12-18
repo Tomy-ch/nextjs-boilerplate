@@ -69,11 +69,12 @@ export function backoffDelayMs(attempt: number, random: () => number): number {
  *
  * @remarks
  * 接続先が待ち時間を明示しているなら、こちらの backoff より優先します。秒数と HTTP-date の
- * 両形式を受け付け、解釈できない値や過去の日時は指示なしとして扱います。
+ * 両形式を受け付けます。過去の日時は待ち時間 0 として扱い、解釈できない値や負の秒数は指示なしと
+ * して扱います。
  *
  * @param header - ヘッダの値。無い場合は null
  * @param now - 現在時刻のミリ秒。HTTP-date 形式の解釈に使う
- * @returns 待ち時間（ミリ秒）。指示が無い・解釈できないときは null
+ * @returns 待ち時間（ミリ秒）。指示が無い・解釈できないとき（負の秒数を含む）は null
  */
 export function retryAfterDelayMs(header: string | null, now: number): number | null {
   if (header === null) {

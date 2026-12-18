@@ -26,8 +26,6 @@ const {
 const isDevelopmentOnlyEndpointOpen = vi.hoisted(() => vi.fn());
 
 vi.mock("@/config/auth/auth.server", () => ({ getAuthConfig }));
-// 本物は experimental の React を要求する。効くことは `taint/taint.test.ts` が直列化器で確かめ、
-// ここは呼んだかどうかだけを見る。
 vi.mock("../taint/taint", () => ({ taintUniqueValue }));
 vi.mock("@/config/http/http.server", () => ({ getHttpConfig: () => ({ maxUrlBytes: 8_000 }) }));
 // 環境の判定だけを差し替える。この module は `APP_ENV` の解決も持っており、丸ごと置き換えると、
