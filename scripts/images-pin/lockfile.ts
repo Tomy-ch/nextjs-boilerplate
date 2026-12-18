@@ -19,14 +19,33 @@ const FORMAT: LockFormat = {
   ],
 };
 
+/**
+ * ロックファイルを読む。
+ *
+ * @param file - ロックファイルのパス
+ * @returns 参照キーから digest への対応
+ * @throws 読めない、または文法に合わないとき
+ */
 export function readLock(file: string): Map<string, string> {
   return read(file, FORMAT);
 }
 
+/**
+ * ロックファイルを読む。無ければ空として扱う。
+ *
+ * @param file - ロックファイルのパス
+ * @returns 参照キーから digest への対応
+ */
 export function readLockOrEmpty(file: string): Map<string, string> {
   return readOrEmpty(file, FORMAT);
 }
 
+/**
+ * ロックファイルを書き出す。
+ *
+ * @param file - ロックファイルのパス
+ * @param lock - 参照キーから digest への対応
+ */
 export function writeLock(file: string, lock: Map<string, string>): void {
   write(file, lock, FORMAT);
 }

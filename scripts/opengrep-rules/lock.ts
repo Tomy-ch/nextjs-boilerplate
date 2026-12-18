@@ -11,8 +11,16 @@ export type RulesPin = {
   digest: string;
 };
 
-// 供給元の名前をそのまま正規表現へ入れない。`.` や `-` を含みうる文字列で、字面のまま埋めると
-// 別の綴りのキーに一致しうる。
+/**
+ * 正規表現の特殊文字を逃がす。
+ *
+ * @remarks
+ * 供給元の名前をそのまま正規表現へ入れない。`.` や `-` を含みうる文字列で、字面のまま埋めると
+ * 別の綴りのキーに一致しうる。
+ *
+ * @param literal - 字面どおりに一致させたい文字列
+ * @returns 正規表現へ埋め込める形
+ */
 function escapeForPattern(literal: string): string {
   return literal.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }
@@ -23,6 +31,7 @@ const KEY_PATTERN = new RegExp(`^${escapeForPattern(RULES_REPO)}@([0-9a-f]{40})$
  * 固定 1 件をロックファイルのキーにする。
  *
  * @param commit - 固定する commit（40 桁の小文字 16 進）
+ * @returns `<repo>@<commit>` 形式のキー
  */
 export function pinKey(commit: string): string {
   return `${RULES_REPO}@${commit}`;
@@ -37,7 +46,8 @@ export function pinKey(commit: string): string {
  * 付かない結果を返します。2 件以上は、commit を上げた人が古い行を消していない状態で、
  * どちらで走るかが列挙順に委ねられます。
  *
- * @param lock - {@link readLock} が返した対応
+ * @param lock - `readLock`（`lib/pin-lockfile.ts`）が返した対応
+ * @returns commit と digest
  * @throws 件数が 1 でないとき、キーが読めないとき
  */
 export function readPin(lock: ReadonlyMap<string, string>): RulesPin {

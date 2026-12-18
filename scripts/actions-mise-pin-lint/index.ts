@@ -11,6 +11,7 @@ import { findViolations, readPin } from "./pin-consistency.js";
 
 const ACTION_FILE = ".github/actions/setup-mise/action.yaml";
 
+/** action 定義を読み、版・digest・キャッシュキーが揃っているかを検査する。 */
 function main(): void {
   const file = path.join(process.cwd(), ACTION_FILE);
 
@@ -31,7 +32,11 @@ function main(): void {
   console.log("✅ mise の版 / digest / キャッシュキーが揃っています");
 }
 
-// 検査そのものが成立していない状態は、規約違反 (exit 1) と区別して exit 2 で落とす。
+/**
+ * 検査そのものが成立していないとして終了コード 2 で終える。規約違反（exit 1）とは区別する。
+ *
+ * @param message - 出す文言
+ */
 function abort(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(2);

@@ -1,10 +1,5 @@
 // SAST が読むルール集合の固定。ここはデータだけを持ち、取得と検証は index.ts が担う。
-//
-// **なぜレジストリを引かないか。** `--config p/javascript` は semgrep.dev からルールを取る。
-// あの集合は Semgrep Rules License v1.0 で、「自社内部の目的に限る」「再頒布不可」「サービスと
-// して提供不可」を課す。エンジンを OSS fork の opengrep へ替えた判断（利用側へライセンスの
-// 判断を渡さない）は、ルールをレジストリから引いている限り成立しない —— 判断の所在が層を
-// ずれただけになる。
+// レジストリからルールを引かない理由は [workflows の README](../../.github/workflows/README.md#do-not-pull-sast-rules-from-a-registry)。
 
 /** ルールの供給元（GitHub のリポジトリ）。 */
 export const RULES_REPO = "opengrep/opengrep-rules";
@@ -18,9 +13,8 @@ export const RULES_REPO = "opengrep/opengrep-rules";
  * います。
  *
  * キーは `<repo>@<commit>` で、値は取り出したルール集合の digest です。**digest はアーカイブ
- * ではなく取り出した YAML そのものに対して取ります** —— GitHub が自動生成する tarball は
- * バイト単位で不変ではなく（gzip の設定が変われば同じ commit でも digest が動く）、
- * アーカイブを照合対象にすると中身が同じなのに落ちる日が来ます。
+ * ではなく取り出した YAML の集合に対して取ります**（理由は
+ * [workflows の README](../../.github/workflows/README.md#extraction-is-decided-by-three-constraints)）。
  */
 export const RULES_LOCK_FILE = "opengrep-rules-pin.toml";
 
@@ -50,10 +44,9 @@ export const RULES_DIR = "tmp/opengrep-rules";
  * 取り出す言語。
  *
  * @remarks
- * この 2 つだけを取るのは、置き場そのものが検体（意図的に脆弱なソース）をルールと同数だけ
- * 抱えているためです。`java/` や `php/` の検体には本物の webshell が含まれ、取り込めば
- * 開発者のマシンとランナーに置かれます。言語で絞り、さらに index.ts が YAML だけを取り出す
- * ことで、検体は 1 つもディスクへ出ません。
+ * 置き場は検体（意図的に脆弱なソース）を抱えているため、言語で絞り、さらに selection.ts が
+ * YAML だけを選んでから展開します（理由は
+ * [workflows の README](../../.github/workflows/README.md#extraction-is-decided-by-three-constraints)）。
  */
 export const RULES_LANGUAGES = ["javascript", "typescript"] as const;
 
@@ -61,10 +54,8 @@ export const RULES_LANGUAGES = ["javascript", "typescript"] as const;
  * 取り出す分類。
  *
  * @remarks
- * `security/` だけを採り、その下の `audit/` は捨てます。**`audit` は「読んで判断するための
- * 所見」であって、ゲートに載る前提の分類ではありません** —— レジストリの `p/javascript` も
- * 既定では含めていません。同じ規則を
- * [eslint.config.ts](../../eslint.config.ts) の security でも落としており、理由も同じです。
+ * `security/` だけを採り、その下の `audit/` は捨てます（理由は
+ * [workflows の README](../../.github/workflows/README.md#extraction-is-decided-by-three-constraints)）。
  */
 export const RULES_CATEGORY = "security";
 

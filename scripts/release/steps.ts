@@ -19,7 +19,12 @@ export type ReleaseStep =
 /** 出荷済みの断面を持つブランチ。リリースブランチもタグもここから派生する。 */
 export const PRODUCTION_BRANCH = "production";
 
-/** 人へ出す 1 行。 */
+/**
+ * 人へ出す 1 行。
+ *
+ * @param message - 出す文言
+ * @returns 手順 1 つ
+ */
 export function logStep(message: string): ReleaseStep {
   return { kind: "log", message };
 }
@@ -30,6 +35,10 @@ export function logStep(message: string): ReleaseStep {
  * @remarks
  * 1 本の文字列へ畳むと走らせる側がシェルを一段挟むことになり、版番号やブランチ名が展開の
  * 対象になります。
+ *
+ * @param command - 走らせるコマンド
+ * @param args - 引数
+ * @returns 手順 1 つ
  */
 export function runStep(command: string, args: readonly string[]): ReleaseStep {
   return { kind: "run", command, args };

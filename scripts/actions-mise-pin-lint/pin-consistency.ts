@@ -21,7 +21,12 @@ const CACHE_KEY_PATTERN = /^[ \t]*key:(.*)$/m;
 /** キャッシュキーへ埋める digest の桁数。全 64 桁はキーが読めなくなるため頭だけを使う。 */
 export const DIGEST_PREFIX_LENGTH = 8;
 
-/** action 定義から版・digest・キャッシュキーを読み取る。 */
+/**
+ * action 定義から版・digest・キャッシュキーを読み取る。
+ *
+ * @param source - action 定義の内容
+ * @returns 読み取った 3 つの値。読めないものは null
+ */
 export function readPin(source: string): MisePin {
   return {
     version: VERSION_PATTERN.exec(source)?.[1] ?? null,
@@ -36,6 +41,9 @@ export function readPin(source: string): MisePin {
  * @remarks
  * 値のどれかを読み取れない場合も違反として報告します。読み取れないまま「違反なし」を返すと、
  * 検査が成立していない状態が合格として通ります。
+ *
+ * @param pin - action 定義から読み取った値
+ * @returns 違反の文。揃っていれば空
  */
 export function findViolations(pin: MisePin): string[] {
   const violations: string[] = [];

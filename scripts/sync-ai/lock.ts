@@ -36,6 +36,7 @@ export type LockResult = { acquired: true } | ({ acquired: false } & HeldLock);
  * @param holder - 取れたときに保持者として残す名前
  * @param nowMs - 現在時刻（epoch ミリ秒）
  * @returns 取れたか、取れなかったなら保持者と経過時間
+ * @throws ディレクトリの作成・削除・書き込みが「既に在る」以外の理由で失敗したとき
  */
 export function acquireHandoffLock(lockPath: string, holder: string, nowMs: number): LockResult {
   fs.mkdirSync(path.dirname(lockPath), { recursive: true });
@@ -99,6 +100,7 @@ export function lockRefusal(lockPath: string, held: HeldLock): string {
  *
  * @param lockPath - 作るディレクトリ
  * @returns 作れたなら true
+ * @throws 「既に在る」以外の理由で作れなかったとき
  */
 function tryCreate(lockPath: string): boolean {
   try {

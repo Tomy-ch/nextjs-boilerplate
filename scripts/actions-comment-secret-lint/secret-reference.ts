@@ -9,10 +9,12 @@
 // `${{ secrets.foo }}` も同じ参照として拾う。
 
 export type SecretReference = {
-  // スカラーの値の先頭からのオフセット。行番号への変換は呼び出し側が持つ。
+  /** スカラーの値の先頭からのオフセット。行番号への変換は呼び出し側が持つ。 */
   offset: number;
-  // `secrets.NAME` / `secrets['NAME']` の NAME。`toJSON(secrets)` のようにコンテキスト
-  // 全体を参照している場合は null。
+  /**
+   * `secrets.NAME` / `secrets['NAME']` の NAME。`toJSON(secrets)` のようにコンテキスト全体を
+   * 参照している場合は null。
+   */
   name: string | null;
 };
 
@@ -25,6 +27,12 @@ const SECRET_CONTEXT = /(?<![\w.-])secrets(?![\w-])/gi;
 // 参照の直後に続く添字。`secrets.NAME` と `secrets['NAME']` / `secrets["NAME"]` を受ける。
 const SECRET_NAME = /^secrets\s*(?:\.\s*([\w-]+)|\[\s*(['"])([\w-]+)\2\s*\])/i;
 
+/**
+ * スカラー 1 件の値から、`${{ }}` 式に現れる secrets コンテキストの参照を集める。
+ *
+ * @param text - スカラーの値
+ * @returns 参照の位置と名前
+ */
 export function findSecretReferences(text: string): SecretReference[] {
   const found: SecretReference[] = [];
 
@@ -53,8 +61,17 @@ export function findSecretReferences(text: string): SecretReference[] {
   return found;
 }
 
-// 式の終端は文字列リテラルの外にある `}}`。リテラルに `}}` を含む式で早期に打ち切ると、
-// その先の参照を見落とす。
+/**
+ * 式の終端を探す。
+ *
+ * @remarks
+ * 式の終端は文字列リテラルの外にある `}}`。リテラルに `}}` を含む式で早期に打ち切ると、
+ * その先の参照を見落とす。
+ *
+ * @param text - スカラーの値
+ * @param from - 式の本体の開始位置
+ * @returns 終端の `}}` の位置。閉じていなければ -1
+ */
 function expressionEnd(text: string, from: number): number {
   let inString = false;
   for (let i = from; i < text.length; i++) {
@@ -68,10 +85,18 @@ function expressionEnd(text: string, from: number): number {
   return -1;
 }
 
-// 式中のシングルクォート文字列は GitHub 上ではただのテキストで、`'secrets.FOO'` と書いても
-// 参照にはならない。オフセットを保つため、同じ長さの空白へ潰してから参照を探す。
-// GitHub の式で文字列を囲むのは単引用符だけで、その中の `''` は引用符 1 文字を表す
-// （閉じた直後に開き直すと見なせば同じ結果になる）。
+/**
+ * 式中の文字列リテラルを同じ長さの空白へ潰す。
+ *
+ * @remarks
+ * 式中のシングルクォート文字列は GitHub 上ではただのテキストで、`'secrets.FOO'` と書いても
+ * 参照にはならない。オフセットを保つため、同じ長さの空白へ潰してから参照を探す。GitHub の式で
+ * 文字列を囲むのは単引用符だけで、その中の `''` は引用符 1 文字を表す（閉じた直後に開き直すと
+ * 見なせば同じ結果になる）。
+ *
+ * @param body - 式の本体
+ * @returns 文字列リテラルを空白へ潰した本体
+ */
 function maskStrings(body: string): string {
   let masked = "";
   let inString = false;

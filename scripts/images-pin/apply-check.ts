@@ -13,27 +13,35 @@ import {
 const FILE_MODE = 0o644;
 
 type RewriteResult = {
+  /** 固定を当てた後の内容。 */
   out: string;
-  // ロックファイルに無い参照キー。
+  /** ロックファイルに無い参照キー。 */
   missing: string[];
-  // 実際に参照されたキー。ロックファイル側の孤児判定に使う。
+  /** 実際に参照されたキー。ロックファイル側の孤児判定に使う。 */
   referenced: string[];
 };
 
 export type PinReport = {
-  // ロックファイルに未登録の参照キー（`image:tag` 形式。ファイルパスではない）。
+  /** ロックファイルに未登録の参照キー（`image:tag` 形式。ファイルパスではない）。 */
   missing: string[];
-  // ロックファイル通りに固定されていないファイル（リポジトリ相対パス）。dryRun のときだけ埋まる。
+  /** ロックファイル通りに固定されていないファイル（リポジトリ相対パス）。dryRun のときだけ埋まる。 */
   drifted: string[];
-  // 書き換えたファイル（リポジトリ相対パス）。dryRun のときと中断時は空。
+  /** 書き換えたファイル（リポジトリ相対パス）。dryRun のときと中断時は空。 */
   updated: string[];
-  // ロックファイルにあるがどこからも参照されないキー。
+  /** ロックファイルにあるがどこからも参照されないキー。 */
   orphans: string[];
-  // 対応記法の外にあり解釈できなかった参照の位置（`<相対パス>:<行番号>`）。
+  /** 対応記法の外にあり解釈できなかった参照の位置（`<相対パス>:<行番号>`）。 */
   unparsed: string[];
 };
 
-/** ロックファイルを元に、参照を `image:tag@sha256:...` へ固定した内容を返す。 */
+/**
+ * ロックファイルを元に、参照を `image:tag@sha256:...` へ固定した内容を返す。
+ *
+ * @param data - 対象ファイルの内容
+ * @param target - 対象ファイルと参照行のパターン
+ * @param lock - 参照キーから digest への対応
+ * @returns 書き換えた内容と、未登録・参照済みのキー
+ */
 export function rewritePins(
   data: string,
   target: PinTarget,
@@ -69,6 +77,12 @@ export function rewritePins(
  * 全ファイルを読み切って可否を確定させてから書き込みます。ファイル単位で逐次書くと、後続
  * ファイルで未登録が見つかって中断したときに、先行ファイルだけ書き換わった作業ツリーが
  * 残ります（コマンドは失敗したのに変更は入っている状態になる）。
+ *
+ * @param root - リポジトリのルート
+ * @param targets - 固定対象のファイル群
+ * @param lock - 参照キーから digest への対応
+ * @param dryRun - 真なら書き換えずに差分だけを報告する
+ * @returns 未登録・未固定・書き換え・孤児・解釈不能の各一覧
  */
 export function applyPins(
   root: string,
@@ -112,6 +126,13 @@ export function applyPins(
   };
 }
 
+/**
+ * 参照へ digest を付けた綴りを組む。
+ *
+ * @param image - 固定する参照
+ * @param digest - 付ける digest
+ * @returns `image:tag@digest` の綴り
+ */
 function pinned(image: ImageRef, digest: string): string {
   return `${refKey(image)}@${digest}`;
 }

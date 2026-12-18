@@ -3,11 +3,10 @@
 // SAST が読むルール集合を、固定した commit から取り出して置く。
 //
 // `make sast` はこれを先に呼び、`--config tmp/opengrep-rules` を読む。レジストリ（semgrep.dev）
-// は引かない —— 理由は manifest.ts が持つ。
+// は引かない（理由は [workflows の README](../../.github/workflows/README.md#do-not-pull-sast-rules-from-a-registry)）。
 //
 // 2 つの mode を持つ。既定は取得と照合で、`--resolve` は commit を上げた人がロックファイルを
-// 書き直すためのもの。`actions-pin` の resolve / check と同じ形で、**digest を人が写す工程を
-// 作らない**。
+// 書き直すためのもの（digest を写さない理由は manifest.ts の `RULES_LOCK_FILE`）。
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -18,6 +17,7 @@ import { pinKey, readPin } from "./lock.js";
 import { RULES_DIR, RULES_LOCK_FILE, RULES_LOCK_FORMAT, RULES_REPO } from "./manifest.js";
 import { selectRuleMembers } from "./selection.js";
 
+/** 使い方を出す。 */
 function printUsage(): void {
   console.log(
     [
@@ -32,6 +32,7 @@ function printUsage(): void {
   );
 }
 
+/** 固定した commit からルールを取り出して照合し、置くか固定し直す。 */
 function main(): void {
   const args = process.argv.slice(2);
   if (args.includes("--help") || args.includes("-h")) {
@@ -103,6 +104,13 @@ function main(): void {
   }
 }
 
+/**
+ * `--commit <sha>` を読む。
+ *
+ * @param args - コマンドライン引数
+ * @returns 指定された commit。指定が無ければ null
+ * @throws 値が 40 桁の小文字 16 進でないとき
+ */
 function commitArgument(args: readonly string[]): string | null {
   const at = args.indexOf("--commit");
   if (at === -1) return null;
@@ -113,6 +121,12 @@ function commitArgument(args: readonly string[]): string | null {
   return value;
 }
 
+/**
+ * 固定した commit のアーカイブを取得する。
+ *
+ * @param archive - 保存先のパス
+ * @param commit - 取得する commit
+ */
 function download(archive: string, commit: string): void {
   // --fail-with-body: 404 の本文をアーカイブとして保存しない。
   execFileSync(
@@ -131,14 +145,30 @@ function download(archive: string, commit: string): void {
   );
 }
 
+/**
+ * アーカイブのメンバー一覧を返す。
+ *
+ * @param archive - アーカイブのパス
+ * @returns メンバーのパス
+ */
 function listMembers(archive: string): string[] {
   return execFileSync("tar", ["-tzf", archive], { encoding: "utf8" })
     .split("\n")
     .filter((line) => line !== "");
 }
 
-// 選んだメンバーだけを名指しで取り出す。`--files-from` は GNU tar と bsdtar の双方が持つので、
-// ランナー（GNU）と macOS（bsd）で書き分けずに済む。
+/**
+ * 選んだメンバーだけを名指しで取り出す。
+ *
+ * @remarks
+ * `--files-from` は GNU tar と bsdtar の双方が持つので、ランナー（GNU）と macOS（bsd）で
+ * 書き分けずに済む。
+ *
+ * @param archive - アーカイブのパス
+ * @param into - 展開先
+ * @param members - 取り出すメンバー
+ * @param work - 一覧を書く作業ディレクトリ
+ */
 function extract(archive: string, into: string, members: readonly string[], work: string): void {
   const list = path.join(work, "members.txt");
   fs.writeFileSync(list, `${members.join("\n")}\n`);
@@ -147,6 +177,12 @@ function extract(archive: string, into: string, members: readonly string[], work
   });
 }
 
+/**
+ * ディレクトリに置いたルール集合の digest を求める。
+ *
+ * @param dir - ルールを置いたディレクトリ
+ * @returns ルール集合の digest
+ */
 function digestOf(dir: string): string {
   return ruleSetDigest(
     walk(dir).map((absolute) => ({
@@ -156,6 +192,12 @@ function digestOf(dir: string): string {
   );
 }
 
+/**
+ * ディレクトリ配下のファイルを再帰的に集める。
+ *
+ * @param dir - 起点のディレクトリ
+ * @returns ファイルの絶対パス
+ */
 function walk(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const absolute = path.join(dir, entry.name);

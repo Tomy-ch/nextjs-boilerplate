@@ -25,9 +25,7 @@ const MARKER_LINE =
  * ブロックで囲む形のマーカー行。行内で完結する `:line` は含めない。
  *
  * @remarks
- * `:line` を外すのは、行内形だけが表の行で安全だからです。Markdown の表は表の行でない行に
- * 出会った時点で終わるので、コメント**行**を表の途中へ置くとそれ以降の行が表から落ちます。
- * 行内形はセルの中に納まるため表を割りません。
+ * `:line` を外すのは、行内形だけが表の行の中で安全だからです（理由は [../README.md](../README.md#recount-after-adding-a-removal-marker)）。
  */
 const MARKER_BLOCK_LINE =
   /(?:\/\/|#|<!--)\s*(?:sample|boilerplate-only):(?:begin|end|replace-begin|replace-with|replace-end)\b/;
@@ -46,13 +44,11 @@ const CODE_FENCE = /^\s*(?:```|~~~)/;
  * 表として認めます。認められなかったまとまりの `|` 始まりの行は、描画すると生のパイプを含む
  * 段落になります。
  *
- * 割れ方は 2 通りあり、どちらも同じ症状に着地するのでここでまとめて見ます。
+ * 表の途中に置いたブロックマーカーと、表の途中の空行のどちらも、ここで拾います。表の書き方は
+ * [../README.md](../README.md#recount-after-adding-a-removal-marker)。
  *
- * - **ブロックマーカーを表の途中へ置いた** —— 表の行が「消える固有名を 1 セルに束ねている」と
- *   きに、部分置換のつもりで使われます。その形は退避側へ行を丸ごと複製するので、変えたいのが
- *   数文字でも数百字の写しができます。**表は 1 行 1 実体にし、消える実体は自分の行を持って
- *   行内の `:line` で落とす**のが置き換えです
- * - **表の途中に空行が入った** —— 以降の行が区切り行を持たない別のまとまりになります
+ * @param content - Markdown の内容
+ * @returns 表として成立していない `|` 始まりの行の行番号
  */
 export function findRowsOutsideTable(content: string): number[] {
   const lines = content.split("\n");
@@ -60,6 +56,7 @@ export function findRowsOutsideTable(content: string): number[] {
   let block: { index: number; line: string }[] = [];
   let fenced = false;
 
+  /** たまったまとまりを判定し、表でなければその `|` 始まりの行を記録する。 */
   const flush = (): void => {
     const [first, second] = block;
     const isTable =
@@ -137,13 +134,24 @@ export const EXCLUDED_PATH_PREFIXES: readonly string[] = [
 /** ファイルごとのマーカー行数。値が 0 の項目は持たない（持つと「無い」の表現が 2 通りになる）。 */
 export type Baseline = Readonly<Record<string, number>>;
 
-/** 走査対象か。ディレクトリ名の除外は列挙側が行うため、ここは接頭辞だけを見る。 */
+/**
+ * 走査対象か。ディレクトリ名の除外は列挙側が行うため、ここは接頭辞だけを見る。
+ *
+ * @param relativePath - ルート相対のパス
+ * @returns 除外する接頭辞で始まらなければ true
+ */
 export function isBaselineTarget(relativePath: string): boolean {
   const normalized = relativePath.replaceAll("\\", "/");
 
   return !EXCLUDED_PATH_PREFIXES.some((prefix) => normalized.startsWith(prefix));
 }
 
+/**
+ * マーカー行の数を数える。
+ *
+ * @param content - ファイルの内容
+ * @returns マーカー行の数
+ */
 export function countMarkerLines(content: string): number {
   return content.split("\n").filter((line) => MARKER_LINE.test(line)).length;
 }
@@ -154,6 +162,10 @@ export function countMarkerLines(content: string): number {
  * @remarks
  * 増えた側だけでなく減った側も出します。マーカーが移動・削除されたのにベースラインが古いままだと、
  * 次に増えたときの基準がずれ、検査は在るのに何も守っていない状態になります。
+ *
+ * @param actual - 走査した分布
+ * @param expected - コミット済みのベースライン
+ * @returns 食い違いの文（昇順）
  */
 export function diffBaseline(actual: Baseline, expected: Baseline): string[] {
   const failures: string[] = [];

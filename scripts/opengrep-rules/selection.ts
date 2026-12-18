@@ -25,6 +25,12 @@ export function selectRuleMembers(members: readonly string[]): string[] {
   return members.filter(isRuleMember).sort();
 }
 
+/**
+ * アーカイブのメンバー 1 件をルールとして取り出すかを判定する。
+ *
+ * @param member - アーカイブ内のパス（`<repo>-<commit>/…`）
+ * @returns 対象言語の `security/` 配下（`audit/` を除く）の YAML なら true
+ */
 function isRuleMember(member: string): boolean {
   const segments = member.split("/");
   // 先頭の `<repo>-<commit>/` と、言語 / 分類 / ファイル名で最低 4 段。
@@ -33,8 +39,6 @@ function isRuleMember(member: string): boolean {
   const [, language, ...rest] = segments;
   if (!RULES_LANGUAGES.includes(language as (typeof RULES_LANGUAGES)[number])) return false;
 
-  // 添字ではなく slice で取る。添字は「範囲外なら undefined」の枝を作るが、上の段数の検査で
-  // それは起こらず、検査できない分岐だけが残る。
   const fileName = rest.slice(-1).join("");
   if (!RULE_EXTENSIONS.some((extension) => fileName.endsWith(extension))) return false;
 

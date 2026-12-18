@@ -33,6 +33,7 @@ export type Judgement = {
  *
  * @param base - base 時点の pin
  * @param current - 作業ツリーの pin
+ * @returns base に無かった pin
  */
 export function addedPins(
   base: readonly MisePin[],
@@ -47,10 +48,12 @@ export function addedPins(
  * 窓の宣言を読む。
  *
  * @param options - `--<name> <value>` の表
+ * @returns 経路ごとの窓（日数）
  * @throws 経路のどれかに窓が無いとき、または非負の整数でないとき。**既定を置きません** ——
  * 窓の無い経路を 0 日として通すと、その経路の検疫が黙って消えます
  */
 export function parseWindows(options: ReadonlyMap<string, string>): Windows {
+  /** 窓 1 つを読む。非負の整数でなければ投げる。 */
   const days = (option: string): number => {
     const value = options.get(option);
 
@@ -75,13 +78,15 @@ export function parseWindows(options: ReadonlyMap<string, string>): Windows {
  * 残っていれば、それは効いていない宣言なので違反として返します —— 週次の棚卸しを待たず、その
  * pin を動かした変更の中で外させるためです。
  *
- * 窓の対象外の pin は公開日時を見ません。`lookup` が何であっても `excluded` です。
+ * 窓の対象外の pin は公開日時を見ません。免除が無ければ `lookup` が何であっても `excluded`
+ * です（免除があれば上のとおり違反）。
  *
  * @param pin - 判定する pin
  * @param route - backend の扱い
  * @param lookup - 公開日時の取得の結果。引いていなければ null
  * @param windows - 経路ごとの窓
  * @param now - 現在の時刻
+ * @returns 判定と、人が読む文言
  */
 export function judgePin(
   pin: MisePin,

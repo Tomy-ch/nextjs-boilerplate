@@ -43,10 +43,16 @@ export type PinTarget = {
 // 走査用パターンは対象 1 件ごとに作る。`g` 付きの RegExp は `lastIndex` を持ち回り、`matchAll`
 // はその時点の値から走査するため、共有すると collectRefs が先頭付近の参照を黙って読み飛ばしうる。
 
-// compose service の `image: <ref>`。接尾辞は行末の空白と行コメントを取り込んで保つ。
-// 引用符を参照から締め出すのは、含めると `image: "alpine:3.24"` が引用符ごと一致し、
-// `"alpine` を image 名として固定対象に載せてしまうため。締め出せば一致しなくなり、
-// unparsedLines が対応記法の外として拾う。
+/**
+ * compose service の `image: <ref>` 行を捕まえるパターンを作る。
+ *
+ * @remarks
+ * 接尾辞は行末の空白と行コメントを取り込んで保つ。引用符を参照から締め出すのは、含めると
+ * `image: "alpine:3.24"` が引用符ごと一致し、`"alpine` を image 名として固定対象に載せてしまう
+ * ため。締め出せば一致しなくなり、unparsedLines が対応記法の外として拾う。
+ *
+ * @returns 接頭辞・参照・接尾辞の 3 群を持つ、`g` 付きのパターン
+ */
 export function composeImagePattern(): RegExp {
   return /^([ \t]+image:[ \t]+)([^\s'"#]+)([ \t]*(?:#.*)?)$/gm;
 }
@@ -65,8 +71,15 @@ const DOCKERFILE_FROM_LOOSE = /^[ \t]*FROM[ \t]+\S/i;
 // `FROM <ref> AS <stage>` の接尾辞から宣言されたステージ名を取り出す。
 const FROM_STAGE_NAME = /\bas[ \t]+(\S+)/i;
 
-// registry の image を指さない `FROM` の値。ビルドステージ参照は Docker が大文字小文字を
-// 区別しないため、比較は小文字へ揃える。
+/**
+ * registry の image を指さない `FROM` の値を集める。
+ *
+ * @remarks
+ * ビルドステージ参照は Docker が大文字小文字を区別しないため、比較は小文字へ揃える。
+ *
+ * @param data - Dockerfile の内容
+ * @returns `scratch` と、宣言されたビルドステージ名（小文字）
+ */
 function dockerfileExemptTagless(data: string): ReadonlySet<string> {
   const exempt = new Set(["scratch"]);
   for (const match of data.matchAll(dockerfileFromPattern())) {
@@ -77,10 +90,15 @@ function dockerfileExemptTagless(data: string): ReadonlySet<string> {
   return exempt;
 }
 
-// workflow / composite action の `uses: [-] docker://<ref>`。
-//
-// tag を必須にしてあるのは、省略した参照を通すと parseRef が null を返し、固定対象から静かに
-// 外れるため。一致しなければ unparsedLines が対応記法の外として拾う。
+/**
+ * workflow / composite action の `uses: [-] docker://<ref>` 行を捕まえるパターンを作る。
+ *
+ * @remarks
+ * tag を必須にしてあるのは、省略した参照を通すと parseRef が null を返し、固定対象から静かに
+ * 外れるため。一致しなければ unparsedLines が対応記法の外として拾う。
+ *
+ * @returns 接頭辞・参照・接尾辞の 3 群を持つ、`g` 付きのパターン
+ */
 export function usesDockerPattern(): RegExp {
   return /^([ \t]*(?:-[ \t]*)?uses:[ \t]*docker:\/\/)((?:[^\s'"@]+\/)?[^\s'"@/:]+:[^\s'"@/]+(?:@[^\s'"]+)?)([ \t]*(?:#.*)?)$/gm;
 }
@@ -92,6 +110,12 @@ const DOCKER_DIR = "docker";
 const DOCKERFILE = "Dockerfile";
 const WORKFLOW_DIR = ".github/workflows";
 
+/**
+ * 参照をロックファイルのキーへ写す。
+ *
+ * @param ref - 参照
+ * @returns `image:tag` 形式のキー
+ */
 export function refKey(ref: ImageRef): string {
   return `${ref.image}:${ref.tag}`;
 }
@@ -104,6 +128,9 @@ export function refKey(ref: ImageRef): string {
  * `scratch`）と、最後の `:` が registry のポート指定だったもの（`localhost:5000/app`）です。
  * 既に付いている digest は捨てて読みます。版の SSOT は tag 側であり、digest はロック
  * ファイルが持つためです。
+ *
+ * @param reference - 参照の文字列
+ * @returns image と tag。固定対象でなければ null
  */
 export function parseRef(reference: string): ImageRef | null {
   const digestAt = reference.indexOf("@");
@@ -127,6 +154,9 @@ export function parseRef(reference: string): ImageRef | null {
  * 報告されます。
  *
  * workflow 側で拾うのは `uses: docker://` の行だけです。
+ *
+ * @param root - リポジトリのルート
+ * @returns ファイル名順に並べた固定対象
  */
 export function targetFiles(root: string): PinTarget[] {
   const targets: PinTarget[] = [];
@@ -161,7 +191,12 @@ export function targetFiles(root: string): PinTarget[] {
   return targets.sort((a, b) => a.file.localeCompare(b.file));
 }
 
-/** 対象ファイル群から固定対象の参照をキー単位で集める。同一キーは 1 件に畳む。 */
+/**
+ * 対象ファイル群から固定対象の参照をキー単位で集める。同一キーは 1 件に畳む。
+ *
+ * @param targets - 走査する対象
+ * @returns 参照キーから参照への対応
+ */
 export function collectRefs(targets: PinTarget[]): Map<string, ImageRef> {
   const refs = new Map<string, ImageRef>();
   for (const target of targets) {
@@ -182,6 +217,10 @@ export function collectRefs(targets: PinTarget[]): Map<string, ImageRef> {
  * 引用符付き（`image: "alpine:3.24"`）や flow mapping で書かれた参照は、未登録としても
  * 未固定としても数えられず、検査が「異常なし」を返します。固定の網から外れた参照を黙って
  * 通さないよう、対応記法の外を検出して呼び出し元に落とさせます。
+ *
+ * @param data - 対象ファイルの内容
+ * @param target - 対象ファイルと参照行のパターン
+ * @returns 解釈できなかった行の行番号（昇順）
  */
 export function unparsedLines(data: string, target: PinTarget): number[] {
   const rest = data.replace(target.pattern, (line) => " ".repeat(line.length));
@@ -206,6 +245,10 @@ export function unparsedLines(data: string, target: PinTarget): number[] {
  * この形は上の走査では拾えません——厳格なパターンに一致した時点で空白へ潰され、残らないためです。
  * 一方 `parseRef` は tag が無ければ `null` を返すので固定対象にも載らず、**どの報告にも現れない**
  * まま `:latest` が実行されます。固定の網から参照が黙って消える向きの穴なので、ここで塞ぎます。
+ *
+ * @param data - 対象ファイルの内容
+ * @param target - 対象ファイルと参照行のパターン
+ * @returns tag を持たない参照の行番号
  */
 function taglessLines(data: string, target: PinTarget): number[] {
   const exempt = target.exemptTagless?.(data) ?? new Set<string>();
@@ -219,13 +262,27 @@ function taglessLines(data: string, target: PinTarget): number[] {
   return lines;
 }
 
-// 文字位置が何行目にあたるか（1 始まり）。
+/**
+ * 文字位置が何行目にあたるかを返す。
+ *
+ * @param data - 内容
+ * @param index - 文字位置
+ * @returns 1 始まりの行番号
+ */
 function lineNumberAt(data: string, index: number): number {
   return data.slice(0, index).split("\n").length;
 }
 
-// workflow 定義とリポジトリ内 composite action 定義。対象の決め方は actions-pin と同一で
-// なければならないため、composite action の走査は共通の実装を使う。
+/**
+ * workflow 定義とリポジトリ内 composite action 定義を集める。
+ *
+ * @remarks
+ * 対象の決め方は actions-pin と同一でなければならないため、composite action の走査は共通の
+ * 実装を使う。
+ *
+ * @param root - リポジトリのルート
+ * @returns 定義ファイルのパス
+ */
 function workflowFiles(root: string): string[] {
   const files: string[] = [];
 
