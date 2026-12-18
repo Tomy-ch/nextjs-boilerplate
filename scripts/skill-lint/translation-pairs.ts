@@ -22,6 +22,7 @@ export type TranslationPair = {
  * ミラーを持つかどうか（組の欠け）ではありません。
  *
  * @param tracked - `git ls-files` が返すリポジトリ相対パスの一覧
+ * @returns ミラーのパス順に並べた組
  */
 export function translationPairsOf(tracked: readonly string[]): TranslationPair[] {
   const present = new Set(tracked);

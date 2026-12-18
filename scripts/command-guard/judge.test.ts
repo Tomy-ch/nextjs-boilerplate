@@ -347,7 +347,6 @@ describe("judge", () => {
   });
 
   it("二重引用の中のコマンド置換の後ろに続くコマンドを捕まえる", () => {
-    // 置換の中の引用で閉じる位置を読み違えると、後ろのコマンドが引用の中に見える。
     expect(judge('echo "$(date)"; rm -rf /; echo $(b)"x"', LITERALS)).toBe("rm -rf");
   });
 
@@ -650,7 +649,6 @@ describe("judge", () => {
   });
 
   it("剥がし切れないほど深い包みを、通さずに判定できないとして返す", () => {
-    // 空へ倒すと「塞ぐ対象が無い」と読め、深く包むだけでガードを抜けられる。
     const deep = `${"rtk run ".repeat(41)}rm -rf /`;
 
     expect(judge(deep, LITERALS)).toBe(UNDECIDABLE);

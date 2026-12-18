@@ -3,9 +3,8 @@
 //
 // 判定は [judge.ts](judge.ts) が持つ。ここが担うのは標準入力の受け取りと終了コードだけである。
 //
-// **`tsx` を経由しない。** これは Bash の呼び出しごとに走るので、起動が丸ごと待ち時間になる。実測で
-// `tsx` の起動は無視できず、Node の型ストリップは十分に速い（[README](../README.md)）。
-// 呼び出し側は `node scripts/command-guard` で綴る。
+// **`tsx` を経由しない。** Bash の呼び出しごとに走るため。呼び出し側は `node scripts/command-guard` で
+// 綴る（理由は [README](../README.md)）。
 //
 // **判定できないときは通す。** `node_modules` が無い・設定が読めない・ペイロードが壊れている、の
 // いずれも「塞ぐ対象が分からない」であって「塞ぐ対象が無い」ではない。ここで止めると、環境が整う前の
@@ -25,7 +24,11 @@ const SETTINGS = path.join(
   "settings.json",
 );
 
-/** 設定を読む。読めなければ空にして通す。形の絞り込みは [judge.ts](judge.ts) が持つ。 */
+/**
+ * 設定を読む。読めなければ空にして通す。形の絞り込みは [judge.ts](judge.ts) が持つ。
+ *
+ * @returns `permissions.deny` の宣言。読めなければ空
+ */
 function readDenyEntries(): readonly string[] {
   try {
     return extractDenyEntries(JSON.parse(fs.readFileSync(SETTINGS, "utf8")));
@@ -34,6 +37,11 @@ function readDenyEntries(): readonly string[] {
   }
 }
 
+/**
+ * 塞いだ綴りに当たった呼び出しを、理由を添えて止める。
+ *
+ * @param literal - 当たった綴り
+ */
 function refuse(literal: string): never {
   process.stderr.write(
     `${literal} は permissions.deny が塞いでいる操作です。宣言の前方一致が届かない位置に現れたため、ここで止めました。\n` +

@@ -90,7 +90,6 @@ describe("scanSuppressions", () => {
   });
 
   it("角括弧の内側に空白があっても読む。TOML として合法な書き方である", () => {
-    // 位置を数える実装はここで黙って 0 件を返し、期限切れが誰にも見えなくなる。
     place("osv-scanner.toml", '[[ IgnoredVulns ]]\nid = "GHSA-2222"\nreason = "理由"\n');
 
     expect(scanSuppressions(root)).toEqual([
@@ -374,7 +373,6 @@ describe("scanSuppressions", () => {
 
   // ----- 異常系 -----
   it("行を突き止められない pnpm の免除は、条件を空にして載せる", () => {
-    // flow 記法は行を持たない。落とすと、理由の無い免除がいちばん見えなくなる。
     place("pnpm-workspace.yaml", 'minimumReleaseAgeExclude: ["pkg@1.2.3"]\n');
 
     expect(scanSuppressions(root)).toEqual([
@@ -506,7 +504,6 @@ describe("scanSuppressions", () => {
   });
 
   it("形式として壊れている面は空として扱い、他の面の点検を止めない", () => {
-    // 1 つの面のせいで週次の点検が止まると、他の面の期限まで見られなくなる。
     place("osv-scanner.toml", "[[IgnoredVulns\nid = ");
     place("bearer.ignore", "{壊れた JSON");
     place(".trivyignore.yaml", "vulnerabilities: [\n");

@@ -22,6 +22,7 @@ const USAGE = "usage: egress <apply|check>";
  */
 const BROKEN = 2;
 
+/** 引数の `apply` / `check` に従って宣言を workflow へ反映し、または差分で落とす。 */
 function main(): void {
   const command = process.argv[2];
 

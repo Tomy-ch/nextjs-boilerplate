@@ -36,6 +36,11 @@ const SUBMODULE_PATH = "baseline/images";
 /** 促すときの終了コード。1 は問い合わせ自体の失敗に取ってある。 */
 const NEEDS_PRUNE_EXIT_CODE = 10;
 
+/**
+ * 第 1 引数の操作へ振り分ける。
+ *
+ * @param argv - コマンドライン引数（`node` とスクリプト名を除く）
+ */
 function main(argv: readonly string[]): void {
   const [command, ...rest] = argv;
 
@@ -120,6 +125,11 @@ function reportedFrom(file: string, select: (json: string) => string): string {
   }
 }
 
+/**
+ * 撮影を指す ref 名を標準出力へ出す。
+ *
+ * @param branch - 主リポジトリのブランチ名。無ければ使い方の誤りとして終了する
+ */
 function printSnapshotRef(branch: string | undefined): void {
   if (!branch) fail("ブランチ名を渡してください。");
   console.log(snapshotRefName(branch));
@@ -128,6 +138,7 @@ function printSnapshotRef(branch: string | undefined): void {
 /**
  * 撮り直した一式を置き場へ送り、サブモジュールのポインタを進める。
  *
+ * @remarks
  * 一式まるごとを 1 コミットにし、親は常に置き場の根にする。撮り直しどうしを繋げると古い一式が
  * 新しい一式の祖先になり、掃除でどれも落とせなくなる。
  *
@@ -137,6 +148,12 @@ function printSnapshotRef(branch: string | undefined): void {
  * 手元と CI が同じ形の木を積むよう、`make baseline-push` も撮り直しの workflow もここを通る。
  * 呼び出し側が読めるよう `before=` / `after=` / `count=` / `images=` / `unpaired=` と、撮り直した
  * 対象を見直しの入口が取る形にした `stories=` / `screens=` を出す。
+ *
+ * 保存先が既にあれば `--force` で上書きする。`BASELINE_CREATE_ONLY=1` のときは、保存先が既に
+ * あれば上書きせずに失敗として終わる。
+ *
+ * @param branch - 主リポジトリのブランチ名。省けば作業ツリーの現在のブランチ
+ * @throws git が失敗したとき
  */
 function push(branch: string | undefined): void {
   if (!existsSync(`${SUBMODULE_PATH}/.git`)) {
@@ -191,6 +208,7 @@ function push(branch: string | undefined): void {
   console.log(`screens=${screens.join(",")}`);
 }
 
+/** 掃除の計画を出し、閾値に達していれば終了コード {@link NEEDS_PRUNE_EXIT_CODE} で終わる。 */
 function report(): void {
   const { plan, sizeMiB } = buildPlan();
   console.log(formatPrunePlan(plan, sizeMiB));
@@ -200,6 +218,11 @@ function report(): void {
   }
 }
 
+/**
+ * 消してよい ref を置き場から消す。
+ *
+ * @param dryRun - true なら計画を出すだけで消さない
+ */
 function prune(dryRun: boolean): void {
   const { plan, sizeMiB, images } = buildPlan();
   console.log(formatPrunePlan(plan, sizeMiB));
@@ -221,6 +244,11 @@ function prune(dryRun: boolean): void {
   console.log("   実体の回収は GitHub 側の gc に委ねられます。容量がすぐに落ちなくても正常です。");
 }
 
+/**
+ * 主リポジトリの生きた ref と置き場の ref を突き合わせ、掃除の計画を組む。
+ *
+ * @returns 掃除の計画、置き場の総量（MiB）、置き場の owner/repo
+ */
 function buildPlan(): { plan: ReturnType<typeof planPrune>; sizeMiB: number; images: string } {
   const parent = ghText(["repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"]);
   const images = resolveImagesRepository();
@@ -264,7 +292,11 @@ function buildPlan(): { plan: ReturnType<typeof planPrune>; sizeMiB: number; ima
   return { plan: planPrune(refs, retained), sizeMiB, images };
 }
 
-/** `.gitmodules` の URL から置き場の owner/repo を読む。正は配線であって設定値ではない。 */
+/**
+ * `.gitmodules` の URL から置き場の owner/repo を読む。正は配線であって設定値ではない。
+ *
+ * @returns 置き場の owner/repo
+ */
 function resolveImagesRepository(): string {
   const url = readFileSync(".gitmodules", "utf8")
     .split("\n")
@@ -280,11 +312,15 @@ function resolveImagesRepository(): string {
 /**
  * ある ref における gitlink の sha。
  *
+ * @remarks
  * サブモジュールを持たない時点の ref（配線より前のタグなど）では 404 になる。保持すべき
  * ものが無いだけなので、そこは黙って飛ばす。
  *
- * 404 以外は投げ直す。取れなかった ref は保持しない側へ倒れるので、通信の失敗まで飛ばすと
- * 生きた基準画像が消える対象に混ざる。
+ * @param parent - 主リポジトリの owner/repo
+ * @param ref - 主リポジトリの ref
+ * @returns gitlink の sha。その ref にサブモジュールが無ければ undefined
+ * @throws 404 以外の失敗のとき。取れなかった ref は保持しない側へ倒れるので、通信の失敗まで
+ *   飛ばすと生きた基準画像が消える対象に混ざる
  */
 function gitlinkAt(parent: string, ref: string): string | undefined {
   try {
@@ -300,24 +336,55 @@ function gitlinkAt(parent: string, ref: string): string | undefined {
   }
 }
 
-/** `execFileSync` が投げた例外が持つ、子プロセスの stderr。 */
+/**
+ * `execFileSync` が投げた例外が持つ、子プロセスの stderr。
+ *
+ * @param error - 捕まえた例外
+ * @returns stderr。持っていなければ空文字
+ */
 function stderrOf(error: unknown): string {
   if (error === null || typeof error !== "object") return "";
   const { stderr } = error as { stderr?: unknown };
   return typeof stderr === "string" ? stderr : "";
 }
 
+/**
+ * `gh` を走らせ、出力を JSON として読む。
+ *
+ * @typeParam T - 読み取る値の型
+ * @param args - `gh` へ渡す引数
+ * @returns 解釈した値
+ * @throws `gh` が失敗したとき、または出力が JSON として読めないとき
+ */
 function ghJson<T>(args: readonly string[]): T {
   return JSON.parse(gh(args)) as T;
 }
 
-// `-q` を付けたときの gh はスカラーを裸で出す（文字列も引用符なし）ため、JSON としては読めない。
+/**
+ * `gh` を走らせ、出力を前後の空白を落とした文字列として返す。
+ *
+ * @remarks
+ * `-q` を付けたときの gh はスカラーを裸で出す（文字列も引用符なし）ため、JSON としては読めない。
+ *
+ * @param args - `gh` へ渡す引数
+ * @returns 出力
+ * @throws `gh` が失敗したとき
+ */
 function ghText(args: readonly string[]): string {
   return gh(args).trim();
 }
 
-// 子の stderr を捕まえる。既定では親へ素通しするので、呼び出し側が握り潰した失敗
-// （gitlinkAt が飛ばす 404）まで端末に出る。捕まえた stderr は失敗時の Error に載る。
+/**
+ * `gh` を走らせて標準出力を返す。
+ *
+ * @remarks
+ * 子の stderr を捕まえる。既定では親へ素通しするので、呼び出し側が握り潰した失敗
+ * （gitlinkAt が飛ばす 404）まで端末に出る。捕まえた stderr は失敗時の Error に載る。
+ *
+ * @param args - `gh` へ渡す引数
+ * @returns 標準出力
+ * @throws `gh` が失敗したとき
+ */
 function gh(args: readonly string[]): string {
   return execFileSync("gh", [...args], {
     encoding: "utf8",
@@ -326,15 +393,33 @@ function gh(args: readonly string[]): string {
   });
 }
 
+/**
+ * `git` を走らせ、出力を前後の空白を落として返す。
+ *
+ * @param args - `git` へ渡す引数
+ * @returns 出力
+ * @throws `git` が失敗したとき
+ */
 function git(args: readonly string[]): string {
   return execFileSync("git", [...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).trim();
 }
 
-/** 置き場（サブモジュール）の中で走らせる git。 */
+/**
+ * 置き場（サブモジュール）の中で走らせる git。
+ *
+ * @param args - `git` へ渡す引数
+ * @returns 出力
+ * @throws `git` が失敗したとき
+ */
 function store(args: readonly string[]): string {
   return git(["-C", SUBMODULE_PATH, ...args]);
 }
 
+/**
+ * 理由を出して終了コード 1 で終わる。戻らない。
+ *
+ * @param message - 人へ見せる理由
+ */
 function fail(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(1);

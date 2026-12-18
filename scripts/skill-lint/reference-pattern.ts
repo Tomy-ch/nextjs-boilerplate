@@ -3,16 +3,29 @@
  *
  * @remarks
  * ファイル走査と報告は入口が持ちます。ここは「その表記が何に当たるか」を導くところだけを
- * 持ちます。上限を超えた表記の扱いは {@link isTooComplex} の上限定義が持ちます。
+ * 持ちます。上限を超えた表記の扱いは、このファイルの {@link MAX_WILDCARDS} と
+ * {@link MAX_BRACE_EXPANSIONS} が持ちます。
  */
-// 参照 1 件あたりのワイルドカード数とブレース展開数の上限。
-// 参照文字列は Markdown 本文から取るため書き手が自由に決められ、pre-commit と CI は時間制限なしで
-// このスクリプトを回す。`*` を並べた参照は `.*` の連鎖になり、索引全件との照合で破局的バックトラッキングを
-// 起こす。`{a,b}` の並びは組み合わせ爆発を起こす。上限超過は検査を飛ばさず違反として報告する
-// （黙って通すと「複雑に書けば検査を外せる」抜け道になる）。
+
+/**
+ * 参照 1 件あたりのワイルドカード数の上限。
+ *
+ * @remarks
+ * 参照文字列は Markdown 本文から取るため書き手が自由に決められ、pre-commit と CI は時間制限なしで
+ * このスクリプトを回す。`*` を並べた参照は `.*` の連鎖になり、索引全件との照合で破局的バックトラッキングを
+ * 起こす。`{a,b}` の並びは組み合わせ爆発を起こす。上限超過は検査を飛ばさず違反として報告する
+ * （黙って通すと「複雑に書けば検査を外せる」抜け道になる）。
+ */
 const MAX_WILDCARDS = 8;
+/** 参照 1 件あたりのブレース展開の組み合わせ数の上限。扱いは {@link MAX_WILDCARDS} と同じ。 */
 const MAX_BRACE_EXPANSIONS = 64;
 
+/**
+ * 参照文字列が上限を超えるほど複雑か。
+ *
+ * @param text - 判定する参照文字列
+ * @returns ワイルドカード数かブレース展開の組み合わせ数が上限を超えるなら true
+ */
 export function isTooComplex(text: string): boolean {
   const wildcards = text.match(/\*+|<[^>]*>/g)?.length ?? 0;
   if (wildcards > MAX_WILDCARDS) return true;
@@ -23,9 +36,16 @@ export function isTooComplex(text: string): boolean {
   return combinations > MAX_BRACE_EXPANSIONS;
 }
 
-// `{a,b}` を展開して候補文字列の配列にする。
-// make ターゲットでは実ターゲット名の列挙（全て実在すべき）、パスでは glob の選択（どれか 1 つ
-// 当たれば良い）と意味が異なるため、判定側で all / any を使い分ける。
+/**
+ * `{a,b}` を展開して候補文字列の配列にする。
+ *
+ * @remarks
+ * make ターゲットでは実ターゲット名の列挙（全て実在すべき）、パスでは glob の選択（どれか 1 つ
+ * 当たれば良い）と意味が異なるため、判定側で all / any を使い分ける。
+ *
+ * @param text - 展開する文字列
+ * @returns 展開した候補。ブレースが無ければ `text` だけの配列
+ */
 export function expandBraces(text: string): string[] {
   const m = /\{([^{}]*)\}/.exec(text);
   const alternatives = m?.[1];
@@ -37,10 +57,18 @@ export function expandBraces(text: string): string[] {
     );
 }
 
+/** ワイルドカード（`*` か `<name>`）を含むか。 */
 export const WILDCARD_RE = /[*<]/;
 
-// ドキュメント中のプレースホルダ表記を正規表現へ変換する。
-// `<name>` は書き手が埋める任意の 1 セグメント、`**` は任意階層、`*` は 1 セグメント内の任意文字列。
+/**
+ * ドキュメント中のプレースホルダ表記を正規表現へ変換する。
+ *
+ * @remarks
+ * `<name>` は書き手が埋める任意の 1 セグメント、`**` は任意階層、`*` は 1 セグメント内の任意文字列。
+ *
+ * @param text - 変換する表記
+ * @returns 表記全体に一致する正規表現
+ */
 export function placeholderToRegExp(
   text: string,
   { segmentSeparator }: { segmentSeparator: boolean },
@@ -83,13 +111,20 @@ export function placeholderToRegExp(
   return new RegExp(`^${out}$`);
 }
 
-// 1 行をインラインコードスパンの中身（spans）とスパンを除いた残り（withoutCode）へ分解する。
-// 閉じ判定は CommonMark どおり「開きと同じ長さのバッククォート列」に限る。長さを見ないと、単一
-// バッククォートを含む語句を二重で囲む書き方（`` `x` ``）が内側の 1 個で閉じたと解釈され、コード
-// スパンの中身が地の文として漏れる。
-// 抽出と除去を 1 つの走査で持つのは、解釈が食い違うと同じ記述が一方の検査では例示・他方では実在の
-// 主張になるため。走査は 1 パスで、正規表現の後方参照のようなバックトラッキングを持たない。
-
+/**
+ * 1 行をインラインコードスパンの中身（spans）とスパンを除いた残り（withoutCode）へ分解する。
+ *
+ * @remarks
+ * 閉じ判定は CommonMark どおり「開きと同じ長さのバッククォート列」に限る。長さを見ないと、単一
+ * バッククォートを含む語句を二重で囲む書き方（`` `x` ``）が内側の 1 個で閉じたと解釈され、コード
+ * スパンの中身が地の文として漏れる。
+ *
+ * 抽出と除去を 1 つの走査で持つのは、解釈が食い違うと同じ記述が一方の検査では例示・他方では実在の
+ * 主張になるため。走査は 1 パスで、正規表現の後方参照のようなバックトラッキングを持たない。
+ *
+ * @param line - 分解する 1 行
+ * @returns コードスパンの中身と、スパンを除いた残り
+ */
 export function scanInlineCode(line: string): { spans: string[]; withoutCode: string } {
   const spans: string[] = [];
   let withoutCode = "";
@@ -127,9 +162,3 @@ export function scanInlineCode(line: string): { spans: string[]; withoutCode: st
   }
   return { spans, withoutCode };
 }
-
-// ---------------------------------------------------------------------------
-// frontmatter
-// ---------------------------------------------------------------------------
-
-// 先頭の `---` で囲まれた frontmatter を切り出す。無ければ null。

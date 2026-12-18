@@ -57,9 +57,10 @@ export type GenApiIo = {
 /**
  * 退避する生成物を選ぶ。
  *
- * @param outputs 生成物の置き場の全数
- * @param backupRoot 退避先の根
- * @param exists その位置に何か在るか
+ * @param outputs - 生成物の置き場の全数
+ * @param backupRoot - 退避先の根
+ * @param exists - その位置に何か在るか
+ * @returns 退避する移動。在る置き場だけを含む
  *
  * @remarks
  * **退避先は生成物の相対位置をそのまま写します。** 置き場どうしは名前が衝突しうる
@@ -79,8 +80,9 @@ export function planStash(
 /**
  * 生成に失敗したときの復旧手順を組み立てる。
  *
- * @param outputs 生成物の置き場の全数
- * @param stashed 実際に退避した移動
+ * @param outputs - 生成物の置き場の全数
+ * @param stashed - 実際に退避した移動
+ * @returns 消す位置と書き戻す移動
  *
  * @remarks
  * **消すのは置き場の全数で、書き戻すのは退避したものだけです。** 生成は途中まで進んでいる
@@ -100,6 +102,7 @@ export function planRestore(
 /**
  * 生成物を退避してから作り直し、失敗したら書き戻す。
  *
+ * @param io - 作業ツリーと子プロセスへの遣り取り
  * @returns 生成できたか。呼び出し側はこれを終了コードへ変える
  *
  * @remarks

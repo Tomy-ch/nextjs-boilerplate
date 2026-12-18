@@ -20,6 +20,9 @@ export type GeneratedArtifact = {
  * 突合の対象は特定のファイルではなくディレクトリ全体です。orval は契約の schema ごとに
  * ファイルを分けて出すため、対象を代表 1 ファイルに絞ると、そのファイルが変わらない種類の
  * 契約変更（schema の追加など）を取りこぼします。
+ *
+ * @param name - 契約の名前
+ * @returns 生成物の置き場の並び
  */
 export function contractArtifactRoots(name: string): string[] {
   return [`src/adapters/gen/${name}`, `mocks/${name}`];
@@ -31,6 +34,9 @@ export function contractArtifactRoots(name: string): string[] {
  * @remarks
  * 見つからない場合は null を返します。版を持たない生成物は突合の対象外ではなく、
  * 「生成器が版を書かなくなった」という検知すべき変化です。
+ *
+ * @param content - 生成物の本文
+ * @returns 契約の版。見つからなければ null
  */
 export function extractSpecVersion(content: string): string | null {
   return SPEC_VERSION_PATTERN.exec(content)?.[1] ?? null;
@@ -45,6 +51,10 @@ export function extractSpecVersion(content: string): string | null {
  *
  * ずれは版ごとにまとめて 1 行にします。契約が動けば生成物は数百件が一斉にずれるため、
  * ファイル単位で並べると出力が原因ではなく規模で埋まります。
+ *
+ * @param sources - 宣言された契約の座標
+ * @param artifacts - 集めた生成物
+ * @returns ずれを述べる行。揃っていれば空の並び
  */
 export function findStampDrift(
   sources: readonly OpenApiSource[],

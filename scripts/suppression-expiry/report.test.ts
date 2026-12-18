@@ -68,8 +68,6 @@ describe("renderMalformed", () => {
 describe("renderIssueBody", () => {
   // ----- 正常系 -----
   it("条件の散文を、記法として描かせない", () => {
-    // 条件はこのリポジトリが書いたものではない。素の markdown で描くと mention や偽リンクが
-    // CI の名義で公開の issue に載る。
     const body = renderIssueBody({
       expired: [EXPIRED],
       malformed: [],

@@ -58,6 +58,12 @@ const EXCLUDE_DIRS = new Set([".git", "node_modules", ".next", "tmp", "graphify-
 // 作業マシンにどの worktree が生きているかで変わる。
 const EXCLUDE_PREFIXES: string[] = [path.join(CLAUDE_DIR, "worktrees")];
 
+/**
+ * 索引と参照検査から外す先頭一致に当たるか。
+ *
+ * @param rel - リポジトリ相対パス
+ * @returns {@link EXCLUDE_PREFIXES} のどれかと一致するか、その配下なら true
+ */
 function isExcludedPrefix(rel: string): boolean {
   return EXCLUDE_PREFIXES.some((p) => rel === p || rel.startsWith(`${p}${path.sep}`));
 }
@@ -103,6 +109,14 @@ const UNCHECKED = [
 
 const findings: Finding[] = [];
 
+/**
+ * 違反を 1 件記録する。
+ *
+ * @param file - 違反のあるリポジトリ相対パス
+ * @param line - 行番号（1 始まり）
+ * @param rule - 規則の名前
+ * @param message - 報告の文言
+ */
 function report(file: string, line: number, rule: string, message: string): void {
   findings.push({ file, line, rule, message });
 }
@@ -111,10 +125,23 @@ function report(file: string, line: number, rule: string, message: string): void
 // 共通ユーティリティ
 // ---------------------------------------------------------------------------
 
+/**
+ * リポジトリ相対パスのファイルを UTF-8 で読む。
+ *
+ * @param rel - リポジトリ相対パス
+ * @returns ファイルの本文
+ * @throws ファイルを読めないとき
+ */
 function readFile(rel: string): string {
   return fs.readFileSync(path.join(REPO_ROOT, rel), "utf8");
 }
 
+/**
+ * リポジトリ相対パスの直下にあるディレクトリ名を並べる。
+ *
+ * @param rel - リポジトリ相対パス
+ * @returns ディレクトリ名の昇順の並び。パスが無ければ空
+ */
 function listDirs(rel: string): string[] {
   const abs = path.join(REPO_ROOT, rel);
   if (!fs.existsSync(abs)) return [];
@@ -125,10 +152,22 @@ function listDirs(rel: string): string[] {
     .sort();
 }
 
-// REPO_ROOT 配下の全エントリ（ファイル + ディレクトリ）をリポジトリ相対パスで索引化する。
-// glob / プレースホルダを含む参照は実パス解決ができないため、この索引に対する正規表現照合で判定する。
+/**
+ * REPO_ROOT 配下の全エントリ（ファイル + ディレクトリ）をリポジトリ相対パスで索引化する。
+ *
+ * @remarks
+ * glob / プレースホルダを含む参照は実パス解決ができないため、この索引に対する正規表現照合で判定する。
+ * {@link EXCLUDE_DIRS} に当たるディレクトリは、そのディレクトリ自身は載せ、中身は辿らない。
+ *
+ * @returns リポジトリ相対パスの並び
+ */
 function buildEntryIndex(): string[] {
   const entries: string[] = [];
+  /**
+   * ディレクトリを辿って索引へ足す。
+   *
+   * @param dir - 辿る絶対パス
+   */
   const walk = (dir: string) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const abs = path.join(dir, entry.name);
@@ -171,8 +210,18 @@ const USAGE_CLASSES = new Set(["frequent", "situational", "lifecycle", "automati
  */
 const DESCRIPTION_MAX_CHARS = 800;
 
-// name / description の必須検査と配置名（ディレクトリ名 / ファイル名）との一致検査。
-// `requireUsageClass` はスキルにだけ立てる（エージェント定義は利用の型を持たない）。
+/**
+ * frontmatter を検査する。
+ *
+ * @remarks
+ * `name` / `description` の必須、`description` の文字数上限（{@link DESCRIPTION_MAX_CHARS}）、
+ * `name` と配置名（ディレクトリ名 / ファイル名）の一致、`requireUsageClass` のときは `usage-class` の宣言と
+ * その値を見る。`requireUsageClass` はスキルにだけ立てる（エージェント定義は利用の型を持たない）。
+ *
+ * @param rel - 検査するファイルのリポジトリ相対パス
+ * @param content - ファイルの本文
+ * @param expectedName - 配置から決まる名前
+ */
 function checkFrontmatter(
   rel: string,
   content: string,
@@ -232,9 +281,16 @@ function checkFrontmatter(
 // 対訳ペア
 // ---------------------------------------------------------------------------
 
-// 対訳（`<name>.ja.md`）が canonical（`<name>.md`）と 1:1 であることを検査する。
-// ファイルの有無だけでは節の欠落・ずれを検出できないため、見出しレベル列の一致まで見る。
-// `frontmatterOwner` は、frontmatter を canonical 側だけが持つ理由（報告の文言に載る）。
+/**
+ * 対訳（`<name>.ja.md`）が canonical（`<name>.md`）と 1:1 であることを検査する。
+ *
+ * @remarks
+ * ファイルの有無だけでは節の欠落・ずれを検出できないため、見出しレベル列の一致まで見る。
+ *
+ * @param canonicalRel - canonical のリポジトリ相対パス
+ * @param translationRel - 対訳のリポジトリ相対パス
+ * @param frontmatterOwner - frontmatter を canonical 側だけが持つ理由（報告の文言に載る）
+ */
 function checkTranslationPair(
   canonicalRel: string,
   translationRel: string,
@@ -299,7 +355,12 @@ function checkTranslationPair(
 // 区別しないため、Linux の CI で初めて読み落とすことがないよう実エントリ名で拾う。
 const ROOT_MAKEFILE_NAMES = new Set(["makefile", "Makefile", "GNUmakefile"]);
 
-// ディレクトリ配下（再帰）にある `.mk` ファイルの絶対パス。
+/**
+ * ディレクトリ配下（再帰）にある `.mk` ファイルを集める。
+ *
+ * @param dir - 辿る絶対パス
+ * @returns `.mk` ファイルの絶対パス
+ */
 function mkFilesUnder(dir: string): string[] {
   const files: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -310,7 +371,11 @@ function mkFilesUnder(dir: string): string[] {
   return files;
 }
 
-// make のターゲットを定義しうるファイル（`.makefiles/**/*.mk` とルートの makefile）。
+/**
+ * make のターゲットを定義しうるファイル（`.makefiles` 配下の `.mk` とルートの makefile）を集める。
+ *
+ * @returns 絶対パスの並び
+ */
 function listMakefiles(): string[] {
   const makefilesDir = path.join(REPO_ROOT, ".makefiles");
   const files = fs.existsSync(makefilesDir) ? mkFilesUnder(makefilesDir) : [];
@@ -320,8 +385,15 @@ function listMakefiles(): string[] {
   return files;
 }
 
-// Makefile の 1 行が定義するターゲット名。レシピ行（タブ始まり）と定義でない行は空。
-// `.PHONY:` は `##` 以降の説明コメントを落とし、ルール行は `:` の左辺を取る（`:=` の代入は除く）。
+/**
+ * Makefile の 1 行が定義するターゲット名を取り出す。
+ *
+ * @remarks
+ * `.PHONY:` は `##` 以降の説明コメントを落とし、ルール行は `:` の左辺を取る（`:=` の代入は除く）。
+ *
+ * @param line - Makefile の 1 行
+ * @returns ターゲット名。レシピ行（タブ始まり）と定義でない行は空
+ */
 function targetNamesIn(line: string): string[] {
   if (line.startsWith("\t")) return [];
   const phony = /^\.PHONY:(.*)$/.exec(line)?.[1]?.trim();
@@ -334,7 +406,12 @@ function targetNamesIn(line: string): string[] {
   return rule === undefined ? [] : rule.trim().split(/\s+/);
 }
 
-// `%` を含むパターンルールに当てはまるターゲット名の正規表現。
+/**
+ * `%` を含むパターンルールに当てはまるターゲット名の正規表現を作る。
+ *
+ * @param name - パターンルールの名前
+ * @returns 名前全体に一致する正規表現
+ */
 function patternRuleToRegExp(name: string): RegExp {
   return new RegExp(
     `^${name
@@ -344,7 +421,15 @@ function patternRuleToRegExp(name: string): RegExp {
   );
 }
 
-// ターゲット名を完全一致で持つか、パターンとして持つか。空名と `.` 始まりの特殊ターゲットは持たない。
+/**
+ * ターゲット名を完全一致かパターンとして登録する。
+ *
+ * @remarks
+ * 空名と `.` 始まりの特殊ターゲットは登録しない。
+ *
+ * @param targets - 登録先
+ * @param name - ターゲット名
+ */
 function addMakeTarget(targets: MakeTargets, name: string): void {
   if (name === "" || name.startsWith(".")) return;
   if (name.includes("%")) {
@@ -354,7 +439,11 @@ function addMakeTarget(targets: MakeTargets, name: string): void {
   targets.exact.add(name);
 }
 
-// Makefile / .makefiles/**/*.mk からターゲット名を集める。
+/**
+ * Makefile と `.makefiles` 配下の `.mk` からターゲット名を集める。
+ *
+ * @returns 完全一致の名前とパターンの組
+ */
 function collectMakeTargets(): MakeTargets {
   const targets: MakeTargets = { exact: new Set(), patterns: [] };
   for (const file of listMakefiles()) {
@@ -367,6 +456,15 @@ function collectMakeTargets(): MakeTargets {
 
 const makeTargets = collectMakeTargets();
 
+/**
+ * make ターゲットの参照が実在するか。
+ *
+ * @remarks
+ * ブレースで展開した候補はすべて実在する必要がある（実ターゲット名の列挙として読む）。
+ *
+ * @param target - 参照されたターゲット名
+ * @returns 展開した候補がすべて実在するなら true
+ */
 function makeTargetExists(target: string): boolean {
   return expandBraces(target).every((candidate) => {
     if (makeTargets.exact.has(candidate)) return true;
@@ -382,8 +480,15 @@ function makeTargetExists(target: string): boolean {
   });
 }
 
-// インラインコードの `make ...` からターゲット名を取り出す。
-// 変数代入（`DRY_RUN=1`）やシェル演算子（`2>&1` / `|`）以降は make の引数ではないため打ち切る。
+/**
+ * インラインコードの `make ...` からターゲット名を取り出す。
+ *
+ * @remarks
+ * 変数代入（`DRY_RUN=1`）やシェル演算子（`2>&1` / `|`）以降は make の引数ではないため打ち切る。
+ *
+ * @param span - コードスパンの中身
+ * @returns ターゲット名。`make` で始まらなければ空
+ */
 function extractMakeTargets(span: string): string[] {
   if (!/^make(\s|$)/.test(span)) return [];
   const targets: string[] = [];
@@ -403,11 +508,19 @@ const entryIndex = buildEntryIndex();
 const rootEntries = new Set(fs.readdirSync(REPO_ROOT).filter((name) => !PATH_ROOT_DENY.has(name)));
 const basenameIndex = new Set(entryIndex.map((entry) => path.basename(entry)));
 
-// ディレクトリを伴わない設定ファイル名（`mise.toml` / `biome.json`）の実在性を判定する。
-// 設定ファイルはリポジトリ内で名前が一意に定まるため、配置を書かずに名前だけで参照されることが多く、
-// SSOT が移動・改名しても本文だけが古い名前で残りやすい。
+/** ディレクトリを伴わない設定ファイル名（`mise.toml` / `biome.json`）の形。 */
 const CONFIG_FILE_RE = /^[.\w][\w.-]*\.(ya?ml|toml|jsonc?)$/;
 
+/**
+ * ディレクトリを伴わない設定ファイル名が、リポジトリのどこかに実在するか。
+ *
+ * @remarks
+ * 設定ファイルはリポジトリ内で名前が一意に定まるため、配置を書かずに名前だけで参照されることが多く、
+ * SSOT が移動・改名しても本文だけが古い名前で残りやすい。
+ *
+ * @param name - 参照された設定ファイル名
+ * @returns 展開した候補のどれかが索引の basename に当たれば true
+ */
 function configFileExists(name: string): boolean {
   return expandBraces(name).some((candidate) => {
     if (!WILDCARD_RE.test(candidate)) return basenameIndex.has(candidate);
@@ -416,15 +529,23 @@ function configFileExists(name: string): boolean {
   });
 }
 
-// インラインコードが検査可能なパス参照かどうかを判定する。
-// 相対ファイル名（`SKILL.md` など文脈依存の記述）は解決先が一意に決まらないため対象外にし、
-// 先頭セグメントが実在するルート直下エントリであるものだけを検査する。
-// さらに、パスと同形だが実体がファイルではない記述を次の規則で除外する:
-//   - 末尾セグメントに `.` も末尾 `/` も無いもの — モジュール指定子（`next/image`）と区別できない
-//   - `...` を含むもの — 「以下同様」を表す省略記法
-//   - `<name>` プレースホルダを含むもの — `src/features/<name>/actions.ts` のような表記は
-//     規約上の配置であって、実在ファイルの参照ではない
-//   - 未作成のカーネルを指すもの — isUncreatedKernelPath を参照
+/**
+ * インラインコードが検査可能なパス参照なら、そのパスを返す。
+ *
+ * @remarks
+ * 相対ファイル名（`SKILL.md` など文脈依存の記述）は解決先が一意に決まらないため対象外にし、
+ * 先頭セグメントが実在するルート直下エントリであるものだけを検査する。
+ * さらに、パスと同形だが実体がファイルではない記述を次の規則で除外する:
+ *
+ * - 末尾セグメントに `.` も末尾 `/` も無いもの — モジュール指定子（`next/image`）と区別できない
+ * - `...` を含むもの — 「以下同様」を表す省略記法
+ * - `<name>` プレースホルダを含むもの — `src/features/<name>/actions.ts` のような表記は
+ *   規約上の配置であって、実在ファイルの参照ではない
+ * - 未作成のカーネルを指すもの — {@link isUncreatedKernelPath} を参照
+ *
+ * @param span - コードスパンの中身
+ * @returns 検査するリポジトリ相対パス。対象外なら null
+ */
 function asRepoPath(span: string): string | null {
   let text = span.trim();
   if (text.startsWith("./")) text = text.slice(2);
@@ -440,19 +561,36 @@ function asRepoPath(span: string): string | null {
   return text;
 }
 
-// `src/` 直下のカーネル（`config` / `features` 等）と境界エントリ（`proxy.ts` / `instrumentation.ts`）は、
-// その決定が着地した時点で作られる。
-// まだ無いものへの参照は「これから置く場所」であって実在ファイルの主張ではないため検査しない。
-// 実体化した時点で配下のパスは自動的に検査対象へ入り、以後は rename / 削除が検出される
-// （= 骨組みの現状を恒久ルールとして焼き込まない）。
+/**
+ * まだ作られていない `src/` 直下のカーネルを指すパスか。
+ *
+ * @remarks
+ * `src/` 直下のカーネル（`config` / `features` 等）と境界エントリ（`proxy.ts` / `instrumentation.ts`）は、
+ * カーネルが作られた時点で実体を持つ。
+ * まだ無いものへの参照は「これから置く場所」であって実在ファイルの主張ではないため検査しない。
+ * 実体化した時点で配下のパスは自動的に検査対象へ入り、以後は rename / 削除が検出される
+ * （= 骨組みの現状を恒久ルールとして焼き込まない）。
+ *
+ * @param text - リポジトリ相対パス
+ * @returns `src/<kernel>` がまだ無いなら true
+ */
 function isUncreatedKernelPath(text: string): boolean {
   const [top, kernel] = text.split("/");
   if (top !== "src" || kernel === undefined) return false;
   return !fs.existsSync(path.join(REPO_ROOT, top, kernel));
 }
 
-// パス参照の実在性を判定する。スキルは自身が同梱するファイル（`prompts/verify-arch.md` など）も
-// 同じ表記で参照するため、リポジトリルート相対に加えて参照元ファイルのディレクトリ相対でも解決する。
+/**
+ * パス参照が実在するか。
+ *
+ * @remarks
+ * スキルは自身が同梱するファイル（`prompts/verify-arch.md` など）も同じ表記で参照するため、
+ * リポジトリルート相対に加えて参照元ファイルのディレクトリ相対でも解決する。
+ *
+ * @param candidate - 参照されたパス
+ * @param fromDir - 参照元ファイルのディレクトリ（リポジトリ相対）
+ * @returns 展開した候補のどれかが実在するなら true
+ */
 function repoPathExists(candidate: string, fromDir: string): boolean {
   const bases = [REPO_ROOT, path.join(REPO_ROOT, fromDir)];
   return expandBraces(candidate).some((text) => {
@@ -476,8 +614,15 @@ function repoPathExists(candidate: string, fromDir: string): boolean {
 // 取りこぼすと、その行のリンクだけ実在検査を素通りする。
 const MD_LINK_RE = /\[[^\]]*\]\(\s*([^()\s]+)(?:\s+"[^"]*")?\s*\)/g;
 
-// リンクターゲットのうち、リポジトリ内のファイルとして解決できるものだけを取り出す。
-// ページ内アンカー・スキーム付き URL・プロトコル相対 URL・プレースホルダ入りは実パスに解決できない。
+/**
+ * リンクターゲットのうち、リポジトリ内のファイルとして解決できるものだけを取り出す。
+ *
+ * @remarks
+ * ページ内アンカー・スキーム付き URL・プロトコル相対 URL・プレースホルダ入りは実パスに解決できない。
+ *
+ * @param target - リンクの宛先
+ * @returns フラグメントを除いたパス。解決できない宛先なら null
+ */
 function asLinkPath(target: string): string | null {
   if (target.startsWith("#")) return null;
   if (target.startsWith("//")) return null;
@@ -491,10 +636,18 @@ function asLinkPath(target: string): string | null {
   return withoutFragment === "" ? null : withoutFragment;
 }
 
-// リンク先の実在性を判定する。相対リンクの基準は参照元ファイルのディレクトリ、`/` 始まりは
-// リポジトリルート（GitHub の解決規則）。パス参照と違ってルート相対でも解決を試すことはしない
-// ── リンクは表示時に実際に辿られるため、解決規則から外れた当たりを実在と見なすと壊れたリンクを通す。
-// 解決結果がリポジトリルートの外へ出た場合も false を返す。索引の外にあるものは実在を主張できない。
+/**
+ * リンク先が実在するか。
+ *
+ * @remarks
+ * 相対リンクの基準は参照元ファイルのディレクトリ、`/` 始まりはリポジトリルート（GitHub の解決規則）。
+ * パス参照と違ってルート相対でも解決を試すことはしない ── リンクは表示時に実際に辿られるため、
+ * 解決規則から外れた当たりを実在と見なすと壊れたリンクを通す。
+ *
+ * @param target - リンクの宛先（フラグメントを除いたもの）
+ * @param fromDir - 参照元ファイルのディレクトリ（リポジトリ相対）
+ * @returns 実在するなら true。解決結果がリポジトリルートの外へ出た場合は false
+ */
 function linkPathExists(target: string, fromDir: string): boolean {
   const abs = target.startsWith("/")
     ? path.join(REPO_ROOT, target)
@@ -515,8 +668,16 @@ function linkPathExists(target: string, fromDir: string): boolean {
 // 検査している行の位置。報告に使うファイルと行番号、相対参照を解決する基準ディレクトリ。
 type Site = { file: string; lineNo: number; fromDir: string };
 
-// Markdown リンクの宛先は実在するか。コードスパンを除いた本文を見る —— コードスパンの中のリンクは
-// リンク記法そのものの例示であり、実在するファイルを指す主張ではない。
+/**
+ * Markdown リンクの宛先が実在するかを検査する。
+ *
+ * @remarks
+ * コードスパンを除いた本文を見る —— コードスパンの中のリンクはリンク記法そのものの例示であり、
+ * 実在するファイルを指す主張ではない。
+ *
+ * @param site - 検査している行の位置
+ * @param withoutCode - コードスパンを除いた行
+ */
 function checkLinkReferences(site: Site, withoutCode: string): void {
   for (const [, href] of withoutCode.matchAll(MD_LINK_RE)) {
     if (href === undefined) continue;
@@ -527,7 +688,12 @@ function checkLinkReferences(site: Site, withoutCode: string): void {
   }
 }
 
-// インラインコードの `make ...` が指すターゲットは実在するか。
+/**
+ * インラインコードの `make ...` が指すターゲットが実在するかを検査する。
+ *
+ * @param site - 検査している行の位置
+ * @param span - コードスパンの中身
+ */
 function checkMakeReferences(site: Site, span: string): void {
   for (const target of extractMakeTargets(span)) {
     if (isTooComplex(target)) {
@@ -550,7 +716,12 @@ function checkMakeReferences(site: Site, span: string): void {
   }
 }
 
-// ディレクトリを伴わない設定ファイル名（`mise.toml` など）は実在するか。
+/**
+ * ディレクトリを伴わない設定ファイル名（`mise.toml` など）が実在するかを検査する。
+ *
+ * @param site - 検査している行の位置
+ * @param span - コードスパンの中身
+ */
 function checkConfigFileReference(site: Site, span: string): void {
   if (CONFIG_FILE_RE.test(span) && !isTooComplex(span) && !configFileExists(span)) {
     report(
@@ -562,7 +733,15 @@ function checkConfigFileReference(site: Site, span: string): void {
   }
 }
 
-// インラインコードのパス参照は実在するか。パスとして読めないものは設定ファイル名として見る。
+/**
+ * インラインコードのパス参照が実在するかを検査する。
+ *
+ * @remarks
+ * パスとして読めないものは設定ファイル名として見る。
+ *
+ * @param site - 検査している行の位置
+ * @param span - コードスパンの中身
+ */
 function checkPathReference(site: Site, span: string): void {
   const repoPath = asRepoPath(span);
   if (repoPath === null) {
@@ -583,8 +762,15 @@ function checkPathReference(site: Site, span: string): void {
   }
 }
 
-// 1 行が持つ参照をすべて検査する。抑止ディレクティブ付きの行は見ず、上限を超えた行は
-// 検査できないこと自体を違反として報告する。
+/**
+ * 1 行が持つ参照をすべて検査する。
+ *
+ * @remarks
+ * 抑止ディレクティブ付きの行は見ず、上限を超えた行は検査できないこと自体を違反として報告する。
+ *
+ * @param site - 検査している行の位置
+ * @param line - 検査する行
+ */
 function checkLineReferences(site: Site, line: string): void {
   if (line.includes(IGNORE_DIRECTIVE)) return;
   if (line.length > MAX_LINE_LENGTH) {
@@ -604,10 +790,16 @@ function checkLineReferences(site: Site, line: string): void {
   }
 }
 
-// `.claude/**` の Markdown 本文が参照する make ターゲット / ファイルパス / リンク先の実在性を検査する。
-// frontmatter も対象にする。`description` はスキル選択時にモデルへ渡る要約であり、本文と同じだけ腐る。
-// 抑止ディレクティブ（HTML コメント）は YAML スカラの中では機能しないため、frontmatter で誤検知が
-// 出た場合は記述側を直して回避する。
+/**
+ * `.claude/**` の Markdown 本文が参照する make ターゲット / ファイルパス / リンク先の実在性を検査する。
+ *
+ * @remarks
+ * frontmatter も対象にする。`description` はスキル選択時にモデルへ渡る要約であり、本文と同じだけ腐る。
+ * 抑止ディレクティブ（HTML コメント）は YAML スカラの中では機能しないため、frontmatter で誤検知が
+ * 出た場合は記述側を直して回避する。
+ *
+ * @param rel - 検査するファイルのリポジトリ相対パス
+ */
 function checkReferences(rel: string): void {
   const content = readFile(rel);
   const fromDir = path.dirname(rel);
@@ -626,7 +818,7 @@ function collectClaudeMarkdown(): string[] {
   /**
    * 対象ディレクトリ内の Markdown を収集する。
    *
-   * @param dir 走査するディレクトリ。
+   * @param dir - 走査するディレクトリ。
    */
   const walk = (dir: string) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -720,9 +912,9 @@ checkTranslationPair(
   "エージェントが読み込むのは canonical 側だけです",
 );
 
-// それ以外の対訳は、追跡されている `*.ja.md` のうち兄弟の canonical を持つものすべて。対訳が
-// canonical から遅れたことを検出する機構は、このペア検査のほかに無い。ここは**在る組**の構造だけを
-// 見て、canonical が対訳を持つかどうかは見ない（対訳を必須にするのはスキル定義と `AGENTS.md` だけ）。
+// それ以外の対訳は、追跡されている `*.ja.md` のうち兄弟の canonical を持つものすべて。ここは
+// **在る組**の構造だけを見て、canonical が対訳を持つかどうかは見ない（対訳を必須にするのはスキル定義と
+// `AGENTS.md` だけ）。
 const pairedTranslations = new Set([
   ...skillDirs.map((name) => path.join(SKILLS_DIR, name, "SKILL.ja.md")),
   "AGENTS.ja.md",
