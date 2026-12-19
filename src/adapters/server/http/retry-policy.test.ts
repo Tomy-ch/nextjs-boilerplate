@@ -97,6 +97,22 @@ describe("retryAfterDelayMs", () => {
     expect(retryAfterDelayMs("-1", 0)).toBeNull();
   });
 
+  it("空の値を指示なしとする", () => {
+    expect(retryAfterDelayMs("", 0)).toBeNull();
+  });
+
+  it("空白だけの値を指示なしとする", () => {
+    expect(retryAfterDelayMs("   ", 0)).toBeNull();
+  });
+
+  it.each(["1.5", "0x10", "+5", "1e3"])("数字だけでない秒数 %s を指示なしとする", (header) => {
+    expect(retryAfterDelayMs(header, 0)).toBeNull();
+  });
+
+  it("曜日名で始まっても日時として読めない値を指示なしとする", () => {
+    expect(retryAfterDelayMs("Fri, never", 0)).toBeNull();
+  });
+
   it("過去の日時を待ち時間 0 にする", () => {
     const now = Date.parse("2026-08-07T00:00:10.000Z");
 
