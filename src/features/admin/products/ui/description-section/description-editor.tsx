@@ -10,8 +10,7 @@ import { useLatched } from "@/components/use-latched";
  *
  * @remarks
  * 静的に import すると、editor 一式（ProseMirror と拡張）が商品フォーム 2 画面の**最初の読み込み**
- * に乗ります。同梱サンプルの実測で gzip 約 190 KB、この 2 画面で最も大きな一塊です。量は
- * `bundle-budget` の「遅延 JS」の列に出ます。
+ * に乗ります。量は `bundle-budget` の「遅延 JS」の列に出ます。
  *
  * **`ssr: false` で読みます。** 編集面は開いた時点の内容からしか組み立てられず、server で描いても
  * hydration でもう一度読むことになるため、初期の描画から外しても失うものがありません。

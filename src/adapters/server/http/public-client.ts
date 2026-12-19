@@ -12,7 +12,7 @@ let client: PublicHttpClient | undefined;
  *
  * @remarks
  * 1 つに寄せる理由（retry budget と circuit breaker の状態）は [adapters](../../README.md) の
- * 「リクエストをまたいで残すのは `use cache` の側」が持ちます。
+ * "`use cache` is what persists across requests" が持ちます。
  *
  * **このモジュールが作れるのは公開の client だけです。** それが、`use cache` を持つモジュールがここを
  * 経由できる理由そのものです —— 直に引けるモジュールは user-scoped な client も組める状態にあり、

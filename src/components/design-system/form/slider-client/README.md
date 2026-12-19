@@ -20,7 +20,7 @@ When choosing a single value is enough, use `SliderNative`, which goes into a na
 
 ## Responsibility Boundaries
 
-In the SSR-first selection it is the exception to `◎`. The default is `SliderNative`; choose this one when **multiple thumbs**, which the catalog lists as a condition for a client island, or complex value synchronization are needed. It needs hydration and cannot be rendered directly from a Server Component. Holding and committing the value, reflecting it in `searchParams`, and submission belong to the caller.
+In the SSR-first selection it is the exception to `◎`. The default is `SliderNative`; choose this one when **multiple thumbs**, which the catalog lists as a condition for a client island, or complex value synchronization are needed. It needs hydration. Holding and committing the value, reflecting it in `searchParams`, and submission belong to the caller.
 
 Passing `value` makes it a controlled component and `defaultValue` an uncontrolled one. When both are omitted, it places one thumb with `min` as its initial value. The number of thumbs matches the number of values.
 

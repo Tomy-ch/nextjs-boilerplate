@@ -8,7 +8,7 @@ Conveys the loading / empty / error / success display states consistently.
 
 | Component | Role |
 | --- | --- |
-| `FeedbackState` | A view-state component that displays the heading, description and auxiliary actions for `loading`, `empty`, `error` and `success`. |
+| `FeedbackState` | A view-state component that displays the heading and description for `loading`, `empty`, `error` and `success`. Auxiliary actions are composed by the caller before or after it. |
 
 ## Use Cases
 
@@ -22,4 +22,4 @@ It is a component that handles the state of a region or the whole screen. Use `S
 
 ## Storybook and Tests
 
-Storybook checks each state and the auxiliary actions; tests check the display for each state and a11y.
+Storybook checks each state; tests check the display for each state and a11y.

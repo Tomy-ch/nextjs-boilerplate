@@ -32,7 +32,7 @@
 
 ## 責務境界
 
-SSR first の選定では `△` に当たります。デフォルトは通常の link / button と可視の menu であり、右クリックからの加速が必要になった場合にこの client island を選びます。開閉と focus 管理のため hydration が必要で、Server Component からは直接 render できません。項目の内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
+SSR first の選定では `△` に当たります。デフォルトは通常の link / button と可視の menu であり、右クリックからの加速が必要になった場合にこの client island を選びます。開閉と focus 管理のため hydration が必要です。項目の内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
 
 **この menu にしか無い操作を置いてはいけません。** 開く手段は pointer の副ボタン・touch の長押し・keyboard の Context Menu キー（Shift+F10）だけで、画面上に trigger が現れません。存在に気付く手掛かりが無く、`ContextMenuTrigger` が focus を受け取らないため、領域内に focus 可能な要素が無ければ keyboard からは開けません。同じ操作へ到達できる可視の導線を feature 側に必ず用意します。行ごとの操作なら `RowActions`、trigger を伴う menu なら `DropdownMenu` がその役割を担います。
 

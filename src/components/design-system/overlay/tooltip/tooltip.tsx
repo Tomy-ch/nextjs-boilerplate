@@ -14,11 +14,10 @@ import { cn } from "@/components/cn";
  * 共有する tooltip の間では、一つ開いた後に別の trigger へ移ると遅延を挟まず切り替わる。
  * Provider を分けるとこの連続性が失われる。
  *
- * hydration が必要な client island であり、Server Component からは直接 render できない。
+ * hydration が必要な client island である。
  *
- * @param props - Radix `Tooltip.Provider` の props。`delayDuration` は hover から表示までの
- *   待ち時間（ミリ秒、既定は `0`）、`skipDelayDuration` は連続表示で遅延を省く猶予、
- *   `disableHoverableContent` は内容の上へ pointer を移せなくする指定。
+ * `delayDuration` は hover から表示までの待ち時間（ミリ秒、既定は `0`）、`skipDelayDuration` は連続
+ * 表示で遅延を省く猶予、`disableHoverableContent` は内容の上へ pointer を移せなくする指定。
  *
  * @see Storybook `Overlay/Tooltip`
  */
@@ -40,15 +39,15 @@ function TooltipProvider({
  *
  * @remarks
  * `TooltipProvider` の配下でのみ使える。表示位置の計算・遅延・Escape の interaction を browser 側で
- * 行うため hydration が必要で、Server Component からは直接 render できない。内容自体に client
- * runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡す。
+ * 行うため hydration が必要である。内容自体に client runtime が要らない場合は、Server Component で
+ * 組み立てた要素を `children` として渡す。
  *
  * tooltip は pointer hover と keyboard focus でしか開かないため、touch 環境では到達できない。
  * 操作や判断に不可欠な情報は tooltip だけに置かず、常時表示または明示的な導線を feature 側にも
  * 用意する。
  *
- * @param props - Radix `Tooltip.Root` の props。`open` / `defaultOpen` / `onOpenChange` で開閉を
- *   制御でき、省略時は trigger の hover と focus だけで開閉する。
+ * `open` / `defaultOpen` / `onOpenChange` で開閉を制御でき、省略時は trigger の hover と focus だけ
+ * で開閉する。
  *
  * @see Storybook `Overlay/Tooltip`
  */
@@ -67,8 +66,6 @@ function Tooltip({ ...props }: ComponentProps<typeof TooltipPrimitive.Root>) {
  * `aria-describedby` で結び付く**説明**であり、名前にはならない。icon だけの trigger には
  * `aria-label` か視覚的に隠したテキストを添える。名前が tooltip の内容と重複する場合でも、
  * 閉じている間に名前を失うより重複させるほうがよい。
- *
- * @param props - Radix `Tooltip.Trigger` の props。
  *
  * @see Storybook `Overlay/Tooltip`
  */
@@ -92,8 +89,7 @@ function TooltipTrigger({ ...props }: ComponentProps<typeof TooltipPrimitive.Tri
  * `sideOffset` の既定は `0` である。viewport に収まらない場合は Radix が
  * 自動で反転・調整するため、feature 側で座標を計算しない。
  *
- * @param props - Radix `Tooltip.Content` の props。`className` は既定の見た目へ追加・上書き
- *   できる。
+ * `className` は既定の見た目へ追加・上書きできる。
  *
  * @see Storybook `Overlay/Tooltip`
  */

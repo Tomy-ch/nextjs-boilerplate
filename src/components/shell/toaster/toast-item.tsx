@@ -48,8 +48,6 @@ const NO_DRAG = { x: 0, y: 0 };
  * 積み方と配置は領域側の責務であり、この component は自分が置かれた向き（`position`）を、
  * 払いのける向きの決定にだけ使う。
  *
- * @param props - 表示する通知と、積まれた隅、閉じたときの通知先、計時を止めるかどうか。
- *
  * @see Storybook `Feedback/Toaster`
  */
 export function ToastItem({
@@ -94,8 +92,6 @@ export function ToastItem({
       const now = Date.now();
       const elapsed = now - measuredAt;
       measuredAt = now;
-      // 読もうとしている間・掴んでいる間・タブが背面にある間は、誰も読み終えていないか
-      // 誰も見ていない。経過を計上せず表示時間を保つ。
       if (document.hidden || pausedRef.current || startRef.current !== null) return;
       remainingRef.current = Math.max(0, remainingRef.current - elapsed);
       setRemaining(remainingRef.current);
@@ -143,9 +139,7 @@ export function ToastItem({
   const dragging = drag.x !== 0 || drag.y !== 0;
 
   return (
-    // 通知は任意のページ内容の上へ重なるため、面は不透明でなければならない。variant の
-    // `warning` / `destructive` は文脈内の Alert 向けに 10% の色を敷くだけなので、
-    // 下地をここで与える。
+    // 面は不透明にする（理由は同層 README「Responsibility Boundaries」）
     <div
       className="pointer-events-auto touch-none rounded-lg bg-background shadow-lg"
       data-slot="toast"

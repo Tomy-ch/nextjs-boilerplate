@@ -15,8 +15,6 @@ import { CouponChoice, CouponChoices } from "../coupon-choices/coupon-choices";
 import { PlaceOrderStateProvider } from "../place-order-state/place-order-state";
 import { OrderSummary } from "./order-summary";
 
-/** 画面が組み立てた鍵の代わり。カタログでは確定を実行しないため、値そのものに意味はない。 */
-
 function firstCouponName(): string {
   const coupon = CART_COUPONS[0];
   if (coupon === undefined) throw new Error("クーポンの候補が無い");
@@ -25,9 +23,7 @@ function firstCouponName(): string {
 }
 
 /**
- * 送信の状態は画面が 1 つだけ持つ。実画面と同じ位置に置かないと、確定の姿が器を持たない。
- * クーポンの選択も同じ器が持つ。候補は `parameters.coupons` で story ごとに渡し、あるときは選ぶ欄を
- * 並べて見込みの行を出せるようにする。
+ * 候補は `parameters.coupons` で story ごとに渡し、あるときは選ぶ欄を並べて見込みの行を出せるようにする。
  */
 function withPlaceOrderState(
   Story: () => ReactElement,

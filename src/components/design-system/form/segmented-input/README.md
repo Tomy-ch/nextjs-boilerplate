@@ -26,7 +26,7 @@ Takes a fixed-length code in a form split into individual characters.
 
 ## Responsibility Boundaries
 
-In the SSR-first selection it is `○`. It is a client island that needs hydration for focus movement between characters and tracking the input position, and cannot be rendered directly from a Server Component.
+In the SSR-first selection it is `○`. It is a client island that needs hydration for focus movement between characters and tracking the input position.
 
 **Do not use it when the per-character display is not needed.** Giving `Input` an `inputMode` and a suitable `autoComplete` is enough, and needs no client runtime either. This component is needed when you **want to show how far the user has entered in the shape of the characters**.
 

@@ -13,13 +13,7 @@ import { formatNumber } from "@/model/number";
 
 import type { AdminCampaignRow } from "../../row";
 
-/**
- * 狭い段で伏せる列に付ける class。
- *
- * @remarks
- * 狭い段で残すのは **どれか（コード）・いまどうか（状態）・いくつ残っているか（残り枚数）・
- * 何ができるか（操作）** の 4 つです。
- */
+/** 狭い段で伏せる列に付ける class。 */
 const MEDIUM_UP = "hidden md:table-cell";
 
 /**
@@ -56,9 +50,6 @@ function rowKey(item: AdminCampaignRow): string {
 
 /**
  * 残り枚数の欄。
- *
- * @remarks
- * **配りきった行は色だけで伝えません。** 「上限到達」の語を添え、色はそれを強めるだけです。
  *
  * @param item - 対象の行
  * @returns 残り枚数と総枚数
@@ -159,7 +150,6 @@ function toColumns(
     {
       ...rowActionsColumn<AdminCampaignRow>({
         triggerLabel: (item) => `${item.code} の操作`,
-        // 空を返すと `RowActionsMenu` が trigger ごと描かない。
         actions: (item) =>
           item.suspendedAt !== null
             ? []
@@ -190,8 +180,7 @@ function toColumns(
  * 結果は一覧の外側に居ます（[`SuspendableCampaignList`](../suspendable-list/suspendable-list.tsx)）。
  * 行が知っているのは「このキャンペーンに対して停止が選ばれた」ことだけです。
  *
- * **状態の色は行が持ち込みます**（`../../status-tone.ts`）。色は状態名に重ねているだけで、色だけで
- * 区別させません。
+ * **状態の色は行が持ち込みます**（`../../status-tone.ts`）。
  *
  * @param props - {@link AdminCampaignTableProps} を参照。
  * @see Storybook `Features/Admin/Campaigns/List/Table`

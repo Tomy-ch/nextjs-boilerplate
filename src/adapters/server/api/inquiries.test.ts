@@ -88,7 +88,6 @@ describe("getMyInquiryHistory", () => {
   });
 
   it("契約が項目ごと省いた応答も、同じ形へ写す", async () => {
-    // `inquiryId` / `nextAfterSequence` は nullable であり、載らないこともある。
     serveJson(MY_MESSAGES_URL, { messages: [], streamCursor: 0 });
 
     await expect(getMyInquiryHistory()).resolves.toEqual({

@@ -22,6 +22,7 @@ import { collectFailures, formatStoryIDs, formatTable } from "./report.js";
 const USAGE =
   "usage: vrt <table|ids|orphans|missing <report.json>|inputs|gate <file...>|clear-stories>";
 
+/** 引数のサブコマンドを実行する。 */
 function main(): void {
   const [command, file, ...rest] = process.argv.slice(2);
 
@@ -85,6 +86,12 @@ function clearStories(): void {
   console.log(`🧹 story の区画を ${removed.length} 件消しました。撮り直しが書き直します。`);
 }
 
+/**
+ * レポートを読んで食い違った story を取り出す。読めなければ終了する。
+ *
+ * @param file - JSON レポートのパス
+ * @returns 食い違った story
+ */
 function failures(file: string | undefined): ReturnType<typeof collectFailures> {
   if (!file) fail(USAGE);
   try {
@@ -94,10 +101,21 @@ function failures(file: string | undefined): ReturnType<typeof collectFailures> 
   }
 }
 
+/**
+ * 記録したハッシュを読む。
+ *
+ * @param file - 記録した値のファイル
+ * @returns 中身。ファイルが無ければ null
+ */
 function recordedOf(file: string): string | null {
   return existsSync(file) ? readFileSync(file, "utf8") : null;
 }
 
+/**
+ * 現在の入力のハッシュを算出する。読めなければ終了する。
+ *
+ * @returns ハッシュ
+ */
 function currentHash(): string {
   try {
     return renderInputsHash(process.cwd(), collectRenderInputs(process.cwd()));
@@ -106,6 +124,11 @@ function currentHash(): string {
   }
 }
 
+/**
+ * 失敗を出して終了コード 1 で終える。
+ *
+ * @param message - 出す文言
+ */
 function fail(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(1);

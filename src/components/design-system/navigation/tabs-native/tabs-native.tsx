@@ -21,8 +21,7 @@ import { cn } from "@/components/cn";
  *
  * パネルに相当する要素は持たない。表示内容は遷移先のページがそのまま描画する。
  *
- * @param props - native `nav` 属性。同じ画面に複数の navigation を置くため、`aria-label` で
- *   何の切り替えかを必ず示す。
+ * 同じ画面に複数の navigation を置くため、`aria-label` で何の切り替えかを必ず示す。
  *
  * @see Storybook `Navigation/TabsNative`
  */
@@ -36,7 +35,6 @@ export function TabsNative({ className, ...props }: ComponentProps<"nav">) {
  * @remarks
  * 項目数を支援技術へ伝えるため `ul` として並べる。子には `TabsNativeLink` だけを置く。
  *
- * @param props - native `ul` 属性。
  * @see Storybook `Navigation/TabsNative`
  */
 export function TabsNativeList({ className, ...props }: ComponentProps<"ul">) {
@@ -67,10 +65,9 @@ export type TabsNativeLinkProps = ComponentProps<typeof Link> & {
  * 組み立てる。現在の `searchParams` を引き継ぐ責務は持たないため、絞り込みなどを保ったまま
  * 切り替える場合は既存の query を含めた URL を渡す。
  *
- * 現在の観点には `isActive` を指定する。`aria-current="page"` が付いて支援技術へ現在地が伝わり、
- * 同時に下線と文字色で視覚的にも区別される。色だけに頼らないよう、選択中は下線を併せて示す。
+ * 現在の観点には `isActive` を指定する。`aria-current="page"` が付いて支援技術へ現在地が伝わる。
+ * 視覚的には色だけに頼らないよう、下線も併せて示す。
  *
- * @param props - `next/link` の props と `isActive`。
  * @see Storybook `Navigation/TabsNative`
  */
 export function TabsNativeLink({ className, isActive = false, ...props }: TabsNativeLinkProps) {

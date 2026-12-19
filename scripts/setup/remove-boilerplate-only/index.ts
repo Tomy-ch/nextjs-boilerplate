@@ -23,6 +23,7 @@ import {
 import { ORPHANED_ACTIONS } from "./pins.js";
 import { isStripTarget } from "./strip-target.js";
 
+/** 使い方を標準出力へ出す。 */
 function printUsage(): void {
   console.log(
     [
@@ -36,6 +37,11 @@ function printUsage(): void {
   );
 }
 
+/**
+ * マーカーを剥がし、孤児になる pin と宛先の宣言を落としてから、道具自身を消す。
+ *
+ * @param dryRun - 真なら書き換えず、対象だけを表示する
+ */
 function run(dryRun: boolean): void {
   const scanned = listFilesRecursive(ROOT_DIR, { excludedDirectories: EXCLUDED_DIRECTORIES })
     .map((filePath) => toRelativePath(filePath).split(path.sep).join("/"))
@@ -63,16 +69,12 @@ function run(dryRun: boolean): void {
     }
   }
 
-  // 消える workflow だけが使っていた pin は、消した時点で孤児になる。孤児のエントリは
-  // `make actions-pin-check` が落とすので、剥がした人の手元で初めて赤くなる。ここで一緒に落とす。
   const prunedPins = updateFile(
     ACTIONS_PIN_LOCK_FILE,
     (content) => dropOrphanedPins(content, ORPHANED_ACTIONS),
     dryRun,
   );
 
-  // 同じ形が egress の宣言にもある。消えた workflow のための宣言は、そのまま残すと
-  // `make egress-check` が孤児として落とす。
   const prunedDeclarations = updateFile(
     EGRESS_DECLARATION_FILE,
     (content) => dropOrphanedDeclarations(content, ORPHANED_WORKFLOWS),
@@ -111,6 +113,9 @@ function run(dryRun: boolean): void {
   }
 }
 
+/**
+ * 引数を読み、使い方の表示か剥がしへ振り分ける。
+ */
 /* istanbul ignore next -- CLI entry。起動経路は make setup-remove-boilerplate-only が実地で通す。 */
 function main(): void {
   const options = parseCommonFlags(process.argv.slice(2));

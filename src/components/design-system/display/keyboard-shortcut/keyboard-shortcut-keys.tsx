@@ -49,7 +49,7 @@ function useShortcutPlatform(): ShortcutPlatform {
 
 /** {@link KeyboardShortcutKeys} の props。 */
 export type KeyboardShortcutKeysProps = Omit<ComponentProps<typeof KbdGroup>, "children"> & {
-  /** 押す順に並べたキー。修飾キーは {@link SHORTCUT_MODIFIER} の値で渡す。 */
+  /** 押す順に並べたキー。修飾キーは `SHORTCUT_MODIFIER`（`keyboard-shortcut.definition`）の値で渡す。 */
   keys: readonly string[];
   /** 表記を固定するプラットフォーム。省略すると閲覧環境から決める。 */
   platform?: ShortcutPlatform;
@@ -60,7 +60,7 @@ export type KeyboardShortcutKeysProps = Omit<ComponentProps<typeof KbdGroup>, "c
  *
  * @remarks
  * `mod` などの修飾キーは Apple で `⌘`、それ以外で `Ctrl` と表記が変わる。判定に閲覧環境の情報が
- * 要るため hydration が必要で、Server Component から直接 render できない。
+ * 要るため hydration が必要である。
  *
  * **hydration までは Apple 以外の表記で描画する。** Apple 環境では hydration 後に `Ctrl` から
  * `⌘` へ切り替わる。表記を固定したい場合は `platform` を渡す。
@@ -76,8 +76,6 @@ export type KeyboardShortcutKeysProps = Omit<ComponentProps<typeof KbdGroup>, "c
  * ```tsx
  * <KeyboardShortcutKeys keys={[SHORTCUT_MODIFIER.MOD, "K"]} />
  * ```
- *
- * @param props - `KbdGroup` の props から `children` を除いたものと、以下の表示用 props。
  *
  * @see Storybook `Display/KeyboardShortcut`
  */

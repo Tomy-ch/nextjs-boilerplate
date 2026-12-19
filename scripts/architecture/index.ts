@@ -13,6 +13,9 @@ import { decideOutcome, type ReadmeSource, scanAction } from "./readme-scan";
  *
  * 走査するのは `src/` だけです。カーネルの外に居る要素（`mocks`）はこの検査の対象外で、その依存は
  * 別の場所が持ちます。
+ *
+ * @param directory - 走査を始めるディレクトリ（リポジトリルート相対）
+ * @returns 見つけた README のパスと本文
  */
 function readReadmes(directory: string): ReadmeSource[] {
   const found: ReadmeSource[] = [];

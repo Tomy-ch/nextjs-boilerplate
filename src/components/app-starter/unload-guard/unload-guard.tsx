@@ -21,7 +21,7 @@ export type UnloadGuardProps = {
  *
  * **アプリ内の遷移は抑止しない。** Next.js の App Router は client 側の遷移を止める API を
  * 持たないため、`Link` による遷移は `beforeunload` を発火させない。そこは `NavigationGuard` が
- * 扱う。browser の戻る / 進むはどちらでも塞げない。
+ * 扱う。アプリ内の戻る / 進む（同一 document 内の履歴移動）はどちらでも塞げない。
  *
  * 未保存かどうかの判定、保存処理、フォームの値は持たない。呼び出し元が `when` として渡す。
  *
@@ -29,8 +29,6 @@ export type UnloadGuardProps = {
  * ```tsx
  * <UnloadGuard when={isDirty} />
  * ```
- *
- * @param props - 離脱を確認するかどうか。
  *
  * @see Storybook `Navigation/UnloadGuard`
  */

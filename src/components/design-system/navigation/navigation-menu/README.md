@@ -30,7 +30,7 @@ The hierarchy down to the current location is handled by [`Breadcrumb`](../bread
 
 ## Responsibility Boundaries
 
-It is a client island that needs hydration for opening / closing, hover delay and focus movement. It cannot be rendered directly from a Server Component.
+It is a client island that needs hydration for opening / closing, hover delay and focus movement.
 
 It owns neither deciding the destinations, determining the current location, nor showing items by permission. To indicate the current location, pass `active` to `NavigationMenuLink`, which sets `aria-current="page"`.
 

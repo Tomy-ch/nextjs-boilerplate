@@ -84,7 +84,6 @@ describe("renderIssueBody", () => {
 
     expect(body).toContain("## 摩擦\n\nゲートを 2 回回した");
     expect(body).toContain("## 改善案\n\ncommit スキルへ寄せる");
-    // 埋まらなかった節は、空欄ではなく「該当なし」で出す。
     expect(body).toContain("## 根拠\n\n該当なし");
   });
 
@@ -135,7 +134,7 @@ describe("renderIssueBody", () => {
   });
 
   it("打刻の所見が無ければ、その旨を書く", () => {
-    // 段を飛ばさず順に閉じた窓。所見が 0 件のとき、節を空にせず「所見なし」と述べる。
+    // 段を飛ばさず順に閉じた窓。
     const body = bodyOf(
       windowOf({ openedAt: [0], commitAt: [60], reviewStartedAt: [120], closedAt: [180] }),
     );

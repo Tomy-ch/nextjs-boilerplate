@@ -13,6 +13,7 @@ const KEBAB_CASE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 /**
  * 名前が kebab-case でなければ、理由を述べた文言を返す。
  *
+ * @param name - 利用者が渡した名前
  * @returns 規約を満たすなら `null`。満たさないなら利用者へ見せる 1 行。
  */
 export function validateName(name: string): string | null {
@@ -30,8 +31,8 @@ export function validateName(name: string): string | null {
 /**
  * kebab-case の名前を PascalCase の識別子へ変換する。
  *
- * @example
- * `report-detail` → `ReportDetail`
+ * @param name - kebab-case の名前
+ * @returns PascalCase の識別子（`report-detail` なら `ReportDetail`）
  */
 export function toPascalCase(name: string): string {
   return name

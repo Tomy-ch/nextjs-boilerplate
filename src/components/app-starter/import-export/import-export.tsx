@@ -44,8 +44,6 @@ export type ImportSummaryProps = ComponentProps<"div"> & {
  *
  * 取り込みの実行、schema、変換処理は持たない。件数を呼び出し元が渡す。
  *
- * @param props - native `div` 属性と、取り込みの件数。
- *
  * @see Storybook `Status/ImportExport`
  */
 export function ImportSummary({
@@ -109,10 +107,7 @@ export type ImportErrorListProps = ComponentProps<"div"> & {
  *
  * 項目名は原因が特定の列にある場合だけ渡す。行全体が原因のとき（列数が合わない、など）は空にする。
  *
- * 件数を絞るのは呼び出し元の判断である。この部品は渡された行をすべて並べる。全件が多すぎる場合、
- * 何件目までを見せるかは取り込みの規模によって変わる。
- *
- * @param props - native `div` 属性と、取り込めなかった行。
+ * 件数を絞るのは呼び出し元の判断で、この部品は渡された行をすべて並べる。
  *
  * @see Storybook `Status/ImportExport`
  */
@@ -187,10 +182,8 @@ export type ExportButtonProps = Omit<ComponentProps<typeof Button>, "children"> 
  *
  * 生成そのもの、出力形式、ファイルの中身は持たない。状態と URL を呼び出し元が渡す。
  *
- * `href` の検証も持たない。同一オリジンかつ `http` / `https` であることは呼び出し元が保証する。
- * `javascript:` を渡すと押下時に実行されるため、生成 API の応答をそのまま流し込まない。
- *
- * @param props - `Button` の props（`children` を除く）と、生成の状態および受け取り先。
+ * `href` の検証も持たない。同一オリジンかつ `http` / `https` であることは呼び出し元が保証し、
+ * 生成 API の応答をそのまま流し込まない。
  *
  * @see Storybook `Status/ImportExport`
  */

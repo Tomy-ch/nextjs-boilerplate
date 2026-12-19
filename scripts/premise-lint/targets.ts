@@ -88,6 +88,10 @@ export const EXCLUDED_PATHS: Readonly<Record<string, string>> = {
  * @remarks
  * ミラーは canonical の兄弟に `<name>.ja.md` として置くので、宣言の側で対を列挙しません。
  * 列挙すると、ミラーを足した日に宣言の足し忘れが黙って走査の穴（または除外の穴）になります。
+ *
+ * @param declared - 宣言したパス
+ * @param relativePath - 判定するパス
+ * @returns 宣言が覆うなら true
  */
 function covers(declared: string, relativePath: string): boolean {
   if (relativePath === declared || relativePath.startsWith(`${declared}/`)) {
@@ -103,6 +107,8 @@ function covers(declared: string, relativePath: string): boolean {
  * @remarks
  * ディレクトリはミラーごと配下を辿るので起点を足さない。文書を 1 本だけ名指した場合は、
  * その兄弟を起点に加えないとミラーが辿られない。実在しない起点は入口が読み飛ばす。
+ *
+ * @returns 走査の起点となる相対パス
  */
 export function scanRoots(): readonly string[] {
   return SCANNED_PATHS.flatMap((scanned) => {
@@ -112,7 +118,12 @@ export function scanRoots(): readonly string[] {
   });
 }
 
-/** そのパスが走査の対象か。 */
+/**
+ * そのパスが走査の対象か。
+ *
+ * @param relativePath - リポジトリ根からの相対パス
+ * @returns 走査対象なら true
+ */
 export function isScanned(relativePath: string): boolean {
   if (!SCANNED_EXTENSIONS.some((extension) => relativePath.endsWith(extension))) {
     return false;

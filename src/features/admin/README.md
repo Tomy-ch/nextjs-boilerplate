@@ -398,6 +398,10 @@ Screens only receive Actions through props. **The `route` layout shell holds the
 placed at the same level as `page.tsx` corresponds one-to-one with the route's entry point**; judgment and
 assembly are held on the feature side (`products/parse-product-form.ts` and so on).
 
+**A screen never chooses its own submission target.** Every Action here checks the role through
+`adapters/server/auth`, which only the app layer may import (the `adapters-auth` area in `architecture.ts`), so the
+route hands the Action down.
+
 ## Test Perspectives
 
 - [ ] An actor with no role sees no path to the management surface

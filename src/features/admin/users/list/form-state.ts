@@ -14,9 +14,8 @@ export type WithdrawUserState = ActionState<{ readonly name: string }>;
  * 利用者を退会させる送信先。
  *
  * @remarks
- * **この画面は送信先を自分で決めません。** 役割の確認は `adapters/server/auth` の領分で、そこへ
- * 触れてよいのは app 層です（`architecture.ts` の `adapters-auth`）。したがって送信先は route が
- * 渡します。
+ * **この画面は送信先を自分で決めません。** route が渡します（理由は同 feature の
+ * [README](../../README.md) の Action Return Contract）。
  */
 export type WithdrawUserAction = (
   state: WithdrawUserState,

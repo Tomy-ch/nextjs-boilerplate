@@ -36,7 +36,6 @@ export const AdminProductEditPageContent = withScreenSpan(
       getProductStatuses(),
     ]);
 
-    // URL はここで解決する（`ProductSavedImage` は解決済みで受け取る契約）。
     const savedImages = product.imagePaths.flatMap((imagePath) => {
       const url = resolveMediaUrl(imagePath);
 

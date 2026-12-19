@@ -12,12 +12,7 @@ import {
   TableRow,
 } from "../../display/table/table";
 
-/**
- * {@link EditableTable} の props。
- *
- * @remarks
- * `action` / `method` など送信に関わる属性は native `form` のものがそのまま使える。
- */
+/** {@link EditableTable} の props。 */
 export type EditableTableProps = ComponentProps<"form"> & {
   /** table の中身。`EditableTableHeader` / `EditableTableBody` などを組み合わせて渡す。 */
   children: ReactNode;
@@ -35,7 +30,7 @@ export type EditableTableProps = ComponentProps<"form"> & {
  * 行の追加・削除は持たないため、feature が Server Action と `name` 設計を与える。
  *
  * 少数の値を直接編集する用途に使う。読み取り専用の一覧には `Table`、列定義から組み立てる場合は
- * `sugar/table/editable-data` の `EditableDataTable` を使う。
+ * `patterns/table/editable-data` の `EditableDataTable` を使う。
  *
  * @example
  * ```tsx
@@ -57,7 +52,6 @@ export type EditableTableProps = ComponentProps<"form"> & {
  * </EditableTable>
  * ```
  *
- * @param props - native `form` 属性と、表示用 props。
  * @see Storybook `Form/EditableTable`
  */
 export function EditableTable({

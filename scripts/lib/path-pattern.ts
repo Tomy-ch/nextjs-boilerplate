@@ -12,6 +12,10 @@
  *
  * 末尾が `**` のパターンは受け付けません。ファイル名で終わる宣言しか無く、受け付けると
  * 「ディレクトリにだけ当たる正規表現」が黙って作られます。
+ *
+ * @param glob - `**` と `*` だけの glob
+ * @returns パス全体に当てる正規表現
+ * @throws 末尾が `**` のとき
  */
 export function toPathPattern(glob: string): RegExp {
   const segments = glob.split("/");
@@ -28,7 +32,12 @@ export function toPathPattern(glob: string): RegExp {
   return new RegExp(`^${source}$`);
 }
 
-/** 1 段ぶんを正規表現へ直す。`*` だけが meta として生き、他は文字として照合される。 */
+/**
+ * 1 段ぶんを正規表現へ直す。`*` だけが meta として生き、他は文字として照合される。
+ *
+ * @param segment - glob の 1 段
+ * @returns 正規表現の断片
+ */
 function escapeSegment(segment: string): string {
   return segment.replace(/[.+^${}()|[\]\\]/g, String.raw`\$&`).replace(/\*/g, "[^/]*");
 }

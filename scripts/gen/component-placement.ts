@@ -28,6 +28,7 @@ export type PlacementResult =
  * オプション列から、component を置く層と見出しを決める。
  *
  * @param options - `<name>` より後ろの引数。`--as=<見出し>` は必須、`--layer=<層>` の既定は `design-system`。
+ * @returns 定まった配置か、利用者へ見せる 1 行
  */
 export function readComponentPlacement(options: readonly string[]): PlacementResult {
   const unknown = options.find(

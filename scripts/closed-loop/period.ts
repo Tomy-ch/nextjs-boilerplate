@@ -24,6 +24,13 @@ export type Period = {
   readonly to: number;
 };
 
+/**
+ * `YYYY-MM-DD` を、その日の始まり（日の境目に合わせた epoch 秒）へ直す。
+ *
+ * @param day - `YYYY-MM-DD` の日付
+ * @returns その日の始まりの epoch 秒
+ * @throws 形が `YYYY-MM-DD` でないとき、日付として解釈できないとき
+ */
 function parseDay(day: string): number {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
     throw new Error(`日付は YYYY-MM-DD で指定する: ${day}`);
@@ -38,6 +45,12 @@ function parseDay(day: string): number {
   return Math.floor(ms / 1000) - DAY_BOUNDARY_OFFSET_SEC;
 }
 
+/**
+ * ある時刻を含む日の始まりを返す。
+ *
+ * @param epochSec - 時刻（epoch 秒）
+ * @returns その日の始まりの epoch 秒
+ */
 function startOfDay(epochSec: number): number {
   const shifted = epochSec + DAY_BOUNDARY_OFFSET_SEC;
 
@@ -50,6 +63,8 @@ function startOfDay(epochSec: number): number {
  * @param from - `YYYY-MM-DD`。省略時は `to` を含めて 7 日ぶん遡った日
  * @param to - `YYYY-MM-DD`。省略時は `now` の日
  * @param now - 基準時刻（epoch 秒）。呼び出し側が渡すので、同じ入力は常に同じ期間になる
+ * @returns 両端を含む期間
+ * @throws 日付の形が読めないとき、`from` が `to` より後のとき
  */
 export function resolvePeriod(
   from: string | undefined,
@@ -99,6 +114,10 @@ export function toEpochSec(iso: string | null): number | undefined {
  * @remarks
  * 端の扱いを 1 箇所に集めています。同じ判定を呼び出し側が書き直すと、**等号の有無が食い違って
  * 週境界の窓が静かに落ちたり二重に数えられたり**します。
+ *
+ * @param at - 判定する時刻（epoch 秒）
+ * @param period - 期間
+ * @returns 期間に入れば真
  */
 export function withinPeriod(at: number, period: Period): boolean {
   return at >= period.from && at <= period.to;
@@ -111,6 +130,9 @@ export function withinPeriod(at: number, period: Period): boolean {
  * **境界と綴りは同じ側が持ちます。**日の境界を JST に取りながら綴りを UTC で出すと、
  * JST の朝に閉じた窓が前日の日付で並び、期間の端が 1 日ずれた形で表示されます ——
  * 期間そのものは正しいので、表示だけを見ても原因に辿り着けません。
+ *
+ * @param epoch - 時刻（epoch 秒）
+ * @returns `YYYY-MM-DD`
  */
 export function toDay(epoch: number): string {
   return new Date((epoch + DAY_BOUNDARY_OFFSET_SEC) * 1000).toISOString().slice(0, 10);

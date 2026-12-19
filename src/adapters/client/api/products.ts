@@ -20,11 +20,7 @@ export const PRODUCT_LIST_MAX_ITEMS = getProductsQueryFirstMax;
  * BFF が返す一覧 1 ページの形。
  *
  * @remarks
- * 契約から生成したスキーマではありません。この経路が受け取るのはバックエンドの応答ではなく、
- * `/api/products` が組み立てた表示用の形だからです。生成物を当てても、形が違うので通りません。
- *
- * それでも検証するのは、応答を検証せずに UI へ流さない原則が client 側の経路にも等しく
- * 効くためです。
+ * 契約から生成したスキーマではなく、`/api/products` が組み立てた表示用の形です（[adapters の README](../../README.md#browser-originated-fetch-endpoints)）。
  */
 const ProductListPagePayload = z.object({
   items: z.array(
@@ -41,24 +37,16 @@ const ProductListPagePayload = z.object({
   nextCursor: z.nullable(z.string()),
 });
 
-/**
- * BFF が返す件数の形。
- *
- * @remarks
- * 検証する理由は {@link ProductListPagePayload} と同じです。
- */
+/** BFF が返す件数の形。 */
 const ProductCountPayload = z.object({ count: z.int() });
 
 /**
  * 一覧の続きを取得する。
  *
- * @remarks
- * 同一オリジンの `/api/products` を {@link request} で叩くだけです。失敗の扱いと分類は
- * {@link request} の契約に従います。
- *
  * @param query - URL へ載せる検索条件。カーソルを含める
  * @param signal - 条件が変わった、または画面を離れたときに取得を打ち切る
  * @returns 一覧の次ページ
+ * @throws 取得できなかった、または応答が形に合わないとき。分類は {@link request} の契約に従う
  */
 export async function fetchProductListPage(
   query: URLSearchParams,
@@ -77,6 +65,7 @@ export async function fetchProductListPage(
  * @param query - URL へ載せる検索条件。読み進めた位置は含めない
  * @param signal - 条件が変わった、または画面を離れたときに取得を打ち切る
  * @returns 条件に一致する件数
+ * @throws 取得できなかった、または応答が形に合わないとき。分類は {@link request} の契約に従う
  */
 export async function fetchProductCount(
   query: URLSearchParams,

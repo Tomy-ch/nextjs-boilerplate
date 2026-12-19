@@ -72,7 +72,10 @@ nonce を使う道（[ADR 0055](../adr/0055-csp-security-headers.ja.md) の seam
 
 - `poweredByHeader: false` —— フレームワークとバージョンを名乗らない
 - `images.remotePatterns` —— `MEDIA_ORIGIN` の 1 host だけ。ワイルドカードを使わないのは、許した host が画像最適化の取りに行ける相手そのものだからである
-- `experimental.taint: true` —— レンダリング時の漏洩防御。後述「データの分類と置き場」
+- `experimental.taint: true` —— レンダリング時の漏洩防御。後述「データの分類と置き場」。
+  client へ配る React が experimental チャンネルへ変わり、呼び出しを 1 つも書かなくても全 route が gzip で数 KB
+  増える。それでも採るのは、実装が React 本体そのもので、本体側に利用を案内する資料があるためである。環境では
+  切り替えない —— dev だけ有効にすると、検証する React と配る React が食い違う
 
 ## データの分類と置き場
 

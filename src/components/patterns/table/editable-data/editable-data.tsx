@@ -37,7 +37,6 @@ export type EditableDataTableProps<Row> = Omit<EditableTableProps, "children"> &
  * 編集 cell を含む列定義を、native form と table へ展開する sugar。
  *
  * @typeParam Row - 1 行が表す値の型。
- * @param props - 列の定義と描画する行、および行を識別する key の取り方。
  *
  * @see Storybook `Sugar/Table/EditableData`
  */

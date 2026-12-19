@@ -29,7 +29,7 @@ For supplementary text that makes sense outside the input, use `FieldDescription
 
 ## Responsibility Boundaries
 
-In the SSR-first selection it is `△`. The default is to assemble `Input` / `Textarea` and `Label` / `Field` as Server Components; choose this component once it is settled that symbols or actions must fit **inside the input's frame**. `InputGroupAddon` delegates focus from where it was pressed to the control inside the frame, so it needs hydration and cannot be rendered directly from a Server Component. When the addon's content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
+In the SSR-first selection it is `△`. The default is to assemble `Input` / `Textarea` and `Label` / `Field` as Server Components; choose this component once it is settled that symbols or actions must fit **inside the input's frame**. `InputGroupAddon` delegates focus from where it was pressed to the control inside the frame, so it is a client island that needs hydration. When the addon's content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
 
 It holds no value state, validation, submission or error text. It only takes `aria-invalid` and changes the outer frame's display; the feature decides whether it is invalid.
 

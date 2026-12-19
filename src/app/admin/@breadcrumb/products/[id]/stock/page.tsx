@@ -16,6 +16,7 @@ export default function AdminProductStockBreadcrumb({
   );
 }
 
+/** 在庫補充画面の階層を、`params` を解いてから描く。 */
 async function AdminProductStockBreadcrumbData({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 

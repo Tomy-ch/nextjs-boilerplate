@@ -147,43 +147,15 @@ export const ENTRY_POINTS = [
  * `app` 層の element。置き場ではなく**ファイル名**が役割を決めるため、層ではなくファイルの分類で持つ。
  *
  * @remarks
- * `app` を 1 層に畳むと許可は全 element の和集合になり、`route.ts` が UI 部品や横断状態へ手を
- * 伸ばしても咎められません。thin proxy という原則が散文だけになります。
+ * 各 element が何を落とすかの理由は [README](src/app/README.md#import-limits-per-element) が持ちます。
  *
  * 境界検査の要素はディレクトリに対応するため（`RESTRICTED_AREAS` の注記）、同じディレクトリに
  * 居るファイルを名前で分けるには**層の許可を狭める禁止**として書きます。`forbidden` はそのための
  * 列で、層の許可より後に評価されます。
  *
- * - `app-route-handler`: 唯一の HTTP 口。バックエンドへの中継とその応答の組み立てだけを持つため、
- *   UI 部品・横断状態・設定と `observability`、そして feature の内側を落とします —— 計装の mount は
- *   `app-server-action` の名指しの例外で、HTTP 口が自分で span を立てる場面ではありません。
- *   **feature を指すなら `facade/` から**
- *   —— 送り先に要るのはルートの識別子だけで、それは所有する feature が `facade/` へ出しています。
- *   スライスの内側まで開けると、業務ロジックがここへ降りてくる経路になります。受け口の本体を隣の
- *   モジュールへ薄く出す形（`app` 内の相互参照）は残ります
- *
- * - `app-server-action`: `"use server"` の変更口。action id を知る者は任意の route から呼べるため、
- *   **主体の断言をここで行う**公開の口です。持てるのは `adapters/server` と feature、`model` /
- *   `errors` / `logging` だけなので、UI 部品・横断状態と `observability` を落とします —— 計装の
- *   mount は `route-segment` の名指しの例外であって、変更の口が span を立てる場所ではありません。
- *   **`config` は落としていません**: 禁じているのは server config の直読で、`actions.ts` が読んで
- *   いるのは `NEXT_PUBLIC` の公開定数です。層の粒度ではその 2 つを分けられないため、区別は
- *   `arch-check` が `src/app/README.md#audit-criteria`の行で拾います（[traceability](docs/traceability.md)
- *   「機械が届かないと分かっているところ」）
- *
- * - `app-metadata`: クローラと共有先が読む配信物。`config`（外から見た origin・索引の可否）と
- *   `model`（保護している経路の宣言）を読み、要求時に一覧を辿る `sitemap.ts` だけが
- *   `adapters/server` と feature の `facade/` へ届きます。**「`sitemap.ts` だけ」は指針です** ——
- *   要素はここに並ぶファイル名の集合なので、その中の 1 つだけを分ける粒度が無く、`adapters` は
- *   5 つすべてで通ります。UI 部品と横断状態は持ちません ——
- *   描くのは絵 1 枚か文書 1 つで、画面ではないためです。判定を持つ `sitemap.ts` / `robots.ts` は
- *   `unit` で検証し、絵を返すだけの 3 つは判定を持たないので単体では回しません
- *   （`scripts/lib/untested-modules.ts`）
- *
- * `route-segment` はこの表に無く、`app` の粒度で検査されます。`observability` も `config` も、
- * 許されているのは計装の mount と、Next.js の規約が route segment に置くことを要求する値だけ
- * ですが、その限定は「何を import してよいか」ではなく「どう使ってよいか」なので、層の許可を削る
- * 形では表せません。残りは `arch-check` が `src/app/README.md#audit-criteria`の行で拾います。
+ * `app-server-action` は `config` を落としていません。禁じているのは server config の直読で、層の
+ * 粒度では `NEXT_PUBLIC` の公開定数と分けられないため、区別は `arch-check` が
+ * `src/app/README.md#audit-criteria` の行で拾います。
  *
  * `testRequirement` をここが持つのは、負う観点を決めるのが**置き場ではなく element** だからです。
  * ディレクトリから遡る README は、`api/` の外に置いた Route Handler へ届きません。対象のテストは
@@ -387,10 +359,10 @@ export const NODE_RUNTIME_ACCESS = [
 ] as const;
 
 /**
- * 外部 API を叩く client を組む kernel。
+ * 外部 API を叩く client を組む factory のファイルの置き場。
  *
  * @remarks
- * 取得の口の分類（`public` / `user-scoped`）を型として宣言するため、両方の綴りを持ちます。
+ * そのファイルは取得の口の分類（`public` / `user-scoped`）を型として宣言するため、両方の綴りを持ちます。
  * 口の分類を綴りで読む検査がこれを 1 段先の相手として数えると、公開の口を経由するだけの
  * モジュールまで user-scoped と取り違えます。検査が名指しで除けるように、置き場をここで
  * 宣言します。

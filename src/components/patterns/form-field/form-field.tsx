@@ -16,9 +16,7 @@ export type FormFieldProps = {
    * 入力欄を組み立てる。渡される属性をそのまま入力欄へ広げる。
    *
    * @remarks
-   * **受け取る形にしてあるのは、付け忘れを起こせなくするためです。** 呼び出し元に組ませると、
-   * `FormField` だけを使って属性を通さない画面が書けてしまいます。何を与えるかは
-   * `fieldControlAttributes` が 1 か所で決めます。
+   * 渡される属性は入力欄へそのまま広げる。
    */
   children: (control: FieldControlAttributes) => ReactNode;
   /** 入力欄の `id`。label の `htmlFor` が指し、誤りと補足の `id` もここから導く。 */
@@ -31,8 +29,8 @@ export type FormFieldProps = {
    * 入力の補足。誤りとは別に常時出す。
    *
    * @remarks
-   * 入力欄の `aria-describedby` が指せるよう `id` を付けて描画する。**指すのは呼び出し元**なので、
-   * ここへ渡した補足は `fieldControlAttributes` へも渡す。
+   * 入力欄の `aria-describedby` が指せるよう `id` を付けて描画する。指す側は children へ渡す属性に
+   * 含まれるので、呼び出し元は補足を二度渡さない。
    */
   description?: string;
   /** 空欄を受け付けない項目か。 */
@@ -43,19 +41,9 @@ export type FormFieldProps = {
  * 項目名・入力欄・補足・誤りを 1 つの組にまとめる外枠。
  *
  * @remarks
- * 入力欄そのものは受け取らず、children として差し込む。text / select / 独自の合成のいずれでも
- * 同じ外枠を使えるようにするためで、入力欄の種類ごとに外枠を作ると、誤りの位置も必須の印の
- * 位置も種類ごとにずれていく。
- *
- * **`id` を生成しない。** 同じフォームを 1 つの文書へ 2 度置いたときに重複するため、生成は
- * `useId()` を持てる呼び出し元が行う。ここは受け取った `id` から誤りと補足の `id` を導き、
- * label と入力欄へ配る。
- *
- * **入力欄の `aria-*` は、children へ渡して呼び出し元に広げてもらう。** 入力欄そのものは
- * 受け取らないので直接は触れないが、**何を与えるかはここが決める**（理由は
- * {@link FormFieldProps.children}）。
- *
- * 検証も、必須かどうかの判定も持たない。どちらも呼び出し元が検証スキーマから導いて渡す。
+ * 入力欄そのものは受け取らず、children として差し込む。`id` は生成せず、呼び出し元が
+ * `useId()` などで渡す。入力欄の `aria-*` は children へ渡すので、呼び出し元はそのまま広げる。
+ * 検証も必須かどうかの判定も持たず、どちらも呼び出し元が渡す。
  *
  * @example
  * ```tsx
@@ -63,8 +51,6 @@ export type FormFieldProps = {
  *   {(control) => <Input {...control} {...register("lastName")} />}
  * </FormField>
  * ```
- *
- * @param props - 項目の名前と入力欄の組み立て方、補足と誤りの文言。
  *
  * @see Storybook `Form/FormField`
  */

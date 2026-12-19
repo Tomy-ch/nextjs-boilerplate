@@ -33,9 +33,6 @@ export function isStaleActionError(error: unknown): boolean {
 /**
  * error 境界が受け取った失敗を、表示できる形と再試行の導線へ組む。
  *
- * @remarks
- * 境界ごとに同じ組み立てを書くと、版が揃わない失敗の扱いが 1 か所だけ古くなります。
- *
  * @param error - 境界が受け取った失敗
  * @param reset - framework が渡す、その境界を描き直す口
  * @returns 表示する失敗と、押したときに走らせるもの

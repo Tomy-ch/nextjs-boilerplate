@@ -4,11 +4,7 @@ import { type RawSearchParams, singleValue } from "@/model/search-params";
 
 import { AUTHORIZE_ERROR, AUTHORIZE_ERROR_PARAM, type AuthorizeError } from "./authorize-error";
 
-/**
- * URL を読む側。**組む側（[`authorize-error.ts`](authorize-error.ts)）と分けてある**
- * （`docs/rules.md#url`の「`searchParams` を読むスキーマは URL へ組む側と別 module へ
- * 置く」）。組むのは認可の応答を返す Route Handler の側です。
- */
+// 組む側は [authorize-error.ts](authorize-error.ts)。
 
 /** 宣言に無い理由は、案内なしへ倒す。 */
 const errorSchema = singleValue(z.enum(AUTHORIZE_ERROR).nullable()).catch(null);

@@ -56,14 +56,11 @@ function toPurchaseHistoryPage(wire: WirePurchases): PurchaseHistoryPage {
 }
 
 /**
- * 契約が購入コードとして受け付ける形。
+ * 契約が購入コードとして受け付ける形。利用者へ注文番号として見せている値。
  *
  * @remarks
  * **長さの上下限だけです。** 契約が置いているのがそれだけで、桁や区切りを決めているのは発番する
  * バックエンドです。ここで形を足すと、発番の仕方が変わったときに画面の側が先に読めなくなります。
- *
- * 画面が URL から読む値を照らすために公開します。契約由来の範囲を features 側で書き直さない
- * ためで、上限は生成物から引いています。
  */
 export const PurchaseCode = z.string().min(1).max(getPurchasesDetailPathPurchaseCodeMax);
 
@@ -87,29 +84,17 @@ export type PurchaseHistoryQueryParseResult =
   | { readonly ok: true; readonly query: PurchaseHistoryQuery }
   | { readonly ok: false; readonly invalidKeys: readonly string[] };
 
-/** 数として宣言されている条件。クエリ文字列からは文字列で届くため、照合の前に直す。 */
+/** 数として宣言されている条件。 */
 const NUMERIC_KEYS: ReadonlySet<string> = new Set(["first"]);
 
-/**
- * 契約が整数の並びで宣言している条件。
- *
- * @remarks
- * 1 つだけ選ばれた条件は URL に 1 回しか現れず、素の値としては単一の文字列で届きます。
- * 並びへ揃えないと、1 つ選んだときだけ契約の宣言に当たって落ちます。同じ値の繰り返しは
- * 指している条件が 1 度のときと同じなので、畳んでから照らします。
- */
+/** 契約が整数の並びで宣言している条件。 */
 const INTEGER_ARRAY_KEYS: ReadonlySet<string> = new Set(["statusCodes"]);
 
-/** 真偽値として宣言されている条件。同じく、クエリ文字列からは文字列で届く。 */
+/** 真偽値として宣言されている条件。 */
 const BOOLEAN_KEYS: ReadonlySet<string> = new Set(["includeOtherUsers"]);
 
 /**
  * 契約が受け付ける綴りだけを真偽値へ直す。
- *
- * @remarks
- * **読めない綴りは文字列のまま返します。** 真偽値へ寄せると、`includeOtherUsers=yes` のような
- * 打ち間違いが黙って「自分の購入だけ」に倒れ、母集団が変わったことを利用者が知る手段が
- * なくなります。文字列のまま契約へ落とせば、読めなかったキーとして返ります。
  *
  * @param value - URL から届いた素の値
  * @returns 読めれば真偽値、読めなければ元の文字列
@@ -130,13 +115,9 @@ function toBoolean(value: string): boolean | string {
  * 素のクエリを、契約が受け付ける取得条件へ照合する。
  *
  * @remarks
- * **区分ごとの必須が欠けているかどうかまでは見ません。** そこは契約が 400 で返す領域で、
- * 同じ判定を 2 か所に置くと、増えた区分に片方だけが追いつきます。画面の側は送る前に
- * 組み立てを確かめており（`features/purchases/history/period-draft.ts`）、ここが受け持つのは
- * 「URL に載っている値が契約の型と範囲に収まるか」だけです。
- *
- * **キーは利用者が決めます。** 空の object へ添字で書くと `__proto__` が代入の対象になるため、
- * 並びを組んでから `Object.fromEntries` で畳みます。同じ綴りでも自前のプロパティになります。
+ * **照らすのは、URL の値が契約の型と範囲に収まるかだけです。** 区間の前後関係などは契約が 400 で
+ * 返す領域で、同じ判定を 2 か所に置くと片方だけが追いつかなくなります。URL の値の強制変換は
+ * [adapters](../../README.md#checking-url-conditions-against-the-contract)。
  *
  * @param raw - URL 由来の検索条件
  * @returns 照らせれば取得条件、読めなければ外れたキーの一覧
@@ -199,11 +180,8 @@ function toSearchParams(
  * 自分の購入履歴を 1 ページ取得する。
  *
  * @remarks
- * 注文日時の降順で返ります。並べ替えの条件は契約が受け付けません。
- *
- * 次ページの鍵は応答の `nextCursor` に載ります。**ページ送りの間は同じ区間を渡します。**
- * 途中で条件が変わると keyset の連続性が保証されず、飛ばされる購入が出ます。区間は瞬時の
- * 半開区間 `[orderedAfter, orderedBefore)` で、暦の区分から解くのは呼び出し側です。
+ * 次ページの鍵は応答の `nextCursor` に載る。**ページ送りの間は同じ区間を渡す**（条件が変わると
+ * keyset の連続性が保証されず、飛ばされる購入が出る）。
  *
  * @param query - 購入履歴の取得条件
  * @returns 購入履歴の 1 ページ
@@ -224,9 +202,9 @@ export const getMyPurchases = cache(
  * 契約の適用クーポンを表示用の型へ写す。
  *
  * @remarks
- * 範囲を絞る対象の識別子は写しません。名前が届かず、表示に使えないためです。
+ * 契約の適用クーポンの値引きと対象の種別だけを写す。範囲を絞る対象の識別子は写さない（名前が
+ * 届かず、表示に使えないため）。
  *
- * @param wire - 契約の適用クーポン
  * @returns 表示用の適用クーポン
  */
 function toAppliedCoupon({
@@ -270,7 +248,7 @@ function toPurchase(wire: WirePurchaseDetail): Purchase {
  * 他人の購入も存在しない購入も、区別なく `not found` になります。契約が存在を秘匿するためで、
  * 呼び出し側が所有者を確かめる必要はありません。
  *
- * @param purchaseCode - 購入コード。利用者へ注文番号として見せている値
+ * @param purchaseCode - 対象の購入コード
  * @returns 購入 1 件
  */
 export const getMyPurchase = cache(async (purchaseCode: string): Promise<Purchase> => {
@@ -291,10 +269,6 @@ export const PURCHASE_COUPON_FIELD = "couponId" satisfies keyof PurchasesPostReq
  * @remarks
  * **金額は送りません。** 単価も合計もバックエンドがその時点の価格から決めます。
  * 画面が見せていた金額を送り返せる口はなく、送れたとしても古い値になり得ます。
- *
- * **冪等キーは必ず付けます。** 契約では任意ですが、購入は自然キーを持たないため、付けない再送は
- * そのまま 2 件目の購入になります。同じ主体が同じキーで送り直した要求は、初回の結果の再生として
- * 扱われます。
  *
  * 在庫が要求に足りない場合は `conflict` として返ります。カートの再評価を通っていても、確定の
  * 瞬間に足りなくなる余地は残ります。
@@ -330,14 +304,6 @@ export async function createPurchase(
 /**
  * 購入 1 件へ、状態を進める要求を送る。
  *
- * @remarks
- * **応答を内層へ渡しません。** 遷移の応答は明細に商品名を持たず（`PurchaseDetailResponse`）、
- * 画面が出している購入の形に足りません。状態が変わったあとの購入は画面が取り直すので、ここが
- * 受け持つのは「契約どおりの応答が返ったか」を確かめることまでです。
- *
- * **再送しません。** 同じ要求が 2 度届くと 2 度目は `conflict` になるため、遷移は冪等ではあり
- * ません。通信の途中で切れた要求を勝手に送り直すと、成立していた遷移が失敗として見えます。
- *
  * @typeParam T - 遷移応答の契約の形
  * @param purchaseCode - 対象の購入コード
  * @param action - 契約の URL に載せる遷移操作名
@@ -359,10 +325,9 @@ async function transition<T>(
  * 自分の購入をキャンセルする。
  *
  * @remarks
- * キャンセルできる状態からのみ通ります。いまの状態では通らない要求は `conflict` として返り、
- * 明細ぶんの在庫は成立と同じ取引の中で戻されます。存在の秘匿は {@link getMyPurchase} と同じです。
+ * 存在の秘匿は {@link getMyPurchase} と同じです。
  *
- * @param purchaseCode - 購入コード。利用者へ注文番号として見せている値
+ * @param purchaseCode - 対象の購入コード
  */
 export async function cancelMyPurchase(purchaseCode: string): Promise<void> {
   await transition(purchaseCode, "cancel", PatchPurchasesCancelResponse);
@@ -371,12 +336,7 @@ export async function cancelMyPurchase(purchaseCode: string): Promise<void> {
 /**
  * 自分の購入を支払い済みにする。
  *
- * @remarks
- * **決済そのものは行いません。** 契約が擬似決済として定めており、金額も決済結果も検証されません
- * （`docs/spec/screens.md` の除外事項）。未払い相当の状態からのみ通り、支払い済みへの再送は
- * `conflict` として返ります。
- *
- * @param purchaseCode - 購入コード。利用者へ注文番号として見せている値
+ * @param purchaseCode - 対象の購入コード
  */
 export async function payMyPurchase(purchaseCode: string): Promise<void> {
   await transition(purchaseCode, "pay", PatchPurchasesPayResponse);
@@ -386,13 +346,7 @@ export async function payMyPurchase(purchaseCode: string): Promise<void> {
  * まとめて発送してよい購入の組を取る。
  *
  * @remarks
- * 発送可能とは、支払いを終えてまだ発送していない状態です。**ページ送りがありません。** 読み出す
- * 件数は契約の既定に委ねます。まとめ判定はその範囲の中で行われるため、件数を渡すと組の切れ目まで
- * こちらが決めることになります。
- *
- * 発送待ちが無いときは、失敗ではなく空の並びが返ります。
- *
- * 組分けと並び順を契約が決めること、範囲の外の購入が別の便になることは
+ * 読み出す件数は契約の既定に委ねる（ページ送りなし）。組分けと並び順は
  * [機能要件](../../../../docs/spec/route/admin/shipments/page.function.md#fetching)。
  *
  * @returns 発送可能な購入の組
@@ -417,11 +371,7 @@ export async function getShippablePurchases(): Promise<readonly PurchaseDispatch
  * 発送済みで、まだ配達済みになっていない購入を取る。
  *
  * @remarks
- * **他の利用者の購入を母集団に含めます。** 配達の確認は管理の操作で、対象は店に届いている注文
- * すべてです。役割を持たない主体がこれを呼ぶと契約が 403 で返します。
- *
- * まとめる軸がありません。配達の確認は契約が購入 1 件ずつで受けるうえ、届いたかどうかは注文ごと
- * に分かれます。発送のような便の組は作りません。
+ * 役割を持たない主体がこれを呼ぶと契約が 403 で返します。
  *
  * @param first - 1 度に読む件数。ページ送りを持たないため、ここが見せられる上限になる
  * @returns 発送済みで未配達の購入
@@ -446,8 +396,8 @@ export const getShippedPurchases = cache(
  * 指定した商品を含む、進行中の購入を取る。
  *
  * @remarks
- * **他の利用者の購入を母集団に含めます。** 商品の廃番を拒ませている購入を辿るための口で、
- * 役割を持たない主体がこれを呼ぶと契約が 403 で返します。
+ * 商品の廃番を拒ませている購入を辿るための口です。役割を持たない主体がこれを呼ぶと契約が 403 で
+ * 返します。
  *
  * 状態は {@link IN_PROGRESS_PURCHASE_STATUSES} で絞ります。絞らずに読むと、並んだ購入と見積もりの
  * 件数が別の母集団になります。
@@ -477,14 +427,7 @@ export async function getInProgressPurchasesOfProduct(
 /**
  * 購入 1 件を配達済みにする。
  *
- * @remarks
- * 発送済みからのみ通ります。いまの状態では通らない要求は `conflict` として返り、二重の確認も
- * 同じ分類になります。**届いたことを確かめるのは店の側です** —— 契約は配送業者の追跡を持たない
- * ため、この操作が根拠にしているのは画面の向こうにいる人の確認だけです。
- *
- * 購入者本人であっても、管理の役割が無ければ拒まれます。
- *
- * @param purchaseCode - 購入コード。一覧が持っている値
+ * @param purchaseCode - 対象の購入コード
  */
 export async function deliverPurchase(purchaseCode: string): Promise<void> {
   await transition(purchaseCode, "deliver", PatchPurchasesDeliverResponse);
@@ -493,13 +436,7 @@ export async function deliverPurchase(purchaseCode: string): Promise<void> {
 /**
  * 購入 1 件を発送済みにする。
  *
- * @remarks
- * 支払い済みからのみ通ります。いまの状態では通らない要求は `conflict` として返り、二重の発送も
- * 同じ分類になります。配送追跡（追跡番号・配送業者）は契約が扱いません。
- *
- * 購入者本人であっても、管理の役割が無ければ拒まれます。
- *
- * @param purchaseCode - 購入コード。まとめ発送の組が持っている値
+ * @param purchaseCode - 対象の購入コード
  */
 export async function shipPurchase(purchaseCode: string): Promise<void> {
   await transition(purchaseCode, "ship", PatchPurchasesShipResponse);

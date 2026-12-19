@@ -31,17 +31,11 @@ type PurchaseSummaryCardProps = {
  * 自分の購入の集計。
  *
  * @remarks
- * 総数と合計は**キャンセル済みを除いた**値です。契約がそう定めており、内訳にもキャンセルの行は
- * 現れません。ここで別途キャンセル分を出さないのは、契約が返した数と画面の数が食い違う形を
- * 作らないためです。
- *
- * 購入が無い場合に表そのものを出しません。列だけが並んだ表は、集計が 0 であることよりも
- * 「読み込みに失敗した」に見えます。
+ * 総数・合計・内訳はキャンセル済みを除いた値で、キャンセルの行は出しません
+ * （`docs/spec/route/shop/mypage/page.function.md#purchase-summary-details`）。
  *
  * 表に caption を置きません。カードの見出しが同じことを言っており、`Table` の `label` が
  * scroll 領域の名前を供給するので、支援技術から見た名前も失われません。
- *
- * @param props - 購入サマリと購入履歴。
  */
 export const PurchaseSummaryCard = withPartSpan(
   "features/account/mypage/ui/purchase-summary-card/purchase-summary-card",

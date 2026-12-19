@@ -42,11 +42,8 @@ function tickStyle(tick: number, index: number, axis: BarAxis): CSSProperties {
  * その軸だけで、作図の一式が備える座標系・凡例・tooltip・アニメーションのどれも使いません。
  * 持ち込むと、この画面を開いた人がその読み込みと評価を払います。
  *
- * **tooltip も凡例も置きません。** tooltip は pointer を合わせている間だけ現れるため touch と
- * keyboard から到達できず、凡例は系列が 1 本しかない場では色の対応を説明する相手がいません。
- *
- * **横棒にしています。** 並ぶのはステータス名という長さのまちまちな文字列で、縦棒にすると
- * 軸の目盛りが回転するか省略されます。横棒なら名前は行として読めます。
+ * 横棒にすること、tooltip も凡例も置かないことの理由は画面要件
+ * （`docs/spec/route/admin/page.screen.md`）が持ちます。
  *
  * **帯の太さに上限を置きます。** 太さは行数で決まるため、上限が無いとステータスが 1 つだけの
  * 期間で 1 本が枠を埋めます。
@@ -57,7 +54,6 @@ function tickStyle(tick: number, index: number, axis: BarAxis): CSSProperties {
  * 取得も並べ替えも持たず、渡された配列をそのまま描きます。
  *
  * @param props - 並べるステータス別件数
- *
  *
  * @see Storybook `Features/Admin/StatusBars`
  */

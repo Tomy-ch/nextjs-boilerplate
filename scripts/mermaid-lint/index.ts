@@ -27,9 +27,15 @@ type Failure = {
   message: string;
 };
 
-// 依存ロード（環境セットアップ）。ここで失敗した場合は mermaid 図の文法問題ではなく
-// 「依存が揃っていない」なので、生のスタックトレースではなく原因と対処を明示して exit 2
-// （lint 失敗の exit 1 と区別）で落とす。
+/**
+ * DOM 環境を用意して mermaid を読み込む。
+ *
+ * @remarks
+ * ここで失敗した場合は mermaid 図の文法問題ではなく「依存が揃っていない」なので、生のスタック
+ * トレースではなく原因と対処を明示して exit 2（lint 失敗の exit 1 と区別）で落とす。
+ *
+ * @returns 初期化済みの mermaid。読み込めなければ exit 2 で終わり、戻らない
+ */
 async function loadMermaid(): Promise<MermaidApi> {
   try {
     // import 順の都合で mermaid より先に DOM を globalThis へ載せる必要があるため require で先行ロードする。
@@ -69,6 +75,7 @@ async function loadMermaid(): Promise<MermaidApi> {
   }
 }
 
+/** Markdown の mermaid ブロックを全数パースし、壊れた図を報告する。 */
 async function main(): Promise<void> {
   const mermaid = await loadMermaid();
   const root = process.cwd();

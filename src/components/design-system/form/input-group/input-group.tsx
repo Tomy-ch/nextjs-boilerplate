@@ -38,9 +38,11 @@ export type InputGroupProps = ComponentProps<"div"> & {
  * 外枠へ `disabled` を渡す。減光の見た目を作る `data-disabled` と、枠ごと操作できないことを
  * 支援技術へ伝える `aria-disabled` の両方が付く。
  *
- * addon を押したときに control へ focus を移すため hydration が必要で、Server Component から
- * 直接 render できない。単位や補助操作を枠内へ収める必要がない場合は、`Input` と `Label` /
- * `Field` を組み合わせた Server Component 側の構成を選ぶ。
+ * 外枠は既定で `role="group"` を持つ。
+ *
+ * addon を押したときに control へ focus を移すため hydration が必要な client island である。単位や
+ * 補助操作を枠内へ収める必要がない場合は、`Input` と `Label` / `Field` を組み合わせた Server
+ * Component 側の構成を選ぶ。
  *
  * @example
  * ```tsx
@@ -52,7 +54,6 @@ export type InputGroupProps = ComponentProps<"div"> & {
  * </InputGroup>
  * ```
  *
- * @param props - native `div` 属性と `disabled`。`role="group"` は既定で付与する。
  * @see Storybook `Form/InputGroup`
  */
 export function InputGroup({ className, disabled, ...props }: InputGroupProps) {
@@ -141,17 +142,13 @@ export type InputGroupAddonProps = ComponentProps<"div"> &
  *
  * @remarks
  * `align` が `block-start` / `block-end` のとき、外枠は縦積みになり addon は横幅いっぱいに
- * 広がる。この向きの addon には区切り線を既定で引く。入力欄の上下へ積まれた別の行であり、線が
- * 無いと入力領域と地続きに見え、置いた文字列が placeholder と区別できなくなる。inline 方向は
- * 入力欄と同じ行に収まるため引かない。addon の空白部分を押すと、同じ枠内の control へ focus が移る。addon 内の button を
+ * 広がる。この向きの addon には区切り線を既定で引く。`inline-*` は入力欄と同じ行に収まるため
+ * 引かない。addon の空白部分を押すと同じ枠内の control へ focus が移る。addon 内の button を
  * 押した場合は button の操作を優先し、focus は移さない。
  *
- * @remarks
- * 表示のための領域であり、それ自体は focus を受け取らない。keyboard 利用者は control へ直接
- * tab で到達する。addon へ操作を置く場合は `InputGroupButton` を使い、その button 自身に
- * アクセシブルな名前を与える。
+ * addon 自体は focus を受け取らない。keyboard 利用者は control へ直接 tab で到達する。操作を
+ * 置く場合は `InputGroupButton` を使い、その button 自身にアクセシブルな名前を与える。
  *
- * @param props - native `div` 属性と、表示用 props。
  * @see Storybook `Form/InputGroup`
  */
 export function InputGroupAddon({
@@ -210,11 +207,9 @@ export type InputGroupButtonProps = Omit<ComponentProps<typeof Button>, "size"> 
  * で、form の中に置いても送信しない。検索実行など submit させたい場合だけ `type` を明示する。
  * `variant` は `Button` と同じ値を受け取り、既定は周囲の情報量を増やさない `ghost`。
  *
- * @remarks
  * アイコンだけを子に置く場合、button のアクセシブルな名前が空になる。`aria-label` か視覚的に
  * 隠したテキストを必ず与える。
  *
- * @param props - `Button` の props（`size` を除く）と、表示用 props。
  * @see Storybook `Form/InputGroup`
  */
 export function InputGroupButton({
@@ -244,7 +239,6 @@ export type InputGroupTextProps = ComponentProps<"span">;
  * @remarks
  * 入力欄の名前にはならない（{@link InputGroup}）。子にアイコンを置いた場合は既定の大きさへ揃える。
  *
- * @param props - native `span` 属性。
  * @see Storybook `Form/InputGroup`
  */
 export function InputGroupText({ className, ...props }: InputGroupTextProps) {
@@ -267,14 +261,10 @@ export type InputGroupInputProps = ComponentProps<"input">;
  *
  * @remarks
  * `Input` から枠線・背景・focus ring を外し、外枠がまとめて描画する。focus 表示は `outline` で
- * 描かれるため、打ち消しも `outline` 側で行う。`ring-0` では消えず、外枠の輪と二重になる。`type`、`name`、
- * `value`、`defaultValue`、`required`、`aria-invalid` などの native 属性はそのまま渡せる。
- * `aria-invalid` を `true` にすると、外枠の枠線も invalid の表示へ変わる。
+ * 描かれるため、打ち消しも `outline` 側で行う。`ring-0` では消えず、外枠の輪と二重になる。
+ * `aria-invalid` を `true` にすると、外枠の枠線も invalid の表示へ変わる。名前の与え方は
+ * {@link InputGroup} が持つ。
  *
- * @remarks
- * 名前の与え方は {@link InputGroup} が持つ。
- *
- * @param props - native `input` 属性。
  * @see Storybook `Form/InputGroup`
  */
 export function InputGroupInput({ className, ...props }: InputGroupInputProps) {
@@ -302,12 +292,9 @@ export type InputGroupTextareaProps = ComponentProps<"textarea">;
  * 利用者が枠の大きさを変えられないよう resize は無効にしてある。
  *
  * 内容が増えると外枠が縦に伸びるため、table の cell のように行の高さが揃っている場所へ置くと
- * 周囲が押し下げられる。高さを固定したい場所では単一行の `InputGroupInput` を選ぶ。
+ * 周囲が押し下げられる。高さを固定したい場所では単一行の `InputGroupInput` を選ぶ。名前の
+ * 与え方は {@link InputGroup} が持つ。
  *
- * @remarks
- * 名前の与え方は {@link InputGroup} が持つ。
- *
- * @param props - native `textarea` 属性。
  * @see Storybook `Form/InputGroup`
  */
 export function InputGroupTextarea({ className, ...props }: InputGroupTextareaProps) {

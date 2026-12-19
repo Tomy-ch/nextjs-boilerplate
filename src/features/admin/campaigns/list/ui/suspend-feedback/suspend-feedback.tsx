@@ -15,9 +15,6 @@ export type SuspendFeedbackProps = {
  * **一覧の上に 1 つだけ置きます。** 確認の面は結果が返ると閉じるので、その中に出した文言は一緒に
  * 消えます。行ごとに置くと、どれが最新の結果かが判りません。
  *
- * 成立の報せに、配ったクーポンは無効にならないことを添えます。確認で読んだことを、成立した後にも
- * 同じ言葉で残します。
- *
  * @param props - {@link SuspendFeedbackProps} を参照。
  * @see Storybook `Features/Admin/Campaigns/List/SuspendFeedback`
  */

@@ -35,7 +35,7 @@ const EMPTY_TITLE = "まだクーポンはありません。";
 
 const EMPTY_DESCRIPTION = "キャンペーンコードをお持ちなら、上の欄から受け取れます。";
 
-/** 状態ごとの印の見た目。意味は印の文字が伝え、色は補うだけにする。 */
+/** 状態ごとの印の見た目。 */
 const STATUS_VARIANT: Readonly<Record<HoldingStatus, BadgeVariant>> = {
   unused: BADGE_VARIANT.SUCCESS,
   notStarted: BADGE_VARIANT.OUTLINE,
@@ -82,10 +82,8 @@ function conditionOf(coupon: HeldCoupon): string {
  * 保有クーポンを状態つきで並べる。
  *
  * @remarks
- * 読むための一覧なので、行は押せません。状態の呼び名の意味は `holding-status.ts` の
- * `HOLDING_STATUS_NAME` が持ちます。
+ * 状態の呼び名の意味は `holding-status.ts` の `HOLDING_STATUS_NAME` が持つ。
  *
- * @param props - 受け取る内容。個々の意味は {@link CouponListProps} の各メンバーが持つ。
  * @see Storybook `Features/Coupons/Wallet/CouponList`
  */
 export const CouponList = withPartSpan(

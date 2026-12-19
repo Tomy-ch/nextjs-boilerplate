@@ -9,8 +9,7 @@ import type { AddressCandidate } from "@/model/user/user";
  * 直近の補完の結果。画面はこれを読み上げ用の文言へ写す。
  *
  * @remarks
- * 進行中であることは含めません。取得の間だけ別の値へ移ると、応答が速いときに結果の文言が
- * 消えて戻り、文字が明滅します。進行中かどうかは {@link useAddressCompletion} が別に返します。
+ * 進行中であることは含めません。進行中かどうかは {@link useAddressCompletion} が別に返します。
  *
  * 候補が無い場合を 2 つに分けます。`empty` は該当する住所が無かっただけで、郵便番号を直せば
  * 埋まります。`unavailable` は lookup 機構そのものが動いておらず、何度引いても埋まりません。

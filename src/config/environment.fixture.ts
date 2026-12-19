@@ -6,12 +6,8 @@ import type { Environment } from "./environment";
  * 検証を通る環境変数一式。
  *
  * @remarks
- * schema は全 purpose の変数をまとめて検証するため、purpose を 1 つだけ確かめたい場合でも
- * 一式を揃える必要があります。各テストが自分の分だけを stub すると、他の purpose の欠落で
- * 落ちて検査したい判定へ到達しません。
- *
  * **変数の並びを書くのはここだけです。** 同じ一式をテスト側にも持つと、変数を 1 つ足すたびに
- * 同じ追記が写しの数だけ要り、片方を忘れた状態を型検査が拾うまで気づけません。
+ * 写しの数だけ追記が要ります（理由は [README](./README.md#testing)）。
  */
 export const VALID_ENVIRONMENT = {
   APP_API_BASE_URL: "https://api.example.test",
@@ -50,7 +46,7 @@ export function stubValidEnvironment(): void {
  * 検証を通ったあとの環境変数一式。
  *
  * @remarks
- * `getEnvironment` を差し替えるテストが必要とするのはこちらです。**{@link stubValidEnvironment} の
+ * `getEnvironment` を差し替えるテストが必要とするのはこちらです。**{@link VALID_ENVIRONMENT} の
  * 生の値を parse した結果ではありません。**あちらは受理される形を敢えて散らして検証そのものを
  * 確かめる値で、こちらは観測が信号を出さないよう exporter を落とした値です。
  *

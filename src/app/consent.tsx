@@ -29,8 +29,6 @@ const POLICY_HREF = "/privacy";
  *
  * **何を裏へ置き、何を置かないかは器が決めます** —— 本体は何も繋がず、運用テレメトリも通しません
  * （`docs/spec/route/layout.function.md#load-nothing-without-consent`）。
- *
- * @param props.children - 同意が得られている間だけ描く資材
  */
 export function Consent({ children }: Readonly<{ children?: ReactNode }>) {
   const state = useConsentState();

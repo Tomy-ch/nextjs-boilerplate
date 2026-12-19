@@ -23,7 +23,7 @@ const tokensCssPath = resolve(repositoryRoot, "src/app/generated/tokens.css");
 const storybookIndexPath = resolve(repositoryRoot, "storybook-static/index.json");
 const outputDirectory = resolve(repositoryRoot, "tmp/design-bundle");
 
-/** registry の item 種別。実体を書き換える層かどうかで分ける。 */
+/** manifest が持つ component 1 件の形。`not-adopted` は別に扱う。 */
 const presentEntrySchema = z.object({
   kind: z.enum(["copy-in", "reimplemented", "original"]),
   layer: z.enum(["design-system", "patterns", "app-starter", "shell"]),
@@ -62,6 +62,12 @@ import {
   titleOf,
 } from "./catalog.js";
 
+/**
+ * manifest と Storybook の index から、bundle に載せる component を集める。
+ *
+ * @returns 採用している component
+ * @throws manifest が形に合わないとき、Storybook の index が無い・解釈できないとき、README を読めないとき
+ */
 async function collectComponents(): Promise<BundleComponent[]> {
   const manifest = manifestSchema.parse(parse(await readFile(manifestPath, "utf8")));
 
@@ -121,6 +127,7 @@ async function collectComponents(): Promise<BundleComponent[]> {
   return components;
 }
 
+/** registry・目録・token を出力先へ書き出す。 */
 async function main(): Promise<void> {
   const components = await collectComponents();
 

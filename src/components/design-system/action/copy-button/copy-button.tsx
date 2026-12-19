@@ -18,7 +18,10 @@ export const COPY_FEEDBACK_MS = 2000;
 export type CopyButtonProps = Omit<ButtonProps, "children" | "onClick" | "type"> & {
   /** clipboard へ写す文字列。表示している値と同じものを呼び出し元が渡す。 */
   value: string;
-  /** 操作のアクセシブルな名前。何を写すのかが分かる語にする。 */
+  /**
+   * 操作のアクセシブルな名前。何を写すのかが分かる語にする。アイコンだけの操作は、名前が無いと
+   * 支援技術から用途が分からない。
+   */
   label: string;
   /**
    * 写した直後に読み上げる語。
@@ -32,18 +35,13 @@ export type CopyButtonProps = Omit<ButtonProps, "children" | "onClick" | "type">
  * 値を clipboard へ写す操作。
  *
  * @remarks
- * clipboard を扱うため hydration が必要な client island であり、Server Component からは直接
- * render できない。写す値を表示する側は Server Component のまま保ち、この操作だけを分ける。
+ * clipboard を扱うため hydration が必要な client island である。写す値を表示する側は Server Component のまま保ち、この操作だけを分ける。
  *
  * 写す文字列は `value` として呼び出し元が渡す。表示している値と写る値がずれないよう、整形済みの
  * 同じ文字列を渡す。整形はこの部品が持たない。
  *
  * clipboard は安全な文脈でしか使えず、利用者が許可しない場合もある。失敗しても例外は投げず、
  * 合図を出さないだけにとどめる。写せたかどうかを前提にした導線を feature 側で組まない。
- *
- * `label` は必須である。アイコンだけの操作は、名前が無いと支援技術から用途が分からない。
- *
- * @param props - `Button` の props から `children` / `onClick` / `type` を除いたものに、上記を加えたもの。
  *
  * @see Storybook `Action/CopyButton`
  */

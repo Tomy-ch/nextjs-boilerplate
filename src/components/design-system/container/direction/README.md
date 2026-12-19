@@ -22,7 +22,7 @@ Conveys the text direction to the components beneath it. Components that change 
 
 ## Responsibility Boundaries
 
-It distributes a React context, so it is a client island that needs hydration. It cannot be rendered directly from a Server Component. When the content itself needs no client runtime, pass elements built in a Server Component as `children`.
+It distributes a React context, so it is a client island that needs hydration. When the content itself needs no client runtime, pass elements built in a Server Component as `children`.
 
 **This repository fixes the default to `ltr` and has no feature for users to switch direction.** This is because no decision has been made to provide an RTL locale. `rtl` is a value for showing how what is beneath changes when the Provider is replaced; if a UI to switch direction from the screen is needed, the locale decision comes first.
 

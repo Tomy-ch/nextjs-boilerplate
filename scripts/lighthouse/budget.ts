@@ -12,9 +12,6 @@ import { z } from "zod";
  * **上限は全画面へ一律に効きます。**画面ごとの宣言を必須にしないのは、既定値が Core Web Vitals
  * の "good" 境界そのもので、画面の用途によって動く値ではないためです。緩めたい画面だけが
  * `screens` に現れます。
- *
- * 根拠を必須項目にしてあるのは、宣言だけが増えて理由が残らない状態を作らないためです。空文字は
- * 読み込みの時点で落ちます。
  */
 
 /** 判定する指標。 */
@@ -83,6 +80,7 @@ export type Verdict = Measurement & {
  * 宣言を読む。
  *
  * @param text - `performance-budget.yaml` の中身。
+ * @returns 読み取った Lighthouse の予算。
  * @throws 形が合わない場合と、根拠が空の場合。
  */
 export function parseBudget(text: string): Budget {
@@ -95,6 +93,10 @@ export function parseBudget(text: string): Budget {
  * @remarks
  * 既定へ画面ごとの緩和を重ねます。宣言の無い画面は既定がそのまま効くため、画面を足しても
  * 予算の宣言を足す必要はありません。
+ *
+ * @param budget - 宣言。
+ * @param name - 画面の名前。
+ * @returns その画面へ効く指標ごとの上限。
  */
 export function limitsFor(budget: Budget, name: string): MetricValues {
   const override = budget.screens[name] ?? {};
@@ -130,7 +132,12 @@ export function judge(measurements: readonly Measurement[], budget: Budget): Ver
     });
 }
 
-/** 判定が 1 つでも超過しているか。 */
+/**
+ * 判定が 1 つでも超過しているか。
+ *
+ * @param verdicts - 判定。
+ * @returns 超過した指標を持つ判定が 1 つでもあれば true。
+ */
 export function hasFailure(verdicts: readonly Verdict[]): boolean {
   return verdicts.some((verdict) => Object.keys(verdict.over).length > 0);
 }
@@ -141,6 +148,10 @@ export function hasFailure(verdicts: readonly Verdict[]): boolean {
  * @remarks
  * 画面の名前が変わると、緩和はそのまま残るのに誰も照らされなくなります。緩和を持つ画面が
  * 消えたことは、予算に収まったことと見分けが付かないため、別に検出します。
+ *
+ * @param measurements - 画面ごとの中央値。
+ * @param budget - 宣言。
+ * @returns 緩和を持つのに計測に現れなかった画面の名前。
  */
 export function missingScreens(measurements: readonly Measurement[], budget: Budget): string[] {
   const measured = new Set(

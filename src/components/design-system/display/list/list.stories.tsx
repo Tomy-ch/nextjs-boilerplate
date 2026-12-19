@@ -129,7 +129,6 @@ function QuantityRow({
 
 /**
  * 行が入力を持つ場合。行を入力用の部品にはせず、`Label` と `Input` を行の中で合成する。
- * 追加・削除や保存は feature が所有するため、この一覧は持たない。
  */
 export const WithInputs: Story = {
   render: () => (

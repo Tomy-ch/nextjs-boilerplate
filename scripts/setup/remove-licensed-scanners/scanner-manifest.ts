@@ -264,8 +264,7 @@ export const SCANNER_DOMAINS: readonly ScannerDomain[] = [
     presenceMarker: ".github/workflows/codeql.yaml",
     paths: [".github/workflows/codeql.yaml", ".github/codeql"],
     egressWorkflows: ["codeql"],
-    // `github/codeql-action` は他の workflow が `upload-sarif` で使い続けるため、
-    // 宣言はしても参照が 0 件にならず落ちない。数えて決めるので、ここに書いても安全である。
+    // `upload-sarif` を使う他の workflow が参照するので、撤去しても pin は残る（参照を数えて決める）。
     pinActions: ["github/codeql-action"],
     docBlocks: [
       {

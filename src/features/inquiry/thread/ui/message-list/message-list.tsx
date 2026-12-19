@@ -17,7 +17,7 @@ import type { ConversationDay } from "@/model/inquiry/conversation";
 import { INQUIRY_AUTHOR_KIND, type InquiryMessage } from "@/model/inquiry/inquiry";
 import { withPartSpan } from "@/observability/render-span";
 
-/** 送り手ごとの呼び名。向きは支援技術へ伝わらないため、名前は必ず本文の前に置く。 */
+/** 送り手ごとの呼び名。向きに頼らず、本文の前に必ず置く（[画面要件](../../../../../../docs/spec/route/shop/mypage/inquiry/page.screen.md)）。 */
 const AUTHOR_LABEL: Readonly<Record<string, string>> = {
   [INQUIRY_AUTHOR_KIND.user]: "あなた",
   [INQUIRY_AUTHOR_KIND.operator]: "サポート",
@@ -46,11 +46,7 @@ export type InquiryMessageListProps = {
   pending: readonly InquiryDraft[];
 };
 
-/**
- * 1 通ぶんの吹き出し。誰の発言かで向きと面が変わる。
- *
- * @param props.message - 表示する 1 通。
- */
+/** 1 通ぶんの吹き出し。誰の発言かで向きと面が変わる。 */
 function InquiryMessageRow({ message }: { message: InquiryMessage }) {
   const mine = message.authorKind === INQUIRY_AUTHOR_KIND.user;
 
@@ -72,12 +68,8 @@ function InquiryMessageRow({ message }: { message: InquiryMessage }) {
  * やり取りの並び。
  *
  * @remarks
- * 取得も購読も持ちません。**並べ替えも重複の除去もここでは行わず**、確定した並びを受け取って
- * 描くだけにします。送信中の 1 通は、確定したものと同じ向き・同じ面で末尾に置きます。
- *
- * 日付の区切りと向きが何を約束するかは、同 feature の [README](../../../README.md)。
- *
- * @param props - 確定したやり取りの並びと、まだ応答が返っていない送信。
+ * 確定した並びを受け取って描くだけで、送信中の 1 通は確定したものと同じ向き・同じ面で末尾に
+ * 置きます（[画面要件](../../../../../../docs/spec/route/shop/mypage/inquiry/page.screen.md)）。
  */
 export const InquiryMessageList = withPartSpan(
   "features/inquiry/thread/ui/message-list/message-list",

@@ -14,6 +14,7 @@ const SAMPLE_MAKE_TARGET = "setup-remove-sample";
  * 持ちます —— 検証が走る時点で、そのモジュール自体が消えています。
  *
  * @param danglingPattern - manifest が宣言した題材の語彙
+ * @returns 実行する shell コマンド
  */
 export function buildDanglingCommand(danglingPattern: string): string {
   return `grep -rniE '${danglingPattern}' src/ mocks/ --include='*.ts' --include='*.tsx' || true`;
@@ -22,8 +23,11 @@ export function buildDanglingCommand(danglingPattern: string): string {
 /**
  * remove-sample が書き出したスナップショットから、削除と置き直しの登録を取り出す。
  *
- * @throws JSON として読めない、`registeredPaths` が配列でない・空、または `danglingPattern` が
- * 文字列でない・空の場合は `Error`。`restoredPaths` が配列として読めない場合は `TypeError`。
+ * @param json - スナップショットの中身
+ * @returns 削除の登録・置き直しの登録・残留を探す語彙
+ * @throws JSON として読めない場合は `SyntaxError`。`registeredPaths` が配列でない・空、または
+ * `danglingPattern` が文字列でない・空の場合は `Error`。`restoredPaths` が配列として読めない
+ * 場合は `TypeError`。
  */
 export function parseSnapshot(json: string): {
   registeredPaths: string[];
@@ -57,7 +61,12 @@ export function parseSnapshot(json: string): {
   };
 }
 
-/** `git status --porcelain` の出力から削除エントリの相対パスを取り出す。 */
+/**
+ * `git status --porcelain` の出力から削除エントリの相対パスを取り出す。
+ *
+ * @param porcelain - `git status --porcelain` の出力
+ * @returns 削除されたパス
+ */
 export function parseDeletedPaths(porcelain: string): string[] {
   return porcelain
     .split("\n")
@@ -65,7 +74,13 @@ export function parseDeletedPaths(porcelain: string): string[] {
     .map((line) => line.slice(3));
 }
 
-/** 不足検出: 登録パスがまだ残っていれば「消えていない」。 */
+/**
+ * 不足検出: 登録パスがまだ残っていれば「消えていない」。
+ *
+ * @param registeredPaths - 削除を登録したパス
+ * @param pathExists - リポジトリルート相対のパスに実体があるか
+ * @returns 残っている登録パスごとの失敗メッセージ
+ */
 export function findUnremovedPaths(
   registeredPaths: readonly string[],
   pathExists: (relativePath: string) => boolean,
@@ -81,6 +96,10 @@ export function findUnremovedPaths(
  * @remarks
  * 削除と違い、置き直しの失敗は**残る木に穴が開く**形で現れます。穴は build では見えず
  * （route が 1 つ減るだけ）、開いてはじめて 404 として出るので、ここで見ます。
+ *
+ * @param restoredPaths - 置き直しを登録したパス
+ * @param pathExists - リポジトリルート相対のパスに実体があるか
+ * @returns 置き直されていないパスごとの失敗メッセージ
  */
 export function findMissingRestorations(
   restoredPaths: readonly string[],
@@ -91,7 +110,13 @@ export function findMissingRestorations(
     .map((relativePath) => `置き直されていないパス: ${relativePath}`);
 }
 
-/** 過剰検出: 登録パスに含まれない削除は想定外（サンプル以外を巻き込んでいる）。 */
+/**
+ * 過剰検出: 登録パスに含まれない削除は想定外（サンプル以外を巻き込んでいる）。
+ *
+ * @param registeredPaths - 削除を登録したパス
+ * @param deletedPaths - git が削除として報告したパス
+ * @returns 登録外の削除ごとの失敗メッセージ
+ */
 export function findUnregisteredDeletions(
   registeredPaths: readonly string[],
   deletedPaths: readonly string[],
@@ -106,14 +131,24 @@ export function findUnregisteredDeletions(
     .map((deletedPath) => `登録外の削除を検出: ${deletedPath}`);
 }
 
-/** 破棄の道具自身の make ターゲットが `.mk` のマーカー除去で消えていることを確認する。 */
+/**
+ * 破棄の道具自身の make ターゲットが `.mk` のマーカー除去で消えていることを確認する。
+ *
+ * @param makeHelpOutput - `make help` の出力
+ * @returns ターゲットが残っていれば失敗メッセージ 1 件、無ければ空
+ */
 export function findLeftoverMakeTarget(makeHelpOutput: string): string[] {
   return makeHelpOutput.includes(SAMPLE_MAKE_TARGET)
     ? [`make ターゲット ${SAMPLE_MAKE_TARGET} が残っています`]
     : [];
 }
 
-/** 残留サンプル参照の grep 結果を失敗メッセージへ変換する。 */
+/**
+ * 残留サンプル参照の grep 結果を失敗メッセージへ変換する。
+ *
+ * @param danglingHits - grep の出力
+ * @returns ヒットがあれば失敗メッセージ 1 件、無ければ空
+ */
 export function findDanglingReferences(danglingHits: string): string[] {
   const hits = danglingHits.trim();
 
@@ -130,7 +165,12 @@ export type VerificationInput = {
   danglingHits: string;
 };
 
-/** 5 種の検査をすべて走らせ、失敗メッセージを 1 本の配列にまとめる。 */
+/**
+ * 5 種の検査をすべて走らせ、失敗メッセージを 1 本の配列にまとめる。
+ *
+ * @param input - 入口が集めた検証の入力
+ * @returns すべての失敗メッセージ。成功なら空
+ */
 export function collectFailures(input: VerificationInput): string[] {
   return [
     ...findUnremovedPaths(input.registeredPaths, input.pathExists),
@@ -151,6 +191,10 @@ export function collectFailures(input: VerificationInput): string[] {
  * このツールは破棄の最終地点なので、自身のディレクトリごと消えます。ファイルを 1 本ずつ挙げて
  * いると、判定モジュールやそのテストを足したときに列挙から漏れ、消えたはずの検証ツールの一部
  * だけが利用者のリポジトリへ居座ります。スナップショットは別の場所にあるため別に挙げます。
+ *
+ * @param selfDir - 検証ツールのディレクトリ
+ * @param snapshotPath - スナップショットのパス
+ * @returns 消す対象
  */
 export function selfDestructTargets(selfDir: string, snapshotPath: string): string[] {
   return [snapshotPath, selfDir];

@@ -35,6 +35,9 @@ export const EXCLUDE_PREFIXES: readonly string[] = [
  * @remarks
  * 境界は区切り文字で見ます。単なる前方一致だと `.claude/worktrees` が
  * `.claude/worktrees-backup` にも当たります。
+ *
+ * @param relativePath - ルート相対のパス
+ * @returns 除外接頭辞に当たれば true
  */
 export function isExcludedPath(relativePath: string): boolean {
   return EXCLUDE_PREFIXES.some(
@@ -49,10 +52,18 @@ export function isExcludedPath(relativePath: string): boolean {
  * 並びは**コード単位の順**で、環境によって変わりません。`localeCompare` を使わないのは、
  * 同じ木を別のロケールで走査したときに順序が変わり、順序に依存する呼び出し側（差分の比較・
  * 報告の並び）が環境ごとに違う結果を出すためです。
+ *
+ * @param root - 走査を始めるディレクトリ
+ * @returns ルート相対の `*.md` のパス。コード単位の順
  */
 export function collectMarkdownFiles(root: string): string[] {
   const found: string[] = [];
 
+  /**
+   * ディレクトリを降りながら `*.md` を集める。
+   *
+   * @param dir - 降りるディレクトリ
+   */
   const walk = (dir: string): void => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const absolute = path.join(dir, entry.name);
@@ -93,6 +104,10 @@ export function collectMarkdownFiles(root: string): string[] {
  * **公開しているのは、両向きを固定できるようにするためです。** 走査が積む順は OS と
  * ファイルシステムが決めるので、`collectMarkdownFiles` 経由では「後の方が先に来る」組を
  * 意図して作れず、向きが反転しても実行環境によっては落ちません。
+ *
+ * @param left - 比べる一方
+ * @param right - 比べるもう一方
+ * @returns `left` が先なら負、後なら正
  */
 export function byCodeUnit(left: string, right: string): number {
   return left < right ? -1 : 1;

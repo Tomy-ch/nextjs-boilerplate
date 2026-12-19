@@ -26,6 +26,11 @@ export const BASELINE_PATH = path.join(REPO_ROOT, "scripts/marker-baseline/basel
  *
  * シンボリックリンクは辿りません。この木の外を指すものなので、辿るとリポジトリの外側の行数が
  * ベースラインに載ります。
+ *
+ * @param root - リポジトリのルート
+ * @param dir - 降りるディレクトリ
+ * @param found - 見つけたパスを積む先
+ * @returns found（ルート相対のパス）
  */
 function walk(root: string, dir: string, found: string[]): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -54,6 +59,10 @@ function walk(root: string, dir: string, found: string[]): string[] {
  *
  * 読めないファイルを握り潰しません。読めなければマーカー行数は**不明**であり、飛ばすことは
  * 「0 行」と記録するのと同じです。0 として載れば、そこへ後からマーカーが増えても差分に出ません。
+ *
+ * @param root - リポジトリのルート
+ * @returns ルート相対のパスからマーカー行数への対応
+ * @throws ファイルを読めないとき
  */
 export function scanTree(root: string): Baseline {
   const found: Array<[string, number]> = [];
@@ -68,7 +77,12 @@ export function scanTree(root: string): Baseline {
   return Object.fromEntries(found);
 }
 
-/** コミット済みのベースライン。 */
+/**
+ * コミット済みのベースラインを読む。
+ *
+ * @returns ルート相対のパスからマーカー行数への対応
+ * @throws 読めない、または JSON として解釈できないとき
+ */
 export function readBaseline(): Baseline {
   return JSON.parse(fs.readFileSync(BASELINE_PATH, "utf8")) as Baseline;
 }
@@ -80,8 +94,11 @@ export function readBaseline(): Baseline {
  * Markdown だけを見ます。他の言語では `|` 始まりの行が表を意味しないので、当てると論理和や
  * パイプ演算子を表の行として数えます。
  *
- * 行数のベースラインと違い、こちらは**あってはならない状態**なので基準値を持ちません。0 件が
- * 唯一の合格で、数えて固定する対象ではない。
+ * 0 件が唯一の合格で、基準値を持ちません（[../README.md](../README.md#recount-after-adding-a-removal-marker)）。
+ *
+ * @param root - リポジトリのルート
+ * @returns ルート相対のパスから行番号への対応
+ * @throws ファイルを読めないとき
  */
 export function scanRowsOutsideTable(root: string): Readonly<Record<string, number[]>> {
   const found: Array<[string, number[]]> = [];

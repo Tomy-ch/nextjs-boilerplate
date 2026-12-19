@@ -24,5 +24,4 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 既定。 */
 export const Default: Story = {};

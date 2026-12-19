@@ -8,17 +8,14 @@ import { List, ListItem, ListItemMedia } from "@/components/design-system/displa
  *
  * @remarks
  * 対象は**未知の件数の履歴**であって段階ではない。件数は増え続け、並び順は時刻で決まる。既知で
- * 有限の段階を定義順に並べるのは `Stepper` の担当である。**`次に取れる操作` と `pagination` は
- * 同居しない**ため、1 部品にまとめない。
+ * 有限の段階を定義順に並べるのは `Stepper` の担当である。
  *
- * 表示は `List` を合成する。縦に並ぶ行・先頭の印・見出しと説明は `List` が既に持つため、新しい
- * 共通 primitive を作らない。内容は `ListItemContent` / `ListItemTitle` /
- * `ListItemDescription` で組み立てる。
+ * 内容は `ListItemContent` / `ListItemTitle` / `ListItemDescription` で組み立てる。
  *
- * `ol` として並び順に意味があることを伝える。`role="feed"` は使わない。あの role は記事単位の
- * keyboard 操作と `aria-busy` の管理を約束することになり、この部品はそれを持たない。
+ * `ol` として並び順に意味があることを伝える。`role="feed"` は使わない（記事単位の keyboard 操作と
+ * `aria-busy` の管理を約束してしまうが、この部品は持たない）。
  *
- * **履歴の名前を必ず与える。** 同じ画面に複数の履歴があるとき、名前が無いとどちらの履歴か判らない。
+ * **履歴の名前を `label` で必ず与える。** 同じ画面に複数の履歴があるとき、名前が無いとどちらの履歴か判らない。
  *
  * 並び順・event の意味・取得・件数の追加読み込みは持たない。新しい順に並べるか古い順に並べるかは
  * 呼び出し元が決め、続きの読み込みは `CursorPagination` を隣に合成する。
@@ -36,9 +33,6 @@ import { List, ListItem, ListItemMedia } from "@/components/design-system/displa
  *   </ActivityTimelineItem>
  * </ActivityTimeline>
  * ```
- *
- * @param props - native `ol` 属性（`aria-label` を除く）と、以下の表示用 props。
- * @param props.label - この履歴のアクセシブルな名前。
  *
  * @see Storybook `Display/ActivityTimeline`
  */
@@ -66,9 +60,7 @@ export function ActivityTimeline({
  * 先頭の印は装飾である。誰が何をしたかは `ListItemTitle` の文言が伝える。印だけが actor を示す
  * 作りにしない。
  *
- * @param props - native `li` 属性（`size` を除く）と、以下の表示用 props。
- * @param props.marker - 先頭に置く印。avatar や icon を渡す。省略すると印の枠だけが残り、
- *   行の頭が揃う。
+ * `marker` には先頭に置く印（avatar や icon）を渡す。省略すると印の枠だけが残り、行の頭が揃う。
  *
  * @see Storybook `Display/ActivityTimeline`
  */
@@ -100,15 +92,12 @@ export function ActivityTimelineItem({
  * 出来事が起きた時刻。
  *
  * @remarks
- * 表示用の文字列と機械可読な値の両方を必ず持つ。`children` は利用者が読む形（表記は
- * `model` の formatter が決める）で、`dateTime` は支援技術と機械が読む ISO 8601 の値である。
+ * 表示用の文字列と機械可読な値の両方を必ず持つ。`children` は利用者が読む形で、`dateTime` は
+ * 支援技術と機械が読む ISO 8601 の値である。
  * 表示だけだと「3 日前」のような相対表記で正確な時刻が失われ、`dateTime` だけだと読み手に
  * 伝わらない。
  *
  * 整形はこの部品が持たない。locale ごとの表記は `model` の formatter が決める。
- *
- * @param props - native `time` 属性と、以下の表示用 props。
- * @param props.dateTime - ISO 8601 の値。
  *
  * @see Storybook `Display/ActivityTimeline`
  */

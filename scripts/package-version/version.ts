@@ -26,7 +26,12 @@ export type StampMode = "stamp" | "commit" | "check";
 
 const STAMP_MODES: readonly StampMode[] = ["stamp", "commit", "check"];
 
-/** 引数として渡された値が走らせ方の指定になっているか。 */
+/**
+ * 引数として渡された値が走らせ方の指定になっているか。
+ *
+ * @param value - 渡された値
+ * @returns `stamp` / `commit` / `check` のいずれかなら true
+ */
 export function isStampMode(value: string): value is StampMode {
   return (STAMP_MODES as readonly string[]).includes(value);
 }
@@ -45,6 +50,9 @@ export type StampEffects = {
  * を書き換えると、検査が検査対象を作ってしまいます。入口へ置くと検査の母数から外れ
  * （[untested-modules.ts](../lib/untested-modules.ts) の入口の線引き）、この 1 行を誰も
  * 見張らなくなります。
+ *
+ * @param mode - 走らせ方
+ * @returns 書き換えるか、コミットまで進むか
  */
 export function stampEffects(mode: StampMode): StampEffects {
   return { write: mode !== "check", commit: mode === "commit" };
@@ -82,6 +90,9 @@ export function selectRef(candidates: readonly (string | undefined)[]): string |
  *
  * 版として読めるかの判断は [bump.ts](../semver/bump.ts) へ委ねます。ここで綴り直すと、
  * リリースを切る側が読める表記とこちらが読める表記が別々に動きます。
+ *
+ * @param ref - ブランチ名
+ * @returns 焼き込む版。リリース版を名乗らない ref なら null
  */
 export function deriveVersion(ref: string): string | null {
   const captured = RELEASE_BRANCH_PATTERN.exec(ref)?.[1];
@@ -92,6 +103,7 @@ export function deriveVersion(ref: string): string | null {
 /**
  * `package.json` の本文から現在の version を読む。
  *
+ * @param manifest - `package.json` の本文
  * @returns 該当行が無ければ `null`。
  */
 export function readVersion(manifest: string): string | null {
@@ -104,12 +116,21 @@ export function readVersion(manifest: string): string | null {
  * @remarks
  * 置換値は関数で渡します。版の文字列に `$&` のような置換パターンが混ざっても、文字列として
  * そのまま書き込むためです。
+ *
+ * @param manifest - `package.json` の本文
+ * @param version - 書き込む版
+ * @returns version を差し替えた本文
  */
 export function replaceVersion(manifest: string, version: string): string {
   return manifest.replace(VERSION_FIELD, () => `  "version": "${version}"`);
 }
 
-/** 焼き込みを記録するコミットの subject。 */
+/**
+ * 焼き込みを記録するコミットの subject を組む。
+ *
+ * @param version - 焼き込んだ版
+ * @returns コミットの subject
+ */
 export function stampCommitMessage(version: string): string {
   return `Chore: package.json の version を ${version} に合わせる`;
 }
@@ -140,6 +161,10 @@ export type StampPlan =
  *
  * 本文は `readManifest` から遅延で受け取ります。対象外の ref では読まずに終える必要があり、
  * その順序は呼び出し側の書き方ではなくここが持ちます。
+ *
+ * @param ref - ブランチ名
+ * @param readManifest - `package.json` の本文を読む関数
+ * @returns 書き換えるか、書き込まない理由
  */
 export function planStamp(ref: string, readManifest: () => string): StampPlan {
   const version = deriveVersion(ref);
@@ -175,6 +200,10 @@ export type StampReport = {
  * **同じ plan でも、書く側と突き合わせる側で意味が反転するのは `write` だけです。**
  * 書く側にとっては仕事そのもの、突き合わせる側にとっては「焼き込み忘れ」を意味します。
  * 反転をここに置くのは、CI が読む文面と手元で出る文面を 1 箇所から出すためです。
+ *
+ * @param plan - 決まったこと
+ * @param mode - 走らせ方
+ * @returns 人へ出す文言と、落とすかどうか
  */
 export function reportPlan(plan: StampPlan, mode: StampMode): StampReport {
   if (plan.kind === "skip") {

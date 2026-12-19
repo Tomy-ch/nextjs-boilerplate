@@ -12,11 +12,23 @@ export type LoadMoreProps = {
   state: LoadMoreState;
   /** 末尾到達を見張る目印を置く先。scroll で読み進める側が渡す。 */
   sentinelRef?: RefObject<HTMLDivElement | null>;
-  /** 読み直す操作の名前。既定は「もう一度読み込む」。 */
+  /**
+   * 読み直す操作の名前。
+   *
+   * @defaultValue "もう一度読み込む"
+   */
   retryLabel?: string;
-  /** 失敗したことを伝える文。既定は「続きを読み込めませんでした。」。 */
+  /**
+   * 失敗したことを伝える文。
+   *
+   * @defaultValue "続きを読み込めませんでした。"
+   */
   failureMessage?: string;
-  /** 取得中であることを読み上げへ伝える語。既定は「続きを読み込んでいます」。 */
+  /**
+   * 取得中であることを読み上げへ伝える語。
+   *
+   * @defaultValue "続きを読み込んでいます"
+   */
   loadingLabel?: string;
   /**
    * 取得中に、届く分の場所を先に取る骨組み。
@@ -38,10 +50,6 @@ export type LoadMoreProps = {
  * 始まるため、同じことをする入口を並べても選ぶ手数が増えるだけです。失敗した後だけは事情が
  * 違い、末尾到達の検知はその場に留まる限り二度と起きないので、操作が唯一の復帰口になります。
  *
- * この形でも scroll 以外の手段が失われないのは、keyboard の scroll も支援技術の読み進めも
- * 表示位置を動かし、末尾到達の検知はそれで発火するためです。動かしても直らない失敗の場面にだけ
- * 操作を置くのは、この性質と表裏です。
- *
  * 終端では何も描きません。読み終えたことは一覧が尽きていることで伝わり、そこに空の枠が残ると
  * まだ続きがあるように読めます。
  *
@@ -49,9 +57,6 @@ export type LoadMoreProps = {
  * この箱がページ 1 枚分そのまま下へ動きます —— 読み進めている人の目の前で起きる大きなずれで、
  * Core Web Vitals の CLS がそれを数えます。骨組みを実寸で並べておくと、届いた項目がそれを
  * 置き換えるだけになり、箱は動きません。
- *
- * **これは lab では鳴りません。** 合成計測は scroll しないので、読み進めて初めて起きるずれは
- * field（RUM）でしか見えません。
  *
  * 前後へ 1 ページずつ動く一覧には
  * [`CursorPagination`](../cursor-pagination/README.md) を使います。同じ cursor 方式でも、
@@ -64,7 +69,6 @@ export type LoadMoreProps = {
  * <LoadMore sentinelRef={sentinelRef} state={{ status: "loading" }} />;
  * ```
  *
- * @param props - 続きの読み込みの状態と、末尾到達の目印および文言。
  * @see Storybook `Navigation/LoadMore`
  */
 export function LoadMore({

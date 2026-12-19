@@ -82,8 +82,7 @@ export const TOAST_STACK_SCALE_STEP = 0.05;
 /**
  * 通知の領域へ focus を移すキー操作。
  *
- * 修飾キーの既定は `Alt`、キーは `T`。`code` は物理キーであり、キーボード配列が変わっても
- * 同じ位置のキーを指す。
+ * `code` は物理キーであり、キーボード配列が変わっても同じ位置のキーを指す。
  */
 export type ToastHotkey = {
   /** `KeyboardEvent.code`。 */

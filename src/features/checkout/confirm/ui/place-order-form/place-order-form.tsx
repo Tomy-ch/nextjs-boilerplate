@@ -17,14 +17,11 @@ const LABEL = "注文を確定する";
  * 購入をそのまま確定する操作。
  *
  * @remarks
- * **鍵も送信の状態も画面が 1 つだけ持ちます**（`../place-order-state`）。押すたびに鍵を作り直すと
- * 二重に押したぶんだけ購入が増え、状態を姿ごとに持つと帯と脇で待ち方が食い違います。
+ * 鍵も送信の状態も `../place-order-state` が 1 つだけ持ちます。
  *
  * 金額が変わっている場合はこの姿を使いません。確かめてから送る
  * [`PriceChangeConfirm`](../price-change-confirm/price-change-confirm.tsx) が受け持ち、
  * どちらを出すかは呼び出し元が選びます。
- *
- * @param props - {@link PlaceOrderFormProps}。
  */
 export function PlaceOrderForm({ orderable }: PlaceOrderFormProps) {
   const { formAction, idempotencyKey, couponId } = usePlaceOrderState();

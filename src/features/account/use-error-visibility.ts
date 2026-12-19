@@ -32,10 +32,9 @@ export type ErrorVisibility<TField extends string> = {
  *
  * 規則は reward early, punish late です。focus が当たっている項目では、
  * **焦点を当てた時点に出ていた文言を上限にします**。直れば消え、直っていなければ文言は
- * 変わりません。上限が無いと、書き直そうとして 1 文字消しただけで「入力してください」が現れます。
+ * 変わりません（理由は `docs/spec/route/shop/mypage/edit/page.screen.md#how-errors-are-shown`）。
  *
- * 項目名の型だけを受け取り、フォームの実装（react-hook-form など）を知りません。規則は repo 全体の
- * ものなので、機構が変わっても残ります。
+ * 項目名の型だけを受け取り、フォームの実装（react-hook-form など）を知りません。
  *
  * @typeParam TField - 項目名の型
  * @returns 誤りを出すかどうかを決める関数と、focus の追跡を組む関数

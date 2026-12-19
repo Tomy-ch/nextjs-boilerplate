@@ -22,7 +22,7 @@ export type JsonBody =
  *
  * @param request - 受け取った要求
  * @param maxBytes - 本体に許すバイト数
- * @returns 落とした場合は、そのまま応答へ写せる分類
+ * @returns 上限内で JSON として読めた値、または落とした理由の分類（そのまま応答へ写せる）
  */
 export async function readJsonBody(request: Request, maxBytes: number): Promise<JsonBody> {
   if (!isJson(request.headers.get("content-type"))) {

@@ -39,7 +39,7 @@ export type TableViewOptionsProps = {
   /** 表示密度を変える。 */
   onDensityChange: (density: TableDensity) => void;
   /**
-   * 操作のアクセシブルな名前。
+   * 表示設定を開く trigger のアクセシブルな名前。
    *
    * @defaultValue "表示設定"
    */
@@ -59,8 +59,6 @@ export type TableViewOptionsProps = {
  * であり、狭い画面で隠れている列は menu で表示にしても現れない。列の優先度は
  * `TABLE_COLUMN_PRIORITY_CLASS` を列の cell へ適用して表す。
  *
- * @param props - 切り替えられる列といまの表示密度、およびそれぞれの変更を受け取る callback。
- *
  * @see Storybook `Container/TableViewOptions`
  */
 export function TableViewOptions({
@@ -70,7 +68,6 @@ export function TableViewOptions({
   onDensityChange,
   label = "表示設定",
 }: TableViewOptionsProps) {
-  // Radix は選ばれた値を string で返す。二値しか出さないので、片方かそれ以外かで畳む。
   const changeDensity = useCallback(
     (value: string) =>
       onDensityChange(
@@ -109,8 +106,6 @@ export function TableViewOptions({
 
 /**
  * 列 1 つの表示切り替え。隠せない列は操作させない。
- *
- * @param props - 対象の列と、表示の切り替えを受け取る callback。
  */
 function ColumnVisibilityItem({
   column,

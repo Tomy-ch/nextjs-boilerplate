@@ -33,7 +33,7 @@ export type FieldControlAttributes = {
  *
  * @remarks
  * **何を与えるかをここが 1 か所で決めます。** 呼ぶのは `FormField` だけで、結果は children へ
- * 渡ります（渡す形にした理由は `FormField` の `children` が持ちます）。
+ * 渡ります。
  *
  * 誤りが無いときも `aria-invalid` を落とさず `false` で置きます。属性ごと消すと、支援技術に
  * とっては「一度も検証していない」と区別が付きません。

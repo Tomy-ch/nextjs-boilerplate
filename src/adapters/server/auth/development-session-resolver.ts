@@ -38,9 +38,6 @@ const STATE_PARAM = "state";
  * `/api/auth/callback` も本番と同じ経路を通ります。ここで直接 session を置く形にすると、callback が
  * 一度も踏まれない状態で画面を触り続けることになり、認可の往復が壊れていても気づけません。
  *
- * 封緘と復元は既定 Resolver をそのまま借ります。cookie の形が方式で変わると、`dev` で作った
- * session を `idp` で読めなくなり、環境変数を切り替えただけで入り直しが要ります。
- *
  * @param deps - 接続先・秘密値・時刻など、封緘と復元に使う依存
  * @returns IdP を立てずに認可の往復を成立させる Session Resolver
  */
@@ -60,8 +57,7 @@ export function createDevelopmentSessionResolver(
         returnUrl,
       };
 
-      // origin は callback と同じもの（`redirectUri`）から導く。どちらも同じアプリの口であり、
-      // 別々に持つと片方だけ書き換えた設定が起動時には正しく見える。
+      // origin は callback と同じ `redirectUri` から導く。
       const url = new URL(DEV_SESSION_PATH, deps.redirectUri);
       url.searchParams.set(RETURN_URL_PARAM, returnUrl);
       url.searchParams.set(STATE_PARAM, transaction.state);
@@ -78,9 +74,7 @@ export function createDevelopmentSessionResolver(
 
       const authorization = await openDevelopmentAuthorizationCode(code, deps.sessionSecret);
 
-      // 応答の state と別に、コード自身が名乗る state も確かめる。前者はコードを持つ側が用意できる
-      // （自分で認可を始めれば新しい一時状態が手に入る）ので、それだけでは「このコードがこの要求の
-      // ために出された」ことを確かめたことにならない。
+      // 応答の state だけでは、コードを持つ側が用意した往復と区別できない。コード自身が名乗る state も確かめる。
       if (authorization.state !== transaction.state) {
         throw createAppError(ErrorKind.UNAUTHENTICATED, {
           cause: new Error("認可コードが別の要求のために発行されています"),
@@ -101,8 +95,6 @@ export function createDevelopmentSessionResolver(
      * @remarks
      * この session は IdP を通さずに作ったものです。既定 Resolver へ委ねると Discovery を引きに
      * 行き、IdP が立っていない環境ではログアウトが失敗します。
-     *
-     * @returns 常に null
      */
     async endSession(): Promise<string | null> {
       return null;

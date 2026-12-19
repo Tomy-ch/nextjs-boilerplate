@@ -28,6 +28,7 @@ type Finding = {
   message: string;
 };
 
+/** ワークフローを読み、投稿ジョブへの secret の混入を検査して報告する。 */
 function main(): void {
   const root = process.cwd();
   const commentActions = collectCommentActions(root, (absolute) => readFileSync(absolute, "utf8"));
@@ -61,6 +62,10 @@ function main(): void {
  * reusable workflow の呼び出し元が投稿ジョブかどうかは、呼び出し先が投稿するかで決まる。
  * 呼び出し先がさらに別の reusable workflow を呼ぶ形も書けるため、1 巡では収まらない
  * （ローカル action の到達可能性と同じ形）。
+ *
+ * @param sources - ワークフロー定義のパスから内容への対応
+ * @param actionDirs - 投稿へ到達するローカル action のディレクトリ
+ * @returns 投稿するワークフロー定義のパス
  */
 function resolvePostingWorkflows(
   sources: ReadonlyMap<string, string>,
@@ -85,7 +90,14 @@ function resolvePostingWorkflows(
   return postingWorkflows;
 }
 
-/** 投稿ジョブが読む scalar から、渡してはいけない secret の参照を拾う。 */
+/**
+ * 投稿ジョブが読む scalar から、渡してはいけない secret の参照を拾う。
+ *
+ * @param sources - ワークフロー定義のパスから内容への対応
+ * @param actionDirs - 投稿へ到達するローカル action のディレクトリ
+ * @param postingWorkflows - 投稿するワークフロー定義のパス
+ * @returns 違反と、見つけた投稿ジョブの数
+ */
 function collectFindings(
   sources: ReadonlyMap<string, string>,
   actionDirs: ReadonlySet<string>,
@@ -115,6 +127,13 @@ function collectFindings(
   return { findings, postingJobs };
 }
 
+/**
+ * 違反 1 件の文言を組む。
+ *
+ * @param jobId - 投稿ジョブの ID。ワークフロー全体に及ぶ位置なら null
+ * @param name - secret の名前。コンテキスト全体なら null
+ * @returns 違反の文言
+ */
 function describeViolation(jobId: string | null, name: string | null): string {
   const reason = "マスキングは tee したファイルに効かず、生値が公開 PR コメントに載ります";
   return jobId
@@ -122,11 +141,25 @@ function describeViolation(jobId: string | null, name: string | null): string {
     : `ワークフロー全体に及ぶ ${describe(name)} は PR コメントを投稿するジョブにも届きます（${reason}）`;
 }
 
+/**
+ * 参照の呼び名を組む。
+ *
+ * @param name - secret の名前。コンテキスト全体なら null
+ * @returns 文言へ埋める呼び名
+ */
 function describe(name: string | null): string {
   return name ? `\`secrets.${name}\`` : "`secrets` コンテキスト全体";
 }
 
-// 複数の投稿ジョブが同じ anchor を参照していると、同じ位置の違反が人数分積まれる。
+/**
+ * 同じ位置の同じ違反を 1 件に畳む。
+ *
+ * @remarks
+ * 複数の投稿ジョブが同じ anchor を参照していると、同じ位置の違反が人数分積まれる。
+ *
+ * @param findings - 違反
+ * @returns 重複を除いた違反
+ */
 function dedupe(findings: Finding[]): Finding[] {
   const seen = new Set<string>();
   return findings.filter((finding) => {
@@ -137,6 +170,14 @@ function dedupe(findings: Finding[]): Finding[] {
   });
 }
 
+/**
+ * 検査の結果を出し、違反があれば終了コード 1 で終える。
+ *
+ * @param defined - upsert-pr-comment の定義が実在するか
+ * @param workflows - 検査したワークフローの数
+ * @param postingJobs - 見つけた投稿ジョブの数
+ * @param findings - 違反
+ */
 function report(
   defined: boolean,
   workflows: number,
@@ -168,7 +209,11 @@ function report(
   process.exit(1);
 }
 
-// 検査そのものが成立していない状態。違反（exit 1）とは区別して返す。
+/**
+ * 検査そのものが成立していないとして終了コード 2 で終える。違反（exit 1）とは区別して返す。
+ *
+ * @param message - 出す文言
+ */
 function abort(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(2);

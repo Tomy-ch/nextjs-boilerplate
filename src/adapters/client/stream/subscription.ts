@@ -65,8 +65,7 @@ type StreamSource = {
  * 購読が外から受け取る道具。
  *
  * @remarks
- * 時刻・乱数・待機・接続を引数で受け取ります。内部で直接掴むと、張り直しの間隔や打ち切りの
- * 分岐を確かめるのに実時間の経過と実際の接続が要ります。
+ * 時刻・乱数・待機・接続・可視性を差し替えられる口です。既定はブラウザのものです（{@link openStream} の `deps`）。
  */
 export type StreamDeps = {
   readonly requestConnection: (path: string) => Promise<StreamConnection>;

@@ -26,7 +26,6 @@ export type RequirementBadgeProps = {
  * </div>
  * ```
  *
- * @param props - 表示用 props。native 属性は透過しない。
  * @see Storybook `Form/RequirementBadge`
  */
 export function RequirementBadge({ required }: RequirementBadgeProps) {

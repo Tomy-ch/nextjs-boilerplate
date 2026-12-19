@@ -54,9 +54,7 @@ function dropProtocolRelativeUrls(node: Nodes): void {
  * 受け取りません。
  *
  * @remarks
- * class instance は serializable ではないため、Client Component の props へ直接渡せません。
- * 渡す必要が生じた場合は {@link SanitizedRichText.root} を取り出すことになりますが、その時点で
- * 「sanitize 済みである」ことの型保証は失われます。
+ * Client Component の props へ直接渡せません（同層の README「Constraints」）。
  *
  * @example
  * ```ts

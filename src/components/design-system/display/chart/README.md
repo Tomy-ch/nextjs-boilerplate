@@ -25,7 +25,7 @@ Displays trends and breakdowns of aggregated values with per-series color and sh
 
 ## Responsibility Boundaries
 
-recharts needs the actual DOM dimensions to render, so it is a client island that needs hydration. It cannot be rendered directly from a Server Component.
+recharts needs the actual DOM dimensions to render, so it is a client island that needs hydration.
 
 It does not own fetching, aggregating or sorting data. The caller passes an array already shaped for rendering. It does not own axis ticks or formats either, so pass dates and amounts as values formatted through the formatters in `model/`.
 

@@ -181,7 +181,6 @@ describe("AdminProductCreateView", () => {
     const input = screen.getByLabelText("商品名");
 
     expect(input).not.toHaveAttribute("required");
-    // 支援技術へは必須であることを伝える。止めるのはブラウザではなく画面。
     expect(input).toHaveAttribute("aria-required", "true");
   });
 

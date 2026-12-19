@@ -8,9 +8,9 @@ export type JsonLdProps = {
  * 構造化データを `<script type="application/ld+json">` として埋め込む。
  *
  * @remarks
- * 出力は JSON であって HTML ではないので、`<` を `\\u003c` へ逃がします。JSON の文字列の中に
+ * 出力は JSON であって HTML ではないので、`<` を `\u003c` へ逃がします。JSON の文字列の中に
  * `</script>` が入ると、ブラウザはそこで script を閉じ、続きを HTML として読みます —— 値の出所が
- * バックエンドである以上、その中身を前提にできません。`\\u003c` は JSON として `<` と同じ値で、
+ * バックエンドである以上、その中身を前提にできません。`\u003c` は JSON として `<` と同じ値で、
  * 検索エンジンの読み取りは変わりません。
  *
  * 何を入れるか（schema.org の type と項目）は画面の判断で、この component は持ちません。
@@ -23,14 +23,13 @@ export type JsonLdProps = {
  * <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: "Acme" }} />
  * ```
  *
- * @param props - 構造化データ
  * @see Storybook `Display/JsonLd`
  */
 export function JsonLd({ data }: JsonLdProps) {
   return (
     <script
       type="application/ld+json"
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON を script の本文として埋め込む唯一の口。`<` は上で逃がしてある
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON を script の本文として埋め込む唯一の口。`<` は `toJsonLdScriptContent` が逃がす
       dangerouslySetInnerHTML={{ __html: toJsonLdScriptContent(data) }}
     />
   );

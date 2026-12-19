@@ -23,6 +23,11 @@ const RELEASE_REFS = "refs/heads/release/*";
 /** git 1 回あたりの上限。ネットワーク越しなので余裕を持たせる。 */
 const TIMEOUT_MS = 60_000;
 
+/**
+ * 最新のリリースラインのブランチ名を出す。
+ *
+ * @param argv - コマンドライン引数
+ */
 function main(argv: readonly string[]): void {
   const usage = unexpectedArguments(argv);
 
@@ -36,8 +41,12 @@ function main(argv: readonly string[]): void {
 /**
  * origin のリリースラインの参照一覧。
  *
+ * @remarks
  * git の失敗理由(認証・名前解決)は stderr へそのまま流す。握り潰すと「リリースラインが無い」と
  * 見分けが付かない。
+ *
+ * @returns `git ls-remote --heads` の出力
+ * @throws git が非ゼロで終わったとき、または上限時間を超えたとき
  */
 function listReleaseRefs(): string {
   return execFileSync("git", ["ls-remote", "--heads", REMOTE, RELEASE_REFS], {
@@ -47,6 +56,11 @@ function listReleaseRefs(): string {
   });
 }
 
+/**
+ * 失敗を出して終了コード 1 で終える。
+ *
+ * @param message - 出す文言
+ */
 function fail(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(1);

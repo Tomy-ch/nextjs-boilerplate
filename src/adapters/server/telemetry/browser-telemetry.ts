@@ -25,7 +25,7 @@ import { recordWebVital } from "@/observability/web-vital-metric.server";
  * @remarks
  * 契約が許す最大の報告——stack 2,000 + 文言 300 + 分類名 100 + route 200 文字——を UTF-8 の JSON へ
  * 直した大きさから置いています。1 文字は最悪 6 バイト（制御文字の `\uXXXX` 化）まで膨らむので、
- * 約 15.7 KB が上限になります。超過分を読む前に落とす仕組みは `readJsonBody` が持ちます。
+ * 約 15.7 KB が上限になります。超過の判定は `readJsonBody` が持ちます。
  */
 export const MAX_TELEMETRY_REPORT_BYTES = 16 * 1024;
 

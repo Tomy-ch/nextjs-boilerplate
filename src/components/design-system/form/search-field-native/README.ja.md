@@ -49,7 +49,7 @@ GET の form は送信時に URL の query をすべて捨てます。並び順�
 
 ### `search` 要素と landmark
 
-支援技術の landmark 一覧から到達できます。同じ画面に検索欄を複数置く場合は、`aria-label` で landmark を区別します。
+支援技術の landmark 一覧から到達できます。残りの props は内側の `form` へ展開されるため、検索欄を複数置くときに区別のため渡す `aria-label` は `form` の名前になり、`search` landmark の名前にはなりません。
 
 landmark は `role="search"` 属性ではなく HTML の `search` 要素で表します。browser は `search` 要素を `search` role へマップしますが、テストで使う `aria-query` 5.3.0 はまだこの要素を登録していないため、`getByRole("search")` からは引けません。これはツール側の未対応であり、実装を `div role="search"` へ戻して回避することはしません。テストは `data-slot` で要素を取得し、`search` 要素であることを直接検証します。
 

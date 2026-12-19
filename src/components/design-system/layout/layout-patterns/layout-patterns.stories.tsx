@@ -74,8 +74,7 @@ function PatternLabel({ children }: { children: ReactNode }) {
  * 縦積み。`flex flex-col` に `gap-*` を与える。間隔を子の `margin` で作らず親の `gap` で
  * 持つと、子を並べ替えても間隔が崩れず、先頭と末尾に余分な余白も残らない。
  *
- * 三列はいずれも同じ構造で、`gap` の値だけが違う。token が名前を与えている段は `0` / `1` /
- * `2` / `4` / `6` / `8` で、密に詰めるところから節ごとの区切りまでをこの幅で賄う。
+ * 三列はいずれも同じ構造で、`gap` の値だけが違う。
  */
 export const Stack: Story = {
   render: () => (
@@ -161,8 +160,7 @@ export const Grid: Story = {
  * 書く。この向きを逆にすると、無印に広い画面の指定が入り、狭い側を打ち消すための上書きが
  * 増えていく。
  *
- * breakpoint は Tailwind の既定（`sm` 40rem / `md` 48rem / `lg` 64rem / `xl` 80rem /
- * `2xl` 96rem）をそのまま使う。ここでは 1 → 2 → 3 カラムへ増やしている。**Storybook の
+ * breakpoint は Tailwind の既定をそのまま使う（値は `tokens/primitives.json` の `breakpoint`）。ここでは 1 → 2 → 3 カラムへ増やしている。**Storybook の
  * canvas 幅ではなく browser の窓を狭めると切り替わる。**
  */
 export const ResponsiveColumns: Story = {

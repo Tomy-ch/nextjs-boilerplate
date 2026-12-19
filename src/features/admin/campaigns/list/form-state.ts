@@ -13,8 +13,8 @@ export type SuspendCampaignState = ActionState<{ readonly code: string }>;
  * キャンペーンの配布を停止する送信先。
  *
  * @remarks
- * **この画面は送信先を自分で決めません。** 役割の確認は `adapters/server/auth` の領分で、そこへ
- * 触れてよいのは app 層です。したがって送信先は route が渡します。
+ * **この画面は送信先を自分で決めません。** route が渡します（理由は同 feature の
+ * [README](../../README.md) の Action Return Contract）。
  */
 export type SuspendCampaignAction = (
   state: SuspendCampaignState,

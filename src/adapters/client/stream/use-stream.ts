@@ -16,9 +16,9 @@ export type UseStreamOptions<T> = {
    * 購読を始める位置。
    *
    * @remarks
-   * **最初に開くときだけ読みます。** 以降の開始位置は購読が持ち、正本を取り直したときだけ
-   * {@link UseStreamResult.resume} で差し替えます。描画のたびに読み直すと、同じ位置から
-   * 張り直す購読が再描画のたびに生まれます。
+   * **最初の描画でだけ読みます。** 以降に開き直すときの開始位置は、{@link UseStreamResult.resume}
+   * で渡した位置（無ければこの値）です。描画のたびに読み直すと、同じ位置から張り直す購読が
+   * 再描画のたびに生まれます。
    *
    * **`null` は「発券が束ねた位置から」です。** 正本が購読の位置を返さない口で使います。
    */
@@ -34,7 +34,11 @@ export type UseStreamOptions<T> = {
    * 取り直しを合図した購読は、そのまま発券が束ねた位置から張り直します。
    */
   readonly onResync: () => void;
-  /** 購読する条件が揃っているか。揃うまで接続しない。 */
+  /**
+   * 購読する条件が揃っているか。揃うまで接続しない。
+   *
+   * @defaultValue `true`
+   */
   readonly enabled?: boolean;
 };
 
@@ -57,8 +61,6 @@ export type UseStreamResult = {
  * 購読の側には現れません。
  *
  * @typeParam T - 検証済みで受け取る event の型
- * @param options - {@link UseStreamOptions} の指定
- * @defaultValue enabled = true
  * @returns 画面へ出す状態と、再開の口
  */
 export function useStream<T>({

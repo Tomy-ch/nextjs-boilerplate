@@ -11,7 +11,7 @@ import type { ProductImageUploadState } from "./form-state";
 import { useProductImages } from "./use-product-images";
 
 beforeAll(() => {
-  // jsdom は object URL を実装しないため、生涯の呼び出しだけを観測できるように補う。
+  // jsdom は object URL を実装しないため、作成と解放の呼び出しを観測できるように補う。
   URL.createObjectURL = vi.fn(() => "blob:preview");
   URL.revokeObjectURL = vi.fn();
 });

@@ -27,6 +27,9 @@ the history itself.
 and applying a date condition on the client side to already-fetched pages would yield a list missing older purchases that match the condition.
 Filtering by range is an operation the purchase history screen owns.
 
+**The total count, total amount and breakdown of the summary exclude canceled purchases** (the contract defines it so). The screen adds
+no separate canceled line, so the numbers shown never differ from the contract's.
+
 ## Account Closure
 
 - **It does not go through if even one purchase is in progress** (the contract returns `409`)

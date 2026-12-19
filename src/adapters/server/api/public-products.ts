@@ -6,7 +6,7 @@ import { type ProductId, toProductId } from "@/model/product/product";
 import { GetProductsResponse, getProductsQueryFirstMax } from "../../gen/api/endpoints.zod";
 import { getPublicClient } from "../http/public-client";
 
-/** 一覧の口が 1 度に返せる最大件数。全件を辿る側（`app/sitemap.ts`）が 1 歩の幅として使う。 */
+/** 一覧の口が 1 度に返せる最大件数。契約の上限そのもの。 */
 export const PRODUCT_PAGE_LIMIT: number = getProductsQueryFirstMax;
 
 /**
@@ -16,10 +16,8 @@ export const PRODUCT_PAGE_LIMIT: number = getProductsQueryFirstMax;
  * サイトマップが末尾まで辿るための口です。1 ページの幅は契約の上限（{@link PRODUCT_PAGE_LIMIT}）
  * で固定し、辿る側は cursor だけを持ち回ります。
  *
- * `products.ts` ではなくこちらが要るのは、あちらの client が要求のたびに cookie を読むため、
- * `use cache` の中から呼べず、その口を持つモジュールごと `use cache` の下から引けないためです
- * （ESLint の `no-user-scoped-in-cached-module`）。資格情報を持たないので、返るのは公開中の
- * ものだけです。
+ * `products.ts` の client は cookie を読むため `use cache` の下から引けない。ここは主体を名乗らない
+ * 口で、返るのは公開中のものだけ（[adapters](../../README.md)）。
  *
  * @param after - 前のページが返した cursor。先頭なら省略
  * @returns 公開中の商品 ID の 1 ページ

@@ -20,7 +20,14 @@ export type OriginalComponentEntry = {
   readonly addedAt: string;
 };
 
-/** 台帳へ足す行を組み立てる。`directory` は層と見出しから導き、`pnpm check:ui` の期待と一致させる。 */
+/**
+ * 台帳へ足す行を組み立てる。`directory` は層と見出しから導き、`pnpm check:ui` の期待と一致させる。
+ *
+ * @param name - component の名前（台帳の key）
+ * @param placement - 置く層と見出し
+ * @param addedAt - 記録する日付
+ * @returns 台帳の 1 行
+ */
 export function componentManifestEntry(
   name: string,
   placement: ComponentPlacement,
@@ -35,7 +42,13 @@ export function componentManifestEntry(
   };
 }
 
-/** 台帳に同じ key の行が既に在るかを返す。 */
+/**
+ * 台帳に同じ key の行が既に在るかを返す。
+ *
+ * @param manifestSource - `shadcn-manifest.yaml` の全文
+ * @param name - 確かめる key
+ * @returns 既に在れば `true`
+ */
 export function isRecorded(manifestSource: string, name: string): boolean {
   return parseDocument(manifestSource).hasIn(["components", name]);
 }
@@ -46,6 +59,11 @@ export function isRecorded(manifestSource: string, name: string): boolean {
  * @remarks
  * 既存の行は書き戻さず、対象の 1 件だけを差し込みます。文書ごと再シリアライズすると、台帳が
  * 持つ判断の経緯コメントが消えるためです。
+ *
+ * @param manifestSource - `shadcn-manifest.yaml` の全文
+ * @param name - 足す行の key
+ * @param entry - 足す行
+ * @returns 1 行足した台帳の全文
  */
 export function recordComponent(
   manifestSource: string,

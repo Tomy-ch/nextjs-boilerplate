@@ -30,7 +30,14 @@ export function collectInputs(
     .sort();
 }
 
-/** 列挙したファイルのパスと中身から 1 つのハッシュを作る。 */
+/**
+ * 列挙したファイルのパスと中身から 1 つのハッシュを作る。
+ *
+ * @param root - リポジトリルート
+ * @param files - {@link collectInputs} が返したファイル（リポジトリルート相対）
+ * @returns SHA-256 の 16 進表記
+ * @throws ファイルを読めないとき
+ */
 export function inputsHash(root: string, files: readonly string[]): string {
   const digest = createHash("sha256");
 
@@ -51,11 +58,23 @@ export function inputsHash(root: string, files: readonly string[]): string {
  *
  * 記録が 1 つも無いときは省きません。判定できないことを「変わっていない」と読むと、結果が
  * 変わったまま緑で通ります。
+ *
+ * @param recorded - 記録された値。記録が無いものは null
+ * @param current - 現在の入力のハッシュ
+ * @returns 一致する記録があれば `skip`、無ければ `run`
  */
 export function decideGate(recorded: readonly (string | null)[], current: string): "skip" | "run" {
   return recorded.some((value) => value !== null && value.trim() === current) ? "skip" : "run";
 }
 
+/**
+ * 起点の下のファイルを列挙する。
+ *
+ * @param root - リポジトリルート
+ * @param entry - 起点（リポジトリルート相対）。ファイルならそれ自身を返す
+ * @returns 起点以下のファイル（リポジトリルート相対）
+ * @throws 起点が見つからないとき
+ */
 function walk(root: string, entry: string): string[] {
   const absolute = path.join(root, entry);
 

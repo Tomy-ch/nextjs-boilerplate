@@ -41,6 +41,7 @@ const PIXEL_PATTERN = /toHaveScreenshot|A snapshot doesn't exist|@screen-baselin
  * ログから落ち方の種別を立てる。
  *
  * @param log - 3 つの段を通したログの全文
+ * @returns 立った種別。同時に複数立ちうる
  */
 export function classifyFailure(log: string): FailureKinds {
   return {
@@ -59,6 +60,9 @@ export function classifyFailure(log: string): FailureKinds {
  *
  * 正規表現を使いません。印と置き場のあいだへ任意長を置く形は後戻りを生み、行の長さで
  * 実行時間が跳ねます。ログは PR の側が長さを決められます。
+ *
+ * @param line - ログの 1 行
+ * @returns 印のあとに撮り直しで直らない置き場が出る行なら true
  */
 function isUnretakableLine(line: string): boolean {
   const marked = line.indexOf(FAILURE_MARK);

@@ -12,7 +12,7 @@ loading / empty / error / success の表示状態を一貫して伝えます。
 
 | Component | 役割 |
 | --- | --- |
-| `FeedbackState` | `loading`、`empty`、`error`、`success` に対応する見出し・説明・補助操作を表示する view state component です。 |
+| `FeedbackState` | `loading`、`empty`、`error`、`success` に対応する見出し・説明を表示する view state component です。補助操作は呼び出し元がこの部品の前後に合成します。 |
 
 ## 利用ケース
 
@@ -26,4 +26,4 @@ loading / empty / error / success の表示状態を一貫して伝えます。
 
 ## Storybook とテスト
 
-Storybook は各状態と補助操作を、テストは状態ごとの表示と a11y を確認します。
+Storybook は各状態を、テストは状態ごとの表示と a11y を確認します。

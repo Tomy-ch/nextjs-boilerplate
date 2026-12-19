@@ -15,6 +15,7 @@ import {
 
 const SETTINGS_FILE = ".github/settings/branch-protection.json";
 
+/** ruleset と全 workflow を読み、必須 context が報告され続けるかを検査して報告する。 */
 function main(): void {
   const root = process.cwd();
 
@@ -51,6 +52,14 @@ function main(): void {
   console.log(`✅ 必須 context ${required.length} 件はすべての PR で報告されます`);
 }
 
+/**
+ * ファイルを読んで解釈する。読めなければ終了コード 2 で終える。
+ *
+ * @typeParam T - 解釈した結果の型
+ * @param file - 読むファイル
+ * @param parse - 中身を解釈する関数
+ * @returns 解釈した結果
+ */
 function read<T>(file: string, parse: (source: string) => T): T {
   let source: string;
   try {
@@ -61,11 +70,24 @@ function read<T>(file: string, parse: (source: string) => T): T {
   return parse(source);
 }
 
+/**
+ * 投げられた値から文言を取り出す。
+ *
+ * @param error - 投げられた値
+ * @returns `Error` ならその message、それ以外は文字列にしたもの
+ */
 function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-// 検査そのものが成立していない状態は、規約違反 (exit 1) と区別して exit 2 で落とす。
+/**
+ * 検査そのものが成立していないことを出して終える。
+ *
+ * @remarks
+ * 規約違反 (exit 1) と区別して exit 2 で落とす。
+ *
+ * @param text - 出す文言
+ */
 function abort(text: string): never {
   console.error(`❌ ${text}`);
   process.exit(2);

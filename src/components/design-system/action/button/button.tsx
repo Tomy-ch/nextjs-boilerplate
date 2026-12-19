@@ -124,9 +124,8 @@ export type ButtonProps = ComponentProps<"button"> &
  * 一貫した操作状態と focus-visible 表現を提供する基礎ボタン。
  *
  * @remarks
- * `variant` は操作の優先度を表す。既定の `default` は主要操作、`outline` は副次操作、
- * `ghost` は周囲の情報量を増やさない補助操作、`destructive` は取り消せない結果を伴う操作に
- * 使う。画面固有の配色を直接指定せず、variant の追加または design token の見直しで扱う。
+ * `variant` の使い分けは {@link ButtonProps} の `variant` が持つ。画面固有の配色を直接指定せず、
+ * variant の追加または design token の見直しで扱う。
  *
  * disabled 状態は native `disabled` 属性で指定する。`asChild` でリンクを使う場合、
  * HTML の link には `disabled` が存在しないため、遷移禁止の状態を表す別の UI を選ぶ。
@@ -142,7 +141,6 @@ export type ButtonProps = ComponentProps<"button"> &
  * </Button>
  * ```
  *
- * @param props - native `button` 属性と、表示用の props。
  * @see Storybook `Action/Button`
  */
 export function Button({
@@ -172,7 +170,6 @@ export function Button({
 
   return (
     <Component
-      // 文言が見えないあいだの名前。
       aria-label={pendingLabel}
       aria-busy={true}
       className={cn(buttonVariants({ variant, size, className }), "relative")}

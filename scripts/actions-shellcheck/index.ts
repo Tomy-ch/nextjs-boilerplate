@@ -10,6 +10,7 @@ import path from "node:path";
 import { parseActionFile, targetFiles } from "./composite-step.js";
 import { assertShellcheckAvailable, checkStep, shebangFor } from "./shellcheck.js";
 
+/** composite action の run ステップを列挙して shellcheck で検査し、結果を報告する。 */
 function main(): void {
   assertShellcheckAvailable();
 
@@ -60,6 +61,11 @@ function main(): void {
   );
 }
 
+/**
+ * 失敗を出して終了コード 1 で終える。
+ *
+ * @param message - 出す文言
+ */
 function fail(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(1);

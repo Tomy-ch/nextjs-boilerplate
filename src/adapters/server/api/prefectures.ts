@@ -11,13 +11,7 @@ import { getPublicClient } from "../http/public-client";
 
 type WirePrefectures = z.infer<typeof GetPrefecturesResponse>;
 
-/**
- * 都道府県マスタのキャッシュタグ。
- *
- * @remarks
- * 商品のマスタとは別のタグにしてあります。片方を無効化したときに、変わっていないもう片方まで
- * 取り直す理由がありません。
- */
+/** 都道府県マスタのキャッシュタグ。 */
 export const PREFECTURE_MASTERS_TAG = "prefecture-masters";
 
 /**
@@ -38,12 +32,8 @@ function toPrefectures(wire: WirePrefectures): readonly Prefecture[] {
  * 都道府県のマスタを取得する。
  *
  * @remarks
- * 認証を要しない公開の口です。主体を名乗らない公開の client から引くのはそのためで、
- * 未ログインの画面からも同じ取得口を使えます。
- *
- * 都道府県は画面を開くたびに変わる種類のデータではないので、キャッシュへ入れます。
- * 寿命と入れ物の性質は商品マスタと同じで、`getProductCategories` の項が持ちます。
- * 捨てる印だけが別で、{@link PREFECTURE_MASTERS_TAG} を使います。
+ * 寿命と入れ物の性質は `getProductCategories` と同じ。捨てる印だけが別で、
+ * {@link PREFECTURE_MASTERS_TAG}。
  *
  * @returns 都道府県マスタ
  */

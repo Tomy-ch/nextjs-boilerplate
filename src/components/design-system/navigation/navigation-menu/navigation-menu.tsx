@@ -11,16 +11,13 @@ import { ChevronDownIcon } from "@/components/icon";
  * サイト構造の中の主要な遷移先を並べる、client island の navigation root。
  *
  * @remarks
- * 開閉・hover 遅延・focus 移動を browser 側で行うため hydration が必要で、Server Component から
- * 直接 render できない。
+ * 開閉・hover 遅延・focus 移動を browser 側で行うため hydration が必要である。
  *
  * 下位階層を開かない単純な navigation にはこの部品を使わない。`nav` と `Link` を並べるだけで
  * 足り、client runtime も不要である。この部品を選ぶのは、trigger で下位項目を開く必要が確定した
  * 場合に限る。
  *
  * 現在地の明示は `Breadcrumb`、ページ内の一覧送りは `Pagination` が担う。
- *
- * @param props - Radix `NavigationMenu.Root` の props と、表示用の props。
  *
  * @see Storybook `Navigation/NavigationMenu`
  */
@@ -56,8 +53,6 @@ function NavigationMenu({
 /**
  * 遷移先を並べるリスト。
  *
- * @param props - Radix `NavigationMenu.List` の props。
- *
  * @see Storybook `Navigation/NavigationMenu`
  */
 function NavigationMenuList({
@@ -79,8 +74,6 @@ function NavigationMenuList({
  * @remarks
  * 下位階層を持たない項目は `NavigationMenuLink` だけを子に置く。持つ項目は
  * `NavigationMenuTrigger` と `NavigationMenuContent` を組み合わせる。
- *
- * @param props - Radix `NavigationMenu.Item` の props。
  *
  * @see Storybook `Navigation/NavigationMenu`
  */
@@ -113,8 +106,6 @@ const navigationMenuTriggerStyle = cva(
  * 右端の矢印は装飾で、開閉状態は `aria-expanded` として提供される。trigger 自身は遷移しないため、
  * その階層のトップページへ行かせたい場合は `NavigationMenuContent` の中に link を置く。
  *
- * @param props - Radix `NavigationMenu.Trigger` の props。
- *
  * @see Storybook `Navigation/NavigationMenu`
  */
 function NavigationMenuTrigger({
@@ -143,10 +134,8 @@ function NavigationMenuTrigger({
  * @remarks
  * 中身は遷移先に限る。form や読み物を入れたい場合は `Popover` や `Dialog` を使う。
  *
- * 生成物は `viewport` を使わない場合だけ子の link から focus outline を落とすが、採らない。
+ * shadcn/ui の生成物は `viewport` を使わない場合だけ子の link から focus outline を落とすが、採らない。
  * `viewport` の有無で focus の見え方が変わってしまい、focus 表示を統一する方針に反する。
- *
- * @param props - Radix `NavigationMenu.Content` の props。
  *
  * @see Storybook `Navigation/NavigationMenu`
  */
@@ -172,8 +161,6 @@ function NavigationMenuContent({
  *
  * @remarks
  * `NavigationMenu` の `viewport` が `true` のとき内部で描画されるため、通常は直接指定しない。
- *
- * @param props - Radix `NavigationMenu.Viewport` の props。
  *
  * @see Storybook `Navigation/NavigationMenu`
  */
@@ -202,8 +189,6 @@ function NavigationMenuViewport({
  * リポジトリ内の遷移では `asChild` を指定して `next/link` の `Link` を子に渡す。現在地を示す
  * 場合は `active` を渡すと `aria-current="page"` が付く。
  *
- * @param props - Radix `NavigationMenu.Link` の props。
- *
  * @see Storybook `Navigation/NavigationMenu`
  */
 function NavigationMenuLink({
@@ -227,8 +212,6 @@ function NavigationMenuLink({
  *
  * @remarks
  * 位置を示すだけで、開閉状態は trigger の `aria-expanded` が伝える。省略してもよい。
- *
- * @param props - Radix `NavigationMenu.Indicator` の props。
  *
  * @see Storybook `Navigation/NavigationMenu`
  */

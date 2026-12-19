@@ -28,6 +28,11 @@ const RELEASE_REFS = "refs/heads/release/*";
 /** git 1 回あたりの上限。ネットワーク越しなので余裕を持たせる。 */
 const TIMEOUT_MS = 60_000;
 
+/**
+ * 保護ブランチと汚れた作業ツリーを拒んでから、ベースを取り込む。
+ *
+ * @param argv - コマンドライン引数
+ */
 function main(argv: readonly string[]): void {
   const usage = invalidArguments(argv);
 
@@ -61,7 +66,9 @@ function main(argv: readonly string[]): void {
  * PR のベース。PR が無ければ origin の最新のリリースライン。
  *
  * @remarks
- * PR がある枝でそのベース以外を取り込むと、追いつかせるつもりが行き先の付け替えになります。
+ * PR のベースを最優先にする理由は [README](README.md#the-prs-baserefname-is-the-strongest-source-of-the-base)。
+ *
+ * @returns 取り込むベースのブランチ名
  */
 function resolveBase(): string {
   const fromPullRequest = tryCommand("gh", [
@@ -80,12 +87,22 @@ function resolveBase(): string {
   return selectLatestReleaseLine(git(["ls-remote", "--heads", REMOTE, RELEASE_REFS]));
 }
 
-/** マージを試み、衝突が残ったかを返す。 */
+/**
+ * マージを試み、衝突が残ったかを返す。
+ *
+ * @param ref - 取り込む参照
+ * @returns 衝突が残ったら true
+ */
 function mergeInto(ref: string): boolean {
   return tryCommand("git", ["merge", "--no-edit", ref]) === null;
 }
 
-/** マージの結果を報告する。衝突が残っていれば終了コード 1。 */
+/**
+ * マージの結果を報告する。衝突が残っていれば終了コード 1。
+ *
+ * @param base - 取り込んだベース
+ * @param conflicted - 衝突が残ったか
+ */
 function reportMerge(base: string, conflicted: boolean): void {
   if (!conflicted) {
     console.error(`✅ ${base} を取り込みました`);
@@ -104,7 +121,13 @@ function reportMerge(base: string, conflicted: boolean): void {
   process.exit(1);
 }
 
-/** git を実行して stdout を返す。失敗は例外にする。 */
+/**
+ * git を実行して stdout を返す。失敗は例外にする。
+ *
+ * @param args - git へ渡す引数
+ * @returns 標準出力
+ * @throws git が非ゼロで終わったとき、または上限時間を超えたとき
+ */
 function git(args: readonly string[]): string {
   return execFileSync("git", args, {
     encoding: "utf8",
@@ -119,6 +142,10 @@ function git(args: readonly string[]): string {
  * @remarks
  * `gh pr view` は PR が無いときに、`git merge` は衝突したときに、どちらも異常ではない理由で
  * 非ゼロで終わります。ここで例外にすると、その 2 つが本当の失敗と区別できません。
+ *
+ * @param command - 実行するコマンド
+ * @param args - コマンドへ渡す引数
+ * @returns 標準出力。失敗したときは null
  */
 function tryCommand(command: string, args: readonly string[]): string | null {
   try {
@@ -132,6 +159,11 @@ function tryCommand(command: string, args: readonly string[]): string | null {
   }
 }
 
+/**
+ * 失敗を出して終了コード 1 で終える。
+ *
+ * @param message - 出す文言
+ */
 function fail(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(1);

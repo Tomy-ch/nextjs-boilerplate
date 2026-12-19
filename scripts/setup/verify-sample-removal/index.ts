@@ -16,6 +16,13 @@ import {
 const SELF_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT_PATH = path.join(ROOT_DIR, "tmp/sample-removal.json");
 
+/**
+ * コマンドを走らせ、標準出力を返す。非 0 で終わっても、出ていた標準出力を返す。
+ *
+ * @param command - 起動するコマンド
+ * @param args - コマンドの引数
+ * @returns 標準出力。得られなければ空文字
+ */
 /* istanbul ignore next -- CLI entry。起動経路は make setup-remove-sample と purge-verify が実地で通す。 */
 function readCommand(command: string, args: string[]): string {
   try {
@@ -25,6 +32,7 @@ function readCommand(command: string, args: string[]): string {
   }
 }
 
+/** 検証ツール自身とスナップショットを消す。 */
 /* istanbul ignore next -- CLI entry（理由は `readCommand` と同じ）。 */
 function selfDestruct(): void {
   for (const target of selfDestructTargets(SELF_DIR, SNAPSHOT_PATH)) {
@@ -32,6 +40,7 @@ function selfDestruct(): void {
   }
 }
 
+/** 入力を集めて検証し、失敗があれば非 0 で終わり、成功なら自消滅する。 */
 /* istanbul ignore next -- CLI entry（理由は `readCommand` と同じ）。 */
 function main(): void {
   console.log("🔍 サンプル破棄の検証を開始します（過不足・置き直し・残留参照・道具の自消滅）。");

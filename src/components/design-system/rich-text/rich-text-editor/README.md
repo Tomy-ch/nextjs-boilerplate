@@ -25,7 +25,7 @@ The main props are as follows.
 | `label` (required) | The accessible name of the editing surface. The editing surface is exposed as a `textbox` but has no visual label, so this alone conveys "what this field is for". |
 | `onChange` (required) | Receives the current content as an HTML string whenever the content changes. |
 | `defaultValue` | HTML string to show initially. Pass it when editing saved content. |
-| `disabled` | While `true`, the editor is read-only and the toolbar actions do not work. |
+| `disabled` | While `true`, the editor is read-only and the formatting actions do not work; switching to the preview still works. |
 | `className` | Class added to the outer frame. |
 
 ## Use Cases
@@ -120,7 +120,7 @@ export function Description({ html }: { html: string }) {
 
 ## Responsibility Boundaries
 
-A client island that needs hydration because it assembles the ProseMirror editing surface in the browser. It cannot be rendered directly from a Server Component.
+A client island that needs hydration because it assembles the ProseMirror editing surface in the browser.
 
 It does not own saving, submitting or validation. It only passes an HTML string to `onChange` whenever the content changes, and does not participate in a `<form>`. The caller puts the received string in a hidden input or passes it as an argument to a Server Action.
 

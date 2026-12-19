@@ -24,6 +24,7 @@ export type ReadmeReader = (directory: string) => string | null;
  * 深さではない。
  *
  * @param pattern - リポジトリルート相対のパターン(区切りは `/`)
+ * @returns 起点ディレクトリ。ルートなら空文字
  */
 function literalDirectory(pattern: string): string {
   const wildcardAt = pattern.indexOf("*");
@@ -61,7 +62,12 @@ export function ownerDirectory(pattern: string, readReadme: ReadmeReader): strin
   return null;
 }
 
-/** ディレクトリ(リポジトリルート相対)の README のパス。 */
+/**
+ * ディレクトリ(リポジトリルート相対)の README のパス。
+ *
+ * @param directory - リポジトリルート相対のディレクトリ。ルートは空文字
+ * @returns README のリポジトリルート相対のパス
+ */
 function readmePath(directory: string): string {
   return directory === "" ? "README.md" : `${directory}/README.md`;
 }
@@ -69,7 +75,10 @@ function readmePath(directory: string): string {
 /**
  * README の frontmatter が記録している除外を読む。
  *
+ * @param source - README の本文
+ * @param origin - README のパス。失敗の文言に載る
  * @returns 記録が無ければ null。記録があっても並びとして読めなければ空の並び
+ * @throws frontmatter が壊れているとき（{@link parseFrontmatter}）
  */
 function parseRecorded(source: string, origin: string): readonly string[] | null {
   const frontmatter = parseFrontmatter(source, origin);

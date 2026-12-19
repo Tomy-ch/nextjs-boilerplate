@@ -19,8 +19,8 @@ import {
  *
  * @remarks
  * 入力に応じた絞り込みと、上下キー・Enter による候補の移動と決定を browser 側で行うため
- * hydration が必要で、Server Component からは直接 render できない。候補そのものに client
- * runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡す。
+ * hydration が必要である。候補そのものに client runtime が要らない場合は、Server Component で
+ * 組み立てた要素を `children` として渡す。
  *
  * 絞り込みは既定で、候補のテキストに対する**順序を保った部分列一致**で行われる。文字が連続して
  * いなくても、入力した順に現れれば一致する（「一覧を開く」は `一く` や `覧開` に一致し、`開一`
@@ -36,9 +36,8 @@ import {
  * label を参照しており、その参照が `aria-label` より優先されるためである。`label` を省くと
  * 参照先が空のまま残り、名前を持たない入力になる。
  *
- * @param props - cmdk `Command` の props。`label` は検索入力のアクセシブルな名前、
- *   `value` / `onValueChange` は選択中の候補の制御、`shouldFilter` を `false` にすると
- *   絞り込みを呼び出し元が担う。
+ * `value` / `onValueChange` は選択中の候補の制御、`shouldFilter` を `false` にすると絞り込みを
+ * 呼び出し元が担う。
  *
  * @see Storybook `Overlay/Command`
  */
@@ -71,7 +70,7 @@ type CommandDialogProps = ComponentProps<typeof Dialog> & {
    * @defaultValue "実行する操作を検索します。"
    */
   description?: string;
-  /** 内側の `Command` へ渡す追加の class。 */
+  /** dialog 本体（`DialogContent`）へ追加する class。 */
   className?: string;
   /**
    * 右上の閉じる操作を描画するか。
@@ -91,8 +90,6 @@ type CommandDialogProps = ComponentProps<typeof Dialog> & {
  *
  * 開閉状態は持たない。`open` / `onOpenChange` で呼び出し元が制御する。キーボード shortcut で
  * 開く導線を作る場合も、キー入力の購読は feature 側に置く。
- *
- * @param props - `Dialog` の props に、上記の表示用 props を加えたもの。
  *
  * @see Storybook `Overlay/Command`
  */
@@ -136,8 +133,6 @@ function CommandDialog({
  * 頼らず、`Command` の `label`（`CommandDialog` では `title`）で必ず伝える。この component へ
  * 直接 `aria-label` を渡してもアクセシブルな名前にはならない。
  *
- * @param props - cmdk `Command.Input` の props。
- *
  * @see Storybook `Overlay/Command`
  */
 function CommandInput({ className, ...props }: ComponentProps<typeof CommandPrimitive.Input>) {
@@ -166,7 +161,7 @@ function CommandInput({ className, ...props }: ComponentProps<typeof CommandPrim
  * component が日本語で上書きしている。listbox の中身が候補以外の意味を持つ場合だけ `label` を
  * 変える。`aria-label` を直接渡しても cmdk が `label` から組み立て直すため効かない。
  *
- * @param props - cmdk `Command.List` の props。`label` は listbox のアクセシブルな名前。
+ * `label` は listbox のアクセシブルな名前。
  *
  * @see Storybook `Overlay/Command`
  */
@@ -195,8 +190,6 @@ function CommandList({
  * **`CommandList` の外、その兄弟として置く。** listbox が持てるのは候補だけで、候補以外の
  * 文言を中へ入れると、候補が無いあいだ listbox は「中身の役割が合わない listbox」になる。
  *
- * @param props - cmdk `Command.Empty` の props。
- *
  * @see Storybook `Overlay/Command`
  */
 function CommandEmpty({ className, ...props }: ComponentProps<typeof CommandPrimitive.Empty>) {
@@ -215,8 +208,6 @@ function CommandEmpty({ className, ...props }: ComponentProps<typeof CommandPrim
  * @remarks
  * `heading` に見出しを渡すと、group の上に小さなラベルとして表示される。group 内の候補が
  * すべて絞り込みで消えた場合、group ごと表示されなくなる。
- *
- * @param props - cmdk `Command.Group` の props。
  *
  * @see Storybook `Overlay/Command`
  */
@@ -239,8 +230,6 @@ function CommandGroup({ className, ...props }: ComponentProps<typeof CommandPrim
  * @remarks
  * 見た目だけの区切りであり、意味論は持たない。支援技術からは既定で隠す。
  *
- * @param props - cmdk `Command.Separator` の props。
- *
  * @see Storybook `Overlay/Command`
  */
 function CommandSeparator({
@@ -249,9 +238,6 @@ function CommandSeparator({
 }: ComponentProps<typeof CommandPrimitive.Separator>) {
   return (
     <CommandPrimitive.Separator
-      // cmdk は role="separator" を固定で付けるが、listbox の子に許されるのは option と group
-      // だけで、読み上げ対象のまま残すと ARIA として不正な入れ子になる。group の見出しが読み上げ順
-      // の区切りをすでに伝えるため、隠しても伝わる情報は減らない。
       aria-hidden="true"
       className={cn("-mx-1 h-px bg-border", className)}
       data-slot="command-separator"
@@ -269,8 +255,6 @@ function CommandSeparator({
  *
  * 絞り込みの対象になる文字列は、既定では候補のテキストである。表示文字列と検索したい語が
  * 異なる場合や、かな入力でも引かせたい場合は `value` と `keywords` で指定する。
- *
- * @param props - cmdk `Command.Item` の props。
  *
  * @see Storybook `Overlay/Command`
  */
@@ -292,8 +276,6 @@ function CommandItem({ className, ...props }: ComponentProps<typeof CommandPrimi
  *
  * @remarks
  * 表示だけを担い、キー入力は購読しない。shortcut を実際に効かせる処理は feature 側に置く。
- *
- * @param props - native `span` 属性。
  *
  * @see Storybook `Overlay/Command`
  */

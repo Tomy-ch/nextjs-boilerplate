@@ -40,7 +40,7 @@ function Probe({ initial = "" }: { initial?: string }) {
   );
 }
 
-/** 入力欄 1 つ。検証の代わりに「空欄なら誤り」という規則をここが当てる。 */
+/** 入力欄 1 つ。規則は {@link Probe} と同じ。 */
 function Row({
   field,
   setValues,

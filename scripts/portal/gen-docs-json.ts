@@ -16,10 +16,21 @@ const OUTPUT_PATH = "docs/portal/docs.json";
 /** ビューアー自身は生成物なので section にしない。 */
 const NON_SECTION_DIRECTORIES = new Set(["portal"]);
 
+/**
+ * ディレクトリ直下のファイルを言語ごとに分ける。
+ *
+ * @param directory - 走査するディレクトリ
+ * @returns 英語と日本語に分けたファイル名
+ */
 function markdownIn(directory: string) {
   return splitByLanguage(readdirSync(directory).sort());
 }
 
+/**
+ * `docs/` を走査し、section になるディレクトリと直下のドキュメントを集める。
+ *
+ * @returns 走査結果
+ */
 function discover(): DiscoveredDocs {
   const directories: DiscoveredDirectory[] = readdirSync(DOCS_DIR, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !NON_SECTION_DIRECTORIES.has(entry.name))

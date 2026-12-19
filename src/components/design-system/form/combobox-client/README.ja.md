@@ -26,7 +26,7 @@
 
 **shadcn CLI の単独コンポーネントではなく、`Popover` と `Command` を合成した実装パターンです。** shadcn registry の `combobox` は別の headless ライブラリを前提としており、このリポジトリが採る vendor と一致しないため、copy-in せず参考にとどめて組み直しています。台帳には `kind: reimplemented` として登録しています（`registryItem: combobox`）。上流を持たない `date-picker-client`（`kind: original`）とは、そこが違います。
 
-hydration が必要で、Server Component からは直接 render できません。選択値は hidden input として持つため、native form へそのまま載ります。
+hydration が必要な client island です。選択値は hidden input として持つため、native form へそのまま載ります。
 
 候補の取得・並び順・件数の制限は持ちません。`options` として渡された配列をそのまま扱い、絞り込みは `Command` が label に対して行います。サーバー側で検索する必要がある場合は、呼び出し元が `onSearchChange` で入力語を受け取り、`options` を差し替えます。渡すと手元の絞り込みは止まります。止めないと、取り直した候補を label の一致でもう一度削ってしまうためです。このとき選択中の候補を `options` に残すのは呼び出し元の役目で、外れると trigger は placeholder に戻ります。
 

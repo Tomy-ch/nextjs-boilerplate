@@ -13,7 +13,7 @@ import { PRODUCT_NAME_MAX_LENGTH, PRODUCT_PRICE_PATTERN } from "./field-limits";
 export type ProductFieldRule = (value: string) => string | undefined;
 
 /**
- * 空欄を undefined として扱う。
+ * 空白だけの入力を含め、空欄かを判定する。
  *
  * @param value - 判定する入力値
  * @returns 空欄なら true

@@ -46,7 +46,7 @@ covered by the E2E screen comparison (`e2e/lib/screens.ts` has `about` / `privac
 
 | File | Role |
 | --- | --- |
-| `facade/paths/` | Two routes. Exposed through the facade because the links on My Page (another feature) reference them |
+| `facade/paths/` | Three routes. Exposed through the facade because other features link to them (My Page: about / privacy, the top page's caveat: terms) |
 | `repositories.ts` | The repositories this site is built from. The links and the cards read the same table |
 | `about/view.tsx` | What the site is for, what it is made of, and what does not work |
 | `privacy/view.tsx` | Explains where entered information remains, for each way of starting the site |
@@ -77,7 +77,7 @@ None. These three screens have no operations.
 
 ## Operations
 
-- **Both are rendered statically.** They do no fetching, and their content changes only when the code is rewritten
+- **All three are rendered statically.** They do no fetching, and their content changes only when the code is rewritten
 - **They are not protected.** Neither the disclaimer nor the storage location means anything unless it can be read before logging in and before
   entering anything
 - **The privacy explanation does not take the generic form.** Where entered information remains changes in three ways depending on how this

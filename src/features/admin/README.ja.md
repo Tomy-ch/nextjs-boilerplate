@@ -380,6 +380,9 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 `page.tsx` と同じ段に置いた `actions.ts` が route のエントリポイントと 1 対 1 に対応するため**で、判定と
 組み立ては feature 側（`products/parse-product-form.ts` など）が持ちます。
 
+**画面は送信先を自分で決めません。** ここの Action はどれも `adapters/server/auth` を通して役割を確かめ、
+そこへ触れてよいのは app 層だけです（`architecture.ts` の `adapters-auth` 区画）。したがって送信先は route が渡します。
+
 ## テスト観点
 
 - [ ] 役割を持たない主体に、管理の面への導線が出ない

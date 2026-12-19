@@ -21,8 +21,7 @@ export type CheckoutCompletePageContentProps = {
  * 購入を取得し、`not-found` だけを Next の境界へ渡す。
  *
  * @remarks
- * 他人の購入も存在しない購入も、契約は区別せず `not found` にします。指し先を書き換えられても、
- * この画面が他人の購入を映すことはありません。
+ * 他人の購入も存在しない購入も `not-found` にします（[機能要件](../../../../docs/spec/route/shop/checkout/complete/page.function.md#actor-and-ownership)）。
  *
  * try の範囲は取得だけです。描画中の例外はここでは捕まらないため、捕まるように見える形にしません。
  *
@@ -45,14 +44,8 @@ async function loadPurchase(purchaseCode: string): Promise<Purchase> {
  * 購入完了の取得と組み立て。
  *
  * @remarks
- * **確定の応答をそのまま描かず、購入を取り直します。** 完了を別の URL に置いたので、再読み込みでも
- * 共有でも同じ内容が出ます。取り直す先は契約が持つ購入 1 件の取得で、明細の商品名もそこで解決
- * されて届きます。
- *
- * 指し先が読めない場合も `not-found` にします。確定を経ずに開かれた URL であり、見せる購入が
- * ありません。
- *
- * @param props - {@link CheckoutCompletePageContentProps} を参照。
+ * **確定の応答をそのまま描かず、購入を取り直します。** 指し先が読めない場合も `not-found` にします
+ * （[機能要件](../../../../docs/spec/route/shop/checkout/complete/page.function.md#the-url-points-to-the-purchase-shown)）。
  */
 export const CheckoutCompletePageContent = withScreenSpan(
   "features/checkout/complete/page-content",

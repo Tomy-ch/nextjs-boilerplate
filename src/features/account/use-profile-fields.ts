@@ -24,10 +24,8 @@ import { useErrorVisibility } from "./use-error-visibility";
  * `register` が返すものに、focus の通知と今の値を足した形です。rhf は focus を追跡しないため、
  * 誤りをいつ見せるかの判定に要る分をここで補います。
  *
- * **値を渡して、入力欄を React が値を持つ形にします。** `<form action>` は action が終わると成否に
- * かかわらず `form.reset()` を呼び、`register` だけの入力欄は打った内容を失います
- * （`docs/design/forms.md`）。拒まれた送信のあとも、結果が定まらないあいだの送り直しでも、送った
- * 内容が欄に残っていなければなりません。
+ * **値を渡して、入力欄を React が値を持つ形にします。** `<form action>` が終わると未制御の欄は
+ * 打った内容を失うためです（`docs/design/forms.md`）。
  */
 export type FieldRegistration = UseFormRegisterReturn & {
   readonly onFocus: () => void;
@@ -69,9 +67,6 @@ export type ProfileFields = {
  *
  * `mode: "onTouched"` にするのは、一度 focus が外れた項目を変更のたびに見直すためです。rhf の
  * `reValidateMode` は **submit のあとにしか効かない**ので、これが無いと直しても消えません。
- *
- * 必須かどうかはスキーマへ空文字を通して判定します。列挙すると、規則を緩めたのに画面が必須の
- * ままという状態を作れます。
  *
  * `id` の接頭辞は `useId()` から取ります。項目名をそのまま `id` にすると、同じフォームを 1 つの
  * 文書へ 2 度置いたときに重複し、label がどちらの control を指すか決まらなくなります。

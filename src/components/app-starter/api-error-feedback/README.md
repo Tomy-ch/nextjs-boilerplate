@@ -10,13 +10,14 @@ Conveys a client-side API failure with an Alert or a Dialog, according to the sc
 | --- | --- |
 | `ApiErrorAlert` | Displays the failure while keeping the context, such as in a form or a list. |
 | `ApiErrorDialog` | Stops the action from continuing and prompts confirmation or a retry. `open` is managed by the caller. |
-| `ApiError` | Represents the `client` / `server` / `network` classification, the display message, the request ID, and whether a retry is possible. |
+| `ApiError` | Represents the `client` / `server` / `network` / `stale` classification, the display message, the request ID, and whether a retry is possible. |
 
 ## Use Cases
 
 - `client`: a 4xx-equivalent failure that needs the user to correct something, such as input or permissions. Displayed as `warning`.
 - `server`: a 5xx-equivalent failure on the service side. When a retry is possible, pass `retryable` and `onRetry`.
 - `network`: unreachable or a timeout. Displayed as `destructive`; use a Dialog to stop the action, or an Alert when it can be handled in context.
+- `stale`: the screen and the delivered version are out of step. Retrying does not change it, so the button reads "reload". Displayed as `warning`.
 
 `retryAfter` is used to display the retry wait time (seconds) the API returned, for example with 429. The countdown and deciding whether a retry has become possible are managed on the feature side. `retryPending` is passed to prevent double submission during a retry. Into `children`, compose only feature-specific auxiliary actions such as navigating to sign-in or a details page.
 

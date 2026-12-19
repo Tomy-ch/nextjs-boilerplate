@@ -26,7 +26,7 @@
 
 ## 責務境界
 
-SSR first の選定では `△` に当たります。デフォルトは静的な補足文・`title` 属性・focus 対応 CSS・明示的な詳細 link であり、位置計算・表示遅延・hover interaction が必要になった場合にこの client island を選びます。表示位置の計算と遅延制御のため hydration が必要で、Server Component からは直接 render できません。内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
+SSR first の選定では `△` に当たります。デフォルトは静的な補足文・`title` 属性・focus 対応 CSS・明示的な詳細 link であり、位置計算・表示遅延・hover interaction が必要になった場合にこの client island を選びます。表示位置の計算と遅延制御のため hydration が必要です。内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
 
 表示する文言、取得、業務判断は持ちません。`TooltipProvider` を mount する位置も feature 側の判断です。tooltip を使う画面の外側で一度だけ mount し、`Tooltip` ごとにネストして置きません。Provider を分けると、trigger を移動したときに遅延を省く連続性が失われます。
 

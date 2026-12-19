@@ -43,8 +43,6 @@ function formatAddress(profile: UserProfile): string {
  *
  * @remarks
  * 導線を画面の下端にまとめると、何を変えに行くのかが操作の位置から読み取れなくなります。
- *
- * @param props - 表示するプロフィール。
  */
 export const ProfileCard = withPartSpan(
   "features/account/mypage/ui/profile-card/profile-card",

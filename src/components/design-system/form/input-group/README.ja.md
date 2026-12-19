@@ -33,7 +33,7 @@
 
 ## 責務境界
 
-SSR first の選定では `△` に当たります。デフォルトは `Input` / `Textarea` と `Label` / `Field` を Server Component として組み立てる構成であり、記号や操作を**入力欄の枠の内側**へ収める必要が確定した場合にこの component を選びます。`InputGroupAddon` は押された位置から枠内の control へ focus を委譲するため hydration が必要で、Server Component からは直接 render できません。addon に置く内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
+SSR first の選定では `△` に当たります。デフォルトは `Input` / `Textarea` と `Label` / `Field` を Server Component として組み立てる構成であり、記号や操作を**入力欄の枠の内側**へ収める必要が確定した場合にこの component を選びます。`InputGroupAddon` は押された位置から枠内の control へ focus を委譲するため hydration が必要な client island です。addon に置く内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
 
 値の state、検証、送信、エラー文言は持ちません。`aria-invalid` を受け取って外枠の表示を変えるだけで、invalid かどうかの判断は feature が行います。
 

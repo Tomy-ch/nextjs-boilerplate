@@ -11,6 +11,7 @@ import type { ExpiredSuppression, MalformedSuppression, Suppression } from "./ru
  * 誰にも読まれないまま残るためです。
  *
  * @param suppressions - 読み取った宣言の全件
+ * @returns 1 件 1 行の並び
  */
 export function renderDigest(suppressions: readonly Suppression[]): string {
   return suppressions
@@ -26,6 +27,7 @@ export function renderDigest(suppressions: readonly Suppression[]): string {
  * 期限を過ぎた宣言の並び。
  *
  * @param expired - 撤回条件を満たした宣言
+ * @returns 1 件 1 行の並び
  */
 export function renderExpired(expired: readonly ExpiredSuppression[]): string {
   return expired
@@ -37,6 +39,7 @@ export function renderExpired(expired: readonly ExpiredSuppression[]): string {
  * 様式を満たしていない宣言の並び。欠けているものを宣言ごとに添える。
  *
  * @param malformed - 様式を満たしていない宣言
+ * @returns 1 件 1 行の並び
  */
 export function renderMalformed(malformed: readonly MalformedSuppression[]): string {
   return malformed
@@ -52,11 +55,13 @@ export function renderMalformed(malformed: readonly MalformedSuppression[]): str
  * 抑止を足す PR の提出者だからです（無害化を観点に含める理由は [README](../README.md)）。
  * `tool-output` は字下げで記法を殺します。
  *
+ * @param input - 点検の結果
  * @param input.expired - 撤回条件を満たした宣言
  * @param input.malformed - 様式を満たしていない宣言
  * @param input.suppressions - 読み取った宣言の全件
  * @param input.commentBorneSources - 宣言単位では読めない面
  * @param input.runUrl - 実行の URL
+ * @returns issue の本文
  */
 export function renderIssueBody(input: {
   readonly expired: readonly ExpiredSuppression[];

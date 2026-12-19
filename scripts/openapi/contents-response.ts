@@ -24,6 +24,10 @@ export type FetchedContract = {
  * @remarks
  * 復号後のバイト長が API の申告する `size` と一致しない場合は拒否します。欠けた契約から
  * 生成すると、消えたエンドポイントが「上流が削除した」のと区別できない形で型から消えるためです。
+ *
+ * @param payload - Contents API が返した JSON
+ * @returns 契約本文と blob SHA
+ * @throws 形が合わない、ファイルでない、本文が空、base64 でない、またはサイズが一致しないとき
  */
 export function decodeContentsResponse(payload: unknown): FetchedContract {
   const response = contentsSchema.parse(payload);

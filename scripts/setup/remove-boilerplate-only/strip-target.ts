@@ -13,6 +13,7 @@
  * @param relativePath - リポジトリルート相対のパス（`/` 区切り）
  * @param binaryExtensions - マーカーを持てない拡張子
  * @param excludedPrefixes - 走査から外す相対パス接頭辞
+ * @returns 剥がしが読むファイルなら true
  */
 export function isStripTarget(
   relativePath: string,

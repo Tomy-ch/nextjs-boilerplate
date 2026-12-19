@@ -25,9 +25,7 @@ import { DEV_AUTHORIZE_PATH, RETURN_URL_PARAM, STATE_PARAM } from "../../paths";
  * 認可の往復の途中で開かれたときに、route segment から渡されるもの。
  *
  * @remarks
- * **1 つに畳んであります。** 対応づける値と理由を別々の nullable で受け取ると、「対応づける値が
- * 無いのに理由だけある」という到達し得ない組み合わせが型として書けます。理由が立つのは
- * 認可 endpoint から戻されたときだけで、そのときは対応づける値も必ず載っています。
+ * 理由が立つのは認可 endpoint から戻されたときだけで、そのときは対応づける値も必ず載っています。
  */
 export type AuthorizationHandoff = {
   /** 要求と応答を対応づける値。送信へそのまま載せる。 */
@@ -45,8 +43,7 @@ export type DevSessionFormProps = {
    *
    * @remarks
    * **送信先が変わります。** 入っていれば認可 endpoint（`/dev/session/authorize`）へ素の form で
-   * 送り、入っていなければその場で発行する Server Action へ送ります。理由は
-   * [`paths.ts`](../../paths.ts) の {@link DEV_AUTHORIZE_PATH} が持ちます。
+   * 送り、入っていなければ Server Action へ送ります。
    */
   authorization: AuthorizationHandoff | null;
   /** 発行の送信先。route が渡す。 */
@@ -63,9 +60,7 @@ export type DevSessionFormProps = {
    * 設定が指している IdP。接続先の**初期値**にする。
    *
    * @remarks
-   * 初期値であって固定値ではありません。開発機ではバックエンドを複数の口で並行して立てるため、
-   * いま叩いている API が期待する IdP と設定の値がずれます。**どれが正かを知っているのは、その場で
-   * 繋ぎ先を選んでいる人**なので、書き換えられる形で出します。
+   * 初期値であって固定値ではなく、書き換えられる形で出します（[画面要件](../../../../../docs/spec/route/dev/session/page.screen.md)）。
    */
   defaultIssuer: string;
 };
@@ -81,25 +76,13 @@ const ROLE_LABEL: Readonly<Record<SessionRole, string>> = {
   [SESSION_ROLE.admin]: "管理者",
 };
 
-/**
- * 項目ごとの補足。
- *
- * @remarks
- * 外枠と入力欄の両方へ配るのは `FormField` の側の仕事です。
- */
 const SUBJECT_DESCRIPTION = "この値がそのまま session の利用者 ID になります。";
 const EXPIRES_DESCRIPTION = "短くすると、失効したあとの見え方をその場で確かめられます。";
 const ISSUER_DESCRIPTION =
   "いま叩いている API が期待する IdP を指します。設定の値を初期値にしていますが、口を分けて並行して立てているならそちらへ書き換えます。";
 const TOKEN_DESCRIPTION = "自分で取ったトークンを使うときだけ貼ります。空欄でも発行はできます。";
 
-/**
- * 理由ごとの案内。
- *
- * @remarks
- * 理由を鍵にした表で持ちます。**理由が増えたときに文言が無いことを型が咎める**ためで、
- * 分岐を並べると、文言の無い理由が無言で素通りします。
- */
+/** 理由ごとの案内。 */
 const NOTICE_TEXT = {
   [AUTHORIZE_ERROR.INVALID]: "発行の指定を確認してください。",
   [AUTHORIZE_ERROR.UNAVAILABLE]:
@@ -149,26 +132,11 @@ function IssueSubmit() {
  * IdP を通さずに session を発行する指定。
  *
  * @remarks
- * **「API 接続モード」が入っていると、トークンはこちらで取ります。** 実物の API へ繋いでいる間、
- * 検証されない前提のトークンは 401 で弾かれます。それを避けるために利用者へ手作業（別の口を
- * 叩いてトークンを写す）を要求すると、写し間違いと期限切れがそのまま「画面が壊れている」と
- * して現れます。取り方そのものは画面が知りません（`adapters/server/auth/development-token.ts`）。
+ * 「API 接続モード」が入っているときはトークンを取りに行き、貼る欄の代わりに接続先を出します。
+ * 両方を同時に出さないでください（[画面要件](../../../../../docs/spec/route/dev/session/page.screen.md)）。
  *
- * **貼る欄は、入っていないときだけ出します。** 両方が同時に見えていると、どちらが効くのかを
- * 見た目から決められません。自分で取ったトークンを使いたいときは切ってから貼ります。
- *
- * **接続先は書き換えられる形で出します**（{@link DevSessionFormProps.defaultIssuer}）。ずれたまま
- * 取ると、トークンは出るのに API で 401 になります。
- *
- * 失効までの秒数を指定できるのは、**失効したときの見え方を確かめるため**です。短い値を入れると、
- * その秒数のあとに保護された画面がどうなるかを実際に踏めます。
- *
- * **認可の往復の途中では素の form 送信になります。** 送信中の表示と項目ごとの理由はそのとき
- * 出ません —— どちらも Server Action の戻り値に載る情報で、素の送信は状態を持ち越せないためです。
- * 認可 endpoint が分類しか戻さないこと（[`authorize-error.ts`](../../authorize-error.ts) の
- * `AUTHORIZE_ERROR`）と、そこで揃います。
- *
- * @param props - {@link DevSessionFormProps}。
+ * 認可の往復の途中は素の form 送信になり、送信中の表示と項目ごとの理由は出ません
+ * （[機能要件](../../../../../docs/spec/route/dev/session/page.function.md)）。
  */
 export function DevSessionForm({
   returnUrl,

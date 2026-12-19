@@ -30,7 +30,7 @@
 
 ## 責務境界
 
-SSR first の選定では `○` に当たります。桁間の focus 移動と入力位置の追跡に hydration が必要な client island で、Server Component からは直接 render できません。
+SSR first の選定では `○` に当たります。桁間の focus 移動と入力位置の追跡に hydration が必要な client island です。
 
 **桁区切りの表示が要らない場合は使いません。** `Input` に `inputMode` と適切な `autoComplete` を与えれば足り、client runtime も要りません。この component が要るのは、**どこまで入力したかを桁の形で見せたい**場合です。
 

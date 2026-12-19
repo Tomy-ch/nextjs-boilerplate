@@ -76,7 +76,12 @@ const DEFAULT_LIMIT = 40;
 /** 1 件あたりの本文の長さ。 */
 const DEFAULT_EXCERPT_CHARS = 600;
 
-/** 秘密らしき形を含むか。 */
+/**
+ * 秘密らしき形を含むか。
+ *
+ * @param text - 判定する本文
+ * @returns 秘密らしき形を 1 つでも含めば true
+ */
 export function looksSecret(text: string): boolean {
   return SECRET_PATTERNS.some((pattern) => pattern.test(text));
 }
@@ -97,6 +102,10 @@ export function isCorrective(text: string): boolean {
  * @remarks
  * 切るのは長さだけで、意味には触れません。**要約はモデルの仕事**であり、ここで先に要約すると
  * 「決定的に選んだ」と言えなくなります。
+ *
+ * @param text - 切り詰める本文
+ * @param maxChars - 残す最大の文字数
+ * @returns 空白を 1 つに畳み、上限を超えた分を `…` で切った本文
  */
 export function excerpt(text: string, maxChars: number): string {
   const flat = text.replace(/\s+/g, " ").trim();
@@ -137,6 +146,7 @@ export function selectCandidates(
   const afterFailure: Candidate[] = [];
   const taken = new Set<number>();
 
+  /** まだ取っていない発話を、理由を添えて候補の列へ積む。 */
   const push = (
     into: Candidate[],
     said: { readonly at: number; readonly text: string },

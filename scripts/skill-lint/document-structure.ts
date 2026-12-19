@@ -19,10 +19,18 @@ export type Heading = {
   text: string;
   lineNo: number;
 };
-// 行を走査しつつコードフェンス（``` / ~~~）の内外を判定する。
-// フェンス内は例示・出力サンプルであり実在性を保証しない前提のため、検査対象から外す。
-// スキル本文は Markdown を含む Markdown（```markdown の中に ```json）を書くため、閉じ判定は
-// CommonMark どおり「情報文字列を持たない同種・同長以上のフェンス行」に限る。
+
+/**
+ * コードフェンス（``` / ~~~）の外にある行だけを順に渡す。
+ *
+ * @remarks
+ * フェンス内は例示・出力サンプルであり実在性を保証しない前提のため、検査対象から外す。
+ * スキル本文は Markdown を含む Markdown（```markdown の中に ```json）を書くため、閉じ判定は
+ * CommonMark どおり「情報文字列を持たない同種・同長以上のフェンス行」に限る。
+ *
+ * @param content - 走査する本文
+ * @returns フェンスの外の行と、その行番号（1 始まり）を 1 件ずつ渡すジェネレータ
+ */
 export function* eachLineOutsideFence(
   content: string,
 ): Generator<{ line: string; lineNo: number }> {
@@ -50,6 +58,12 @@ export function* eachLineOutsideFence(
   }
 }
 
+/**
+ * 先頭の `---` で囲まれた frontmatter を切り出す。
+ *
+ * @param content - 文書の本文
+ * @returns frontmatter の行と閉じの行番号。先頭が `---` でないか閉じが無ければ null
+ */
 export function splitFrontmatter(content: string): Frontmatter | null {
   const lines = content.split("\n");
   if (lines[0] !== "---") return null;
@@ -59,8 +73,16 @@ export function splitFrontmatter(content: string): Frontmatter | null {
   return null;
 }
 
-// frontmatter のトップレベルキーと値を取り出す。折り畳みスカラ（`key: >-`）は後続の
-// インデント行を連結して値とする（YAML パーサを持ち込まずに済む範囲に限定した簡易解析）。
+/**
+ * frontmatter のトップレベルキーと値を取り出す。
+ *
+ * @remarks
+ * 折り畳みスカラ（`key: >-`）は後続のインデント行を連結して値とする（YAML パーサを持ち込まずに
+ * 済む範囲に限定した簡易解析）。
+ *
+ * @param fmLines - frontmatter の行（`---` を除く）
+ * @returns キーから値への対応
+ */
 export function parseFrontmatterKeys(fmLines: string[]): Map<string, string> {
   const keys = new Map<string, string>();
   for (const [i, fmLine] of fmLines.entries()) {
@@ -80,6 +102,12 @@ export function parseFrontmatterKeys(fmLines: string[]): Map<string, string> {
   return keys;
 }
 
+/**
+ * 本文の見出しを、コードフェンスと frontmatter を除いて順に取り出す。
+ *
+ * @param content - 文書の本文
+ * @returns 見出しの並び。文言が空の見出しも含む
+ */
 export function extractHeadings(content: string): Heading[] {
   const headings: Heading[] = [];
   // frontmatter の `#` は YAML のコメント（撤去マーカーなど）で、見出しではない。

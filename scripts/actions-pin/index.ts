@@ -33,12 +33,21 @@ const UNPARSED_MESSAGE =
 const UNSUPPORTED_TAG_MESSAGE =
   "版に使えない文字を含む uses: があります（英数と . _ - + / だけで書いてください）";
 
-// resolve の引数。allowMoved は解決先の移動を承認するロックファイルのキー集合。
+/** resolve の引数。 */
 type ResolveOptions = {
+  /** 解決先がこの日数より新しければ採用を見送る検疫の窓。 */
   minAgeDays: number;
+  /** 解決先の移動を承認するロックファイルのキー集合。 */
   allowMoved: Set<string>;
 };
 
+/**
+ * tag を SHA へ解決し、検疫と付け替え検知を経てロックファイルを書き出す。
+ *
+ * @param root - リポジトリルート
+ * @param files - 対象ファイルの絶対パス
+ * @param options - 検疫の窓と、移動を承認するキー
+ */
 async function runResolve(root: string, files: string[], options: ResolveOptions): Promise<void> {
   const refs = collectRefs(files);
   assertAllUsesParsed(root, files);
@@ -90,9 +99,15 @@ async function runResolve(root: string, files: string[], options: ResolveOptions
   console.log(`✅ ${LOCK_FILE} に ${lock.size} 件を書き出しました`);
 }
 
-// 不変を宣言した tag の解決先が変わった件を報告して落ちる。ロックファイルは書かない
-// （承認済みの移動も他のエントリも一切書かない）。
-// 旧新の SHA を並べるのは、上流へ付け替えを報告するときにこの 2 値が要るため。
+/**
+ * 不変を宣言した tag の解決先が変わった件を報告して落ちる。
+ *
+ * @remarks
+ * ロックファイルは書かない（承認済みの移動も他のエントリも一切書かない）。
+ * 旧新の SHA を並べるのは、上流へ付け替えを報告するときにこの 2 値が要るため。
+ *
+ * @param repointed - 付け替えを疑う移動
+ */
 function failRepointed(repointed: MovedRef[]): never {
   printError(
     `不変を宣言した tag の解決先が変わりました（付け替えの疑い。${LOCK_FILE} は更新していません）:`,
@@ -106,8 +121,14 @@ function failRepointed(repointed: MovedRef[]): never {
   process.exit(1);
 }
 
-// 採用した移動を並べる。moving tag の前進と明示承認の結果はどちらも正常だが、CI が実行する
-// 内容が変わった事実は残す。
+/**
+ * 採用した移動を並べる。
+ *
+ * @remarks
+ * moving tag の前進と明示承認の結果はどちらも正常だが、CI が実行する内容が変わった事実は残す。
+ *
+ * @param accepted - 採用した移動
+ */
 function reportAcceptedMoves(accepted: MovedRef[]): void {
   if (accepted.length === 0) return;
   console.log(`  ℹ️ tag の解決先が前進しました（${accepted.length} 件）:`);
@@ -116,8 +137,15 @@ function reportAcceptedMoves(accepted: MovedRef[]): void {
   }
 }
 
-// 移動していないキーへの承認を知らせる。承認は 1 回の付け替えに対して与えるものなので、
-// 残したままにすると次の付け替えを黙って通す。
+/**
+ * 移動していないキーへの承認を知らせる。
+ *
+ * @remarks
+ * 承認は 1 回の付け替えに対して与えるものなので、残したままにすると次の付け替えを黙って通す。
+ *
+ * @param allowMoved - 承認したキー
+ * @param accepted - 採用した移動
+ */
 function reportRedundantApprovals(allowMoved: Set<string>, accepted: MovedRef[]): void {
   const moved = new Set(accepted.map((move) => move.key));
   const redundant = [...allowMoved].filter((key) => !moved.has(key)).sort();
@@ -127,8 +155,15 @@ function reportRedundantApprovals(allowMoved: Set<string>, accepted: MovedRef[])
   );
 }
 
-// どの uses: からも参照されないキーへの承認を弾く。綴りを誤った承認は空振りしたまま成功に
-// 見えるため、本来止めたかった付け替えがそのまま通る。
+/**
+ * どの `uses:` からも参照されないキーへの承認を弾く。
+ *
+ * @remarks
+ * 綴りを誤った承認は空振りしたまま成功に見えるため、本来止めたかった付け替えがそのまま通る。
+ *
+ * @param refs - 走査で集めた参照
+ * @param allowMoved - 承認したキー
+ */
 function assertAllowMovedReferenced(refs: Map<string, ActionRef>, allowMoved: Set<string>): void {
   const unknown = [...allowMoved].filter((key) => !refs.has(key)).sort();
   if (unknown.length > 0) {
@@ -136,8 +171,18 @@ function assertAllowMovedReferenced(refs: Map<string, ActionRef>, allowMoved: Se
   }
 }
 
-// 全件を走らせ切ってから、失敗をまとめて 1 つの例外にする。1 件目で打ち切ると、残りが成功
-// したのか未実行なのかが出力から読めず、直しては再実行を繰り返すことになる。
+/**
+ * 全件を走らせ切ってから、失敗をまとめて 1 つの例外にする。
+ *
+ * @remarks
+ * 1 件目で打ち切ると、残りが成功したのか未実行なのかが出力から読めず、直しては再実行を繰り返す
+ * ことになる。
+ *
+ * @typeParam T - 各タスクの結果の型
+ * @param tasks - 走らせるタスク
+ * @returns 全タスクの結果
+ * @throws 1 件でも失敗したとき（理由をまとめる）
+ */
 async function allOrAggregate<T>(tasks: readonly Promise<T>[]): Promise<T[]> {
   const settled = await Promise.allSettled(tasks);
   const values: T[] = [];
@@ -153,8 +198,18 @@ async function allOrAggregate<T>(tasks: readonly Promise<T>[]): Promise<T[]> {
   return values;
 }
 
-// 失敗したキーを例外に添える。どの参照で落ちたかが分からないと、tag の綴り誤りとネットワーク
-// 断を切り分けられない。
+/**
+ * 失敗したキーを例外に添える。
+ *
+ * @remarks
+ * どの参照で落ちたかが分からないと、tag の綴り誤りとネットワーク断を切り分けられない。
+ *
+ * @typeParam T - 処理の結果の型
+ * @param key - 処理している参照キー
+ * @param run - 処理
+ * @returns 処理の結果
+ * @throws 処理が失敗したとき（キーを添える）
+ */
 async function withKey<T>(key: string, run: () => Promise<T>): Promise<T> {
   try {
     return await run();
@@ -163,6 +218,13 @@ async function withKey<T>(key: string, run: () => Promise<T>): Promise<T> {
   }
 }
 
+/**
+ * ロックファイルどおりに固定する。dryRun ならずれを報告して落ちる。
+ *
+ * @param root - リポジトリルート
+ * @param files - 対象ファイルの絶対パス
+ * @param dryRun - 書き換えずに検査だけするか
+ */
 function runApplyOrCheck(root: string, files: string[], dryRun: boolean): void {
   const lockPath = path.join(root, LOCK_FILE);
   let lock: Map<string, string>;
@@ -212,9 +274,16 @@ function runApplyOrCheck(root: string, files: string[], dryRun: boolean): void {
   console.log(`✅ ${report.updated.length} ファイルを固定しました`);
 }
 
-// resolve は対象ファイルを 1 行ずつ書き換えないため、解釈できない `uses:` を
-// applyPins と同じ形で検出できない。ロックファイルに載らない参照を作らないよう、
-// 走査前に同じ検査を掛ける。
+/**
+ * 解釈できない `uses:` があれば落とす。
+ *
+ * @remarks
+ * resolve は対象ファイルを 1 行ずつ書き換えないため、解釈できない `uses:` を applyPins と同じ形で
+ * 検出できない。ロックファイルに載らない参照を作らないよう、走査前に同じ検査を掛ける。
+ *
+ * @param root - リポジトリルート
+ * @param files - 対象ファイルの絶対パス
+ */
 function assertAllUsesParsed(root: string, files: string[]): void {
   const unparsed: string[] = [];
   for (const file of files) {
@@ -226,7 +295,12 @@ function assertAllUsesParsed(root: string, files: string[]): void {
   if (unparsed.length > 0) fail(`${UNPARSED_MESSAGE}: ${unparsed.join(", ")}`);
 }
 
-// 版に使えない文字を含む参照を、ネットワークへ出る前に落とす。
+/**
+ * 版に使えない文字を含む参照を、ネットワークへ出る前に落とす。
+ *
+ * @param root - リポジトリルート
+ * @param files - 対象ファイルの絶対パス
+ */
 function assertAllTagsSupported(root: string, files: string[]): void {
   const unsupported: string[] = [];
   for (const file of files) {
@@ -238,6 +312,12 @@ function assertAllTagsSupported(root: string, files: string[]): void {
   if (unsupported.length > 0) fail(`${UNSUPPORTED_TAG_MESSAGE}: ${unsupported.join(", ")}`);
 }
 
+/**
+ * `--min-age-days=<N>` を読む。指定が無ければ 0。
+ *
+ * @param args - resolve 以降の引数
+ * @returns 検疫の窓の日数
+ */
 function parseMinAgeDays(args: string[]): number {
   let days = 0;
   for (const arg of args) {
@@ -248,26 +328,49 @@ function parseMinAgeDays(args: string[]): number {
   return days;
 }
 
-// 承認リストはコマンドライン引数ではなく環境変数で受ける。環境変数ならシェルを一度も経由
-// しない。
+/**
+ * 移動を承認するキーを環境変数から読む。
+ *
+ * @remarks
+ * 承認リストはコマンドライン引数ではなく環境変数で受ける。環境変数ならシェルを一度も経由しない。
+ *
+ * @returns 承認したキー
+ */
 function readAllowMoved(): Set<string> {
   const raw = process.env[ALLOW_MOVED_ENV] ?? "";
   return new Set(raw.split(/\s+/).filter((key) => key !== ""));
 }
 
+/**
+ * 失敗の理由を標準エラーへ出す。
+ *
+ * @param message - 理由
+ */
 function printError(message: string): void {
   console.error(`❌ ${message}`);
 }
 
+/**
+ * 理由を出して終了コード 1 で終わる。
+ *
+ * @param message - 理由
+ */
 function fail(message: string): never {
   printError(message);
   process.exit(1);
 }
 
+/**
+ * 例外から報告に載せる文言を取り出す。
+ *
+ * @param e - 捕まえた値
+ * @returns 文言
+ */
 function errorMessage(e: unknown): string {
   return (e instanceof Error && e.message ? e.message : String(e)).trim();
 }
 
+/** 副命令を読み、resolve / apply / check へ渡す。 */
 async function main(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
   const root = process.cwd();

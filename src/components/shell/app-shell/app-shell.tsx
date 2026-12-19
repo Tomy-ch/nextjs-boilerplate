@@ -13,7 +13,10 @@ import { AppShellNavLink } from "./app-shell-nav-link";
 
 /** `AppShell` の props。 */
 export type AppShellProps = {
-  /** header 左端に置く名称。遷移先はトップ。 */
+  /**
+   * header 左端に置く名称。遷移先はトップ。ラテン文字のみの書体（`font-brand`）で描くため、和文を
+   * 含めない。
+   */
   siteName: string;
   /**
    * header に並べる導線。狭い画面では side menu に畳まれ、{@link menuNavSlot} と併せて空なら menu を出さない。
@@ -54,9 +57,6 @@ export type AppShellProps = {
  * 持つと、画面ごとにどちらが効いているのかを読まないと分からなくなります。全幅の背景や図を
  * 置く画面も、shell を剥がさずに済みます。
  *
- * admin 側は別の shell を持ちます。見せる相手も導線も違うため、1 枚にまとめると分岐を shell の
- * 中に抱えることになります。
- *
  * **器は紙に出しません。** header・footer・skip link はいずれも画面を渡り歩くためのもので、紙の
  * 上では押せず場所を取るだけです（`components/design-system/foundation/print`）。どの画面を
  * 印刷しても器の判断は同じなのでここで決め、中身の何を落とすかは画面ごとに違うので画面が決めます。
@@ -64,8 +64,6 @@ export type AppShellProps = {
  * **`sidebar` と `headerActions` の中身は知りません。** 置き場所だけを用意し、何を出すか・いつ出すか・
  * どれだけの幅を取るかは渡す側が決めます。shell が中身を知ると、画面ごとの出し分けが分岐として
  * ここに集まります。
- *
- * @param props - 受け取る内容。個々の意味は {@link AppShellProps} の各メンバーが持つ。
  *
  * @see Storybook `Layout/AppShell`
  */
@@ -103,7 +101,6 @@ export function AppShell({
               <AppShellMenu items={navItems} navSlot={menuNavSlot} />
             </Suspense>
           ) : null}
-          {/* 銘はラテンのみの書体を当てる。和文を含む文字列に当てると 1 語の中で書体が変わる */}
           <Link href="/" className="font-brand tracking-wider">
             {siteName}
           </Link>

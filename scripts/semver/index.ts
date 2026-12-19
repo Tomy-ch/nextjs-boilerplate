@@ -9,6 +9,7 @@ import { execFileSync } from "node:child_process";
 import { bumpVersion, isBumpType, normalizeVersion } from "./bump.js";
 import { selectLatestVersion } from "./latest.js";
 
+/** 最新のリリースタグを出すか、渡した版を 1 段進めて出す。 */
 function main(): void {
   const [version, type] = process.argv.slice(2);
 

@@ -66,18 +66,12 @@ export type CouponChoicesProps = {
  * クーポンの欄のうち、選ぶ操作と拒否の表示を受け持つ radio の群。
  *
  * @remarks
- * 「使わない」を先頭に置き、最初はどれも選んでいません。radio は一度選ぶと外せないため、使わない
- * という選択肢が無いと、一度選んだ利用者は元に戻れません。選んだ時点で反映し、「適用」の操作は
- * 置きません。
+ * 「使わない」を先頭に置き、選んだ時点で反映します（[画面要件](../../../../../../docs/spec/route/shop/checkout/page.screen.md#choosing-a-coupon)）。選択は
+ * 確定の送信状態と同じ器（`../place-order-state`）が持ちます。
  *
- * 選択は確定の送信状態と同じ器（`../place-order-state`）が持ちます。
- *
- * 送信中と、直前の確定の結果が定まらないあいだは選び直せません。止めるのは器の `selectCoupon` で、
- * ここは `disabled` にせず `aria-disabled` で示します。結果が定まらないあいだだけ、同じ内容で確定し
- * 直す案内を欄の説明に結びます（理由は `model/idempotency-key.ts` の `leavesOutcomeOpen`）。
- * hydration を終えるまでは `disabled` です。それまでの選択は確定に載りません（`../../../README.md`）。
- *
- * @param props - {@link CouponChoicesProps}。
+ * 選び直しを止めるのは器の `selectCoupon` で、ここは `disabled` にせず `aria-disabled` で示します。
+ * 結果が定まらないあいだだけ、同じ内容で確定し直す案内を欄の説明に結びます（理由は
+ * `model/idempotency-key.ts` の `leavesOutcomeOpen`）。hydration を終えるまでは `disabled` です。
  */
 export function CouponChoices({ title, children }: CouponChoicesProps) {
   "use memo";
@@ -133,7 +127,6 @@ export type CouponChoiceProps = {
  * {@link CouponChoices} の中にしか置けません。radio の `name` と `id` は、その群が配る範囲から
  * 作ります。
  *
- * @param props - {@link CouponChoiceProps}。
  * @throws CouponChoices の外で描かれたとき
  */
 export function CouponChoice({ couponId, children }: CouponChoiceProps) {
@@ -179,8 +172,6 @@ export type CouponLockedNoticeProps = {
  * @remarks
  * 候補が取り直されて 0 件になっても、結果が定まらないあいだは選んでいたクーポンが送信に載り続け
  * ます。欄ごと消すと、載っている理由が画面から消えます。
- *
- * @param props - {@link CouponLockedNoticeProps}。
  */
 export function CouponLockedNotice({ title }: CouponLockedNoticeProps) {
   const { outcomeOpen } = usePlaceOrderState();

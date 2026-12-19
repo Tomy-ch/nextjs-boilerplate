@@ -27,7 +27,7 @@
 
 **単一の要素をリサイズできればよい場合は使いません。** CSS の `resize` と `overflow` だけで成立し、client runtime も外部 package も要りません。この component が要るのは、**複数の pane が総量を分け合う**場合です。
 
-SSR first の選定では `○` に当たります。配分の保持と境界の操作に hydration が必要な client island で、Server Component からは直接 render できません。pane の中身は Server Component のまま `children` として渡せます。
+SSR first の選定では `○` に当たります。配分の保持と境界の操作に hydration が必要な client island です。pane の中身は Server Component のまま `children` として渡せます。
 
 **配分を保存しません。** 再訪時に前回の配分へ戻す必要がある場合は、`onLayoutChange` で受け取った値を呼び出し元が保存し、`defaultLayout` として渡します。保存先の選択はこの component の責務ではありません。
 

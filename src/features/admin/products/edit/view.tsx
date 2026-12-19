@@ -96,8 +96,6 @@ export function AdminProductEditView({
     withQuantity: false,
   });
 
-  // 説明欄だけは値の更新と結果の取り下げを 1 つの handler にまとめる。他の項目は form 全体の
-  // `onInput` が取り下げを担うが、編集面は input event を出さない。
   const changeDescription = useCallback(
     (value: string) => {
       values.setValue("description", value);
@@ -147,8 +145,9 @@ export function AdminProductEditView({
       </ProductFormFeedback>
 
       <TabsClient
-        // 選んでいない観点も DOM に残す（forceMount）。既定で外すと、切り替えた時点で入力途中の
-        // 値が消え、送信にも載らない。hidden は「見えているか」だけを自分で渡して分ける。
+        // 選んでいない観点も DOM に残す（各 TabsClientContent の forceMount）。既定で外すと、
+        // 切り替えた時点で入力途中の値が消え、送信にも載らない。hidden は「見えているか」だけを
+        // 自分で渡して分ける。
         onValueChange={changeSection}
         value={section}
       >

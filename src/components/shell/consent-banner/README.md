@@ -25,6 +25,7 @@ Place it once in the layout shell. It goes in the root layout; the supplying sid
 - **The two choices are laid out at the same size.** Making only the refusal smaller or less noticeable would mean the consent obtained was not freely given
 - **It does not move history.** `Dialog` pushes history so it can be closed with the back action, but this surface was not opened by the user, so it is not a target of the back action
 - **It is a client island.** It needs hydration to trap focus and make the background inert in the browser
+- **The wording is a constant, not a prop.** A screen that forgot to pass it would ship the default text; one place to rewrite is safer than one per call site
 
 ## Choosing Between Neighboring Components
 

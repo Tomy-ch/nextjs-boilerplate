@@ -71,8 +71,8 @@ export const DISCONTINUED_FILTER_LABEL: Readonly<Record<DiscontinuedFilter, stri
  * 一覧に効いている絞り込み。
  *
  * @remarks
- * 「指定なし」は**空の並び**です。選択肢の側に指定なしを置くと、複数選べる条件では「指定なし」と
- * 具体的な値を同時に選べてしまいます。
+ * 「指定なし」は**空の並び**です（候補の側に置かない理由は
+ * [`AdminProductFilterOption`](filter-option.ts)）。
  */
 export type AdminProductListConditions = {
   /** 商品名・商品説明に部分一致で含まれる語。 */

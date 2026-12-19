@@ -53,8 +53,7 @@ const DOCUMENT_LINK_PROTOCOLS: readonly string[] = ["http", "https", "mailto"];
 /**
  * `code` の class に通す値の形です。
  *
- * コードブロックの言語表記だけを通します。class 属性はそれ自体が任意の文字列を運べるため、
- * 通す形を限定しないと、スタイルを持つ class 名を本文から指定できてしまいます。
+ * コードブロックの言語表記（`language-*`）だけを通します。class 属性は任意の文字列を運べます。
  */
 const DOCUMENT_CODE_CLASS_PATTERN = /^language-[\w+#.-]+$/;
 
@@ -65,7 +64,7 @@ const DOCUMENT_STRIPPED_TAG_NAMES: readonly string[] = ["script", "style"];
  * ドキュメント表示用の sanitize schema です。
  *
  * アプリ本体の `model/rich-text` より広い範囲を通します。この schema はこのパッケージから外へ
- * 出しません —— 広さを分けている理由は `docs-viewer/README.md#why-a-separate-package`が持ちます。
+ * 出しません —— 広さを分けている理由は `docs-viewer/README.md#why-a-separate-package` が持ちます。
  *
  * `hast-util-sanitize` の既定 schema へ委ねる項目を残しません。未指定の項目は既定値で
  * 補完される仕様のため、上流の既定が広がったときに通過範囲が黙って広がることを防ぎます。
@@ -73,9 +72,8 @@ const DOCUMENT_STRIPPED_TAG_NAMES: readonly string[] = ["script", "style"];
 export const DOCUMENT_SANITIZE_SCHEMA: Readonly<Schema> = {
   allowComments: false,
   allowDoctypes: false,
-  // 祖先の制約。判定は変換前の木を辿るため、祖先自身が落ちた場合の子は救えない
-  // （`<table>` 抜きの `<tr><td>` は `tr` だけが外れ、`td` が孤立して残る）。構造の乱れに
-  // 留まりセキュリティの境界ではないため、後処理は持たない。
+  // 構造の乱れを抑えるだけで、セキュリティの境界ではない（docs-viewer/README.md の
+  // 「How the sanitization schema is decided」）。祖先が落ちた場合の子は救えない。
   ancestors: {
     li: ["ul", "ol"],
     thead: ["table"],

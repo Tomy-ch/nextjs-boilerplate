@@ -18,8 +18,6 @@ import { KeyboardShortcutKeys } from "./keyboard-shortcut-keys";
  * </KeyboardShortcutList>
  * ```
  *
- * @param props - native `dl` 属性。
- *
  * @see Storybook `Display/KeyboardShortcut`
  */
 export function KeyboardShortcutList({ className, ...props }: ComponentProps<"dl">) {
@@ -34,7 +32,7 @@ export function KeyboardShortcutList({ className, ...props }: ComponentProps<"dl
 
 /** {@link KeyboardShortcut} の props。 */
 export type KeyboardShortcutProps = ComponentProps<"div"> & {
-  /** 押す順に並べたキー。修飾キーは {@link SHORTCUT_MODIFIER} の値で渡す。 */
+  /** 押す順に並べたキー。修飾キーは `SHORTCUT_MODIFIER`（`keyboard-shortcut.definition`）の値で渡す。 */
   keys: readonly string[];
   /** 表記を固定するプラットフォーム。省略すると閲覧環境から決める。 */
   platform?: ShortcutPlatform;
@@ -52,8 +50,6 @@ export type KeyboardShortcutProps = ComponentProps<"div"> & {
  *
  * **キーだけを置かない。** キーから何が起きるかは推測できないため、説明を必ず children に渡す。
  * キーボードから実行できない操作は載せない。
- *
- * @param props - native `div` 属性と、以下の表示用 props。
  *
  * @see Storybook `Display/KeyboardShortcut`
  */

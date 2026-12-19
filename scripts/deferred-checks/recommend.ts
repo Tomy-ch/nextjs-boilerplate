@@ -117,6 +117,8 @@ export type Recommendation = CheckSummary & {
  * @remarks
  * 構造で名指しできなかったときに、行数だけを根拠として出す表の中身です。**既に付いているラベルは
  * 落とします** —— 回ることが決まった検査を「回すことを検討しろ」と並べても読む人の手は増えません。
+ *
+ * @returns まだ付いていないラベルの検査
  */
 export function pending(labels: readonly string[]): CheckSummary[] {
   return CHECKS.filter((check) => !labels.includes(check.label)).map(
@@ -140,6 +142,8 @@ export function pending(labels: readonly string[]): CheckSummary[] {
  *
  * `lighthouse` と `e2e` は、それぞれの `trigger.ts` が構造を見て問答無用で回す差分では挙げません。
  * 既に回る PR へ「回すためのラベルを付けろ」と言うのは誤りです。
+ *
+ * @returns 勧めるラベルと、その理由
  */
 export function recommend(changes: readonly Change[], labels: readonly string[]): Recommendation[] {
   const paths = changes.map((change) => change.path).filter(movesResult);

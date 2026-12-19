@@ -29,9 +29,8 @@ export type PullGesture = {
  * @remarks
  * **modal は 2 通りに名乗ります。** 面そのものが `aria-modal` を立てるか、背面を `aria-hidden` /
  * `inert` で閉じるかです。どちらも ARIA の語彙であって特定の overlay ライブラリの印ではありません。
- * **片方だけを見ると効きません**
- * —— この repo が使う Radix は「`aria-modal` と等価でより広く支持される」として後者を採り、属性を
- * 出しません。逆に後者だけを見ると、背面を閉じずに名乗る実装を取り逃がします。
+ * **片方だけを見ると効きません** —— この repo が使う Radix は背面を `aria-hidden` で閉じ、
+ * `aria-modal` を出しません。逆に後者だけを見ると、背面を閉じずに名乗る実装を取り逃がします。
  *
  * **背面が閉じているかは landmark を起点に見ます。** 触れた要素から辿ると、装飾のアイコンに付く
  * `aria-hidden` を modal と取り違え、modal が無いのに引けなくなります。`main` は本文そのものなので
@@ -53,16 +52,11 @@ function isModalOpen(): boolean {
  * 画面の上端から引き下げる操作を観測する。
  *
  * @remarks
- * 使うのがこの器だけなので中へ置いています。
- *
  * **ブラウザ既定の引き下げ更新を、この観測が生きている間だけ止めます。** 要素の生存期間に
  * 紐付けて付け外しします（理由は同層の README「Design」）。
  *
  * サーバでは `enabled` が false になり、何も描かれません。引くまで見えるものが無いので、
  * hydration の前後で配置は動きません（[rendering.md](../../../../docs/design/rendering.md)）。
- *
- * 引き量に抵抗を掛け、上限を設けています。等倍かつ無制限だと、指を少し動かしただけで実行の域に
- * 入り、引き続けるほど画面がずれ続けます。
  *
  * modal が開いている間は拾いません（{@link isModalOpen}）。
  *
@@ -127,7 +121,6 @@ export function usePullGesture(onRelease: () => void): PullGesture {
      */
     const start = (event: TouchEvent) => {
       // 上端にいないときは通常の scroll。ここで拾うと途中から引き戻す操作を奪う。
-      // modal が開いている間も拾わない。背面の取り直しは利用者が求めた操作ではない。
       // 2 本目が触れた時点でも降りる。拡大や 2 本指の scroll を引き下げと取り違えない。
       const blocked = window.scrollY > 0 || event.touches.length > 1 || isModalOpen();
       const touch = blocked ? undefined : event.touches[0];
@@ -180,7 +173,6 @@ export function usePullGesture(onRelease: () => void): PullGesture {
      * @param event - 離れた、または取り消された操作
      */
     const end = (event: TouchEvent) => {
-      // 離れたのが引き始めた指でなければ、引き下げはまだ続いている。
       const released = [...event.changedTouches].some(
         (touch) => touch.identifier === pointerRef.current,
       );

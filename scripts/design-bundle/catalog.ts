@@ -43,7 +43,13 @@ export type BundleComponent = {
   stories: { id: string; name: string }[];
 };
 
-/** `## 見出し` の直後から次の見出しの手前までを、1 行へ畳んで返す。 */
+/**
+ * `## 見出し` の直後から次の見出しの手前までを、1 行へ畳んで返す。
+ *
+ * @param markdown - README の本文
+ * @param heading - 節の見出し
+ * @returns 節の本文を空白でつないだ 1 行。見出しが無ければ空文字
+ */
 export function sectionOf(markdown: string, heading: string): string {
   const lines = markdown.split("\n");
   const start = lines.findIndex((line) => line.trim() === `## ${heading}`);
@@ -58,24 +64,45 @@ export function sectionOf(markdown: string, heading: string): string {
     .join(" ");
 }
 
-/** README の先頭見出しを component の表示名として使う。 */
+/**
+ * README の先頭見出しを component の表示名として使う。
+ *
+ * @param markdown - README の本文
+ * @param fallback - 見出しが無いときの名前
+ * @returns 先頭の `# ` 見出し。無ければ fallback
+ */
 export function titleOf(markdown: string, fallback: string): string {
   return /^# (.+)$/m.exec(markdown)?.[1]?.trim() ?? fallback;
 }
 
-/** `design-system` の部品だけを `registry:ui` とし、それ以外の層は `registry:component` にする。 */
+/**
+ * `design-system` の部品だけを `registry:ui` とし、それ以外の層は `registry:component` にする。
+ *
+ * @param layer - component の層
+ * @returns registry の item 種別
+ */
 export function itemTypeOf(layer: string): string {
   return layer === "design-system" ? REGISTRY_ITEM_TYPE.UI : REGISTRY_ITEM_TYPE.COMPONENT;
 }
 
-/** component ディレクトリ直下の実装ファイルを、registry へ載せる順で返す。 */
+/**
+ * component ディレクトリ直下の実装ファイルを、registry へ載せる順で返す。
+ *
+ * @param entries - ディレクトリ直下のファイル名
+ * @returns テストと文書を除いて辞書順に並べたファイル名
+ */
 export function bundledFilesOf(entries: readonly string[]): string[] {
   return entries
     .filter((entry) => !EXCLUDED_SUFFIXES.some((suffix) => entry.endsWith(suffix)))
     .sort();
 }
 
-/** 目録を Markdown で組み立てる。送り先が人でも AI でも、まずこれを読めば全体が分かる。 */
+/**
+ * 目録を Markdown で組み立てる。送り先が人でも AI でも、まずこれを読めば全体が分かる。
+ *
+ * @param components - bundle に載せる component
+ * @returns 層ごと・名前順に並べた目録の Markdown
+ */
 export function renderCatalog(components: readonly BundleComponent[]): string {
   const byLayer = new Map<string, BundleComponent[]>();
   for (const component of components) {

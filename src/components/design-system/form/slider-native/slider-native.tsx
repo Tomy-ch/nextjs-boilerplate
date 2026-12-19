@@ -23,11 +23,9 @@ export type SliderNativeProps = Omit<ComponentProps<"input">, "type">;
  * track と thumb は browser ごとに別の擬似要素で描画されるため、`::-webkit-slider-runnable-track` /
  * `::-webkit-slider-thumb` / `::-moz-range-track` / `::-moz-range-thumb` の四つへ指定する。
  *
- * 選択済みの範囲は塗り分けず、track は端から端まで一色にする。塗りを描く擬似要素は Firefox の
- * `::-moz-range-progress` しかなく、片方だけ塗ると browser 間で affordance が食い違う。塗り分けが
- * 必要な場合は `SliderClient` を使う。
+ * 選択済みの範囲は塗り分けず、track は端から端まで一色にする。塗り分けが必要な場合は
+ * `SliderClient` を使う。
  *
- * @param props - native `input` 属性。`type` は `range` に固定される。
  * @see Storybook `Form/SliderNative`
  */
 export function SliderNative({ className, ...props }: SliderNativeProps) {

@@ -33,6 +33,9 @@ This route is **included only in development and CI builds**. It is doubled with
 not open" are different guarantees. Once it is out of the build, the page itself does not exist in the artifact even if environment
 variables are mixed up.
 
+**It does not serve a static shell (`instant = false`).** It exists only in development and CI builds, so splitting it into a shell and
+holes is not worth the effort.
+
 ## What It Issues
 
 What can be specified is who to enter as, the role, the seconds until expiry, and how the token sent to the API is decided.

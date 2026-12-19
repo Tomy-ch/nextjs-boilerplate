@@ -18,7 +18,7 @@ const callableOf =
   (name: string): boolean =>
     names.includes(name);
 
-/** `checkFile` の入力を、既定値付きで組み立てる。 */
+/** `ExportedSymbol` を、既定値付きで組み立てる。 */
 const symbol = (name: string, testable = true, line = 1): ExportedSymbol => ({
   name,
   line,

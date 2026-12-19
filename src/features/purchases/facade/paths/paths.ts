@@ -2,9 +2,7 @@
  * この feature が持つルート。
  *
  * @remarks
- * `facade` へ置くのは、マイページ（`account`）と購入完了（`checkout`）がここを指すためです。
- * feature どうしは直接 import できず、公開する口だけをここへ出します。指す側が宛先を書き写すと、
- * ルートを変えたときに古い宛先が残ります。
+ * 他 feature（`account` / `checkout`）が指す口として `facade` に置く。
  */
 
 /** 購入履歴。global nav が直接指す。 */

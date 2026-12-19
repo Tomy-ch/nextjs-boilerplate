@@ -20,10 +20,6 @@ export const metadata: Metadata = {
 
 /**
  * 廃番の中身。
- *
- * @remarks
- * **`params` を解くのはここです。** 器の側で待つと、待っている間は殻すら配れません。
- * 器は promise のまま渡し、穴の内側で解きます。
  */
 async function AdminProductDiscontinueContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

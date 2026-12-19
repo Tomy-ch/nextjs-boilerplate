@@ -26,7 +26,7 @@
 
 ## 責務境界
 
-SSR first の選定では、native の下地が `Field` + `Input type="file"` + Server Action にあたります。この component は、**送信前の検証・選択内容の表示・送信中の抑止と進捗**という、その下地では表せない部分だけを担う client island です。選択の保持のため hydration が必要で、Server Component からは直接 render できません。
+SSR first の選定では、native の下地が `Field` + `Input type="file"` + Server Action にあたります。この component は、**送信前の検証・選択内容の表示・送信中の抑止と進捗**という、その下地では表せない部分だけを担う client island です。選択の保持のため hydration が必要です。
 
 **送信経路を持ちません。** 選んだものをどこへ、どう送るかをこの component は知りません。送信中かどうかは `pending`、進捗は `progress`、完了後の識別子の扱いは、すべて呼び出し元が props と callback で受け渡します。経路が決まるのを待たずに使えます。
 

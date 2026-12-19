@@ -17,7 +17,12 @@ import type { Quantity, Verdict } from "./budget";
 
 const BYTES_PER_KB = 1024;
 
-/** byte を KB の文字列へ。 */
+/**
+ * byte を KB の文字列へ。
+ *
+ * @param bytes - 量（byte）
+ * @returns 小数 1 桁の KB 表記
+ */
 function kb(bytes: number): string {
   return `${(bytes / BYTES_PER_KB).toFixed(1)} KB`;
 }
@@ -29,6 +34,9 @@ function kb(bytes: number): string {
  * base を持たない量には「新規」と書きます。空にすると**動いていない route と見分けが付かず**、
  * この PR で増えた route が「変化なし」として読まれます。判定の側も増分を見ないので、表の上でも
  * 比べる先が無いことを言う必要があります。
+ *
+ * @param quantity - 量 1 つぶんの判定
+ * @returns 括弧つきの増分。増減が無ければ空文字
  */
 function delta(quantity: Quantity): string {
   if (quantity.base === undefined) {
@@ -45,12 +53,22 @@ function delta(quantity: Quantity): string {
   return ` (${rounded > 0 ? "+" : ""}${rounded.toFixed(1)})`;
 }
 
-/** 量 1 つを「値 (増分)」の形へ。 */
+/**
+ * 量 1 つを「値 (増分)」の形へ。
+ *
+ * @param quantity - 量 1 つぶんの判定
+ * @returns 表のセルに入れる文字列
+ */
 function cell(quantity: Quantity): string {
   return `${kb(quantity.current)}${delta(quantity)}`;
 }
 
-/** 1 行ぶんの判定を語にする。 */
+/**
+ * 1 行ぶんの判定を語にする。
+ *
+ * @param verdict - route 1 つぶんの判定
+ * @returns 超過の内容、上限内なら `✅`、上限の宣言が無ければ `—`
+ */
 function statusOf(verdict: Verdict): string {
   const over = [
     verdict.overLimit === undefined ? null : `上限 +${kb(verdict.overLimit)}`,
@@ -70,7 +88,12 @@ function statusOf(verdict: Verdict): string {
   return verdict.limit === undefined ? "—" : "✅";
 }
 
-/** 落ちた route 1 件ぶんの、初期 JS の内訳。 */
+/**
+ * 落ちた route 1 件ぶんの、初期 JS の内訳。
+ *
+ * @param verdict - 落ちた route の判定
+ * @returns その route だけが読む量と共有の量を並べた 1 行
+ */
 function breakdownOf(verdict: Verdict): string {
   const own: Quantity = {
     current: verdict.initialJs.current - verdict.sharedJs.current,
@@ -95,7 +118,8 @@ function breakdownOf(verdict: Verdict): string {
  *   出す。
  * @param survey.deferredChunkCount - 遅延として引けた chunk の総数。0 は「遅延が無い」とも
  *   「成果物から引けなくなった」とも読めるため、抽出が生きていることを表に添える
- *   （`manifest.ts` の `CHUNK_REFERENCE`）。
+ *   （`deferred.ts` の `CHUNK_REFERENCE`）。
+ * @returns PR コメントの本文
  */
 export function renderReport(
   verdicts: readonly Verdict[],

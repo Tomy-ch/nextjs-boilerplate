@@ -2,17 +2,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/design-system/
 import { AlertTriangleIcon } from "@/components/icon";
 import { withScreenSpan } from "@/observability/render-span";
 
-/**
- * 入力した情報がどこへ行くかの説明。
- *
- * @remarks
- * 一般的なプライバシーポリシーの体裁は採りません。**入力した情報がどこに残るかは、この
- * boilerplate をどう起動しているかで 3 通りに変わる**ためで、そこを説明しないと、利用者は
- * 自分の情報がどこにあるのかを判断できません。
- *
- * 偽名を使うよう求める文を先頭の警告に置きます。3 通りの説明を読み終えてから書いても、
- * 既に入力した後です。
- */
+/** 入力した情報がどこへ行くかの説明。 */
 export const PrivacyView = withScreenSpan("features/site-info/privacy/view", () => {
   return (
     <div className="flex max-w-3xl flex-col gap-8 text-sm leading-relaxed">

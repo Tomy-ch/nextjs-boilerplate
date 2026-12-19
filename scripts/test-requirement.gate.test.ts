@@ -21,14 +21,9 @@ const REPOSITORY_ROOT = resolve(import.meta.dirname, "..");
  * 走査しない名前。依存と生成物には書き手の手が入らない。
  *
  * @remarks
- * 隣の `one-to-one.gate.test.ts` / `doc-links.gate.test.ts` が**残す列**（`SCAN_ROOTS`）で絞るのに
- * 対し、ここは**除外の列**で絞る。あちらは走査範囲がカバレッジ母数と揃っている必要があり、根を
- * 1 つ足すことがテストを書く義務を伴うため、足す判断を宣言として残す。ここが求めるのは README
- * 1 行の宣言だけで、義務を伴わない。だから既定を「全部見る」にでき、新しく生えたディレクトリが
- * 宣言を欠いたまま無検査で増えることもない。
- *
- * 除外するのはリポジトリが自分で書いていないものだけで、隠しディレクトリは道具の作業場所
- * （作業ツリー・キャッシュ）として一括で外す。
+ * 既定を「全部見る」にしてあるのは、新しく生えたディレクトリが宣言を欠いたまま無検査で増えない
+ * ようにするため。除外するのはリポジトリが自分で書いていないものだけで、隠しディレクトリは道具の
+ * 作業場所として一括で外す。
  */
 const SKIPPED_DIRECTORIES = new Set([
   "node_modules",
@@ -76,8 +71,7 @@ function collectTestFiles(): string[] {
   );
 }
 
-// リポジトリ全体を走査するため、既定の 5 秒では足りない。全量を並列で回すと取り合いでさらに伸び、
-// 走査の遅さがそのまま赤になる（`docs/testing-conventions.md#gates-that-scan-the-whole-repository`）。
+// 木全体を走査するため、既定の 5 秒では足りない（docs/testing-conventions.md#gates-that-scan-the-whole-repository）。
 const TIMEOUT_MS = 300_000;
 
 describe("層別責務の宣言", () => {

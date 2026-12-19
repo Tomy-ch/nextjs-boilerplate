@@ -31,9 +31,8 @@ function moduleBase(specifier: string, filename: string, cwd: string): string | 
 /**
  * import の綴りを実ファイルへ解決する。解決できなければ `undefined`。
  *
- * 見るのはこのリポジトリのソースだけである。依存パッケージは呼び出し側が探す宣言を持たない
- * うえ、解決に `node_modules` の探索が要る。相対の綴りは `filename` を起点に解決するので、
- * 1 段先を読むときは綴りを書いた 1 段目のファイルを渡す。
+ * 見るのはこのリポジトリのソース（別名 `@/` と相対）だけ。相対の綴りは `filename` を起点に
+ * 解決するので、1 段先を読むときは綴りを書いた 1 段目のファイルを渡す。
  *
  * @param specifier - import の綴り
  * @param filename - 綴りを書いたファイル

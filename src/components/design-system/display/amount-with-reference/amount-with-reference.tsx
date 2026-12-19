@@ -50,7 +50,6 @@ const SHOW_REFERENCE_LABEL = "円で見る";
  * <AmountWithReference amount={21_287} label="合計" reference={reference} />;
  * ```
  *
- * @param props - 表示する金額と、その見せ方。
  * @see Storybook `Display/AmountWithReference`
  */
 export function AmountWithReference({

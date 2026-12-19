@@ -25,6 +25,11 @@ import {
 
 const MANIFEST = "package.json";
 
+/**
+ * ブランチ名から版を導き、走らせ方に応じて書き込み・記録・突き合わせを行う。
+ *
+ * @param argv - コマンドライン引数
+ */
 function main(argv: readonly string[]): void {
   const [mode] = argv;
 
@@ -58,7 +63,11 @@ function main(argv: readonly string[]): void {
   console.log(report.message);
 }
 
-/** 焼き込んだ 1 行をコミットへ落とす。書き換えが起きたときだけ呼ばれる。 */
+/**
+ * 焼き込んだ 1 行をコミットへ落とす。書き換えが起きたときだけ呼ばれる。
+ *
+ * @param version - 焼き込んだ版
+ */
 function record(version: string): void {
   git(["add", MANIFEST]);
   // フックは通さない。載るのはブランチ名から機械的に導いた 1 行で、pre-commit が回す検査は
@@ -66,15 +75,29 @@ function record(version: string): void {
   git(["commit", "--no-verify", "-m", stampCommitMessage(version)]);
 }
 
-/** ref の指定がどこにも無いときに読む、手元の現在ブランチ。 */
+/**
+ * ref の指定がどこにも無いときに読む、手元の現在ブランチ。
+ *
+ * @returns 現在のブランチ名
+ */
 function currentBranch(): string {
   return execFileSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], { encoding: "utf8" }).trim();
 }
 
+/**
+ * git を走らせ、出力をそのまま流す。
+ *
+ * @param args - git へ渡す引数
+ */
 function git(args: readonly string[]): void {
   execFileSync("git", [...args], { stdio: "inherit" });
 }
 
+/**
+ * 失敗の文言を出して終了する。
+ *
+ * @param message - 出す文言
+ */
 function fail(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(1);

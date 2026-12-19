@@ -20,19 +20,6 @@ export const metadata: Metadata = {
 
 /**
  * 履歴の中身。
- *
- * @remarks
- * **取得と判定を解くのはここです。** 器の側で待つと、待っている間は殻すら配れません。
- * 器は promise のまま渡し、穴の内側で解きます。
- *
- * **登録済みかの判定も穴の内側です。** 殻に主体の情報は載りません。
- *
- * **送り返しは殻を配り終えた後になります。** 応答は既に 200 で出ているため、転送は `Location`
- * ヘッダではなく meta タグで伝わります。未認証の来訪は `proxy.ts` が入口で本物の転送として
- * 捌くので、ここまで届くのは「認証済みだが登録が済んでいない」場合だけです。登録の有無は
- * バックエンドに問わないと分からず、入口では判定できません。
- *
- * @param searchParams - 検証前の検索パラメータ。
  */
 async function PurchaseHistoryContent({
   searchParams,
@@ -49,8 +36,6 @@ async function PurchaseHistoryContent({
  *
  * @remarks
  * 確定認可をここで通します。`proxy.ts` の判定は前捌きです。
- *
- * パンくずは置きません。global nav がこの画面を直接指しており、階層が 1 段だからです。
  */
 export default function PurchaseHistoryPage({
   searchParams,

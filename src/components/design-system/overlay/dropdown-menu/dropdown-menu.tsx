@@ -16,14 +16,13 @@ import {
  *
  * @remarks
  * 開閉・roving focus・型入力による項目移動・Escape・外側クリックを browser 側で行うため
- * hydration が必要で、Server Component からは直接 render できない。
+ * hydration が必要である。
  *
  * 中身は「操作」に限る。読み物や form を入れたい場合は `Popover`、画面を覆う編集は `Dialog`
  * を使う。menu は touch device と screen reader で到達コストが高いので、主導線の操作を
  * menu の中だけに置かない。
  *
- * @param props - Radix `DropdownMenu.Root` の props。`open` / `defaultOpen` / `onOpenChange`
- *   で開閉を制御でき、省略時は trigger の操作だけで開閉する。
+ * `open` / `defaultOpen` / `onOpenChange` で開閉を制御でき、省略時は trigger の操作だけで開閉する。
  *
  * @see Storybook `Overlay/DropdownMenu`
  */
@@ -37,8 +36,6 @@ function DropdownMenu({ ...props }: ComponentProps<typeof DropdownMenuPrimitive.
  * @remarks
  * `DropdownMenuContent` が内部で使うため、通常は直接指定しない。描画先の container を
  * 差し替える場合だけ使う。
- *
- * @param props - Radix `DropdownMenu.Portal` の props。
  *
  * @see Storybook `Overlay/DropdownMenu`
  */
@@ -56,8 +53,6 @@ function DropdownMenuPortal({ ...props }: ComponentProps<typeof DropdownMenuPrim
  * icon だけの trigger にする場合は、`sr-only` のテキストなどでアクセシブルな名前を必ず与える。
  * 一覧の行ごとに menu を置くときは、どの行に対する操作かが名前から分かるようにする。
  *
- * @param props - Radix `DropdownMenu.Trigger` の props。
- *
  * @see Storybook `Overlay/DropdownMenu`
  */
 function DropdownMenuTrigger({ ...props }: ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
@@ -72,8 +67,7 @@ function DropdownMenuTrigger({ ...props }: ComponentProps<typeof DropdownMenuPri
  * `sideOffset` で調整する。viewport に収まらない場合は Radix が自動で反転・調整するため、
  * feature 側で座標を計算しない。
  *
- * @param props - Radix `DropdownMenu.Content` の props。`className` は既定の見た目へ追加・
- *   上書きできる。
+ * `className` は既定の見た目へ追加・上書きできる。
  *
  * @see Storybook `Overlay/DropdownMenu`
  */
@@ -104,8 +98,6 @@ function DropdownMenuContent({
  * `DropdownMenuLabel` と組み合わせて、group に見出しを与える。区切り線だけが必要な場合は
  * `DropdownMenuSeparator` を使う。
  *
- * @param props - Radix `DropdownMenu.Group` の props。
- *
  * @see Storybook `Overlay/DropdownMenu`
  */
 function DropdownMenuGroup({ ...props }: ComponentProps<typeof DropdownMenuPrimitive.Group>) {
@@ -123,7 +115,7 @@ function DropdownMenuGroup({ ...props }: ComponentProps<typeof DropdownMenuPrimi
  * `inset` は、同じ menu 内に checkbox / radio 項目があるときに左端の余白を揃えるための表示
  * 指定であり、意味論は変えない。
  *
- * @param props - Radix `DropdownMenu.Item` の props。`disabled` で操作不能にできる。
+ * `disabled` で操作不能にできる。
  *
  * @see Storybook `Overlay/DropdownMenu`
  */
@@ -167,8 +159,6 @@ function DropdownMenuItem({
  * `event.preventDefault()` を呼ぶと開いたままになり、枠外の操作や Escape で閉じる。
  * どちらが適切かは用途で変わるため、この component 側では既定を変えない。
  *
- * @param props - Radix `DropdownMenu.CheckboxItem` の props。
- *
  * @see Storybook `Overlay/DropdownMenu`
  */
 function DropdownMenuCheckboxItem({
@@ -203,8 +193,6 @@ function DropdownMenuCheckboxItem({
  * @remarks
  * `value` / `onValueChange` で選択値を扱う。並び順や表示期間のように、択一の設定へ使う。
  *
- * @param props - Radix `DropdownMenu.RadioGroup` の props。
- *
  * @see Storybook `Overlay/DropdownMenu`
  */
 function DropdownMenuRadioGroup({
@@ -219,8 +207,6 @@ function DropdownMenuRadioGroup({
  * @remarks
  * `role="menuitemradio"` として選択状態が読み上げられる。`DropdownMenuRadioGroup` の子に置く。
  * `DropdownMenuCheckboxItem` と同じく、既定では選択のたびに menu が閉じる。
- *
- * @param props - Radix `DropdownMenu.RadioItem` の props。
  *
  * @see Storybook `Overlay/DropdownMenu`
  */
@@ -254,8 +240,6 @@ function DropdownMenuRadioItem({
  * @remarks
  * 選択できない表示専用の要素で、`menuitem` としては扱われない。
  *
- * @param props - Radix `DropdownMenu.Label` の props。
- *
  * @see Storybook `Overlay/DropdownMenu`
  */
 function DropdownMenuLabel({
@@ -278,8 +262,6 @@ function DropdownMenuLabel({
 
 /**
  * 項目群を視覚的・意味論的に区切る separator。
- *
- * @param props - Radix `DropdownMenu.Separator` の props。
  *
  * @see Storybook `Overlay/DropdownMenu`
  */
@@ -314,8 +296,6 @@ function DropdownMenuSeparator({
  * </DropdownMenuShortcut>
  * ```
  *
- * @param props - native `kbd` 属性。
- *
  * @see Storybook `Overlay/DropdownMenu`
  */
 function DropdownMenuShortcut({ className, ...props }: ComponentProps<"kbd">) {
@@ -335,8 +315,6 @@ function DropdownMenuShortcut({ className, ...props }: ComponentProps<"kbd">) {
  * 階層は浅く保つ。深い入れ子は touch device と keyboard で到達しづらくなるため、`Dialog` や
  * 専用画面への遷移を先に検討する。
  *
- * @param props - Radix `DropdownMenu.Sub` の props。
- *
  * @see Storybook `Overlay/DropdownMenu`
  */
 function DropdownMenuSub({ ...props }: ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
@@ -348,8 +326,6 @@ function DropdownMenuSub({ ...props }: ComponentProps<typeof DropdownMenuPrimiti
  *
  * @remarks
  * 右端の矢印は装飾であり、開閉状態は `aria-expanded` として提供される。
- *
- * @param props - Radix `DropdownMenu.SubTrigger` の props。
  *
  * @see Storybook `Overlay/DropdownMenu`
  */
@@ -380,8 +356,6 @@ function DropdownMenuSubTrigger({
 
 /**
  * 入れ子の menu 本体。
- *
- * @param props - Radix `DropdownMenu.SubContent` の props。
  *
  * @see Storybook `Overlay/DropdownMenu`
  */

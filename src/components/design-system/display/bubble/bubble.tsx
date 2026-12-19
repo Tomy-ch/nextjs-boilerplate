@@ -20,8 +20,6 @@ import {
  * 間隔だけを持つ。1 件のメッセージの中で本文を複数の吹き出しに分ける場合に使う。送信者・時刻・
  * avatar を伴うメッセージ単位のまとまりは `MessageGroup` が担う。
  *
- * @param props - native `div` 属性。
- *
  * @see Storybook `Display/Bubble`
  */
 function BubbleGroup({ className, ...props }: ComponentProps<"div">) {
@@ -82,8 +80,6 @@ const bubbleVariants = cva(
  * </Bubble>
  * ```
  *
- * @param props - native `div` 属性と、以下の表示用 props。
- *
  * @see Storybook `Display/Bubble`
  */
 function Bubble({
@@ -124,8 +120,6 @@ function Bubble({
  *
  * `asChild` で `button` や link へ合成すると、押せる吹き出しになる。その場合、操作の意味は
  * 子要素のテキストが伝え、遷移先や実行内容は呼び出し元が持つ。
- *
- * @param props - native `div` 属性と、以下の表示用 props。
  *
  * @see Storybook `Display/Bubble`
  */
@@ -184,8 +178,6 @@ const bubbleReactionsVariants = cva(
  *
  * 反応の集計、押下による増減、誰が反応したかの一覧は持たない。絵文字だけで意味を伝えないよう、
  * 件数や反応の名前をテキストとして併記するか、操作にアクセシブルな名前を与える。
- *
- * @param props - native `div` 属性と、以下の表示用 props。
  *
  * @see Storybook `Display/Bubble`
  */

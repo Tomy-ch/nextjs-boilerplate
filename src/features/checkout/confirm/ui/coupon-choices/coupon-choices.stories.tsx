@@ -11,8 +11,6 @@ import { PlaceOrderForm } from "../place-order-form/place-order-form";
 import { PlaceOrderStateProvider } from "../place-order-state/place-order-state";
 import { CouponChoice, CouponChoices } from "./coupon-choices";
 
-/** 画面が組み立てた鍵の代わり。カタログでは確定を実行しないため、値そのものに意味はない。 */
-
 function firstCouponName(): string {
   const coupon = CART_COUPONS[0];
   if (coupon === undefined) throw new Error("クーポンの候補が無い");
@@ -45,7 +43,7 @@ const meta = {
     )),
   },
   decorators: [
-    // 選択は送信状態の器が持つ。確定の操作を並べ、拒まれた状態を作れるようにする。
+    // 確定の操作を並べ、拒まれた状態を作れるようにする。
     (Story) => (
       <PlaceOrderStateProvider coupons={CART_COUPONS}>
         <div className="flex max-w-md flex-col gap-4">

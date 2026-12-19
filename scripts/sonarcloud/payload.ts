@@ -11,6 +11,8 @@
 /**
  * その値を record と見て、名前の付いた 1 段を取り出す。
  *
+ * @param value - 応答の一部
+ * @param name - 取り出す項目名
  * @returns record でなければ `undefined`。
  */
 export function fieldOf(value: unknown, name: string): unknown {
@@ -27,6 +29,10 @@ export function fieldOf(value: unknown, name: string): unknown {
  * @remarks
  * 数値を弾かないのは、ここが読むのが**人へ見せる綴り**（閾値・実測値・状態の名前）だからです。
  * 型で弾くと、値は届いているのに既定値が出ます。
+ *
+ * @param value - 応答の一部
+ * @param fallback - 読めないときの既定値
+ * @returns 綴り。読めなければ `fallback`
  */
 export function textOf(value: unknown, fallback: string): string {
   if (typeof value === "string") {
@@ -40,7 +46,13 @@ export function textOf(value: unknown, fallback: string): string {
   return fallback;
 }
 
-/** 数値として読む。数値でなければ既定値。 */
+/**
+ * 数値として読む。数値でなければ既定値。
+ *
+ * @param value - 応答の一部
+ * @param fallback - 読めないときの既定値
+ * @returns 数値。読めなければ `fallback`
+ */
 export function numberOf(value: unknown, fallback: number): number {
   return typeof value === "number" ? value : fallback;
 }
@@ -52,6 +64,9 @@ export function numberOf(value: unknown, fallback: number): number {
  * **空へ倒したことは、受け取る側から「0 件だった」と見分けが付きません。** 件数がそのまま
  * 報告になる場所（所見の一覧）でこれを使ってよいのは、取得そのものの失敗を手前で落として
  * あるからです。
+ *
+ * @param value - 応答の一部
+ * @returns 配列。配列でなければ空
  */
 export function itemsOf(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];

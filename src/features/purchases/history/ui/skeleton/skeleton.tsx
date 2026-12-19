@@ -10,9 +10,6 @@ const ROWS = Array.from({ length: PLACEHOLDER_ROWS }, (_, index) => index);
 /**
  * 実際に並ぶ行と同じ高さ・同じ区切りで枠だけを出す、購入履歴の待機表示。
  *
- * @remarks
- * スピナー 1 つで代用すると、描画された瞬間に位置が動き、読み始めた場所を見失います。
- *
  * @see Storybook `Features/Purchases/History/Skeleton`
  */
 export const PurchaseHistorySkeleton = withPartSpan(

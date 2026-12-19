@@ -10,7 +10,7 @@
 // —— このリポジトリが押している先そのものが、決定の言う issue トラッカーである
 // （[README](../../README.md)）。
 //
-// 外へ出るのは数えた事実と**読解の結果**だけで、セッションの記録の抜粋は出さない（同 決定 5）。
+// 外へ出るのは数えた事実と**読解の結果**だけで、セッションの記録の抜粋は出さない。
 // 逐語は手元のモデルへ渡って終わる。
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -72,11 +72,22 @@ const reader: MarksReader = {
   },
 };
 
+/**
+ * リポジトリの根で git を走らせる。
+ *
+ * @param args - git に渡す引数
+ * @returns 標準出力の前後の空白を除いたもの
+ * @throws git が失敗したとき
+ */
 function git(args: readonly string[]): string {
   return execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8" }).trim();
 }
 
-/** このリポジトリの作業ツリー。git が答えられなければ、いま居るものだけ。 */
+/**
+ * このリポジトリの作業ツリー。git が答えられなければ、いま居るものだけ。
+ *
+ * @returns 作業ツリーのパス
+ */
 function workingTreeRoots(): readonly string[] {
   try {
     return toWorktreePaths(git(["worktree", "list", "--porcelain"]));
@@ -85,7 +96,11 @@ function workingTreeRoots(): readonly string[] {
   }
 }
 
-/** 索引の置き場。窓が作業ツリーに散っても、索引は本体に 1 つだけ持つ。 */
+/**
+ * 索引の置き場。窓が作業ツリーに散っても、索引は本体に 1 つだけ持つ。
+ *
+ * @returns 索引ファイルのパス
+ */
 function indexFile(): string {
   try {
     return path.join(
@@ -98,6 +113,12 @@ function indexFile(): string {
   }
 }
 
+/**
+ * 送出済みの索引を読む。読めなければ空の索引として扱う。
+ *
+ * @param file - 索引ファイルのパス
+ * @returns 索引
+ */
 function readIndex(file: string): SentIndex {
   try {
     return parseSent(JSON.parse(fs.readFileSync(file, "utf8")));
@@ -106,6 +127,12 @@ function readIndex(file: string): SentIndex {
   }
 }
 
+/**
+ * 送出済みの索引を書く。置き場のディレクトリが無ければ作る。
+ *
+ * @param file - 索引ファイルのパス
+ * @param index - 書く索引
+ */
 function writeIndex(file: string, index: SentIndex): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, `${JSON.stringify(index, null, 2)}\n`);
@@ -118,6 +145,13 @@ function writeIndex(file: string, index: SentIndex): void {
  * `gh` の出力は issue の URL なので、末尾の数だけを取ります。数として読めなければ
  * **投稿は成ったが番号が分からない**状態であり、索引に嘘を書くより例外で止めるほうが安全です
  * —— 止まれば人が見て、同じ窓が二度立っても題で気づけます。
+ *
+ * @param slug - 送出先の `owner/repo`
+ * @param title - issue の題
+ * @param body - issue の本文
+ * @param labels - 付けるラベル
+ * @returns 立った issue の番号
+ * @throws `gh` が失敗したとき、返った URL から番号を読めないとき
  */
 function createIssue(slug: string, title: string, body: string, labels: readonly string[]): number {
   const args = ["issue", "create", "-R", slug, "-t", title, "-F", "-"];
@@ -134,7 +168,12 @@ function createIssue(slug: string, title: string, body: string, labels: readonly
   );
 }
 
-/** 記録の全行。置き場が無ければ空。 */
+/**
+ * 記録の全行。置き場が無ければ空。
+ *
+ * @param roots - 作業ツリーのパス
+ * @returns 各作業ツリーの記録を連ねた行
+ */
 function readTranscripts(roots: readonly string[]): readonly string[] {
   const parent = path.join(os.homedir(), ".claude", "projects");
 
@@ -162,6 +201,10 @@ function readTranscripts(roots: readonly string[]): readonly string[] {
  *
  * stderr は捨てます。設定の警告などが混ざると本文の解析が壊れ、**読解の成否と関係の無い出力で
  * 節が欠けます**。
+ *
+ * @param prompt - 読解を求める問い
+ * @param candidates - 渡した候補。逐語の検査に使う
+ * @returns 読み分けた読解。呼べない・失敗した・時間切れなら `undefined`
  */
 function readWithModel(prompt: string, candidates: readonly Candidate[]): Summary | undefined {
   try {
@@ -182,6 +225,11 @@ function readWithModel(prompt: string, candidates: readonly Candidate[]): Summar
   }
 }
 
+/**
+ * 未送出の閉じた窓を issue として立て、索引に記録する。
+ *
+ * @throws origin から GitHub の送出先を導けないとき
+ */
 function main(): void {
   const origin = git(["remote", "get-url", "origin"]);
   const slug = toRepoSlug(origin);

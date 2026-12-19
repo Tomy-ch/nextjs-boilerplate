@@ -95,7 +95,7 @@ export type DefaultSessionResolverDeps = {
  * Authorization Code + PKCE と JWE 封緘による既定の Resolver を作る。
  *
  * @remarks
- * 同梱している 1 つの実装です。差し替えの単位は `SessionResolver` の面であって、この関数の
+ * 同梱している実装の 1 つです。差し替えの単位は `SessionResolver` の面であって、この関数の
  * 中身ではありません。
  *
  * Discovery の結果は生成した Resolver が抱えます。**取得に失敗したときは抱え込みません**
@@ -119,7 +119,7 @@ export function createDefaultSessionResolver(deps: DefaultSessionResolverDeps): 
   /**
    * Discovery の結果を取得し、以後は使い回す。
    *
-   * @returns IdP が公開している接続先
+   * @returns Discovery から引いた接続先。取得に失敗した呼び出しは結果を残さず、次の呼び出しで取り直す
    */
   const resolveEndpoints = (): Promise<OidcEndpoints> => {
     // 失敗した Promise は捨てる。`??=` は undefined のときしか代入しないため、reject した

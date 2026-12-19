@@ -16,13 +16,10 @@ import {
  * 既知で有限の段階を定義順に並べ、現在位置と未到達を示す SSR first の表示 component。
  *
  * @remarks
- * 対象は**段階**であって履歴ではない。件数は固定で、定義順に並び、増減しない。増え続ける
- * 出来事を時刻順に並べるのは `ActivityTimeline` の担当であり、そちらは pagination を伴う。
- * **`次に取れる操作` と `pagination` は同居しない**ため、1 部品にまとめない。
+ * 対象は**段階**であって履歴ではない。件数は固定で、定義順に並び、増減しない。履歴の表示は
+ * `ActivityTimeline` を使う。
  *
- * 表示は `List` を合成する。縦に並ぶ行・先頭の印・見出しと説明は `List` が既に持つため、
- * 新しい共通 primitive を作らない。内容は `ListItemContent` / `ListItemTitle` /
- * `ListItemDescription` で組み立てる。
+ * 内容は `List` の `ListItemContent` / `ListItemTitle` / `ListItemDescription` で組み立てる。
  *
  * 段階の定義・遷移可否・次に取れる操作は持たない。どこまで進んだかを決めるのは呼び出し元で、
  * この component は渡された `state` を描くだけである。
@@ -40,8 +37,6 @@ import {
  *   </StepperItem>
  * </Stepper>
  * ```
- *
- * @param props - native `ol` 属性（`aria-label` を除く）と、以下の表示用 props。
  *
  * @see Storybook `Display/Stepper`
  */
@@ -86,10 +81,7 @@ export function Stepper({
  * `current` は 1 つだけにする。** 複数あると現在地が定まらない。
  *
  * 印は装飾で、`complete` では check、それ以外では `marker` に渡した番号を出す。色と印だけでは
- * 区別できないため、状態を表す語（完了 / 現在の段階 / 未着手）を読み上げ専用のテキストとして
- * 添える。
- *
- * @param props - native `li` 属性（`size` を除く）と、以下の表示用 props。
+ * 区別できないため、状態を表す語を読み上げ専用のテキストとして添える。
  *
  * @see Storybook `Display/Stepper`
  */
@@ -108,7 +100,10 @@ export function StepperItem({
    * @defaultValue `STEPPER_STATE.UPCOMING`
    */
   state?: StepperState;
-  /** 印に出す番号。省略すると `complete` 以外の印は空になる。 */
+  /**
+   * 印に出す番号。check を出す段階（`complete` と `passed`）では使われない。省略すると、check
+   * 以外の印は空になる。
+   */
   marker?: ReactNode;
   /**
    * 状態を読み上げへ伝える語。省略すると {@link STEPPER_STATE_LABEL} の既定を使う。「承認済み」

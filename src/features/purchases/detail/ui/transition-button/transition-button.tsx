@@ -64,8 +64,6 @@ export type PurchaseTransitionButtonProps = {
  *
  * @remarks
  * `useFormStatus` は `form` の子でしか送信状態を読めないため、別の部品に切り出しています。
- *
- * @param props - 表示する文言と見た目。
  */
 function TransitionSubmit({
   label,
@@ -89,20 +87,16 @@ function TransitionSubmit({
  * 購入の状態を 1 つ進める操作。押すと確認を開く。
  *
  * @remarks
- * **確認を挟みます。** キャンセルは戻せず、支払いは金銭の意味を持ちます。`AlertDialog` は閉じる
- * 操作を明示的に選ばせるので、背景を押しただけでは閉じません。
+ * 確認を挟む。通らなかった結果は確認の中に出し、状態で拒まれたときだけ読み込み直す導線を添える。
+ * 成立の知らせは出さない
+ * （[画面要件](<../../../../../../docs/spec/route/shop/purchases/[code]/page.screen.md#how-results-are-shown>)）。
  *
  * 確認は `AlertDialogAction` ではなく form の submit で行います。`AlertDialogAction` は押した
  * 時点で dialog を閉じるため、送信中の表示が利用者の見ていない場所に出ます。
  *
- * **通らなかったことは確認の中で伝えます。** 送信しても確認は開いたままなので、外へ出すと利用者が
- * 見ていない場所に文言が出ます。状態で拒まれたときの読み込み直す導線も同じ場所に添えます。分類で
- * 見分けるのは、文言を合図にすると文言を直した瞬間に出し分けが黙って壊れるためです。
+ * 読み込み直す導線は文言ではなく分類で出し分けます。文言を合図にすると、文言を直した瞬間に
+ * 出し分けが黙って壊れます。
  *
- * **成立したことは伝えません。** 進んだ購入ではこの操作そのものが出なくなり、確認ごと画面から
- * 消えます。成立の知らせは残る側（操作が並ぶ段）が持ちます。
- *
- * @param props - 受け取る内容。個々の意味は {@link PurchaseTransitionButtonProps} の各メンバーが持つ。
  * @see Storybook `Features/Purchases/Detail/TransitionButton`
  */
 export function PurchaseTransitionButton({

@@ -14,29 +14,36 @@ import {
 const FILE_MODE = 0o644;
 
 type RewriteResult = {
+  /** 書き換えた内容。 */
   out: string;
-  // ロックファイルに無い参照キー。
+  /** ロックファイルに無い参照キー。 */
   missing: string[];
-  // 実際に `uses:` から参照されたキー。ロックファイル側の孤児判定に使う。
+  /** 実際に `uses:` から参照されたキー。ロックファイル側の孤児判定に使う。 */
   referenced: string[];
 };
 
 export type PinReport = {
-  // ロックファイルに未登録の参照キー（`owner/repo@tag` 形式。ファイルパスではない）。
+  /** ロックファイルに未登録の参照キー（`owner/repo@tag` 形式。ファイルパスではない）。 */
   missing: string[];
-  // ロックファイル通りに固定されていないファイル（リポジトリ相対パス）。dryRun のときだけ埋まる。
+  /** ロックファイル通りに固定されていないファイル（リポジトリ相対パス）。dryRun のときだけ埋まる。 */
   drifted: string[];
-  // 書き換えたファイル（リポジトリ相対パス）。dryRun のときと中断時は空。
+  /** 書き換えたファイル（リポジトリ相対パス）。dryRun のときと中断時は空。 */
   updated: string[];
-  // ロックファイルにあるがどの `uses:` からも参照されないキー。
+  /** ロックファイルにあるがどの `uses:` からも参照されないキー。 */
   orphans: string[];
-  // 対応記法の外にあり解釈できなかった `uses:` の位置（`<相対パス>:<行番号>`）。
+  /** 対応記法の外にあり解釈できなかった `uses:` の位置（`<相対パス>:<行番号>`）。 */
   unparsed: string[];
-  // 版に使えない文字を含む `uses:` の位置（`<相対パス>:<行番号>`）。
+  /** 版に使えない文字を含む `uses:` の位置（`<相対パス>:<行番号>`）。 */
   unsupportedTags: string[];
 };
 
-// ロックファイルを元に `uses:` を `@<sha> # <tag>` へ固定した内容を返す。
+/**
+ * ロックファイルを元に `uses:` を `@<sha> # <tag>` へ固定した内容を返す。
+ *
+ * @param data - workflow の内容
+ * @param lock - 参照キーから SHA への対応
+ * @returns 書き換えた内容と、未登録・参照済みのキー
+ */
 export function rewritePins(data: string, lock: Map<string, string>): RewriteResult {
   const missing: string[] = [];
   const referenced: string[] = [];
@@ -58,7 +65,14 @@ export function rewritePins(data: string, lock: Map<string, string>): RewriteRes
   return { out, missing, referenced };
 }
 
-/** 書き込む前に、全ファイルを読み切って可否の材料と保留中の内容を集める。 */
+/**
+ * 書き込む前に、全ファイルを読み切って可否の材料と保留中の内容を集める。
+ *
+ * @param root - リポジトリルート
+ * @param files - 対象ファイルの絶対パス
+ * @param lock - 参照キーから SHA への対応
+ * @returns 未登録・参照済みのキー、読めなかった位置、書き込み待ちの内容
+ */
 function scanPins(
   root: string,
   files: string[],
@@ -93,11 +107,20 @@ function scanPins(
   return { missing, referenced, unparsed, unsupportedTags, pending };
 }
 
-// dryRun=false なら各ファイルを固定し、true なら書き換えずに差分を報告する。
-//
-// 全ファイルを読み切って可否を確定させてから書き込む二段構えにしている。ファイル単位で
-// 逐次書くと、後続ファイルで未登録が見つかって中断したときに、先行ファイルだけ書き換わった
-// 作業ツリーが残る（コマンドは失敗したのに変更は入っている状態になる）。
+/**
+ * dryRun=false なら各ファイルを固定し、true なら書き換えずに差分を報告する。
+ *
+ * @remarks
+ * 全ファイルを読み切って可否を確定させてから書き込む二段構えにしている。ファイル単位で
+ * 逐次書くと、後続ファイルで未登録が見つかって中断したときに、先行ファイルだけ書き換わった
+ * 作業ツリーが残る（コマンドは失敗したのに変更は入っている状態になる）。
+ *
+ * @param root - リポジトリルート
+ * @param files - 対象ファイルの絶対パス
+ * @param lock - 参照キーから SHA への対応
+ * @param dryRun - 書き換えずに差分だけを報告するか
+ * @returns 未登録・ずれ・書き換え・孤児・読めなかった位置の報告
+ */
 export function applyPins(
   root: string,
   files: string[],

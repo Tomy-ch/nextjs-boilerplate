@@ -6,8 +6,6 @@
  * manifest の和集合（{@link initialChunks}）へ落とします。CSS は `entryCSSFiles`、遅延の側は
  * `deferred.ts` が引きます。
  *
- * **なぜ 4 つを測るのかは [README](../README.md) から辿ります。**
- *
  * `polyfillFiles` を数えないのは、Next.js がそれを `<script nomodule>` で出すためです。
  * 対応対象とするブラウザ（Next.js 既定の browserslist = モダン）は一度も取得しません。
  */
@@ -28,12 +26,12 @@ export type RouteBuildManifest = {
  *
  * @remarks
  * Next.js 自身が `entryJSFiles` から数えた一次情報です。**こちらを正とします。** manifest から
- * 和集合を組み直すと、Next が初期の一式として扱う chunk を取りこぼします（同梱サンプルの実測で
- * 1 route あたり約 3.6 KB。`clientModules` は client component の参照ごとの entry で、route の
- * 初期の一式そのものではありません）。数える範囲もこちらと同じで、CSS と polyfill を含みません。
+ * 和集合を組み直すと、Next が初期の一式として扱う chunk を取りこぼします（`clientModules` は
+ * client component の参照ごとの entry で、route の初期の一式そのものではありません）。数える範囲も
+ * こちらと同じで、CSS と polyfill を含みません。
  *
- * ただし**全 route を持つわけではありません**（同梱サンプルでは `/_global-error` が欠けます）。
- * 欠けた route は {@link initialChunks} の和集合へ落とします。
+ * ただし**全 route を持つわけではありません**。欠けた route は {@link initialChunks} の和集合へ
+ * 落とします。
  */
 export type RouteBundleStats = readonly {
   readonly route: string;
@@ -62,6 +60,9 @@ export function statsChunks(stats: RouteBundleStats | undefined): Map<string, st
  * 出所ごとに綴りが違います。manifest は `/_next/static/...`、`route-bundle-stats.json` は
  * build を回した場所から見た `.next/static/...` で書きます。同じ chunk が 2 通りに数えられる
  * のを防ぐため、入口で 1 つへ寄せます。
+ *
+ * @param reference - manifest か `route-bundle-stats.json` に書かれた chunk の参照
+ * @returns 成果物ディレクトリからの相対パス
  */
 function toArtifactPath(reference: string): string {
   return reference.replace(/^\/?_next\//, "").replace(/^\.next\//, "");
@@ -126,6 +127,7 @@ export function entryStylesheets(rsc: RscManifest | undefined): string[] {
  * `server/app/(site-info)/reports/page/` に置かれます。route group の括弧はそのまま残ります。
  *
  * @param pagePath - `app-path-routes-manifest.json` の key。
+ * @returns `.next` からの相対の成果物ディレクトリ
  */
 export function artifactDirOf(pagePath: string): string {
   return `server/app${pagePath}`;
@@ -197,6 +199,7 @@ export function unionByRoute(entries: readonly RouteChunks[]): RouteChunks[] {
  * それで正しい判定です。
  *
  * @param byRoute - 公開 route ごとの資材。
+ * @returns 2 つ以上の route が初期で読む chunk
  */
 export function sharedChunks(byRoute: readonly RouteChunks[]): Set<string> {
   const count = new Map<string, number>();

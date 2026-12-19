@@ -35,11 +35,23 @@ const COMPONENT_MANIFEST = "src/components/shadcn-manifest.yaml";
 const USAGE =
   "使い方: pnpm gen <feature|component|adapter> <kebab-case-name> [feature の画面: --screen=<画面>（feature が既に在れば画面だけを足す）] [component の配置: --as=<見出し> [--layer=<層>]]";
 
+/**
+ * 理由を出して終了コード 1 で止める。
+ *
+ * @param message - 利用者へ見せる 1 行
+ */
 function fail(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(1);
 }
 
+/**
+ * リポジトリルート相対のファイルを読む。無ければ理由を出して止める。
+ *
+ * @param path - リポジトリルート相対のパス
+ * @param missingMessage - ファイルが無いときに見せる 1 行
+ * @returns ファイルの全文
+ */
 function readRepositoryFile(path: string, missingMessage: string): string {
   const absolute = resolve(REPOSITORY_ROOT, path);
 
@@ -50,6 +62,13 @@ function readRepositoryFile(path: string, missingMessage: string): string {
   return readFileSync(absolute, "utf8");
 }
 
+/**
+ * feature の生成入力を組み立てる。配置や層の宣言が読めなければ止める。
+ *
+ * @param featureName - feature の名前
+ * @param placementOptions - `<name>` より後ろの引数
+ * @returns feature の生成入力
+ */
 function featureInput(featureName: string, placementOptions: readonly string[]): GenerationInput {
   const result = readFeaturePlacement(placementOptions);
 
@@ -91,6 +110,13 @@ function featureInput(featureName: string, placementOptions: readonly string[]):
   };
 }
 
+/**
+ * component の生成入力を組み立てる。配置が読めなければ止める。
+ *
+ * @param componentName - component の名前
+ * @param placementOptions - `<name>` より後ろの引数
+ * @returns component の生成入力
+ */
 function componentInput(
   componentName: string,
   placementOptions: readonly string[],
@@ -154,7 +180,13 @@ if (collisions.length > 0) {
   fail(`次のパスが既に在ります。上書きしません: ${collisions.join(", ")}`);
 }
 
-/** 台帳へ行を足した全文。行が既に在るなら、1 ファイルも書かずに止まる。 */
+/**
+ * 台帳へ行を足した全文。行が既に在るなら、1 ファイルも書かずに止まる。
+ *
+ * @param componentName - 足す component の名前
+ * @param placement - 置く層と見出し
+ * @returns 1 行足した台帳の全文
+ */
 function recordedManifestOf(
   componentName: string,
   placement: Extract<GenerationInput, { kind: "component" }>["placement"],
@@ -206,7 +238,12 @@ if (input.kind === "component") {
   console.log(`   ${COMPONENT_MANIFEST}（"${name}" の行を追加）`);
 }
 
-/** 生成後に利用者が行うこと。README の 1 手目は、置いたばかりか既に在るかで変わる。 */
+/**
+ * 生成後に利用者が行うこと。README の 1 手目は、置いたばかりか既に在るかで変わる。
+ *
+ * @param generated - 生成に使った入力
+ * @returns 番号つきの手順
+ */
 function nextStepsOf(generated: GenerationInput): string {
   if (generated.kind === "adapter") {
     return "\n次に行うこと:\n  1. 呼び出す契約と正規化済みの型を書く\n  2. pnpm fix && pnpm lint:ci\n  3. /scaffold-test でテストの観点を詰める";

@@ -17,12 +17,8 @@ type MypageViewProps = {
  * 読むための 2 枚を段に並べ、操作を区切りの下へ落とすマイページの器。
  *
  * @remarks
- * 操作を同じ格で並べると、情報を確かめに来た視線の流れの中に、戻せない操作が入ります。
- *
- * 段は 2 列までにします。3 列へ広げると 1 枚あたりの幅が住所や表の 1 行を折り返す幅まで縮み、
- * 広い画面のほうが読みにくくなります。
- *
- * @param props - プロフィール・購入サマリ・購入履歴。
+ * 段は 2 列を上限にします。幅ごとの並びと理由は
+ * `docs/spec/route/shop/mypage/page.screen.md#responsive-layout`。
  */
 export const MypageView = withScreenSpan(
   "features/account/mypage/view",

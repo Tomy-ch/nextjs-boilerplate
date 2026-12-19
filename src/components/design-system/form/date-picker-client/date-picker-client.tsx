@@ -34,11 +34,11 @@ function formatDate(date: Date | undefined) {
   return `${year}-${month}-${day}`;
 }
 
-/** Calendar と Popover を組み合わせた client-side の日付入力。 */
+/** {@link DatePickerClient} の props。 */
 export type DatePickerClientProps = {
   /** form へ送信するフィールド名。 */
   name: string;
-  /** 初期値または controlled value の ISO 日付文字列。 */
+  /** controlled value の ISO 日付文字列（`YYYY-MM-DD`）。 */
   value?: string;
   /** uncontrolled の初期日付。 */
   defaultValue?: string;
@@ -65,7 +65,6 @@ export type DatePickerClientProps = {
  * range・時刻・タイムゾーン変換は扱わない。単一日付を直接入力できる場合は
  * `Input type="date"` を優先し、calendar 操作が必要な場合だけ使用する。
  *
- * @param props - 表示用 props。native 属性は透過しない。
  * @see Storybook `Form/DatePickerClient`
  */
 export function DatePickerClient({

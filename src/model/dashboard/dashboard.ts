@@ -15,12 +15,8 @@ export type PurchaseStatusCount = {
  *
  * @remarks
  * **合成はバックエンドが済ませています。** 画面はここにある値をそのまま出すだけで、足したり
- * 割ったりしません。
- *
- * **3 つの値は母集団が違います。** 売上（{@link DashboardSummary.salesAmount} /
- * {@link DashboardSummary.salesCount}）はキャンセルを除いた購入、
- * {@link DashboardSummary.purchaseStatusCounts} はキャンセルを含む購入、商品数は期間に依存しない
- * マスタの現在値です。件数を足し合わせると、どの母集団にも属さない数ができます。
+ * 割ったりしません。3 つの値は母集団が違い、件数を足し合わせられません
+ * （`docs/spec/route/admin/page.function.md#aggregates-are-not-built-in-the-frontend`）。
  */
 export type DashboardSummary = {
   /** 売上合計。最小単位の整数で持ち、表示の直前に主単位へ戻す。 */

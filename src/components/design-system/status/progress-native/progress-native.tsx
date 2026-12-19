@@ -30,11 +30,8 @@ export type ProgressNativeProps = Omit<ComponentProps<"progress">, "max" | "valu
  * 百分率として読み上げられる。要素自体は名前を持たないため、`aria-label` か、`label` 要素と
  * `id` の関連付けでアクセシブルな名前を必ず与える。
  *
- * 太さや幅は `className` で上書きする。既定は `h-2 w-full` で、track は `bg-border`、進捗部分は
- * `bg-foreground` を使う。track と進捗部分は browser ごとに別の擬似要素で描画されるため、
+ * 太さや幅は `className` で上書きする。track と進捗部分は browser ごとに別の擬似要素で描画されるため、
  * `::-webkit-progress-bar` / `::-webkit-progress-value` / `::-moz-progress-bar` の三つへ指定する。
- *
- * @param props - native `progress` 属性と、進捗の値。
  *
  * @see Storybook `Status/ProgressNative`
  */

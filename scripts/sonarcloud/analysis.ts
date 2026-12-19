@@ -47,6 +47,9 @@ const SETTLED_WITHOUT_RESULT: ReadonlySet<string> = new Set(["FAILED", "CANCELED
  * @remarks
  * 状態が読めないことと、状態が「処理中」であることを同じ `UNKNOWN` へ寄せています。どちらも
  * 「まだ読みに行けない」で、区別できたとしても次の一手は変わりません。
+ *
+ * @param payload - `/api/ce/task` の応答
+ * @returns 状態と解析の id
  */
 export function readCeTask(payload: unknown): CeTask {
   const task = fieldOf(payload, "task");
@@ -64,6 +67,9 @@ export function readCeTask(payload: unknown): CeTask {
  * **知らない状態は待ちです。** queue の状態語は増えうるので、知らない語を失敗として扱うと、
  * 処理中を表す語が 1 つ増えただけで走査が落ちます。落ち切らない側の取りこぼしは、呼び出し側の
  * 上限が拾います。
+ *
+ * @param task - 読み取った entry
+ * @returns 次に取る一手
  */
 export function nextPollOutcome(task: CeTask): PollOutcome {
   if (task.status === SUCCEEDED) {

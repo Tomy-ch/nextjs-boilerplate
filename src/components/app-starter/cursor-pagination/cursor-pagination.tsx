@@ -34,12 +34,7 @@ export type CursorPaginationProps = Omit<ComponentProps<"nav">, "children"> & {
  * cursor 方式の一覧で前後のページへ移動する、SSR first の navigation。
  *
  * @remarks
- * cursor 方式は総件数とページ数を持たないため、ページ番号を並べない。移動できるのは前後の 1 件
- * ずつであり、それ以外の位置へ直接跳べないことが page 型との本質的な差である。ページ番号で移動
- * する一覧には `Pagination` を使う。
- *
- * 描画そのものは `Pagination` の部品を合成しているだけで、前後移動の機構を独自には持たない。
- * この component が担うのは「ページ番号を並べない」という cursor 方式の契約である。
+ * ページ番号を並べず、移動できるのは前後 1 件ずつ。ページ番号で移動する一覧には `Pagination` を使う。
  *
  * URL の組み立ては呼び出し元が持つ。API が返す `nextCursor` を query へ載せるのも、現在の
  * 絞り込みや並び順を引き継ぐのも呼び出し元の責務で、この component は受け取った `href` へ
@@ -50,8 +45,6 @@ export type CursorPaginationProps = Omit<ComponentProps<"nav">, "children"> & {
  *
  * 同じ画面に複数の navigation が並ぶため、`aria-label` で何の移動かを示す。省略時は「ページ送り」
  * になる。
- *
- * @param props - native `nav` 属性と、前後のページの URL および文言。
  *
  * @see Storybook `Navigation/CursorPagination`
  */

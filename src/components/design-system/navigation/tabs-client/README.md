@@ -35,7 +35,7 @@ When fetching is split per view or panel content is large, use `TabsNative`. `Ta
 
 ## Responsibility Boundaries
 
-In the SSR-first selection it is the exception to `◎`. The default is `TabsNative`, which switches by URL; choose this one when an immediate switch that should not go into the URL is needed. It needs hydration and cannot be rendered directly from a Server Component. When the panel content itself needs no client runtime, pass elements assembled in a Server Component as the `children` of `TabsClientContent`.
+In the SSR-first selection it is the exception to `◎`. The default is `TabsNative`, which switches by URL; choose this one when an immediate switch that should not go into the URL is needed. It needs hydration. When the panel content itself needs no client runtime, pass elements assembled in a Server Component as the `children` of `TabsClientContent`.
 
 Passing `value` makes it a controlled component and `defaultValue` an uncontrolled one. Each tab and panel are matched by equal `value`. It holds no fetching, business decisions or persistence of the selection.
 

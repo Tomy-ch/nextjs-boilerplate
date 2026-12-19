@@ -24,9 +24,6 @@ type TextSegment = {
 /**
  * 本文を、一致した区間と一致しない区間へ順番どおりに切り分ける。
  *
- * key には本文中の開始位置を使う。同じ本文と語であれば描画のたびに同じ key になり、
- * 一致箇所の増減があっても既存の区間が別物として作り直されない。
- *
  * @param text - 切り分ける本文。
  * @param terms - 強調する語。
  * @param caseSensitive - 大文字小文字を区別して一致を判定するか。
@@ -99,9 +96,8 @@ export type TextHighlightProps = Omit<ComponentProps<"span">, "children"> & {
  * `text` は文字列としてのみ扱い、HTML として解釈しない。sanitize 済みの本文を組版する用途には
  * `Typeset` を使う。
  *
- * `mark` は「文脈上いま注目に値する区間」を表す要素であり、語そのものの重要性を表す `strong` や
- * `em` とは意味が異なる。強調が視覚的な手掛かりでしかない場合でも、本文の読み上げ内容は
- * 変わらないため、一致件数や検索条件を利用者へ伝える必要があるときは、別途テキストで示す。
+ * `mark` は「文脈上いま注目に値する区間」を表し、語そのものの重要性を表す `strong` / `em` とは
+ * 意味が異なる。読み上げ内容は変わらないため、一致件数や検索条件を伝える場合は別途テキストで示す。
  *
  * @example
  * ```tsx
@@ -110,7 +106,6 @@ export type TextHighlightProps = Omit<ComponentProps<"span">, "children"> & {
  * <TextHighlight caseSensitive query={["ID", "Key"]} text={item.description} />
  * ```
  *
- * @param props - native `span` 属性と、以下の表示用 props。`children` は受け取らない。
  * @see Storybook `Display/TextHighlight`
  */
 export function TextHighlight({

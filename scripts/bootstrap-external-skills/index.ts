@@ -10,6 +10,7 @@ import { isCommandOnPath } from "../lib/command-presence.js";
 import { errorMessage } from "../lib/error-message.js";
 import { externalSkills } from "./skills.js";
 
+/** 外部スキルを導入し、置き場に着地したかを確かめる。 */
 function main(): void {
   const skills = externalSkills();
   const missing = [...new Set(skills.map((skill) => skill.command))].filter(

@@ -29,6 +29,7 @@ const ACTIONS_PIN_LOCK_FILE = ".github/actions-pin.toml";
 const EGRESS_DECLARATION_FILE = ".github/egress.yaml";
 const WORKFLOWS_DIR = ".github/workflows";
 
+/** 使い方を標準出力へ出す。 */
 function printUsage(): void {
   console.log(
     [
@@ -44,7 +45,12 @@ function printUsage(): void {
   );
 }
 
-/** 撤去後も残る workflow の本文。pin の参照を数えるために読む。 */
+/**
+ * 撤去後も残る workflow の本文を読む。pin の参照を数えるために使う。
+ *
+ * @param removedPaths - 撤去する workflow のリポジトリ相対パス
+ * @returns 残る workflow の本文
+ */
 function survivingWorkflowContents(removedPaths: ReadonlySet<string>): string[] {
   return listFilesRecursive(path.join(ROOT_DIR, WORKFLOWS_DIR))
     .map((filePath) => toRelativePath(filePath).split(path.sep).join("/"))
@@ -52,6 +58,13 @@ function survivingWorkflowContents(removedPaths: ReadonlySet<string>): string[] 
     .map((relativePath) => fs.readFileSync(path.join(ROOT_DIR, relativePath), "utf8"));
 }
 
+/**
+ * 1 製品分を撤去する。ファイル・孤児になる pin・宛先の宣言・宣言した文書の記述を始末する。
+ *
+ * @param domain - 撤去する製品の宣言
+ * @param dryRun - 真なら書き換えない
+ * @throws 宣言した文書の記述が現物に無いとき
+ */
 function removeDomain(domain: ScannerDomain, dryRun: boolean): void {
   const removed: string[] = [];
 
@@ -109,6 +122,9 @@ function removeDomain(domain: ScannerDomain, dryRun: boolean): void {
  * @remarks
  * **全製品を終えてから 1 度だけ走らせます。**製品ごとに拾うと、後続の製品が文書を書き換えた時点で
  * 行番号がずれ、報告が指す先に何も無くなります。
+ *
+ * @param domains - 撤去した製品の宣言
+ * @returns 製品名が残っている行
  */
 function residualMentions(domains: readonly ScannerDomain[]): readonly Mention[] {
   const files = new Set(domains.flatMap((domain) => domain.docMentions));
@@ -124,6 +140,12 @@ function residualMentions(domains: readonly ScannerDomain[]): readonly Mention[]
   });
 }
 
+/**
+ * 1 製品分の撤去を 1 つのコミットに記録する。
+ *
+ * @param domain - 撤去した製品の宣言
+ * @throws git の操作に失敗したとき
+ */
 function commit(domain: ScannerDomain): void {
   execFileSync(
     "git",
@@ -144,6 +166,12 @@ function commit(domain: ScannerDomain): void {
   execFileSync("git", ["commit", "--no-verify", "-m", domain.commitSubject], { cwd: ROOT_DIR });
 }
 
+/**
+ * 撤去済みでない製品を順に撤去し、残った言及を報告する。
+ *
+ * @param dryRun - 真なら書き換えもコミットもしない
+ * @throws 撤去やコミットに失敗したとき
+ */
 function run(dryRun: boolean): void {
   const removed: ScannerDomain[] = [];
 

@@ -18,8 +18,7 @@ const NEW_ARRIVAL_COUNT = 8;
  * 1 系統の取得結果を、節が扱える形へ写す。
  *
  * @remarks
- * 表示する文言は分類から引きます。取得側のメッセージをそのまま出すと、バックエンドの都合が
- * 画面の文言になります。
+ * 表示する文言は分類から引きます（[仕様書](../../../docs/spec/route/shop/page.function.md#failure-semantics)）。
  *
  * @typeParam T - 取得が成功したときの値の型。
  * @param section - ログに残す系統名。
@@ -48,11 +47,8 @@ function toSectionState<T>(section: string, settled: PromiseSettledResult<T>): S
  * トップのうち、要求ごとに取る中身。
  *
  * @remarks
- * 2 系統を並行して取得します。直列にすると、前の系統が返るまで次の取得が始まらず、待ち時間が
- * 2 つの合計になります。系統同士に依存はありません。
- *
- * `Promise.all` ではなく `allSettled` を使うのは、1 つの失敗で残りを捨てないためです。`all` は
- * 最初の失敗で待機を打ち切るため、成功した系統の結果が手元にあっても使えません。
+ * 2 系統を並行して取得し、`allSettled` で受けて 1 つの失敗が残りを捨てないようにします
+ * （[仕様書](../../../docs/spec/route/shop/page.function.md#fetching)）。直列や `Promise.all` へ変えると崩れます。
  *
  * 分類はここに居ません。待たずに配れる側（[categories-content.tsx](./categories-content.tsx)）です。
  */

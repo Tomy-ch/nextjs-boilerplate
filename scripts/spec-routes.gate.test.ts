@@ -14,7 +14,7 @@ import {
  * route と仕様書の存在の突合ゲート。
  *
  * @remarks
- * 何を・なぜ見るかは [README](README.md) が挙げる「存在の突合」。写像と判定は
+ * 何を・なぜ見るかは [README](README.md) の Related ADRs が持つ。写像と判定は
  * [`lib/spec-routes.ts`](lib/spec-routes.ts) が持ち、ここは木を歩くだけです。
  *
  * 剥がした木でも成立します —— サンプルの画面とその仕様書は同じ変更で消えるため、母数と対象が

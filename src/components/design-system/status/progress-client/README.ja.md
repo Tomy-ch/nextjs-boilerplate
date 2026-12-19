@@ -25,7 +25,7 @@ browser 側で更新される進捗度を、値と最大値の関係として視
 
 ## 責務境界
 
-SSR first の選定では `△` に当たります。デフォルトは `ProgressNative` であり、値を browser 側で連続更新する要件が確定した場合にこちらを選びます。hydration が必要で、Server Component からは直接 render できません。値の保持と更新は呼び出し元の client island が持ち、この component は state も timer も購読も持ちません。取得、完了後の遷移、百分率の文言整形も持ちません。
+SSR first の選定では `△` に当たります。デフォルトは `ProgressNative` であり、値を browser 側で連続更新する要件が確定した場合にこちらを選びます。hydration が必要です。値の保持と更新は呼び出し元の client island が持ち、この component は state も timer も購読も持ちません。取得、完了後の遷移、百分率の文言整形も持ちません。
 
 `value` は必須です。進捗不明（indeterminate）は表現の対象外にしています。待機の表現は `Skeleton` / `Shimmer` が担うため、進捗コンポーネントは値の判っている進捗だけを引き受けます（[0026](../../../../../docs/adr/0026-styling-system.ja.md)）。
 

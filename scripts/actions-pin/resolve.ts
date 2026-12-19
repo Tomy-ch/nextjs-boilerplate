@@ -19,35 +19,54 @@ type CommitResponse = { commit?: { committer?: { date?: string } } };
 
 type GitHubResponse<T> = { status: number; body: T | null };
 
-// 解決先がロックファイルの記録から変わったキー 1 件。
+/** 解決先がロックファイルの記録から変わったキー 1 件。 */
 export type MovedRef = {
+  /** 参照キー。 */
   key: string;
+  /** ロックファイルにあった SHA。 */
   from: string;
+  /** いま解決した SHA。 */
   to: string;
 };
 
-// 移動の分類。repointed は付け替えを疑うもの、accepted は採用してよいもの。
+/** 移動の分類。repointed は付け替えを疑うもの、accepted は採用してよいもの。 */
 export type MoveReport = {
   repointed: MovedRef[];
   accepted: MovedRef[];
 };
 
-// 解決に使う候補 1 件。tag は版の SSOT である `uses:` 末尾のコメント tag。
+/** 解決に使う候補 1 件。tag は版の SSOT である `uses:` 末尾のコメント tag。 */
 export type MoveCandidate = {
   key: string;
   tag: string;
   sha: string;
 };
 
-// コメント tag が「前進してよい」と宣言しているか。bare な major 番号（`v6` / `6`）だけを
-// moving とみなし、宣言の外にある形（`v6.1.0` / `v6.1` / `main`）はすべて不変として扱う。
+/**
+ * コメント tag が「前進してよい」と宣言しているか。
+ *
+ * @remarks
+ * bare な major 番号（`v6` / `6`）だけを moving とみなし、宣言の外にある形（`v6.1.0` / `v6.1` /
+ * `main`）はすべて不変として扱う。
+ *
+ * @param tag - `uses:` 末尾のコメント tag
+ * @returns moving なら true
+ */
 export function isMovingTag(tag: string): boolean {
   return MOVING_TAG_PATTERN.test(tag);
 }
 
-// 解決先が変わったキーを、付け替えを疑うものと採用してよいものへ分ける。
-//
-// 渡す sha は検疫を掛ける前の候補でなければならない。
+/**
+ * 解決先が変わったキーを、付け替えを疑うものと採用してよいものへ分ける。
+ *
+ * @remarks
+ * 渡す sha は検疫を掛ける前の候補でなければならない。
+ *
+ * @param existing - ロックファイルの記録
+ * @param candidates - いま解決した候補
+ * @param allowMoved - 付け替えを人が認めたキー
+ * @returns 付け替えを疑うものと採用してよいもの
+ */
 export function classifyMoves(
   existing: Map<string, string>,
   candidates: readonly MoveCandidate[],
@@ -64,7 +83,14 @@ export function classifyMoves(
   return report;
 }
 
-// owner/repo の tag / branch を commit SHA へ解決する。
+/**
+ * owner/repo の tag / branch を commit SHA へ解決する。
+ *
+ * @param repo - `owner/repo`
+ * @param tag - 解決する tag か branch
+ * @returns commit SHA
+ * @throws `git ls-remote` が失敗したとき、ref が見つからないとき
+ */
 export async function resolveSHA(repo: string, tag: string): Promise<string> {
   // --end-of-options 以降を必ず ref 名として扱わせ、`-` 始まりの tag がオプションと
   // 誤解釈されるのを防ぐ。
@@ -76,8 +102,17 @@ export async function resolveSHA(repo: string, tag: string): Promise<string> {
   return selectSHA(stdout, tag);
 }
 
-// git ls-remote の生出力から tag に対応する commit SHA を選ぶ。優先順位は
-// annotated tag の deref（`^{}`）> 軽量 tag > branch head。
+/**
+ * git ls-remote の生出力から tag に対応する commit SHA を選ぶ。
+ *
+ * @remarks
+ * 優先順位は annotated tag の deref（`^{}`）> 軽量 tag > branch head。
+ *
+ * @param out - `git ls-remote` の出力
+ * @param tag - 探す tag か branch
+ * @returns commit SHA
+ * @throws 対応する ref が無いとき
+ */
 export function selectSHA(out: string, tag: string): string {
   let derefSHA = "";
   let tagSHA = "";
@@ -94,14 +129,23 @@ export function selectSHA(out: string, tag: string): string {
   return sha;
 }
 
-// 解決先の経過日数。Release の published_at と commit の日付の両方を取り、**新しい方**を採る。
-//
-// どちらも単独では解決先 SHA の新しさを表さない。Release は tag 名に紐づくだけで、tag が別の
-// commit へ付け替えられても published_at は据え置かれる（＝乗っ取り直後の SHA に何年も前の
-// 日付が付く）。commit の日付は git のメタデータなので発行者が任意の値を書ける。新しい方を
-// 採れば、少なくとも片方が「新しい」と言っている限り検疫は掛かる。
-//
-// tag 付け替えそのものの検知は classifyMoves が担う。
+/**
+ * 解決先の経過日数。Release の published_at と commit の日付の両方を取り、**新しい方**を採る。
+ *
+ * @remarks
+ * どちらも単独では解決先 SHA の新しさを表さない。Release は tag 名に紐づくだけで、tag が別の
+ * commit へ付け替えられても published_at は据え置かれる（＝乗っ取り直後の SHA に何年も前の
+ * 日付が付く）。commit の日付は git のメタデータなので発行者が任意の値を書ける。新しい方を
+ * 採れば、少なくとも片方が「新しい」と言っている限り検疫は掛かる。
+ *
+ * tag 付け替えそのものの検知は {@link classifyMoves} が担う。
+ *
+ * @param repo - `owner/repo`
+ * @param tag - 解決した tag
+ * @param sha - 解決先の commit SHA
+ * @returns 経過日数
+ * @throws GitHub API が想定外の応答を返したとき、commit の日付を取れないとき
+ */
 export async function refAgeDays(repo: string, tag: string, sha: string): Promise<number> {
   const release = await githubGet<ReleaseResponse>(
     `https://api.github.com/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`,
@@ -128,6 +172,13 @@ export async function refAgeDays(repo: string, tag: string, sha: string): Promis
   return Math.min(...ages);
 }
 
+/**
+ * GitHub API を GET する。200 以外は本文を持たずに状態だけを返す。
+ *
+ * @typeParam T - 応答本文の型
+ * @param url - 要求する URL
+ * @returns 状態と、200 のときだけ本文
+ */
 async function githubGet<T>(url: string): Promise<GitHubResponse<T>> {
   const headers: Record<string, string> = { Accept: "application/vnd.github+json" };
   // 未認証でも 60 req/h の枠内で足りるが、トークンがあれば枠を広げる。gh CLI を常用する
@@ -143,6 +194,12 @@ async function githubGet<T>(url: string): Promise<GitHubResponse<T>> {
   return { status: response.status, body: (await response.json()) as T };
 }
 
+/**
+ * その時刻からの経過日数（切り捨て）。
+ *
+ * @param iso - ISO 8601 の時刻
+ * @returns 経過日数
+ */
 function daysSince(iso: string): number {
   return Math.floor((Date.now() - Date.parse(iso)) / MS_PER_DAY);
 }

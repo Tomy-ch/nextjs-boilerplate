@@ -46,8 +46,7 @@ const indexable = z
  * @remarks
  * **未設定と空文字はどちらも「索引させない」です。** 索引はいったん載ると取り下げに時間が掛かり、
  * 載せる側を既定にすると、設定を忘れた preview / staging が本番と並んで検索結果へ出ます。
- * 載せてよい環境だけが明示します（`docs/rules.md#config`の「索引させてよい環境だけが
- * `SITE_INDEXABLE=on` を宣言する」）。
+ * 載せてよい環境だけが明示します（`docs/rules.md#config`）。
  *
  * @returns 索引許可指定の検証器
  */

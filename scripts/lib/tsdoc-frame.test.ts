@@ -47,7 +47,6 @@ describe("findMissingFrames", () => {
   });
 
   it("分割代入で受ける引数に `@param` を求めない", () => {
-    // 読み手に見える名前が無く、各メンバーの doc は型の側が持つ。
     const source = [
       "/** 描く。 */",
       "export function View({ id }: ViewProps) {",

@@ -8,18 +8,7 @@ import { withScreenSpan } from "@/observability/render-span";
 import { TERMS_PATH } from "../facade/paths/paths";
 import { RepositoryCards } from "../ui/repository-cards/repository-cards";
 
-/**
- * このサイトについての説明。
- *
- * @remarks
- * トップの断り書きは「実在の取引と取り違えられない」ことだけを担い、短く保っています。ここは
- * その続きで、**何のためのサイトか・何で出来ているか・何が動かないか**を書きます。
- *
- * 設計上の呼び名（層の分け方や責務の所在）は書きません。このサイトを触りに来た利用者にとって
- * 判断材料にならず、読みたい人はリポジトリへ行くためです。
- *
- * 閲覧の条件と免責は利用規約が持ちます。同じ文を 2 か所に置くと、片方だけ直した状態を作れます。
- */
+/** このサイトについての説明。 */
 export const AboutView = withScreenSpan("features/site-info/about/view", () => {
   return (
     <div className="flex max-w-3xl flex-col gap-8 text-sm leading-relaxed">

@@ -95,8 +95,7 @@ export type MessageScrollerProps = ComponentProps<"div"> & {
  *
  * @remarks
  * 末尾にいる間だけ新着へ追従し、利用者が上へ動かしたら追従をやめる。scroll 位置の観測と
- * 要素の寸法変化の検出に browser API を使うため hydration が必要で、Server Component から
- * 直接 render できない。
+ * 要素の寸法変化の検出に browser API を使うため hydration が必要な client island である。
  *
  * 追従を外す条件は「利用者が上へ動かしたこと」だけである。内容が増えて末尾から離れた状態も
  * 見かけ上は同じだが、それで追従を外すと新着のたびに追従が止まる。
@@ -116,8 +115,6 @@ export type MessageScrollerProps = ComponentProps<"div"> & {
  *   <MessageScrollerButton />
  * </MessageScroller>
  * ```
- *
- * @param props - native `div` 属性と、`autoFollow` / `scrollEdgeThreshold`。
  *
  * @see Storybook `Container/MessageScroller`
  */
@@ -227,11 +224,8 @@ export function MessageScroller({
  * 実際にスクロールする枠。
  *
  * @remarks
- * スクロールできる領域は keyboard だけで操作する利用者も到達できる必要があるため `tabIndex` を
- * `0` にし、`region` として公開する。**アクセシブルな名前は呼び出し元が必ず与える**。名前が
+ * `tabIndex` は `0` で、外すと keyboard だけでは到達できなくなる。`region` として公開する。**アクセシブルな名前は呼び出し元が必ず与える**。名前が
  * ないと landmark にならず、focus したときに何の領域へ入ったのか判らない。
- *
- * @param props - native `section` 属性。`aria-label` または `aria-labelledby` は必須。
  *
  * @see Storybook `Container/MessageScroller`
  */
@@ -279,8 +273,6 @@ export function MessageScrollerViewport({
  * @remarks
  * 既存項目の変更や削除は通知しないため、内容を書き換える用途には使わない。
  *
- * @param props - native `div` 属性。
- *
  * @see Storybook `Container/MessageScroller`
  */
 export function MessageScrollerContent({ className, ref, ...props }: ComponentProps<"div">) {
@@ -324,8 +316,6 @@ export type MessageScrollerButtonProps = ComponentProps<typeof Button> & {
  *
  * 既定では下向きの装飾アイコンと読み上げ用の文言だけを持つ。文言を変える場合は `children` に
  * 渡す。
- *
- * @param props - {@link Button} の props と、`behavior`。
  *
  * @see Storybook `Container/MessageScroller`
  */

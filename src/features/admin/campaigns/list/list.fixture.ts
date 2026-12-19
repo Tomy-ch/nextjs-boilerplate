@@ -10,7 +10,7 @@ import { type AdminCampaignRow, toAdminCampaignRows } from "./row";
  */
 const CAMPAIGN_FIXTURE_NOW = new Date("2026-01-01T00:00:00.000Z");
 
-/** 長いコードの文字数。契約は長さの上限を宣言していないため、折り返しが要る長さを選ぶ。 */
+/** 長いコードの文字数。折り返しが要る長さを選ぶ。 */
 const LONG_CODE_LENGTH = 32;
 
 /** 配布前のキャンペーン。確認の面の既定の相手にも使う。 */
@@ -32,8 +32,7 @@ const UPCOMING_CAMPAIGN: Campaign = {
  *
  * @remarks
  * **4 つの状態と、配りきった行がそろうように選んであります。** 状態ごとに色と操作の有無が
- * 変わるため、混ざった並びこそがこの一覧で確かめたい姿です。値引きは定額・上限つき定率・
- * 上限なし定率を散らし、適用範囲も 3 つを散らしてあります。並びは契約と同じく配布期間の開始が
+ * 変わるため、混ざった並びこそがこの一覧で確かめたい姿です。並びは契約と同じく配布期間の開始が
  * 新しい順です。
  */
 const CAMPAIGNS: readonly Campaign[] = [

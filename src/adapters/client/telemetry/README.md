@@ -12,16 +12,18 @@ The surface that assembles browser-originated signals and sends them to the rela
 
 **The verification requirement differs from the parent's.** `adapters` declares `integration`, but it applies to modules that
 **directly hold** `fetch` (or an injected `fetchImpl`) ([README](../../README.md#operations),
-*Operations*). Nothing placed here holds one — reports are sent with `sendBeacon`, and turning requests into spans
-is done by OTel's instrumentation; the code in this directory holds only assembly and registration.
+*Operations*). Reports and spans leave through `sendBeacon`; [`report-telemetry.ts`](report-telemetry.ts) holds a
+`keepalive` `fetch` only as the fallback when `sendBeacon` is unavailable, and that fallback is pinned by the module's
+unit test. Turning requests into spans is done by OTel's instrumentation; the code in this directory holds only
+assembly, registration and that single fallback.
 
 **The decision is made by "does the module go outside", not by its directory location.**
 
 | Module | Verification | Reason |
 | --- | --- | --- |
-| [`report-telemetry.ts`](report-telemetry.ts) | `unit` | Assembles reports and hands them to `sendBeacon` |
+| [`report-telemetry.ts`](report-telemetry.ts) | `unit` | Assembles reports and hands them to `sendBeacon`, falling back to a `keepalive` `fetch` |
 | [`route-pattern.ts`](route-pattern.ts) | `unit` | Restores the route pattern from a path |
-| [`browser-tracer.ts`](browser-tracer.ts) | `unit` | Assembles and registers the OTel provider and instrumentation. The SDK does the actual sending |
+| [`browser-tracer.ts`](browser-tracer.ts) | `unit` | Assembles and registers the OTel provider and instrumentation. Spans are sent through `sendBeacon` by the relay exporter |
 
 **Span names do not include the query.** Conditions differ per request, so including them scatters requests to the same route across different names ([0048](../../../../docs/adr/0048-client-observability.md)). The default instrumentation includes the query in `url.full` when sending the span to the BFF. The relay applies the browser span redaction rule in [0047](../../../../docs/adr/0047-observability-logging.md) before collector export.
 

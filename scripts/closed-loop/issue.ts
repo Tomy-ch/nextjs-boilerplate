@@ -3,7 +3,7 @@
 // **所見の正はリポジトリの中に置かない**。ここが作るのは、その置き場へ渡す文面である。
 //
 // 本文は 3 層で、順に**機械が読み戻す区画**・**数えた事実**・**読解**である。読解が無い窓でも
-// 前 2 つは出る —— 決定的な集計が先に立ち、モデルはその後に来る（同 決定 2）。
+// 前 2 つは出る —— 決定的な集計が先に立ち、モデルはその後に来る。
 
 import { drawModelProse } from "../lib/issue-body.js";
 import { humanize } from "./format.js";
@@ -19,7 +19,12 @@ import {
 } from "./phases.js";
 import { BODY_SECTIONS, type ReadingGap, type Summary } from "./summarize.js";
 
-/** epoch を `YYYY-MM-DD` にする。時刻までは題に要らない。綴りは日の境界を持つ側に従う。 */
+/**
+ * epoch を `YYYY-MM-DD` にする。時刻までは題に要らない。
+ *
+ * @param epoch - epoch 秒
+ * @returns 日付の綴り
+ */
 function toDate(epoch: number): string {
   return toDay(epoch);
 }
@@ -31,6 +36,9 @@ function toDate(epoch: number): string {
  * 窓の id を必ず含めます。**題は同じ窓を二度立てていないかを人が見る唯一の手掛かり**であり、
  * 送出の索引が失われても id で照合できます。所見の中身を題に入れないのは、同じ窓の所見が
  * 訂正されても題が動かないようにするためです。
+ *
+ * @param window - 窓の打刻
+ * @returns 窓の id と、閉じていれば閉じた日を含む題
  */
 export function issueTitle(window: WindowMarks): string {
   const at = markAt(window, "closedAt");
@@ -40,7 +48,12 @@ export function issueTitle(window: WindowMarks): string {
     : `[feedback] 開発の窓 ${window.id}（${toDate(at)}）`;
 }
 
-/** 読解が無かった理由を、そのまま本文に書く。 */
+/**
+ * 読解が無かった理由を、そのまま本文に書く。
+ *
+ * @param gap - 読解が無かった理由
+ * @returns 本文に置く行
+ */
 function gapNote(gap: ReadingGap): readonly string[] {
   if (gap === "読解を省いた") {
     return [
@@ -62,7 +75,12 @@ function gapNote(gap: ReadingGap): readonly string[] {
   ];
 }
 
-/** 段の区間の節。打刻が 1 つ以下なら表を出さない —— 空の表は「測ったが 0 件」に読める。 */
+/**
+ * 段の区間の節。打刻が 1 つ以下なら表を出さない —— 空の表は「測ったが 0 件」に読める。
+ *
+ * @param phases - 段の区間
+ * @returns 表の行、または区間なしの 1 行
+ */
 function phaseLines(phases: readonly { from: string; to: string; seconds: number }[]): string[] {
   if (phases.length === 0) {
     return ["区間なし（打刻が 1 つ以下）"];
@@ -75,7 +93,12 @@ function phaseLines(phases: readonly { from: string; to: string; seconds: number
   ];
 }
 
-/** 打刻から出た所見の節。 */
+/**
+ * 打刻から出た所見の節。
+ *
+ * @param anomalies - 打刻から出た所見
+ * @returns 所見ごとの箇条書き、または所見なしの 1 行
+ */
 function anomalyLines(anomalies: readonly { kind: string; detail: string }[]): string[] {
   if (anomalies.length === 0) {
     return ["打刻の所見なし"];
@@ -90,6 +113,10 @@ function anomalyLines(anomalies: readonly { kind: string; detail: string }[]): s
  * @remarks
  * 落とした節は**落としたと書きます**。黙って省くと、書かれなかったことと落としたことが
  * 同じ見た目になり、関門が働いた形跡が残りません。
+ *
+ * @param summary - モデルが読んだ結果。読解が無ければ undefined
+ * @param gap - 読解が無いときの理由
+ * @returns 節ごとの行、または読解が無かった理由
  */
 function readingLines(summary: Summary | undefined, gap: ReadingGap): readonly string[] {
   if (summary === undefined) {
@@ -108,6 +135,8 @@ function readingLines(summary: Summary | undefined, gap: ReadingGap): readonly s
 /**
  * issue の本文。
  *
+ * @param window - 窓の打刻
+ * @param observation - 窓の観測
  * @param summary - モデルが読んだ結果。読解が無ければ `undefined`
  * @param gap - 読解が無いときの理由
  *
@@ -118,6 +147,8 @@ function readingLines(summary: Summary | undefined, gap: ReadingGap): readonly s
  *
  * **記録の抜粋は載せません**。
  * 外へ出るのは読んだ結果だけで、逐語は手元のモデルへ渡って終わります。
+ *
+ * @returns 機械が読み戻す区画・数えた事実・読解を並べた本文
  */
 export function renderIssueBody(
   window: WindowMarks,

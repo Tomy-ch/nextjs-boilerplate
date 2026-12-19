@@ -49,7 +49,6 @@ describe("toAdminUserListLocation", () => {
   });
 
   it("契約の上限を超えるページ番号は、先頭へ倒す", () => {
-    // 倒さずに送ると、取得の口が契約の検証で弾き、一覧の代わりにエラーの面が出る。
     expect(toAdminUserListLocation({ page: String(PAGE_MAX + 1) }, PAGE_MAX).page).toBe(1);
   });
 });

@@ -33,7 +33,7 @@
 
 ## 責務境界
 
-SSR first の選定では `○` の例外に当たります。デフォルトは `ToggleGroupNative` であり、URL にも form にも載せない即時切替が必要な場合にこちらを選びます。hydration が必要で、Server Component からは直接 render できません。
+SSR first の選定では `○` の例外に当たります。デフォルトは `ToggleGroupNative` であり、URL にも form にも載せない即時切替が必要な場合にこちらを選びます。hydration が必要です。
 
 `value` を渡すと制御 component、`defaultValue` を渡すと非制御 component として動きます。選択の保存、URL への反映、送信は持ちません。
 

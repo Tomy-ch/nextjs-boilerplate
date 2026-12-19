@@ -72,7 +72,7 @@ export function AdminInquiryReplyForm({
   } = useEmptyGuard(draft, REPLY_EMPTY_MESSAGE);
   const [seenState, setSeenState] = useState(state);
 
-  // 送信が成立したら書きかけを片付ける。通らなかったときに残すのは、打ち直させないためである。
+  // 失敗したときは書きかけを残す。打ち直させないため。
   if (seenState !== state) {
     setSeenState(state);
 

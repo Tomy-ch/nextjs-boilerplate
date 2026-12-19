@@ -47,8 +47,8 @@ export type BadgeProps = ComponentProps<"span"> &
  * 状態や分類を短く表示する、小さなラベル。
  *
  * @remarks
- * `Badge` は業務上の status を解釈しない。たとえば処理状態の文言・色・許可される操作は
- * backend の状態遷移に依存するため、feature 側で `Badge` の `variant` を選んで合成する。
+ * `Badge` は業務上の status を解釈しない。処理状態の文言・色・許可される操作は feature 側で決め、
+ * `variant` を選んで合成する。
  *
  * 通常は非対話の `span` として使う。遷移先を示す短い link に見た目を付与するときだけ、
  * `asChild` と単一の anchor を組み合わせる。click handler を持つ badge は操作の意図が
@@ -65,7 +65,6 @@ export type BadgeProps = ComponentProps<"span"> &
  * </Badge>
  * ```
  *
- * @param props - native `span` 属性と表示用 props。
  * @see Storybook `Display/Badge`
  */
 export function Badge({ className, variant, asChild = false, ...props }: BadgeProps) {

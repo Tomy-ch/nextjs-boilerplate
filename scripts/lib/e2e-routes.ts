@@ -23,7 +23,12 @@ const ROUTE_FILES: ReadonlyMap<string, string> = new Map([
 /** route segment の置き場。 */
 export const APP_DIR = "src/app";
 
-/** 正規表現の中でリテラルとして扱うための逃がし。 */
+/**
+ * 正規表現の中でリテラルとして扱うための逃がし。
+ *
+ * @param literal - 逃がす文字列
+ * @returns 正規表現の特殊文字を逃がした文字列
+ */
 function escapeForRegExp(literal: string): string {
   return literal.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }
@@ -75,7 +80,12 @@ export function toAppRoute(relativePath: string): string | null {
   return joined === "" ? "/" : `/${joined}`;
 }
 
-/** route 1 つを、経路に当てる正規表現へ組み立てる。動的区間は中身を問わない。 */
+/**
+ * route 1 つを、経路に当てる正規表現へ組み立てる。動的区間は中身を問わない。
+ *
+ * @param route - `src/app` から採った route
+ * @returns 経路の全体に当たる正規表現
+ */
 export function toRoutePattern(route: string): RegExp {
   const body = route
     .split("/")
@@ -106,6 +116,9 @@ export function toRoutePattern(route: string): RegExp {
  * @remarks
  * クエリとフラグメントは route を決めないので落とします。末尾の区切りも同じで、`/reports/` と
  * `/reports` は同じ画面です。
+ *
+ * @param literal - spec から拾った経路のリテラル
+ * @returns クエリ・フラグメント・末尾の区切りを落とした経路
  */
 export function toRoutePath(literal: string): string {
   const cut = literal.search(/[?#]/);
@@ -120,7 +133,13 @@ export function toRoutePath(literal: string): string {
   return end === 0 ? "/" : withoutQuery.slice(0, end);
 }
 
-/** 経路が、実在する route のどれかに当たるか。 */
+/**
+ * 経路が、実在する route のどれかに当たるか。
+ *
+ * @param routePath - 整えた経路
+ * @param routes - 実在する route
+ * @returns どれかに当たれば true
+ */
 function isServed(routePath: string, routes: readonly string[]): boolean {
   return routes.some((route) => toRoutePattern(route).test(routePath));
 }
@@ -131,6 +150,7 @@ function isServed(routePath: string, routes: readonly string[]): boolean {
  * @param literals - spec から拾った経路のリテラル
  * @param routes - `src/app` から採った実在する route
  * @param absentByDesign - 実在しないことが意図である経路の宣言
+ * @returns 違反ごとの文言。無ければ空
  */
 export function findUnknownRoutes(
   literals: readonly string[],
@@ -158,6 +178,7 @@ export function findUnknownRoutes(
  * @param literals - spec から拾った経路のリテラル
  * @param routes - `src/app` から採った実在する route
  * @param absentByDesign - 実在しないことが意図である経路の宣言
+ * @returns 実体を失った宣言ごとの文言。無ければ空
  */
 export function findStaleAbsentDeclarations(
   literals: readonly string[],

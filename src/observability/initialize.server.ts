@@ -38,9 +38,9 @@ export const OtelSignal: Readonly<Record<Uppercase<OtelSignal>, OtelSignal>> = {
 let sdk: NodeSDK | undefined;
 
 /**
- * Node runtime 用の OTel trace SDK を一度だけ初期化する。
+ * Node runtime 用の OTel SDK を一度だけ初期化する。
  *
- * signal ごとに無効なら exporter・batcher・reader を構築しない。
+ * signal ごとに無効なら exporter・batcher・reader を構築せず、3 signal とも無効なら何もしない。
  */
 export function initializeObservability({
   otlpEndpoint,

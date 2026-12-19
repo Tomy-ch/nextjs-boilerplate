@@ -10,7 +10,6 @@ describe("InquiryThreadSkeleton", () => {
   it("出来上がりと同じ高さの器を先に置く", () => {
     const { container } = render(<InquiryThreadSkeleton />);
 
-    // 正規化の順序は比較の主題ではない。器の高さが、画面の高さから header と余白を引いた値であること。
     const height = container.firstElementChild?.getAttribute("style") ?? "";
 
     expect(height).toContain("100dvh");

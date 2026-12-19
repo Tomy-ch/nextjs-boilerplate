@@ -6,8 +6,7 @@ import { axe } from "vitest-axe";
 
 import { SearchFieldNative } from "./search-field-native";
 
-// `search` 要素は aria-query 5.3.0 に未登録で `getByRole("search")` から引けないため、
-// landmark と form は data-slot で取得する。
+// landmark と form は `data-slot` で取得する（理由は README の「The `search` Element and Landmark」節）。
 function searchForm(container: HTMLElement): HTMLFormElement {
   const form = container.querySelector("form[data-slot='search-field-form']");
   if (!(form instanceof HTMLFormElement)) throw new Error("form が見つかりません");

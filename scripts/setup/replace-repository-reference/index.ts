@@ -65,6 +65,7 @@ const EXCLUDED_DIRECTORIES = new Set([
 const EXCLUDED_FILE_NAMES = new Set(["pnpm-lock.yaml"]);
 const EXCLUDED_PATH_PREFIXES = [`scripts${path.sep}setup${path.sep}`];
 
+/** 使い方を標準出力へ出す。 */
 function printUsage(): void {
   console.log(`使用方法:
   tsx scripts/setup/replace-repository-reference --repository <owner/repo> [--portal-url <url>] [--dry-run]
@@ -83,6 +84,13 @@ function printUsage(): void {
 `);
 }
 
+/**
+ * 引数を読み、書き換え先のリポジトリと portal の URL を取り出す。
+ *
+ * @param argv - コマンドライン引数
+ * @returns 解釈した指定。portal の URL は正規化済み
+ * @throws 不明な引数、値の無い指定、`--repository` の欠落、形の合わない値のとき
+ */
 function parseArgs(argv: string[]): Options {
   const options: Options = parseCommonFlags(argv);
   const args = options.rest;
@@ -128,6 +136,12 @@ function parseArgs(argv: string[]): Options {
   return options;
 }
 
+/**
+ * 現在のプロジェクト名を `package.json` の `name` から読む。
+ *
+ * @returns 現在のプロジェクト名
+ * @throws `name` が無いとき
+ */
 function readCurrentProjectName(): string {
   const content = fs.readFileSync(toAbsolutePath(PACKAGE_JSON), "utf8");
   const { name } = JSON.parse(content) as { name?: string };
@@ -139,6 +153,12 @@ function readCurrentProjectName(): string {
   return name;
 }
 
+/**
+ * 書き換えの対象にするファイルか。
+ *
+ * @param filePath - 判定するファイルの絶対パス
+ * @returns 対象なら true
+ */
 function shouldProcessFile(filePath: string): boolean {
   const relativePath = path.relative(ROOT_DIR, filePath);
   const fileName = path.basename(filePath);
@@ -154,6 +174,15 @@ function shouldProcessFile(filePath: string): boolean {
   return TARGET_FILE_NAMES.has(fileName) || TARGET_EXTENSIONS.has(path.extname(filePath));
 }
 
+/**
+ * 1 ファイルの書き換えを組む。
+ *
+ * @param filePath - 対象ファイルの絶対パス
+ * @param currentName - 現在のプロジェクト名
+ * @param repository - `<owner>/<repo>` 形式の書き換え先
+ * @param portalUrl - 差し込む portal の URL
+ * @returns 書き換えの計画。UTF-8 として読めないか、本文が変わらないなら `null`
+ */
 function planFile(
   filePath: string,
   currentName: string,
@@ -172,7 +201,15 @@ function planFile(
   return planned === null ? null : { filePath, relativePath, ...planned };
 }
 
-// 途中失敗で一部だけ書き換わった状態を残さないため、全ファイルの書き込み可否を先に確かめる
+/**
+ * 計画した書き換えをファイルへ書く。
+ *
+ * @remarks
+ * 途中失敗で一部だけ書き換わった状態を残さないため、全ファイルの書き込み可否を先に確かめる。
+ *
+ * @param planned - 書き込む計画
+ * @throws 書き込めないファイルがあるとき
+ */
 function commit(planned: PlannedChange[]): void {
   for (const change of planned) {
     fs.accessSync(change.filePath, fs.constants.W_OK);
@@ -183,6 +220,13 @@ function commit(planned: PlannedChange[]): void {
   }
 }
 
+/**
+ * 走査して書き換えを組み、書き込んで結果を出す。
+ *
+ * @param repository - `<owner>/<repo>` 形式の書き換え先
+ * @param portalUrl - 差し込む portal の URL
+ * @param dryRun - 真なら書き換えず、対象だけを表示する
+ */
 function run(repository: string, portalUrl: string, dryRun: boolean): void {
   const currentName = readCurrentProjectName();
   const newName = repository.split("/")[1];
@@ -227,6 +271,7 @@ function run(repository: string, portalUrl: string, dryRun: boolean): void {
   }
 }
 
+/** 引数を読み、リポジトリ参照と portal のリンクを書き換える。 */
 function main(): void {
   let options: Options;
 

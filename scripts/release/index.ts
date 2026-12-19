@@ -24,6 +24,11 @@ import {
 import { FETCH_TAGS_STEPS, type ReleaseCommand, type ReleaseStep } from "./steps.js";
 import { NO_RELEASE_TAG_STEPS, planReleaseTag } from "./tag.js";
 
+/**
+ * サブコマンドを振り分けて実行する。
+ *
+ * @param argv - コマンドライン引数
+ */
 function main(argv: readonly string[]): void {
   const [command, ...rest] = argv;
 
@@ -41,6 +46,12 @@ function main(argv: readonly string[]): void {
   }
 }
 
+/**
+ * 次の版のブランチを切り、既定ブランチへ据える。
+ *
+ * @param prefix - ブランチの種別（`hotfix` / `release`）
+ * @param type - 版の進め方（`patch` / `minor` / `major`）
+ */
 function createBranch(prefix: string | undefined, type: string | undefined): void {
   if (prefix === undefined || !isReleaseBranchPrefix(prefix)) {
     fail("ブランチの種別は hotfix | release のいずれかです。");
@@ -73,6 +84,11 @@ function createBranch(prefix: string | undefined, type: string | undefined): voi
   perform(plan.steps);
 }
 
+/**
+ * production HEAD へタグを打ち、GitHub Release を作る。
+ *
+ * @param type - 版の進め方（`patch` / `minor` / `major`）
+ */
 function createTag(type: string | undefined): void {
   const bump = requireBumpType(type);
 
@@ -96,6 +112,12 @@ function createTag(type: string | undefined): void {
   perform(plan.steps);
 }
 
+/**
+ * 版の進め方を読み、読めなければ終了する。
+ *
+ * @param type - 渡された値
+ * @returns 版の進め方
+ */
 function requireBumpType(type: string | undefined): BumpType {
   if (type === undefined || !isBumpType(type)) {
     fail("進め方は patch | minor | major のいずれかです。");
@@ -104,6 +126,13 @@ function requireBumpType(type: string | undefined): BumpType {
   return type;
 }
 
+/**
+ * 最新の版から次の版を求める。
+ *
+ * @param latest - 最新のリリースタグ
+ * @param type - 版の進め方
+ * @returns 次の版
+ */
 function nextVersion(latest: string, type: BumpType): string {
   const normalized = normalizeVersion(latest);
 
@@ -114,10 +143,20 @@ function nextVersion(latest: string, type: BumpType): string {
   return bumpVersion(normalized, type);
 }
 
+/**
+ * 手元のタグを並べる。
+ *
+ * @returns タグ名
+ */
 function listTags(): string[] {
   return capture("git", ["tag"]).split("\n");
 }
 
+/**
+ * 手順を順に踏む。
+ *
+ * @param steps - 踏む手順
+ */
 function perform(steps: readonly ReleaseStep[]): void {
   for (const step of steps) {
     if (step.kind === "log") {
@@ -128,17 +167,32 @@ function perform(steps: readonly ReleaseStep[]): void {
   }
 }
 
-/** 止める。出す行を出し切ってからシェルへ 1 を返す。 */
+/**
+ * 止める。出す行を出し切ってからシェルへ 1 を返す。
+ *
+ * @param steps - 止める前に踏む手順
+ */
 function abort(steps: readonly ReleaseStep[]): never {
   perform(steps);
   process.exit(1);
 }
 
+/**
+ * コマンドを走らせ、出力をそのまま流す。
+ *
+ * @param command - コマンド
+ * @param args - 引数
+ */
 function run(command: string, args: readonly string[]): void {
   execFileSync(command, [...args], { stdio: "inherit" });
 }
 
-/** 成否だけを見る問い合わせ。出力は読まない。 */
+/**
+ * 成否だけを見る問い合わせ。出力は読まない。
+ *
+ * @param probe - 走らせるコマンド
+ * @returns 成功すれば true
+ */
 function succeeds(probe: ReleaseCommand): boolean {
   try {
     execFileSync(probe.command, [...probe.args], { stdio: "ignore" });
@@ -149,10 +203,22 @@ function succeeds(probe: ReleaseCommand): boolean {
   }
 }
 
+/**
+ * コマンドを走らせ、標準出力を返す。
+ *
+ * @param command - コマンド
+ * @param args - 引数
+ * @returns 標準出力
+ */
 function capture(command: string, args: readonly string[]): string {
   return execFileSync(command, [...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 }
 
+/**
+ * 失敗の文言を出して終了する。
+ *
+ * @param message - 出す文言
+ */
 function fail(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(1);

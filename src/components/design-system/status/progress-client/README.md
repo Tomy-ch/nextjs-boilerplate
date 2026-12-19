@@ -21,7 +21,7 @@ If the progress is merely settled in the URL or on the server, use `ProgressNati
 
 ## Responsibility Boundaries
 
-In the SSR-first selection it is rated `△`. The default is `ProgressNative`; choose this one once the requirement to update the value continuously in the browser is settled. It needs hydration and cannot be rendered directly from a Server Component. The caller's client island holds and updates the value; this component holds no state, no timer, and no subscription. It also does not own fetching, navigation after completion, or formatting the percentage text.
+In the SSR-first selection it is rated `△`. The default is `ProgressNative`; choose this one once the requirement to update the value continuously in the browser is settled. It needs hydration. The caller's client island holds and updates the value; this component holds no state, no timer, and no subscription. It also does not own fetching, navigation after completion, or formatting the percentage text.
 
 `value` is required. Indeterminate progress is out of scope. `Skeleton` / `Shimmer` handle the representation of waiting, so the progress components take on only progress whose value is known ([0026](../../../../../docs/adr/0026-styling-system.md)).
 

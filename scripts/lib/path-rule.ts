@@ -24,6 +24,7 @@ export type PathRule = {
  *
  * @param rule - 当てる規則。
  * @param paths - 変更されたパス。
+ * @returns 当たるパスがあれば true
  */
 export function matchesPathRule(rule: PathRule, paths: readonly string[]): boolean {
   return rule.globs.some((glob) => {

@@ -11,9 +11,6 @@ function modules(...entries: readonly [string, string][]): ServerModule[] {
 }
 
 describe("findUnguardedServerModules", () => {
-  // 番人が揃っていることがハッピーパスで、欠けている module を挙げるのが契約の外側の側。
-  // 挙げるか挙げないかで分けており、綴りの解釈が難しいかどうかでは分けない。
-
   // ----- 正常系 -----
   it("番人を import の先頭に持つ module は挙げない", () => {
     const found = findUnguardedServerModules(

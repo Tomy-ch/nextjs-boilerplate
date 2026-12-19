@@ -20,7 +20,7 @@ function subscribeToNothing(): () => void {
 }
 
 /**
- * 描き終えた側の時差。server では持たない。
+ * client で描いたブラウザの時差を読む。
  *
  * @returns UTC との時差（分）。
  */

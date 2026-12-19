@@ -28,7 +28,7 @@ Brings up operations specific to a target, close at hand, when the target is rig
 
 ## Responsibility Boundaries
 
-In the SSR-first selection it is `△`. The default is ordinary links / buttons and a visible menu; choose this client island when acceleration from a right-click becomes necessary. It needs hydration for opening / closing and focus management, and cannot be rendered directly from a Server Component. When the item content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
+In the SSR-first selection it is `△`. The default is ordinary links / buttons and a visible menu; choose this client island when acceleration from a right-click becomes necessary. It needs hydration for opening / closing and focus management. When the item content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
 
 **Do not put operations that exist only in this menu.** The only ways to open it are the pointer's secondary button, a long press on touch, and the keyboard's Context Menu key (Shift+F10); no trigger appears on screen. There is no cue to its existence, and `ContextMenuTrigger` does not receive focus, so it cannot be opened from the keyboard if the area contains no focusable element. Always provide a visible path on the feature side that reaches the same operations. For per-row operations `RowActions` plays that role, and for a menu with a trigger `DropdownMenu`.
 

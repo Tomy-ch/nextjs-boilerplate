@@ -22,15 +22,9 @@ export const metadata: Metadata = {
  * トップ。
  *
  * @remarks
- * 断り書きは見出しより前、かつ `Suspense` の外に置きます。取得を待って出すと、待っている間は
- * 普通の EC に見えます。読み始める前に目に入る位置でなければ、書いた意味が薄れます。
- *
- * **`Suspense` は 1 つだけです。** 枠が入れ替わる回数が節の数だけ増えると、上から順に読み始めた
- * 位置が下へずれていきます。要求ごとに取る 2 系統は同時に取得しており、待つ時間は最も遅い 1 つ分
- * なので、まとめて待たせても増える待ち時間はありません。
- *
- * **分類はその外に置きます**（[categories-content.tsx](../../features/home/categories-content.tsx)）。
- * 枠が増えるわけではないので、上のまとめる理由とは衝突しません。
+ * 断り書きは見出しより前、`Suspense` は 1 つだけ、分類はその外に置きます
+ * （[categories-content.tsx](../../features/home/categories-content.tsx)）。理由は
+ * `docs/spec/route/shop/page.function.md#fetching`。
  */
 export default function HomePage() {
   return (

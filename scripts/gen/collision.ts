@@ -12,6 +12,8 @@ import { featureLocation, type GeneratedFile, type GenerationInput } from "./pla
 /**
  * 計画が触ってしまう既存のパスを挙げる。
  *
+ * @param input - 生成の種類と名前、配置
+ * @param files - 計画が書き出すファイル
  * @param exists - リポジトリルート相対のパスが在るか
  * @returns 空なら書き出してよい。空でなければ、利用者へ見せるパスの並び。
  */

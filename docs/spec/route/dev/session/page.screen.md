@@ -12,6 +12,10 @@
 **The API connection mode swaps the fields shown below it.** When on, the IdP connection target appears; when off, Access Token
 (optional) appears. Showing both at once leaves no way to tell from the appearance which one takes effect.
 
+**The IdP connection target is shown as an editable initial value taken from configuration (`AUTH_ISSUER`).** On a development
+machine the backend runs in parallel on several endpoints, so the IdP the configuration points at and the IdP the API being called
+expects drift apart; the person choosing the target on the spot is the one who knows which is right.
+
 **The current state comes first.** What the person opening it wants to know first is "who am I signed in as right now", and only once
 that is known do they decide whether to sign in again.
 

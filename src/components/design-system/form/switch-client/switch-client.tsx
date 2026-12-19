@@ -10,19 +10,16 @@ import { SWITCH_SIZE, type SwitchSize } from "../switch-native/switch-native.def
  * 設定の ON / OFF を切り替える client island の switch 部品。
  *
  * @remarks
- * 切り替えを React state として扱うため hydration が必要で、Server Component からは直接
- * render できない。form 送信と初期表示だけで足りる場合は SSR first の `SwitchNative` を使う。
+ * 切り替えを React state として扱うため hydration が必要な client island である。form 送信と
+ * 初期表示だけで足りる場合は SSR first の `SwitchNative` を使う。
  *
  * この部品を選ぶのは、切り替えた結果を即座に画面へ反映する、楽観更新して失敗時に元へ戻す、
  * 他の入力と状態を同期する、といった browser state が要る場合に限る。
  *
- * `role="switch"` は Radix が付与する。ラベルは持たないため、何の設定かは `Label` などで
- * 呼び出し元が関連付ける。
+ * 状態は `checked` / `onCheckedChange` で扱う。`role="switch"` は Radix が付与する。ラベルは
+ * 持たないため、何の設定かは `Label` などで呼び出し元が関連付ける。
  *
- * focus の可視化は `button` / `input` と同じ outline の指定に揃える。生成物は `ring` を使うが、
- * その色トークンが未定義で focus 位置がまったく見えなくなる。
- *
- * @param props - Radix `Switch.Root` の props。`checked` / `onCheckedChange` で状態を扱う。
+ * focus の可視化は `button` / `input` と同じ outline の指定に揃え、`ring` は使わない。
  *
  * @see Storybook `Form/SwitchClient`
  */

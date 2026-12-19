@@ -36,11 +36,8 @@ type ProfileFormProps = {
  * @remarks
  * 検証といつ誤りを見せるかは `useProfileFields`、住所の補完は `useAddressField` が持ちます。
  *
- * 送信は `<form action>` に委ねます。react-hook-form が持つのは入力中の検証だけで、送信機構は
- * 置き換えません。JavaScript が動かない環境でも form はそのまま送信され、server 側が同じ
- * スキーマで検証します。
- *
- * 成功は toast で伝えます。画面を移さない保存なので、この場に留まる通知が合います。
+ * 送信は `<form action>` に委ね、react-hook-form は入力中の検証だけを持ちます
+ * （`docs/spec/route/shop/mypage/edit/page.function.md#submission`）。
  */
 export function ProfileForm({ prefectures, profile }: ProfileFormProps) {
   const [state, formAction] = useActionState<ProfileFormState, FormData>(
@@ -60,8 +57,6 @@ export function ProfileForm({ prefectures, profile }: ProfileFormProps) {
   const postalCode = fields.fieldOf("postalCode");
   const prefecture = fields.fieldOf("prefecture");
 
-  // 補完は focus が外れた時点で走る。起きたことを画面の変化だけで伝えると、
-  // 入力欄を見ていない利用者には届かない（住所欄直下の role="status" の p が読み上げを担う）。
   return (
     <form action={formAction} className="flex max-w-2xl flex-col gap-8">
       {state.status === "error" && state.formError !== null ? (

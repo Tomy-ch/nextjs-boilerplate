@@ -38,7 +38,7 @@ On screens that also list conditions other than the keyword (state, period, nume
 
 ## Responsibility Boundaries
 
-It is a client island that needs hydration to hold the input and control the wait. It cannot be rendered directly from a Server Component.
+It is a client island that needs hydration to hold the input and control the wait.
 
 It owns no running of the search, fetching of results or building of URLs. On commit it only calls `onSearch`, and it does not operate the router either. This division is the same as `Pagination`; `components` does not interpret URLs.
 
@@ -60,7 +60,7 @@ The initial render alone does not notify. `defaultValue` exists to reflect the c
 
 ### The `search` Element and Landmark
 
-It can be reached from assistive technology's list of landmarks. When placing several search fields on one screen, distinguish the landmarks with `aria-label`.
+It can be reached from assistive technology's list of landmarks. The component passes no native attributes through, so it cannot give the landmark a name of its own.
 
 When `commit` is `typing`, Enter does not commit. Choosing `submit` commits on both Enter and the submit button, but in neither case does it have a form. With a form, an action before hydration finishes would run the browser's default submission and navigate to the current URL without the conditions currently in effect.
 

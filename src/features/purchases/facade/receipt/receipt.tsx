@@ -35,20 +35,12 @@ export type PurchaseReceiptCardProps = {
 };
 
 /**
- * 取得に使う ID を出さず、購入コードだけを識別子として見せる控え。
+ * 注文番号（購入コード）・注文日時・状況を見せる控え。
  *
  * @remarks
- * ID は利用者が問い合わせに持ち出せる値ではないため、画面には出しません。
+ * 注文番号は折り返す。状況は一覧の行と同じ色の badge で示す
+ * （[画面要件](<../../../../../docs/spec/route/shop/purchases/[code]/page.screen.md#what-it-shows>)）。
  *
- * 折り返しを許すのは、契約が返すのが UUID で、狭い幅では 1 行に収まらないためです。詰めて隠すと、
- * 問い合わせのときに全文を読み取れません。
- *
- * 状況だけ badge にするのは、一覧の行と同じ色で同じ状態を示すためです。一覧で赤かった購入が
- * 詳細では地の文になっていると、同じことを言っているのかが読み取れません。
- *
- * 購入完了と購入詳細の両方がこれを出すため `facade` に置いています（README 参照）。
- *
- * @param props - 受け取る内容。個々の意味は {@link PurchaseReceiptCardProps} の各メンバーが持つ。
  * @see Storybook `Features/Purchases/ReceiptCard`
  */
 export function PurchaseReceiptCard({ purchase, actions }: PurchaseReceiptCardProps) {

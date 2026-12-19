@@ -33,9 +33,9 @@ export type ToggleGroupClientProps = ComponentProps<typeof ToggleGroupPrimitive.
  * 関連する切り替えを 1 つの集合として扱う client island の toggle group。
  *
  * @remarks
- * 選択を browser 側の state として保持するため hydration が必要で、Server Component からは直接
- * render できない。選択を form の値として送る場合や URL へ載せる場合は、native form へそのまま
- * 載る `ToggleGroupNative` を使う。こちらを選ぶのは、URL にも form にも載せない即時の表示切替に
+ * 選択を browser 側の state として保持するため hydration が必要な client island である。選択を
+ * form の値として送る場合や URL へ載せる場合は、native form へそのまま載る `ToggleGroupNative`
+ * を使う。こちらを選ぶのは、URL にも form にも載せない即時の表示切替に
  * 限る。
  *
  * `type` は意味論そのものを変える。`single` は `radiogroup` と `radio` になり選択は
@@ -48,7 +48,6 @@ export type ToggleGroupClientProps = ComponentProps<typeof ToggleGroupPrimitive.
  * 集合そのものは名前を持たないため、`aria-label` か `aria-labelledby` で**何の切り替えかを必ず
  * 示す**。矢印キーでの項目移動と roving tabindex は Radix が担う。
  *
- * @param props - Radix `ToggleGroup.Root` の props と `variant` / `size` / `spacing`。
  * @see Storybook `Form/ToggleGroupClient`
  */
 function ToggleGroupClient({
@@ -85,15 +84,12 @@ function ToggleGroupClient({
  * 集合の中の 1 項目。
  *
  * @remarks
- * `value` は必須で、集合の中で一意にする。選択中は `type` に関わらず `data-state="on"` が付き、
- * `toggleVariants` はそれを見て両モードの見た目を示す。
+ * `value` は必須で、集合の中で一意にする。選択中は `type` に関わらず `data-state="on"` が付く。
  *
- * `variant` と `size` は集合から引き継がれるため、個別に指定するのは例外的な場合に限る。
+ * `variant` と `size` は集合の指定が優先され、項目の指定は集合が省略したときだけ効く。
  *
  * 表示する文言が項目のアクセシブルな名前になる。icon だけを置く場合は `aria-label` を添える。
  * 選択状態は role 側が伝えるため、名前を状態で切り替えない。
- *
- * @param props - Radix `ToggleGroup.Item` の props と `variant` / `size`。
  *
  * @see Storybook `Form/ToggleGroupClient`
  */

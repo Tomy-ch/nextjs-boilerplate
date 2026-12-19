@@ -233,10 +233,7 @@ export function splitShadcnAddArguments(arguments_: string[]): ShadcnAddInvocati
  * manifest の component エントリを、追加成功時点の来歴で upsert する。
  *
  * @remarks
- * key は実体を指すラベル、`registryItem` は上流の item 名である。copy-in した直後は両者が
- * 一致するが、取り込み後に実体を改名・移動した場合は key と `directory` を追随させ、
- * `registryItem` は上流の名前のまま据え置く。両者を 1 つのスロットへ畳むと、同じ item から
- * native / client の 2 実装を作ったときに表現できなくなる。
+ * key は実体を指すラベル、`registryItem` は上流の item 名。取り込み直後は一致する。
  *
  * @param components - 取り込んだ部品名。
  * @param as - component 目録で載る見出し。
@@ -466,9 +463,6 @@ async function listFlatGeneratedComponents(): Promise<string[]> {
 /**
  * 取り込んだ component の依存 import を、package 済みの実体への相対パスへ向け直す。
  *
- * @remarks
- * 同じ見出しの下なら 1 段、違う見出しなら見出しを跨ぐぶんだけ深くなる。
- *
  * @param component - 取り込んだ component の名前。
  * @param as - 取り込んだ component の見出し。
  * @param layer - 取り込んだ component を置いた層。
@@ -497,13 +491,11 @@ async function pointImportsAtPackagedComponents(
 }
 
 /**
- * shadcn CLI が依存として出力した生成物を整理し、package 済みの依存は実体へ寄せる。
+ * shadcn CLI が依存として `design-system/<name>.tsx` へ出力した生成物を整理する。
  *
- * CLI はこのリポジトリの `<層>/<目的>/<name>/<name>.tsx` という配置を知らないため、依存部品を
- * `design-system/<name>.tsx` へ出力し、取り込んだ component からは
- * `@/components/design-system/<name>` を import する。
- * 放置すると実体の重複と解決しない import が同時に残り、次に typecheck を回した別の作業まで
- * 巻き込んで失敗する。
+ * @remarks
+ * package 済みの依存は生成物を消して import を実体への相対パスへ向け直し、未 package のものは
+ * 触らない。理由と手順は README.md「Generated Files for Dependency Components」。
  *
  * @param component - 取り込んだ component の名前。
  * @param as - 取り込んだ component の見出し。
@@ -578,15 +570,14 @@ async function fetchJson(url: string): Promise<unknown> {
 /**
  * 取り込んだ registry item が、上流のどの commit 時点のものかを解決する。
  *
- * registry が配る JSON は生成物であり、内容は上流リポジトリのファイルそのものである。実体の
- * 位置は item 自身が `files[].path` として申告するため、こちらで組み立てない。commit を記録して
- * おくと、上流が変わったときに何が変わったかを差分として読める。CDN の `last-modified` は
- * キャッシュ充填時刻であり、`etag` は転送時の符号化で表現が変わるため、いずれも使わない。
+ * @remarks
+ * registry item の `files[].path` は上流リポジトリ内の位置を申告するため、こちらでパスを組み立てない。
  *
  * @param component - 取り込んだ部品名。
  * @param as - component 目録で載る見出し。
  * @param layer - component を置いた層。
  * @returns registry item が宣言する依存と、上流ファイルごとの commit。
+ * @throws 設定や registry item・上流の commit が取得できないか、schema に合わないとき。
  */
 async function resolveUpstreamItem(
   component: string,
@@ -621,6 +612,7 @@ async function resolveUpstreamItem(
  * 台帳を、コメントを保ったまま読み込んで検証する。
  *
  * @returns 解析した YAML の文書。
+ * @throws 台帳が schema に合わないとき。
  */
 async function loadManifestDocument(): Promise<Document> {
   const source = await readFile(manifestPath, "utf8");
@@ -700,8 +692,6 @@ function validateInvocation(
     throw new Error("部品名は小文字 kebab-case で指定してください。");
   }
 
-  // 見出しは取り込みの前に決めさせる。後回しにすると、実装が終わった時点で目録に載せる作業が
-  // 残り、`check:ui` が落ちるまで気付けない。
   if (invocation.as === undefined) {
     throw new Error(
       `component 目録の見出しを ${AS_OPTION}=<見出し> で指定してください。指定できる見出し: ${CATALOG_HEADINGS}`,
@@ -726,7 +716,10 @@ function validateInvocation(
 }
 
 /**
- * shadcn add の成功後に、copy-in した部品の来歴を manifest へ記録する。
+ * shadcn add を走らせ、生成物を component ディレクトリへ移して来歴を manifest へ記録する。
+ *
+ * @remarks
+ * `--dry-run` / `--diff` / `--view` のときは何も書かず、manifest も更新しない。
  *
  * @param arguments_ - `pnpm add:ui` へ渡された引数。
  * @throws 呼び出しが不正なとき、実体が既に在るのに `--overwrite` が無いとき、shadcn CLI が失敗したとき。
@@ -771,8 +764,7 @@ export async function addShadcnComponents(arguments_: string[]): Promise<void> {
     },
   );
 
-  // 宣言する依存は、registry の宣言ではなく置いた実装が実際に import している package で決める。
-  // 取り込み時の書き換えや自前実装で参照が変わるため、registry の宣言は実態と一致しない。
+  // 宣言する依存は、registry の申告（`upstream.dependencies`）ではなく、置いた実装の import から決める。
   const implementation = await readFile(
     resolve(
       repositoryRoot,

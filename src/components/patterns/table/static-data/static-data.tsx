@@ -59,7 +59,6 @@ export type StaticDataTableProps<Row> = {
  * 読み取り専用の列定義を、table・empty 表示・toolbar・pagination へ展開する sugar。
  *
  * @typeParam Row - 1 行が表す値の型。
- * @param props - 列の定義と描画する行、行が無いときの文言、および表の周りへ置く要素。
  *
  * @see Storybook `Sugar/Table/StaticData`
  */

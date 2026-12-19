@@ -5,9 +5,8 @@
 //   pnpm exec tsx scripts/suppression-expiry     期限を過ぎた宣言、または様式を満たさない宣言が
 //                                                あれば 1 で落ちる
 //
-// SUPPRESSION_REPORT を環境から渡すと、その先へ issue の本文を書き出す。引数ではなく環境から
-// 受けるのは、呼ぶ側の make が外から来る値を recipe 行へ展開しないためである
-// （.makefiles/README.md）。
+// SUPPRESSION_REPORT を環境から渡すと、その先へ issue の本文を書き出す。環境で受ける理由は
+// .makefiles/README.md。
 
 import fs from "node:fs";
 

@@ -3,13 +3,13 @@ import Link from "next/link";
 import { Button } from "@/components/design-system/action/button/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/design-system/status/alert/alert";
 
-/** `InvalidQueryFeedback` の props。 */
+/** {@link InvalidQueryFeedback} の props。 */
 export type InvalidQueryFeedbackProps = {
   /** 何を出せないのかを述べる題。画面ごとに違う。 */
   title: string;
   /** 表示する文言。境界で正規化済みのものを渡す。 */
   message: string;
-  /** 契約を外れた条件のキー。 */
+  /** 契約を外れた条件のキー。空なら確認する条件の行を出さない。 */
   invalidKeys: readonly string[];
   /** キーを画面上の呼び名へ直す表。表に無いキーはそのまま出す。 */
   keyLabels: Readonly<Record<string, string>>;
@@ -28,8 +28,6 @@ export type InvalidQueryFeedbackProps = {
  *
  * **直せる導線を必ず添えます。** 条件は URL に入っており、画面の操作だけでは戻せない状態になり得る
  * ためです。
- *
- * @param props - 出せない理由の文言と、条件を外す導線。
  *
  * @see Storybook `Feedback/InvalidQueryFeedback`
  */

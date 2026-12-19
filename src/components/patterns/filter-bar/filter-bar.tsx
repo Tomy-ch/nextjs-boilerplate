@@ -27,8 +27,6 @@ export type FilterBarProps = ComponentProps<"section"> & {
  * 条件の解釈・URL の組み立て・絞り込みの実行は持たない。呼び出し元が結果として表示する条件と、
  * 解除先の URL または callback を渡す。
  *
- * @param props - landmark の名前と、絞り込みの領域へ並べる内容。
- *
  * @see Storybook `Navigation/FilterBar`
  */
 export function FilterBar({ className, label = "絞り込み", ...props }: FilterBarProps) {
@@ -47,8 +45,6 @@ export function FilterBar({ className, label = "絞り込み", ...props }: Filte
  *
  * @remarks
  * 幅の広い要素（検索欄）を先に置くと、狭い画面で操作が折り返しても押しやすい並びになる。
- *
- * @param props - 行に並べる内容。`div` の属性をそのまま透過する。
  *
  * @see Storybook `Navigation/FilterBar`
  */
@@ -77,13 +73,12 @@ export type FilterBarTriggerProps = Omit<ComponentProps<typeof Button>, "asChild
  *
  * @remarks
  * 開いた先の中身は画面ごとに異なるため持たない。`SheetTrigger` などへ `asChild` を付けて、この
- * component を単一の子として渡す。icon・文言・件数を組み立てる都合でこの component 自身は
- * `asChild` を受け取れない。
+ * component を単一の子として渡す。
  *
  * 条件の数を操作の中に出すのは、閉じている入力欄の中身が見えないためである。数だけでは何が
  * 効いているか分からないので、{@link FilterBarActiveFilters} と併せて使う。
  *
- * @param props - 操作の文言と、いま効いている条件の数。`Button` の props をそのまま透過する。文言は既定で「絞り込み」、見た目は既定で `outline`。
+ * 文言は既定で「絞り込み」、見た目は既定で `outline`。`Button` の props をそのまま透過する。
  *
  * @see Storybook `Navigation/FilterBar`
  */
@@ -124,8 +119,6 @@ export type FilterBarSummaryProps = ComponentProps<"div"> & {
  * 利用者には何件になったか分からない。URL 遷移で一覧全体が入れ替わる場合は読み上げが重複しない
  * よう、`aria-live` は件数の要素だけに閉じている。
  *
- * @param props - 絞り込んだ結果の件数と、すべての条件を解除する導線。
- *
  * @see Storybook `Navigation/FilterBar`
  */
 export function FilterBarSummary({
@@ -165,11 +158,9 @@ export type FilterBarActiveFiltersProps = ComponentProps<"ul"> & {
  * @remarks
  * 条件が無いときも要素を残す。条件を外し切ったときに一覧ごと消えると、支援技術には「何が起きたか」
  * が伝わらないためである。
-
- * `tabIndex={-1}` は、条件を外したあとの focus の移動先にするため（{@link focusActiveFilters}）。
- * focus は移すが輪は描かない。操作した直後に中身が目に見えて変わるため、輪が足す情報が無く、pointer で操作した人には押した場所と無関係な枠が現れることになる。行き先は要素の名前が伝える。
  *
- * @param props - 一覧の名前と、並べる条件。`ul` の属性をそのまま透過する。
+ * `tabIndex={-1}` は、条件を外したあとの focus の移動先にするため（{@link focusActiveFilters}）。
+ * 輪は描かない（`src/components/README.md` の Focus Indicators）。
  *
  * @see Storybook `Navigation/FilterBar`
  */
@@ -212,8 +203,6 @@ export type FilterChipProps = {
  * 解除操作のアクセシブルな名前には条件名と値を含める。「×」だけでは、複数並んだときにどれを外す
  * のか操作の一覧からは判別できない。
  *
- * @param props - 条件の名前と値、およびその解除の手段。
- *
  * @see Storybook `Navigation/FilterBar`
  */
 export function FilterChip({ label, value, removeHref, onRemove }: FilterChipProps) {
@@ -246,7 +235,7 @@ const REMOVE_CONTROL_CLASS =
  *
  * 移さないと focus が document へ落ち、keyboard 利用者は残りの条件へ辿り直すことになる。
  *
- * @param event - 解除操作の click event。捕捉段階で受け取る。
+ * @param event - 解除操作の click event。
  */
 function focusActiveFilters(event: MouseEvent<HTMLButtonElement>) {
   const list = event.currentTarget.closest("[data-slot='filter-bar-active-filters']");
@@ -256,8 +245,6 @@ function focusActiveFilters(event: MouseEvent<HTMLButtonElement>) {
 
 /**
  * URL で外すか、その場で外すか、外せないかを 1 か所で決める。
- *
- * @param props - 解除操作のアクセシブルな名前と、外す手段。
  */
 function FilterChipRemove({
   href,

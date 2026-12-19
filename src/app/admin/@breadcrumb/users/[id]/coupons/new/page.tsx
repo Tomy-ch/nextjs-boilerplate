@@ -16,6 +16,7 @@ export default function AdminUserCouponNewBreadcrumb({
   );
 }
 
+/** クーポン発行画面の階層を、`params` を解いてから描く。 */
 async function AdminUserCouponNewBreadcrumbData({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 

@@ -43,7 +43,12 @@ export type ContractStamp = {
   fetchedAt: string;
 };
 
-/** 取得物の置き場所。name から一意に決まり、宣言側では指定できない。 */
+/**
+ * 取得物の置き場所。name から一意に決まり、宣言側では指定できない。
+ *
+ * @param name - 契約の名前
+ * @returns 取得物のリポジトリ相対パス
+ */
 export function contractPath(name: string): string {
   return `${CONTRACT_DIR}/${name}.gen.yaml`;
 }
@@ -54,6 +59,10 @@ export function contractPath(name: string): string {
  * @remarks
  * name の重複を拒否します。name は取得物のファイル名を決めるため、重複を通すと後勝ちの
  * 取得物が先の契約を黙って上書きし、生成物が宣言と対応しなくなるためです。
+ *
+ * @param text - sources.yaml の本文
+ * @returns 宣言された座標の並び
+ * @throws 形が合わないとき、または name が重複しているとき
  */
 export function parseSourcesManifest(text: string): OpenApiSource[] {
   const { sources } = manifestSchema.parse(parseDocument(text).toJS());
@@ -76,6 +85,11 @@ export function parseSourcesManifest(text: string): OpenApiSource[] {
  * @remarks
  * 宣言に無い名前は無視せず拒否します。綴り違いが「対象 0 件で正常終了」として現れると、
  * 取得したつもりの契約が古いまま生成へ流れるためです。
+ *
+ * @param sources - 宣言された座標
+ * @param requested - 選ぶ名前。空なら全件
+ * @returns 選んだ座標
+ * @throws 宣言に無い名前を含むとき
  */
 export function selectSources(
   sources: readonly OpenApiSource[],
@@ -100,6 +114,9 @@ export function selectSources(
  * @remarks
  * セグメント単位で符号化し、区切りの `/` は残します。パス全体を符号化すると階層が 1 つの
  * セグメントに潰れ、存在しないパスとして 404 になります。
+ *
+ * @param path - 上流リポジトリ内のパス
+ * @returns セグメントごとに符号化したパス
  */
 export function encodeContractPath(path: string): string {
   return path.split("/").map(encodeURIComponent).join("/");
@@ -111,6 +128,11 @@ export function encodeContractPath(path: string): string {
  * @remarks
  * YAML を再構築せず既存の文書へ値だけを差し込みます。宣言は ref を選んだ理由をコメントで
  * 持っており、書き戻しのたびにそれが落ちると座標の根拠が残らないためです。
+ *
+ * @param text - sources.yaml の本文
+ * @param stamps - 名前ごとの書き戻す値
+ * @returns スタンプを書き込んだ本文
+ * @throws 宣言の読み取りに失敗したとき、または宣言に無い名前を含むとき
  */
 export function applyStamps(text: string, stamps: ReadonlyMap<string, ContractStamp>): string {
   const document = parseDocument(text);

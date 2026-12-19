@@ -6,10 +6,6 @@ import { mediaUrl } from "@/model/media";
 /**
  * 設定された配信元でオブジェクトキーを URL へ解決する。
  *
- * @remarks
- * 配信元は設定から来ます。設定を読めるのは `adapters` までで、feature は読めません。
- * 組み立ての規則そのものは `model` が持ち、ここは配信元を束ねるだけです。
- *
  * @param imagePath - 解決するオブジェクトキー
  * @returns 解決した URL。解決できなければ `null`
  */

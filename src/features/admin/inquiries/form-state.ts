@@ -14,9 +14,8 @@ export type AdminInquiryReplyState = ActionState<void, typeof REPLY_BODY_FIELD>;
  * 回答の送信先。
  *
  * @remarks
- * **この画面は送信先を自分で決めません。** 回答は任意の問い合わせを名指しする操作で、役割の
- * 確認が要ります。確認に使う `adapters/server/auth` へ触れてよいのは app 層なので
- * （`architecture.ts` の `adapters-auth`）、送信先は route が渡します。
+ * **この画面は送信先を自分で決めません。** route が渡します。理由は同 feature の
+ * [README](./README.md)（Action Return Contract）。
  */
 export type AdminInquiryReplyAction = (
   state: AdminInquiryReplyState,

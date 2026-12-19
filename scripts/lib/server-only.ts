@@ -29,6 +29,9 @@ const GUARD_SPECIFIER = "server-only";
  * **構文木で見ます。**行ごとの綴りで判定すると、複数行にまたがる import はどの行も import に
  * 見えず、番人より前にあっても「前に何も無い」として通ります。逆にコメントの中の import らしき
  * 1 行は import として数えられます。どちらも検査が黙る側・鳴りすぎる側へ倒れる壊れ方です。
+ *
+ * @param statement - module の最上位の文
+ * @returns 引いている先の綴り
  */
 function specifierOf(statement: ts.Statement): string | null {
   const specifier =
@@ -41,7 +44,12 @@ function specifierOf(statement: ts.Statement): string | null {
   return specifier !== undefined && ts.isStringLiteral(specifier) ? specifier.text : null;
 }
 
-/** 副作用だけの import か。番人はこの形で引かれる。 */
+/**
+ * 副作用だけの import か。番人はこの形で引かれる。
+ *
+ * @param statement - module の最上位の文
+ * @returns 副作用だけの import なら true
+ */
 function isSideEffectImport(statement: ts.Statement): boolean {
   return ts.isImportDeclaration(statement) && statement.importClause === undefined;
 }
@@ -58,6 +66,7 @@ function isSideEffectImport(statement: ts.Statement): boolean {
  * 「この module は server 専用か」を確かめる場所が module ごとに変わります。
  *
  * @param modules - 走査対象。テストと story は呼び出し側で外しておく。
+ * @returns 番人が無いか先頭に無い module と、その理由
  */
 export function findUnguardedServerModules(modules: readonly ServerModule[]): UnguardedModule[] {
   return modules
@@ -69,7 +78,12 @@ export function findUnguardedServerModules(modules: readonly ServerModule[]): Un
     });
 }
 
-/** 番人の在り方を 1 module ぶん見る。揃っていれば null。 */
+/**
+ * 番人の在り方を 1 module ぶん見る。揃っていれば null。
+ *
+ * @param module - 調べる module
+ * @returns 番人が欠けている理由
+ */
 function guardStateOf(module: ServerModule): UnguardedModule["reason"] | null {
   const source = ts.createSourceFile(
     module.path,
@@ -99,7 +113,12 @@ function guardStateOf(module: ServerModule): UnguardedModule["reason"] | null {
   return "missing";
 }
 
-/** 見つかったものを人が読む形にする。 */
+/**
+ * 見つかったものを人が読む形にする。
+ *
+ * @param found - 見つかった module
+ * @returns 1 件 1 行の文言。パス順
+ */
 export function formatUnguardedServerModules(found: readonly UnguardedModule[]): string {
   return found
     .map(

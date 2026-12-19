@@ -35,8 +35,7 @@ function toAddressCandidates(wire: WireAddresses): readonly AddressCandidate[] {
  *
  * **リクエストをまたぐキャッシュを持ちません。** 応答は落ちているときの形（`isFallback: true` と
  * 空の候補）も含むため、残すと外部の lookup が戻ったあとも空を配り続けます。鍵も郵便番号ごとに
- * 割れるので、再利用はほとんど起きないまま入れ物だけが増えます。マスタの口と分類は同じ public
- * でも、寿命の考え方が違います。
+ * 割れるので、再利用はほとんど起きないまま入れ物だけが増えます。
  *
  * `isFallback` は落とさずに運びます。該当なし（候補 0 件・`isFallback: false`）なら郵便番号を
  * 直せば埋まりますが、lookup 機構が動いていないなら何度引いても埋まりません。**画面が利用者へ

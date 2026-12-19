@@ -21,8 +21,7 @@ const CHART_WIDTH = 320;
 const CHART_HEIGHT = 200;
 
 beforeAll(() => {
-  // recharts は描画領域の実寸を購読して初めて children を描画するが、jsdom は要素を常に 0 と
-  // 報告し ResizeObserver も持たない。実寸を返す最小の実装をここで補う。
+  // recharts が children を描画するための実寸を返す（理由は README）。
   vi.stubGlobal(
     "ResizeObserver",
     class {

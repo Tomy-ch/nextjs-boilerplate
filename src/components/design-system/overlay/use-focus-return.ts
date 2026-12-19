@@ -4,7 +4,9 @@ import { useCallback, useRef } from "react";
 
 /** {@link useFocusReturn} が受け取り、合成して返す auto focus の handler。Radix の Content と同じ形。 */
 export type FocusReturnHandlers = {
+  /** 呼び出し側が Content に渡した handler。先に呼ばれ、`preventDefault()` すると focus を動かさない。 */
   onOpenAutoFocus?: (event: Event) => void;
+  /** 呼び出し側が Content に渡した handler。先に呼ばれ、`preventDefault()` すると focus を動かさない。 */
   onCloseAutoFocus?: (event: Event) => void;
 };
 
@@ -20,8 +22,7 @@ type FocusReturn = {
  * 開いたときに focus があった要素から、閉じたときの戻し先を記録する。
  *
  * @remarks
- * `body` からは記録しない。Safari は click で button に focus を移さず、そのときは Radix の既定の
- * 戻し先（Trigger）に任せる。
+ * `body` にあったときは記録せず、Radix の既定の戻し先に任せる。
  *
  * @param element - 開いたときに focus があった要素
  * @returns 戻し先。記録しないときは null
@@ -56,7 +57,6 @@ function connectedDestination(focusReturn: FocusReturn | null): HTMLElement | nu
  * 規則と理由は `src/components/README.md` の "Surfaces Layered over the Content" が持つ。
  * 呼び出し側の handler は先に呼び、そこで `preventDefault()` されたら focus を動かさない。
  *
- * @param handlers - 呼び出し側が Content に渡した auto focus の handler
  * @returns Content の `onOpenAutoFocus` / `onCloseAutoFocus` に渡す handler
  */
 export function useFocusReturn({

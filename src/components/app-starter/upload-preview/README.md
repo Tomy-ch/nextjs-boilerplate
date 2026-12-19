@@ -40,7 +40,7 @@ Buttons for actions not passed are not rendered. While `pending`, every action i
 
 The accessible name of each action includes the target file name. Buttons of the same shape are repeated for every item, so the name alone must tell which item the action is for.
 
-While `state` is `uploading` / `processing`, **the retry button is replaced with a spinner**. Progress is visible where the user pressed, and the same action cannot be pressed twice.
+The retry button appears only on items whose `state` is `error`. While `state` is `uploading` / `processing`, **no retry button is shown and a spinner appears instead**. Progress is visible where the user pressed, and the same action cannot be pressed twice.
 
 **The spinner appears because of `state`, not because the button was pressed.** Only the caller knows when the resend finishes, and if it started from the press this component could never finish. On receiving a retry, the caller sets `state` to `uploading`, and when the result is in, moves it to `done` or `error`.
 

@@ -21,6 +21,7 @@ export const PARTNER_DOCUMENT = "<!doctype html><title>partner</title>";
  * @param hostname - 待ち受けるアドレス。アプリと同じもの（`.makefiles/testing/e2e.mk`）
  * @param port - 待ち受けるポート
  * @returns 止める関数。既に止まっていれば拒む
+ * @throws 待ち受けに失敗したとき（Promise が拒まれる）
  */
 export function servePartnerOrigin(hostname: string, port: number): Promise<() => Promise<void>> {
   return new Promise((resolve, reject) => {
@@ -34,7 +35,12 @@ export function servePartnerOrigin(hostname: string, port: number): Promise<() =
   });
 }
 
-/** 待ち受けをやめる。既に止まっていれば拒む。 */
+/**
+ * 待ち受けをやめる。既に止まっていれば拒む。
+ *
+ * @param server - 止めるサーバ
+ * @returns 止まったら解決する Promise
+ */
 function closeServer(server: Server): Promise<void> {
   return new Promise((done, fail) => {
     server.close((error) => (error ? fail(error) : done()));

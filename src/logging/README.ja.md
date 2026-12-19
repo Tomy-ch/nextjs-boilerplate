@@ -58,7 +58,7 @@ try {
 }
 ```
 
-- **失敗の原因は `cause` に文字列で載せる。** `Error` をそのまま置くと OTLP sink では `{}` になる（理由は [観測](../../docs/design/observability.ja.md#error-や-date-をそのままフィールドに載せると空になる)「`Error` や `Date` をそのままフィールドに載せると空になる」）。公式 semconv に名前がある項目（`exception.type` / `exception.message` / `exception.stacktrace` / `http.route`）はその名前を使う。
+- **失敗の原因は `cause` に文字列で載せる。** `Error` をそのまま置くと OTLP sink ではその項目が落ちる（理由は [観測](../../docs/design/observability.ja.md#error-や-date-をそのままフィールドに載せると落ちる)「`Error` や `Date` をそのままフィールドに載せると落ちる」）。公式 semconv に名前がある項目（`exception.type` / `exception.message` / `exception.stacktrace` / `http.route`）はその名前を使う。
 - **レベルは [0046](../../docs/adr/0046-error-handling.ja.md) の線で選び、同じ失敗は境界で 1 回だけ記録する。**
 - **フィールドは平らに持つ。** 伏せるのは最上位のフィールド名だけで、ネストした object の中の名前は見ない。一方 sink はネストを再帰的に送る。秘密を持ち回る名前は最上位に置く。
 - **`console.*` は使わない。** biome の `noConsole` が見る（[0002](../../docs/adr/0002-formatter-linter.ja.md)）。

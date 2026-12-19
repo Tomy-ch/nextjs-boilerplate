@@ -19,6 +19,9 @@ export type MarksReader = {
  * **形が崩れた出力を 0 件へ縮退させません。**`worktree ` で始まる行だけを読み、他の行は
  * 無視します。git の出力は版によって行が増えるので、知らない行で落ちると
  * **git が新しいだけで窓を 1 つも数えなくなります**。
+ *
+ * @param stdout - `git worktree list --porcelain` の出力
+ * @returns 作業ツリーのパス
  */
 export function toWorktreePaths(stdout: string): readonly string[] {
   const prefix = "worktree ";
@@ -30,7 +33,12 @@ export function toWorktreePaths(stdout: string): readonly string[] {
     .filter((path) => path !== "");
 }
 
-/** 打刻ファイルの中身を epoch の並びにする。読めない行は落とす。 */
+/**
+ * 打刻ファイルの中身を epoch の並びにする。読めない行は落とす。
+ *
+ * @param raw - 打刻ファイルの中身
+ * @returns 整数として読めた行の値
+ */
 function toEpochs(raw: string): readonly number[] {
   return raw
     .split("\n")
@@ -47,6 +55,10 @@ function toEpochs(raw: string): readonly number[] {
  *
  * 読むのは `MARK_ORDER` に在る名前だけです。知らない名前を拾うと、打ち間違いが打刻として
  * 集計に混ざります —— 名前の集合が閉じているのは刻む側と同じ理由です。
+ *
+ * @param roots - 作業ツリーのルート
+ * @param reader - 打刻の読み手
+ * @returns 窓 id の順に並べた窓の打刻
  */
 export function collectWindows(
   roots: readonly string[],

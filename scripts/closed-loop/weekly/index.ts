@@ -9,7 +9,7 @@
 // **再計測はこのループの必須の段である**。省略した時点でループは蓄積器へ退化し、効かなかった改善も環境に残り続ける。
 //
 // ここは記録を読み直さない。読むのは issue に書かれた観測だけである —— 記録は手元にしか無く、
-// 週次が動く時点では別の機械かもしれない（同 決定 5）。
+// 週次が動く時点では別の機械かもしれない。
 import { execFileSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
@@ -46,7 +46,7 @@ const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
 /** 一度に読む issue の上限。越えたぶんは次の期間指定で拾う。 */
 const ISSUE_LIMIT = 200;
 
-/** 畳み込みに許さない道具。読解と同じく、外界へ出る手段は落とす。 */
+/** 畳み込みに許さない道具。 */
 const CONSOLIDATE_DENIED_TOOLS =
   "Read Bash Glob Grep Edit Write NotebookEdit WebFetch WebSearch Task";
 
@@ -61,12 +61,25 @@ type RawIssue = {
   readonly labels: readonly { readonly name: string }[];
 };
 
+/**
+ * コマンドラインの `--<name> <値>` を読む。
+ *
+ * @param name - 引数の名前
+ * @returns 直後の値。指定が無ければ `undefined`
+ */
 function flag(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
 
   return index >= 0 ? process.argv[index + 1] : undefined;
 }
 
+/**
+ * リポジトリの根で gh を走らせる。
+ *
+ * @param args - gh に渡す引数
+ * @returns 標準出力の前後の空白を除いたもの
+ * @throws gh が失敗したとき
+ */
 function gh(args: readonly string[]): string {
   return execFileSync("gh", args, { cwd: REPO_ROOT, encoding: "utf8" }).trim();
 }
@@ -75,8 +88,12 @@ function gh(args: readonly string[]): string {
  * 送出先のリポジトリ。
  *
  * @remarks
- * 送出と同じく `.git` の remote から導きます。**設定項目で宛先を持たない**のは、別の項目を
- * 置いた時点でリポジトリと無関係な先を読み書きできる形が生まれるためです。
+ * `gh` が解決したリポジトリの URL から導きます（{@link toRepoSlug}）。**設定項目で宛先を
+ * 持たない**のは、別の項目を置いた時点でリポジトリと無関係な先を読み書きできる形が生まれる
+ * ためです。
+ *
+ * @returns `owner/repo`
+ * @throws GitHub のリポジトリを導けないとき
  */
 function repoSlug(): string {
   const origin = gh(["repo", "view", "--json", "url", "-q", ".url"]);
@@ -93,8 +110,11 @@ function repoSlug(): string {
  * 所見の issue をすべて読む。
  *
  * @remarks
- * `gh search` は REST の検索枠（30/h）を消費します。`issue list` は GraphQL 側（5,000/h）
+ * `gh search` は REST の検索枠を消費します。`issue list` は GraphQL 側（5,000/h）
  * なので、期間の絞り込みは取得ではなく**こちらで**行います。
+ *
+ * @param slug - 読む先の `owner/repo`
+ * @returns `feedback` ラベルの issue。上限は {@link ISSUE_LIMIT} 件
  */
 function fetchIssues(slug: string): readonly RawIssue[] {
   return JSON.parse(
@@ -115,7 +135,12 @@ function fetchIssues(slug: string): readonly RawIssue[] {
   ) as RawIssue[];
 }
 
-/** モデルへ関心の分解を求める。呼べない・失敗した・時間切れなら空。 */
+/**
+ * モデルへ関心の分解を求める。呼べない・失敗した・時間切れなら空。
+ *
+ * @param targets - 畳む対象の所見
+ * @returns 分解された関心
+ */
 function consolidate(targets: readonly RollupSource[]): readonly Concern[] {
   try {
     const output = execFileSync(
@@ -139,7 +164,12 @@ function consolidate(targets: readonly RollupSource[]): readonly Concern[] {
   }
 }
 
-/** 畳んだ先の issue を作り、大元を閉じる。 */
+/**
+ * 畳んだ先の issue を作り、大元を閉じる。
+ *
+ * @param slug - 送出先の `owner/repo`
+ * @param concerns - 畳む関心
+ */
 function applyRollup(slug: string, concerns: readonly Concern[]): void {
   const created: { issue: number; sources: readonly number[] }[] = [];
 
@@ -187,6 +217,11 @@ function applyRollup(slug: string, concerns: readonly Concern[]): void {
   }
 }
 
+/**
+ * 期間内の所見を集計して報告し、指定があれば関心へ畳む。
+ *
+ * @throws 送出先を導けないとき、期間の指定が読めないとき
+ */
 function main(): void {
   const slug = repoSlug();
   const period = resolvePeriod(flag("from"), flag("to"), Math.floor(Date.now() / 1000));

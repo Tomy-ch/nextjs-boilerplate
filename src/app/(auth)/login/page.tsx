@@ -12,14 +12,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * 待たずに配れる殻を持たない画面として宣言する。
- *
- * @remarks
- * 見えるもの（戻された理由の案内と、復帰先を載せた送信）が両方とも `searchParams` で決まります。
- * 分けても殻に残るのはカードの見出しだけで、待機表示と入れ替わる回数が増えるだけです。
- *
- * **これは「まだ手を付けていない」印ではありません。** 分けたうえで得られるものが無いという
- * 判断であり、この画面の構造が変わらない限り外れません。
+ * 殻に載せるものが無いため、待たずに配れる殻を持たない画面として宣言する
+ * （`docs/spec/route/auth/login/page.function.md#what-it-receives`）。
  */
 export const instant = false;
 
@@ -27,11 +21,10 @@ export const instant = false;
  * ログイン。
  *
  * @remarks
- * 復帰先は URL から受け取るため、検索エンジンに拾わせません。同じ画面が復帰先の数だけ
- * 別 URL として索引され、そのどれもが単独では意味を持たないためです。
+ * 検索エンジンに拾わせません（`docs/spec/route/auth/login/page.function.md#search-indexing`）。
  *
  * `searchParams` は `readLoginNotice` / `toSafeReturnUrl` を通した検証済みの値だけを画面へ
- * 渡します。何を通すかはそれぞれの doc が持ちます。
+ * 渡します（`docs/spec/route/auth/login/page.function.md#what-it-receives`）。
  */
 export default async function LoginPage({
   searchParams,

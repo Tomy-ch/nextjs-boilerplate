@@ -11,13 +11,10 @@ import { AVATAR_SIZE, type AvatarSize } from "./avatar.definition";
  *
  * @remarks
  * 画像の読み込み結果に応じて `AvatarImage` と `AvatarFallback` を切り替えるため hydration が
- * 必要で、Server Component からは直接 render できない。読み込み状態を切り替えない単なる画像
- * 表示には `MediaImage` を使う。
+ * 必要な client island。読み込み状態を切り替えない単なる画像表示には `MediaImage` を使う。
  *
  * avatar そのものは識別の補助であり、誰を指すかは隣接する氏名などの文言が伝える。avatar だけで
  * 人物を特定させる設計にしない。
- *
- * @param props - Radix `Avatar.Root` の props。
  *
  * @see Storybook `Display/Avatar`
  */
@@ -55,8 +52,6 @@ function Avatar({
  *
  * 読み込みに失敗した場合や `src` が無い場合は描画されず、`AvatarFallback` が表示される。
  *
- * @param props - Radix `Avatar.Image` の props。
- *
  * @see Storybook `Display/Avatar`
  */
 function AvatarImage({ className, ...props }: ComponentProps<typeof AvatarPrimitive.Image>) {
@@ -77,8 +72,6 @@ function AvatarImage({ className, ...props }: ComponentProps<typeof AvatarPrimit
  * ちらつきを避けられる。
  *
  * 画像と重複して読み上げられないよう、`AvatarImage` の `alt` と同じ情報をここへ書かない。
- *
- * @param props - Radix `Avatar.Fallback` の props。
  *
  * @see Storybook `Display/Avatar`
  */
@@ -101,8 +94,6 @@ function AvatarFallback({ className, ...props }: ComponentProps<typeof AvatarPri
  * @remarks
  * 在席状態や種別など、ごく短い補助情報だけに使う。色や点だけでは意味が伝わらないため、状態を
  * 伝える必要がある場合は `sr-only` の文言を子に置くか、隣接する文言で補う。
- *
- * @param props - native `span` 属性。
  *
  * @see Storybook `Display/Avatar`
  */
@@ -129,8 +120,6 @@ function AvatarBadge({ className, ...props }: ComponentProps<"span">) {
  * 並べる人数が多い場合は、表示する数を呼び出し元が決めて `AvatarGroupCount` で残数を示す。
  * 何人ぶんを表示するかの判断はこの部品では持たない。
  *
- * @param props - native `div` 属性。
- *
  * @see Storybook `Display/Avatar`
  */
 function AvatarGroup({ className, ...props }: ComponentProps<"div">) {
@@ -151,8 +140,6 @@ function AvatarGroup({ className, ...props }: ComponentProps<"div">) {
  *
  * @remarks
  * 大きさは `AvatarGroup` 内の avatar の `size` に追従する。残数の計算と文言は呼び出し元が渡す。
- *
- * @param props - native `div` 属性。
  *
  * @see Storybook `Display/Avatar`
  */

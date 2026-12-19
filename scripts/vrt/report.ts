@@ -39,6 +39,8 @@ export const TABLE_LIMIT = 20;
  * 「差分なし」と読めてしまい、承認の範囲も空になります。
  *
  * @param json - Playwright の JSON レポート
+ * @returns 食い違った story。id、次にテーマの順
+ * @throws レポートが期待した形でないとき
  */
 export function collectFailures(json: string): Failure[] {
   const failures: Failure[] = [];
@@ -60,7 +62,12 @@ export function collectFailures(json: string): Failure[] {
   return failures.sort((a, b) => a.id.localeCompare(b.id) || a.theme.localeCompare(b.theme));
 }
 
-/** PR コメントへ載せる一覧表。 */
+/**
+ * PR コメントへ載せる一覧表を組む。
+ *
+ * @param failures - 食い違った story
+ * @returns Markdown の表。上限を超えた分は件数だけを添える
+ */
 export function formatTable(failures: Failure[]): string {
   if (failures.length === 0) return "差分はありません。";
 
@@ -86,12 +93,22 @@ export function formatTable(failures: Failure[]): string {
   return table.join("\n");
 }
 
-/** 撮り直す範囲として渡す story の id。テーマ違いは同じ id なので 1 件に畳む。 */
+/**
+ * 撮り直す範囲として渡す story の id を並べる。テーマ違いは同じ id なので 1 件に畳む。
+ *
+ * @param failures - 食い違った story
+ * @returns 重複を除いて並べた id のカンマ区切り
+ */
 export function formatStoryIDs(failures: Failure[]): string {
   return [...new Set(failures.map((failure) => failure.id))].sort().join(",");
 }
 
-// 注記から story の id を取る。注記が無いものは VRT の対象外なので飛ばす。
+/**
+ * 注記から story の id を取る。注記が無いものは VRT の対象外なので飛ばす。
+ *
+ * @param annotations - テストの注記
+ * @returns story の id。無ければ null
+ */
 function storyID(annotations: unknown): string | null {
   for (const annotation of asArray<JSONAnnotation>(annotations)) {
     if (annotation.type === STORY_ANNOTATION && typeof annotation.description === "string") {
@@ -102,7 +119,15 @@ function storyID(annotations: unknown): string | null {
   return null;
 }
 
-// 食い違った画素数はエラー本文にしか出ない。取れなくても報告は続ける（件数と id は分かる）。
+/**
+ * 食い違った画素数をエラー本文から取る。
+ *
+ * @remarks
+ * 画素数はエラー本文にしか出ない。取れなくても報告は続ける（件数と id は分かる）。
+ *
+ * @param results - テストの試行結果
+ * @returns 画素数。取れなければ null
+ */
 function diffPixels(results: unknown): number | null {
   for (const result of asArray<JSONResult>(results)) {
     for (const error of asArray<JSONError>(result.errors)) {
@@ -125,6 +150,9 @@ function diffPixels(results: unknown): number | null {
  *
  * **逆斜線を先に退避します。** 後に回すと、退避のために足した逆斜線まで対象になり、区切りの
  * 退避が打ち消されます。
+ *
+ * @param text - 升目へ入れる文字列
+ * @returns 逆斜線と区切りを退避し、改行を空白にした文字列
  */
 function cell(text: string): string {
   return text
@@ -133,6 +161,12 @@ function cell(text: string): string {
     .replace(/[\r\n]+/g, " ");
 }
 
+/**
+ * 画素数を表の升目の表記にする。
+ *
+ * @param pixels - 画素数。取れなかったときは null
+ * @returns 桁区切り付きの画素数。null なら `—`
+ */
 function formatPixels(pixels: number | null): string {
   return pixels === null ? "—" : `${pixels.toLocaleString("en-US")} px`;
 }

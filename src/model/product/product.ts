@@ -11,25 +11,14 @@ import type { CursorPage } from "../pagination";
  */
 export const productIdSchema = z.string().brand<"product">();
 
-/**
- * 商品を指す識別子。
- *
- * @remarks
- * 素の `string` を代入できない形にしてあります。商品・利用者・購入の識別子はいずれも UUID の
- * 文字列で、取り違えても型では止まらないためです。
- */
+/** 商品を指す識別子。 */
 export type ProductId = z.infer<typeof productIdSchema>;
 
 /**
  * 文字列を商品の識別子として確定させる。
  *
  * @remarks
- * **呼んでよいのは境界だけ**です。外から来た値を確定させる場所（`adapters` の検証の出口・
- * フォームの受け取り・route の動的セグメント）で 1 度だけ通し、内側では確定した型を持ち回ります。
- *
- * 実在するかは検査しません。識別子を知っているのはバックエンドであり、存在しない値は取得が
- * `not-found` として返します。
- * ここが担うのは、どの種類の識別子かを型に載せることだけです。
+ * 呼んでよいのは境界だけです（`src/model/README.md` の「Identifiers」）。
  *
  * @param value - 確定させる文字列
  * @returns 商品の識別子
@@ -55,13 +44,7 @@ export function isDiscontinued(product: Pick<Product, "discontinuedAt">): boolea
 
 const productCategoryIdSchema = z.string().brand<"productCategory">();
 
-/**
- * 商品の分類を指す識別子。
- *
- * @remarks
- * 状態の識別子と別の型にしてあります。どちらも UUID の文字列で、分類と状態を取り違えても素の
- * `string` では型が止めないためです。
- */
+/** 商品の分類を指す識別子。 */
 export type ProductCategoryId = z.infer<typeof productCategoryIdSchema>;
 
 /**

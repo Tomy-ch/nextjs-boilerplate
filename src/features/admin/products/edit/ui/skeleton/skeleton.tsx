@@ -8,10 +8,6 @@ const PLACEHOLDER_FIELDS = 4;
 /**
  * 観点の切り替え・入力欄の並び・送信を、実際と同じ高さで出す待機表示。
  *
- * @remarks
- * 一覧の待機表示を流用すると、表の行が並んでからフォームが現れることになり、何を待っているかが
- * 伝わりません。
- *
  * @see Storybook `Features/Admin/Products/Edit/Skeleton`
  */
 export const AdminProductEditSkeleton = withPartSpan(

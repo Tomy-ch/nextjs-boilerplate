@@ -18,8 +18,9 @@ export const NO_IMAGE_URL = "/no-image.svg";
  *
  * @param origin - 配信元の origin。呼び出し側が設定から供給する
  * @param imagePath - バックエンドが返したオブジェクトキー。未設定なら null
- * @returns 配信元の下に収まる URL。キーが無い・配信元そのものを指す・配信元の外を指す・URL として
+ * @returns 配信元の下に収まる URL。キーが無い・スラッシュだけ・配信元の外を指す・URL として
  *          解釈できない場合は null
+ * @throws {TypeError} origin が URL として解釈できないとき
  */
 export function mediaUrl(origin: string, imagePath: string | null): string | null {
   // 先頭の `/` を落とす。付いたままだと origin 直下の絶対パスとして扱われ、配信元がサブパスを

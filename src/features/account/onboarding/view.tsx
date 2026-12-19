@@ -40,20 +40,17 @@ export type OnboardingViewProps = {
  * 9 項目を段に分けて進め、送信は最後の段で 1 回だけ行う登録の器。
  *
  * @remarks
- * 初めての入力では一度に全項目を見せる理由が無く、進捗と行き来だけを `WizardForm` が持ちます。
+ * 進捗と行き来だけを `WizardForm` が持ちます。
  * **表示していない段も DOM に残る**ため、送信には全項目が載ります。
  *
  * 検証といつ誤りを見せるかは `useProfileFields`、住所の補完は住所の段が持ちます。
  *
- * **今の段が埋まるまで次へは進めません**（`blocked`）。誤りの文言を出す条件はこれとは別で、触れた
- * 項目からだけ出します。
+ * **今の段が埋まるまで次へは進めません**（`blocked`。判定は `steps.ts` の `isStepComplete`）。
  *
- * 鍵は mount のときに作り、応答が送信を確定させたら作り直します。結果が定まらないあいだは
- * 段を動けなくし、送った内容のまま送り直させます（理由は `model/idempotency-key.ts`）。
+ * 鍵は mount のときに作り、応答が送信を確定させたら作り直します（`model/idempotency-key.ts`、
+ * 画面の約束は `docs/spec/route/auth/onboarding/page.function.md#submission`）。
  *
  * パンくずを置きません。この画面に着いた利用者はまだどの画面にも入れず、戻れる祖先がありません。
- *
- * @param props - 選べる都道府県と、登録を終えた利用者を戻す先。
  */
 export function OnboardingView({ prefectures, returnUrl }: OnboardingViewProps) {
   const [state, formAction] = useActionState<ProfileFormState, FormData>(

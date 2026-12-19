@@ -92,13 +92,12 @@ describe("toEpochSec", () => {
   });
 
   it("時刻が無ければ undefined を返す", () => {
-    // 閉じていない issue の closedAt。契約が宣言する不在なので 0 へ倒さない。
+    // 閉じていない issue の closedAt。
     expect(toEpochSec(null)).toBeUndefined();
   });
 
   // ----- 異常系 -----
   it("読めない綴りを 0 や現在時刻へ倒さない", () => {
-    // 倒すと、読めなかった窓が期間の内側や外側として静かに数えられる。
     expect(toEpochSec("いつか")).toBeUndefined();
   });
 });

@@ -9,7 +9,6 @@ export type InputProps = ComponentProps<"input">;
  * 単一行の値を受け取る、native `input` の見た目を統一する基礎部品。
  *
  * @remarks
- * `type`、`name`、`value`、`defaultValue`、`required` などの native 属性はそのまま渡せる。
  * `<form action>` と組み合わせる場合は、送信する値を識別するため `name` を指定する。
  *
  * 入力項目の意味を利用者へ伝える `label`、説明文、検証エラーはこの部品の責務ではない。
@@ -20,7 +19,7 @@ export type InputProps = ComponentProps<"input">;
  * どちらからも利用できる。入力値を React state で制御するか、native form に委ねるかは
  * 呼び出し側が選ぶ。
  *
- * 枠線は `border` ではなく `input` を取る（[`components/README.md#boundary-lines`](../../../README.md#boundary-lines)）。
+ * 枠線の色は `border-border` ではなく `border-input` を使う（[`components/README.md#boundary-lines`](../../../README.md#boundary-lines)）。
  *
  * @example
  * ```tsx
@@ -35,7 +34,6 @@ export type InputProps = ComponentProps<"input">;
  * />
  * ```
  *
- * @param props - native `input` 属性。`className` は既定の見た目へ追加・上書きできる。
  * @see Storybook `Form/Input`
  */
 export function Input({ className, type, ...props }: InputProps) {

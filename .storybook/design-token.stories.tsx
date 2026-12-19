@@ -19,6 +19,9 @@ type Resolved = {
  * @remarks
  * 読むのは mount のときだけです。配色と系統が変わったときは画面ごと作り直します（story 側の
  * `key`）。effect の依存に配色を並べても、読む変数の一覧は変わらないため依存として成立しません。
+ *
+ * @param variables - 解決する CSS 変数名（`--` 付き）の一覧
+ * @returns 変数名から、宣言された値と色として解決した値への対応。mount 前は空
  */
 function useResolved(variables: readonly string[]): Record<string, Resolved> {
   const [values, setValues] = useState<Record<string, Resolved>>({});
@@ -73,6 +76,7 @@ function Section({ title, note, children }: { title: string; note: string; child
   );
 }
 
+/** 色 token の行を並べる。実行時に解決した値と、地に対する比を添える。 */
 function ColorRows({
   names,
   prefix,
@@ -118,6 +122,11 @@ function ColorRows({
   );
 }
 
+/**
+ * 表の見出し行。
+ *
+ * @param labels - 見出しセルの文言
+ */
 const HEAD = (labels: readonly string[]) => (
   <thead>
     <tr>
@@ -144,6 +153,7 @@ const WEIGHT_VARIABLES = SEMANTIC_TOKEN["font-weight"].map(
   (name) => `--semantic-font-weight-${name}`,
 );
 
+/** 現在の配色と系統で解決した token の全件表。 */
 function Catalog() {
   const ground = useResolved(GROUND_VARIABLES)["--semantic-color-background"]?.color ?? "";
   const fonts = useResolved(FONT_VARIABLES);
@@ -329,8 +339,7 @@ type Story = StoryObj<typeof meta>;
 /** 現在の配色と系統で解決された token の全件。 */
 export const Default: Story = {
   render: (_args, context) => (
-    // 配色と系統が変わったら作り直す。解決済みの値を読むのは mount のときだけなので、同じ木を
-    // 使い回すと切り替えても前の値が残る。
+    // 配色と系統が変わったら作り直す（値を読むのは mount のときだけ）。
     <Catalog key={`${String(context.globals.theme)}/${String(context.globals.surface)}`} />
   ),
 };

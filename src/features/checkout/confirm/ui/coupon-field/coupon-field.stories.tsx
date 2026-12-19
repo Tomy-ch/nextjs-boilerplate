@@ -5,8 +5,6 @@ import { PlaceOrderForm } from "../place-order-form/place-order-form";
 import { PlaceOrderStateProvider } from "../place-order-state/place-order-state";
 import { CouponField } from "./coupon-field";
 
-/** 画面が組み立てた鍵の代わり。カタログでは確定を実行しないため、値そのものに意味はない。 */
-
 const meta = {
   title: "Features/Checkout/Confirm/CouponField",
   component: CouponField,
@@ -25,7 +23,7 @@ const meta = {
   },
   args: { coupons: CART_COUPONS },
   decorators: [
-    // 選択は送信状態の器が持つ。確定の操作を並べ、選んだ値が送信に載ることも確かめられるようにする。
+    // 確定の操作を並べ、選んだ値が送信に載ることも確かめられるようにする。
     (Story, { args }) => (
       <PlaceOrderStateProvider coupons={args.coupons ?? null}>
         <div className="flex max-w-md flex-col gap-4">

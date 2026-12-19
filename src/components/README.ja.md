@@ -96,7 +96,7 @@ TSDoc が満たすべき条件は一つである。**呼び出し側が内部の
 | --- | --- |
 | 先頭の一行 | この component の責務。名前の言い換えではなく、何を引き受けるかを書く |
 | `@remarks` | 呼び出し側が知らないと誤用する制約。SSR / client island の境界、必須の a11y 属性、この component が**持たない**責務 |
-| `@param props` | 必須（規則は rules.md）。このレイヤーで足すのは、native 属性を透過するならその旨 |
+| `@param props` | 引数を `props` という名前で受けるときだけ書く。分割代入の引数には実装側に枠を持たせず、意味は `<Component>Props` のメンバーが持つ（rules.md）。書く場合にこのレイヤーで足すのは、native 属性を透過するならその旨 |
 | `@see` | Storybook の title。``@see Storybook `Action/Button` `` の形式で書く |
 
 `<Component>Props` 自体は対応する component へ `{@link}` を張り、値集合の定数は各値の使い分けを列挙する。
@@ -121,6 +121,7 @@ subcomponent が多い compound では、root の `@example` で組み合わせ�
 - `ring` を focus に使わない理由は二つある。**forced-colors モードでは UA が `box-shadow` を強制的に `none` にする**ため focus ring が完全に消えること、および **`ring-offset` の隙間は透明ではなく `ring-offset-color` で塗った帯**であり、その色と一致しない面の上では帯が露出することである
 - **同じ要素に `outline-none` を併記しない。** Tailwind v4 の `outline-none` は要素へ `--tw-outline-style: none` を立て、`focus-visible:outline-2` が出力する `outline-style: var(--tw-outline-style)` をそこで打ち消すため、focus ring が一切レンダリングされなくなる。デフォルトの outline を抑えたいだけなら `focus-visible` 側の指定だけで足りる
 - 面の focus を塗りで示す menu 項目（`dropdown-menu`、`context-menu`、`command`、`select-client` の item）は例外で、`outline-hidden` と `focus:bg-accent` の組み合わせを使う
+- **プログラムから focus を受けるだけの容器（`tabIndex={-1}`。内容が変わった後に focus を移す先の領域など）は輪を描かない（`outline-hidden`）。** 操作の直後に中身が目に見えて変わるため輪が足す情報が無く、pointer で操作した人には押した場所と無関係な枠が現れる。行き先は要素のアクセシブルな名前が伝える。Tab で届かない要素だけが対象である
 
 ### 文字の太さ
 

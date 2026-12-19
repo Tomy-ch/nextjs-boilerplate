@@ -94,7 +94,7 @@ const selectView = useCallback(
 ## 責務境界
 
 SSR first の選定では `×` に当たります。menu と dialog の開閉を browser 側で行うため hydration が
-必要で、Server Component からは直接 render できません。
+必要です。
 
 条件の中身を持ちません。絞り込み・並べ替えの値、保存先、URL との同期、`id` の発行はすべて
 呼び出し元が所有します。この component が扱うのは `id` と名前だけです。

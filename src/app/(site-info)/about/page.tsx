@@ -18,8 +18,7 @@ export const metadata: Metadata = {
  * このサイトについて。
  *
  * @remarks
- * 保護の対象にしません。何のためのサイトかと免責は、ログインする前に読めなければ意味を
- * 持ちません。
+ * 保護の対象にしません（`docs/spec/route/site-info/about/page.function.md#authorization`）。
  */
 export default function AboutPage() {
   return (

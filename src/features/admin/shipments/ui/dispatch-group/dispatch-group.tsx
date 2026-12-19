@@ -81,8 +81,6 @@ function shipmentSummary(shipped: number, refused: number): string {
  *
  * 何をどう見せるか（宛先の明示・1 件しかない便でまとめる操作を出さない・結果を便ごとに出す）は
  * [画面要件](../../../../../../docs/spec/route/admin/shipments/page.screen.md)。
- *
- * @param props - まとめて発送してよい組と、発送の送信先
  */
 export function DispatchGroupCard({ group, shipAction }: DispatchGroupCardProps) {
   const [state, formAction] = useActionState<ShipmentState, FormData>(

@@ -40,7 +40,8 @@ export type FileUploadProps = Omit<ComponentProps<"input">, "onSelect" | "type" 
    */
   triggerLabel?: string;
   /**
-   * 選択された内容を伝える。受け付けたものだけが渡る。
+   * 選択された内容を伝える。受け付けたものだけが渡り、全件が弾かれたときや選択が取り消されたときは
+   * 空配列で呼ぶ。
    */
   onSelect?: (files: File[]) => void;
   /**
@@ -118,8 +119,7 @@ function rejectionOf(
  *
  * @remarks
  * 送信前に形式と大きさを確かめ、受け付けた分だけを `onSelect` へ、弾いた分を理由つきで
- * `onReject` へ渡す。選択の保持と検証のために hydration が必要な client island であり、
- * Server Component からは直接 render できない。
+ * `onReject` へ渡す。選択の保持と検証のために hydration が必要な client island である。
  *
  * **drop は加速手段であり、唯一の経路にしない。** ドラッグは pointer を持つ環境でしか使えず、
  * touch にも keyboard にも効かない。領域全体が `input` の `label` なので、どこを押しても選択
@@ -140,6 +140,7 @@ function rejectionOf(
  * **preview・選択済みの削除は持たない。** ここで表示するのは受け付けたファイルの名前だけで、
  * それ以上の組み立ては上位の composition が担う。
  *
+ * `accept` と `multiple` は native の属性としてそのまま働き、検証にも使われる。
  * 落としたファイルも native form の送信にそのまま載る。
  * `multiple` を指定しない場合、複数を落としても先頭の 1 件だけを受け付ける。
  *
@@ -164,8 +165,6 @@ function rejectionOf(
  * </Field>
  * ```
  *
- * @param props - native `input` 属性から `type` / `value` / `onSelect` を除いたものに、上記を
- *   加えたもの。`accept` と `multiple` はそのまま native の属性として働き、検証にも使われる。
  * @see Storybook `Form/FileUpload`
  */
 export function FileUpload({
@@ -293,7 +292,6 @@ export function FileUpload({
         transfer.items.add(file);
       }
 
-      // 落としたファイルは選択ダイアログを通らないため、書き戻さないと native form の送信に載らない。
       input.files = transfer.files;
     },
     [applySelection, isBlocked],

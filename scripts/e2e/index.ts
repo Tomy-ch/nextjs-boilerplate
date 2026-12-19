@@ -28,6 +28,7 @@ import { decideTrigger } from "./trigger.js";
 const USAGE =
   "usage: e2e <comment <full.log> <report.json>|names|orphans|missing <report.json>|clear-screens|trigger <base ref>|serve-partner <host> <port>>";
 
+/** 副命令を読み、対応する処理へ渡す。 */
 function main(): void {
   const [command, file, port] = process.argv.slice(2);
 
@@ -73,7 +74,13 @@ function main(): void {
   }
 }
 
-/** 読み取りの口を、命令ごとに選ぶ。 */
+/**
+ * 読み取りの口を、命令ごとに選ぶ。
+ *
+ * @param command - `names` / `orphans` / `missing` のいずれか
+ * @param json - Playwright の JSON レポート
+ * @returns 標準出力へ書く文字列
+ */
 function pick(command: string, json: string): string {
   if (command === "names") return formatScreenNames(collectFailedScreens(json));
   if (command === "orphans") return orphanedBaselines(json, SCREEN_BASELINE_TAG).join("\n");
@@ -87,6 +94,8 @@ function pick(command: string, json: string): string {
  * @remarks
  * `kind` が `force` ならラベルが無くても回し、`skip` なら保護ブランチの実行に任せます。判定
  * そのものは [`trigger.ts`](trigger.ts) が持ちます。
+ *
+ * @param baseRef - 差分を取る base の ref
  */
 function trigger(baseRef: string): void {
   const numstat = spawnSync("git", numstatArgs([`${baseRef}...HEAD`]), { encoding: "utf8" });
@@ -113,8 +122,16 @@ function trigger(baseRef: string): void {
   console.error(`🔎 ${decision.kind}`);
 }
 
-// 落ちた画面の名前は、報告が読めなければ空にする。案内そのものは出したいので、ここで落とさない
-// —— 手元で開く節が消えるだけで、種別ごとの案内は残る。
+/**
+ * PR へ残す案内を組み立てて標準出力へ書く。
+ *
+ * @remarks
+ * 落ちた画面の名前は、報告が読めなければ空にする。案内そのものは出したいので、ここで落とさない
+ * —— 手元で開く節が消えるだけで、種別ごとの案内は残る。
+ *
+ * @param logFile - 3 つの段を通したログ
+ * @param reportFile - Playwright の JSON レポート
+ */
 function writeComment(logFile: string, reportFile: string): void {
   process.stdout.write(
     composeNotes({
@@ -126,6 +143,12 @@ function writeComment(logFile: string, reportFile: string): void {
   );
 }
 
+/**
+ * 報告から落ちた画面の名前を読む。
+ *
+ * @param reportFile - Playwright の JSON レポート
+ * @returns 画面名のカンマ区切り。読めなければ空文字
+ */
 function readScreenNames(reportFile: string): string {
   try {
     return formatScreenNames(collectFailedScreens(readFileSync(reportFile, "utf8")));
@@ -134,8 +157,13 @@ function readScreenNames(reportFile: string): string {
   }
 }
 
-// 撮り直しは stale なファイルを消さない（`baseline/lib/store.ts`）。画面を改名・削除すると旧名の
-// 画像が残り、対応の検査が孤児として落とす。全数のときだけ先に区画ごと消す。
+/**
+ * 画面の基準画像を置き場から区画ごと消す。
+ *
+ * @remarks
+ * 撮り直しは stale なファイルを消さない（`baseline/lib/store.ts`）。画面を改名・削除すると旧名の
+ * 画像が残り、対応の検査が孤児として落とす。全数のときだけ先に区画ごと消す。
+ */
 function clearScreens(): void {
   if (!existsSync(`${STORE_PATH}/.git`)) {
     fail(
@@ -147,6 +175,11 @@ function clearScreens(): void {
   console.log("🧹 画面の区画を消しました。撮り直しが書き直します。");
 }
 
+/**
+ * 理由を出して終了コード 1 で終わる。
+ *
+ * @param message - 標準エラーへ出す理由
+ */
 function fail(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(1);

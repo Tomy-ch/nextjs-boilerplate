@@ -12,16 +12,15 @@ import { cn } from "@/components/cn";
  *
  * touch のスワイプと trackpad の横スクロールは browser のスクロールとして最初から効く。pointer
  * だけで送る手段が要る場合は、slide の左右端へ `CarouselPrevious` / `CarouselNext` を重ねる。
- * この二つと `CarouselLink` だけが client island で、slide の中身は Server Component のまま
- * 出力される。掴んで引っ張る drag は client state を要するため持たない。
+ * この二つと `CarouselLink`・`CarouselThumbnails` だけが client island で、slide の中身は
+ * Server Component のまま出力される。掴んで引っ張る drag は client state を要するため持たない。
  *
  * `role="region"` と `aria-roledescription="carousel"` を付けて、順に閲覧する集合であることを
  * 支援技術へ伝える。`section` が region になるのは名前を持つときだけなので、役割は明示している。
  * **`aria-label` か `aria-labelledby` を必ず与える**。名前のない landmark へ入っても、何の領域なのか
  * 判らない。
  *
- * 自動送り・drag・無限ループは持たない。再生 timer や pointer の追跡を要し、送りの機構を client へ
- * 出すという切り分けを超えるためである。表示中の slide に追従する送り先の一覧が要る場合は
+ * 自動送り・drag・無限ループは持たない。表示中の slide に追従する送り先の一覧が要る場合は
  * `CarouselThumbnails` を使う。
  *
  * @example
@@ -44,8 +43,6 @@ import { cn } from "@/components/cn";
  * </Carousel>
  * ```
  *
- * @param props - native `section` 属性。`aria-label` または `aria-labelledby` は必須。
- *
  * @see Storybook `Container/Carousel`
  */
 export function Carousel({ className, ...props }: ComponentProps<"section">) {
@@ -67,8 +64,7 @@ export function Carousel({ className, ...props }: ComponentProps<"section">) {
  * `scroll-snap-type` で slide の先頭へ吸着するため、途中で止まった中途半端な位置が残らない。
  * 送り幅は slide 側の `basis-*` が決め、この領域は幅を持たない。
  *
- * スクロールできる領域は keyboard だけで操作する利用者も到達できる必要があるため、`tabIndex` を
- * `0` にしている。focus した状態の矢印キー送りは browser が担う。slide の中身が focus 可能な要素
+ * `tabIndex` は `0` で、外すと keyboard だけでは到達できなくなる。focus した状態の矢印キー送りは browser が担う。slide の中身が focus 可能な要素
  * だけで構成される場合は `tabIndex={-1}` を渡して外す。
  *
  * スクロールは親へ連鎖させない。横送りの端に達したあと画面全体が動くと、どちらを操作しているのか
@@ -77,8 +73,6 @@ export function Carousel({ className, ...props }: ComponentProps<"section">) {
  * **`scroll-behavior: smooth` を与えない。** 滑らかな送りを指定した領域では、Chromium が fragment
  * 遷移でのスクロールを行わない。`CarouselPrevious` / `CarouselNext` / `CarouselLink` は hydration
  * 前を fragment 遷移で凌ぐため、指定すると hydration が済むまで何も動かなくなる。
- *
- * @param props - native `div` 属性。
  *
  * @see Storybook `Container/Carousel`
  */
@@ -118,8 +112,6 @@ export function CarouselContent({ className, ...props }: ComponentProps<"div">) 
  * （`MediaImage` など）より前に置くと、その中身に覆われて押せない。段階値を持ち出さずに済むよう、
  * 重なりは順序で決める。
  *
- * @param props - native `div` 属性。`aria-label` は必須。
- *
  * @see Storybook `Container/Carousel`
  */
 export function CarouselItem({ className, ...props }: ComponentProps<"div">) {
@@ -144,8 +136,6 @@ export function CarouselItem({ className, ...props }: ComponentProps<"div">) {
  *
  * 何の送りかを示す `aria-label` を必ず与える。同じ画面に carousel が複数あるとき、link の集合が
  * どちらのものか名前でしか区別できない。
- *
- * @param props - native `ul` 属性。`aria-label` は必須。
  *
  * @see Storybook `Container/Carousel`
  */

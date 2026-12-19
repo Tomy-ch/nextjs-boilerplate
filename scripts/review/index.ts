@@ -79,6 +79,7 @@ type Options = {
   readonly port: number;
 };
 
+/** 引数を読み、作業ツリーとサーバを用意して、開ける先を案内する。 */
 async function main(): Promise<void> {
   if (process.argv[2] === "clean") {
     clean(repositoryRoot());
@@ -101,6 +102,7 @@ async function main(): Promise<void> {
   const reportServer = artifact === null ? null : serve(artifact, options.port + 1);
 
   const app = start(tree, options);
+  /** 立てたサーバを止める。 */
   const stop = (): void => {
     app.kill("SIGTERM");
     reportServer?.close();
@@ -125,7 +127,13 @@ async function main(): Promise<void> {
   console.log("\n見終わったら Ctrl-C で止めてください。");
 }
 
-/** 見る対象ごとの開ける先。組み立ての判断は {@link storyLinks} / {@link screenLinks} が持つ。 */
+/**
+ * 見る対象ごとの開ける先。組み立ての判断は {@link storyLinks} / {@link screenLinks} が持つ。
+ *
+ * @param options - 読み取った引数
+ * @param baseURL - 立てたサーバの場所
+ * @returns 開ける先
+ */
 function linksFor(options: Options, baseURL: string): ReviewLink[] {
   return options.kind === "vrt"
     ? storyLinks(baseURL, options.only)
@@ -138,6 +146,10 @@ function linksFor(options: Options, baseURL: string): ReviewLink[] {
  * @remarks
  * 参照を切り離して置きます。同じブランチは手元の別の作業ツリーが既に持っていることが多く、
  * ブランチとして持たせると `git worktree add` がそこで断られます。
+ *
+ * @param root - リポジトリルートの絶対パス
+ * @param tree - 作業ツリーの絶対パス
+ * @param branch - 見る対象のブランチ
  */
 function prepareWorktree(root: string, tree: string, branch: string): void {
   const ref = `refs/remotes/origin/${branch}`;
@@ -170,6 +182,8 @@ function prepareWorktree(root: string, tree: string, branch: string): void {
  * ブランチを見ようとしたときの `git worktree add` がそこで断られます。
  *
  * 消すのは接頭辞が一致するものだけです（{@link reviewWorktrees}）。
+ *
+ * @param root - リポジトリルートの絶対パス
  */
 function clean(root: string): void {
   const listed = spawnSync("git", ["worktree", "list", "--porcelain"], {
@@ -189,7 +203,11 @@ function clean(root: string): void {
   console.log(`🧹 見直し用の作業ツリーを ${trees.length} 件片付けました。`);
 }
 
-/** 作業ツリーへ依存を入れる。lockfile どおりに入れるので、ブランチの依存がそのまま再現される。 */
+/**
+ * 作業ツリーへ依存を入れる。lockfile どおりに入れるので、ブランチの依存がそのまま再現される。
+ *
+ * @param tree - 作業ツリーの絶対パス
+ */
 function install(tree: string): void {
   const result = spawnSync("pnpm", ["install", "--frozen-lockfile", "--ignore-scripts"], {
     cwd: tree,
@@ -207,6 +225,11 @@ function install(tree: string): void {
  * @remarks
  * 落とせなくても続けます。artifact は保存期間を過ぎれば消えますが、そのときに見たいのは
  * 「いまのブランチがどう描くか」で、それはサーバさえ立てば見られます。
+ *
+ * @param tree - 作業ツリーの絶対パス
+ * @param kind - 見る対象
+ * @param run - 成果物を引く実行
+ * @returns 落とした先。落とせなければ null
  */
 function download(tree: string, kind: Kind, run: string): string | null {
   const into = path.join(tree, ARTIFACT_DIR);
@@ -236,12 +259,22 @@ function download(tree: string, kind: Kind, run: string): string | null {
  *
  * @remarks
  * 待ち受けを {@link LOOPBACK_HOST} へ絞ります。宛先を省くと全インターフェースで待ち受けるためです。
+ *
+ * @param root - 配る一式の置き場
+ * @param port - 待ち受けるポート
+ * @returns 立てたサーバ
  */
 function serve(root: string, port: number): Server {
   return createStaticServer(root).listen(port, LOOPBACK_HOST);
 }
 
-/** 見る対象のサーバを立てる。story は Storybook、画面は本番ビルドを起動する。 */
+/**
+ * 見る対象のサーバを立てる。story は Storybook、画面は本番ビルドを起動する。
+ *
+ * @param tree - 作業ツリーの絶対パス
+ * @param options - 読み取った引数
+ * @returns 起動したサーバのプロセス
+ */
 function start(tree: string, options: Options): ReturnType<typeof spawn> {
   if (options.kind === "vrt") {
     return spawn(
@@ -288,6 +321,7 @@ function start(tree: string, options: Options): ReturnType<typeof spawn> {
  *
  * @param port - 使おうとしているポート
  * @param knob - 空いている番号を渡す make の変数
+ * @throws どれかのループバックで何かが応答するとき
  */
 async function assertPortFree(port: number, knob: string): Promise<void> {
   for (const host of LOOPBACK) {
@@ -315,7 +349,13 @@ async function assertPortFree(port: number, knob: string): Promise<void> {
   });
 }
 
-/** その宛先で何かが応答するか。届かなければ空きとして読む。 */
+/**
+ * その宛先で何かが応答するか。届かなければ空きとして読む。
+ *
+ * @param host - 繋ぐ宛先
+ * @param port - 繋ぐポート
+ * @returns 繋がれば true
+ */
 function answers(host: string, port: number): Promise<boolean> {
   return new Promise((resolve) => {
     const socket = connect({ host, port });
@@ -337,6 +377,9 @@ function answers(host: string, port: number): Promise<boolean> {
  * **打ち切りは実時間で測ります。**試行の回数で数えると、1 回の待ちが要求の上限まで伸びる状態
  * （待ち受けてはいるが最初のバンドルを終えていない Storybook など）で、名乗った上限の何倍も
  * 待ってから「上限で返りませんでした」と報告することになります。
+ *
+ * @param baseURL - 待つサーバの場所
+ * @param app - 起動したサーバのプロセス
  */
 async function waitForBoot(baseURL: string, app: ReturnType<typeof spawn>): Promise<void> {
   const deadline = Date.now() + BOOT_TIMEOUT * 1_000;
@@ -359,6 +402,12 @@ async function waitForBoot(baseURL: string, app: ReturnType<typeof spawn>): Prom
   fail(`サーバが ${BOOT_TIMEOUT} 秒で応答を返しませんでした。`);
 }
 
+/**
+ * 引数を読み、見る対象とブランチ・範囲・実行・ポートを取り出す。
+ *
+ * @param argv - 副命令以降の引数
+ * @returns 読み取った引数
+ */
 function parseOptions(argv: string[]): Options {
   const [kind, ...rest] = argv;
 
@@ -380,7 +429,12 @@ function parseOptions(argv: string[]): Options {
   };
 }
 
-/** 並びの読み取りは共通の判定が持つ。読めない並びはこの入口の案内へ翻訳する。 */
+/**
+ * 並びの読み取りは共通の判定が持つ。読めない並びはこの入口の案内へ翻訳する。
+ *
+ * @param rest - 見る対象を除いた引数
+ * @returns 名前から値への対応
+ */
 function readFlags(rest: readonly string[]): Map<string, string> {
   try {
     return parseFlags(rest);
@@ -389,6 +443,11 @@ function readFlags(rest: readonly string[]): Map<string, string> {
   }
 }
 
+/**
+ * リポジトリルートの絶対パス。
+ *
+ * @returns `git rev-parse --show-toplevel` の答え
+ */
 function repositoryRoot(): string {
   const result = spawnSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" });
 
@@ -397,12 +456,24 @@ function repositoryRoot(): string {
   return result.stdout.trim();
 }
 
+/**
+ * git を実行し、失敗したら理由を出して止める。
+ *
+ * @param cwd - 実行する場所
+ * @param args - git へ渡す引数
+ * @param message - 失敗したときに出す理由
+ */
 function git(cwd: string, args: string[], message: string): void {
   const result = spawnSync("git", args, { cwd, stdio: "inherit" });
 
   if (result.status !== 0) fail(message);
 }
 
+/**
+ * 理由を出して終了コード 1 で終わる。
+ *
+ * @param message - 標準エラーへ出す理由
+ */
 function fail(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(1);

@@ -96,8 +96,8 @@ function readStringField(source: Record<string, unknown>, key: string): string |
 /**
  * recharts が渡す payload から、対応する系列の定義を取り出す。
  *
- * payload は recharts の内部形なので、形を確かめてから読む。`key` の指す値が payload 側に
- * 文字列としてあればそれを定義名に使い、無ければ `key` 自体を定義名として扱う。
+ * `key` の指す値が payload 直下、無ければ `payload.payload` に文字列としてあればそれを定義名に使い、
+ * 無ければ `key` 自体を定義名として扱う。
  *
  * @param config - 系列ごとの定義。
  * @param payload - recharts が渡す payload。
@@ -139,9 +139,8 @@ function formatTooltipValue(value: TooltipValueType): string {
  * `ChartContainer` が内部で描画するため、通常は直接指定しない。`config` の色は開発者が書く定数で
  * あることを前提に、そのまま stylesheet へ載せる。利用者入力や API 応答を色として渡さない。
  *
- * @param props - 変数を適用する対象と、配る色。
- * @param props.id - 変数を適用する `data-chart` の値。
- * @param props.config - 系列ごとの色定義。
+ * `id` は変数を適用する `data-chart` の値、`config` は系列ごとの色定義。
+ *
  * @see Storybook `Display/Chart`
  */
 export function ChartStyle({ id, config }: { id: string; config: ChartConfig }) {
@@ -172,8 +171,8 @@ export function ChartStyle({ id, config }: { id: string; config: ChartConfig }) 
  * 系列定義と描画領域を与える chart の root。
  *
  * @remarks
- * recharts が描画に DOM の実寸を必要とするため hydration が必要で、Server Component からは直接
- * render できない。データの取得と集計は持たないため、描画に必要な形へ整えた配列を呼び出し元が渡す。
+ * recharts が描画に DOM の実寸を必要とするため hydration が必要な client island。データの取得と
+ * 集計は持たないため、描画に必要な形へ整えた配列を呼び出し元が渡す。
  *
  * chart は形と色で情報を伝えるため、それだけでは読み取れない利用者がいる。同じ内容へ到達できる
  * 数値表や要約を必ず併置し、chart を唯一の伝達手段にしない。
@@ -190,7 +189,6 @@ export function ChartStyle({ id, config }: { id: string; config: ChartConfig }) 
  * </ChartContainer>
  * ```
  *
- * @param props - native `div` 属性と、以下の表示用 props。
  * @see Storybook `Display/Chart`
  */
 export function ChartContainer({
@@ -254,7 +252,6 @@ export const ChartTooltip = RechartsPrimitive.Tooltip;
  * keyboard 利用者には到達できない。ここでしか読めない情報を置かず、同じ内容へ到達できる表や
  * 要約を feature 側に用意する。
  *
- * @param props - recharts `Tooltip` の props と native `div` 属性に、以下を加えたもの。
  * @see Storybook `Display/Chart`
  */
 export function ChartTooltipContent({
@@ -425,7 +422,6 @@ export const ChartLegend = RechartsPrimitive.Legend;
  * @remarks
  * `ChartContainer` の配下でのみ使える。色だけで系列を区別させないため、表示名は必ず添える。
  *
- * @param props - native `div` 属性と recharts の凡例 props に、以下を加えたもの。
  * @see Storybook `Display/Chart`
  */
 export function ChartLegendContent({

@@ -49,12 +49,9 @@ function DiscardSubmit() {
  * いま持っている session と、それを捨てる操作。
  *
  * @remarks
- * Access Token は出しません。**ブラウザから観測できない**ことが session をこの形にしている理由
- * そのもので、確かめる画面のために出すと、その性質を自分で壊すことになります。
+ * Access Token は出しません（[画面要件](../../../../../docs/spec/route/dev/session/page.screen.md)）。
  *
  * 捨てたあとは画面に留まります。結果は同じ画面が出し直すこの表示に現れます。
- *
- * @param props - {@link CurrentSessionProps}。
  */
 export function CurrentSession({ session, action }: CurrentSessionProps) {
   const [state, formAction] = useActionState<DiscardSessionFormState, FormData>(

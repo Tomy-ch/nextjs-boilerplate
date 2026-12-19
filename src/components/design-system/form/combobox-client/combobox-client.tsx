@@ -90,8 +90,7 @@ export type ComboboxClientProps = {
  * 入力語で候補を絞り込みながら 1 件を選ぶ client island。
  *
  * @remarks
- * `Popover` と `Command` を合成した実装パターンであり、shadcn CLI の単独部品ではない。選択値は
- * hidden input として持つため、native form へそのまま載る。
+ * 選択値は hidden input として持つため、native form へそのまま載る。
  *
  * 候補が少なく静的なら `SelectNative` を優先する。この component を選ぶのは、候補が多く**入力で
  * 絞り込む**必要がある場合に限る。絞り込みの必要がないのに使うと、選ぶまでに入力という手数が
@@ -102,7 +101,7 @@ export type ComboboxClientProps = {
  * 選択中の候補が `options` から外れると trigger は placeholder に戻るため、`options` を差し替える
  * 呼び出し元は選択中の候補を残す。
  *
- * hydration が必要で、Server Component からは直接 render できない。
+ * hydration が必要である。
  *
  * trigger は選択状態によって文言が変わるため、`aria-label` か `aria-labelledby` で**アクセシブルな
  * 名前を必ず与える**。絞り込み入力の名前は `Command` の `label` として渡している。
@@ -111,7 +110,6 @@ export type ComboboxClientProps = {
  * `required` を付けても browser は検証しない。必須であることの表示は `Field`、実際の強制は
  * Server Action や server 側の検証で行う。
  *
- * @param props - 表示用 props。native 属性は透過しない。
  * @see Storybook `Form/ComboboxClient`
  */
 export function ComboboxClient({
@@ -161,8 +159,6 @@ export function ComboboxClient({
       <Popover onOpenChange={setOpen} open={open}>
         <PopoverTrigger asChild>
           <Button
-            // 絞り込み入力が `Command` の中で `role="combobox"` として公開されるため、ここには付けない。
-            // 二重になると `aria-controls` の関連付けも競合する。開閉は Radix が `aria-expanded` に反映する。
             aria-describedby={ariaDescribedBy}
             aria-invalid={ariaInvalid}
             aria-label={
@@ -230,11 +226,6 @@ type ComboboxClientItemProps = {
 
 /**
  * 候補 1 つ分の項目。
- *
- * @remarks
- * `CommandItem` の value は送信値で表示文言と異なるため、絞り込みは label を keywords として渡します。
- *
- * @param props - 候補と、選ばれているか・選ばれたときの通知。
  */
 function ComboboxClientItem({ onChoose, option, selected }: ComboboxClientItemProps) {
   const choose = useCallback(() => onChoose(option), [onChoose, option]);

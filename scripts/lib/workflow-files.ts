@@ -41,6 +41,7 @@ const JOBS_KEY = "jobs";
  *
  * @param dir - リポジトリルート相対のディレクトリ
  * @param names - そのディレクトリに実在するファイル名
+ * @returns リポジトリルート相対のパス。名前順
  */
 export function selectWorkflowFiles(dir: string, names: readonly string[]): string[] {
   return names
@@ -56,6 +57,9 @@ export function selectWorkflowFiles(dir: string, names: readonly string[]): stri
  * ディレクトリが無ければ空を返します。ワークフローを 1 つも持たないリポジトリはあり得るため、
  * 「無い」は読み取りの失敗ではありません。**0 件を検査不成立と見るかどうかは呼び出し側の
  * 判断**で、ここは事実だけを返します。
+ *
+ * @param root - リポジトリルート
+ * @returns ワークフロー定義のパス。名前順
  */
 export function listWorkflowFiles(root: string): string[] {
   const dir = path.join(root, WORKFLOW_DIR);
@@ -69,7 +73,10 @@ export function listWorkflowFiles(root: string): string[] {
 /**
  * ワークフロー定義を YAML として読む。
  *
+ * @param file - 報告に出すパス
+ * @param source - ワークフロー定義の本文
  * @param lineCounter - 指摘をソースの行へ写し戻す呼び出し側だけが渡す
+ * @returns 読んだ YAML の文書
  * @throws YAML として読めないとき
  */
 export function parseWorkflowDocument(
@@ -92,6 +99,9 @@ export function parseWorkflowDocument(
  * ルートも一緒に返すのは、`jobs:` の外に置かれた宣言まで走査する呼び出し側が、絞り込み済みの
  * 型を得るために同じ検査をもう一度書かずに済むようにするためです。
  *
+ * @param file - 報告に出すパス
+ * @param doc - 読んだワークフロー定義
+ * @returns ルートと `jobs:` のマッピング
  * @throws ワークフローがマッピングでない、または `jobs:` がマッピングとして読めないとき
  */
 export function readWorkflowMaps(file: string, doc: Document): { root: YAMLMap; jobs: YAMLMap } {
@@ -111,7 +121,9 @@ export function readWorkflowMaps(file: string, doc: Document): { root: YAMLMap; 
 /**
  * `jobs:` のキーを job の ID として読む。
  *
+ * @param file - 報告に出すパス
  * @param key - `jobs:` のマッピングが持つ 1 組のキー側ノード
+ * @returns job の ID
  * @throws キーが文字列として読めないとき
  */
 export function readJobId(file: string, key: unknown): string {

@@ -10,8 +10,7 @@ type InitializeLoggerOptions = Parameters<typeof createLogger>[0];
  *
  * @remarks
  * **モジュール変数では届きません。** Next は起動境界と RSC を別のモジュールグラフとして組むため、
- * このファイルは 1 プロセスの中で 2 回インスタンス化されます（`process.pid` は同じで、モジュール
- * ごとの識別子だけが異なることを実測で確認しています）。起動境界で生成した logger をモジュール
+ * このファイルは 1 プロセスの中で 2 回インスタンス化されます。起動境界で生成した logger をモジュール
  * 変数に置くと、server component から呼ぶ {@link getLogger} は未初期化のまま投げます。realm は
  * 共有されているので、両方から見える場所として registered symbol を使います。
  */

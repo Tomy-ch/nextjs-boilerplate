@@ -29,6 +29,7 @@ export const DEFAULT_SITE_TREE_LAYOUT: SiteTreeLayout = {
  * Storybook は任意です。先に `pnpm build-storybook` を走らせていなければ `/storybook/` を
  * 作らず、portal 自体は問題なく動きます。
  *
+ * @param layout - 写す元と組み立て先の位置
  * @returns Storybook を含めたかどうか
  */
 /* istanbul ignore next -- 既定の配置はリポジトリの実パスを指し、呼ぶと `dist` を作り直す。

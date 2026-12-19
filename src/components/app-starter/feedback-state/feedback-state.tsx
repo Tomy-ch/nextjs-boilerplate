@@ -39,8 +39,7 @@ const feedbackStateIcon: Record<Exclude<FeedbackStateKind, "loading">, IconCompo
  * />
  * ```
  *
- * @param props - 表示する状態と利用者に伝える文言。
- * @see Storybook `View State/Feedback State`
+ * @see Storybook `View State/FeedbackState`
  */
 export function FeedbackState({ kind, title, description }: FeedbackStateProps) {
   const role = kind === FEEDBACK_STATE_KIND.ERROR ? "alert" : "status";
@@ -62,11 +61,7 @@ export function FeedbackState({ kind, title, description }: FeedbackStateProps) 
   );
 }
 
-/**
- * 画面状態に対応するアイコン。
- *
- * @param props - 表示用 props。
- */
+/** 画面状態に対応するアイコン。 */
 function FeedbackStateIcon({ kind }: { kind: Exclude<FeedbackStateKind, "loading"> }) {
   const Icon = feedbackStateIcon[kind];
 

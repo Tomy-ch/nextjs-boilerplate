@@ -60,8 +60,8 @@ function brokenIn(files: readonly string[]) {
   );
 }
 
-// リポジトリ全体を走査するため、既定の 5 秒では足りない。全量を並列で回すと取り合いでさらに伸び、
-// 走査の遅さがそのまま赤になる（`docs/testing-conventions.md#gates-that-scan-the-whole-repository`）。
+// リポジトリ全体を走査するため、既定の 5 秒では足りない
+// （`docs/testing-conventions.md#gates-that-scan-the-whole-repository`）。
 const TIMEOUT_MS = 300_000;
 
 /**

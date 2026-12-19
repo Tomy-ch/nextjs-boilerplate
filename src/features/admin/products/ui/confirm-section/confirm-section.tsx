@@ -12,8 +12,7 @@ export type ProductConfirmSectionProps = ProductConfirmDetailsProps;
  *
  * @remarks
  * 静的に import すると、**書いた HTML を検査する仕組み一式（`model/rich-text` の parser と
- * sanitizer）が商品フォームの最初の読み込みに乗ります**。同梱サンプルの実測で gzip 66.7 KB
- * （自動では検証されない目安）。
+ * sanitizer）が商品フォームの最初の読み込みに乗ります**。
  *
  * `wizard-form.tsx` は入力値を form へ残すため全段を `hidden` で DOM に保持しており、この段も
  * 他の段を入力している間から読み込みが始まります。
@@ -31,8 +30,7 @@ const ProductConfirmDetails = dynamic(
  *
  * @remarks
  * 中身は [`confirm-details.tsx`](confirm-details.tsx) が持ちます。ここが持つのは**いつ読むか**
- * だけで、分けてあるのは、器（`../../new/view.tsx`）が段の構成を持つ場所であり、そこへ読み込みの
- * 都合を混ぜないためです。
+ * だけです。
  *
  * @param props - {@link ProductConfirmDetailsProps} と同じ。
  */

@@ -39,7 +39,7 @@
 
 ## 責務境界
 
-SSR first の選定では `◎` の例外に当たります。デフォルトは URL で切り替える `TabsNative` であり、URL に載せたくない即時切替が必要な場合にこちらを選びます。hydration が必要で、Server Component からは直接 render できません。パネルの内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `TabsClientContent` の `children` として渡します。
+SSR first の選定では `◎` の例外に当たります。デフォルトは URL で切り替える `TabsNative` であり、URL に載せたくない即時切替が必要な場合にこちらを選びます。hydration が必要です。パネルの内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `TabsClientContent` の `children` として渡します。
 
 `value` を渡すと制御 component、`defaultValue` を渡すと非制御 component として動きます。各 tab とパネルは `value` の一致で対応づけられます。取得、業務判断、選択の永続化は持ちません。
 

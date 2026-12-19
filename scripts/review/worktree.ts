@@ -21,6 +21,8 @@ const UNSAFE = /[^A-Za-z0-9._-]+/g;
  * 作業ツリーは 1 つで済みます。
  *
  * @param branch - ブランチ名
+ * @returns 1 階層のディレクトリ名
+ * @throws 畳んだ結果が空になるとき
  */
 export function reviewSlug(branch: string): string {
   const slug = branch.replace(UNSAFE, "-").replace(/^-+|-+$/g, "");
@@ -37,6 +39,7 @@ export function reviewSlug(branch: string): string {
  *
  * @param kind - 見る対象（`vrt` / `e2e`）
  * @param branch - ブランチ名
+ * @returns リポジトリルートからの相対パス
  */
 export function worktreePath(kind: string, branch: string): string {
   return `${REVIEW_ROOT}/${kind}/${reviewSlug(branch)}`;
@@ -51,6 +54,7 @@ export function worktreePath(kind: string, branch: string): string {
  *
  * @param porcelain - `git worktree list --porcelain` の出力
  * @param root - リポジトリルートの絶対パス
+ * @returns 見直しで生やした作業ツリーの絶対パス
  */
 export function reviewWorktrees(porcelain: string, root: string): string[] {
   const prefix = `${root}/${REVIEW_ROOT}/`;
@@ -71,6 +75,7 @@ export function reviewWorktrees(porcelain: string, root: string): string[] {
  *
  * @param label - 弾いたときに出す入力の名前
  * @param value - 渡そうとしている値
+ * @throws 空か `-` で始まるとき
  */
 export function assertPlainArgument(label: string, value: string): void {
   if (value === "" || value.startsWith("-")) {
@@ -85,6 +90,8 @@ export function assertPlainArgument(label: string, value: string): void {
  * 順序は受け取ったままにします。CI の報告が並べた順で見られるようにするためです。
  *
  * @param value - カンマ区切りの文字列
+ * @returns 重複を除いた項目
+ * @throws 項目が 1 つも無いとき
  */
 export function parseOnly(value: string): string[] {
   const items = value
