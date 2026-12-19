@@ -93,7 +93,8 @@ const noUserScopedInCachedModule: Rule.RuleModule = {
       ImportDeclaration(node) {
         if (
           isTypeOnly(node, "importKind") ||
-          (node.specifiers.length > 0 && node.specifiers.every((specifier) => isTypeOnly(specifier, "importKind")))
+          (node.specifiers.length > 0 &&
+            node.specifiers.every((specifier) => isTypeOnly(specifier, "importKind")))
         ) {
           return;
         }

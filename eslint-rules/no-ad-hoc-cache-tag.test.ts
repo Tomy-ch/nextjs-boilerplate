@@ -111,7 +111,9 @@ describe("noAdHocCacheTag", () => {
       },
     ];
     const verify = (filename: string) =>
-      linter.verify('cacheTag("resources");', config, { filename }).map(({ messageId }) => messageId);
+      linter
+        .verify('cacheTag("resources");', config, { filename })
+        .map(({ messageId }) => messageId);
 
     expect(verify(IN_ADAPTERS)).toEqual([]);
     expect(verify(OUTSIDE_ADAPTERS)).toEqual(["outsideAdapters"]);
