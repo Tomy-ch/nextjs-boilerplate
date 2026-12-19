@@ -86,7 +86,7 @@ export const componentLayerSchema = z.enum([
  * 層と目的から、component ディレクトリのリポジトリ相対パスを組み立てる。
  *
  * @remarks
- * `design-system` だけが目的別の中間ディレクトリを持つ。他の二つは {@link COMPONENT_LAYER} の
+ * `design-system` だけが目的別の中間ディレクトリを持つ。他の層は {@link COMPONENT_LAYER} の
  * とおり目的で割らないため、直下へ並べる。
  *
  * @param layer - component を置く層。
