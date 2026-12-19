@@ -21,7 +21,9 @@ function totalOf(page: unknown): number {
   const total = fieldOf(fieldOf(page, "paging"), "total");
 
   if (typeof total !== "number") {
-    throw new Error("所見の検索結果が paging.total を持たず、全件を取れたかを確かめられません。");
+    throw new TypeError(
+      "所見の検索結果が paging.total を持たず、全件を取れたかを確かめられません。",
+    );
   }
 
   return total;
