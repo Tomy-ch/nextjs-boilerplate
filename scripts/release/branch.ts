@@ -33,7 +33,7 @@ export function isReleaseBranchPrefix(value: string): value is ReleaseBranchPref
  */
 export const NO_LATEST_TAG_STEPS: readonly ReleaseStep[] = [
   logStep("❌ 最新のリリースタグを取得できませんでした。初期タグ作成が必要です。"),
-  logStep("➡️ 先に make release-tag などで初期タグを作成してから再実行してください。"),
+  logStep("➡️ 先に初期タグ(v0.0.0)を作成してから再実行してください。"),
 ];
 
 /** ブランチを切って既定ブランチを張り替えるまでの手順。 */

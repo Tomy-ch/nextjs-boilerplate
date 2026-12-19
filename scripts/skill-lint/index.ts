@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { isMirror } from "../lib/mirror.js";
+import { isOutsideRoot } from "../lib/path-containment.js";
 
 import {
   eachLineOutsideFence,
@@ -652,8 +653,8 @@ function linkPathExists(target: string, fromDir: string): boolean {
   const abs = target.startsWith("/")
     ? path.join(REPO_ROOT, target)
     : path.resolve(REPO_ROOT, fromDir, target);
+  if (isOutsideRoot(REPO_ROOT, abs)) return false;
   const rel = path.relative(REPO_ROOT, abs);
-  if (rel.startsWith("..")) return false;
   if (isExcludedPrefix(rel)) return false;
   // 実行時の生成先（`PATH_ROOT_DENY`）は実在を問わない。
   const separatorAt = rel.indexOf(path.sep);

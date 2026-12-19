@@ -42,8 +42,8 @@ const stagingDirectoryPath = resolve(
   COMPONENT_LAYER.DESIGN_SYSTEM,
 );
 const ARGUMENT_SEPARATOR = "--";
-const DRY_RUN_OPTION = "--dry-run";
-const VIEW_OPTION = "--view";
+/** shadcn CLI が書き込みをせずに終わる、検査だけのオプション。 */
+const INSPECTION_OPTIONS = ["--dry-run", "--diff", "--view"] as const;
 const PATH_OPTION = "--path";
 const SHORT_PATH_OPTION = "-p";
 const OVERWRITE_OPTION = "--overwrite";
@@ -411,27 +411,19 @@ type PackagedLocation = { name: string; as: CatalogHeading; layer: ComponentLaye
  *
  * @remarks
  * 依存部品の置き場は名前から決まらない。取り込み時に指定した層と見出しで決まり、あとから
- * 動かすこともあるため、実体を探して答える。見つからなければ未取り込みである。
+ * 動かすこともあるため、{@link COMPONENT_LAYER} の全層から実体を探して答える。見つからなければ
+ * 未取り込みである。
  *
  * @param component - 探す部品名。
  * @returns 見つかった置き場。未取り込みなら `undefined`。
  */
 async function locatePackaged(component: string): Promise<PackagedLocation | undefined> {
-  const candidates: PackagedLocation[] = [];
-  for (const as of Object.values(CATALOG_HEADING)) {
-    candidates.push({ name: component, as, layer: COMPONENT_LAYER.DESIGN_SYSTEM });
-  }
-  // design-system 以外は目的で割らないため、見出しはパスに現れない
-  candidates.push({
-    name: component,
-    as: CATALOG_HEADING.DISPLAY,
-    layer: COMPONENT_LAYER.PATTERNS,
-  });
-  candidates.push({
-    name: component,
-    as: CATALOG_HEADING.DISPLAY,
-    layer: COMPONENT_LAYER.APP_STARTER,
-  });
+  // design-system 以外は目的で割らないため、見出しはパスに現れない。代わりに置く値は何でもよい
+  const candidates = Object.values(COMPONENT_LAYER).flatMap((layer): PackagedLocation[] =>
+    layer === COMPONENT_LAYER.DESIGN_SYSTEM
+      ? Object.values(CATALOG_HEADING).map((as) => ({ name: component, as, layer }))
+      : [{ name: component, as: CATALOG_HEADING.DISPLAY, layer }],
+  );
   const found = await Promise.all(
     candidates.map((c) => exists(componentDestinationPath(c.name, c.as, c.layer))),
   );
@@ -640,25 +632,19 @@ async function loadShadcnCliVersion(): Promise<string> {
 }
 
 /**
- * shadcn CLI へ渡す引数が `--dry-run` を含むか。
+ * shadcn CLI へ渡す引数が、ファイルを書かずに終わる検査だけの実行を指すか。
+ *
+ * @remarks
+ * shadcn CLI は `--dry-run` / `--diff` / `--view` のどれかが付くとファイルを書かずに終わるため、
+ * 上書き確認・生成物の移動・manifest の更新はすべて要らない。
  *
  * @param arguments_ - shadcn CLI へそのまま渡す引数。
- * @returns 含んでいれば真。
- */
-function isDryRun(arguments_: string[]): boolean {
-  return arguments_.some(
-    (argument) => argument === DRY_RUN_OPTION || argument.startsWith(`${DRY_RUN_OPTION}=`),
-  );
-}
-
-/**
- * shadcn CLI が生成物を書き出さない呼び出し（`--dry-run` / `--view`）か。
- *
- * @param arguments_ - shadcn CLI へそのまま渡す引数。
- * @returns 生成物を書き出さない呼び出しなら真。
+ * @returns 検査だけの実行なら真。
  */
 function isInspectionOnly(arguments_: string[]): boolean {
-  return isDryRun(arguments_) || arguments_.some((argument) => argument === VIEW_OPTION);
+  return arguments_.some((argument) =>
+    INSPECTION_OPTIONS.some((option) => argument === option || argument.startsWith(`${option}=`)),
+  );
 }
 
 /**
@@ -733,7 +719,7 @@ function validateInvocation(
  * shadcn add を走らせ、生成物を component ディレクトリへ移して来歴を manifest へ記録する。
  *
  * @remarks
- * `--dry-run` / `--view` のときは何も書かず、manifest も更新しない。
+ * `--dry-run` / `--diff` / `--view` のときは何も書かず、manifest も更新しない。
  *
  * @param arguments_ - `pnpm add:ui` へ渡された引数。
  * @throws 呼び出しが不正なとき、実体が既に在るのに `--overwrite` が無いとき、shadcn CLI が失敗したとき。

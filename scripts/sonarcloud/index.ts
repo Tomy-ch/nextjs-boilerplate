@@ -5,7 +5,7 @@
 //   task      scanner が残した report-task.txt を読み、後段が使う値を GitHub の出力へ書く
 //   wait      解析が終わるのを待ち、その解析の id を出力へ書く
 //   gate      品質ゲートを取り、判定を出力へ、落ちた条件を Markdown へ書く
-//   issues    未解決の所見を取り、応答をそのまま置く
+//   issues    未解決の所見を全ページ取り、1 つの応答へまとめて置く
 //   sarif     所見を SARIF へ直す
 //   summary   ゲートと所見から PR へ貼る本文を組み、件数を出力へ書く
 //
@@ -17,6 +17,7 @@ import { errorMessage } from "../lib/error-message.js";
 import { formatOutputLines } from "../lib/github-output.js";
 import { nextPollOutcome, type PollOutcome, readCeTask } from "./analysis.js";
 import { ceTaskUrl, issuesSearchUrl, qualityGateUrl } from "./endpoints.js";
+import { issuePageCount, mergeIssuePages } from "./issue-pages.js";
 import { readGateStatus, renderFailingConditions } from "./quality-gate.js";
 import { toSarif } from "./sarif.js";
 import { countResults, renderSummary } from "./summary.js";
@@ -150,15 +151,21 @@ async function readQualityGate(): Promise<void> {
   writeOutput([`status=${readGateStatus(payload)}`]);
 }
 
-/** 未解決の所見を取る。PR の解析なら PR へ絞る。 */
+/** 未解決の所見を全ページ取る。PR の解析なら PR へ絞る。 */
 async function fetchIssues(): Promise<void> {
-  const url = issuesSearchUrl(
-    required("SERVER_URL"),
-    required("PROJECT_KEY"),
-    process.env["PR_NUMBER"],
+  const serverUrl = required("SERVER_URL");
+  const projectKey = required("PROJECT_KEY");
+  const token = required("SONAR_TOKEN");
+  const pullRequest = process.env["PR_NUMBER"];
+
+  const firstPage = await getJson(issuesSearchUrl(serverUrl, projectKey, pullRequest, 1), token);
+  const restPages = await Promise.all(
+    Array.from({ length: issuePageCount(firstPage) - 1 }, (_, index) =>
+      getJson(issuesSearchUrl(serverUrl, projectKey, pullRequest, index + 2), token),
+    ),
   );
 
-  writeFileSync(ISSUES_JSON, await getText(url, required("SONAR_TOKEN")));
+  writeFileSync(ISSUES_JSON, `${JSON.stringify(mergeIssuePages([firstPage, ...restPages]))}\n`);
 }
 
 /** 所見を code scanning が取り込める形へ直す。 */

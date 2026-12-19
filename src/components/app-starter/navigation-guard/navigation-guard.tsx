@@ -64,6 +64,9 @@ function findAnchor(path: readonly EventTarget[]): HTMLAnchorElement | undefined
 /**
  * 同一 origin かつ現在地と異なる遷移先だけを、確認の対象にする。
  *
+ * @remarks
+ * 現在地との比較に hash は含めない。hash だけが違う link はページ内の移動で、この画面を離れない。
+ *
  * @param anchor - 遷移の起点になる link。
  * @returns 確認の対象にする遷移先。対象外なら `undefined`。
  */
@@ -72,10 +75,10 @@ function resolveGuardedHref(anchor: HTMLAnchorElement): string | undefined {
   if (anchor.origin !== window.location.origin) return undefined;
   if (anchor.hasAttribute("download")) return undefined;
 
-  const href = `${anchor.pathname}${anchor.search}${anchor.hash}`;
+  const target = `${anchor.pathname}${anchor.search}`;
   const current = `${window.location.pathname}${window.location.search}`;
 
-  return href === current ? undefined : href;
+  return target === current ? undefined : `${target}${anchor.hash}`;
 }
 
 /**
@@ -88,7 +91,7 @@ function resolveGuardedHref(anchor: HTMLAnchorElement): string | undefined {
  * 抑止できるのは **配下の link による遷移** だけである。次のものは対象外にしている。
  *
  * - 別 origin への link、`target` 指定、`download` — 画面を離れる意図が明示されている
- * - 現在地と同じ URL — 遷移が起きない
+ * - 現在地と同じ URL（hash だけが違うものを含む） — 遷移が起きない
  * - 修飾キーつきの click や中クリック — 別タブで開く操作であり、この画面は離れない
  *
  * **browser の戻る / 進むは抑止しない。** App Router は client 側の遷移を止める API を持たず、

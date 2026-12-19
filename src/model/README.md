@@ -194,9 +194,10 @@ lacking the role). Rewrite them to the routes you protect.
 | Default locale and time zone | `ja-JP` / `Asia/Tokyo` | `DEFAULT_LOCALE` / `DEFAULT_TIME_ZONE` in `locale.ts` |
 | Currency used as the basis for storage and display | `USD` | `BASE_CURRENCY` in `money.ts` |
 
-**What is enumerated is the protected side, not the public side.** Prefixes cannot be nested, and `/` cannot be used
-(it would match every path, the login route itself would become protected, and navigation would loop). The reason is held by
-the doc comment of `ROUTE_POLICIES`.
+**What is enumerated is the protected side, not the public side.** Prefixes cannot be nested; the reason is held by the
+doc comment of `ROUTE_POLICIES`. A prefix matches the path itself and the paths below it at a `/` boundary
+(`allowedRolesFor`), so `/` alone does not mean "every path": it matches only the top page, and a declaration meant to
+protect the whole site would leave every other path public. `/` is therefore not declared (`authz.test.ts` checks this).
 
 The two files in `generated/` are generated artifacts from `tokens/` and are not fixed by hand ([`tokens/README.md`](../../tokens/README.md#what-to-change-when-adopting)).
 

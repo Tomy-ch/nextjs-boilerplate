@@ -283,12 +283,38 @@ describe("addShadcnComponents", () => {
     expect(fileSystem.writeFile).not.toHaveBeenCalled();
   });
 
-  it("--view では生成物の移動・manifest 更新を行わない", async () => {
+  it.each([
+    "--view",
+    "--view=src/components/design-system/button.tsx",
+    "--diff",
+    "--diff=src/components/design-system/button.tsx",
+  ])("%s では生成物の移動・manifest 更新を行わない", async (option) => {
     childProcess.spawn.mockImplementation(() => completeChild(0));
 
-    await addShadcnComponents(["button", "--as=action", "--", "--view"]);
+    await addShadcnComponents(["button", "--as=action", "--", option]);
 
+    expect(childProcess.spawn).toHaveBeenCalledOnce();
     expect(fileSystem.rename).not.toHaveBeenCalled();
+    expect(fileSystem.writeFile).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "--dry-run",
+    "--view",
+    "--view=src/components/design-system/button.tsx",
+    "--diff",
+    "--diff=src/components/design-system/button.tsx",
+  ])("既存部品でも %s なら --overwrite なしで shadcn add へ渡す", async (option) => {
+    fileSystem.access.mockResolvedValue(undefined);
+    childProcess.spawn.mockImplementation(() => completeChild(0));
+
+    await addShadcnComponents(["button", "--as=action", "--", option]);
+
+    expect(childProcess.spawn).toHaveBeenCalledWith(
+      "pnpm",
+      ["exec", "shadcn", "add", "button", option],
+      expect.objectContaining({ stdio: "inherit" }),
+    );
     expect(fileSystem.writeFile).not.toHaveBeenCalled();
   });
 
@@ -380,6 +406,25 @@ describe("addShadcnComponents", () => {
         'import { Input } from "../input/input";',
         'import { cn } from "@/components/cn";',
       ].join("\n"),
+    );
+  });
+
+  it("shell 層にだけある依存も package 済みとして生成物を削除し、import を実体へ向け直す", async () => {
+    childProcess.spawn.mockImplementation(() => completeChild(0));
+    fileSystem.readdir.mockResolvedValue(generatedFiles("button.tsx"));
+    fileSystem.access.mockImplementation(existingPaths("shell/button/button.tsx"));
+    fileSystem.readFile.mockImplementation(
+      readFileByPath('import { Button } from "@/components/design-system/button";'),
+    );
+
+    await addShadcnComponents(["input-group", "--as=form", "--", "--yes"]);
+
+    expect(fileSystem.unlink).toHaveBeenCalledWith(
+      expect.stringContaining("src/components/design-system/button.tsx"),
+    );
+    expect(fileSystem.writeFile).toHaveBeenCalledWith(
+      expect.stringContaining("src/components/design-system/form/input-group/input-group.tsx"),
+      'import { Button } from "../../../shell/button/button";',
     );
   });
 

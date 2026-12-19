@@ -51,6 +51,8 @@ describe("noUserScopedInCachedModule", () => {
           code: `"use cache";\nimport { toSearchParams } from "${UNCLASSIFIED}";`,
           filename: FILENAME,
         },
+        // 指定子を持たない副作用だけの import も、分類を宣言していなければ通す。
+        { code: `"use cache";\nimport "${UNCLASSIFIED}";`, filename: FILENAME },
         // 依存パッケージ。このリポジトリのソースではないので解決しない。
         { code: '"use cache";\nimport { z } from "zod";', filename: FILENAME },
         // 実体の無い相対 import。解決できないものは判定材料を持たない。
@@ -65,6 +67,22 @@ describe("noUserScopedInCachedModule", () => {
       valid: [
         {
           code: `"use cache";\nimport { fetchOidcEndpoints } from "${PUBLIC_VIA_FACTORY}";`,
+          filename: FILENAME,
+        },
+      ],
+      invalid: [],
+    });
+  });
+
+  it("型だけの import を通す", () => {
+    ruleTester.run("no-user-scoped-in-cached-module", noUserScopedInCachedModule, {
+      valid: [
+        {
+          code: `"use cache";\nimport type { PublicHttpClient } from "${USER_SCOPED}";`,
+          filename: FILENAME,
+        },
+        {
+          code: `"use cache";\nimport { type PublicHttpClient } from "${USER_SCOPED}";`,
           filename: FILENAME,
         },
       ],
@@ -98,6 +116,19 @@ describe("noUserScopedInCachedModule", () => {
       invalid: [
         {
           code: `"use cache";\nimport { getSessionResolver } from "${REACHES_USER_SCOPED}";`,
+          filename: FILENAME,
+          errors: [{ messageId: "noUserScopedInCachedModule" }],
+        },
+      ],
+    });
+  });
+
+  it("値を 1 つでも取り込む import は、型と並べても落とす", () => {
+    ruleTester.run("no-user-scoped-in-cached-module", noUserScopedInCachedModule, {
+      valid: [],
+      invalid: [
+        {
+          code: `"use cache";\nimport { createHttpClient, type PublicHttpClient } from "${USER_SCOPED}";`,
           filename: FILENAME,
           errors: [{ messageId: "noUserScopedInCachedModule" }],
         },

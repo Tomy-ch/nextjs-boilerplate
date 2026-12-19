@@ -134,7 +134,10 @@ export type StreamSubscription = {
 };
 
 /** 発券の中継が返す形。 */
-const connectionPayload = z.object({ url: z.string(), expiresAt: z.string() });
+const connectionPayload = z.object({
+  url: z.string(),
+  expiresAt: z.iso.datetime({ offset: true }),
+});
 
 /**
  * 同一オリジンの中継から発券を受け取る。生の ticket はこの URL の中にしか現れない。

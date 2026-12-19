@@ -23,7 +23,12 @@ import { getSignalEndpoint, OtelSignal } from "@/observability/initialize.server
  */
 export const MAX_TRACE_EXPORT_BYTES = 128 * 1024;
 
-/** 1 回の送信に許す resource の数。ブラウザ 1 つが名乗る resource は 1 つである。 */
+/**
+ * 1 回の送信に許す `resourceSpans` の数。
+ *
+ * @remarks
+ * 上限は受け手が決めた値で、`docs/design/observability.md#the-relay-endpoints` が持ちます。
+ */
 const MAX_RESOURCE_SPANS = 4;
 
 const attribute = z.looseObject({ key: z.string(), value: z.unknown().optional() });
