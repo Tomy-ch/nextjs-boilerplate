@@ -50,7 +50,7 @@ const noAdHocCacheTag: Rule.RuleModule = {
   },
   create(context) {
     const kernel = resolve(context.cwd, TAGGING_KERNEL) + sep;
-    const inTaggingKernel = resolve(context.filename).startsWith(kernel);
+    const inTaggingKernel = resolve(context.cwd, context.filename).startsWith(kernel);
 
     return {
       CallExpression(node) {

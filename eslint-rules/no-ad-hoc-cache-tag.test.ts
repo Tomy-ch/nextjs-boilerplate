@@ -1,8 +1,8 @@
 import { resolve } from "node:path";
 
-import { RuleTester } from "eslint";
+import { Linter, RuleTester } from "eslint";
 import tseslint from "typescript-eslint";
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import noAdHocCacheTag from "./no-ad-hoc-cache-tag";
 
@@ -97,6 +97,24 @@ describe("noAdHocCacheTag", () => {
       valid: [{ code: 'cacheTag("resources");', filename: resolve(IN_ADAPTERS) }],
       invalid: [],
     });
+  });
+
+  it("相対で渡された場所を、プロセスの cwd ではなく ESLint の cwd から判定する", () => {
+    // RuleTester は cwd を指定できないので、cwd を受け取る Linter を直接使う。
+    const linter = new Linter({ cwd: resolve("/virtual-root") });
+    const config: Linter.Config[] = [
+      {
+        files: ["**/*.ts"],
+        languageOptions: { parser: tseslint.parser },
+        plugins: { "project-rules": { rules: { "no-ad-hoc-cache-tag": noAdHocCacheTag } } },
+        rules: { "project-rules/no-ad-hoc-cache-tag": "error" },
+      },
+    ];
+    const verify = (filename: string) =>
+      linter.verify('cacheTag("resources");', config, { filename }).map(({ messageId }) => messageId);
+
+    expect(verify(IN_ADAPTERS)).toEqual([]);
+    expect(verify(OUTSIDE_ADAPTERS)).toEqual(["outsideAdapters"]);
   });
 
   it("呼び出しの名前が式で決まる形は見ない", () => {
