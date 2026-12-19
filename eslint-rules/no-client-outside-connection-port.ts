@@ -3,7 +3,7 @@ import { relative, resolve } from "node:path";
 import type { Rule } from "eslint";
 
 import { CONNECTION_PORTS, HTTP_CLIENT_FACTORY } from "../architecture";
-import { resolveModule } from "./module-resolution";
+import { isTypeOnly, resolveModule } from "./module-resolution";
 import { isTest } from "./test-file";
 
 /**
@@ -41,19 +41,6 @@ function isFactory(specifier: unknown, filename: string, cwd: string): boolean {
     typeof specifier === "string" &&
     resolveModule(specifier, filename, cwd) === resolve(cwd, HTTP_CLIENT_FACTORY)
   );
-}
-
-/**
- * 型だけを運ぶ宣言か。
- *
- * `importKind` / `exportKind` は TypeScript の構文木にしか無く、ESLint の型（estree）は持たない。
- *
- * @param node - import / export の宣言か、その指定子
- * @param kind - 見るプロパティ
- * @returns 型だけなら true
- */
-function isTypeOnly(node: object, kind: "importKind" | "exportKind"): boolean {
-  return Reflect.get(node, kind) === "type";
 }
 
 /**

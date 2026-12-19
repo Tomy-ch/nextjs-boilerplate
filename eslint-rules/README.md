@@ -29,7 +29,7 @@ A state where only one side exists is a decision cut off from its enforcement.
 | [`no-internal-anchor`](no-internal-anchor.ts) | A raw `<a href="/...">` for an internal link. It loses client navigation and prefetch |
 | [`no-markup-outside-ui-layers`](no-markup-outside-ui-layers.ts) | DOM markup outside the layers where UI may live (`UI_KERNELS` in [`architecture.ts`](../architecture.ts)). Only host elements (lowercase-initial) are checked; Provider composition and fragments pass even as JSX. The finding is about placement, not elements, so one report per file. Tests are out of scope |
 | [`no-raw-font-weight`](no-raw-font-weight.ts) | Direct weight specification (`font-medium` etc.). Weights the typeface does not have are rounded and do not read as emphasis ([0026](../docs/adr/0026-styling-system.md); the convention is `src/components/README.md`, Font Weight). `font-normal` is a reset and out of scope. Excluding tests and stories is owned by `ignores` in `eslint.config.ts` |
-| [`no-user-scoped-in-cached-module`](no-user-scoped-in-cached-module.ts) | Importing a user-scoped fetch endpoint from a module holding a server-persisted cache (`use cache`) (stage 2 of [0056](../docs/adr/0056-data-classification-cache-boundary.md)). The check is per module, reading the spelling declarations of the import target and one level beyond. A kernel that builds clients one level beyond (`HTTP_CLIENT_FACTORY` in [`architecture.ts`](../architecture.ts)) is not counted (that the spelling remains is watched by `scripts/scope-spelling.gate.test.ts`) |
+| [`no-user-scoped-in-cached-module`](no-user-scoped-in-cached-module.ts) | Importing a user-scoped fetch endpoint from a module holding a server-persisted cache (`use cache`) (stage 2 of [0056](../docs/adr/0056-data-classification-cache-boundary.md)). The check is per module, reading the spelling declarations of the import target and one level beyond. Type-only imports pass at both levels — types vanish at runtime and carry no value into the cache — while an import that pulls even one value is counted. A kernel that builds clients one level beyond (`HTTP_CLIENT_FACTORY` in [`architecture.ts`](../architecture.ts)) is not counted (that the spelling remains is watched by `scripts/scope-spelling.gate.test.ts`) |
 
 ## Lines the rules share
 
@@ -141,12 +141,14 @@ server side and the client side.
 - **A relative spelling is resolved from the file that wrote it.** When reading one level beyond, pass the
   first level's real file as `filename`. Resolving from the linted file makes the relative imports one level
   beyond unreachable.
-- **ESLint does not provide a syntax tree for files that are not lint targets**, so `moduleSpecifiers(source)`
-  picks up spellings with `typescript`'s lexical analysis (`ts.preProcessFile`). It picks up static
-  `import` / `export … from`, side-effect-only `import "…"` and dynamic `import("…")`, and not spellings
+- **ESLint does not provide a syntax tree for files that are not lint targets**, so
+  `moduleSpecifiers(source, fileName)` parses the source with `typescript` (`ts.createSourceFile`) and
+  picks up the spellings a module loads at runtime: static `import` / `export … from`, side-effect-only
+  `import "…"` and dynamic `import("…")`. Type-only imports and re-exports (`import type`, or every
+  specifier marked `type`) are not picked up, since types vanish at runtime; neither are spellings
   inside comments or strings.
 - `importKind` / `exportKind` (type-only import / export) exist only in TypeScript's syntax tree, not in
-  ESLint's types (estree). Read them with `Reflect.get`.
+  ESLint's types (estree). `isTypeOnly(node, kind)` in the same module reads them with `Reflect.get`.
 - When judging by the kind of binding (an imported endpoint, or a parameter of the enclosing function),
   walk `upper` from `context.sourceCode.getScope(node)` to find the variable and look at `defs[].type`
   (`ImportBinding` / `Parameter`). The endpoint being passed is imported at module top level while the
