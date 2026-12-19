@@ -7,7 +7,12 @@
  * （`generateMetadata` のストリーミング）、`<head>` だけを見ると取りこぼします。
  */
 
-/** `<loc>` の中身を XML の実体から戻す。sitemap が持つのは URL なので、この 5 つで足りる。 */
+/**
+ * sitemap の `<loc>` に使われる XML の定義済み実体を文字へ戻す。
+ *
+ * @param value - `<loc>` 要素に含まれる文字列。
+ * @returns 実体参照を展開した文字列。
+ */
 function unescapeXml(value: string): string {
   return value
     .replaceAll("&lt;", "<")
@@ -21,6 +26,7 @@ function unescapeXml(value: string): string {
  * sitemap が挙げる URL を、書かれた順に返す。
  *
  * @param xml - `sitemap.xml` の本文
+ * @returns `<loc>` に列挙された URL。
  */
 export function listSitemapLocations(xml: string): string[] {
   return [...xml.matchAll(/(?<=<loc>)[^<]*(?=<\/loc>)/g)].map((match) => unescapeXml(match[0]));
@@ -33,6 +39,9 @@ export function listSitemapLocations(xml: string): string[] {
  * 読む相手は React が直列化した HTML で、属性は常に `name="value"` の綴りで出ます。値は `"` で
  * 囲まれるので、`"` で切った偶数番目の末尾が `name=` になります。正規表現で名前を拾わないのは、
  * `+` の照合が後戻りを持ち、長いタグで所要時間が伸びるためです。
+ *
+ * @param tag - 配信された HTML の開始タグ。
+ * @returns 小文字の属性名から値への対応表。
  */
 function attributesOf(tag: string): Map<string, string> {
   const attributes = new Map<string, string>();
@@ -46,7 +55,6 @@ function attributesOf(tag: string): Map<string, string> {
       continue;
     }
 
-    // `=` の手前で、区切り（空白か `<`）より後ろが名前。区切りが無ければ全体
     const name = before.slice(0, -1).replace(/^.*[\s<]/s, "");
 
     attributes.set(name.toLowerCase(), value);
@@ -55,20 +63,31 @@ function attributesOf(tag: string): Map<string, string> {
   return attributes;
 }
 
-/** 文書中の `<link>` を、属性の並びで返す。 */
+/**
+ * 文書中の `<link>` 要素の属性を読む。
+ *
+ * @param html - 画面の本文。
+ * @returns 出現順の属性表。
+ */
 function listLinks(html: string): Map<string, string>[] {
   return [...html.matchAll(/<link\b[^>]*>/g)].map((match) => attributesOf(match[0]));
 }
 
-/** 文書中の `<meta>` を、属性の並びで返す。 */
+/**
+ * 文書中の `<meta>` 要素の属性を読む。
+ *
+ * @param html - 画面の本文。
+ * @returns 出現順の属性表。
+ */
 function listMetas(html: string): Map<string, string>[] {
   return [...html.matchAll(/<meta\b[^>]*>/g)].map((match) => attributesOf(match[0]));
 }
 
 /**
- * 文書が名乗る正規 URL。無ければ null。
+ * 文書が名乗る正規 URL を読む。
  *
  * @param html - 画面の本文
+ * @returns canonical の href。値がなければ null。
  */
 export function findCanonicalHref(html: string): string | null {
   const canonical = listLinks(html).find((link) => link.get("rel") === "canonical");
@@ -77,10 +96,11 @@ export function findCanonicalHref(html: string): string | null {
 }
 
 /**
- * 文書が名乗る Open Graph の値。無ければ null。
+ * 文書が名乗る Open Graph の値を読む。
  *
  * @param html - 画面の本文
  * @param property - `og:image` のような property 名
+ * @returns 指定された property の content。値がなければ null。
  */
 export function findOpenGraphContent(html: string, property: string): string | null {
   const meta = listMetas(html).find((entry) => entry.get("property") === property);
@@ -89,21 +109,22 @@ export function findOpenGraphContent(html: string, property: string): string | n
 }
 
 /**
- * 文書が名乗る OG 画像の URL。無ければ null。
+ * 文書が名乗る OG 画像の URL を読む。
  *
  * @param html - 画面の本文
+ * @returns `og:image` の content。値がなければ null。
  */
 export function findOpenGraphImage(html: string): string | null {
   return findOpenGraphContent(html, "og:image");
 }
 
-/** アイコンとして読まれる `rel`。 */
 const ICON_RELS: ReadonlySet<string> = new Set(["icon", "apple-touch-icon"]);
 
 /**
- * 文書が名乗るアイコンの URL を、書かれた順に返す。
+ * 文書が名乗るアイコンの URL を読む。
  *
  * @param html - 画面の本文
+ * @returns アイコンの href の一覧。出現順で、空の値は含まない。
  */
 export function listIconHrefs(html: string): string[] {
   return listLinks(html)
@@ -113,9 +134,10 @@ export function listIconHrefs(html: string): string[] {
 }
 
 /**
- * 文書が索引を断っているか（`<meta name="robots">` に `noindex` を含むか）。
+ * 文書が索引を断っているかを判定する。
  *
  * @param html - 画面の本文
+ * @returns robots の meta 要素の content に `noindex` が含まれる場合は true。
  */
 export function isNoindex(html: string): boolean {
   return listMetas(html).some(
@@ -132,12 +154,12 @@ export function isNoindex(html: string): boolean {
  * 2 つの URL が同じ場所を指すか。
  *
  * @remarks
- * 綴りではなく解決した形で比べます。sitemap は root を `https://a.test/` と書き、Next.js の
- * canonical は `metadataBase` に `/` を足した結果を `https://a.test` と出すため、文字列では
- * 一致しません。
+ * 公開面の URL の比較条件は e2e/README.md の「Public surface」を参照。
  *
  * @param left - 比べる URL
  * @param right - 比べる URL
+ * @returns 解決した URL が等しい場合は true。
+ * @throws いずれかの引数を URL として解決できない場合。
  */
 export function isSameLocation(left: string, right: string): boolean {
   return new URL(left).href === new URL(right).href;
@@ -148,6 +170,7 @@ export function isSameLocation(left: string, right: string): boolean {
  *
  * @param text - `robots.txt` の本文
  * @param field - `Disallow` / `Allow` / `Sitemap` など。綴りの大小は区別しない
+ * @returns 指定した field の値。出現順に返す。
  */
 export function listRobotsDirectives(text: string, field: string): string[] {
   const wanted = field.toLowerCase();

@@ -55,7 +55,6 @@ const surfaces: Surface[] = [
   },
 ];
 
-/** 読み込むパスに応じて token SSOT を返す。 */
 const fileOf = (path: string) => {
   if (path.endsWith("primitives.json")) return primitives;
 
@@ -64,7 +63,6 @@ const fileOf = (path: string) => {
   return tokensOf[key as keyof typeof tokensOf];
 };
 
-/** 読み込むパスに応じて、SSOT と一致する生成物または SSOT そのものを返す。 */
 const generatedOf = (path: string): string => {
   if (path.endsWith(".css")) {
     return generateTokensCss(primitives, surfaces);
@@ -76,7 +74,6 @@ const generatedOf = (path: string): string => {
   return JSON.stringify(fileOf(path));
 };
 
-/** `tokens/themes` の走査に、系統 2 つと配色 2 つを返す。系統は既定でない側を先に返す。 */
 const listSurfaces = (surfaceNames: readonly string[], schemeNames: readonly string[]) => {
   readdir.mockImplementation(async (_path: string, options?: unknown) =>
     options === undefined
@@ -88,6 +85,7 @@ const listSurfaces = (surfaceNames: readonly string[], schemeNames: readonly str
 beforeEach(() => {
   mkdir.mockResolvedValue(undefined);
   writeFile.mockResolvedValue(undefined);
+  // 走査順のままでは既定の系統と配色が先頭にならない順序を返す。
   listSurfaces(["admin", "user"], ["dark", "light"]);
   readFile.mockImplementation(async (path: string) => JSON.stringify(fileOf(path)));
 });
@@ -279,7 +277,7 @@ describe("generateOrCheckTokens", () => {
 
     await generateOrCheckTokens(false);
 
-    // 読んだのは primitives と配色 2 枚だけ。resolve するかどうかでは、混入を読んでいても判らない
+    // 余分なファイルを読み捨てても生成は成功するため、読み取り回数も確かめる。
     expect(readFile.mock.calls.map((call) => String(call[0]))).toHaveLength(3);
     expect(String(writeFile.mock.calls[0]?.[1])).not.toContain("README");
   });

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { neverSettlingAction } from "./pending-action";
 
-/** 解決しないことを有限時間で確かめるための相手。 */
 const SETTLED = Symbol("settled");
 
 describe("neverSettlingAction", () => {

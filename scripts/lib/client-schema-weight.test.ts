@@ -9,7 +9,6 @@ import {
   type SourceModule,
 } from "./client-schema-weight";
 
-/** 相対指定を `.ts` のパスへ解決する。テストの中で辺を明示するためだけのもの。 */
 const resolveAsIs = (_from: string, specifier: string) =>
   specifier.startsWith("./") ? `${specifier.slice(2)}.ts` : null;
 
@@ -52,7 +51,6 @@ describe("runtimeSpecifiers", () => {
   });
 
   it("動的な import も辺に数える", () => {
-    // next/dynamic で読む部品も client へ配られる。静的な形だけを見ると検査の外へ出る。
     expect(runtimeSpecifiers('const A = dynamic(() => import("./a"));')).toEqual(["./a"]);
   });
 

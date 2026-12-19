@@ -10,7 +10,12 @@ import { ExternalLinkIcon } from "@/components/icon";
 
 import type { PortalItem } from "../docs-json/docs-json";
 
-/** Markdown は面の中で開き、生成 HTML や外部ツールは別タブへ送る。 */
+/**
+ * 項目のパスが Markdown ファイルを指すかを判定する。
+ *
+ * @param item - 表示する文書一覧の項目。
+ * @returns パスが `.md` で終わる場合は `true`。
+ */
 function isDocument(item: PortalItem): boolean {
   return item.path.endsWith(".md");
 }
@@ -18,9 +23,8 @@ function isDocument(item: PortalItem): boolean {
 /**
  * カードの面全体を操作の当たり判定にする class。
  *
- * `Card` は `asChild` を持たず `div` を描画するため、カード自体を `button` や `a` にできない。
- * 操作要素を title に置いたうえで、擬似要素で当たり判定だけをカード全体へ広げる。役割は本物の
- * `button` / `a` が持つため、支援技術には正しく伝わる。
+ * @remarks
+ * 操作要素と当たり判定を分ける理由は [README](../../README.md#choosing-interactive-elements) を参照。
  */
 const STRETCHED_TARGET = "after:absolute after:inset-0 after:content-['']";
 
@@ -29,6 +33,7 @@ type PortalCardProps = {
   onOpenDocument: (item: PortalItem) => void;
 };
 
+/** 項目の行き先に応じて、ページ内の文書を開く操作または別タブへのリンクを表示する。 */
 function PortalCard({ item, onOpenDocument }: PortalCardProps) {
   const onOpen = useCallback(() => onOpenDocument(item), [item, onOpenDocument]);
 
@@ -74,9 +79,7 @@ export type PortalCardGridProps = {
  * 項目をカードとして並べる。
  *
  * @remarks
- * 項目の行き先によって操作要素を変えます。Markdown はこのページの中で面を開くため `button`、
- * それ以外は別の文書への移動なので `a` です。見た目を揃えるために片方へ寄せると、keyboard と
- * 支援技術には「押すと何が起きるか」が伝わらなくなります。
+ * 行き先に応じた操作要素の使い分けは [README](../../README.md#choosing-interactive-elements) を参照。
  */
 export function PortalCardGrid({ items, onOpenDocument }: PortalCardGridProps) {
   return (

@@ -7,8 +7,7 @@ import { axe } from "vitest-axe";
 import { SanitizedDocument } from "../sanitize/sanitized-document";
 import { DocumentContent } from "./document-content";
 
-// mermaid の描画そのものは MermaidDiagram の検査が持つ。ここで見るのは差し替えの配線だけで、
-// 実物を読み込むと browser を必要とする描画まで巻き込む。
+// Mermaid の描画にはブラウザーが必要です（docs-viewer/README.md）。
 vi.mock("mermaid", () => ({
   default: { initialize: () => undefined, run: async () => undefined },
 }));

@@ -8,7 +8,7 @@ import { useMediaQuery } from "./use-media-query";
 
 type Listener = () => void;
 
-/** jsdom は `matchMedia` を持たないため、一致と変化を制御できる最小の実装を置く。 */
+/** 共通セットアップの既定値を上書きし、一致状態の変化をテストから通知できるようにする。 */
 function stubMatchMedia(initial: boolean) {
   const listeners = new Set<Listener>();
   const state = { matches: initial };

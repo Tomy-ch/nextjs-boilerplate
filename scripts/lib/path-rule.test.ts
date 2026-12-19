@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { matchesPathRule, type PathRule } from "./path-rule";
 
-/** 規則 1 件。理由は当たり判定に効かないので固定する。 */
 function rule(...globs: string[]): PathRule {
   return { globs, reason: "理由" };
 }

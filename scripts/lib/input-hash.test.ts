@@ -7,7 +7,6 @@ import { collectInputs, decideGate, inputsHash } from "./input-hash";
 
 let root: string;
 
-/** リポジトリルートに見立てた木へファイルを置く。 */
 function place(relative: string, content = ""): void {
   const file = join(root, relative);
   mkdirSync(join(file, ".."), { recursive: true });

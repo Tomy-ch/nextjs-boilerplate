@@ -81,7 +81,6 @@ function pageWithPreview(preview: unknown) {
   };
 }
 
-/** その story を描き終えた preview。 */
 function previewOf(story: unknown) {
   return { storyRenders: [{ story }] };
 }
@@ -122,7 +121,6 @@ describe("readViewportDeclaration", () => {
 });
 
 describe("openAtDeclaredViewport", () => {
-  /** 呼ばれた寸法と URL を控えるだけのブラウザ。 */
   function recordingPage(preview: unknown) {
     const calls: { goto: string[]; sizes: { height: number; width: number }[] } = {
       goto: [],

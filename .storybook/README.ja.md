@@ -62,9 +62,9 @@
   mount するのと同じ位置に置く**（[0013](../docs/adr/0013-layout-shell-mount.ja.md)）。story ごとに包む形に
   すると、包み忘れた story はコンポーネントではなく Storybook のエラー画面をレンダリングし、それがベースライン画像として承認され
   うる
-- **story の例外は `lib/story-error-boundary` が受け止める**（判断は同 component の doc）。decorator は
-  story の `id` を `key` に与え、story が変わるたびに作り直す。持ち越すと直した story まで落ちたままに
-  見える。境界の画面は `pageerror` に届かないので、撮影と a11y は `data-story-error` を見て落とす
+- **`lib/story-error-boundary` は、story の React のエラー境界まで届いた例外を表示する。**
+  デコレーターは story の `id` を `key` に与え、story が変わるたびに境界を作り直す。持ち越すと直した story まで
+  落ちたままに見える。境界の画面は `pageerror` に届かないので、撮影と a11y は `data-story-error` を見て落とす
   （[`vrt/README.md`](../vrt/README.ja.md)「壊れた story を「変わっていない」で通さない」）
 - **`beforeEach` で mock を全て戻す**（`resetAllMocks`）。差し替えた mock はモジュール共有で、docs
   ページは同じページの story を同時にレンダリングするため、戻さないと隣の story が別の story の戻り値を出す。
@@ -102,7 +102,7 @@ story と設定の両方から読む、判定を持つ module の置き場。1 �
 | --- | --- |
 | `sample-asset` | カタログが配るアセットの綴りを公開する**唯一の場所**。story はここからしか URL を読まないので、アセットを改名しても直す場所が 1 つで済む。ルート絶対で書くのは、配信の根へコピーされるアセットを story 側の位置に依らず指すため |
 | `pending-action` | 決して解決しない送信先。**送信中の姿を撮る story だけが使う。** `useFormStatus` は送信の完了で畳むので、すぐ返る送信先では撮る前に終わっている。差し替えのデフォルトはあくまで解決済みの成功で（[0029](../docs/adr/0029-ui-catalog-storybook.ja.md)）、留めるのは主題が送信中そのものであるときに限る |
-| `story-error-boundary` | story のレンダリング・操作で投げられた例外を、その場の 1 枚として見せる。黙らせるためではなく、スタックトレースの赤い画面を説明に替えるためのもので、**起きたことは残す**（文言・`data-story-error`・console）。server の無いカタログで Server Action が `config` の読み込みに落ちるときの受け止め先でもある |
+| `story-error-boundary` | story の React のエラー境界まで届いた例外を、その場にパネルで表示する。文言を表示し、`data-story-error` を付け、例外をコンソールに記録する |
 | `unhandled-request` | 横取りされなかったリクエストを警告と数えるか。**報せるのは `/api/*` だけ** —— カタログ自身のアセットとドキュメントの取得まで警告にすると、開くたびに本物の見落としが埋もれる |
 | `contrast` | 2 色のコントラスト比（WCAG の定義）。**合否を決める値ではない。** a11y の合否を負うのは axe で、ここが出すのは配色を見る人が地との差を読み取るための数値。`rgb()` の数値の並びだけを読み、`color-mix()` や名前の色は「読めなかった」として `null` を返す |
 

@@ -13,7 +13,7 @@ const OPTIONS: readonly FilterOption[] = [
   { value: "20", label: "ウェアラブル" },
 ];
 
-/** 上限に届かない数。上限そのものを見る場合を除き、この値で覆わないようにする。 */
+/** 上限に達しない状態を作るための値。上限を検証するテストでは、境界に合わせた値を渡す。 */
 const ROOMY_LIMIT = 32;
 
 describe("ProductCategoryField", () => {

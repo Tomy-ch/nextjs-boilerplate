@@ -7,14 +7,13 @@ import { DOCUMENT_SANITIZE_SCHEMA } from "./document.definition";
 /**
  * hast のノードを root ノードへ揃えます。
  *
- * sanitize の戻り値はノード種別の union であり、root 以外を返しうる型を持ちます。描画側が常に
- * root を受け取れるよう、root 以外は root の子として包みます。
+ * @param node - ルートに揃える hast ノード。
+ * @returns 入力がルートならそのまま返します。それ以外は入力を子に持つルート。
  */
 export function toDocumentRoot(node: Nodes): Root {
   return node.type === "root" ? node : { type: "root", children: [node] };
 }
 
-/** protocol-relative URL を落とす対象の属性です。 */
 const URL_PROPERTY_NAMES: ReadonlySet<string> = new Set(["href", "src"]);
 
 /**
@@ -46,11 +45,11 @@ function dropProtocolRelativeUrls(node: Nodes): void {
 /**
  * sanitize 済みのドキュメント本文を表す Value Object です。
  *
- * 構築経路を {@link SanitizedDocument.from} だけに絞ることで、sanitize を通っていない HTML が
- * この型として流通しえない状態を型で保証します。
+ * @remarks
+ * 本文の作成経路は [README](../../README.md#the-path-to-rendering-the-body) を参照。
  */
 export class SanitizedDocument {
-  /** {@link DOCUMENT_SANITIZE_SCHEMA} が通したタグと属性だけを含む hast root です。 */
+  /** サニタイズ済みのドキュメント本文の hast ルート。 */
   readonly root: Root;
 
   private constructor(root: Root) {
@@ -60,8 +59,11 @@ export class SanitizedDocument {
   /**
    * HTML 文字列を parse して sanitize し、Value Object を構築します。
    *
-   * parse は fragment として行うため、`html` / `head` / `body` は補われません。仕様準拠の parser で
-   * 木にしてから木を検査するため、文字列置換による sanitize で起こる parser の解釈差を持ちません。
+   * @remarks
+   * 入力は HTML 断片として扱います。サニタイズの方針は [README](../../README.md#the-path-to-rendering-the-body) を参照。
+   *
+   * @param html - サニタイズする HTML 断片。
+   * @returns サニタイズした hast ルートを持つドキュメント本文。
    */
   static from(html: string): SanitizedDocument {
     const sanitized = toDocumentRoot(

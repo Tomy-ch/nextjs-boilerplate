@@ -9,19 +9,11 @@ type StoryErrorBoundaryState = {
 };
 
 /**
- * story の描画・操作で投げられた例外を、その場の 1 枚として見せる。
+ * この境界まで届いた story の例外を、文言付きのパネルで表示する。
  *
  * @remarks
- * **黙らせるためではありません。** カタログはテンプレートから作った側が最初に読む面なので、押した操作が
- * スタックトレースの赤い画面へ飛ばすのは説明になりません。一方で、無かったことにすると
- * 壊れた story が緑のまま残ります。**見え方だけを穏やかにし、起きたことは残します** ——
- * 文言を出し、`data-story-error` を付け、console へも出します。
- *
- * カタログでは Server Action が server を持たないブラウザで実行されるため、`config` の読み込みで
- * 落ちます。差し替えの機構が効かないあいだ、ここが受け止める先になります。
- *
- * story が変わったら作り直します（decorator が `key` を与えます）。持ち越すと、直した story まで
- * 落ちたままに見えます。
+ * 例外の文言と `data-story-error` を画面に残し、console にも記録します。
+ * story を切り替えるときは、前の例外を持ち越さないよう decorator が `key` を変えます。
  */
 export class StoryErrorBoundary extends Component<
   StoryErrorBoundaryProps,

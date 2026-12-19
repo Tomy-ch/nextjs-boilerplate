@@ -1,6 +1,4 @@
-# エディタ層の最小規約。整形の権威は biome（ADR 0002）であり、
-# ここは biome が見ないファイル（Makefile / *.mk / *.md / *.toml 等）と
-# 保存時の既定挙動を揃えるためだけに置く。値は biome.json と一致させること。
+# 共通の整形設定は biome.json と揃える。
 root = true
 
 [*]

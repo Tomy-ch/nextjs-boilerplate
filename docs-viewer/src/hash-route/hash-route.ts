@@ -14,8 +14,11 @@ export type HashRoute = {
 /**
  * 位置ハッシュを解釈する。
  *
- * 静的配信されるため経路をサーバへ問い合わせられない。ハッシュだけが復元可能な状態で
- * あり、解釈できない入力は「未指定」として扱って空表示に落とさない。
+ * @remarks
+ * 表示状態の復元にハッシュを使う理由は [README](../../README.md#view-state-and-routing) を参照。
+ *
+ * @param hash - 現在の位置ハッシュ。
+ * @returns group と section の slug。section が未指定なら `sectionSlug` は `null`。
  */
 export function parseHashRoute(hash: string): HashRoute {
   /* istanbul ignore next -- `split` は必ず 1 要素以上を返すため、先頭の既定値は到達しない。
@@ -25,6 +28,13 @@ export function parseHashRoute(hash: string): HashRoute {
   return { groupSlug, sectionSlug: sectionSlug || null };
 }
 
+/**
+ * 表示先を指す位置ハッシュを組み立てる。
+ *
+ * @param groupSlug - 表示する group の slug。
+ * @param sectionSlug - group 内の移動先。省略時は group の先頭を指します。
+ * @returns `#/<group>` または `#/<group>/<section>` 形式のハッシュ。
+ */
 export function formatHashRoute(groupSlug: string, sectionSlug?: string): string {
   return sectionSlug ? `#/${groupSlug}/${sectionSlug}` : `#/${groupSlug}`;
 }
@@ -32,8 +42,12 @@ export function formatHashRoute(groupSlug: string, sectionSlug?: string): string
 /**
  * 実際に表示する group の slug を決める。
  *
- * 要求された group が言語フィルタ後に消えている場合があるため、常に表示可能な group の
- * 中から選び直す。候補が無ければ `null`。
+ * @remarks
+ * 表示可能な group から選ぶ理由は [README](../../README.md#view-state-and-routing) を参照。
+ *
+ * @param groups - 表示可能な group の一覧。
+ * @param requestedSlug - 位置ハッシュで指定された group の slug。
+ * @returns 指定された group の slug。見つからなければ先頭の slug、候補がなければ `null`。
  */
 export function resolveActiveGroupSlug(
   groups: readonly PortalGroup[],

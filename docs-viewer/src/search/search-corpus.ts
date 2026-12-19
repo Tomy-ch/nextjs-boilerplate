@@ -1,22 +1,21 @@
 import type { PortalGroup, PortalItem } from "../docs-json/docs-json";
 
-/**
- * 検索対象 1 件。所属する section / group の名前を項目へ畳み込み、検索結果が
- * どこの項目なのかを単体で示せるようにする。
- */
+/** 検索対象の項目と、その所属を示す section 名および group 名。 */
 export type SearchEntry = PortalItem & {
   sectionTitle: string;
   groupTitle: string;
 };
 
-/** 検索でマッチさせるキー。Fuse など外部の検索実装へ渡す。 */
 export const searchKeys = ["name", "sectionTitle", "groupTitle", "source", "path"] as const;
 
 /**
  * 表示中の group から検索コーパスを組む。
  *
- * subgroup 側の項目も平坦化して含める。subgroup だけに置かれた項目が検索から漏れると、
- * 利用者からは「存在するのに引けない」状態になるため。
+ * @remarks
+ * subgroup の項目も含めます。検索対象の決め方は [README](../../README.md#view-state-and-routing) を参照。
+ *
+ * @param groups - 言語で絞り込んだ表示中の group。
+ * @returns subgroup の項目も含め、所属する section 名と group 名を加えた検索項目の一覧。
  */
 export function buildSearchCorpus(groups: readonly PortalGroup[]): SearchEntry[] {
   const entries: SearchEntry[] = [];

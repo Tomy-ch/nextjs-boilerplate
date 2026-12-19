@@ -5,7 +5,6 @@ import { baselinelessTargets, orphanedBaselines } from "./baseline-gap";
 
 const TAG = "@baselines";
 
-/** 1 対 1 の検査 1 件ぶんのレポート。 */
 function reportOf(annotations: { type: string; description: string }[], tag = "baselines"): string {
   return JSON.stringify({
     suites: [{ specs: [{ tags: [tag], tests: [{ status: "unexpected", annotations }] }] }],

@@ -9,7 +9,6 @@ import {
 
 const ROOT = process.cwd();
 
-/** 実物の配信の根。アプリ側と、カタログだけが持つ側の両方を含む。 */
 const CATALOG_ROOTS = ["public", ".storybook/public"];
 
 describe("parseStaticDirs", () => {

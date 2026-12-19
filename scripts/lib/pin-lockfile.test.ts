@@ -18,7 +18,6 @@ const FORMAT: LockFormat = {
 let root: string;
 let lockPath: string;
 
-/** ロックファイルの内容を差し替える。 */
 function writeRaw(content: string): void {
   writeFileSync(lockPath, content);
 }

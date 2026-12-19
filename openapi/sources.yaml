@@ -1,7 +1,4 @@
-# 取り込む契約の座標。`make api-fetch` がこの宣言に従って取得する。
-#
-# name / repo / path / ref は人が宣言する。sha / fetchedAt は取得時にスクリプトが
-# 書き戻すため手で編集しない。取得物は `openapi/<name>.gen.yaml` に落ちる。
+# `sha` と `fetchedAt` は取得時に更新される。宣言の書き方は openapi/README.md を参照。
 sources:
   # sample:begin
   # go-boilerplate 本体の API 契約。admin と一般が同居しており、tags でも security でも

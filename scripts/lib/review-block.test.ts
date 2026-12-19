@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { composeReviewBlock } from "./review-block";
 
-/** 画面を 1 つ開く、いちばん短い節。 */
 const BASE = {
   kind: "screen",
   ids: "home",

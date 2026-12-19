@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { expectedShardTotal } from "./shard-completeness";
 
-/** 「blob-<台目>-<台数>.json」を読む手立て。台の書いた結果でなければ undefined を返す。 */
 function readBlobTotal(fileName: string): number | undefined {
   const matched = /^blob-([1-9]\d*)-([1-9]\d*)\.json$/.exec(fileName);
 

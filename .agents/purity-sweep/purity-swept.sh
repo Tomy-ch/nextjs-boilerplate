@@ -1,12 +1,6 @@
 #!/usr/bin/env sh
-# そのファイルが純化パスを通ったかどうかを、purity-swept.toml に照らして答える。
-#
-# 2 つのモードを持つ。引数にパスを渡すと 1 行 1 判定を出す。`--hook` を渡すと Claude Code /
-# Codex の PreToolUse ペイロードを標準入力から読み、additionalContext を返す。
-#
-# 常に exit 0 で終わる。判定はこれから編集する者への助言であり、フック経路で非ゼロを返すと
-# 助言が編集の拒否に変わる。1 行の修正が常にファイル全体の純化を引き連れ、作業中に断れなく
-# なる。
+# 台帳に照らして純化パスの判定を返す。`--hook` では編集時の案内を返す。
+# 照会方法とフックの役割は .agents/README.md を参照。
 
 set -eu
 
@@ -92,10 +86,7 @@ on_disk() {
   esac
 }
 
-# 生成物かどうかは `.gitattributes` の `linguist-generated` が答える。このリポジトリは
-# 生成器の出力先をそこで宣言しており、ここに写しを置くと、宣言が増えた日に黙って古くなる。
-# 属性の値は宣言の綴りがそのまま出る（`true` / `set` など）ので、「宣言が無い」側だけを
-# 走査対象と見る。
+# 生成物の判定は .gitattributes の linguist-generated に従う。
 is_generated() {
   case "$(git -C "${REPO_ROOT}" check-attr linguist-generated -- "$1" 2>/dev/null | sed 's/.*: //')" in
     unspecified | unset | false | '') return 1 ;;
@@ -254,8 +245,7 @@ sanitize() {
   printf '%s' "$1" | tr -d '\000-\037\177'
 }
 
-# ペイロードから編集対象のパスを取り出す。JSON の解釈は node が担う。node は mise.toml が
-# 固定しており、このリポジトリで作業している限り必ず居る。
+# フックの JSON から編集対象のパスを取り出す。
 extract_paths() {
   node -e '
     let raw = "";

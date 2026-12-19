@@ -1,15 +1,7 @@
 import type { Page } from "@playwright/test";
 import { MINIMAL_VIEWPORTS, RESPONSIVE_VIEWPORT_VALUE } from "storybook/viewport";
 
-/**
- * story が宣言した viewport を、撮影する寸法へ落とす。
- *
- * @remarks
- * **viewport の globals は preview へ届きません。** 幅を変えるのは Storybook の manager が
- * iframe を囲む枠を縮めることで行われ、撮影が開く素の `iframe.html` には枠が無いためです。
- * 撮る側が Playwright の viewport を合わせない限り、`Mobile` と名の付く story も desktop の
- * 幅で撮られ、基準画像は Default と 1 バイトも違わないものになります。
- */
+// story の viewport を撮影寸法に直します。撮影側で寸法を合わせる理由は vrt/README.md を参照。
 
 /** 撮影する寸法。 */
 export type ViewportSize = {
@@ -24,14 +16,7 @@ type ViewportDefinition = {
   styles?: { width?: string; height?: string };
 };
 
-/**
- * story が宣言した viewport。
- *
- * @remarks
- * `options` を併せて受け取るのは、**その story だけが持ち込む定義があるため**です
- * （`parameters.viewport.options`）。組み込みの一覧だけを見ると、自分で名前を決めた viewport が
- * 「定義の無い名前」として落ちます。
- */
+/** story が宣言した viewport。 */
 export type ViewportDeclaration = {
   /** 選ばれている viewport の名前。 */
   value?: string;
@@ -39,7 +24,12 @@ export type ViewportDeclaration = {
   options?: Record<string, ViewportDefinition>;
 };
 
-/** `"414px"` の形を数へ落とす。px 以外は撮影の寸法にできない。 */
+/**
+ * px 表記の長さを画素数に直します。
+ *
+ * @param length - 寸法の文字列。
+ * @returns 四捨五入した画素数。未指定か px 表記として読めない場合は undefined。
+ */
 function toPixels(length: string | undefined): number | undefined {
   if (length === undefined) return undefined;
 
@@ -49,11 +39,11 @@ function toPixels(length: string | undefined): number | undefined {
 }
 
 /**
- * 宣言を寸法へ写す。宣言が無ければ `undefined` を返し、撮る側は設定の既定のまま撮る。
+ * story の viewport 宣言を撮影寸法に直します。
  *
- * @remarks
- * **名前が解決できないときは例外を投げます。** 既定へ落とすと、綴りを誤った story が
- * 「desktop で撮られた絵」を基準画像として持ち、その後どの実行も気づけません。
+ * @param declaration - story が選んだ viewport と、その story 独自の定義。
+ * @returns 撮影寸法。名前が未指定・空文字列・幅いっぱいの指定なら undefined。
+ * @throws 名前の定義が見つからないか、幅または高さを px として読めない場合。
  */
 export function resolveViewport(
   declaration: ViewportDeclaration | undefined,
@@ -84,14 +74,10 @@ export function resolveViewport(
 }
 
 /**
- * 描き終えた story が宣言した viewport を読む。
+ * 描画を終えた story から viewport の宣言を読みます。
  *
- * @remarks
- * **目録（`index.json`）には出ません。** story ごとの `globals` は目録へ書き出されないため、
- * 読める場所が描画側しかありません。
- *
- * 読むのは描画済みの render で、story の store は触りません。store は index が揃うまで getter が
- * 例外を投げ、Storybook 自身が直接の利用を非推奨としています。
+ * @param page - story を描画した preview のページ。
+ * @returns viewport の名前と story 独自の定義。描画済みの story がなければ undefined。
  */
 export async function readViewportDeclaration(
   page: Pick<Page, "evaluate">,
@@ -125,13 +111,12 @@ export async function readViewportDeclaration(
 }
 
 /**
- * story が宣言した幅で開き直す。開き直したときだけ `true` を返す。
+ * 描画済みの story を、宣言された viewport の寸法で開き直します。
  *
- * @remarks
- * 描き終えてからでないと宣言を読めないので、寸法を変える story だけ 2 度開くことになります。
- *
- * **開き直すのが要点です。** 幅を器から決める部品（一覧の段組みなど）は mount の時点で段数を
- * 決めるため、`setViewportSize` だけでは最初の幅で決めた姿が残ります。
+ * @param page - viewport を反映する対象ページ。
+ * @param url - 同じ story を開く URL。
+ * @returns 寸法を適用して開き直した場合は true。適用する寸法がなければ false。
+ * @throws viewport 名の定義を解決できないか、寸法を px として読めない場合。
  */
 export async function openAtDeclaredViewport(
   page: Pick<Page, "evaluate" | "goto" | "setViewportSize">,

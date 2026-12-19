@@ -30,7 +30,6 @@ describe("toPathPattern", () => {
     const pattern = toPathPattern("docs/spec/[id]/page.md");
 
     expect(pattern.test("docs/spec/[id]/page.md")).toBe(true);
-    // 文字クラスとして解釈されていれば、`i` の 1 文字にも当たってしまう。
     expect(pattern.test("docs/spec/i/page.md")).toBe(false);
   });
 

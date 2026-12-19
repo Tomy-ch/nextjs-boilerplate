@@ -1,20 +1,8 @@
 name: Notification detail
 description: Turn a scanner's log into a compact notification body of identifiers
 
-# Shared by the report-only scanners that push a finding through notify.yaml's detection
-# mode. A detection notification has to name WHAT was found, but a scanner log written for
-# a PR comment is far longer than a chat message should be.
-#
-# What is carried out of the log is the advisory identifiers alone. That is not only a
-# length decision: notify.yaml's contract is that detection detail names identifiers and
-# never a matched value, and a scan log is the one place a secret could appear. Grepping
-# for a fixed identifier shape cannot carry one out by accident, whereas any "first N
-# lines" rule eventually would.
-#
-# When no identifier matches, the body carries one fixed line pointing at the run rather
-# than any part of the log. A scanner that stops printing identifiers is a formatting
-# change, not a reason to notify with an empty body — and not a reason to relax the rule
-# above either, since the run link is what a reader follows in that case anyway.
+# The detection contract allows advisory identifiers only. See .github/workflows/README.md.
+# If none match, use the run link instead of including any scan output.
 
 inputs:
   log-file:

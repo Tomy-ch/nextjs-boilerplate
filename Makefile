@@ -1,4 +1,3 @@
-# Makefile
 .DEFAULT_GOAL := help
 
 # GitHub関連
@@ -47,8 +46,7 @@ include .makefiles/security/dast.mk
 include .makefiles/security/suppression.mk
 include .makefiles/security/tools-cooldown.mk
 
-# 一括実行系ファイル
-# GitHub関連
+# GitHub リポジトリの初期設定
 include .makefiles/github/operation/setup-repository.mk
 
 # エージェント関連

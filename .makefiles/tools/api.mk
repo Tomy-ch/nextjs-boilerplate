@@ -11,11 +11,7 @@ api-fetch:
 	@command -v gh >/dev/null 2>&1 || { echo "❌ gh が PATH にありません。GitHub CLI をインストールし gh auth login を済ませてください。"; exit 1; }
 	@pnpm exec tsx scripts/openapi/fetch-api.ts $(if $(strip $(NAME)),"$(strip $(NAME))")
 
-# 退避・生成・書き戻しは scripts/openapi/gen-api.ts が持つ。生成物の置き場と退避先の宣言も
-# 向こう側にあり、失敗したときの終了コードでここが止まる。
-#
-# 生成の直後に整形まで掛ける。整形を別手順にすると、生成しただけの状態が commit され、
-# drift ゲートが「生成し忘れ」ではなく「整形し忘れ」で落ちる。
+# 生成後の整形は再生成結果の比較前に行う。理由は .makefiles/README.md を参照。
 api-gen:
 	@command -v pnpm >/dev/null 2>&1 || { echo "❌ pnpm が PATH にありません。make install-tools を実行し、shell の mise activate を済ませてください。"; exit 1; }
 	@pnpm exec tsx scripts/openapi/gen-api.ts
