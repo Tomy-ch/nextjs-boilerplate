@@ -182,6 +182,11 @@ overrides:
   # GHSA-wq5f-xc86-pv6w (high): 同梱の librsvg のメモリ破壊で、glibc の Linux では RCE になりうる。
   # next の宣言は ^0.35.4 で 0.35.5 はその内側。next が 0.35.5 以上を要求したら撤去する。
   "sharp@<0.35.5": ">=0.35.5 <0.36"
+  # Babel が引く 6 系と、sharp・開発ツールが引く 7 系の推移的依存。
+  # GHSA-rfgr-cjwv-66j6 (moderate): バージョン範囲を読む際の ReDoS を 6.3.2 / 7.8.6 で塞ぐ。
+  # いずれも親の宣言範囲の内側。各系の親が修正版以上を要求したら、その行を撤去する。
+  "semver@>=6 <6.3.2": ">=6.3.2 <7"
+  "semver@>=7 <7.8.6": ">=7.8.6 <8"
   # postcss / @tailwindcss/node / css-tree / magicast の推移的依存。
   # GHSA-68fv-2mgg-jv7q (high): indexed source map の section の行オフセットを検証せず、巨大な値で
   # event loop を長時間塞ぐ。宣言はいずれも ^1.2.1 で 1.2.2 はその内側。
