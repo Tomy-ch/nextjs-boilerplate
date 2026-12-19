@@ -133,6 +133,31 @@ describe("NavigationGuard", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
+  it("hash だけが違う link はページ内の移動なので対象にしない", async () => {
+    render(
+      <NavigationGuard when>
+        <a href="#price">価格へ</a>
+      </NavigationGuard>,
+    );
+
+    await userEvent.click(screen.getByRole("link", { name: "価格へ" }));
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
+  it("別のページへの link は hash を残して遷移する", async () => {
+    render(
+      <NavigationGuard when>
+        <Link href="/settings#profile">プロフィール設定</Link>
+      </NavigationGuard>,
+    );
+    await userEvent.click(screen.getByRole("link", { name: "プロフィール設定" }));
+
+    await userEvent.click(screen.getByRole("button", { name: "移動する" }));
+
+    expect(push).toHaveBeenCalledWith("/settings#profile");
+  });
+
   it("link 以外の場所の click は傍受しない", async () => {
     render(
       <NavigationGuard when>
