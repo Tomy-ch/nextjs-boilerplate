@@ -162,9 +162,7 @@ async function main(): Promise<void> {
   );
 }
 
-if (process.argv[1]?.endsWith("design-bundle.ts")) {
-  void main().catch((error: unknown) => {
-    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
-    process.exitCode = 1;
-  });
-}
+void main().catch((error: unknown) => {
+  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+  process.exitCode = 1;
+});

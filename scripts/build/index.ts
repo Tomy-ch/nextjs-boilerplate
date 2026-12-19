@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { mockServer } from "../../mocks/node";
 import { startMockApi } from "../../mocks/serve";
 import { loadEnvironment } from "../../src/config/load-environment";
-import { portOf, servesMockApi } from "./build";
+import { exitCodeOf, portOf, servesMockApi } from "./build";
 
 /**
  * 取得先を用意してから `next build` を回す。
@@ -31,5 +31,5 @@ const build = spawn("next", ["build"], { stdio: "inherit" });
 
 build.on("exit", (code, signal) => {
   server?.close();
-  process.exit(code ?? (signal === null ? 1 : 0));
+  process.exit(exitCodeOf(code, signal));
 });

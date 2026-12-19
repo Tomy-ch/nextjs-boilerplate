@@ -10,7 +10,15 @@
  */
 
 /** 1 度に取る所見の上限。SonarCloud が 1 回の応答で返せる件数の上限でもある。 */
-const ISSUE_PAGE_SIZE = "500";
+export const ISSUE_PAGE_SIZE = 500;
+
+/**
+ * ページを送って取れる所見の上限。
+ *
+ * @remarks
+ * SonarCloud の所見の検索は、先頭から数えてこの件数より先を返さない。ページを送っても届かない。
+ */
+export const MAX_SERVABLE_ISSUES = 10_000;
 
 /**
  * 待ち受け先へ path を継ぐ。
@@ -58,17 +66,20 @@ export function qualityGateUrl(serverUrl: string, analysisId: string): string {
  * 問わないと、所見があっても 0 件が返ります。
  *
  * @param pullRequest - PR 番号。branch の解析なら空か `undefined`
+ * @param page - 取るページ。1 始まり
  */
 export function issuesSearchUrl(
   serverUrl: string,
   projectKey: string,
   pullRequest: string | undefined,
+  page: number,
 ): string {
   const url = endpoint(serverUrl, "/api/issues/search");
 
   url.searchParams.set("componentKeys", projectKey);
   url.searchParams.set("resolved", "false");
-  url.searchParams.set("ps", ISSUE_PAGE_SIZE);
+  url.searchParams.set("ps", String(ISSUE_PAGE_SIZE));
+  url.searchParams.set("p", String(page));
 
   if (pullRequest !== undefined && pullRequest !== "") {
     url.searchParams.set("pullRequest", pullRequest);

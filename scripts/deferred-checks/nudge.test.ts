@@ -21,8 +21,8 @@ function rowFor(body: string | undefined, label: string): string | undefined {
 /** どちらのコメントも最後に置く断り。 */
 const NOT_A_GATE = [
   "**これはゲートではありません。** どれも付けずに merge できます。全数は保護ブランチへの",
-  "merge と日次で回り（ADR 0050 §3）、`develop` / `staging` / `production` を base とする PR",
-  "では 3 つとも必ず回ります。",
+  "merge と日次で回り、`develop` / `staging` / `production` を base とする PR では 3 つとも",
+  "必ず回ります（起動条件は `.github/workflows/README.md` の「Deferred Checks」）。",
 ].join("\n");
 
 describe("decideNudge", () => {

@@ -3,6 +3,7 @@ import { dirname, extname, relative, resolve } from "node:path";
 
 import { hasAnchor } from "./markdown-anchor";
 import { isMirror } from "./mirror";
+import { isOutsideRoot } from "./path-containment";
 import { groupsAt } from "./regex-groups";
 
 /** 解決しなかったリンク 1 件。 */
@@ -163,7 +164,7 @@ function brokenReasonOf(file: string, href: string, root: string): BrokenLink["r
   const [, fragment] = href.split("#");
   const target = path === "" ? resolve(root, file) : resolve(root, dirname(file), path);
 
-  if (escapesRoot(root, target) || !exists(target)) return "path";
+  if (isOutsideRoot(root, target) || !exists(target)) return "path";
 
   // エージェントは canonical だけを読み、ミラーは canonical を追う翻訳なので、canonical から
   // ミラーへ渡る経路を作らない。ミラーの名前を挙げるだけの散文（リンクでないもの）は対象外。
@@ -211,11 +212,6 @@ function readOf(target: string): string | null {
   } catch {
     return null;
   }
-}
-
-/** 解決先がリポジトリの外か。 */
-function escapesRoot(root: string, target: string): boolean {
-  return relative(root, target).startsWith("..");
 }
 
 const REASON_LABEL: Record<BrokenLink["reason"], string> = {

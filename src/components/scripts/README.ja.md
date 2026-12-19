@@ -44,7 +44,7 @@ shadcn CLI はこのリポジトリのレイヤーと目的による配置を知
 
 ## manifest
 
-`../shadcn-manifest.yaml` は、design system の各 component が上流とどういう関係にあるかを記録する台帳です。`pnpm add:ui` の成功時に copy-in のエントリを upsert します。`--dry-run` では更新しません。自前実装のエントリは、`pnpm gen component` がテンプレートと同時に `kind: original` の行として記録します（[`scripts/gen/manifest.ts`](../../../scripts/gen/manifest.ts)）。テンプレートを通さずに作った component と、`reimplemented` / `not-adopted` のエントリは、その作業で手で追加します。
+`../shadcn-manifest.yaml` は、design system の各 component が上流とどういう関係にあるかを記録する台帳です。`pnpm add:ui` の成功時に copy-in のエントリを upsert します。`--dry-run` / `--diff` / `--view` はファイルを書かないため、どれかを付けた実行では生成物の移動も更新もしません。自前実装のエントリは、`pnpm gen component` がテンプレートと同時に `kind: original` の行として記録します（[`scripts/gen/manifest.ts`](../../../scripts/gen/manifest.ts)）。テンプレートを通さずに作った component と、`reimplemented` / `not-adopted` のエントリは、その作業で手で追加します。
 
 ```yaml
 select:

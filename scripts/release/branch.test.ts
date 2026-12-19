@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { branchCreationBlocker, isReleaseBranchPrefix, planReleaseBranch } from "./branch";
+import {
+  branchCreationBlocker,
+  isReleaseBranchPrefix,
+  NO_LATEST_TAG_STEPS,
+  planReleaseBranch,
+} from "./branch";
 
 describe("isReleaseBranchPrefix", () => {
   // ----- 正常系 -----
@@ -168,6 +173,18 @@ describe("branchCreationBlocker", () => {
           "❌ 作業ツリーに未コミットの変更があります。変更をコミットまたは退避してから再実行してください。",
       },
       { kind: "run", command: "git", args: ["status", "--short"] },
+    ]);
+  });
+});
+
+describe("NO_LATEST_TAG_STEPS", () => {
+  it("make のターゲットを名指さず、初期タグ(v0.0.0)の作成を案内する", () => {
+    expect(NO_LATEST_TAG_STEPS).toEqual([
+      {
+        kind: "log",
+        message: "❌ 最新のリリースタグを取得できませんでした。初期タグ作成が必要です。",
+      },
+      { kind: "log", message: "➡️ 先に初期タグ(v0.0.0)を作成してから再実行してください。" },
     ]);
   });
 });
