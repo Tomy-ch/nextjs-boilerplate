@@ -47,27 +47,33 @@ describe("qualityGateUrl", () => {
 describe("issuesSearchUrl", () => {
   // ----- 正常系 -----
   it("PR 番号があれば PR の解析へ絞る", () => {
-    expect(issuesSearchUrl(SERVER, "example_project", "42")).toBe(
-      "https://sonarcloud.io/api/issues/search?componentKeys=example_project&resolved=false&ps=500&pullRequest=42",
+    expect(issuesSearchUrl(SERVER, "example_project", "42", 1)).toBe(
+      "https://sonarcloud.io/api/issues/search?componentKeys=example_project&resolved=false&ps=500&p=1&pullRequest=42",
     );
   });
 
   it("PR 番号が無ければ branch の解析を問う", () => {
-    expect(issuesSearchUrl(SERVER, "example_project", undefined)).toBe(
-      "https://sonarcloud.io/api/issues/search?componentKeys=example_project&resolved=false&ps=500",
+    expect(issuesSearchUrl(SERVER, "example_project", undefined, 1)).toBe(
+      "https://sonarcloud.io/api/issues/search?componentKeys=example_project&resolved=false&ps=500&p=1",
     );
   });
 
   it("PR 番号が空文字列でも branch の解析を問う", () => {
-    expect(issuesSearchUrl(SERVER, "example_project", "")).toBe(
-      "https://sonarcloud.io/api/issues/search?componentKeys=example_project&resolved=false&ps=500",
+    expect(issuesSearchUrl(SERVER, "example_project", "", 1)).toBe(
+      "https://sonarcloud.io/api/issues/search?componentKeys=example_project&resolved=false&ps=500&p=1",
+    );
+  });
+
+  it("取るページを名指す", () => {
+    expect(issuesSearchUrl(SERVER, "example_project", undefined, 3)).toBe(
+      "https://sonarcloud.io/api/issues/search?componentKeys=example_project&resolved=false&ps=500&p=3",
     );
   });
 
   // ----- 異常系 -----
   it("project key に含まれる記号を符号化する", () => {
-    expect(issuesSearchUrl(SERVER, "example&ps=1", undefined)).toBe(
-      "https://sonarcloud.io/api/issues/search?componentKeys=example%26ps%3D1&resolved=false&ps=500",
+    expect(issuesSearchUrl(SERVER, "example&ps=1", undefined, 1)).toBe(
+      "https://sonarcloud.io/api/issues/search?componentKeys=example%26ps%3D1&resolved=false&ps=500&p=1",
     );
   });
 });
