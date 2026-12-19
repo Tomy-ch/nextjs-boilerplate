@@ -12,9 +12,7 @@ const meta = {
     layout: "padded",
     docs: {
       description: {
-        component: [
-          "購入の控えです。見せる識別子は**購入コード**（注文番号）です。",
-        ].join(""),
+        component: ["購入の控えです。見せる識別子は**購入コード**（注文番号）です。"].join(""),
       },
     },
   },

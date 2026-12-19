@@ -76,12 +76,7 @@ export const ProductListView = withScreenSpan(
                     ))}
                   </FilterBarActiveFilters>
                   {activeFilters.length > 1 ? (
-                    <Button
-                      asChild
-                      className="shrink-0"
-                      size="sm"
-                      variant="ghost"
-                    >
+                    <Button asChild className="shrink-0" size="sm" variant="ghost">
                       <Link href={PRODUCT_LIST_PATH}>条件をすべて解除</Link>
                     </Button>
                   ) : null}

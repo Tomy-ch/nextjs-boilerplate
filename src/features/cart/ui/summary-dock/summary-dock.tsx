@@ -41,10 +41,7 @@ export function CartSummaryDock({ children }: CartSummaryDockProps) {
       )}
     >
       <CartDockHandle onToggle={toggle} shown={shown} />
-      <div
-        className="w-full border-t bg-background p-4"
-        inert={!shown}
-      >
+      <div className="w-full border-t bg-background p-4" inert={!shown}>
         {children}
       </div>
     </div>

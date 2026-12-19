@@ -85,9 +85,7 @@ export function AdminShell({
       className="group/shell flex min-h-screen"
       data-surface={SURFACE.ADMIN}
     >
-      <SurfacePortalBridge
-        surface={SURFACE.ADMIN}
-      />
+      <SurfacePortalBridge surface={SURFACE.ADMIN} />
       <a
         href={`#${ADMIN_SHELL_MAIN_ID}`}
         className="print-hidden sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
