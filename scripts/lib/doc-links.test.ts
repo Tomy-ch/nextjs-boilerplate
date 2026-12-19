@@ -40,6 +40,13 @@ describe("findBrokenDocLinks", () => {
     expect(findBrokenDocLinks("src/x.ts", source, root)).toEqual([]);
   });
 
+  it("`..` で始まる名前のファイルへのリンクは、リポジトリの中として解決する", () => {
+    place("..notes.md");
+    const href = `..${"/..notes.md"}`;
+
+    expect(findBrokenDocLinks("src/x.md", `[メモ](${href})`, root)).toEqual([]);
+  });
+
   it("`<>` で囲んだパスも解決する", () => {
     const source = "[使い方](<../docs/guide.md>)";
 
