@@ -283,12 +283,38 @@ describe("addShadcnComponents", () => {
     expect(fileSystem.writeFile).not.toHaveBeenCalled();
   });
 
-  it("--view では生成物の移動・manifest 更新を行わない", async () => {
+  it.each([
+    "--view",
+    "--view=src/components/design-system/button.tsx",
+    "--diff",
+    "--diff=src/components/design-system/button.tsx",
+  ])("%s では生成物の移動・manifest 更新を行わない", async (option) => {
     childProcess.spawn.mockImplementation(() => completeChild(0));
 
-    await addShadcnComponents(["button", "--as=action", "--", "--view"]);
+    await addShadcnComponents(["button", "--as=action", "--", option]);
 
+    expect(childProcess.spawn).toHaveBeenCalledOnce();
     expect(fileSystem.rename).not.toHaveBeenCalled();
+    expect(fileSystem.writeFile).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "--dry-run",
+    "--view",
+    "--view=src/components/design-system/button.tsx",
+    "--diff",
+    "--diff=src/components/design-system/button.tsx",
+  ])("既存部品でも %s なら --overwrite なしで shadcn add へ渡す", async (option) => {
+    fileSystem.access.mockResolvedValue(undefined);
+    childProcess.spawn.mockImplementation(() => completeChild(0));
+
+    await addShadcnComponents(["button", "--as=action", "--", option]);
+
+    expect(childProcess.spawn).toHaveBeenCalledWith(
+      "pnpm",
+      ["exec", "shadcn", "add", "button", option],
+      expect.objectContaining({ stdio: "inherit" }),
+    );
     expect(fileSystem.writeFile).not.toHaveBeenCalled();
   });
 

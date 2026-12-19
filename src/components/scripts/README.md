@@ -44,7 +44,7 @@ Without this tidying, duplicated files and unresolvable imports remain at the sa
 
 ## manifest
 
-`../shadcn-manifest.yaml` is the ledger recording how each design system component relates to upstream. `pnpm add:ui` upserts the copy-in entry on success. `--dry-run` does not update it. For an original implementation, `pnpm gen component` records a `kind: original` row together with the template ([`scripts/gen/manifest.ts`](../../../scripts/gen/manifest.ts)). Components created without going through the template, and `reimplemented` / `not-adopted` entries, are added by hand as part of that work.
+`../shadcn-manifest.yaml` is the ledger recording how each design system component relates to upstream. `pnpm add:ui` upserts the copy-in entry on success. `--dry-run` / `--diff` / `--view` write no files, so with any of them the wrapper neither moves the output nor updates it. For an original implementation, `pnpm gen component` records a `kind: original` row together with the template ([`scripts/gen/manifest.ts`](../../../scripts/gen/manifest.ts)). Components created without going through the template, and `reimplemented` / `not-adopted` entries, are added by hand as part of that work.
 
 ```yaml
 select:

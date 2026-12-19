@@ -42,8 +42,8 @@ const stagingDirectoryPath = resolve(
   COMPONENT_LAYER.DESIGN_SYSTEM,
 );
 const ARGUMENT_SEPARATOR = "--";
-const DRY_RUN_OPTION = "--dry-run";
-const VIEW_OPTION = "--view";
+/** shadcn CLI が書き込みをせずに終わる、検査だけのオプション。 */
+const INSPECTION_OPTIONS = ["--dry-run", "--diff", "--view"] as const;
 const PATH_OPTION = "--path";
 const SHORT_PATH_OPTION = "-p";
 const OVERWRITE_OPTION = "--overwrite";
@@ -640,25 +640,19 @@ async function loadShadcnCliVersion(): Promise<string> {
 }
 
 /**
- * shadcn CLI へ渡す引数が `--dry-run` を含むか。
+ * shadcn CLI へ渡す引数が、ファイルを書かずに終わる検査だけの実行を指すか。
+ *
+ * @remarks
+ * shadcn CLI は `--dry-run` / `--diff` / `--view` のどれかが付くとファイルを書かずに終わるため、
+ * 上書き確認・生成物の移動・manifest の更新はすべて要らない。
  *
  * @param arguments_ - shadcn CLI へそのまま渡す引数。
- * @returns 含んでいれば真。
- */
-function isDryRun(arguments_: string[]): boolean {
-  return arguments_.some(
-    (argument) => argument === DRY_RUN_OPTION || argument.startsWith(`${DRY_RUN_OPTION}=`),
-  );
-}
-
-/**
- * `--view` は生成物を書き出さない inspection-only の shadcn CLI オプション。
- *
- * @param arguments_ - shadcn CLI へそのまま渡す引数。
- * @returns 生成物を書き出さない呼び出しなら真。
+ * @returns 検査だけの実行なら真。
  */
 function isInspectionOnly(arguments_: string[]): boolean {
-  return isDryRun(arguments_) || arguments_.some((argument) => argument === VIEW_OPTION);
+  return arguments_.some((argument) =>
+    INSPECTION_OPTIONS.some((option) => argument === option || argument.startsWith(`${option}=`)),
+  );
 }
 
 /**
