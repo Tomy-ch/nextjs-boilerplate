@@ -414,27 +414,19 @@ type PackagedLocation = { name: string; as: CatalogHeading; layer: ComponentLaye
  *
  * @remarks
  * 依存部品の置き場は名前から決まらない。取り込み時に指定した層と見出しで決まり、あとから
- * 動かすこともあるため、実体を探して答える。見つからなければ未取り込みである。
+ * 動かすこともあるため、{@link COMPONENT_LAYER} の全層から実体を探して答える。見つからなければ
+ * 未取り込みである。
  *
  * @param component - 探す部品名。
  * @returns 見つかった置き場。未取り込みなら `undefined`。
  */
 async function locatePackaged(component: string): Promise<PackagedLocation | undefined> {
-  const candidates: PackagedLocation[] = [];
-  for (const as of Object.values(CATALOG_HEADING)) {
-    candidates.push({ name: component, as, layer: COMPONENT_LAYER.DESIGN_SYSTEM });
-  }
-  // design-system 以外は目的で割らないため、見出しはパスに現れない
-  candidates.push({
-    name: component,
-    as: CATALOG_HEADING.DISPLAY,
-    layer: COMPONENT_LAYER.PATTERNS,
-  });
-  candidates.push({
-    name: component,
-    as: CATALOG_HEADING.DISPLAY,
-    layer: COMPONENT_LAYER.APP_STARTER,
-  });
+  // design-system 以外は目的で割らないため、見出しはパスに現れない。代わりに置く値は何でもよい
+  const candidates = Object.values(COMPONENT_LAYER).flatMap((layer): PackagedLocation[] =>
+    layer === COMPONENT_LAYER.DESIGN_SYSTEM
+      ? Object.values(CATALOG_HEADING).map((as) => ({ name: component, as, layer }))
+      : [{ name: component, as: CATALOG_HEADING.DISPLAY, layer }],
+  );
   const found = await Promise.all(
     candidates.map((c) => exists(componentDestinationPath(c.name, c.as, c.layer))),
   );

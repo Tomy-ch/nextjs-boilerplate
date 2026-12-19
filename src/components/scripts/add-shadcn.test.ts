@@ -383,6 +383,25 @@ describe("addShadcnComponents", () => {
     );
   });
 
+  it("shell 層にだけある依存も package 済みとして生成物を削除し、import を実体へ向け直す", async () => {
+    childProcess.spawn.mockImplementation(() => completeChild(0));
+    fileSystem.readdir.mockResolvedValue(generatedFiles("button.tsx"));
+    fileSystem.access.mockImplementation(existingPaths("shell/button/button.tsx"));
+    fileSystem.readFile.mockImplementation(
+      readFileByPath('import { Button } from "@/components/design-system/button";'),
+    );
+
+    await addShadcnComponents(["input-group", "--as=form", "--", "--yes"]);
+
+    expect(fileSystem.unlink).toHaveBeenCalledWith(
+      expect.stringContaining("src/components/design-system/button.tsx"),
+    );
+    expect(fileSystem.writeFile).toHaveBeenCalledWith(
+      expect.stringContaining("src/components/design-system/form/input-group/input-group.tsx"),
+      'import { Button } from "../../../shell/button/button";',
+    );
+  });
+
   it("依存が無ければ生成物の削除も import の書き換えもしない", async () => {
     childProcess.spawn.mockImplementation(() => completeChild(0));
 
