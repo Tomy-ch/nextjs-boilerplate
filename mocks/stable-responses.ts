@@ -4,9 +4,8 @@
 // 与えない faker は呼ぶたび別の値を返すため、**同じ URL を 2 回叩くと中身も件数も変わる**。
 // backend の振る舞いとしては誤りで、実物は書き込みが無ければ同じものを返す。
 //
-// 再現しないモックの上には、退行を判定する仕組みが載らない。画面の基準画像は撮るたび別の絵に
-// なり（[0050](../docs/adr/0050-test-verification-methods.md) §3 は、そうなるものは比較そのものが
-// 成立しないとしている）、E2E は表示された中身を名指しで確かめられなくなる。
+// 再現しないモックでは、画面の基準画像が撮るたび別の絵になって比較が成立せず、E2E は表示された
+// 中身を名指しで確かめられない。
 import { faker } from "@faker-js/faker";
 import type { HttpHandler } from "msw";
 
@@ -28,6 +27,7 @@ const FNV_PRIME = 0x01000193;
  * @param method - HTTP メソッド。綴りの大小は区別しない
  * @param url - クエリ文字列を含む要求先
  * @param body - 要求の本文。持たない要求は空文字
+ * @returns 要求から決まる 32bit 符号なし整数の seed
  */
 export function seedFor(method: string, url: string, body = ""): number {
   let hash = FNV_OFFSET_BASIS;
@@ -61,6 +61,9 @@ const HANDLER_SUFFIX = "MockHandler";
  *
  * パスは常に文字列です。生成物は契約のパスをリテラルで渡すため、`HttpHandler` の `info` が
  * 許す `RegExp` の形は現れません。防御を足すと、到達しない分岐が残ります。
+ *
+ * @param handler - 数える対象のハンドラ
+ * @returns パラメータ区間の数
  */
 function parameterCount(handler: HttpHandler): number {
   return (String(handler.info.path).match(/:/g) ?? []).length;
@@ -129,7 +132,9 @@ export type ReferencePatches = ReadonlyMap<string, ReferencePatch>;
  * 順序が読み込み経路ごとに変わり、契約は同じなのに照合する相手だけが入れ替わります。
  *
  * @param generated - 契約から生成したモックの module
+ * @param patches - 応答生成関数の名前から差し替えを引く表。省略時は差し替えない
  * @returns 口ごとのハンドラ。具体的なパスが先、同じ具体度どうしは生成関数の名前順
+ * @throws {Error} 契約から生成したハンドラが 1 つも無いとき
  */
 export function stableHandlers(
   generated: Readonly<Record<string, unknown>>,
@@ -186,6 +191,8 @@ export function stableHandlers(
  *
  * @param generated - 契約から生成したモックの module
  * @param requestUrl - いま応答を組み立てている要求の URL
+ * @returns 参照先の口の応答を引く関数。引いた名前の応答生成関数が生成物に無ければ、その呼び出しで
+ * `TypeError` を投げる
  */
 function drawFrom(
   generated: Readonly<Record<string, unknown>>,

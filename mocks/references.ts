@@ -35,8 +35,8 @@ type MasterEntry = { readonly id: string; readonly name: string };
  * 題材の商品。
  *
  * @remarks
- * 分類は名前と噛み合う 1 件を名指します。生成器の既定は 255 文字までのランダム英字で、名前の列が
- * 表の幅を独り占めするため、実在しうる長さでもあります。
+ * 分類は名前と噛み合う 1 件を名指します。名前は実在しうる長さに収めます。生成器の既定は長い
+ * ランダム英字で、一覧の名前の列が幅を占めるためです。
  */
 const PRODUCT_CATALOGUE = [
   { name: "ワイヤレスイヤホン", categoryName: "家電" },
@@ -52,7 +52,13 @@ const PRODUCT_CATALOGUE = [
   { name: "詰め替え用ハンドソープ 800ml", categoryName: "日用品" },
 ];
 
-/** 応答から、マスタの一覧として読める配列を取り出す。 */
+/**
+ * 応答から、マスタの一覧として読める配列を取り出す。
+ *
+ * @param response - マスタの口の応答
+ * @returns マスタ 1 件ずつの配列
+ * @throws {TypeError} 応答が配列でないとき
+ */
 function entriesOf(response: unknown): readonly MasterEntry[] {
   if (!Array.isArray(response)) {
     throw new TypeError("マスタの応答が一覧ではありません");
@@ -70,6 +76,13 @@ function entriesOf(response: unknown): readonly MasterEntry[] {
  *
  * `shift` は並びの中での位置です。同じ組の中で選び先を重ねたくないとき（1 つの注文の明細など）に
  * 渡します。
+ *
+ * @typeParam T - 選び先の要素の型
+ * @param entries - 選び先の一覧
+ * @param current - いま入っている識別子。文字列でなければ空文字として扱う
+ * @param shift - 並びの位置のずらし幅
+ * @returns 選んだ 1 件
+ * @throws {Error} entries が空のとき
  */
 function pick<T>(entries: readonly T[], current: unknown, shift = 0): T {
   const [first] = entries;
@@ -84,7 +97,14 @@ function pick<T>(entries: readonly T[], current: unknown, shift = 0): T {
   return entries[(offset + shift) % entries.length] ?? first;
 }
 
-/** object として読めない応答を弾く。 */
+/**
+ * object として読めない応答を弾く。
+ *
+ * @param response - 読む応答
+ * @param subject - 失敗時の文言に入れる対象名
+ * @returns object として読んだ応答
+ * @throws {TypeError} object でないとき
+ */
 function recordOf(response: unknown, subject: string): Record<string, unknown> {
   if (typeof response !== "object" || response === null) {
     throw new TypeError(`${subject}の応答が object ではありません`);
@@ -93,7 +113,15 @@ function recordOf(response: unknown, subject: string): Record<string, unknown> {
   return response as Record<string, unknown>;
 }
 
-/** 応答が持つ配列を取り出す。 */
+/**
+ * 応答が持つ配列を取り出す。
+ *
+ * @param record - 応答
+ * @param key - 配列を持つ項目名
+ * @param subject - 失敗時の文言に入れる対象名
+ * @returns その項目の配列
+ * @throws {TypeError} 項目が配列でないとき
+ */
 function arrayOf(record: Record<string, unknown>, key: string, subject: string): unknown[] {
   const value = record[key];
 
@@ -104,12 +132,25 @@ function arrayOf(record: Record<string, unknown>, key: string, subject: string):
   return value;
 }
 
-/** object の `id` を読む。差し替えの選び先を決める鍵にする。 */
+/**
+ * object の `id` を読む。差し替えの選び先を決める鍵にする。
+ *
+ * @param value - id を持ちうる値
+ * @returns id の値。持たなければ undefined
+ */
 function idOf(value: unknown): unknown {
   return (value as Record<string, unknown> | null)?.["id"];
 }
 
-/** 商品 1 件の名前・分類・状態を、噛み合う組へ揃える。 */
+/**
+ * 商品 1 件の名前・分類・状態を、噛み合う組へ揃える。
+ *
+ * @param product - 生成された商品 1 件
+ * @param draw - 参照先の口の応答を引く関数
+ * @returns 名前・分類・状態を揃えた商品
+ * @throws {TypeError} 商品が object でないとき
+ * @throws {Error} 分類・状態の項目が無い、または分類マスタに該当の分類が無いとき
+ */
 function alignProduct(product: unknown, draw: DrawFromEndpoint): unknown {
   const record = recordOf(product, "商品");
 
@@ -134,7 +175,14 @@ function alignProduct(product: unknown, draw: DrawFromEndpoint): unknown {
   };
 }
 
-/** 一覧の応答に含まれる商品を、1 件ずつ揃える。 */
+/**
+ * 一覧の応答に含まれる商品を、1 件ずつ揃える。
+ *
+ * @param response - 商品一覧の応答
+ * @param draw - 参照先の口の応答を引く関数
+ * @returns 商品を 1 件ずつ揃えた応答
+ * @throws {TypeError} 応答や products が読めないとき。件ごとの失敗は {@link alignProduct} と同じ
+ */
 function alignProductList(response: unknown, draw: DrawFromEndpoint): unknown {
   const record = recordOf(response, "一覧");
 
@@ -144,7 +192,13 @@ function alignProductList(response: unknown, draw: DrawFromEndpoint): unknown {
   };
 }
 
-/** ランキングが並べる商品名を、題材の名前へ揃える。 */
+/**
+ * ランキングが並べる商品名を、題材の名前へ揃える。
+ *
+ * @param response - ランキングの応答
+ * @returns 商品名を題材の名前へ揃えた応答
+ * @throws {TypeError} 応答や rankings が読めないとき
+ */
 function alignProductRanking(response: unknown): unknown {
   const record = recordOf(response, "ランキング");
 
@@ -195,7 +249,14 @@ const COUPON_PATTERNS: readonly {
   },
 ];
 
-/** 購入 1 件の値引き額と適用したクーポンを、噛み合う組へ揃える。 */
+/**
+ * 購入 1 件の値引き額と適用したクーポンを、噛み合う組へ揃える。
+ *
+ * @param record - 購入 1 件
+ * @param draw - 参照先の口の応答を引く関数
+ * @returns discountAmount と appliedCoupon の組
+ * @throws {TypeError} 小計が数値でないとき
+ */
 function alignCoupon(
   record: Record<string, unknown>,
   draw: DrawFromEndpoint,
@@ -257,6 +318,11 @@ const CART_UNIT_PRICE_MINOR = 1_999;
  *
  * @remarks
  * 小計は買える明細の単価と数量から決まります。明細と別に引くと、明細を足しても小計が合いません。
+ *
+ * @param response - カートの応答
+ * @returns 明細と小計を揃えた応答
+ * @throws {TypeError} 応答や明細が読めないとき
+ * @throws {Error} 明細の事情の組が無いとき
  */
 function alignCart(response: unknown): unknown {
   const record = recordOf(response, "カート");
@@ -317,6 +383,12 @@ const CART_COUPON_EXPIRIES = [
  *
  * 並びの位置で組を選び、**組の数を超える行は落とします**。同じ額面の候補が並ぶと、比べて選ぶ画面に
  * なりません。
+ *
+ * @param response - 使えるクーポンの応答
+ * @param draw - 参照先の口の応答を引く関数
+ * @returns 値引きの立つ組だけへ揃えた応答
+ * @throws {TypeError} 応答・小計が読めないとき
+ * @throws {Error} 値引きの立つ組が無いとき
  */
 function alignCartCoupons(response: unknown, draw: DrawFromEndpoint): unknown {
   const record = recordOf(response, "使えるクーポン");
@@ -369,6 +441,12 @@ function alignCartCoupons(response: unknown, draw: DrawFromEndpoint): unknown {
  *
  * @remarks
  * 明細と値引きを持たない応答もあります（一覧の行や遷移の応答）。持っている応答にだけ触れます。
+ *
+ * @param purchase - 購入 1 件
+ * @param draw - 参照先の口の応答を引く関数
+ * @returns ステータスと明細の商品名を揃えた購入
+ * @throws {TypeError} 購入が object でないとき
+ * @throws {Error} status が無いとき
  */
 function alignPurchase(purchase: unknown, draw: DrawFromEndpoint): Record<string, unknown> {
   const record = recordOf(purchase, "購入");
@@ -399,7 +477,14 @@ function alignPurchase(purchase: unknown, draw: DrawFromEndpoint): Record<string
   };
 }
 
-/** 一覧の応答に含まれる購入を、1 件ずつ揃える。 */
+/**
+ * 一覧の応答に含まれる購入を、1 件ずつ揃える。
+ *
+ * @param response - 購入一覧の応答
+ * @param draw - 参照先の口の応答を引く関数
+ * @returns 購入を 1 件ずつ揃えた応答
+ * @throws {TypeError} 応答や行が読めないとき
+ */
 function alignPurchaseList(response: unknown, draw: DrawFromEndpoint): unknown {
   const record = recordOf(response, "購入一覧");
 
@@ -423,6 +508,9 @@ function alignPurchaseList(response: unknown, draw: DrawFromEndpoint): unknown {
  * 並びの位置で選び、**ステータスの数を超える行は落とします**。識別子から選ぶと同じステータスが
  * 2 行に出ますが、位置で選んでも一周すれば同じことが起きます。内訳の行数はステータスの数を
  * 超えられません。
+ *
+ * @param key - 内訳の配列を持つ項目名
+ * @returns 内訳の応答を揃える差し替え関数
  */
 function alignStatusBreakdown(key: string) {
   return (response: unknown, draw: DrawFromEndpoint): unknown => {
