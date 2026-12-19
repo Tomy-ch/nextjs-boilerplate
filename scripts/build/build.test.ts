@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { portOf, servesMockApi } from "./build";
+import { exitCodeOf, portOf, servesMockApi } from "./build";
 
 describe("portOf", () => {
   // ----- 正常系 -----
@@ -34,5 +34,26 @@ describe("servesMockApi", () => {
 
   it("名乗りが無い build は立てない", () => {
     expect(servesMockApi(undefined)).toBe(false);
+  });
+});
+
+describe("exitCodeOf", () => {
+  // ----- 正常系 -----
+  it("自分で終わった build の終了コードをそのまま返す", () => {
+    expect(exitCodeOf(0, null)).toBe(0);
+    expect(exitCodeOf(2, null)).toBe(2);
+  });
+
+  // ----- 異常系 -----
+  it("SIGKILL で止まった build は 128 + 9 を返す", () => {
+    expect(exitCodeOf(null, "SIGKILL")).toBe(137);
+  });
+
+  it("SIGTERM で止まった build は 128 + 15 を返す", () => {
+    expect(exitCodeOf(null, "SIGTERM")).toBe(143);
+  });
+
+  it("終了コードもシグナルも無ければ 1 を返す", () => {
+    expect(exitCodeOf(null, null)).toBe(1);
   });
 });
