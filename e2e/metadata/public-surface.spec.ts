@@ -24,8 +24,8 @@ const PUBLIC_ORIGIN = process.env["E2E_BASE_URL"] ?? "http://127.0.0.1:3000";
  *
  * @remarks
  * どちらも root layout の宣言を継ぐので、継ぐ画面ならどれでも同じものを名乗ります。入口を選ぶのは
- * **題材に依らず、しかも索引を断らない**唯一の画面だからです —— ログインと停止画面は自分で
- * `noindex` を名乗るため、サイトマップが挙げる公開面にはなりません。
+ * 題材に依らない画面（[README](../README.md#specs-that-check-a-mechanism-point-at-a-screen-with-no-fetch-independent-of-the-sample)）のうち、索引を断らない唯一の画面だからです —— ログインと
+ * 停止画面は自分で `noindex` を名乗るため、サイトマップが挙げる公開面にはなりません。
  */
 const ENTRY_PATH = "/";
 

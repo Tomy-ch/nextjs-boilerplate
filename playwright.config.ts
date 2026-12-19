@@ -2,15 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 import { SHOT_THEMES, THEMES } from "./vrt/lib/themes";
 
-/**
- * story 単位の visual regression の設定。使い方は [`vrt/README.md`](vrt/README.md)。
- *
- * @remarks
- * 実行は必ず Playwright 公式イメージのコンテナ内で行います(`make vrt`)。フォントの
- * ラスタライズは OS と CPU アーキテクチャで変わるため、基準画像は「どの OS で撮ったか」
- * ではなく「どのイメージで撮ったか」で一意になります。ホスト直実行を許すと、撮った側の
- * 環境が基準になり、他の全員の手元と CI で全 story が差分になります。
- */
+// 使い方は vrt/README.md。
 
 if (process.platform !== "linux") {
   throw new Error(
@@ -21,17 +13,14 @@ if (process.platform !== "linux") {
 export default defineConfig({
   testDir: "./vrt",
   testMatch: "**/*.spec.ts",
-  // 生成物はすべて追跡対象外へ落とす。差分画像は基準画像と同じ拡張子で出るため、
-  // 追跡下に置くと「更新済みの基準画像」と見分けが付かなくなる。
+  // 差分画像は基準画像と同じ拡張子で出るため、追跡下に置くと見分けが付かない。
   outputDir: "tmp/vrt/results",
   // 系統 / テーマ / story の順に畳む。名前は spec が組み立てるため、ここは受け取るだけ。
   snapshotPathTemplate: "baseline/images/{arg}{ext}",
   fullyParallel: true,
   // 並列度は実行環境ではなく設定で決める。既定は論理コア数の半分で、走る場所によって変わる。
   workers: 4,
-  // 1 件あたりの上限。撮影が収まるのを待つ猶予（下の expect）を内側に収める必要があり、
-  // 既定の 30 秒だと待ち切る前に上限へ当たる。負荷が高いときに「揺らぎで落ちた」のか
-  // 「順番待ちで落ちた」のか区別が付かなくなるため、外側を広く取る。
+  // 撮影の待ち（下の expect.timeout）を内側に収めるため、既定の 30 秒より広く取る。
   timeout: 60_000,
   // 再試行で通してよい差分は無い。再試行は不安定な story を隠すだけで、隠れた分は基準画像の
   // 側へ蓄積する。
@@ -44,9 +33,8 @@ export default defineConfig({
     ["json", { outputFile: "tmp/vrt/report.json" }],
   ],
   expect: {
-    // 撮影は「同じ画面が 2 度続けて撮れる」まで待つ。既定の 5 秒では、描き終えるまでに
-    // 間があるもの（mount 時に系列を描き足すグラフ、時間で閉じる通知）が収まりきらない。
-    // 待つ時間を伸ばすのは差分を許すのとは別で、揺らぎが収まったことは同じ厳密さで見る。
+    // 撮影は「同じ画面が 2 度続けて撮れる」まで待つ。mount 時に描き足すグラフや時間で閉じる
+    // 通知が、既定の 5 秒には収まらない。
     timeout: 20_000,
     toHaveScreenshot: {
       // 画素あたりの色差の許容。弧の揺れ（実測 ±3）を切る下限で、上げると低コントラストの退行を通す。
@@ -70,11 +58,9 @@ export default defineConfig({
       reducedMotion: "reduce",
     },
   },
-  // プロジェクト名がそのまま配色テーマであり、基準画像の置き場の一部になる。一覧の宣言は
-  // [themes](vrt/lib/themes.ts)。
-  //
-  // 全 story を撮り axe を掛けるのは `SHOT_THEMES` のテーマだけ。もう片方は配色が `:root` へ
-  // 届いているかだけを見る spec に絞る。両方で全 story を回すと実行が倍になる。
+  // プロジェクト名がそのまま配色テーマで、基準画像の置き場の一部になる（宣言は
+  // [themes](vrt/lib/themes.ts)）。`SHOT_THEMES` 以外は配色が `:root` へ届くかだけを見る
+  // （全 story を回すと実行が倍になる）。
   projects: THEMES.map((name) => ({
     name,
     ...(SHOT_THEMES.some((shot) => shot === name) ? {} : { testMatch: "**/theme-tokens.spec.ts" }),

@@ -1,7 +1,8 @@
 // story の a11y 検査で無効にする axe のルール。無効化の宣言はここだけが持つ —— spec 側で
 // `rules: { ... }` を書けるようにすると、story を足した人がその場で黙らせられる。
 //
-// 全 story から外してよいのは、story が部品を単独で描画していることの副作用として鳴るものだけ。
+// 全 story から外してよいのは、story が部品を単独で描画していることの副作用として鳴るものだけ
+// （`DEFAULT_OFF_RULES` は範囲宣言の増分を打ち消す別枠）。
 // 「いまは直せない」は理由にならない —— 直せない違反は [excluded-stories](excluded-stories.ts) で
 // story ごと外すか、実装を直す。特定の story でだけ外す宣言は STORY_DISABLED_RULES が持つ。
 //
@@ -51,7 +52,7 @@ export const DEFAULT_OFF_RULES: readonly DisabledRule[] = [
 export type DisabledRule = {
   /** axe のルール id。 */
   readonly id: string;
-  /** 単独描画の副作用であることの説明。 */
+  /** 無効にする根拠。 */
   readonly reason: string;
   /** この宣言を落とせる条件。 */
   readonly removeWhen: string;
@@ -108,7 +109,14 @@ export const STORY_DISABLED_RULES: readonly StoryDisabledRule[] = [
   },
 ];
 
-/** axe へ渡す形へ畳む。`storyId` を渡すと、その story を名指しした宣言も併せて外す。 */
+/**
+ * axe へ渡す形へ畳む。`storyId` を渡すと、その story を名指しした宣言も併せて外す。
+ *
+ * @param storyId - 対象の story id。省くと全 story 共通の宣言だけ
+ * @param rules - 全 story で外すルール
+ * @param storyRules - story を名指しして外すルール
+ * @returns axe の `disableRules` へ渡すルール id（重複なし）
+ */
 export function disabledRuleIds(
   storyId?: string,
   rules: readonly DisabledRule[] = [...DISABLED_RULES, ...DEFAULT_OFF_RULES],
@@ -129,6 +137,10 @@ export function disabledRuleIds(
  * 居残りの気づき方が、壊れ方で割れます。id を書き損じた宣言はその story を黙らせないので、
  * 違反が落ちて気づけます。**story を消したり改名したりしたときは落ちるものが無く**、宣言だけが
  * 何にも当たらないまま残ります。[除外の宣言](story-index.ts)が同じ形の検査を持ちます。
+ *
+ * @param knownStoryIds - 目録に実在する story id
+ * @param storyRules - 検査する名指しの宣言
+ * @throws 宣言が指す story が目録に無いとき
  */
 export function assertDeclaredStoriesExist(
   knownStoryIds: readonly string[],

@@ -1,11 +1,3 @@
-/**
- * 比較の対象から外す story の宣言。
- *
- * @remarks
- * 何を除外してよいかは [README](../README.md#what-to-capture) が持ちます。理由と撤去条件を
- * 添えないものは足せません。
- */
-
 /** 除外する story 1 件。 */
 export type ExcludedStory = {
   /** story の id(`storybook-static/index.json` の `id`)。 */
@@ -16,6 +8,13 @@ export type ExcludedStory = {
   removeWhen: string;
 };
 
+/**
+ * 比較の対象から外す story の宣言。
+ *
+ * @remarks
+ * 何を除外してよいかは [README](../README.md#what-to-capture) が持ちます。理由と撤去条件を
+ * 添えないものは足せません。
+ */
 export const EXCLUDED_STORIES: readonly ExcludedStory[] = [
   {
     id: "feedback-toaster--auto-close",

@@ -51,6 +51,10 @@ export type TokenReadings = readonly [string, string];
  *
  * 1 つも見つからなければ例外を投げます。0 件へ縮退させると、検査する対象が無い状態が
  * 「すべて届いている」として緑で通ります。
+ *
+ * @param css - 生成した CSS
+ * @returns 意味トークンの変数名。昇順
+ * @throws 1 つも見つからないとき
  */
 export function semanticColorTokens(css: string): string[] {
   const names = [...css.matchAll(SEMANTIC_ALIAS)].map(([, name]) => name as string).sort();
@@ -86,6 +90,10 @@ export type TokenProbe = { readonly name: string; readonly property: string };
  *
  * @remarks
  * 1 つも見つからなければ例外を投げます（{@link semanticColorTokens} と同じ規律）。
+ *
+ * @param css - 生成した CSS
+ * @returns 変数名と読み取りに使う CSS プロパティの対。名前順
+ * @throws 1 つも見つからないとき
  */
 export function semanticNonColorTokens(css: string): TokenProbe[] {
   const probes = SEMANTIC_ALIAS_BY_PROPERTY.flatMap(([pattern, property]) =>
