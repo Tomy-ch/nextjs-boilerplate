@@ -2,11 +2,16 @@
 
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { StrictMode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import { LONG_CART, ORDERABLE_CART } from "../../../checkout.fixture";
 import { OrderLines } from "./order-lines";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("OrderLines", () => {
   it("明細を並べ、総数を見出しに出す", () => {
@@ -58,6 +63,29 @@ describe("OrderLines", () => {
 
     expect(screen.getAllByRole("listitem")).toHaveLength(10);
   });
+
+  it("畳むと押した操作を視野へ戻す呼び出しを 1 回だけ予約する", async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      callback(0);
+      return 0;
+    });
+    render(
+      <StrictMode>
+        <OrderLines lines={LONG_CART.lines} />
+      </StrictMode>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "残り 4 件を表示" }));
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole("button", { name: "折りたたむ" }));
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+  });
+
   it("明細が無くても総数を出す", () => {
     render(<OrderLines lines={[]} />);
 

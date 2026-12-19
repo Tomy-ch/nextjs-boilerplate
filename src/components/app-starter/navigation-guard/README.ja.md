@@ -37,7 +37,7 @@
 次のものは遷移を止めません。いずれも「この画面を離れる意図が明示されている」か「遷移が起きない」ためです。
 
 - 別 origin への link、`target` 指定、`download` 指定
-- 現在地と同じ URL
+- 現在地と同じ URL。hash だけが違うもの（ページ内の移動）を含む
 - 修飾キーつきの click、中クリック（別タブで開く操作であり、この画面は離れない）
 - 外側で既に `preventDefault` された click
 
@@ -51,6 +51,6 @@ click の経路は `composedPath()` から辿ります。捕捉段階（`onClick
 
 ## Storybook とテスト
 
-Storybook は未保存の状態で link を押した場合、文言の差し替え、対象にしない link の一覧、`UnloadGuard` との併用を確認します。テストは遷移を止めて確認すること、続行時に router へ遷移を渡すこと、留まると遷移しないこと、`when` が false なら傍受しないこと、対象にしない link と click（download / target / 外部 / 修飾キー / 中クリック / 現在地 / 外側で止め済み / link 以外）、文言の差し替えを確認します。
+Storybook は未保存の状態で link を押した場合、文言の差し替え、対象にしない link の一覧、`UnloadGuard` との併用を確認します。テストは遷移を止めて確認すること、続行時に router へ遷移を渡すこと、留まると遷移しないこと、`when` が false なら傍受しないこと、対象にしない link と click（download / target / 外部 / 修飾キー / 中クリック / 現在地 / hash だけ違う / 外側で止め済み / link 以外）、文言の差し替えを確認します。
 
 `useRouter` はテストで差し替えます。遷移そのものは Next.js の責務なので、このコンポーネントは「どの href を渡したか」までを確認します。

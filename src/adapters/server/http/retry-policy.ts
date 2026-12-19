@@ -6,6 +6,8 @@ const IDEMPOTENT_METHODS: readonly string[] = ["GET", "HEAD", "PUT", "DELETE", "
 const BASE_DELAY_MS = 100;
 const MAX_DELAY_MS = 2_000;
 const MS_PER_SECOND = 1_000;
+const DELAY_SECONDS = /^\d+$/;
+const HTTP_DATE_DAY_NAME = /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)/;
 
 /** 再試行の判断に必要な 1 回分の結果。 */
 export type AttemptOutcome = {
@@ -68,8 +70,10 @@ export function backoffDelayMs(attempt: number, random: () => number): number {
  * `Retry-After` ヘッダが指示する待ち時間。
  *
  * @remarks
- * 接続先が待ち時間を明示しているなら、こちらの backoff より優先します。秒数と HTTP-date の
- * 両形式を受け付け、解釈できない値や過去の日時は指示なしとして扱います。
+ * 接続先が待ち時間を明示しているなら、こちらの backoff より優先します。RFC 9110 の
+ * delay-seconds（数字だけの秒数）と HTTP-date の両形式を受け付け、それ以外の値は空・小数・
+ * 符号つきも含めて指示なしとして扱います。過去の日時は待ち時間 0 です。HTTP-date は 3 つの
+ * 形式がどれも曜日名で始まるので、それで始まらない値を `Date.parse` の寛容な解釈へ渡しません。
  *
  * @param header - ヘッダの値。無い場合は null
  * @param now - 現在時刻のミリ秒。HTTP-date 形式の解釈に使う
@@ -80,13 +84,17 @@ export function retryAfterDelayMs(header: string | null, now: number): number | 
     return null;
   }
 
-  const seconds = Number(header);
+  const value = header.trim();
 
-  if (Number.isFinite(seconds)) {
-    return seconds >= 0 ? seconds * MS_PER_SECOND : null;
+  if (DELAY_SECONDS.test(value)) {
+    return Number(value) * MS_PER_SECOND;
   }
 
-  const at = Date.parse(header);
+  if (!HTTP_DATE_DAY_NAME.test(value)) {
+    return null;
+  }
+
+  const at = Date.parse(value);
 
   if (Number.isNaN(at)) {
     return null;

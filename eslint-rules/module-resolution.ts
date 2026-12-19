@@ -57,15 +57,133 @@ export function resolveModule(
 }
 
 /**
- * ソースが指しているモジュールの綴りを、出てきた順に並べる。
+ * ESLint の構文木で、型だけを運ぶ宣言か。
+ *
+ * `importKind` / `exportKind` は TypeScript の構文木にしか無く、ESLint の型（estree）は持たない。
+ *
+ * @param node - import / export の宣言か、その指定子
+ * @param kind - 見るプロパティ
+ * @returns 型だけなら true
+ */
+export function isTypeOnly(node: object, kind: "importKind" | "exportKind"): boolean {
+  return Reflect.get(node, kind) === "type";
+}
+
+/**
+ * TypeScript の構文木で、import が型だけを取り込むか。`import type`、または指定子がすべて `type` 付きのとき。
+ *
+ * @param node - import 宣言
+ * @returns 型だけなら true
+ */
+function isTypeOnlyImport(node: ts.ImportDeclaration): boolean {
+  const clause = node.importClause;
+
+  if (clause === undefined) {
+    return false;
+  }
+
+  if (clause.phaseModifier === ts.SyntaxKind.TypeKeyword) {
+    return true;
+  }
+
+  const bindings = clause.namedBindings;
+
+  return (
+    clause.name === undefined &&
+    bindings !== undefined &&
+    ts.isNamedImports(bindings) &&
+    bindings.elements.length > 0 &&
+    bindings.elements.every((element) => element.isTypeOnly)
+  );
+}
+
+/**
+ * TypeScript の構文木で、再 export が型だけを渡すか。`export type`、または指定子がすべて `type` 付きのとき。
+ *
+ * @param node - export 宣言
+ * @returns 型だけなら true
+ */
+function isTypeOnlyExport(node: ts.ExportDeclaration): boolean {
+  if (node.isTypeOnly) {
+    return true;
+  }
+
+  const clause = node.exportClause;
+
+  return (
+    clause !== undefined &&
+    ts.isNamedExports(clause) &&
+    clause.elements.length > 0 &&
+    clause.elements.every((element) => element.isTypeOnly)
+  );
+}
+
+/**
+ * 文字列リテラルの中身。文字列でなければ `undefined`。
+ *
+ * @param node - 綴りを置く位置の節
+ * @returns 綴り
+ */
+function literalText(node: ts.Node | undefined): string | undefined {
+  return node !== undefined && ts.isStringLiteralLike(node) ? node.text : undefined;
+}
+
+/**
+ * 節が実行時に値を取り込むモジュールの綴り。取り込まない節は `undefined`。
+ *
+ * @param node - 構文木の節
+ * @returns 綴り
+ */
+function valueSpecifier(node: ts.Node): string | undefined {
+  if (ts.isImportDeclaration(node)) {
+    return isTypeOnlyImport(node) ? undefined : literalText(node.moduleSpecifier);
+  }
+
+  if (ts.isExportDeclaration(node)) {
+    return isTypeOnlyExport(node) ? undefined : literalText(node.moduleSpecifier);
+  }
+
+  if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) {
+    return node.isTypeOnly ? undefined : literalText(node.moduleReference.expression);
+  }
+
+  if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+    return literalText(node.arguments[0]);
+  }
+
+  return undefined;
+}
+
+/**
+ * ソースが実行時に取り込むモジュールの綴りを、出てきた順に並べる。
  *
  * 静的な `import … from` / `export … from`、副作用だけの `import "…"`、動的な `import("…")` を
- * 拾う。1 段先のファイルは lint の対象ではなく ESLint が構文木を渡さないので、`typescript` の
- * 字句解析で読む。コメントと文字列の中の綴りは拾わない。
+ * 拾い、型だけの import / export は拾わない。1 段先のファイルは lint の対象ではなく ESLint が
+ * 構文木を渡さないので、`typescript` の構文解析で読む。
  *
  * @param source - モジュールのソース
+ * @param fileName - ソースのファイル名。拡張子で TSX として読むかが決まる
  * @returns 出てきた順の綴り
  */
-export function moduleSpecifiers(source: string): readonly string[] {
-  return ts.preProcessFile(source, true, true).importedFiles.map((file) => file.fileName);
+export function moduleSpecifiers(source: string, fileName: string): readonly string[] {
+  const specifiers: string[] = [];
+
+  /**
+   * 節とその子孫から綴りを出てきた順に集める。
+   *
+   * @param node - 構文木の節
+   */
+  const visit = (node: ts.Node): void => {
+    const specifier = valueSpecifier(node);
+
+    if (specifier !== undefined) {
+      specifiers.push(specifier);
+    }
+
+    ts.forEachChild(node, visit);
+  };
+
+  visit(ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest));
+
+  return specifiers;
 }

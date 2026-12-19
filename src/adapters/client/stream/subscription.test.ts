@@ -169,8 +169,8 @@ class FakeEventSource {
 }
 
 /** 発券の中継が返す応答。 */
-function ticketResponse(): Response {
-  return new Response(JSON.stringify({ url: STREAM_URL, expiresAt: "2100-01-01T00:00:00.000Z" }), {
+function ticketResponse(expiresAt = "2100-01-01T00:00:00.000Z"): Response {
+  return new Response(JSON.stringify({ url: STREAM_URL, expiresAt }), {
     status: 200,
     headers: { "content-type": "application/json" },
   });
@@ -733,6 +733,28 @@ describe("openStream", () => {
       expect(fetchImpl.mock.calls[0]?.[0]).toBe(TICKET_PATH);
       expect(fetchImpl.mock.calls[0]?.[1]).toMatchObject({ method: "POST" });
       expect(FakeEventSource.instances[0]?.url).toContain("after=4");
+
+      subscription.close();
+    });
+
+    it("期限が日時として読めない発券では繋がず、張り直しを待つ", async () => {
+      vi.stubGlobal("fetch", async () => ticketResponse("invalid"));
+      vi.stubGlobal("EventSource", FakeEventSource);
+
+      const states: StreamState[] = [];
+      const subscription = openStream<ParsedEvent>({
+        ticketPath: TICKET_PATH,
+        cursor: toStreamCursor(4),
+        schema,
+        onEvents: () => undefined,
+        onState: (state) => states.push(state),
+        onResync: () => undefined,
+      });
+
+      await settle();
+
+      expect(FakeEventSource.instances).toHaveLength(0);
+      expect(states.at(-1)).toEqual({ kind: "reconnecting" });
 
       subscription.close();
     });
