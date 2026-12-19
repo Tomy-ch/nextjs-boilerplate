@@ -191,9 +191,11 @@ import できません
 | デフォルト locale とタイムゾーン | `ja-JP` / `Asia/Tokyo` | `locale.ts` の `DEFAULT_LOCALE` / `DEFAULT_TIME_ZONE` |
 | 保存と表示の基準にする通貨 | `USD` | `money.ts` の `BASE_CURRENCY` |
 
-**列挙するのは保護する側で、公開側ではありません。** 接頭辞はネストできず、`/` も置けません
-（すべてのパスに当たり、ログインの経路自身が保護対象になって遷移が循環します）。理由は
-`ROUTE_POLICIES` の doc コメントが持ちます。
+**列挙するのは保護する側で、公開側ではありません。** 接頭辞はネストできません。理由は
+`ROUTE_POLICIES` の doc コメントが持ちます。接頭辞はそのパス自身と、`/` の区切りから下のパスに
+当たる（`allowedRolesFor`）ため、`/` 単独は「すべてのパス」を意味しません。当たるのはトップページ
+だけで、サイト全体を保護するつもりの宣言はほかのパスをすべて公開のまま残します。そのため `/` は
+宣言しません（`authz.test.ts` が確かめます）。
 
 `generated/` の 2 本は `tokens/` からの生成物で、手では直しません（[`tokens/README.ja.md`](../../tokens/README.ja.md#boilerplate-導入時の変更点)）。
 

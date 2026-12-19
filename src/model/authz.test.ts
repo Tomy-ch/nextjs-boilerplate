@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { allowedRolesFor, isAdmin } from "./authz";
+import { allowedRolesFor, isAdmin, PROTECTED_PREFIXES } from "./authz";
 import { SESSION_ROLE, type Session } from "./session";
 
 function session(role: Session["role"]): Session {
@@ -44,6 +44,12 @@ describe("allowedRolesFor", () => {
 
   it("経路が空でも保護の対象にしない", () => {
     expect(allowedRolesFor("")).toBeNull();
+  });
+});
+
+describe("PROTECTED_PREFIXES", () => {
+  it("トップページにしか当たらない `/` 単独を保護の宣言に置かない", () => {
+    expect(PROTECTED_PREFIXES).not.toContain("/");
   });
 });
 
