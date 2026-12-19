@@ -22,17 +22,9 @@ export type PortalSidebarProps = {
  * group と section への導線を並べる。
  *
  * @remarks
- * `Accordion` は native の `details` であり、常に一項目だけを開く制御を持ちません。よって表示中の
- * group 以外も開いたままにできます。ドキュメントを見比べる用途では複数開ける方が都合がよいため、
- * 排他にするための client island は足していません。
- *
- * group の見出しは開閉だけを担い、link を持ちません。`AccordionTrigger` は native の `summary` で
- * それ自体が操作要素であり、中へ link を置くと操作要素の入れ子になって keyboard の到達順が壊れます
- * （axe の `nested-interactive`）。遷移は section 側の link が担い、link は group と section の
- * 両方を指すため、section を選べば group も切り替わります。
- *
- * 遷移は位置ハッシュへの link で表します。ハッシュだけが復元可能である理由は `PortalApp`
- * （portal-app.tsx）が持ちます。
+ * group 見出し（`AccordionTrigger`）の中へ link を置きません。操作要素の入れ子になり keyboard の
+ * 到達順が壊れます。排他にするための client island も足しません。理由は
+ * [README](../../README.md#choosing-interactive-elements) が持ちます。
  */
 export function PortalSidebar({ activeGroupSlug, groups, referenceLinks }: PortalSidebarProps) {
   const referenceHeadingId = useId();

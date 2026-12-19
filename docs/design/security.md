@@ -68,7 +68,10 @@ A change touching `next.config.ts` or `src/config/security-headers/` makes `scri
 
 - `poweredByHeader: false` — does not announce the framework or its version
 - `images.remotePatterns` — only the single host of `MEDIA_ORIGIN`. No wildcard is used because an allowed host is exactly whom image optimization can go and fetch from
-- `experimental.taint: true` — protection against leaks during rendering. See *Data Classification and Placement* below
+- `experimental.taint: true` — protection against leaks during rendering. See *Data Classification and Placement* below.
+  It switches the React shipped to the client to the experimental channel, adding a few KB gzipped to every route even with
+  no call written; it is taken because the implementation is React itself, which documents its use. It is not switched per
+  environment — enabling it only in dev would make the React that is verified differ from the React that ships
 
 ## Data Classification and Placement
 

@@ -27,10 +27,7 @@ sb.mock(import("../src/features/inquiry/actions.ts"));
 sb.mock(import("../src/features/purchases/actions.ts"));
 // sample:end
 
-// 書体の変数は `next/font` が class に載せる。実アプリの `<html>` と同じ位置へ置かないと、
-// カタログだけが素の書体で表示され、基準画像が実物と一致しない。
-// カタログは実アプリと違い、系統をまたいで並べる。管理の書体は実アプリでは管理の面だけが
-// 読むが、ここでは両方の系統の story を同じ文書で描くので、まとめて配る。
+// 書体の変数は実アプリの `<html>` と同じ位置へ載せ、系統をまたいで全部配る（.storybook/README.md）。
 document.documentElement.classList.add(...FONT_VARIABLES.split(" "));
 
 const SYSTEM_THEME = "system";
@@ -43,9 +40,7 @@ const preview: Preview = {
       await startMockWorker();
     },
   ],
-  // story が置いた戻り値を次の story へ持ち越さない。mock はモジュール共有で、docs は同じ
-  // ページの story を同時に描くため、戻さないと隣の story が別の story の結果を出す。
-  // `fn(impl)` に渡した実装まで戻るので、差し替え先の既定の応答が復帰する。
+  // story が置いた戻り値を次の story へ持ち越さない（mock はモジュール共有）。
   beforeEach: () => {
     resetAllMocks();
   },
@@ -96,8 +91,7 @@ const preview: Preview = {
 
       return Story(context);
     },
-    // 実アプリが横断 Provider を layout shell へ mount するのと同じ位置に置く。story ごとに包むと、
-    // 包み忘れた story は部品ではなく Storybook のエラー画面を描き、それが基準画像として承認されうる。
+    // 実アプリが横断 Provider を layout shell へ mount するのと同じ位置に、全 story 共通で置く。
     (Story) => <ToastProvider>{Story()}</ToastProvider>,
     // 例外は `StoryErrorBoundary` が受け止める（理由は同 component の doc コメント）。
     // story ごとに作り直すため key を与える。

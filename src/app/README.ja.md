@@ -235,6 +235,27 @@ canonical を root に置かないのは、`alternates` が segment 単位で丸
 - **横断通知の Provider は、画面本体を包む 1 要素の外へ置く**
   （[`docs/spec/route/layout.function.md`](../../docs/spec/route/layout.function.ja.md#画面は-1-つのレイアウトシェルで包み横断通知はその外へ出す)）
 
+### element ごとの import の制限
+
+`architecture.ts` はこのレイヤーを 1 層ではなくファイル名で宣言する（`APP_ELEMENTS`）。1 層に畳むと許可は
+全 element の和集合になり、`route.ts` が UI 部品や横断状態へ手を伸ばしても通る —— thin proxy という原則が
+散文だけになる。各 element は `forbidden` で層の許可を狭める:
+
+- **`app-route-handler` は UI 部品・横断状態・`config`・`observability`・feature の内側を落とす。** 唯一の
+  HTTP 口で、バックエンドへの中継と応答の組み立てだけを持つ。feature へは `facade/` からだけ届く —— 要るのは
+  所有する feature がそこへ出しているルートの識別子で、スライスの内側まで開けると業務ロジックがこのレイヤーへ
+  降りてくる経路になる。受け口の本体を隣のモジュールへ薄く出す形（`app` 内の相互参照）は残る
+- **`app-server-action` は UI 部品・横断状態・`observability` を落とす。** action id を知る者は任意の route
+  から呼べるため、主体を断言する公開の口である。変更の口は span を立てる場所ではなく、計装の mount は
+  route segment が持つ
+- **`app-metadata` は UI 部品と横断状態を持たない** —— 描くのは絵 1 枚か文書 1 つで、画面ではない。`config`
+  （外から見た origin・索引の可否）と `model`（保護している経路）を読む。**「`adapters/server` と feature の
+  `facade/` へ届くのは `sitemap.ts` だけ」は指針である**: element はファイル名の集合で、その中の 1 つだけを
+  分ける粒度が無く、5 つすべてで通る
+
+`route-segment` は element として宣言されておらず、`app` の粒度で検査される。その `observability` と
+`config` の限定は何を import するかではなくどう使うかなので、「監査の観点」が持つ。
+
 ## boilerplate 導入時の変更点
 
 **サイトの名乗りは `site.ts` が 1 か所で持ちます。** 初期化のコマンドはリポジトリの識別子を書き換え

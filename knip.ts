@@ -7,42 +7,23 @@ import { ENTRYPOINT_PATTERNS, GENERATED_MODULES } from "./scripts/lib/untested-m
  * 未使用の file / export / dependency を検出する設定。
  *
  * @remarks
- * 1:1 ゲート（[`scripts/one-to-one.gate.test.ts`](scripts/one-to-one.gate.test.ts)）は export に
- * 対応する describe があるかを見ますが、その export をどこかが呼んでいるかは見ません。ここが
- * その隙間を埋めます。
- *
- * **公開面と内部で扱いを変えます。** boilerplate はテンプレートから作った側が使う口を意図的に export するため、
- * `src/components/**` は内部から呼ばれないことが正常であり、未使用がそのまま欠陥になりません。
- * これらを入口として宣言し、export の未使用を問いません。外部 API の接続口
- * （[`architecture.ts`](architecture.ts) の `CONNECTION_PORTS`）も同じ扱いです。取得の口が 1 つも
- * 無い状態でも、テンプレートから作った側が最初に引く口として残します。それ以外の層（`features` / `app` /
- * `adapters` / `capabilities` / `stores` / `model` / `config` / `errors` / `logging` /
- * `observability` / `scripts`）は内部であり、どこからも呼ばれない export は死んだコードです。
- *
- * 入口と生成物の宣言は
- * [`scripts/lib/untested-modules.ts`](scripts/lib/untested-modules.ts) を読み直します。同じ事実を
- * 2 箇所に書くと、片方だけを直したときに黙ってずれます。
+ * 公開面（`src/components/**` と [`architecture.ts`](architecture.ts) の `CONNECTION_PORTS`）は入口として
+ * 宣言し、export の未使用を問いません。それ以外の層で呼ばれない export は死んだコードです。
+ * 入口と生成物の宣言は [`scripts/lib/untested-modules.ts`](scripts/lib/untested-modules.ts) から読み直し、
+ * 写しません。
  */
 
-/** テンプレートから作った側が使う口。内部から呼ばれないことが正常な層。 */
+/** 公開面。内部から呼ばれないことが正常な層。 */
 const PUBLISHED_SURFACE = ["src/components/**/*.{ts,tsx}"];
 
 /**
- * import では現れない依存。
+ * import では現れない依存。各項目の末尾が撤去条件。
  *
- * - `date-fns` — 日付演算の採用ライブラリ。
- *   置いてあること自体が提供物で、テンプレートから作った側が日付を扱い始めた時点で使われる。
- *   撤去条件は、採用そのものを取り下げたとき。
- * - `@commitlint/cli` — `make commitlint` が binary として起動する。knip は Makefile を読まない。
- *   撤去条件は、起動元が TypeScript 側へ移ったとき。
- * - `lefthook` — git hook から起動する。knip は `.git/hooks` の中身で使用を判定するため、hook を
- *   入れていないチェックアウト（CI）でだけ未使用に見える。撤去条件は、hook の導入が
- *   チェックアウトの時点で済むようになったとき。
- * - `lighthouse` — `scripts/lighthouse/` が CLI を子プロセスとして起動する。import にしない理由は
- *   同ディレクトリの `index.ts` にある（tsx の変換がページの中で評価される関数を壊す）。撤去条件は、
- *   その変換が問題にならなくなって import へ戻せたとき。
- * - `chrome-devtools-mcp` — CLI（`chrome-devtools`）を `pnpm exec` から起動する。実装が依存しない
- *   道具のため import に現れない。撤去条件は、観測の「掘る」レーンの道具を差し替えたとき。
+ * - `date-fns` — 日付演算の採用ライブラリ。置いてあること自体が提供物。採用を取り下げたら外す
+ * - `@commitlint/cli` — `make commitlint` が起動する（knip は Makefile を読まない）。起動元が TypeScript 側へ移ったら外す
+ * - `lefthook` — git hook 経由。hook 未導入のチェックアウト（CI）でだけ未使用に見える。hook の導入がチェックアウト時に済むようになったら外す
+ * - `lighthouse` — `scripts/lighthouse/` が子プロセスで起動する（理由は同 `index.ts`）。import へ戻せたら外す
+ * - `chrome-devtools-mcp` — CLI を `pnpm exec` で起動する。観測の「掘る」レーンの道具を差し替えたら外す
  */
 const NON_IMPORTED_DEPENDENCIES = [
   "date-fns",
@@ -53,21 +34,16 @@ const NON_IMPORTED_DEPENDENCIES = [
 ];
 
 /**
- * 依存として持たない実行ファイル。
+ * 依存として持たない実行ファイル。各項目の末尾が撤去条件。
  *
- * - `make` — `scripts/review/` が build のレシピ（`make e2e-build`）を呼ぶ。build の手順を写して
- *   持つと、`.makefiles/` を直したときにこちらだけ古くなる。撤去条件は、build の起動元が
- *   TypeScript 側へ移ったとき。
- * - `codex` — `scripts/sync-ai/` が Codex CLI を子プロセスとして起動する。利用者の環境に導入された
- *   CLI を使い、このリポジトリは導入しない。撤去条件は、スキルの同期を Codex に委ねなくなったとき。
+ * - `make` — `scripts/review/` が build のレシピを呼ぶ（手順を写さない）。build の起動元が TypeScript 側へ移ったら外す
+ * - `codex` — `scripts/sync-ai/` が利用者環境の CLI を起動する（導入しない）。スキルの同期を Codex に委ねなくなったら外す
  */
 const NON_DEPENDENCY_BINARIES = ["make", "codex"];
 
 const config: KnipConfig = {
-  // playwright.config.ts はコンテナ外で読み込むと落ちるため、knip の plugin では扱えない
-  // (plugin は設定を読み込む)。spec と設定は root の entry が直接指す — 静的に辿るだけなら
-  // 読み込みは起きない。ignore へ回すと、設定だけが使う宣言(撮る配色テーマなど)が
-  // 未使用に見える。
+  // playwright.config.ts はコンテナ外で読み込むと落ちる。plugin は設定を読み込むため false にし、
+  // spec と設定は entry から直接指す（ignore へ回すと設定だけが使う宣言が未使用に見える）。
   playwright: false,
   workspaces: {
     ".": {

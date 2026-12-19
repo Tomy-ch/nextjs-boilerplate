@@ -36,9 +36,8 @@ export type PortalAppProps = {
  * ポータルのビューアー本体。
  *
  * @remarks
- * 表示状態は位置ハッシュが持ちます。静的配信されるため経路をサーバへ問い合わせられず、共有・
- * 履歴・戻る操作に対して復元可能なのはハッシュだけだからです。検索語と表示言語はハッシュに
- * 載せません。どちらも一時的な絞り込みであり、共有したいのは「どの文書を見ているか」だからです。
+ * 表示状態は位置ハッシュだけが持ちます。検索語と表示言語はハッシュへ載せません（理由は
+ * [README](../../README.md#view-state-and-routing)）。
  */
 export function PortalApp({ docs }: PortalAppProps) {
   const [lang, setLang] = useState<PortalLang>("EN");
@@ -58,6 +57,7 @@ export function PortalApp({ docs }: PortalAppProps) {
   }, []);
 
   useEffect(() => {
+    /** hash の変化を state へ反映する。 */
     const onHashChange = () => setHash(window.location.hash);
 
     window.addEventListener("hashchange", onHashChange);
