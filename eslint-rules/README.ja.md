@@ -29,7 +29,7 @@ README が持ち、ルールの先頭コメントはその所有者を名指す�
 | [`no-internal-anchor`](no-internal-anchor.ts) | 内部リンクの生の `<a href="/...">`。client 遷移と prefetch を失う |
 | [`no-markup-outside-ui-layers`](no-markup-outside-ui-layers.ts) | UI を置いてよいレイヤーの外にある DOM マークアップ（[`architecture.ts`](../architecture.ts) の `UI_KERNELS`）。見るのは host 要素（小文字始まり）だけで、Provider の合成やフラグメントは JSX でも通す。指摘は要素ではなく置き場に対するものなので、報告はファイルにつき 1 件。テストは対象外 |
 | [`no-raw-font-weight`](no-raw-font-weight.ts) | 太さの直接指定（`font-medium` 等）。書体が持たない段は丸められ強調にならない（[0026](../docs/adr/0026-styling-system.ja.md)、規約は `src/components/README.md`「文字の太さ」）。`font-normal` は打ち消しなので対象外。test と story の除外は `eslint.config.ts` の `ignores` が持つ |
-| [`no-user-scoped-in-cached-module`](no-user-scoped-in-cached-module.ts) | サーバーへ保存されるキャッシュ（`use cache`）を持つモジュールからの、user-scoped な取得エンドポイントの import（[0056](../docs/adr/0056-data-classification-cache-boundary.ja.md) の段 2）。判定はモジュール単位で、import 先とその 1 段先の綴りの宣言を読む。1 段先で client を組む kernel（[`architecture.ts`](../architecture.ts) の `HTTP_CLIENT_FACTORY`）は数えない（綴りが残っていることは `scripts/scope-spelling.gate.test.ts` が見張る） |
+| [`no-user-scoped-in-cached-module`](no-user-scoped-in-cached-module.ts) | サーバーへ保存されるキャッシュ（`use cache`）を持つモジュールからの、user-scoped な取得エンドポイントの import（[0056](../docs/adr/0056-data-classification-cache-boundary.ja.md) の段 2）。判定はモジュール単位で、import 先とその 1 段先の綴りの宣言を読む。型だけの import はどちらの段でも通す —— 型は実行時に消え、キャッシュへ値を持ち込まない。値を 1 つでも引く import は数える。1 段先で client を組む kernel（[`architecture.ts`](../architecture.ts) の `HTTP_CLIENT_FACTORY`）は数えない（綴りが残っていることは `scripts/scope-spelling.gate.test.ts` が見張る） |
 
 ## ルールが共有する線引き
 
@@ -131,11 +131,13 @@ import の先を判定材料にするルールは、綴りではなく**実フ�
   の探索が要る。解決できない綴りは判定材料を持たないので通す。
 - **相対の綴りは、綴りを書いたファイルを起点に解決する。** 1 段先を読むときは、1 段目の実ファイルを
   `filename` に渡す。lint 対象のファイルを起点にすると、1 段先の相対 import が届かない。
-- **lint の対象でないファイルは ESLint が構文木を渡さない**ので、`moduleSpecifiers(source)` が
-  `typescript` の字句解析（`ts.preProcessFile`）で綴りを拾う。静的な `import` / `export … from`、
-  副作用だけの `import "…"`、動的な `import("…")` を拾い、コメントと文字列の中の綴りは拾わない。
+- **lint の対象でないファイルは ESLint が構文木を渡さない**ので、`moduleSpecifiers(source, fileName)`
+  が `typescript` の構文解析（`ts.createSourceFile`）でソースを読み、モジュールが実行時に取り込む綴りを
+  拾う。静的な `import` / `export … from`、副作用だけの `import "…"`、動的な `import("…")` を拾う。
+  型だけの import と再 export（`import type`、または指定子がすべて `type` 付き）は、型が実行時に消える
+  ので拾わない。コメントと文字列の中の綴りも拾わない。
 - `importKind` / `exportKind`（型だけの import / export）は TypeScript の構文木にしか無く、ESLint
-  の型（estree）は持たない。`Reflect.get` で読む。
+  の型（estree）は持たない。同じモジュールの `isTypeOnly(node, kind)` が `Reflect.get` で読む。
 - バインドの種類（import されたエンドポイントか、囲む関数の引数か）で判定するときは、`context.sourceCode.getScope(node)`
   から `upper` を辿って変数を探し、`defs[].type`（`ImportBinding` / `Parameter`）を見る。渡すエンドポイントは
   モジュール直下で import され、渡す側は関数の中に居るため、手前の scope だけでは全部を取りこぼす。

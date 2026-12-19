@@ -5,7 +5,7 @@ import type { Rule } from "eslint";
 
 import { HTTP_CLIENT_FACTORY } from "../architecture";
 import { isServerCacheDirective } from "./cache-directive";
-import { moduleSpecifiers, resolveModule } from "./module-resolution";
+import { isTypeOnly, moduleSpecifiers, resolveModule } from "./module-resolution";
 
 /**
  * サーバに保存されるキャッシュを持つモジュールから、user-scoped な取得の口を import させないルール
@@ -53,7 +53,7 @@ function reachesUserScopedClient(path: string, cwd: string): boolean {
 
   const factory = resolve(cwd, HTTP_CLIENT_FACTORY);
 
-  return moduleSpecifiers(source).some((specifier) => {
+  return moduleSpecifiers(source, path).some((specifier) => {
     const next = resolveModule(specifier, path, cwd);
 
     return (
@@ -91,6 +91,13 @@ const noUserScopedInCachedModule: Rule.RuleModule = {
         }
       },
       ImportDeclaration(node) {
+        if (
+          isTypeOnly(node, "importKind") ||
+          (node.specifiers.length > 0 && node.specifiers.every((specifier) => isTypeOnly(specifier, "importKind")))
+        ) {
+          return;
+        }
+
         imports.push({ node, specifier: String(node.source.value) });
       },
       "Program:exit"() {
