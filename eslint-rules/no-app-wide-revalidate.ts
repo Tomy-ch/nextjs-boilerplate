@@ -11,9 +11,8 @@ import type { Rule } from "eslint";
  *
  * 経路が変数で渡された形は、綴りがここでは決まらないので見ない。
  *
- * 外枠に出る値のための例外は、`eslint-disable-next-line` でその場に理由を書いて名乗る。
- * 専用の綴りを作らないのは、`docs/rules.md#comments`が、印が要るならエコシステム標準の
- * 綴りへ揃えて独自の接頭辞を作らないと定めているためである。
+ * 外枠に出る値のための例外は、`eslint-disable-next-line` でその場に理由を書いて名乗る
+ * （[README](README.md#declaring-exceptions)）。
  */
 
 /** アプリ全体を捨てる呼び方。第 1 引数が根で、第 2 引数が `layout` のとき。 */

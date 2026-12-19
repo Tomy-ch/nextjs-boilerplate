@@ -62,7 +62,6 @@ describe("noArbitraryZIndex", () => {
       valid: [],
       invalid: [
         {
-          // 検査対象のコードを文字列で渡すため、テンプレート記法はここでは組み立てない。
           code: ["const a = <div className={`${", "base} z-[70]`}>上</div>;"].join(""),
           errors: [{ messageId: "noArbitraryZIndex" }],
         },

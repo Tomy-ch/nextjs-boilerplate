@@ -21,7 +21,12 @@ const TAGGING_KERNEL = join("src", "adapters");
 /** 印が持ってよい区切りの数。`<資源>:<識別子>` の 1 つまで。 */
 const MAXIMUM_SEPARATORS = 1;
 
-/** 印の綴り。静的に決まらない形は `undefined`。 */
+/**
+ * 印の綴り。静的に決まらない形は `undefined`。
+ *
+ * @param node - `cacheTag` の引数ノード
+ * @returns 印の綴り。テンプレートリテラルは式を除いた静的部分だけを繋ぐ（区切りの数は残る）
+ */
 function tagSpelling(node: Rule.Node): string | undefined {
   if (node.type === "Literal") {
     return typeof node.value === "string" ? node.value : undefined;

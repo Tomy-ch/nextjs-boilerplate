@@ -143,6 +143,21 @@ import の先を判定材料にするルールは、綴りではなく**実フ�
 辿る深さは、その段の役目に見合う範囲で切る。1 段先までで止め、それより深い経路は framework の
 防御と取得時の関門に任せる、という切り方が `no-user-scoped-in-cached-module` の例である。
 
+## 入れていないセキュリティ規則
+
+[`eslint.config.ts`](../eslint.config.ts) は `eslint-plugin-security` を規則ごとに有効にし、0 件の baseline を
+保てる規則だけを入れます。赤が常態になると、赤を見て手を止める習慣のほうが先に壊れるためです。次の 5 つは、
+コードが何をするかではなく形で判定するため入れていません。
+
+- `detect-object-injection` — `obj[key]` を全件鳴らします。TypeScript が型で保証している添字まで指摘になります。
+- `detect-unsafe-regex` — 星の高さだけで判定するため `/^\d+(\.\d+)?$/` すら鳴ります。当たる大半は生成物
+  （`src/adapters/gen/**`）で、直す先がそもそもありません。
+- `detect-non-literal-fs-filename` — 対象は自分で組み立てたパスを読む build 時スクリプトだけで、外から来る値が
+  そこへ入る経路がありません。
+- `detect-possible-timing-attacks` — 識別子の名前で判定します。比較の中身を見ていません。
+- `detect-non-literal-regexp` — 引数から RegExp を組む形をすべて鳴らします。ReDoS の判定はしておらず、
+  `detect-unsafe-regex` と同じく形だけを見ています。
+
 ## テストの責務
 
 frontmatter の `test-requirement: unit` はルール本体に掛かる。ルールは判定を 1 つ間違えると

@@ -9,29 +9,18 @@ import { moduleSpecifiers, resolveModule } from "./module-resolution";
 
 /**
  * サーバに保存されるキャッシュを持つモジュールから、user-scoped な取得の口を import させないルール
- * （`docs/rules.md#data-classification`の「サーバへ保存されるキャッシュから user-scoped な
- * 取得の口を引かない」）。
+ * （規約は `docs/rules.md#data-classification` が持つ）。
  *
- * `use cache` は**口の外側からモジュールごと**キャッシュへ入れるため、口の型では止まらない。
  * `use cache: private` はサーバへ保存されないので対象外。
  *
- * **判定は直接の import と、その 1 段先までを見る。** user-scoped の口は接続口の 1 か所で組まれ、
- * 取得の口を並べるモジュールは接続口を引くだけで分類の綴りを持たないため、直接の import だけでは
- * 取得の口へ届かない。1 段先で数えないのは client を組む kernel（`architecture.ts` の
- * `HTTP_CLIENT_FACTORY`）だけで、分類を型として宣言する kernel は両方の綴りを持ち、公開の接続口を
- * 経由するモジュールまで取り違えるためである。それより深い経路は取りこぼすが、そこは framework の
- * 防御 (cached scope からの `cookies()` 読み出し) と取得時の関門が覆う。
+ * **判定は直接の import と、その 1 段先までを見る。** 取得の口を並べるモジュールは分類の綴りを
+ * 持たず接続口を引くだけなので、直接の import だけでは届かない。1 段先で数えないのは client を
+ * 組む kernel（`architecture.ts` の `HTTP_CLIENT_FACTORY`）だけで、直接 import したときは kernel
+ * 自身も当たる。
  *
- * **判定の単位はモジュールであって、import した名前ではない。** 口を作るモジュールが純粋な変換も
- * 一緒に export していると、変換だけを引いた `use cache` も止まる。名前ごとに口へ辿り着くかを
- * 追うには、export から `createHttpClient` までの到達可能性を解く必要があり、この段の役目
- * (キャッシュへ入れる前に止める) に見合わない。**止まったほうを直す** —— 口と一緒に居る変換は、
- * 引く側が増えた時点で自分のモジュールを持つに値する。
- *
- * 分類の宣言そのものを読む。写した一覧を持つと、口の宣言が動いたときに黙って古いままになる。
- * その読み方の帰結として、kernel を直接 import したときは kernel 自身も当たる。外さない —— `use cache`
- * の下で client をその場で組む形も、作る先が user-scoped なら同じ事故を作る。
+ * **判定の単位はモジュールであって、import した名前ではない。** 名前ごとの到達可能性は追わない。
  */
+
 /** 取得の口が user-scoped を名乗る綴り。 */
 const USER_SCOPED_DECLARATION = /scope:\s*"user-scoped"/;
 

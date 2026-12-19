@@ -156,6 +156,21 @@ How deep to follow is cut at the range that fits that stage's role. Stopping one
 deeper paths to the framework's defenses and the fetch-time gate is the cut `no-user-scoped-in-cached-module`
 makes, as an example.
 
+## Security rules left out
+
+[`eslint.config.ts`](../eslint.config.ts) enables `eslint-plugin-security` rule by rule and admits only
+rules that can hold a zero-finding baseline: once red is the normal state, the habit of stopping at red
+breaks first. Five rules are left out, each because it judges by shape rather than by what the code does.
+
+- `detect-object-injection` — fires on every `obj[key]`, including indexes TypeScript already guarantees.
+- `detect-unsafe-regex` — judges by star height alone, so even `/^\d+(\.\d+)?$/` fires; most hits land in
+  generated code (`src/adapters/gen/**`), where there is nothing to fix.
+- `detect-non-literal-fs-filename` — the only targets are build-time scripts reading paths they built
+  themselves; no outside value reaches them.
+- `detect-possible-timing-attacks` — judges by identifier names, not by what is compared.
+- `detect-non-literal-regexp` — fires on every RegExp built from an argument without judging ReDoS, the
+  same shape-only test as `detect-unsafe-regex`.
+
 ## Test Responsibilities
 
 The frontmatter's `test-requirement: unit` applies to the rule bodies. Get one decision wrong and a rule falls

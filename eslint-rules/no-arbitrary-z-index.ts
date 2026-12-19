@@ -3,11 +3,9 @@ import type { Rule } from "eslint";
 /**
  * 重なりの段を任意値で増やさせないルール。
  *
- * 規約そのものは `docs/rules.md#layout`が持つ。Biome は class 文字列の中身を見ないため
- * ESLint 側で持つ。
+ * 規約そのものは `docs/rules.md#layout` が持つ。
  *
- * **文字列リテラルだけを見る。** class は文字列としてしか書けないので、これで書かれた分は必ず拾える。
- * 式で組んだ class は解決先が分からないため見送る（`no-raw-font-weight` と同じ線引き）。
+ * 文字列リテラルだけを見る。式で組んだ class は見送る（`no-raw-font-weight` と同じ線引き）。
  */
 
 /** 任意値で書いた重なりの段。負の段（`-z-[…]`）も同じ形で書かれる。 */
@@ -26,6 +24,12 @@ const noArbitraryZIndex: Rule.RuleModule = {
     },
   },
   create(context) {
+    /**
+     * 文字列の値に任意値の重なりの段が含まれていれば報告する。
+     *
+     * @param node - 報告先のノード
+     * @param value - 検査する値。文字列でなければ何もしない
+     */
     function check(node: Rule.Node, value: unknown): void {
       if (typeof value !== "string") {
         return;

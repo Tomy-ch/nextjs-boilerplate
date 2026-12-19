@@ -63,7 +63,6 @@ describe("noRawFontWeight", () => {
       valid: [],
       invalid: [
         {
-          // 検査対象のコードを文字列で渡すため、テンプレート記法はここでは組み立てない。
           code: ["const a = <p className={`${", "ring} font-medium`}>強調</p>;"].join(""),
           errors: [{ messageId: "noRawFontWeight" }],
         },
