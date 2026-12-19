@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { ContentContainer } from "@/components/shell/content-container/content-container";
 import {
@@ -24,8 +23,8 @@ export const metadata: Metadata = {
  * @remarks
  * **`searchParams` を解くのはここです。** 器の側で待つと、待っている間は殻すら配れません。
  *
- * **「いま」もここで読みます。** 実時計はプリレンダーの最中には値が定まらないため、`connection()`
- * を待って「要求のときに描く」ことを確定させてから読みます。
+ * **「いま」は `searchParams` を解いた後に読みます。** 実時計はプリレンダーの最中には値が定まらず、
+ * 要求ごとの値を待った後なら「要求のときに描く」ことが確定しています。
  */
 async function AdminCampaignListContent({
   searchParams,
@@ -33,8 +32,6 @@ async function AdminCampaignListContent({
   searchParams: Promise<RawSearchParams>;
 }) {
   const resolved = await searchParams;
-
-  await connection();
 
   return (
     <AdminCampaignListPageContent

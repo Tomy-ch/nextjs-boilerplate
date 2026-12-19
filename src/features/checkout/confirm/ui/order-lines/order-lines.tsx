@@ -63,15 +63,13 @@ export function OrderLines({ lines }: OrderLinesProps) {
 
   /** 一覧の開閉を切り替える。 */
   const toggle = useCallback(() => {
-    setExpanded((current) => {
-      // 畳むと上の行が縮み、押した操作が画面の外へ出る。押した場所を視野に残す。
-      if (current) {
-        requestAnimationFrame(() => toggleRef.current?.scrollIntoView({ block: "nearest" }));
-      }
+    // 畳むと上の行が縮み、押した操作が画面の外へ出る。押した場所を視野に残す。
+    if (expanded) {
+      requestAnimationFrame(() => toggleRef.current?.scrollIntoView({ block: "nearest" }));
+    }
 
-      return !current;
-    });
-  }, []);
+    setExpanded((current) => !current);
+  }, [expanded]);
 
   return (
     <Card>

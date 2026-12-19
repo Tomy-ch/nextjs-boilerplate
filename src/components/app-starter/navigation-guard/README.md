@@ -33,7 +33,7 @@ On screens that block both, use it together with `UnloadGuard`. Their responsibi
 The following do not stop navigation. In each case, either "the intent to leave this screen is explicit" or "no navigation happens".
 
 - Links to another origin, links with `target`, links with `download`
-- The same URL as the current location
+- The same URL as the current location, including one that differs only in the hash (an in-page move)
 - Clicks with a modifier key, middle clicks (an action to open in another tab; this screen is not left)
 - Clicks already `preventDefault`-ed further out
 
@@ -47,6 +47,6 @@ When the confirmation is closed, focus returns to the link that was pressed. Thi
 
 ## Storybook and Tests
 
-Storybook checks pressing a link with unsaved changes, replacing the copy, the list of links not covered, and using it together with `UnloadGuard`. Tests check that it stops navigation and confirms, that on continue it hands the navigation to the router, that staying does not navigate, that it does not intercept when `when` is false, the links and clicks not covered (download / target / external / modifier key / middle click / current location / already stopped further out / non-link), and replacing the copy.
+Storybook checks pressing a link with unsaved changes, replacing the copy, the list of links not covered, and using it together with `UnloadGuard`. Tests check that it stops navigation and confirms, that on continue it hands the navigation to the router, that staying does not navigate, that it does not intercept when `when` is false, the links and clicks not covered (download / target / external / modifier key / middle click / current location / hash only / already stopped further out / non-link), and replacing the copy.
 
 `useRouter` is replaced in tests. The navigation itself is the responsibility of Next.js, so this component checks only up to "which href it passed".
