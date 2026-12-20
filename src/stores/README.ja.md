@@ -9,8 +9,8 @@
 ## 受け入れるもの
 
 - 選択状態、ウィザード、グローバル UI トグルなどの横断 client 状態
-- ポリシー状態のうち、**初回レンダリングより前に同期で要り、かつ反応的**なもの。この 2 条件が揃う値は、生の
-  読み書きごとここが持つ（[0018](../../docs/adr/0018-policy-state-supply.ja.md) が定める、そうした値の置き場の決まり方）
+- 反応的なポリシー状態のうち、**初回レンダリングより前に初期値が同期で必要**なもの。同意状態の初期値は未読とし、
+  保存済みの選択はブラウザーでマウントした後に読み取る。
 
 ## 受け入れないもの
 
@@ -133,7 +133,7 @@
 | `forbidden: server-config` — server config（`*.server.ts`）を import せず、secret を持たない。`NEXT_PUBLIC_` の公開定数（`*.client.ts`）は読んでよい | violation | [0010](../../docs/adr/0010-stores-kernel.ja.md) の禁止事項 / [0008](../../docs/adr/0008-frontend-responsibility.ja.md) の依存マトリクス。ESLint は `config` をレイヤーの粒度でしか見ない |
 | `forbidden: business-logic` — 業務ロジックを持たない。持つのは横断する client 状態とその更新だけ | violation。状態の更新か業務の判定かが読み分けられないときは suggestion | [0010](../../docs/adr/0010-stores-kernel.ja.md) の禁止事項 |
 | API の応答を store へコピーして二重にキャッシュしない。選択の記録に含む表示値のスナップショットはこれに当たらない | suggestion（鮮度の責任を誰が持つかは store の型から決まらない） | [0010](../../docs/adr/0010-stores-kernel.ja.md) の禁止事項 |
-| 置いてある store は複数の feature から使われる。[0018](../../docs/adr/0018-policy-state-supply.ja.md) の置き場の決まり方で来た値（初回レンダリングより前に同期で要り、かつ反応的）はこの数え方の対象外 | import する feature スライスが 2 つ未満なら suggestion | [0010](../../docs/adr/0010-stores-kernel.ja.md) の禁止事項 / [0018](../../docs/adr/0018-policy-state-supply.ja.md) が定める置き場の決まり方 / この README「運用」 |
+| 置いてある store は複数の feature から使われる。[0018](../../docs/adr/0018-policy-state-supply.ja.md) の置き場の決まり方で来た値（初回レンダリングより前に初期値が同期で必要で、かつ反応的）はこの数え方の対象外 | import する feature スライスが 2 つ未満なら suggestion | [0010](../../docs/adr/0010-stores-kernel.ja.md) の禁止事項 / [0018](../../docs/adr/0018-policy-state-supply.ja.md) が定める置き場の決まり方 / この README「運用」 |
 | Zustand のストアを `src/stores/` の外で作らない | violation | [0010](../../docs/adr/0010-stores-kernel.ja.md) の禁止事項 |
 | 初期化子でブラウザーでしか読めない値を読まず、mount 後に読み戻す store は両側で同じ現在値を返す snapshot で束ねる | 初期化子が `document` / `window` / `location` / storage に触れば violation。mount 後に読み戻す store が Zustand の hook をそのまま公開していれば violation。`renderToStaticMarkup` で固定するテストが無ければ suggestion | この README「サーバー側の初期値と hydration」 |
 | store の doc に、持たないコピーと寿命が書かれている | 書かれていなければ suggestion | この README「持つ状態の切り方」 |

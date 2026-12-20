@@ -24,21 +24,6 @@
 [pending]
 "src/features/site-info/terms/view.tsx" = "公開サンプルで実施している対策と利用上の注意を、運用担当が確認した内容に合わせて掲載する"
 "src/features/site-info/privacy/view.tsx" = "公開サンプルの保存先・保存条件・計測データの扱いについて、配備先の運用と画面の説明が一致する"
-"src/app/consent.tsx" = "サンプルを外したツリーでも、同意画面から配備先のプライバシーポリシーに遷移できる"
-"docs/spec/route/admin/users/page.function.md" = "Issue #275 の指摘について、進行中の購入がある退会を拒否する API 契約と、画面の確認文・仕様が一致する"
-"docs/adr/0018-policy-state-supply.md" = "Issue #419 の指摘について、ADR 0018 と ADR 0010 の保持条件が ADR 0061 の同意状態の読み取り時期と整合する"
-
-"src/features/admin/users/list/ui/withdraw-feedback/withdraw-feedback.tsx" = "Issue #275 の指摘について、成功後に表示する後処理の説明を API 契約に合わせる"
-
-"src/features/admin/users/list/ui/withdraw-dialog/withdraw-dialog.tsx" = "Issue #275 の指摘について、退会前の確認文が進行中の購入を拒否する API 契約に一致する"
-
-"src/features/admin/users/list/ui/withdraw-dialog/withdraw-dialog.test.tsx" = "Issue #275 の指摘について、退会前の確認文の検証が修正後の API 契約に合う文言を確認する"
-"docs/spec/route/shop/mypage/page.function.md" = "Issue #275 で扱う退会の仕様と同じ DeleteUsersDetail を使うため、本人退会の機能要件も、409 で拒否される場合と成立後の関連データ処理を区別する"
-"src/features/account/mypage/ui/withdraw-button/withdraw-button.tsx" = "Issue #275 で扱う退会の仕様と同じ DeleteUsersDetail を使うため、本人向けの確認文も、409 で拒否される場合と成立後の関連データ処理を区別する"
-"src/features/account/mypage/ui/withdraw-button/withdraw-button.test.tsx" = "Issue #275 で扱う退会の仕様に合わせた本人向け確認文を検証する"
-"docs/adr/0010-stores-kernel.md" = "Issue #419 の指摘について、同意状態が stores に属する条件と ADR 0061 の読み取り時期が整合する"
-
-"docs/adr/0080-agent-environment-loop.md" = "セッション記録を端末内に置く ADR の条件と、要約時に Claude CLI に抜粋を渡す実装を整合させ、送出前の確認要否を明確にする"
 
 [swept]
 ".agents/README.md" = "2026-09-28"
@@ -3201,3 +3186,14 @@
 "scripts/command-guard/judge.test.ts" = "2026-12-20"
 "src/components/scripts/add-shadcn.ts" = "2026-12-20"
 "docs/adr/0026-styling-system.md" = "2026-12-20"
+"src/app/consent.tsx" = "2026-12-20"
+"docs/spec/route/admin/users/page.function.md" = "2026-12-20"
+"docs/adr/0018-policy-state-supply.md" = "2026-12-20"
+"src/features/admin/users/list/ui/withdraw-feedback/withdraw-feedback.tsx" = "2026-12-20"
+"src/features/admin/users/list/ui/withdraw-dialog/withdraw-dialog.tsx" = "2026-12-20"
+"src/features/admin/users/list/ui/withdraw-dialog/withdraw-dialog.test.tsx" = "2026-12-20"
+"docs/spec/route/shop/mypage/page.function.md" = "2026-12-20"
+"src/features/account/mypage/ui/withdraw-button/withdraw-button.tsx" = "2026-12-20"
+"src/features/account/mypage/ui/withdraw-button/withdraw-button.test.tsx" = "2026-12-20"
+"docs/adr/0010-stores-kernel.md" = "2026-12-20"
+"docs/adr/0080-agent-environment-loop.md" = "2026-12-20"

@@ -34,7 +34,7 @@ Accepted
 - **server state**(→ RSC fetch / [0037](0037-bff-api-integration.ja.md) adapters)。store に API レスポンスを二重キャッシュしない。**ただし「ユーザーが何を選んだか」自体を表す記録は例外**(下記)
 - **単一 feature の状態**(→ feature 内 local state。昇格しない)
 - **UI マークアップ**(→ `components`)/ `serverConfig` / secret / 業務ロジック(バックエンド責務。[0006](0006-no-docker.ja.md))
-- **ポリシー状態**(consent/flag はデフォルトでは `stores` のものではなく各 seam が持つ。ただし [0018](0018-policy-state-supply.ja.md) の条件 —— 初回レンダリングより前に同期で要る、かつ反応的 —— を満たす値(consent がこれにあたる)は `stores` が持つ)
+- **ポリシー状態**は既定で各 seam が持つ。初期値が未読である同意状態など、反応的なポリシー状態を `stores` が持つ条件は [0018](0018-policy-state-supply.ja.md) が定める。
 
 ### 選択の記録に含む表示値のスナップショット
 

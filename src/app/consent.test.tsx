@@ -44,6 +44,19 @@ describe("Consent", () => {
     expect(screen.getByRole("dialog", { name: CONSENT_BANNER_COPY.title })).toBeVisible();
   });
 
+  // sample:begin
+  it("同梱サンプルではプライバシーポリシーを参照できる", async () => {
+    const Consent = await loadIsland();
+
+    render(<Consent />);
+
+    expect(screen.getByRole("link", { name: CONSENT_BANNER_COPY.policy })).toHaveAttribute(
+      "href",
+      "/privacy",
+    );
+  });
+  // sample:end
+
   it("同意が無い間は、ゲートの先の資材を DOM へ置かない", async () => {
     const Consent = await loadIsland();
 

@@ -50,13 +50,15 @@ describe("WithdrawButton", () => {
     expect(within(dialog).getByText(/元に戻すことはできません/)).toBeVisible();
   });
 
-  it("即時に反映されるとは書かず、順次処理されることを伝える", async () => {
+  it("退会成立後も関連データの処理に時間がかかることを伝える", async () => {
     const user = userEvent.setup();
 
     render(<WithdrawButton />);
     const dialog = await open(user);
 
-    expect(within(dialog).getByText(/順次処理されるため/)).toBeVisible();
+    expect(dialog).toHaveAccessibleDescription(
+      /退会が成立しても、関連データの処理には時間がかかる/,
+    );
   });
 
   it("進行中の購入があると退会できないことを先に伝える", async () => {

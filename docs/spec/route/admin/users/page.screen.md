@@ -37,8 +37,9 @@ last and set apart. An irreversible action is not laid out bare on the list. Iss
 
 ## Confirming Account Closure
 
-**Show a confirmation that blocks the background.** Put the target's name in the heading, and **write in the body that it cannot be
-undone and that the cleanup does not finish at the same time**.
+**Show a confirmation that blocks the background.** Put the target's name in the heading. Explain that closure
+is irreversible, that an in-progress purchase prevents closure, and that related data can take time to update after
+closure succeeds.
 
 **When the result comes back, close it regardless of success or failure.** The confirmation is a surface that asks "really press?",
 not one that reports results. Keeping it open only on rejection would separate the reason shown above the list behind the background,

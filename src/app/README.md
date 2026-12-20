@@ -283,7 +283,8 @@ site keeps presenting itself under this repository's name.**
 
 The externally visible origin and whether to index are environment variables, held by [`env/README.md`](../../env/README.md#what-to-change-when-adopting). `site.ts` holds only the environment-independent identity.
 
-Set `POLICY_HREF` in [`consent.tsx`](consent.tsx) to the privacy policy for the deployment before publishing the app.
+Set `POLICY_HREF` in [`consent.tsx`](consent.tsx) to the deployment's privacy policy before publishing the app.
+When the value is unset, the consent banner omits the link.
 The bundled sample uses the `/privacy` page in `(site-info)`, which is removed with the sample. <!-- sample:line -->
 
 To replace the tag manager loaded behind the consent gate with another, change both `analytics.tsx` and the delivery headers'

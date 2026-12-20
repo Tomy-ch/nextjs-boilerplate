@@ -30,7 +30,7 @@ consent / flag の供給を 3 つに分解し、それぞれ既存の家へ置�
 
 上の表はデフォルトであり、**`architecture.ts` の依存マトリクスが許さない組み合わせはデフォルトより優先して次の形を採る**。マトリクスは強制される側なので、表がそれと食い違えば表に従える実装が存在しない。
 
-- **① が `stores` へ移る条件**: 値が「**初回レンダリングより前に同期で要る**」かつ「**反応的**」の両方を満たすとき。`stores` は `capabilities` を import できず(`stores → model / errors / config`)、`capabilities` が公開するのは hook なので Zustand の初期化子から呼べない。この 2 条件が揃う値は `stores` が生の読み書きごと持つ(consent がこれにあたる)
+- **① が `stores` へ移る条件**: 値が「**初回レンダリングより前に同期で要る**」かつ「**反応的**」の両方を満たすとき。`stores` は `capabilities` を import できず(`stores → model / errors / config`)、`capabilities` が公開するのは hook なので Zustand の初期化子から呼べない。この 2 条件が揃う値は `stores` が生の読み書きごと持つ。同意ゲートを閉じておくために、同意状態の初期値は同期的に参照できる未読とする。保存済みの選択をマウント後に読む時期は [0061](0061-cookie-consent.ja.md) が定める
 - **② が `model` へ移る条件**: **起動 / ビルド境界**(`proxy.ts` 等)も同じ述語を消費するとき。それらは `adapters` を import できないため(`proxy → model / config / errors`)、`adapters` へ置くと [0061](0061-cookie-consent.ja.md) が cookie 操作を置けと定める場所から届かない。判定と綴りを 1 か所に保つには `model` が唯一の交点になる(`model/session.ts` / `model/authz.ts` と同型)
 - どちらの条件も満たさない値は表のデフォルトどおり `adapters` / `capabilities` に置く
 

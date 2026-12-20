@@ -60,9 +60,9 @@ function WithdrawDialogBody() {
       <AlertDialogHeader>
         <AlertDialogTitle>退会してもよろしいですか？</AlertDialogTitle>
         <AlertDialogDescription>
-          アカウントと登録情報は利用できなくなり、元に戻すことはできません。購入の取り消しや
-          在庫の戻しは順次処理されるため、退会の直後は反映されていないことがあります。
+          退会するとアカウントと登録情報は利用できなくなり、元に戻すことはできません。
           進行中の購入が残っている場合は退会できません。
+          退会が成立しても、関連データの処理には時間がかかることがあります。
         </AlertDialogDescription>
       </AlertDialogHeader>
       <div className="mt-4 empty:hidden">
@@ -89,8 +89,7 @@ function WithdrawDialogBody() {
  * 確認は `AlertDialogAction` ではなく form の submit で行い、失敗の文言も dialog の内側に置きます
  * （`docs/spec/route/shop/mypage/page.screen.md#account-closure`）。開いているあいだ外側は
  * `aria-hidden` で支援技術から届かないためです。閉じるのは成立して画面が変わるときだけです。
- *
- * 文言は即時反映を約束しません（`docs/spec/route/shop/mypage/page.function.md#account-closure`）。
+
  */
 export function WithdrawButton() {
   return (

@@ -2,7 +2,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/design-system/
 import { AlertTriangleIcon } from "@/components/icon";
 import { withScreenSpan } from "@/observability/render-span";
 
-/** 入力した情報がどこへ行くかの説明。 */
+/** 公開サンプルの注意と、起動方式ごとの入力情報の扱いを表示する。 */
 export const PrivacyView = withScreenSpan("features/site-info/privacy/view", () => {
   return (
     <div className="flex max-w-3xl flex-col gap-8 text-sm leading-relaxed">

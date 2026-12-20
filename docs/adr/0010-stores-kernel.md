@@ -30,7 +30,7 @@ Accepted
 - **Server state** (→ RSC fetch / [0037](0037-bff-api-integration.md) adapters). API responses are not cached a second time in a store. **However, a record that itself represents "what the user chose" is an exception** (below)
 - **State of a single feature** (→ local state inside the feature; not promoted)
 - **UI markup** (→ `components`) / `serverConfig` / secrets / business logic (a backend responsibility; [0006](0006-no-docker.md))
-- **Policy state** (consent/flags by default do not belong to `stores` and are held by each seam. However, a value that meets [0018](0018-policy-state-supply.md)'s condition — needed synchronously before the first render, and reactive — is held by `stores` (consent is such a value))
+- **Policy state** belongs to its own seam by default. [0018](0018-policy-state-supply.md) governs when reactive policy state, such as the initially unread consent state, belongs in `stores`.
 
 ### Display-Value Snapshots Included in a Record of Choices
 

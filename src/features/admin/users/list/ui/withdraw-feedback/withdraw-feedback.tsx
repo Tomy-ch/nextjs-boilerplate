@@ -16,10 +16,6 @@ export type WithdrawFeedbackProps = {
  * 退会が成立した行は「有効」で絞り込んでいれば一覧からも消えるため、何が起きたかを残せる場所が
  * 一覧の外側にしかありません。
  *
- * 成立の報せに後始末の但し書きを添えます。退会そのものは終わっていても、購入の取消と在庫の
- * 戻しは後から順に進むためです。添えないと、一覧を見た人はもう在庫も戻っていると読みます。
- *
- * @param props - {@link WithdrawFeedbackProps} を参照。
  * @see Storybook `Features/Admin/Users/List/WithdrawFeedback`
  */
 export const WithdrawFeedback = withPartSpan(
@@ -30,7 +26,7 @@ export const WithdrawFeedback = withPartSpan(
         <Alert>
           <AlertTitle>{state.value.name} を退会させました</AlertTitle>
           <AlertDescription>
-            進行中の購入の取消と在庫の戻しは後から順に進みます。一覧にすぐ反映されないことがあります。
+            関連データの処理や一覧への反映には時間がかかることがあります。
           </AlertDescription>
         </Alert>
       );

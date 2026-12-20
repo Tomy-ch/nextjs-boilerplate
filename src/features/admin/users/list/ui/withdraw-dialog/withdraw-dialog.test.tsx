@@ -50,13 +50,16 @@ describe("UserWithdrawDialog", () => {
     );
   });
 
-  it("戻せないことと、後始末が同時には終わらないことを本文に書く", async () => {
+  it("退会の不可逆性、進行中の購入がある場合の拒否、成立後の反映の遅れを伝える", async () => {
     renderDialog();
 
     const dialog = await screen.findByRole("alertdialog");
 
     expect(within(dialog).getByText(/元に戻せません/)).toBeInTheDocument();
-    expect(within(dialog).getByText(/後から順に進む/)).toBeInTheDocument();
+    expect(dialog).toHaveAccessibleDescription(/進行中の購入が残っている場合は退会できません/);
+    expect(dialog).toHaveAccessibleDescription(
+      /退会が成立しても、関連データの処理や一覧への反映には時間がかかる/,
+    );
   });
 
   it("送信には対象と呼び名を載せる", async () => {

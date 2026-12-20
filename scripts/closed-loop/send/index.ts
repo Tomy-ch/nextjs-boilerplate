@@ -3,15 +3,14 @@
 // 閉じた窓を、このリポジトリの issue トラッカーへ送出する入口。
 //
 //   closed-loop-send             送る
-//   closed-loop-send --dry-run --no-summary   issue を投稿せず、モデルも呼ばずに確認する
-//   closed-loop-send --no-summary 読解を省いて送る
+//   closed-loop-send --dry-run   集計を表示する。issue は投稿しない
+//   closed-loop-send --summary   会話の抜粋を Claude CLI に渡し、読解結果を含める
 //
 // 送出先は `.git` の remote から導く（[remote.ts](../remote.ts)）。**設定項目で宛先を持たない**
 // —— このリポジトリが押している先そのものが、決定の言う issue トラッカーである
 // （[README](../../README.md)）。
 //
-// issue に載せるのは集計と読解結果。読解を省かない場合、候補の抜粋は Claude CLI に渡す。
-// --dry-run 単独でも読解は行う。
+// 既定では集計だけを使う。`--summary` を明示した場合は、`--dry-run` でも候補の抜粋を Claude CLI に渡す。
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -40,7 +39,7 @@ const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
 const DRY_RUN = process.argv.includes("--dry-run");
 
 /** 読解を省く。モデルを呼べない環境と、呼びたくないときの両方に使う。 */
-const NO_SUMMARY = process.argv.includes("--no-summary");
+const NO_SUMMARY = !process.argv.includes("--summary") || process.argv.includes("--no-summary");
 
 /**
  * 読解に許さない道具。
@@ -260,11 +259,11 @@ function main(): void {
       openedAt === null ? [] : withinWindow(events, openedAt, markAt(window, "closedAt"));
     const hasMaterial = inWindow.length > 0;
     const observation = toObservation(window, hasMaterial ? countEvents(inWindow) : undefined);
-    const candidates = selectCandidates(inWindow);
-    const summary =
-      NO_SUMMARY || !hasMaterial
-        ? undefined
-        : readWithModel(buildPrompt(observation, candidates), candidates);
+    let summary: Summary | undefined;
+    if (!NO_SUMMARY && hasMaterial) {
+      const candidates = selectCandidates(inWindow);
+      summary = readWithModel(buildPrompt(observation, candidates), candidates);
+    }
     const gap = readingGap(summary, hasMaterial, NO_SUMMARY);
     const title = issueTitle(window);
     const body = renderIssueBody(window, observation, summary, gap);

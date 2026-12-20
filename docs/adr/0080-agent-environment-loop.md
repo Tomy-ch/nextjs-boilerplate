@@ -96,7 +96,10 @@ Reading is subject to three boundaries.
   deciding the scope by prefix match would make the boundary a guess
 - **Reading happens only on the machine that created the records.** Carrying them creates **a path that takes content a person pasted into a session outside**
   ([0054](0054-security-operations.md)). CI does not read the records
-- **What leaves is the result of reading, not the records themselves.** Excerpts are not copied into public places. **This is guaranteed by a check, not an instruction** — even when verbatim quotation is forbidden, the model lines up utterances as grounds (measured). The candidates handed over are known, so whether they appear in the body can be judged by machine, and sections that match are dropped, with **the fact of dropping written in the body** ([0076](0076-inspection-declaration-discipline.md))
+- **Automatic sending exports counted facts.** An operator may explicitly request model-assisted reading with `--summary`;
+this hands selected excerpts to the model provider even in dry-run mode. Apply the confirmation requirements of
+[0073](0073-claude-skills-operations.md) before requesting that transfer. The resulting issue body contains counted
+facts and checked findings. Excerpts are not copied into public places. **This is guaranteed by a check, not an instruction** — even when verbatim quotation is forbidden, the model lines up utterances as grounds (measured). The candidates handed over are known, so whether they appear in the body can be judged by machine, and sections that match are dropped, with **the fact of dropping written in the body** ([0076](0076-inspection-declaration-discipline.md))
 
 **These three boundaries do not depend on who owns the repository.** The scope is derived from the working tree, reading happens only on the machine
 that created the records, and what leaves is counted facts. So **this mechanism is passed on to copies too** —

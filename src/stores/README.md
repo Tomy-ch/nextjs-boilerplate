@@ -11,7 +11,7 @@ The client-only kernel that holds client state shared by multiple features. Stor
 ## What Belongs Here
 
 - Cross-cutting client state such as selection state, wizards, and global UI toggles
-- Policy state that is **needed synchronously before the first render, and is reactive**. A value meeting both conditions is held here
+- Reactive policy state whose initial value is **needed synchronously before the first render**. For consent, that value is unread. The browser reads the stored choice after mount.
   together with its raw reads and writes ([0018](../../docs/adr/0018-policy-state-supply.md), on how the home of such a value is decided)
 
 ## What Does Not Belong Here
@@ -135,7 +135,7 @@ What the bundled sample adds:
 | `forbidden: server-config` — does not import server config (`*.server.ts`) and holds no secrets. Public `NEXT_PUBLIC_` constants (`*.client.ts`) may be read | violation | The prohibitions in [0010](../../docs/adr/0010-stores-kernel.md) / the dependency matrix of [0008](../../docs/adr/0008-frontend-responsibility.md). ESLint sees `config` only at layer granularity |
 | `forbidden: business-logic` — holds no business logic. What it holds is only cross-cutting client state and its updates | violation. suggestion when a state update cannot be told apart from a business judgment | The prohibitions in [0010](../../docs/adr/0010-stores-kernel.md) |
 | API responses are not copied into a store to cache them twice. A snapshot of display values included in a record of a selection is not such a case | suggestion (who owns freshness is not determined by the store's type) | The prohibitions in [0010](../../docs/adr/0010-stores-kernel.md) |
-| The stores placed here are used by multiple features. Values that came here by [0018](../../docs/adr/0018-policy-state-supply.md)'s rule for deciding where such a value lives (needed synchronously before the first render, and reactive) are outside this count | suggestion if fewer than two feature slices import it | The prohibitions in [0010](../../docs/adr/0010-stores-kernel.md) / [0018](../../docs/adr/0018-policy-state-supply.md), how the home of such a value is decided / this README, "Operations" |
+| The stores placed here are used by multiple features. Values that came here by [0018](../../docs/adr/0018-policy-state-supply.md)'s rule for deciding where such a value lives (reactive, with an initial value needed synchronously before the first render) are outside this count | suggestion if fewer than two feature slices import it | The prohibitions in [0010](../../docs/adr/0010-stores-kernel.md) / [0018](../../docs/adr/0018-policy-state-supply.md), how the home of such a value is decided / this README, "Operations" |
 | Zustand stores are not created outside `src/stores/` | violation | The prohibitions in [0010](../../docs/adr/0010-stores-kernel.md) |
 | Initializers do not read browser-only values, and stores that read back after mount tie things together with a snapshot that returns the same current value on both sides | violation if an initializer touches `document` / `window` / `location` / storage. violation if a store that reads back after mount exposes the Zustand hook as is. suggestion if there is no test pinning it with `renderToStaticMarkup` | This README, "Server-Side Initial Values and Hydration" |
 | A store's doc states the copies it does not hold and its lifetime | suggestion if not stated | This README, "How to Cut the State Held" |
