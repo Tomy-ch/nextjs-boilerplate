@@ -40,11 +40,6 @@ export const SELF_DESTRUCT_PATHS: readonly string[] = [
   // しかない。複製した時点で前提は失効し終えており、剥がしが済んだ木に見張る対象は残らない。
   // `pnpm lint:md` からの呼び出しは `scripts/lint-md/steps.ts` がマーカーで囲っている。
   "scripts/premise-lint",
-  // 純化パスの台帳と照会フック。答えている問い（どのファイルが純化を通ったか）は、配る側にしか
-  // 開いていない —— テンプレートから作った側が受け取るのは通り終えたツリーである。
-  // `.claude/settings.json` のフック定義は JSON なので同じ手が使えないが、スクリプトの不在を
-  // 確かめてから呼ぶ形にしてあり、残っても何もしない。
-  ".agents/purity-sweep",
 ];
 
 /**

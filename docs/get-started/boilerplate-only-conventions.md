@@ -137,5 +137,4 @@ and it also holds on the copying side, so a surviving document holds it ([0028](
 Only this one looks at the contents, and it means something only upstream.
 
 Enforcement: the vocabulary 「この木の在庫を根拠にした除外」 (exclusion based on what this tree contains) in [`scripts/premise-lint`](../../scripts/premise-lint).
-**Only the assertive form fails on spelling** — a sentence that says the same thing in other words passes, so that is
-checked by question 1 of the purity pass (`.agents/purity-sweep/purity-sweep.prompt`).
+The lint checks known phrases. In review, check whether other wording would still hold in a repository created from the template.
