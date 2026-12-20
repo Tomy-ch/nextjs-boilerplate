@@ -22,6 +22,8 @@
 # エントリが無いことより悪い —— そのファイルはもう二度と見られない。
 
 [pending]
+"src/features/site-info/terms/view.tsx" = "公開サンプルで実施している対策と利用上の注意を、運用担当が確認した内容に合わせて掲載する"
+"src/features/site-info/privacy/view.tsx" = "公開サンプルの保存先・保存条件・計測データの扱いについて、配備先の運用と画面の説明が一致する"
 "src/app/consent.tsx" = "サンプルを外したツリーでも、同意画面から配備先のプライバシーポリシーに遷移できる"
 "docs/spec/route/admin/users/page.function.md" = "Issue #275 の指摘について、進行中の購入がある退会を拒否する API 契約と、画面の確認文・仕様が一致する"
 "docs/adr/0018-policy-state-supply.md" = "Issue #419 の指摘について、ADR 0018 と ADR 0010 の保持条件が ADR 0061 の同意状態の読み取り時期と整合する"
@@ -1857,7 +1859,6 @@
 "docs/spec/route/admin/inquiries/[inquiryId]/page.function.md" = "2026-12-20"
 "docs/spec/route/admin/products/[id]/stock/page.function.md" = "2026-12-20"
 "docs/spec/route/site-info/terms/page.screen.md" = "2026-12-20"
-"src/features/site-info/terms/view.tsx" = "2026-12-20"
 "docs/adr/0081-development-window-as-feedback-unit.md" = "2026-12-20"
 "docs/adr/0024-fonts-and-images.md" = "2026-12-20"
 "docs/adr/0044-dynamic-feature-flag-seam.md" = "2026-12-20"
@@ -2480,7 +2481,6 @@
 "src/components/app-starter/connection-status/README.md" = "2026-12-20"
 "scripts/lib/review-command.ts" = "2026-12-20"
 "SECURITY.md" = "2026-12-20"
-"src/features/site-info/privacy/view.tsx" = "2026-12-20"
 "src/features/account/mypage/ui/purchase-summary-card/purchase-summary-card.test.tsx" = "2026-12-20"
 "scripts/lighthouse/plan.ts" = "2026-12-20"
 "src/app/(auth)/login/page.test.tsx" = "2026-12-20"

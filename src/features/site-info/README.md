@@ -97,16 +97,7 @@ None. These three screens have no operations.
 <!-- sample:begin -->
 ## Privacy copy for the bundled sample
 
-[`privacy/view.tsx`](privacy/view.tsx) presents these cases so users can identify how they are running the sample.
-
-| Startup mode | Storage described on the page |
-| --- | --- |
-| The sample uses a locally hosted backend | The database used by the configured local backend |
-| The sample uses the generated mock responses | Mock responses are generated without a database for the submitted form data |
-| The public sample site | The demo backend can store data. Users are asked to use fictitious personal details |
-
-The page describes Google Tag Manager as conditional on both deployment configuration and consent. It identifies the measurement identifier passed to the tag manager.
-Use the actual deployment's storage and processing practices when writing its policy.
+The [sample privacy page](privacy/view.tsx) uses separate descriptions for a local backend, mock responses and the public sample so that users can find the case that applies to them. Before publishing a policy, check the deployment's storage, retention and measurement settings against the description shown to users.
 
 <!-- sample:end -->
 

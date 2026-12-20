@@ -26,7 +26,7 @@ export const AUTH_STATE_MESSAGE: Record<AuthState, { title: string; description:
   [AUTH_STATE.SESSION_EXPIRED]: {
     title: "サインインの有効期限が切れました",
     description:
-      "操作を続けるには、もう一度サインインしてください。保存していない入力内容は失われる場合があります。",
+      "操作を続けるには、もう一度サインインしてください。入力中の内容は保存されていません。",
   },
   [AUTH_STATE.FORBIDDEN]: {
     title: "この内容を表示する権限がありません",

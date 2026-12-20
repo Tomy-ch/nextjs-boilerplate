@@ -21,7 +21,7 @@ Displays the states of not being signed in, lacking permission, and not found, t
 | `forbidden` | 403 | Go back to a return destination in the app, ask an administrator |
 | `not-found` | 404 | Go back to a return destination in the app |
 
-Both `unauthenticated` and `session-expired` use 401. The session-expired message explains that signing in again may discard unsaved input. Callers with a known draft or save state can supply a more specific description.
+Both `unauthenticated` and `session-expired` use 401. The default session-expired message prompts the user to sign in again and says their current input has not been saved. Callers that know the draft or save state can override the description.
 
 404 is handled here because some operations return 404 rather than 403 to hide the existence of a resource the user has no permission for. From the user's point of view the next action is the same as 403.
 
