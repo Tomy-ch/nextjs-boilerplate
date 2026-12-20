@@ -1087,3 +1087,5 @@
 ".codex/scripts/make-ai.sh" = "2026-12-10"
 ".codex/scripts/git-switch-new.sh" = "2026-12-10"
 ".codex/scripts/gh-read.sh" = "2026-12-10"
+"src/adapters/server/api/users.test.ts" = "2026-12-20"
+"src/adapters/server/auth/default-session-resolver.test.ts" = "2026-12-20"

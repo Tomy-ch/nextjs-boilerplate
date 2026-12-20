@@ -444,6 +444,15 @@ describe("findRegistration", () => {
     await expect(findRegistration()).resolves.toBe("unauthenticated");
     expect(requests).toHaveLength(0);
   });
+
+  it("上流が資格情報を拒否した場合は未登録と判定しない", async () => {
+    const requests = serveStatus("get", ME_URL, 401);
+
+    await expect(kindOf(findRegistration)).resolves.toBe(ErrorKind.UNAUTHENTICATED);
+    expect(requests.map((request) => request.headers.get("authorization"))).toEqual([
+      "Bearer access-token",
+    ]);
+  });
 });
 
 describe("registerUser", () => {
