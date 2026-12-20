@@ -22,8 +22,6 @@
 # エントリが無いことより悪い —— そのファイルはもう二度と見られない。
 
 [pending]
-"src/features/site-info/terms/view.tsx" = "公開サンプルで実施している対策と利用上の注意を、運用担当が確認した内容に合わせて掲載する"
-"src/features/site-info/privacy/view.tsx" = "公開サンプルの保存先・保存条件・計測データの扱いについて、配備先の運用と画面の説明が一致する"
 
 [swept]
 ".agents/README.md" = "2026-09-28"
@@ -3197,3 +3195,5 @@
 "src/features/account/mypage/ui/withdraw-button/withdraw-button.test.tsx" = "2026-12-20"
 "docs/adr/0010-stores-kernel.md" = "2026-12-20"
 "docs/adr/0080-agent-environment-loop.md" = "2026-12-20"
+"src/features/site-info/terms/view.tsx" = "2026-12-20"
+"src/features/site-info/privacy/view.tsx" = "2026-12-20"

@@ -120,6 +120,10 @@ out_of_scope_reason() {
       printf 'ビルドの出力'
       return
       ;;
+    docs/portal/manifest.yaml)
+      printf '作業規約で閲覧対象外。ポータルの構成とコメントの確認は推奨事項'
+      return
+      ;;
     .github/release/*)
       printf 'リリースの記録'
       return
