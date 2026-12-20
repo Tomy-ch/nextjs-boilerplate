@@ -76,7 +76,7 @@ Even when a row has inputs, the row itself is not made into an input component. 
 
 ## Upstream Correspondence
 
-The registry item is `item`. In this repo `*Item` is used across 17 components as the word for "an element of a collection", so a bare `Item` would collide in meaning. Naming the root `List` and the row `ListItem` aligns it with the shape of `BreadcrumbItem` / `PaginationItem` / `NavigationMenuItem`. The correspondence is declared by `directory` / `localPath` in `shadcn-manifest.yaml`.
+The registry item is `item`. The names `List` and `ListItem` identify the collection and row, following the same pattern as `BreadcrumbItem`, `PaginationItem` and `NavigationMenuItem`. The correspondence is declared by `directory` / `localPath` in `shadcn-manifest.yaml`.
 
 Upstream's `ItemGroup` was a `div` with `role="list"`, but its children did not become `listitem` and it violated `aria-required-children`. Rendering `ul` / `li` plainly resolves this structurally.
 

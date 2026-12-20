@@ -153,8 +153,8 @@ function TableRow({ className, ...props }: ComponentProps<"tr">) {
  * 列または行の見出しを表す cell。
  *
  * @remarks
- * **どちらの見出しかは `scope` でしか伝わらない。** 列見出しには `scope="col"`、行見出しには
- * `scope="row"` を必ず指定する。指定が無いと、支援技術は cell と見出しの対応を読み上げられない。
+ * 列見出しには `scope="col"`、行見出しには `scope="row"` を指定し、対応するデータセルの方向を
+ * 明示する。
  *
  * 内容は既定で折り返さない。長い見出しを折り返す場合は `className="whitespace-normal"` を渡す。
  *
@@ -198,8 +198,8 @@ function TableCell({ className, ...props }: ComponentProps<"td">) {
  * 表が何を並べたものかを説明する見出し。
  *
  * @remarks
- * 表のアクセシブルな名前になる。視覚的には表の下に表示されるが、支援技術では表の先頭として
- * 読まれるため、`Table` の最初の子として置く。
+ * 表のアクセシブルな名前に使われる。HTML の要素順に従って `Table` の最初の子に置く。
+ * 見た目の位置は `caption-bottom` で表の下にする。
  *
  * @see Storybook `Display/Table`
  */

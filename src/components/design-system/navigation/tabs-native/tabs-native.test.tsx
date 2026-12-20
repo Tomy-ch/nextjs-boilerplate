@@ -55,7 +55,7 @@ describe("TabsNative", () => {
     expect(screen.getByRole("link", { name: "明細" })).not.toHaveAttribute("aria-current");
   });
 
-  it("現在の観点は色だけでなく下線でも示す", () => {
+  it("現在の観点のリンクに下線用の class を付ける", () => {
     render(<Fixture />);
 
     expect(screen.getByRole("link", { name: "サマリ" })).toHaveClass("border-foreground");

@@ -89,7 +89,7 @@ describe("InputGroup", () => {
 });
 
 describe("InputGroupAddon", () => {
-  it("addon の空白を押すと同じ枠内の入力欄へ focus が移る", async () => {
+  it("addon の補足を押すと同じ枠内の入力欄へ focus が移る", async () => {
     render(<UnitInputGroup />);
 
     await userEvent.click(screen.getByText("kg"));
@@ -97,7 +97,7 @@ describe("InputGroupAddon", () => {
     expect(screen.getByRole("textbox")).toHaveFocus();
   });
 
-  it("addon の空白を押すと複数行の入力欄へも focus が移る", async () => {
+  it("addon の補足を押すと複数行の入力欄へも focus が移る", async () => {
     render(
       <InputGroup>
         <InputGroupAddon align={INPUT_GROUP_ADDON_ALIGN.BLOCK_START}>

@@ -13,7 +13,7 @@ describe("SectionFailure", () => {
     expect(screen.getByText("売れ筋ランキングを表示できませんでした")).toBeVisible();
   });
 
-  it("分類から引いた文言を示す", () => {
+  it("受け取った文言で取得失敗を知らせる", () => {
     render(<SectionFailure label="新着商品" message="現在サービスを利用できません。" />);
 
     expect(screen.getByText("現在サービスを利用できません。")).toBeVisible();
@@ -25,7 +25,7 @@ describe("SectionFailure", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("a11y 違反が無い", async () => {
+  it("a11y 自動検査に違反しない", async () => {
     const { container } = render(<SectionFailure label="新着商品" message="失敗しました。" />);
 
     expect((await axe(container)).violations).toEqual([]);

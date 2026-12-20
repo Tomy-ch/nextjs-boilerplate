@@ -33,8 +33,7 @@ describe("HoverCard", () => {
   });
 
   it("a11y 自動検査に違反しない", async () => {
-    // Portal で body 直下へ描くため baseElement を渡す。container では trigger しか入らず、
-    // 検査対象が空になる。
+    // Portal 内の補足も検査するため、trigger と補足の両方を含む baseElement を渡す。
     const { baseElement } = render(<HoverCardFixture />);
 
     expect(

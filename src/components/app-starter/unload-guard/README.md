@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Shows the browser's standard confirmation when the user tries to leave the page with unsaved changes.
+Requests the browser’s standard confirmation when the user tries to leave the page with unsaved changes.
 
 ## Role and Public Components
 
@@ -14,17 +14,19 @@ Shows the browser's standard confirmation when the user tries to leave the page 
 
 Place it on a screen with a form being edited, and set `when` to `true` while there are unsaved changes.
 
-## Paths That Can Be Blocked
+## Navigation That Can Prompt for Confirmation
 
-| Path | Blocked |
+| Path | Confirmation |
 | --- | --- |
-| Reload | ✅ |
-| Closing the tab / window | ✅ |
-| Navigating to an external site | ✅ |
+| Reload | Requested |
+| Closing the tab / window | Requested |
+| Navigating to an external site | Requested |
 | In-app `Link` navigation | ❌ Handled by [`NavigationGuard`](../navigation-guard/README.md) |
 | The browser's back / forward within the app (history moves inside the same document) | ❌ Cannot be blocked by either |
 
-The App Router has no API to stop a client-side navigation, so `beforeunload` does not fire for navigation through `Link`. Back / forward within the app are history moves inside the same document and are outside the scope of `beforeunload`.
+A dialog requires prior interaction with the page, and some mobile exit paths skip the event. See [MDN’s usage notes](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event#usage_notes).
+
+`beforeunload` applies to document unloads. In-app `Link` navigation keeps the same document. Back / forward within the app are history moves inside the same document and are outside the scope of `beforeunload`.
 
 ## Responsibility Boundaries
 

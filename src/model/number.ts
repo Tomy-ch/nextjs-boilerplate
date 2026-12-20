@@ -72,8 +72,8 @@ const rateFormatters = new Map<string, Intl.NumberFormat>();
  * 掛ける率（`"0.10"` が 10%）を、locale に沿った百分率の表記にする。
  *
  * @remarks
- * 小数桁は丸めません。率は契約が決めた値そのもので、`"0.125"` を `13%` と見せると、画面が
- * 別の率を言っていることになります。
+ * 百分率の小数部を最大 20 桁まで表示します。整数に丸めると、`"0.125"` を `13%` と表示するなど、
+ * 契約が返した値と違う率に見えるためです。
  *
  * @param rate - 掛ける率の decimal 文字列
  * @param locale - 用いる locale。省略時は {@link DEFAULT_LOCALE}

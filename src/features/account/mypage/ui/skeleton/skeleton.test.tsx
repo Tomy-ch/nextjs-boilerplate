@@ -13,7 +13,7 @@ import {
 } from "./skeleton";
 
 describe("MypageSkeleton", () => {
-  it("出来上がりと同じ枚数のカードを同時に出す", () => {
+  it("指定した枚数のカードの枠を同時に出す", () => {
     const { container } = render(<MypageSkeleton />);
 
     expect(container.querySelectorAll("[data-slot=card]")).toHaveLength(PLACEHOLDER_CARDS);
@@ -28,7 +28,7 @@ describe("MypageSkeleton", () => {
     );
   });
 
-  it("出来上がりと同じ器で組み、下端の操作ぶんの高さも空ける", () => {
+  it("項目一覧と区切りを一つずつ出す", () => {
     const { container } = render(<MypageSkeleton />);
 
     expect(container.querySelectorAll("[data-slot=key-value-list]")).toHaveLength(1);
@@ -41,7 +41,7 @@ describe("MypageSkeleton", () => {
     expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("戻せない操作を待機中に出さない", () => {
+  it("待機表示の枠に本文を表示しない", () => {
     const { container } = render(<MypageSkeleton />);
 
     expect(container.textContent).toBe("");

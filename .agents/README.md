@@ -91,7 +91,7 @@ The hook only acts on files that are touched, so **the entry point for work that
 The scan targets are the tracked files minus those that hold no contents of their own. **The declaration of generated artifacts is
 held by `linguist-generated` in `.gitattributes`, and the lookup reads it there** — placing a copy on the verdict side
 would silently go stale the day a generator is added. The other exclusions (lock files, assets, release records,
-submodules, scratch) are declared by `purity-swept.sh`. The individual reason is
+submodules, scratch, and Storybook story files) are declared by `purity-swept.sh`. The individual reason is
 answered by `purity-swept.sh <path>`.
 
 **The count reconciliation (scan targets = recorded + pending + remaining) counts only keys that exist among the scan targets.** Counting the ledger's
@@ -106,14 +106,13 @@ closes. At that point, as the intended end state rather than abandonment, the fo
 2. The `PreToolUse` hook definition in `.claude/settings.json`
 3. The `Purity Sweep` section of `AGENTS.md`
 
-**Before deleting, move the check this mechanism was standing in for.** Of the three purity questions,
-"do not write into a surviving document a premise that expires before that document" ([`docs/rules.md`](../docs/rules.md#comments))
-currently has **this pass as its only enforcement**. The moment it is deleted, only review stops the inflow.
-It is in a form that can be mechanized, so **place the check in the same change as the removal.**
+**Before deleting, verify that the check for expiring premises is in place.** [`premise-lint`](../scripts/premise-lint/) checks
+recognized forms under [the comments rule](../docs/rules.md#comments) and reports the forms it does not cover.
+Extend the check for any additional forms that can be detected mechanically in the same change as the removal.
+Review covers context-dependent cases.
 
-The ledger is **the result of sweeps**, so an entry added by hand claims "a sweep that never actually happened".
-The next reader silently inherits that claim, and the file is never looked at again. Hand-editing is appropriate only
-to repair a broken line left by a failed run.
+The ledger records **the result of sweeps**. Append an entry after reading the entire file and completing the procedure in
+[`purity-sweep.prompt`](purity-sweep/purity-sweep.prompt). Future lookups use the entry as evidence that the sweep happened.
 
 <!-- boilerplate-only:end -->
 

@@ -139,7 +139,7 @@ describe("List", () => {
     expect(link).toHaveAttribute("href", "https://example.com");
   });
 
-  it("区切りは li として置かれ、読み上げ対象から外れる", () => {
+  it("区切りの li に aria-hidden を付け、listitem の数に含めない", () => {
     const { container } = render(<ListFixture />);
 
     const separator = container.querySelector("[data-slot='list-separator']");

@@ -19,7 +19,7 @@ Accepted
 | | Marked by | Why |
 | --- | --- | --- |
 | **Open** | The point at which work with an agent begins | Subsequent timestamps and records belong to this window |
-| **Close** | The point at which the context of the work breaks — explicit discarding of context, compaction of context, the end of the work | **Where the context breaks coincides best with where a person's work breaks** |
+| **Close** | The point at which the context of the work breaks — explicit context discard, manual compaction, or the end of work | **Where the context breaks coincides best with where a person's work breaks** |
 
 **Closing is the trigger for producing findings.** An open window is still in progress, and producing findings from an in-progress window **counts the same work several times**.
 

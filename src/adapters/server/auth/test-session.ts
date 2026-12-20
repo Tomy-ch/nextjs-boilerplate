@@ -11,7 +11,7 @@ import { type TestSessionSpec, toTestSessionRecord } from "./test-session-record
  *
  * @remarks
  * 実在の IdP を通さずに「ログイン済み」へ到達させる口です。**本番で開いてはならない**ため、
- * 開ける環境の判定は呼び出し側（Server Action）が持ちます。ここが持つのは、組み立てたものを
+ * 開ける環境の判定は呼び出し側（Server Action と Route Handler）が持ちます。ここが持つのは、組み立てたものを
  * cookie へ載せることだけです。
  *
  * 認可の往復を通す経路（`AUTH_MODE=dev`）はここを通りません。あちらは `/api/auth/callback` が

@@ -42,7 +42,8 @@ export type UnsavedChangesGuardProps = {
  * 出ます。
  *
  * アプリ内の移動とリロード / タブを閉じるは別の経路なので、2 つの部品を併せて使います。
- * browser の戻る / 進むはどちらでも塞げません（`NavigationGuard` の README）。
+ * 同じドキュメント内でのブラウザーの戻る / 進むは、両方のガードの対象外です
+ * （[`NavigationGuard` の README](../../../../components/app-starter/navigation-guard/README.md)）。
  *
  * @param props - 見張る範囲
  */

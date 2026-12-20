@@ -1,7 +1,8 @@
 // GitHub Contents API のレスポンスから契約本文を取り出す。
 import { z } from "zod";
 
-// 1MB を超えるファイルは content が空になり encoding が "none" になる。
+// Contents API のオブジェクト応答が本文を省略するときの encoding。
+// https://docs.github.com/en/rest/repos/contents#get-repository-content
 const NONE_ENCODING = "none";
 
 const contentsSchema = z.object({
@@ -12,7 +13,7 @@ const contentsSchema = z.object({
   size: z.number(),
 });
 
-/** 取得できた契約 1 本。sha は blob SHA であり、内容が変われば変わる。 */
+/** 取得できた契約 1 本。sha は Contents API が返した blob SHA。 */
 export type FetchedContract = {
   sha: string;
   spec: string;
@@ -42,7 +43,7 @@ export function decodeContentsResponse(payload: unknown): FetchedContract {
     response.content === ""
   ) {
     throw new Error(
-      "契約の本文が空です。Contents API は 1MB を超えるファイルの content を返しません",
+      "契約の本文が空です。Contents API のオブジェクト応答では 1MB 超のファイルの本文は省略されます",
     );
   }
 

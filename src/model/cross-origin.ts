@@ -22,8 +22,7 @@ const SAFE_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD", "OPTIONS"]);
  * preflight の答えをブラウザが覚えてよい秒数。
  *
  * @remarks
- * 宣言を変えたあと、古い答えが残る最長の時間でもあります。Chromium の上限（2 時間）より
- * 短く、Firefox の上限（24 時間）の内側に取ります。
+ * プリフライトの回数を抑えながら、許可設定を変更した後に古い応答が再利用される時間を抑えます。
  */
 const PREFLIGHT_MAX_AGE_SECONDS = 600;
 

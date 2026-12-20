@@ -1,4 +1,4 @@
-// 全ての spec が使う test。ブラウザが報告する異常の見張りと、ログイン済みの状態を作る手立てを持つ
+// 通常の画面・巡回で使う test。ブラウザー異常の監視とログイン済み状態の準備を持つ
 // （見張りを spec ごとに書かせない理由は [README](../README.md#what-counts-as-an-anomaly)）。
 import { test as base, expect } from "@playwright/test";
 
@@ -107,7 +107,7 @@ export const test = base.extend<Fixtures>({
 
     await use(page);
 
-    // 画面の検証が通ったあとに見る。先に見ると、確かめたかった失敗が異常の報告に覆われる。
+    // テスト本体の実行後に、画面の操作中に集めたブラウザー異常をまとめて判定する。
     expect(
       formatProblems(problems),
       "ブラウザが異常を報告しました。hydration の不一致・描画中の例外・通信の失敗・CSP 違反のいずれかです",

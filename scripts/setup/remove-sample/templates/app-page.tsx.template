@@ -20,7 +20,7 @@ export const metadata: Metadata = {
  *
  * @remarks
  * この入口は、不在画面からの戻り先、役割を満たさないリクエストの戻り先、サイトマップに残る公開経路です。
- * レイアウトシェルの外にあるため、ここで `main` を置きます（[README](./README.md)）。
+ * route group の外にあるため、ここで `main` を置きます（[README](./README.md)）。
  */
 export default function HomePage() {
   return (

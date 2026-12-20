@@ -7,7 +7,7 @@ import { axe } from "vitest-axe";
 import { InquiryThreadSkeleton, PLACEHOLDER_MESSAGES } from "./skeleton";
 
 describe("InquiryThreadSkeleton", () => {
-  it("出来上がりと同じ高さの器を先に置く", () => {
+  it("表示領域からヘッダーと上下余白を引いた高さを指定する", () => {
     const { container } = render(<InquiryThreadSkeleton />);
 
     const height = container.firstElementChild?.getAttribute("style") ?? "";
@@ -38,7 +38,7 @@ describe("InquiryThreadSkeleton", () => {
     }
   });
 
-  it("読み上げへ何も伝えない", () => {
+  it("待機表示の枠に本文を表示しない", () => {
     const { container } = render(<InquiryThreadSkeleton />);
 
     expect(container.textContent).toBe("");

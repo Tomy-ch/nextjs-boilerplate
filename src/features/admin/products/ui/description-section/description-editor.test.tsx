@@ -51,7 +51,7 @@ describe("ProductDescriptionEditor", () => {
     expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("閉じた段が開かれたら、そこで初めて編集面を読み込む", async () => {
+  it("閉じた段を開いた後に編集面を表示する", async () => {
     const { rerender } = render(
       <ProductDescriptionEditor active={false} id={CONTROL_ID} label="商品説明" onChange={noop} />,
     );

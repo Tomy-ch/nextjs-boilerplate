@@ -31,7 +31,7 @@
 
 ## 責務境界
 
-SSR first の選定では `○` に当たります。送りは CSS Scroll Snap と browser 標準のスクロールで成り立つため、`Carousel` / `CarouselContent` / `CarouselItem` / `CarouselNav` は `"use client"`・React state・browser API を持ちません。slide の中身も Server Component のまま出力され、client 境界を渡りません。
+SSR first の選定では `○` に当たります。送りは CSS Scroll Snap と browser 標準のスクロールで成り立つため、`Carousel` / `CarouselContent` / `CarouselItem` / `CarouselNav` は `"use client"`・React state・browser API を持ちません。呼び出し側は slide の中身を Server Component として組み立て、その中身と並べて送り操作を置けます。
 
 ### 送り操作だけを client island にする
 

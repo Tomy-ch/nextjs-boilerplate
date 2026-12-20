@@ -95,17 +95,13 @@ as follows.
 
 ### Rendering diagrams
 
-- **mermaid is dynamically imported only when a diagram appears.** mermaid is large, and most documents
-  have no diagram, so a static import would make the initial display that much heavier.
-- **The output SVG is not sanitized.** There is no need to. Sanitization exists to "filter the fetched
-  Markdown", and what is passed to the diagram is the string of a code block that already passed that
-  filter. The diagram is assembled locally from that string, and HTML from outside appears nowhere.
-  `securityLevel` is `strict`.
+- **Mermaid is imported when a diagram appears.** This keeps the diagram library out of the initial display bundle.
+- **Mermaid receives the code fence text from the sanitized Markdown tree.** Mermaid renders the diagram with
+  `securityLevel: "strict"`.
 - **The color scheme follows the surface.** The portal has no color-scheme switch and follows the OS
   setting, so it looks at `prefers-color-scheme` to choose `dark` / `default`.
-- **When a diagram cannot be rendered, the source is left as is.** Diagram syntax is validated in CI by
-  `scripts/mermaid-lint`, so broken diagrams do not arrive, but if one does, it is better left readable
-  than showing nothing. The container indicates its state with `data-state` (`source` / `rendered`).
+- **When browser rendering fails, the source stays visible.** CI checks the diagram syntax with `scripts/mermaid-lint`.
+  The container indicates its state with `data-state` (`source` / `rendered`).
 - **mermaid requires a browser.** It determines the diagram's actual size from text measurement, so it
   cannot render in an environment that imitates the DOM (`mermaid.parse` passes but `mermaid.render`
   fails). Tests mock `mermaid` and check only that it was handed the container and asked to render, and the
@@ -117,7 +113,7 @@ as follows.
   served statically, so the route cannot be asked of a server ([0063](../docs/adr/0063-portal-operations.md)).
   The hash is `#/<group>/<section>`; input that cannot be interpreted is treated as "unspecified" and does
   not fall to an empty view.
-- **The hash carries only "which document is being viewed".** The search term and display language are
+- **The hash identifies the active group and, optionally, the section to scroll to.** The search term and display language are
   temporary filters and are not put in the hash. The search box is a client island for input usability;
   a static site has no server to carry the search term to, so results are also rendered as local state.
 - **The requested group is re-chosen from the displayable groups.** It may have disappeared after language
@@ -139,9 +135,8 @@ as follows.
 - The item language (`en` / `ja` / `all`) and the display language the user picks (`EN` / `JA`) are
   **separate axes**. `all` is for items without a translation pair (generated HTML or external links); they
   are outside the language filter and always stay at the top.
-- **Language is decided per section and shared with the subgroups under it.** A section with no JA item at
-  all falls back to EN even when JA is selected, preventing languages from mixing across subgroups within
-  the same section.
+- **The section's own items decide the language for the section and its subgroups.** When JA is selected,
+  JA is used if the section contains a JA item directly. Otherwise the section and its subgroups use EN.
 - A section is kept if content remains in either items or subgroups; sections and groups left empty are
   dropped.
 

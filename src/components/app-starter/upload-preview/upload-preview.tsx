@@ -75,7 +75,7 @@ function UploadPreviewRow({
   const media =
     previewUrl === undefined ? null : (
       <AttachmentMedia>
-        {/* biome-ignore lint/performance/noImgElement: 選択直後のファイルは object URL でしか描画できない。 */}
+        {/* biome-ignore lint/performance/noImgElement: 選択直後の File は、この行で生成・破棄する object URL で表示する。 */}
         <img alt="" className="size-full object-cover" src={previewUrl} />
       </AttachmentMedia>
     );

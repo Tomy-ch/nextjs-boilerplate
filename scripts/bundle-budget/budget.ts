@@ -89,8 +89,8 @@ export function parseBudget(text: string): Budget {
  *
  * @remarks
  * 増分の上限は**変更 1 つぶんのラチェット**です（根拠は `performance-budget.yaml`）。base が
- * 配信中のブランチであるとき、そこへの差は個別に判定を通った変更の総和なので、変更 1 つぶんの
- * 幅を当てれば必ず割れます。その場では差を表に出すだけにし、判定は宣言した上限が持ちます。
+ * 配信中のブランチであるとき、そこへの差には複数の変更が含まれ得ます。その場では差を表に
+ * 出し、判定には宣言した上限を使います。
  */
 export type GrowthMode = "gate" | "report";
 

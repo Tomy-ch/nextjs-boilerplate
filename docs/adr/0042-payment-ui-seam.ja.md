@@ -4,7 +4,7 @@
 
 # 決済 UI seam(mount seam と PCI 境界)
 
-決済(Stripe Elements / PayPal / Adyen 等)を **本体非同梱(exclusion)** としたうえで、決済を採用したときに乗る **フロント領域の mount seam**(SDK の DOM マウント点 + client_secret 受け渡しエンドポイント)と、**別ドメイン(backend / PSP)の PCI 境界 seam**(生カード情報をフロントに持たせない = PCI SAQ-A 相当)を分けて明文化する。
+決済(Stripe Elements / PayPal / Adyen 等)を **本体非同梱(exclusion)** としたうえで、決済を採用したときに乗る **フロント領域の mount seam**(SDK の DOM マウント点 + client_secret 受け渡しエンドポイント)と、**別ドメイン(backend / PSP)の PCI 境界 seam**(生カード情報を決済事業者の側に置く)を分けて明文化する。
 
 ## Status
 
@@ -31,14 +31,16 @@ Accepted
 
 ### 2. 別ドメイン(backend / PSP)= PCI 境界 seam で切る
 
-決済処理・金額確定・冪等性・**PCI-DSS 準拠範囲**は backend / PSP の責務。フロントは **生カード情報に触れない**構成(SDK が iframe / redirect でカードデータを隔離し、フロント JS がカード番号・CVC を保持しない = PCI SAQ-A 相当)に留める。PaymentIntent 等の作成は backend、フロントは client_secret / トークンの受け取りのみ(受け取りエンドポイントは `adapters/server`)。
+決済処理・金額確定・冪等性はバックエンドと決済事業者が担う。カード番号と CVC は決済事業者の iframe または遷移先の
+決済ページが扱う。バックエンドが決済セッションを作り、フロントは `adapters/server` を通じてクライアントシークレットか
+トークンを受け取る。SAQ の適格性は、加盟店が配備全体を対象に [PCI SSC の適格性基準](https://www.pcisecuritystandards.org/faqs/1215/) に照らして確認する。
 
-- **vendor-independent 正当性材料([0005](0005-standards-and-non-lockin.ja.md))**: 「カードデータをフロント JS から隔離する」構造は PCI SSC が定める規格(SAQ-A / iframe 隔離)であって特定 PSP(Stripe / PayPal / Adyen)に依存しない(PSP を抜いても「フロントは生カード情報を持たない」は正当)。本リポジトリが固定するのは mount seam の形だけで、PSP・実装詳細は用途依存とする([0036](0036-backend-role-separation.ja.md) の認証 out-of-scope と同型)。
+- **vendor-independent 正当性材料([0005](0005-standards-and-non-lockin.ja.md))**: 適合性が確認された決済事業者のページがカードデータを扱えば、アプリケーションの JavaScript からカード情報を分離できる。この構成は特定の決済事業者に依存しない。本リポジトリが固定するのは mount seam の形だけで、PSP・実装詳細は用途依存とする([0036](0036-backend-role-separation.ja.md) の認証 out-of-scope と同型)。
 
 ## 禁止事項
 
 - ❌ 決済 SDK を本リポジトリに同梱すること / 特定 PSP を本体前提に組み込むこと(mount seam のみ・SDK と PSP は用途依存)（強制: 持たない —— 採らない決定。決済 SDK と PSP は依存の追加として `package.json` の diff に現れ、同梱していないこと自体が状態である）
-- ❌ フロント JS で生カード情報(カード番号 / CVC)を保持・送信する構成にすること(SDK の iframe / redirect 隔離 = PCI SAQ-A 相当を破る)（強制: 散文 —— **一部寄せられる**。カード番号・CVC の入力欄（`autocomplete="cc-number"` / `cc-csc`）を画面に置く形は JSX で検出できるが規則は無い。値がカード情報かは意味で決まり、欄の形からは決まらない）
+- ❌ フロント JS で生カード情報(カード番号 / CVC)を保持・送信する構成にすること(決済事業者のページとの分離を崩す)（強制: 散文 —— **一部寄せられる**。カード番号・CVC の入力欄（`autocomplete="cc-number"` / `cc-csc`）を画面に置く形は JSX で検出できるが規則は無い。値がカード情報かは意味で決まり、欄の形からは決まらない）
 - ❌ 決済 SDK の外部スクリプトを同意 / CSP ゲートの外でロードすること([0061](0061-cookie-consent.ja.md) / [0055](0055-csp-security-headers.ja.md))
 
 ## 補足
@@ -53,5 +55,5 @@ Accepted
 - [0037-bff-api-integration.md](0037-bff-api-integration.ja.md)— fetch wrapper(JSON 前提)/ `adapters` の resilience(client_secret 受け取りエンドポイントの土台)
 - [0061-cookie-consent.md](0061-cookie-consent.ja.md)— 同意ゲート(決済 SDK 外部スクリプトの読込条件)
 - [0055-csp-security-headers.md](0055-csp-security-headers.ja.md)— CSP / `Cross-Origin-Embedder-Policy` / `Permissions-Policy`(iframe を差す SDK を採るときに開ける先)
-- [0005-standards-and-non-lockin.md](0005-standards-and-non-lockin.ja.md)— 標準準拠 + vendor-independent 正当性(PCI SAQ-A の正当化の土台)
+- [0005-standards-and-non-lockin.md](0005-standards-and-non-lockin.ja.md)— 標準準拠 + vendor-independent 正当性(特定の決済事業者に依存しない境界の根拠)
 - [0011-adapters-server-client-split.md](0011-adapters-server-client-split.ja.md)— `adapters` server / client 2 分割(client_secret / トークンの受け取り = server 側)

@@ -15,7 +15,6 @@ import { AdminNavEntry } from "./admin-nav-entry";
  * @remarks
  * shell を root layout ではなくこの route group に置くのは、admin 側が別の shell を持つためです。
  * root に置くと admin もこの header を経由することになり、切り替えの分岐を shell の中に抱えます。
- * root layout が持つのは `html` / `body` と Provider の mount だけです。
  *
  * カートを画面ごとではなくここへ置くのは、どの画面から追加しても同じ場所に出る必要があるためです。
  * 画面側に置くと、追加できる画面の数だけ mount が増えます。

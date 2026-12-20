@@ -37,8 +37,7 @@ export const TRANSACTION_MAX_AGE_SECONDS = 600;
  * （トップレベルの GET ナビゲーション）では送出されます。`strict` にすると callback で
  * cookie が届かず、認証が成立しません。
  *
- * `secure` は自分が https で配信されているときだけ付けます。常に付けると `http://localhost` の
- * 開発で cookie が保存されず、逆に常に外すと本番で平文の経路に載ります。判定は
+ * `secure` は認証設定のコールバック URL が HTTPS のときに付けます。プロトコルの判定は
  * {@link isServedOverTls} が持ちます。
  *
  * @returns cookie に共通で付ける属性

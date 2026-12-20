@@ -29,7 +29,7 @@ const TIMEOUT_MS = 30_000;
 describe("ADR の参照", () => {
   // ----- 正常系 -----
   it(
-    "ADR を指す形が `[NNNN](path)` だけである",
+    "ADR を指す参照に節番号を付けない",
     () => {
       const files = collectMarkdownFiles(REPOSITORY_ROOT);
 

@@ -27,7 +27,7 @@ describe("MypageActionRow", () => {
     );
   });
 
-  it("退会を隠さず同じ並びに出す", () => {
+  it("退会ボタンを表示する", () => {
     render(<MypageActionRow />);
 
     expect(screen.getByRole("button", { name: "退会する" })).toBeVisible();
@@ -41,7 +41,7 @@ describe("MypageActionRow", () => {
     ).toBeVisible();
   });
 
-  it("3 つの操作をそれぞれ独立して辿れるようにする", () => {
+  it("リンクは 2 つで、退会ボタンを操作できる", () => {
     render(<MypageActionRow />);
 
     expect(screen.getAllByRole("link")).toHaveLength(2);

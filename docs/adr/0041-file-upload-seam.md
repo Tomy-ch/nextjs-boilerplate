@@ -32,7 +32,8 @@ As a consequence of this premise, **anything whose audience varies per principal
 
 ### Direct upload to a signed URL is not adopted
 
-The shape where the browser sends directly to a signed URL is **not adopted**. Issuing signatures is the backend's responsibility, and this core does not assume an issuing endpoint exists. In addition, as long as delivery is public, **there is no surface for the signature to protect in the first place**.
+The shape where the browser sends directly to a signed URL is **not adopted**. A direct-upload design would require the backend to provide upload authorization and an endpoint to issue it.
+This core receives uploads through Server Actions and leaves public delivery as a separate decision.
 
 For the same reason, progress / abort / resume mechanisms are **not bundled** either. They depend on the use case, and when adopted they are placed together with their implementation as a seam in `adapters/client`. What this ADR owns is only their coordinates.
 

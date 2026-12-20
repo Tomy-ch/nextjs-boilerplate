@@ -13,10 +13,10 @@ export const ONBOARDING_PATH = "/onboarding";
  * 登録を促す行き先を組む。
  *
  * @remarks
- * 戻り先を必ず検証してから載せます。受け取った値をそのまま置くと、自サイトの導線で外部の URL へ
- * 送れます（open redirect）。検証は `model` が持ち、ここはその結果を URL へ組むだけです。
+ * 戻り先は、`toSafeReturnUrl` が検証した結果をクエリに載せます。自サイトの導線が外部の URL へ
+ * 遷移しないための検証は `model` が持ち、ここでは URL の組み立てだけを行います。
  *
- * @param returnTo - 登録後に戻す先。同一 origin の相対パスでなければ `/` へ倒れる
+ * @param returnTo - 登録後に戻す先。`toSafeReturnUrl` の検証で退けられた値には `/` を使う
  * @returns 登録画面の URL
  */
 export function onboardingPath(returnTo: string): string {

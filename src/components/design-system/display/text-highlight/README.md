@@ -29,7 +29,7 @@ It owns neither splitting the search terms, normalization, synonym expansion, no
 
 Even if a term contains regular expression symbols, they are treated as literal characters. An empty string and an empty array mean "do not highlight" and show the body as is.
 
-`mark` is the element for "a span worth attention in the current context", which differs in meaning from `strong` and `em`, which express the importance of the words themselves. Highlighting does not change what the body reads out.
+`mark` is the element for "a span worth attention in the current context", which differs in meaning from `strong` and `em`, which express the importance of the words themselves. Provide the match count or search conditions separately when users need that information.
 
 The surface is rendered with `accent` / `accent-foreground`, and the body text color and letter spacing are inherited from the outer `span`. The caller specifies the look of the whole body with `className`.
 

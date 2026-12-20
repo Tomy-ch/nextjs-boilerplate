@@ -96,16 +96,16 @@ describe("cartIssueNotice", () => {
 
 describe("isPurchasable", () => {
   // ----- 正常系 -----
-  it("事情が 1 つも無いとき買える", () => {
+  it("事情が 1 つも無い明細は小計に含まれる", () => {
     expect(isPurchasable(EARPHONE_LINE)).toBe(true);
   });
 
   // ----- 異常系 -----
-  it("値が変わっただけでも、合算の対象から外れるため買えない扱いにする", () => {
+  it("値が変わった明細は小計の対象外にする", () => {
     expect(isPurchasable(PRICE_INCREASED_LINE)).toBe(false);
   });
 
-  it("買えない事情があるとき買えない", () => {
+  it("購入を妨げる事情がある明細は小計の対象外にする", () => {
     expect(isPurchasable(NOT_FOUND_LINE)).toBe(false);
   });
 });

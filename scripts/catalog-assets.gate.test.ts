@@ -52,7 +52,7 @@ function* walk(directory: string): Generator<string> {
   }
 }
 
-// リポジトリ全体を走査するため、既定の 5 秒では足りない
+// `src` と `.storybook` を走査するため、既定より長い制限を設ける
 // （`docs/testing-conventions.md#gates-that-scan-the-whole-repository`）。
 const TIMEOUT_MS = 300_000;
 

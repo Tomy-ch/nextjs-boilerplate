@@ -84,8 +84,8 @@ type CommandDialogProps = ComponentProps<typeof Dialog> & {
  * 検索可能な一覧を、画面を覆う modal として開く。
  *
  * @remarks
- * `title` と `description` は視覚的に隠れるが、dialog のアクセシブルな名前と説明として必ず
- * 読み上げられる。既定の文言は汎用のため、置いた画面で何を検索できるのかが分かる文言へ
+ * `title` と `description` は視覚的に隠し、dialog のアクセシブルな名前と説明に使う。
+ * 既定の文言は汎用のため、置いた画面で何を検索できるのかが分かる文言へ
  * 呼び出し元が差し替える。
  *
  * 開閉状態は持たない。`open` / `onOpenChange` で呼び出し元が制御する。キーボード shortcut で

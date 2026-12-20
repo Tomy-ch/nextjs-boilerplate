@@ -14,7 +14,7 @@ The lower bound of support depends on the use case. This repository holds only a
 
 ### 1. Baseline = ratify Next.js's default browserslist
 
-- The support target **ratifies the browserslist Next.js uses by default** (modern browsers; following Next.js 16's transpilation / polyfill defaults). This repository does not hold its own wide backward-compatibility target
+- The support target **ratifies the browserslist Next.js uses by default** (the transpilation and polyfill defaults of the installed Next.js version). This repository does not hold its own wide backward-compatibility target
 - Overriding `browserslist` (or the Next.js config) according to requirements is not prevented
 
 ### 2. Polyfill policy

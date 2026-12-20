@@ -11,10 +11,10 @@ The extension points (the `print:` variant / `@media print`) are set by ADR [002
 | Target | Content |
 | --- | --- |
 | Page | Margins that allow for binding (`@page { margin: 16mm }`) |
-| Headings | Kept on the same page as the body that follows (`break-after: avoid`) |
-| Paragraphs | A single line does not spill onto the next page (`orphans` / `widows` set to 3) |
-| Tables | The header row repeats at the top of each page, and rows are not split |
-| Figures | Not split |
+| Headings | Avoids a break immediately after a heading (`break-after: avoid`) |
+| Paragraphs | Requests at least three lines on either side of a page break (`orphans` / `widows`) |
+| Tables | Uses a table header group for repeated headers and avoids breaks inside rows |
+| Figures | Avoids breaks inside figures |
 
 ## Usage
 
@@ -22,7 +22,7 @@ The caller specifies whether something goes on paper.
 
 ```tsx
 <nav className="print-hidden">…</nav>
-<p className="print-only">出力日: 2026-08-04</p>
+<p className="print-only">出力日: {printedOn}</p>
 <div className="print-color-keep bg-primary" style={{ width: "62%" }} />
 ```
 
@@ -30,13 +30,13 @@ The caller specifies whether something goes on paper.
 | --- | --- |
 | `print-hidden` | Shown on screen, not on paper |
 | `print-only` | Not shown on screen, only on paper |
-| `print-color-keep` | Keeps the surface color on paper too |
+| `print-color-keep` | Requests that the browser preserve the surface color in print |
 
 `print-hidden` is not decided automatically by tag because **what is an action and what is content differs from screen to screen**. A `nav` may contain information you want printed, and a `div` may be a block of actions.
 
 `print-only` is for supplementing on paper the information that on screen could be followed through a link or an action. The destination URL, the output date and time, and the source of the page are examples.
 
-Apply `print-color-keep` **only to surfaces where the color itself carries information**. Browsers omit background graphics from the page by default, so surfaces whose color is merely decorative read better without it (and the omission saves ink). The bars of a bar chart, or marks that show a state by color, leave only blank space when omitted, so they qualify. Text and borders stay on paper by default, so applying it to elements without color is pointless.
+Apply `print-color-keep` **only to surfaces where the color itself carries information**, such as the filled bars of a chart. The browser may omit backgrounds, and the reader’s print settings take precedence over the color request. [MDN’s usage notes](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/print-color-adjust#usage_notes).
 
 ## Responsibility Boundaries
 

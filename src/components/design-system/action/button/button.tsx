@@ -109,7 +109,7 @@ export type ButtonProps = ComponentProps<"button"> &
      * 待っているあいだのアクセシブルな名前。
      *
      * @remarks
-     * 省略すると、待っているあいだ操作が名前を持ちません。`pending` を使うなら併せて渡します。
+     * `pending` を使う場合は、元の文言が非表示になるので待機中の名前も指定します。
      */
     pendingLabel?: string;
     /**

@@ -20,7 +20,7 @@ import { toFeedConnectionStatus } from "../../../connection-status";
  * 行を差し替えると取り直した一覧と食い違います。
  *
  * **開始位置を渡しません。** 一覧の取得がフィードの位置を返さないため、購読は発券が束ねた位置から
- * 始まります。取りこぼした更新は次の更新で取り返されます（同 feature の [README](../../../README.md)）。
+ * 始まります。更新を受信すると一覧を再取得します（同 feature の [README](../../../README.md)）。
  * 取り直しを求められたときに再開の位置を返さないのも同じ理由で、購読はそれを見込んで自分で張り直します。
  */
 export function AdminInquiryFeedWatch() {

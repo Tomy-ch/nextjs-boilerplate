@@ -9,7 +9,7 @@ export const REVIEW_ROOT = "tmp/review";
 /** `git worktree list --porcelain` が作業ツリーの位置を載せる行の頭。 */
 const WORKTREE_LINE = "worktree ";
 
-/** ディレクトリ名として使えない文字。git の参照名に許される記号のうち、パスで意味を持つもの。 */
+/** 見直し用のディレクトリ名で、ハイフンに置き換える文字。 */
 const UNSAFE = /[^A-Za-z0-9._-]+/g;
 
 /**

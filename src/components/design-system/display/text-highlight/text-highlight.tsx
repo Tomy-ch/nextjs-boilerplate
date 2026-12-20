@@ -71,7 +71,7 @@ export type TextHighlightProps = Omit<ComponentProps<"span">, "children"> & {
    */
   caseSensitive?: boolean;
   /**
-   * 強調する語。複数渡した場合は、いずれかに一致した区間をすべて強調する。
+   * 強調する語。複数渡した場合は、いずれかに一致した重ならない区間を強調する。
    *
    * 空文字と空配列は「強調しない」を表し、本文をそのまま表示する。
    */
@@ -85,8 +85,8 @@ export type TextHighlightProps = Omit<ComponentProps<"span">, "children"> & {
  *
  * @remarks
  * 検索キーワードが本文のどこに当たったかを示す用途に使う。一致判定は既定で大文字小文字を
- * 区別せず、`caseSensitive` で切り替える。`query` に配列を渡すと、いずれかの語に一致した
- * 区間をすべて強調する。語に正規表現の記号が含まれていても、文字そのものとして扱う。
+ * 区別せず、`caseSensitive` で切り替える。一致した区間が重なるときは本文で始まりが早い方を、
+ * 同じ位置なら `query` で先に指定された方を強調する。正規表現の記号は文字そのものとして扱う。
  *
  * 検索語の分割、正規化、一致件数の集計は行わない。どの語を渡すかは呼び出し元が決める。
  *
@@ -97,7 +97,7 @@ export type TextHighlightProps = Omit<ComponentProps<"span">, "children"> & {
  * `Typeset` を使う。
  *
  * `mark` は「文脈上いま注目に値する区間」を表し、語そのものの重要性を表す `strong` / `em` とは
- * 意味が異なる。読み上げ内容は変わらないため、一致件数や検索条件を伝える場合は別途テキストで示す。
+ * 意味が異なる。一致件数や検索条件を伝える場合は別途テキストで示す。
  *
  * @example
  * ```tsx

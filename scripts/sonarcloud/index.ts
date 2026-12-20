@@ -41,7 +41,7 @@ const POLL_ATTEMPTS = 61;
 const POLL_INTERVAL_MS = 10_000;
 const MS_PER_MINUTE = 60_000;
 
-/** 待ちの上限（分）。文言に書く数字を宣言から導き、片方だけが古びないようにする。 */
+/** 問い合わせ間の待機時間の合計（分）。個々の通信にかかる時間は含まない。 */
 const POLL_LIMIT_MINUTES = ((POLL_ATTEMPTS - 1) * POLL_INTERVAL_MS) / MS_PER_MINUTE;
 
 const NETWORK_TIMEOUT_MS = 30_000;

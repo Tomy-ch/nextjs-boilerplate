@@ -3,7 +3,7 @@ import { toProductId } from "@/model/product/product";
 import type { PurchaseHistoryEntry } from "@/model/purchase/purchase";
 import { PURCHASE_STATUS } from "@/model/purchase/purchase-status";
 
-/** 契約が許す商品名の最大長（`src/adapters/gen/api/endpoints.zod.ts`）。 */
+/** 契約が許す商品名の最大長（`openapi/api.gen.yaml`）。 */
 const MAX_NAME_LENGTH = 255;
 
 /**

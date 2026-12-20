@@ -13,7 +13,7 @@ describe("ProductDetailSkeleton", () => {
     expect(container.firstChild).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("実物の段組みと同じ数の枠を出す", () => {
+  it("詳細の待機表示に 9 個の枠を出す", () => {
     const { container } = render(<ProductDetailSkeleton />);
 
     expect(container.querySelectorAll("[data-slot='skeleton']")).toHaveLength(9);

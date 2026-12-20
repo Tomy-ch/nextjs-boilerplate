@@ -60,7 +60,7 @@ describe("clearableStoryEntries", () => {
     ]);
   });
 
-  it("git の管理下を残す", () => {
+  it("管理用の .git と .gitignore を残す", () => {
     expect(clearableStoryEntries([".git", ".gitignore", "overlay"])).toEqual(["overlay"]);
   });
 

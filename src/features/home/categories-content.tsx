@@ -3,7 +3,7 @@ import { withScreenSpan } from "@/observability/render-span";
 import { CategoryLinks } from "./ui/category-links/category-links";
 
 /**
- * 分類の導線。取得を待たずに配れる節。
+ * 分類の導線。プリレンダリングで取得し、静的な外枠に含める。
  *
  * @remarks
  * `Suspense` の外に置きます。

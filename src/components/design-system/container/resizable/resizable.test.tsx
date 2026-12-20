@@ -77,7 +77,7 @@ describe("ResizablePanelGroup", () => {
     expect(screen.getByRole("separator")).toHaveAttribute("aria-orientation", "horizontal");
   });
 
-  it("withHandle のときだけ標識を置き、標識は読み上げない", () => {
+  it("withHandle のときだけ aria-hidden の標識を置く", () => {
     const { container, rerender } = render(<TwoPanes />);
     const markOf = () => container.querySelector('[data-slot="resizable-handle"] svg');
 

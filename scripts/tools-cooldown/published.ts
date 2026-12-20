@@ -11,7 +11,7 @@ export type Channel = "github-release" | "registry";
  * - `excluded` — 言語ランタイム（`core:`）。窓の対象外と決めたもので、棚卸しには載せる
  * - `none` — 公開日時を引く経路を持たない。検査できない
  *
- * 落ちるのは `none` だけ（[README](./README.md#exit-codes)）。
+ * `none` は公開日時を確認できなかった扱いになる（[README](./README.md#exit-codes)）。
  */
 export type Route =
   | { readonly kind: "channel"; readonly channel: Channel }

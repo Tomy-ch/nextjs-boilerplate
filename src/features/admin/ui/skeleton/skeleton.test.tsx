@@ -22,7 +22,7 @@ describe("AdminSummarySkeleton", () => {
     expect(band?.children).toHaveLength(2);
   });
 
-  it("出す枠はすべて待機表示である", () => {
+  it("数値カードの枠にはスケルトンを使う", () => {
     const [cards] = blocksOf(render(<AdminSummarySkeleton />).container);
 
     expect(

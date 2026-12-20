@@ -47,9 +47,8 @@ and a state where only one of them can be fixed.
 **Images are sent when chosen, and only their saved identifiers ride on the product submission.** Large bodies do not mix into the
 product submission, and if one image fails, the others and the fields already entered remain.
 
-**The accepted size and format are checked both before sending and after receiving.** On the relay path there is no layer that the
-signed URL used to guarantee ([0041](../../../../../adr/0041-file-upload-seam.md)). The declared format is a value the sender can
-set, so it is not relied on alone.
+**The accepted size and format are checked both before sending and after receiving.** The receiver checks the image itself
+because the sender controls the declared format ([0041](../../../../../adr/0041-file-upload-seam.md)).
 
 **The limit is set inside the limit the deployment target imposes on request bodies.** A limit set outside it has no effect,
 because the deployment target cuts the request off first. The value is held by configuration.
@@ -71,8 +70,7 @@ empty field in a hidden step, and submission stops without giving a reason. The 
 **Creation cannot be undone.** Staying on the same empty form right after success lets a repeated press create the same product a
 second time.
 
-**On success, the fetch that reads products is made to refetch.** The list the user is sent to never shows a state without the
-product just created.
+**On success, redirect to the product list.** The list loads its first page using the default ordering.
 
 ## Failures
 

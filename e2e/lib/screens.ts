@@ -104,8 +104,7 @@ export type ScreenDeclaration =
  * 外してよいのは**開く手段が無い**画面だけです。「まだ書けていない」は理由になりません。
  */
 export const SCREENS: readonly ScreenDeclaration[] = [
-  // 題材を破棄しても残る入口。破棄後は最小の画面へ置き直され、route は変わらない
-  // （`scripts/setup/remove-sample/sample-manifest.ts`）。
+  // サンプルの有無にかかわらず残る入口（`e2e/README.md`）。
   { route: "/", name: "home", path: "/" },
   // sample:begin
   { route: "/products", name: "products", path: "/products" },

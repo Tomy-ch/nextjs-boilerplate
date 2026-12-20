@@ -17,7 +17,7 @@ export type ConnectionContext = {
  * 購読の状態を、画面へ出す 1 語へ写す。
  *
  * @remarks
- * **回線の有無を先に見ます。** 購読していない間は「接続中」と言いません
+ * 購読対象がなければ待機中とします。購読対象がある場合は、ストリームの状態より先に回線の有無を見ます
  * （[画面要件](../../../docs/spec/route/shop/mypage/inquiry/page.screen.md)）。
  *
  * @param state - 購読ストリームの現在の状態。

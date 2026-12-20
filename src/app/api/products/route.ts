@@ -11,7 +11,7 @@ import { ErrorKind } from "@/errors/error-kind";
  * 直接取得するため、ここは通りません。
  *
  * 失敗を捕まえるのは、握り潰すためではなく**正規化した形で返す**ためです。投げたままにすると応答の
- * 中身が framework の既定になり、内側の事情がそのまま外へ出ます。分類とログは `adapters` の境界が
+ * 中身が framework の既定になり、この API が返すエラー形式との整合がなくなります。分類とログは `adapters` の境界が
  * 済ませているので、ここでは記録し直しません。
  */
 export async function GET(request: Request): Promise<Response> {

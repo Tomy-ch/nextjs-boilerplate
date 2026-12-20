@@ -48,13 +48,13 @@ describe("AdminProductCreatePageContent", () => {
     expect(screen.getByRole("status").textContent).toContain("在庫あり");
   });
 
-  it("送るのは識別子で、絞り込みが使うコードではない", async () => {
+  it("画面へ渡す分類の選択肢に識別子が入る", async () => {
     render(await renderContent());
 
     expect(screen.getByRole("status").textContent).toContain("category-1");
   });
 
-  it("互いに依存しないマスタを並行して取る", async () => {
+  it("分類と状態のマスタをそれぞれ 1 回取得する", async () => {
     await renderContent();
 
     expect(getProductCategories).toHaveBeenCalledTimes(1);

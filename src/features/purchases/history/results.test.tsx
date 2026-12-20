@@ -73,7 +73,7 @@ describe("PurchaseHistoryResults", () => {
     );
   });
 
-  it("購入が 1 件も無ければ、買い物へ戻る導線を出す", async () => {
+  it("全期間に購入が 1 件も無ければ、空であることを表示する", async () => {
     getMyPurchases.mockResolvedValue({ items: [], nextCursor: null });
 
     render(await PurchaseHistoryResults({ period: { kind: "all" } }));

@@ -60,8 +60,8 @@ carries a new key.
 
 ## On success, stay
 
-**On success the screen stays and says who received what.** No screen on the management side shows a user's coupons, so a
-destination could not show that the issuance happened. The form is emptied and hidden behind 「続けて発行する」, so a second
+**On success the screen stays and says who received what.** The result confirms the issuance immediately.
+The form is emptied and hidden behind 「続けて発行する」, so a second
 issuance is never sent by pressing the same control again without noticing; it carries a new key.
 
 ## Failures

@@ -68,9 +68,8 @@ function collapsedStyle(index: number, topAnchored: boolean, total: number): CSS
  * 領域自体は名前つきの landmark であり、`hotkey` で focus を移せる。pointer を持たない
  * 利用者が、消える前の通知へ到達するための主な手段になる。
  *
- * hover しているあいだと領域内へ focus が入っているあいだは、配下の通知の自動で閉じる
- * 計時を止める。読もうとしている最中に消えるのを避けるためであり、`expand` で常時展開
- * している場合は止めない（読んでいるとは限らないため）。
+ * hover している間と領域内にフォーカスがある間は、自動で閉じるまでの計時を止める。
+ * `expand` は配置を展開する指定で、計時が止まる条件は変えない。
  *
  * @see Storybook `Feedback/Toaster`
  */

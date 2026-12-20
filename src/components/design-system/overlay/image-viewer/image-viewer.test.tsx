@@ -148,7 +148,7 @@ describe("ImageViewer", () => {
     expect(screen.getByRole("dialog")).toHaveAccessibleName("3 枚目");
   });
 
-  it("carousel の中で閉じると、送り終えた位置の trigger へ focus を戻す", async () => {
+  it("画像を送らずに閉じると、開いた位置の trigger に focus が戻る", async () => {
     renderInsideCarousel();
 
     await userEvent.click(screen.getByRole("button", { name: "1 枚目を拡大する" }));
@@ -212,7 +212,7 @@ describe("ImageViewer", () => {
     expect(screen.getByRole("button", { name: "1 枚目を拡大する" })).toHaveFocus();
   });
 
-  it("trigger は紙へ出さない", () => {
+  it("trigger に印刷時に隠す class を付ける", () => {
     render(
       <ImageViewer images={IMAGES} index={0}>
         <span>縮小版</span>

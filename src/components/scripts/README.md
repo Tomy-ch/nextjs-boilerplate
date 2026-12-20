@@ -108,7 +108,7 @@ Resolving `source` requires talking to the registry and the GitHub API. Even whe
 
 ## Detecting Undefined Classes
 
-`pnpm check:classes` ([`check-classes.ts`](./check-classes.ts)) builds `src/app/globals.css` and checks whether every class written in `.tsx` files under `src/components` appears in the output. Tailwind silently ignores classes it does not recognize, so unless a machine checks this, defects reach the browser.
+`pnpm check:classes` ([`check-classes.ts`](./check-classes.ts)) builds `src/app/globals.css` and checks whether it can find a selector for each class candidate extracted from `.tsx` files under `src/components`, excluding `*.stories.tsx` and `*.test.tsx`. Tailwind silently ignores classes it does not recognize, so unless a machine checks this, defects reach the browser.
 
 There are three key points to the check.
 

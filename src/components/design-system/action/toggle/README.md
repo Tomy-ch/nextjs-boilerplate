@@ -24,7 +24,7 @@ They may look alike, but their responsibilities differ. The dividing line is "**
 | --- | --- | --- |
 | Semantics | `button` + `aria-pressed` | `checkbox` / `switch` |
 | What it represents | Whether a display is applied (things look this way now) | A setting on / off (receive notifications, make public) |
-| Submitted value | None (an action button) | **Yes** (becomes a form value) |
+| Submitted value | Provided by the caller when used to submit | **Yes** (becomes a form value) |
 | Effect | Changes how that screen is shown | Saved and persists |
 | Examples | Display density, whether text wraps | Receiving notifications, public / private |
 

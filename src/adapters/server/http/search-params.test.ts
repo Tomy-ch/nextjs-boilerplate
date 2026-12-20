@@ -9,14 +9,14 @@ describe("toRawQuery", () => {
   });
 
   it("繰り返されたキーを並びのまま残す", () => {
-    expect(toRawQuery(new URLSearchParams("categoryId=a&categoryId=b"))).toEqual({
-      categoryId: ["a", "b"],
+    expect(toRawQuery(new URLSearchParams("tag=a&tag=b"))).toEqual({
+      tag: ["a", "b"],
     });
   });
 
   it("繰り返しと単一が混ざっていてもそれぞれの形で読む", () => {
-    expect(toRawQuery(new URLSearchParams("categoryId=a&categoryId=b&keyword=x"))).toEqual({
-      categoryId: ["a", "b"],
+    expect(toRawQuery(new URLSearchParams("tag=a&tag=b&keyword=x"))).toEqual({
+      tag: ["a", "b"],
       keyword: "x",
     });
   });

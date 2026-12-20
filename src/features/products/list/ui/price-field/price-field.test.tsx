@@ -104,7 +104,7 @@ describe("ProductPriceField", () => {
     expect(screen.getByRole("slider", { name: "価格の上限" })).toBeInTheDocument();
   });
 
-  it("スライダーを動かすと、離した時点で位置を確定として伝える", async () => {
+  it("矢印キーでスライダーを動かすと変更後の位置を伝える", async () => {
     const onChange = vi.fn();
     render(<ProductPriceField onChange={onChange} value={[PRICE_RANGE_MIN, PRICE_RANGE_MAX]} />);
 

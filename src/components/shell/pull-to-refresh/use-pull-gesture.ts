@@ -10,7 +10,7 @@ import {
   TRIGGER_DISTANCE,
 } from "./pull-to-refresh.definition";
 
-/** 引ける環境かどうかの判定。touch を持たない環境では出す意味が無い。 */
+/** 主ポインターが粗い入力デバイスかを調べるメディアクエリ。 */
 const COARSE_POINTER = "(pointer: coarse)";
 
 /** 引っ張りの観測結果。 */
@@ -58,7 +58,7 @@ function isModalOpen(): boolean {
  * サーバでは `enabled` が false になり、何も描かれません。引くまで見えるものが無いので、
  * hydration の前後で配置は動きません（[rendering.md](../../../../docs/design/rendering.md)）。
  *
- * modal が開いている間は拾いません（{@link isModalOpen}）。
+ * 引き始める時点で modal が開いていれば追跡を始めません（{@link isModalOpen}）。
  *
  * @param onRelease - 実行の域まで引いた状態で指を離したときに呼ばれる
  * @returns 引ける環境かどうか、いまの段階、引かれている量

@@ -8,8 +8,7 @@
 // 何をどの順で走らせるかは [branch.ts](branch.ts) / [tag.ts](tag.ts) が持ち、ここは走らせる
 // ことと終了コードだけを担う（取り消せない操作を手順として組む理由は [steps.ts](steps.ts)）。
 //
-// 途中で 1 つでも失敗したらそこで止まる。押せなかったブランチを既定に据える、本文を取れない
-// まま Release を作る、といった半端な状態を残さないため。
+// コマンドが失敗した時点で止まり、依存する後続の手順へ進まない。先に成立した操作は元へ戻さない。
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 

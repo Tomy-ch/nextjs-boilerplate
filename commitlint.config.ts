@@ -1,6 +1,6 @@
 import { RuleConfigSeverity, type UserConfig } from "@commitlint/types";
 
-// コミット規約の prefix 11 種を commit-msg hook で機械強制する。
+// コミット規約の prefix を commit-msg hook で検査する。
 // 型名は Conventional Commits と同じだが小文字へ揃えないので、type-case は課さない。
 const config: UserConfig = {
   rules: {

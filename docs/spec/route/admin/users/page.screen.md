@@ -47,8 +47,8 @@ another row's confirmation was opened meanwhile, that one stays open.
 
 ## Results stay above the list
 
-**Both success and failure appear above the table.** The confirmation closes, so they cannot stay inside it, and a row whose closure
-succeeded also disappears from the list if filtering by 「有効」.
+**Both success and failure appear above the table.** The confirmation closes, so the result is shown outside it. The table
+keeps the loaded rows until the user reloads. After the reload reflects the closure, the 「有効」 filter excludes that account.
 
 **The failure message includes the target's name.** Which row the result is for remains clear even after the row disappears.
 

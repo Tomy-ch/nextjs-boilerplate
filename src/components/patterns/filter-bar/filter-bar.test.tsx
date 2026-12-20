@@ -112,7 +112,7 @@ describe("FilterBarSummary", () => {
     expect(screen.getByText("全 340 件中 12 件")).toBeInTheDocument();
   });
 
-  it("件数の変化を画面を見ていなくても受け取れる", () => {
+  it("件数に aria-live を付ける", () => {
     render(<FilterBarSummary count={12} />);
 
     expect(screen.getByText("12 件")).toHaveAttribute("aria-live", "polite");

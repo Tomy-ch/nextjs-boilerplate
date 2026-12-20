@@ -14,8 +14,8 @@ import { cn } from "@/components/cn";
  * 自体に client runtime が要らない場合は、Server Component で組み立てた要素を
  * `TabsClientContent` の `children` として渡す。
  *
- * 選び分けは見た目ではなく取得コストで決める。この component は表示していない観点のパネルまで
- * 初期表示に載せるため、観点ごとに取得が分かれる場合や内容が大きい場合は `TabsNative` を使う。
+ * 選び分けは見た目ではなく取得コストで決める。この component はすべてのパネルの中身を
+ * 最初に受け取るため、観点ごとに取得が分かれる場合や内容が大きい場合は `TabsNative` を使う。
  * こちらを選ぶのは、取得済みの内容を URL に載せずに出し分けるだけの場合に限る。
  *
  * `value` を渡すと制御 component、`defaultValue` を渡すと非制御 component として動く。各 tab と
@@ -116,11 +116,11 @@ export function TabsClientTrigger({
  * tab に対応するパネル。
  *
  * @remarks
- * `role="tabpanel"` を持ち、選択中の 1 枚だけが見える。既定では非選択のパネルが DOM から
+ * `role="tabpanel"` を持ち、選択中の 1 枚だけが見える。既定では非選択のパネルの中身が DOM から
  * 外れるため、入力途中の値を保持したい場合は呼び出し元が state を持つか `forceMount` を指定する。
  *
- * **`forceMount` で DOM へ残しても、非表示にするのはこの component が担う。**支援技術からも
- * 外すなら、呼び出し元が選択外のパネルへ `hidden` を渡す。
+ * **`forceMount` で中身を DOM に残す場合も、選択外のパネルは `display: none` にする。**
+ * HTML の `hidden` 属性も必要なら、呼び出し元が選択状態に応じて渡す。
  *
  * @see Storybook `Navigation/TabsClient`
  */

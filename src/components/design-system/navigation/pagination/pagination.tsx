@@ -26,7 +26,7 @@ export function Pagination({ className, ...props }: ComponentProps<"nav">) {
  * ページ送りの項目を横一列に並べる `ul`。
  *
  * @remarks
- * {@link Pagination} の直下に置き、子は {@link PaginationItem} で包む。順序のある一覧として
+ * {@link Pagination} の直下に置き、子は {@link PaginationItem} で包む。リストとして
  * 支援技術に公開されるため、`li` 以外を直接の子にしない。
  *
  * **入り切らなければ折り返す。** 並ぶ数は呼び出し元が決めるもので、狭い段で何個まで収まるかは
@@ -75,9 +75,8 @@ export type PaginationLinkProps = ComponentProps<typeof Link> &
  * 移動先ページへの link。
  *
  * @remarks
- * アプリ内の route 遷移のため `next/link` を使う。viewport に入った時点で移動先が prefetch され、
- * 遷移は client-side transition になる。prefetch を抑えたい場合は呼び出し元が `prefetch={false}`
- * を渡す。
+ * アプリ内の遷移には `next/link` を使う。本番での prefetch は遷移先と `prefetch` の設定に従う。
+ * 一覧に多くのページ番号を並べる場合などは、呼び出し元から `prefetch={false}` を指定できる。
  *
  * 現在ページには `isActive` を指定する。`aria-current="page"` が付き、支援技術へ現在地を伝える。
  *

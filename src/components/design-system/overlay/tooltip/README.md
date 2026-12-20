@@ -30,7 +30,7 @@ It does not own the text it displays, fetching, or business decisions. Where to 
 
 `TooltipContent` carries `role="tooltip"` and is a **description** referenced from the trigger's `aria-describedby` only while open. It does not become the trigger's accessible name, so an icon-only trigger must always get an `aria-label` or visually hidden text on the trigger side. Do not put focusable elements such as links, buttons or inputs in the content. It closes when the pointer leaves, so actions inside a tooltip cannot be reached.
 
-A tooltip opens only on pointer hover and keyboard focus, and cannot be reached in touch environments. Do not put information essential to an action or a decision only in a tooltip; the feature also provides an always-visible display or an explicit path to it.
+The trigger opens the tooltip on pointer hover or keyboard focus. Touch pointer movement does not trigger it. Do not put information essential to an action or a decision only in a tooltip; the feature also provides an always-visible display or an explicit path to it.
 
 The surface is rendered in the inverted colors `bg-foreground` / `text-background`, with an arrow pointing at the trigger. It sits on top of the page content, so the surface must be opaque, and the inverted colors at the same time distinguish a transient tooltip from always-visible supplementary text. `sideOffset` defaults to `0` so the arrow touches the trigger.
 

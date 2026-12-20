@@ -18,8 +18,7 @@ export type SummaryCard = {
    * 何を数えた値かを添える一文。
    *
    * @remarks
-   * **省略できません。** 3 つの指標は母集団が違い（`model/dashboard`）、注記が無いと読み手は
-   * 同じ期間の同じ母集団だと読みます。
+   * 指標ごとの集計対象や期間を示します。定義は `model/dashboard` が持ちます。
    */
   readonly note: string;
   /**

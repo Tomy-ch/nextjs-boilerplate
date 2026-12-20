@@ -5,7 +5,7 @@ import type { Rule } from "eslint";
  *
  * 規約そのものは `docs/rules.md#rendering`が持つ。
  *
- * 見るのは 1 つ。**`revalidatePath("/", "layout")` というリテラルの形**だけである。
+ * 静的な文字列で根と `layout` を指定する `revalidatePath` の呼び出しを検査する。
  * これはアプリ全体を捨てる呼び方であって所有境界ではない。**所有境界そのものの判定は見ない**
  * —— 捨てる先がそのミューテーションの変えたデータを描いている route かは、コードの形から決まらない。
  *

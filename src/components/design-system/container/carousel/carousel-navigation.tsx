@@ -105,7 +105,7 @@ const CAROUSEL_STEP_CLASS =
  *
  * @remarks
  * 送り先を `CarouselContent` の横スクロールだけで表すため hydration が必要な client island である。
- * `Carousel` と slide の中身は Server Component のままで、この操作だけを分けている。
+ * 送り操作を分けることで、呼び出し側は slide の中身を Server Component のまま組み立てられる。
  *
  * markup は `href` を持つ link のままなので、hydration 前でも押せば送れる。ただし fragment 遷移は
  * carousel を画面内へ引き寄せるためにページごとスクロールさせ、履歴も 1 件積む。hydration 後は
@@ -233,8 +233,8 @@ export type CarouselThumbnailsProps = ComponentProps<"ul"> & {
  * {@link CarouselLink} だけを置き、中身は文字でも画像でもよい。画像を置く場合は link へ
  * `aria-label` でアクセシブルな名前を与える。
  *
- * 表示中の slide を観測するため hydration が必要な client island である。子は props として
- * 受け渡すだけなので、画像は Server Component のまま出力される。
+ * 表示中の slide を観測するため hydration が必要な client island である。画像は呼び出し側で
+ * Server Component として組み立て、子の中に渡せる。
  *
  * **{@link Carousel} の中に置く。** 観測先は同じ carousel の最初の {@link CarouselContent} であり、
  * 外に置くと追従しない。押した slide へ送る動作は {@link CarouselLink} が単独で担うため、追従が

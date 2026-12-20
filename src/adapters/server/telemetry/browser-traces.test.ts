@@ -55,7 +55,7 @@ afterEach(() => {
 
 describe("MAX_TRACE_EXPORT_BYTES", () => {
   // ----- 正常系 -----
-  it("ブラウザが 1 回に載せる span の数を収められる大きさである", () => {
+  it("32 件のテスト用 span を含む本文が上限に収まる", () => {
     const batch = JSON.stringify({
       resourceSpans: [
         {
@@ -86,7 +86,7 @@ describe("parseTraceExport", () => {
     expect(parseTraceExport({ spans: [span] })).toBeUndefined();
   });
 
-  it("span を 1 つも持たない本体を落とす", () => {
+  it("resourceSpans が空の本体を落とす", () => {
     expect(parseTraceExport({ resourceSpans: [] })).toBeUndefined();
   });
 
@@ -99,7 +99,7 @@ describe("parseTraceExport", () => {
 
 describe("forwardTraceExport", () => {
   // ----- 正常系 -----
-  it("collector の trace の口へ OTLP をそのまま渡す", async () => {
+  it("collector の trace エンドポイントへ POST する", async () => {
     const fetchImpl = stubFetch(200);
 
     await forwardTraceExport(JSON.parse(exportOf()));
@@ -158,7 +158,7 @@ describe("forwardTraceExport", () => {
     expect(sent).toContain("/api/docs");
   });
 
-  it("span を持たない封筒でも渡せる", async () => {
+  it("受け取った span を転送先の本文に残す", async () => {
     const fetchImpl = stubFetch(200);
 
     await forwardTraceExport(JSON.parse(exportOf()));

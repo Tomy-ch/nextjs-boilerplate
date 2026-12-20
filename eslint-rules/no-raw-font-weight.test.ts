@@ -17,7 +17,7 @@ describe("noRawFontWeight", () => {
     ruleTester.run("no-raw-font-weight", noRawFontWeight, {
       valid: [
         "const a = <p className='font-emphasis'>強調</p>;",
-        // 400 はどの書体も持つため丸められない。「強調しない」を明示する打ち消し。
+        // 強調の解除に使う font-normal は許可する。
         "const a = <p className='font-normal text-sm'>本文</p>;",
         // 太さを表さない class を巻き込まない。
         "const a = <p className='font-mono'>コード</p>;",

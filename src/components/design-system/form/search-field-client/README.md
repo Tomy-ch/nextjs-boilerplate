@@ -50,7 +50,7 @@ The caller puts the search term received in `onSearch` into `searchParams`, and 
 
 ### Pass a stable function to `onSearch`
 
-When `commit` is `typing`, the wait is restarted every time the `onSearch` reference changes. Passing a new function on every render means the notification never fires. The caller stabilizes the reference with `useCallback` or similar.
+When `commit` is `typing`, a change to the `onSearch` reference restarts the wait. Keep the callback stable with `useCallback` or similar so unrelated renders do not delay the notification.
 
 ### The screen decides whether an empty submit can be pressed
 
@@ -64,7 +64,7 @@ It can be reached from assistive technology's list of landmarks. The component p
 
 When `commit` is `typing`, Enter does not commit. Choosing `submit` commits on both Enter and the submit button, but in neither case does it have a form. With a form, an action before hydration finishes would run the browser's default submission and navigate to the current URL without the conditions currently in effect.
 
-The landmark is expressed with the HTML `search` element rather than a `role="search"` attribute. Browsers map the `search` element to the `search` role, but `aria-query` 5.3.0, used in the tests, does not register this element yet, so it cannot be found with `getByRole("search")`. This is a gap in the tool, and the implementation is not reverted to `div role="search"` to work around it. The tests get the element by `data-slot` and verify directly that it is a `search` element.
+The component uses the native HTML `search` element. The tests locate it by `data-slot` and check the element name directly.
 
 The clear button is rendered only when there is a search term; pressing it empties the input and returns focus to the input. Clearing is a change to the input, and commit follows `commit` — with `typing`, an empty string is notified after the wait; with `submit`, it is notified only on a submit action.
 

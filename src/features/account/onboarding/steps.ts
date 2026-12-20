@@ -42,9 +42,9 @@ export const REGISTRATION_FIELDS: readonly ProfileField[] = [...BASICS_FIELDS, .
  * よいかは入力そのもので決まります。開いた直後に空欄を赤くせず、しかし埋まるまでは進めない、
  * という組み合わせがこの 2 つの違いです。
  *
- * @param values - 入力中の値。触れていない項目は欠けている
+ * @param values - 入力中の値。欠けている項目は空文字列として検証する
  * @param fields - その段が尋ねる項目
- * @returns その段の必須項目がすべて検証を通れば true
+ * @returns 指定したすべての項目が検証を通れば true
  */
 export function isStepComplete(
   values: Partial<ProfileInput>,

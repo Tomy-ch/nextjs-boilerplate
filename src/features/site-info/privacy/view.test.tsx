@@ -7,7 +7,7 @@ import { axe } from "vitest-axe";
 import { PrivacyView } from "./view";
 
 describe("PrivacyView", () => {
-  it("入力する前に読める位置で偽名を使うよう求める", () => {
+  it("本物の個人情報を入力しないよう告知する", () => {
     render(<PrivacyView />);
 
     expect(screen.getByText("本物の個人情報を入力しないでください")).toBeVisible();
@@ -23,13 +23,13 @@ describe("PrivacyView", () => {
     { heading: "1. 自分で clone して Go 側と繋いでいる場合" },
     { heading: "2. 自分で clone してモックのまま動かしている場合" },
     { heading: "3. 公開されているサンプルサイトを見ている場合" },
-  ] as const)("$heading の保存先を出す", ({ heading }) => {
+  ] as const)("$heading の見出しを出す", ({ heading }) => {
     render(<PrivacyView />);
 
     expect(screen.getByRole("heading", { name: heading })).toBeVisible();
   });
 
-  it("追跡と第三者提供を行わないことを述べる", () => {
+  it("追跡と第三者提供の節に見出しを置く", () => {
     render(<PrivacyView />);
 
     expect(screen.getByRole("heading", { name: "追跡と第三者提供" })).toBeVisible();

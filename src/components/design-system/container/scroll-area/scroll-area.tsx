@@ -23,7 +23,7 @@ export type ScrollAreaProps = ComponentProps<"section"> & {
  * 画面全体のスクロールで足りる場合は使わない。局所スクロールは、周囲の内容が視界に留まることに
  * 意味がある場合にだけ選ぶ。
  *
- * `tabIndex` は `0` で、外すと keyboard だけでは到達できなくなる。要素は `section` で、`aria-label` か `aria-labelledby` を与えると `region` として
+ * `tabIndex={0}` で領域を明示的に Tab 順序へ加える。要素は `section` で、`aria-label` か `aria-labelledby` を与えると `region` として
  * 公開される。**アクセシブルな名前は必ず与える**。名前がないと `section` は landmark にならず、
  * focus したときに何の領域へ入ったのか判らない。
  *
@@ -49,7 +49,7 @@ export function ScrollArea({ className, orientation = "vertical", ...props }: Sc
         className,
       )}
       data-slot="scroll-area"
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: スクロール可能な領域は非対話でも focus 可能にする必要がある。外すと keyboard だけではスクロールできず WCAG 2.1.1 に反する
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: スクロール可能な領域は非対話でも focus 可能にする必要がある。読み取り専用の内容でもキーボードで領域へ移動できるようにする
       tabIndex={0}
       {...props}
     />

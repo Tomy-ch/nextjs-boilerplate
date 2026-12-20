@@ -12,12 +12,7 @@ import { type FieldControlAttributes, fieldControlAttributes } from "./field-att
 
 /** {@link FormField} の props。 */
 export type FormFieldProps = {
-  /**
-   * 入力欄を組み立てる。渡される属性をそのまま入力欄へ広げる。
-   *
-   * @remarks
-   * 渡される属性は入力欄へそのまま広げる。
-   */
+  /** 入力欄を組み立てる。受け取った属性を入力欄へ広げる。 */
   children: (control: FieldControlAttributes) => ReactNode;
   /** 入力欄の `id`。label の `htmlFor` が指し、誤りと補足の `id` もここから導く。 */
   controlId: string;

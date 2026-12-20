@@ -102,7 +102,7 @@ describe("CartLineRow", () => {
     expect(screen.getByRole("button", { name: "取得できない商品 を削除する" })).toBeVisible();
   });
 
-  it("サムネイルを装飾として出し、商品名を二度読ませない", () => {
+  it("サムネイルを装飾にし、画像のロールを公開しない", () => {
     const { container } = renderRow({ ...EARPHONE_LINE, imageUrl: "/products/1.png" });
 
     expect(container.querySelector("[data-slot=media-image-image]")).toHaveAttribute(

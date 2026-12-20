@@ -10,7 +10,7 @@ Shows sanitized Markdown / HTML with a consistent typesetting rhythm.
 | --- | --- |
 | `.typeset` | The starting point that applies a common typesetting rhythm to HTML elements. |
 | `.typeset-<preset>` | A preset that overrides font, size, leading and flow per context. |
-| `.not-typeset` / `[data-not-typeset]` | An escape hatch that excludes its descendants from Typeset. |
+| `.not-typeset` / `[data-not-typeset]` | Excludes the marked element and its descendants from Typeset’s element selectors. |
 | `.typeset-scroll` | A wrapper that makes content that does not fit horizontally, such as a table, horizontally scrollable. |
 
 `typeset.css` is the CSS foundation that defines these, and the Story is placed at `Foundation/Typeset`.

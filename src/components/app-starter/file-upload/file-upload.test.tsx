@@ -251,14 +251,13 @@ describe("FileUpload", () => {
     expect(onSelect).toHaveBeenCalledWith([expect.objectContaining({ name: "note.txt" })]);
   });
 
-  it("選択が取り消されたときは空として扱う", async () => {
+  it("ファイルを持たない change は空の選択として扱う", async () => {
     const onSelect = vi.fn();
 
     renderUpload({ onSelect });
 
     await choose(inputOf(), [pngOf("front.png", 10)]);
-    // **ここは `user-event` を使いません。**picker を閉じただけの取り消しは、渡すファイルが
-    // 無いという形でしか表せません。
+    // ファイルを持たない change を直接発火し、既存の表示を消す経路を確認する。
     fireEvent.change(inputOf(), { target: { files: null } });
 
     expect(onSelect).toHaveBeenLastCalledWith([]);
@@ -293,7 +292,7 @@ describe("FileUpload", () => {
     expect(screen.getByText("small.png")).toBeInTheDocument();
   });
 
-  it("落としたファイルを input へ書き戻し、native form の送信に載せる", () => {
+  it("受け付けた drop を input.files に書き戻す", () => {
     renderUpload();
 
     drop([pngOf("front.png", 10)]);
@@ -336,7 +335,7 @@ describe("FileUpload", () => {
     expect(dropzoneOf()).toHaveAttribute("data-dragging", "true");
   });
 
-  it("領域全体が input の label であり、押せば選択ダイアログが開く", () => {
+  it("領域全体を input に結び付けた label として描画する", () => {
     renderUpload();
 
     expect(dropzoneOf().tagName).toBe("LABEL");

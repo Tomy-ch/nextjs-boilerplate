@@ -49,9 +49,8 @@ function dropProtocolRelativeUrls(node: Nodes): void {
 /**
  * sanitize 済みのリッチテキストを表す Value Object です。
  *
- * 構築経路を {@link SanitizedRichText.from} だけに絞ることで、sanitize を通っていない HTML が
- * この型として流通しえない状態を型で保証します。描画側はこの型だけを受け取り、HTML 文字列を
- * 受け取りません。
+ * {@link SanitizedRichText.from} で入力を検査してから構築します。描画側はこの値を受け取り、
+ * 検査済みのツリーを読み取り専用として扱います。
  *
  * @remarks
  * Client Component の props へ直接渡せません（同層の README「Constraints」）。

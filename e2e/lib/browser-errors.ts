@@ -1,8 +1,7 @@
 // ブラウザが報告する異常の判定。何を異常と数えるかだけを持ち、購読そのものは
 // [test.ts](test.ts) が張る。
 //
-// React は hydration の不一致を console の error として報告するため、console を見ていない限り
-// 検出手段が無い。
+// console の監視は、React がページ例外を投げずに報告する hydration の不一致も拾うために使う。
 
 /** ブラウザが報告した異常 1 件。 */
 export type BrowserProblem = {
@@ -41,8 +40,7 @@ export type CspViolation = {
  * `errorText` しかないためです。**綴りを取りこぼしたときに出るのは偽陽性（赤くなる）であって、
  * 見逃し（緑のまま）ではありません。**沈黙に倒れない向きなので、ここは文言に頼れます。
  *
- * 一覧は回す描画エンジン（[browsers](browsers.ts)）に閉じます。増えるのはエンジンを足したとき
- * だけで、際限なく伸びる除外表にはなりません。
+ * 今の一覧はテストが使う描画エンジン（[browsers](browsers.ts)）の打ち切り通知に対応します。
  */
 const CANCELLED: ReadonlySet<string> = new Set([
   // Chromium

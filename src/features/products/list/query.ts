@@ -4,13 +4,7 @@ import { type RawSearchParams, repeatedValues } from "@/model/search-params";
 
 import { MULTI_VALUE_KEYS, type ProductListSelection } from "../facade/list-url/list-url";
 
-/**
- * 選択肢 1 件。
- *
- * @remarks
- * 「すべて」を空文字の値で表します。選択肢の側が指定なしを持てば、操作は値を差し替えるだけで
- * 済み、キーを消す分岐を UI が持たずに済みます。
- */
+/** 並べ替えの選択肢。空文字列は既定の並べ替えを表す。 */
 export type FilterOption = {
   readonly value: string;
   readonly label: string;

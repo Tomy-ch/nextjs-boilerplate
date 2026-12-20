@@ -8,7 +8,7 @@ This is a procedure for deciding **where to put** something new (display, a hook
 
 **Does it carry the subject matter's vocabulary?**
 
-If it does, it cannot go into `components` however you walk the layers. `components` is the side that survives sample removal, and the residue check (`DANGLING_PATTERN` in `scripts/setup/remove-sample/sample-manifest.ts`) rejects the subject matter's words. **Settling this first cuts the remaining branches in half.**
+Components that use subject-matter vocabulary belong with the feature. Shared `components` use vocabulary that remains applicable across features (see [the components README](../../src/components/README.md)).
 
 ## Display (UI)
 

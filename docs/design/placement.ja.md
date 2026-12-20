@@ -12,7 +12,7 @@
 
 **題材の語彙を持つか。**
 
-持つものは、レイヤーをどう辿っても `components` へは置けない。`components` はサンプル除去後も残る側であり、残留検査（`scripts/setup/remove-sample/sample-manifest.ts` の `DANGLING_PATTERN`）が題材の語を弾く。**この判定を最初に済ませると、以降の分岐が半分に減る。**
+題材の語彙を持つコンポーネントは、その機能を持つ feature に置く。共通の `components` では複数の feature で通用する語彙を使う（[components の README](../../src/components/README.ja.md)）。
 
 ## 表示（UI）
 

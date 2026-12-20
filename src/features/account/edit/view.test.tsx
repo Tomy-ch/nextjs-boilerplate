@@ -34,7 +34,7 @@ describe("ProfileEditView", () => {
     expect(screen.getByLabelText("建物名・部屋番号")).toHaveValue(PROFILE.building);
   });
 
-  it("受け取った都道府県をフォームの選択肢へ渡す", () => {
+  it("受け取った都道府県と同じ数の選択肢を表示する", () => {
     renderView();
 
     expect(within(screen.getByLabelText("都道府県")).getAllByRole("option")).toHaveLength(
@@ -42,13 +42,13 @@ describe("ProfileEditView", () => {
     );
   });
 
-  it("global nav から 1 手で戻れない祖先をパンくずで示す", () => {
+  it("パンくずにマイページへのリンクを出す", () => {
     renderView();
 
     expect(screen.getByRole("link", { name: "マイページ" })).toHaveAttribute("href", MYPAGE_PATH);
   });
 
-  it("現在地を link にせず、パンくずの末尾に置く", () => {
+  it("プロフィール編集をリンクにせず表示する", () => {
     renderView();
 
     expect(screen.getByText("プロフィール編集")).not.toHaveAttribute("href");

@@ -6,7 +6,7 @@ import { createErrorMeta, withErrorMeta } from "./error-meta";
 
 describe("getDefaultErrorMeta", () => {
   // ----- 正常系 -----
-  it("全分類に暫定コードを定義する", () => {
+  it("全分類に既定コードを定義する", () => {
     expect(getDefaultErrorMeta("invalid-argument").code).toBe("BAD_REQUEST");
     expect(getDefaultErrorMeta("unauthenticated").code).toBe("UNAUTHENTICATED");
     expect(getDefaultErrorMeta("permission-denied").code).toBe("FORBIDDEN");

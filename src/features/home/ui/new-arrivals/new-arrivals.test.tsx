@@ -54,7 +54,7 @@ describe("NewArrivals", () => {
     expect(screen.getByRole("heading", { name: "新着商品" })).toBeVisible();
   });
 
-  it("折り返し前の件数だけ画像を後回しにしない", () => {
+  it("先頭と 4 件目を遅延読み込みにせず、5 件目は遅延読み込みにする", () => {
     render(<NewArrivals items={OVER_LEADING} />);
 
     const images = screen.getAllByRole("img", { name: "画像なし" });

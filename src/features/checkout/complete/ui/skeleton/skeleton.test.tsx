@@ -13,13 +13,13 @@ describe("CheckoutCompleteSkeleton", () => {
     expect(container.firstChild).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("実際に並ぶ明細と同じ数の行を出す", () => {
+  it("明細リストの待機表示に 3 行を出す", () => {
     render(<CheckoutCompleteSkeleton />);
 
     expect(screen.getAllByRole("listitem", { hidden: true })).toHaveLength(3);
   });
 
-  it("実物の段組みと同じ数の枠を出す", () => {
+  it("控えと内訳を合わせた待機表示に 15 個の枠を出す", () => {
     const { container } = render(<CheckoutCompleteSkeleton />);
 
     expect(container.querySelectorAll("[data-slot='skeleton']")).toHaveLength(15);

@@ -13,14 +13,14 @@
 // 面の経路のずれは E2E が捕まえる。宣言した route は build の出力と突き合わせるので
 // （`screens.ts`）、アプリ側が動いてこちらが取り残されれば「画面の宣言がありません」で落ちる。
 
-/** IdP を通さずに session を発行する画面。開発と CI でだけ開く。 */
+/** IdP を通さずに session を発行する画面。開発用アクセスが許可されたときに開く。 */
 export const DEV_SESSION_PATH = "/dev/session";
 
 /** 発行したあとの戻り先を持ち回るための検索条件の名前。 */
 export const DEV_SESSION_RETURN_PARAM = "returnUrl";
 
-/** テスト専用に session を直接発行する口。同じく開発と CI でだけ開く。 */
+/** テスト専用に session を直接発行する口。開発用アクセスが許可されたときに開く。 */
 export const TEST_SESSION_PATH = "/api/auth/test-session";
 
-/** 発行できたときに返る状態。これ以外は口が開いていない。 */
+/** セッションの発行に成功したときに返る HTTP ステータス。 */
 export const TEST_SESSION_ISSUED_STATUS = 204;

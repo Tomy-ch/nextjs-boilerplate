@@ -18,7 +18,7 @@ The login screen slice. It holds only the path that "starts authentication".
 
 - Authentication itself (the round trip with the IdP, token exchange, session creation). All of it is held by the
   `/api/auth/*` Route Handlers and `adapters/server/auth`
-- Email and password input fields. **In this setup** the IdP's screen receives the credentials, so they never pass through this screen. [0045](../../../docs/adr/0045-auth-frontend-seam.md) decides to **place the input surface on the owning screen**, and this slice has not reached that point yet
+- Credential entry for the provider-hosted flow takes place on the provider's screen. See the [functional requirements](../../../docs/spec/route/auth/login/page.function.md) for the flow and [0045](../../../docs/adr/0045-auth-frontend-seam.md) for ownership of credential entry
 - Reading the session (the screen does not know whether the user is authenticated; `verifySession()` and `proxy.ts` judge that)
 
 ## Routes and Contracts

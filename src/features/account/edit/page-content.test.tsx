@@ -57,7 +57,7 @@ describe("ProfileEditPageContent", () => {
     expect(screen.getByLabelText("名字")).toHaveValue("山田");
   });
 
-  it("合成にドメインの計算を挟まず、取得した値をそのまま渡す", async () => {
+  it("取得した郵便番号を入力欄の初期値にする", async () => {
     render(<ToastProvider>{await ProfileEditPageContent()}</ToastProvider>);
 
     expect(screen.getByLabelText("郵便番号")).toHaveValue(PROFILE.postalCode);

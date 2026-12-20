@@ -32,7 +32,7 @@ They may look alike, but their responsibilities differ. The dividing line is "**
 | --- | --- | --- |
 | Semantics | `checkbox` / `switch` | `button` + `aria-pressed` |
 | What it represents | A setting's on / off (receive notifications, publish) | The applied display state (things currently look this way) |
-| Submitted value | **Has one** (becomes a form value) | None (an action button) |
+| Submitted value | The checkbox’s form value | Provided by the caller when used to submit |
 | Effect | Saved and persisted | Changes how that screen looks |
 | Examples | Receiving notifications, public / private | Display density, whether to wrap |
 
@@ -42,7 +42,7 @@ If it is saved and still there the next time it is opened, use `Switch`; if it o
 
 The actual element is `input type="checkbox"`, and it is not given `role="switch"`.
 
-The `switch` role requires `aria-checked`, but with an uncontrolled native input React does not re-render on user interaction, so it cannot be kept in sync. An `aria-checked` that disagrees with the real state is more harmful than being read out as a checkbox. Biome's `useAriaPropsForRole` also detects this gap.
+The native checkbox supplies its own checked state. ARIA in HTML also permits a checkbox with `role="switch"` to use that native state, and prohibits adding `aria-checked` to the input. This component keeps its implicit checkbox role. [ARIA in HTML](https://www.w3.org/TR/html-aria/#el-input-checkbox).
 
 When it must reach assistive technology as "on / off", use [`SwitchClient`](../switch-client/README.md), where Radix keeps state and role in step. What this component provides is **the look of a switch and a native form value**; it is read out as a checkbox.
 

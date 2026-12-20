@@ -31,7 +31,7 @@ A development screen that issues a session without going through the IdP, to ent
 `/dev/session/authorize` is a Route Handler the same screen chooses as its submission target, not a screen.
 
 **No operationId is used.** The screen draws on no backend contract at all. The path that fetches a token is also
-an endpoint on the IdP side and does not appear in `openapi/api.gen.yaml`.
+an endpoint on the IdP side, outside the application API contract.
 
 ## States and Design References
 
@@ -113,8 +113,7 @@ form posts to the authorization endpoint (`/dev/session/authorize`), which retur
 an authorization code. The callback sets the session; this screen only hands over the settings.
 When opened directly, it issues on the spot and lands on the return destination, as before.
 
-Mock responses generated from the contract change value every time, so lines may have issues raised on them.
-**To press all the way to confirmation, go through with real data.**
+The mock fixtures support checking the screen without a backend. Use a live backend when checking that the issued session works with that API.
 
 ### 2. Going through with real data
 

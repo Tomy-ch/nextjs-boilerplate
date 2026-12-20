@@ -132,7 +132,7 @@ describe("ChartContainer", () => {
     );
   });
 
-  it("初期の描画領域を呼び出し元が指定できる", () => {
+  it("初期描画領域を指定しても chart の枠を描画する", () => {
     const { container } = render(
       <ChartContainer config={config} initialDimension={{ width: 640, height: 360 }}>
         <div>内容</div>
@@ -176,7 +176,7 @@ describe("ChartStyle", () => {
   --color-opened: #eeeeee;`);
   });
 
-  it("配色モードごとに色が空なら、その宣言を出さない", () => {
+  it("配色の色が空ならそのセレクターに色の宣言を出さない", () => {
     const { container } = render(
       <StyleFixture
         config={{ opened: { label: "受付", theme: { light: "#111111", dark: "" } } }}
@@ -644,7 +644,7 @@ describe("ChartTooltipContent", () => {
     expect(screen.getAllByText("完了").length).toBeGreaterThan(0);
   });
 
-  it("payload の要素が object でない場合は定義を解決しない", () => {
+  it("非表示時は空き要素を含む payload があっても描画しない", () => {
     const { container } = render(
       <Wrapper>
         <ChartTooltipContent active={false} payload={Array.from<never>({ length: 1 })} />
@@ -718,7 +718,7 @@ describe("ChartLegendContent", () => {
     );
   });
 
-  it("定義のアイコンを描画し、hideIcon で色の印へ戻す", () => {
+  it("定義のアイコンを描画し、hideIcon でアイコンを隠す", () => {
     const iconConfig = {
       opened: { label: "受付", color: "#111", icon: () => <span>icon</span> },
     } satisfies ChartConfig;

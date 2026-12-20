@@ -26,7 +26,7 @@ export type StreamState =
   | { readonly kind: "reconnecting" }
   | { readonly kind: "stopped"; readonly reason: StreamStopReason };
 
-/** 購読を打ち切った理由。いずれも張り直しても同じ経路を辿るもの。 */
+/** 自動で張り直さずに購読を打ち切った理由。 */
 export const STREAM_STOP_REASON = {
   /** session が切れた。入り直しが要る。 */
   unauthenticated: "unauthenticated",
@@ -349,7 +349,7 @@ export function openStream<T>(options: OpenStreamOptions<T>): StreamSubscription
     emit({ kind: "stopped", reason });
   }
 
-  /** 窓を閉じて検証を通った event だけを呼び出し側へ渡す。1 件でも溜まっていれば、以降は自分が流した位置から張り直す。 */
+  /** 窓を閉じて検証を通った event だけを呼び出し側へ渡す。1 件でも窓から取り出したら、以降は窓が保持する位置から張り直す。 */
   function flush(): void {
     const drained = window.drain();
     const events: T[] = [];

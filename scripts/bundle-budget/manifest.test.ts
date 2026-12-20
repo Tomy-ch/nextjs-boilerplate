@@ -20,7 +20,7 @@ describe("initialChunks", () => {
     expect(chunks).toEqual(["static/chunks/a.js", "static/chunks/main.js"]);
   });
 
-  it("対応ブラウザが取得しない polyfill は数えない", () => {
+  it("build manifest の polyfillFiles は初期 JS の集計に含めない", () => {
     // 実物の `build-manifest.json` は `polyfillFiles` を持つ。受け取る型が宣言しなくなっても
     // 鍵は届くので、無視することを実物の形で見る。
     const build: Record<string, readonly string[]> = {

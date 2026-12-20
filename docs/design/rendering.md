@@ -301,7 +301,7 @@ memoization is not working.
 | --- | --- | --- |
 | Client-side navigation | Navigation that swaps only the changed parts without rebuilding the whole page | A different thing from ordinary navigation by `<a>`. `Link` does this kind |
 | Prefetching | Loading the destination ahead of time | — |
-| `router.refresh()` | Re-renders from the server, but **keeps client state** | A different thing from a browser reload, which discards client state |
+| `router.refresh()` | Merges a fresh Server Component payload and preserves the state of unaffected Client Components | A different thing from a browser reload, which discards client state |
 | `refresh()` (`next/cache`) | The Server Action counterpart: re-renders the current route in the action's response without invalidating any cache | A different thing from `revalidatePath`, which invalidates a path and also marks previously visited pages for refresh |
 | Version skew | A new version is deployed while a user keeps the page open, and old and new disagree | Tends to be dismissed as "it breaks occasionally", but the cause has a name |
 

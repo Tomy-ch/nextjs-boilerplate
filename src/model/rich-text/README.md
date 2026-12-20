@@ -2,15 +2,14 @@
 
 A sanitize port that converts an unchecked HTML string into a tree narrowed to only what may be displayed.
 
-By narrowing the construction path for values the display side can receive to `SanitizedRichText.from()` alone, the type guarantees that HTML that has not gone through sanitize can never reach the UI.
+`SanitizedRichText.from()` parses and sanitizes the input before construction. The renderer accepts this value and treats the resulting tree as read-only.
 
 ## Public API
 
 - `SanitizedRichText` / `SanitizedRichText.from()` — A Value Object that parses and sanitizes an HTML string. `root` holds the checked hast root node
 - `RICH_TEXT_SANITIZE_SCHEMA` — The sanitize schema derived from the allowlist
-- `RICH_TEXT_TAG_NAMES` / `RICH_TEXT_BLOCK_TAG_NAMES` / `RICH_TEXT_INLINE_TAG_NAMES` — The sets of tags let through
+- `RICH_TEXT_TAG_NAMES` — The combined set of allowed tags
 - `RICH_TEXT_LINK_PROTOCOLS` — The protocols let through in `href`
-- `RICH_TEXT_STRIPPED_TAG_NAMES` — Tags removed together with their content
 - `toRichTextRoot()` — Normalization that aligns a hast node to a root node
 
 ## allowlist

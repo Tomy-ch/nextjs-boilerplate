@@ -21,8 +21,8 @@ CI の drift ゲートが差分を検出して落ちます。
 ## 使い方の境界
 
 - **response の検証はここの zod スキーマで行い、実施点は `adapters/server` の fetch wrapper です**
-  ([0037](../../../docs/adr/0037-bff-api-integration.ja.md))。バックエンドの response には server 側の
-  runtime 検証が無く、フロントの生成 validation が契約破れの最後の砦になります
+  ([0037](../../../docs/adr/0037-bff-api-integration.ja.md))。生成したスキーマで、フロントエンドが受け取った
+  レスポンスが契約に沿っているかを確かめます
 - **wire 型を内層へ渡しません**([0007](../../../docs/adr/0007-adopted-architecture.ja.md) 設計原則 3)。
   `model` や feature が触るのは `adapters` が変換した後の型です。OpenAPI の制約は wire contract で
   あって domain rule ではありません

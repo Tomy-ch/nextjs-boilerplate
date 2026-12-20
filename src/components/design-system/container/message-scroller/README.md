@@ -10,7 +10,7 @@ Handles the scroll position of a list that keeps being appended to. While at the
 | --- | --- |
 | `MessageScroller` | The root that holds the state. `autoFollow` decides whether to follow, and `scrollEdgeThreshold` the range treated as the end. |
 | `MessageScrollerViewport` | The frame that actually scrolls. Exposed as a `region` and reachable by keyboard. |
-| `MessageScrollerContent` | The region that stacks the list's content vertically. As a `log`, it announces only what was added. |
+| `MessageScrollerContent` | The region that stacks the list's content vertically. The `log` marks additions as relevant for live announcements. |
 | `MessageScrollerButton` | The action that returns to the end. Not rendered while at the end. |
 
 `MessageScroller` exposes whether it is at the end in `data-at-end`.
@@ -37,7 +37,7 @@ The caller must always give `MessageScrollerViewport` an accessible name. Withou
 
 `MessageScrollerButton` is not rendered while at the end. If only the focus remained while it was invisible, keyboard users would reach an action whose destination is unclear.
 
-The `log` of `MessageScrollerContent` announces only additions. Rewriting or removing existing items is not announced, so do not use it for replacing content.
+`MessageScrollerContent` uses `aria-relevant="additions"`. Use it for a list of new entries. Give edits or deletions a separate announcement if those actions need feedback.
 
 The registry's `message-scroller` assumes `@shadcn/react`, so it is not copied in; these 4 are implemented here. It does not have upstream's per-item visibility detection, scroll anchoring, position preservation when prepending, or rendering control for virtualization.
 

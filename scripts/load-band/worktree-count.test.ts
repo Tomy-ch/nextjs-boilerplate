@@ -6,9 +6,9 @@ const PORCELAIN = `worktree /repo
 HEAD abc123
 branch refs/heads/release/v0.5.0
 
-worktree /repo/.claude/worktrees/issue-151
+worktree /repo/.claude/worktrees/feature-example
 HEAD def456
-branch refs/heads/feature/151-load-band
+branch refs/heads/feature/example
 `;
 
 describe("countWorktrees", () => {

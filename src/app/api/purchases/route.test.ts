@@ -40,7 +40,7 @@ beforeEach(() => {
 
 describe("GET", () => {
   // ----- 正常系 -----
-  it("取得した 1 ページをそのまま返す", async () => {
+  it("取得した次ページのカーソルを返す", async () => {
     const response = await GET(request("first=20"));
 
     expect(response.status).toBe(200);

@@ -17,7 +17,7 @@
 
 `DIRECTION` と `DirectionValue` を `direction.definition.ts` で公開します。`dir` に指定できる値の owner はこの定義であり、`"rtl"` などの文字列を利用側で直接書きません。
 
-`dir` にはエイリアスの `direction` があります。生成物が両方を受ける形だったためそのまま残しており、両方が指定された場合は `direction` が勝ちます。
+`direction` は `dir` の別名です。両方を指定すると `direction` が優先されます。
 
 ## 利用ケース
 
@@ -28,7 +28,7 @@
 
 React context を配るため hydration が必要な client island です。内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
 
-**このリポジトリはデフォルトを `ltr` に固定し、ユーザーが向きを切り替える機能を持ちません。** RTL の locale を提供する決定がされていないためです。`rtl` は Provider を差し替えたときに配下がどう変わるかを示すための値であり、向きを画面から切り替える UI が要るなら locale の決定が先になります。
+既定値は `ltr` です。コンテンツの言語に合う方向を呼び出し元が指定し、方向を切り替える操作も呼び出し元が持ちます。
 
 `dir` は DOM 属性ではありません。この Provider は context を配るだけで、文字の折り返しや `text-align` のような CSS の挙動は変えません。それらを変える必要がある場合は、呼び出し元が `html` 要素の `dir` 属性を併せて設定します。
 

@@ -13,7 +13,7 @@
 | Component | 役割 |
 | --- | --- |
 | `ContextMenu` | 開閉状態を管理する client-side root です。 |
-| `ContextMenuTrigger` | 右クリックの対象になる領域です。子として渡した要素そのものが対象になります。 |
+| `ContextMenuTrigger` | 右クリックの対象領域です。既定は `span` で、`asChild` を指定すると子要素そのものが対象になります。 |
 | `ContextMenuContent` | Portal へ表示する menu 本体です。`role="menu"` を持ちます。 |
 | `ContextMenuItem` | 選ぶと操作を実行する項目です。`variant` で取り消せない操作を区別します。 |
 | `ContextMenuCheckboxItem` / `ContextMenuRadioItem` | 選択状態を持つ項目です。`menuitemcheckbox` / `menuitemradio` として読み上げられます。 |
@@ -34,7 +34,7 @@
 
 SSR first の選定では `△` に当たります。デフォルトは通常の link / button と可視の menu であり、右クリックからの加速が必要になった場合にこの client island を選びます。開閉と focus 管理のため hydration が必要です。項目の内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
 
-**この menu にしか無い操作を置いてはいけません。** 開く手段は pointer の副ボタン・touch の長押し・keyboard の Context Menu キー（Shift+F10）だけで、画面上に trigger が現れません。存在に気付く手掛かりが無く、`ContextMenuTrigger` が focus を受け取らないため、領域内に focus 可能な要素が無ければ keyboard からは開けません。同じ操作へ到達できる可視の導線を feature 側に必ず用意します。行ごとの操作なら `RowActions`、trigger を伴う menu なら `DropdownMenu` がその役割を担います。
+**この menu にしか無い操作を置いてはいけません。** 副ボタン、タッチやペンの長押し、キーボード操作でブラウザーが発行する `contextmenu` イベントで開きます。既定の `ContextMenuTrigger` はフォーカスを受けません。キーボードから開くには、対象かその子にフォーカスでき、ブラウザーがショートカットに対応している必要があります。同じ操作へ到達できる可視の導線を feature 側に必ず用意します。行ごとの操作なら `RowActions`、trigger を伴う menu なら `DropdownMenu` がその役割を担います。
 
 `ContextMenuTrigger` が覆う範囲では browser デフォルトのコンテキストメニューが開かなくなり、画像の保存やリンクのコピーも使えなくなります。覆う範囲は操作対象の要素に限ります。
 
@@ -48,6 +48,6 @@ vendor は現在 Radix ですが、公開 API に vendor 名は含めません�
 
 Storybook は基本構成、可視の `DropdownMenu` と併置した構成、見出しと群・選べない項目、選択状態を持つ checkbox / radio 項目、ネストした menu を確認します。Radix の context menu は開いた状態を story の初期値として固定できないため、いずれも対象領域を右クリックして確認します。
 
-テストは開くまで menu をレンダリングしないこと、`contextmenu` で `role="menu"` と項目が現れること、項目を選ぶと操作を実行して閉じること、disabled 項目、Escape での閉じ、shortcut が表示だけでその打鍵では操作を実行しないこと、checkbox / radio の役割と選択状態、ネストした menu の展開、a11y 自動検査を確認します。keyboard の Context Menu キーは browser が同じ `contextmenu` イベントを発火するため、同じ経路として扱います。
+テストは開くまで menu をレンダリングしないこと、`contextmenu` で `role="menu"` と項目が現れること、項目を選ぶと操作を実行して閉じること、disabled 項目、Escape での閉じ、shortcut が表示だけでその打鍵では操作を実行しないこと、checkbox / radio の役割と選択状態、ネストした menu の展開、a11y 自動検査を確認します。コンポーネントのテストでは `contextmenu` イベントを直接発火させます。対応するブラウザーでキーボード操作によって発火した同イベントも、同じハンドラーが受け取ります。
 
 a11y 自動検査では `color-contrast` に加えて `region` を無効化します。`region` は「ページの内容がすべて landmark に含まれるか」を見る page 単位の best-practice 規則であり、landmark を持たない component 単体の render と、Portal で `body` 直下へ出る内容の両方に構造上適合しません。

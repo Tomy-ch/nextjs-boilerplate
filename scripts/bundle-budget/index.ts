@@ -47,7 +47,7 @@ function readJson<T>(path: string): T | undefined {
 }
 
 /**
- * `__RSC_MANIFEST` を副作用なく取り出す。
+ * ビルドが出力した manifest を別の実行コンテキストで評価し、`__RSC_MANIFEST` を読み出す。
  *
  * @param path - `_client-reference-manifest.js` のパス
  * @param pagePath - 取り出す route の内部 page パス

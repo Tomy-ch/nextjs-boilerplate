@@ -19,7 +19,7 @@ describe("contrastRatio", () => {
     expect(contrastRatio(WHITE, WHITE)).toBeCloseTo(1, 10);
   });
 
-  it("白地の #767676 は、WCAG の AA 境界どおり 4.54 になる", () => {
+  it("白地の #767676 は、コントラスト比が約 4.54 になる", () => {
     expect(contrastRatio("rgb(118, 118, 118)", WHITE)).toBeCloseTo(4.54, 2);
   });
 

@@ -1,4 +1,4 @@
-// composite action の定義ファイルの列挙。`.github/actions/**` を走査する検査が複数あり、
+// リポジトリ内の Action 定義ファイルの列挙。`.github/actions/**` を走査する検査が複数あり、
 // 対象の決め方（走査するディレクトリ・定義ファイル名・入れ子の扱い）はそのすべてで同一で
 // なければならないため、ここが唯一の正となる。
 import fs from "node:fs";
@@ -8,7 +8,7 @@ export const COMPOSITE_ACTION_DIR = ".github/actions";
 const ACTION_FILENAMES: ReadonlySet<string> = new Set(["action.yml", "action.yaml"]);
 
 /**
- * ディレクトリ以下の composite action の定義ファイルを集める。
+ * ディレクトリ以下の Action 定義ファイルを集める。
  *
  * @remarks
  * composite action は `uses: ./.github/actions/<group>/<name>` のように入れ子に置けるため

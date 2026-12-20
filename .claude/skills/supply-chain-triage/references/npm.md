@@ -3,8 +3,8 @@
 Covers anything resolved from the npm registry: a `package.json` dependency, a Dependabot PR, or a
 `mise` pin on the `npm:` backend.
 
-**`npm` is not installed and must not be used** — ADR 0001 adopts pnpm and forbids npm. Query the
-registry with `pnpm view` and fetch the tarball with `curl`. **Never `pnpm add`, `pnpm install`, or
+Query the registry with `pnpm view`, following [ADR 0001](../../../../docs/adr/0001-package-manager.md),
+and fetch the tarball with `curl`. **Never `pnpm add`, `pnpm install`, or
 `pnpm dlx` the candidate**: an install script is the attack.
 
 Work in the session scratchpad, never in the working tree.
@@ -31,8 +31,8 @@ commit is on the upstream default branch. When absent — common — the axis is
 resolves to a real commit whose tree matches the tarball, which is what axis D ends up establishing
 instead.
 
-**An attestation proves the artifact was not swapped after publication. It does not prove the
-publication was benign.**
+Verify that the attestation covers the candidate artifact digest and identifies its publishing workflow.
+Review the source and artifact changes for unexpected behavior independently.
 
 ## Axis D — diff
 
@@ -47,9 +47,9 @@ diff -ru "$SCRATCH/baseline/package" "$SCRATCH/candidate/package" | less
 Read the diff, do not skim it. Search for the compromise signatures by name:
 
 ```bash
-grep -rnE 'preinstall|postinstall|child_process|eval\(|new Function|atob\(' "$SCRATCH/candidate/package"
-grep -rnE 'process\.env|NPM_TOKEN|GITHUB_TOKEN|\.npmrc|id_rsa' "$SCRATCH/candidate/package"
-grep -rnE 'https?://[0-9]{1,3}\.[0-9]{1,3}\.' "$SCRATCH/candidate/package"
+rg -n 'preinstall|postinstall|child_process|eval\(|new Function|atob\(' "$SCRATCH/candidate/package"
+rg -n 'process\.env|NPM_TOKEN|GITHUB_TOKEN|\.npmrc|id_rsa' "$SCRATCH/candidate/package"
+rg -n 'https?://[0-9]{1,3}\.[0-9]{1,3}\.' "$SCRATCH/candidate/package"
 ```
 
 **A built output that changed with no corresponding source change is the highest-signal finding

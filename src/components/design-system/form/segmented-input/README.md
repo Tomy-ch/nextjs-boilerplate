@@ -49,7 +49,7 @@ The accepted character kinds are decided by passing one of `SEGMENTED_INPUT_PATT
 | `inputMode` | The keyboard to bring up |
 | `mask` | Whether to hide the typed characters |
 
-**`mask` hides only the appearance.** The actual element stays a `text` `input`, so assistive technology reads the value out as is and password managers treat it as a string. It prevents shoulder surfing, but the input is not treated as one that handles a secret. The mask character can be replaced with `maskChar`, and overridden per character with `mask` on `SegmentedInputSlot`.
+**`mask` changes the visible slots.** The underlying element remains a text input and retains the entered value. Use a password input when the field needs native password handling. The mask character can be replaced with `maskChar`, and overridden per character with `mask` on `SegmentedInputSlot`.
 
 The characters are visual. There is only one actual `input`, and `SegmentedInputSlot` receives neither input nor focus. If `maxLength` and the number of `SegmentedInputSlot` disagree, there are characters that can be typed but are not rendered. A `SegmentedInputSlot` placed outside `SegmentedInput` becomes an empty frame that shows nothing.
 

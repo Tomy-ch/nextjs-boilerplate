@@ -41,8 +41,7 @@ export type FilteredCount = {
  * @returns 一致する件数と、その取得の状況
  */
 export function useFilteredCount(conditions: ProductListSelection): FilteredCount {
-  // 条件そのものではなく、条件を表す 1 つの文字列で見張る。条件は描画のたびに別の object に
-  // なるため、そのまま見張ると毎回取り直しになる。
+  // 条件そのものではなく、条件を表す 1 つの文字列で見張る。条件を作り直しても内容が同じなら取り直さない。
   const search = toProductListSearchParams(conditions).toString();
   const [found, setFound] = useState<{ search: string; count?: number } | undefined>(undefined);
 

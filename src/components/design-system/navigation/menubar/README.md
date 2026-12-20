@@ -11,7 +11,7 @@ Gathers operations on the whole screen into menus by category and presents them 
 | `Menubar` | The client-side root that groups a horizontal row of menus. Manages movement with the left and right keys and switching the open menu. |
 | `MenubarMenu` | Bundles a trigger and its content as one menu within the menubar. Identified by `value`. |
 | `MenubarTrigger` | The always-visible trigger of a menu. Has `aria-haspopup` and `aria-expanded`. |
-| `MenubarContent` | The menu body shown in a Portal. By default it opens aligned to the trigger's left edge. |
+| `MenubarContent` | The menu body shown in a Portal. By default it opens aligned to the trigger’s start edge (`align="start"`). |
 | `MenubarPortal` | The Portal it renders into. `MenubarContent` uses it internally. |
 | `MenubarItem` | An item that closes the menu and runs the operation when selected. `variant` distinguishes destructive operations. |
 | `MenubarCheckboxItem` | An item that toggles a selection state. |
@@ -68,6 +68,4 @@ Storybook checks the basic composition with several menus side by side and a `di
 
 The automated a11y check excludes `region` (all page content must be contained in landmarks). Radix renders the menu into a Portal directly under `document.body`, so it falls outside the landmarks; this is a constraint shared by all UI that uses a Portal, and `region` is tagged `best-practice` in axe and is outside the repository's target level (WCAG 2.x AA).
 
-jsdom lacks `ResizeObserver` and `scrollIntoView`, which Radix uses for position calculation, so the tests stub them. Removing that dependency from the implementation is not the approach taken.
-
-Closing on an action outside the frame is not included in the tests. jsdom does not implement `PointerEvent` and cannot reproduce Radix's detection mechanism, so it is checked in a real browser in Storybook.
+The tests stub `ResizeObserver` and `scrollIntoView` for Radix. Check dismissal by clicking outside in Storybook in a real browser.

@@ -268,10 +268,10 @@ export function MessageScrollerViewport({
 }
 
 /**
- * `log` として公開し、追加された分だけを読み上げる、中身を縦に並べる領域。
+ * 中身を縦に並べ、`role="log"` と `aria-relevant="additions"` で追加分を通知対象にする領域。
  *
  * @remarks
- * 既存項目の変更や削除は通知しないため、内容を書き換える用途には使わない。
+ * 新しい項目が積み上がる一覧に使う。既存項目の変更や削除を伝える必要がある場合は、別の通知手段を用意する。
  *
  * @see Storybook `Container/MessageScroller`
  */

@@ -19,7 +19,7 @@ function LabelledProgressFixture({ max, value }: { max?: number; value: number }
 }
 
 describe("ProgressNative", () => {
-  it("native progress 要素として進捗値と最大値を公開する", () => {
+  it("native の progress 要素に進捗値を設定する", () => {
     render(<ProgressNative aria-label="アップロードの進捗" value={40} />);
 
     const progress = screen.getByRole("progressbar", { name: "アップロードの進捗" });
@@ -56,7 +56,7 @@ describe("ProgressNative", () => {
     expect(screen.getByRole("progressbar")).toHaveAccessibleName("アップロードの進捗");
   });
 
-  it("className で太さや幅を上書きできる", () => {
+  it("className で高さを指定できる", () => {
     render(<ProgressNative aria-label="アップロードの進捗" className="h-4" value={40} />);
 
     expect(screen.getByRole("progressbar")).toHaveClass("h-4");

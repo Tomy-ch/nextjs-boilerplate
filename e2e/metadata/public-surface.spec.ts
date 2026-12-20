@@ -23,9 +23,9 @@ const PUBLIC_ORIGIN = process.env["E2E_BASE_URL"] ?? "http://127.0.0.1:3000";
  * アイコンと OG 画像を名乗る画面。
  *
  * @remarks
- * どちらも root layout の宣言を継ぐので、継ぐ画面ならどれでも同じものを名乗ります。入口を選ぶのは
- * 題材に依らない画面（[README](../README.md#specs-that-check-a-mechanism-point-at-a-screen-with-no-fetch-independent-of-the-sample)）のうち、索引を断らない唯一の画面だからです —— ログインと
- * 停止画面は自分で `noindex` を名乗るため、サイトマップが挙げる公開面にはなりません。
+ * 入口で、root layout から継いだアイコンと OG 画像の宣言を確かめます。機構の検査には題材に
+ * 依存せずデータ取得なしで開ける画面を使います
+ * （[README](../README.md#specs-that-check-a-mechanism-point-at-a-screen-with-no-fetch-independent-of-the-sample)）。
  */
 const ENTRY_PATH = "/";
 

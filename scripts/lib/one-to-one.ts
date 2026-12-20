@@ -304,7 +304,7 @@ function unknownDescribes(input: FileInput, testFile: string): Violation[] {
  * 持たないまま、検証には React のツリーが必要になる。テストの拡張子はハーネス側の性質であって
  * subject の性質ではないため、どちらかへ寄せると本体か検証のどちらかが歪む。
  *
- * 逆向きは受け付けません。`.tsx` の subject を JSX 無しで描画する手段はありません。
+ * `.tsx` の実装に対しては、テストも `.test.tsx` に揃えます。
  *
  * @param sourcePath - production ファイルのパス
  * @param exists - パスが実在するか

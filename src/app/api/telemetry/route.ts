@@ -14,7 +14,7 @@ import { ErrorKind } from "@/errors/error-kind";
  * ブラウザから collector を直接叩かせないための口です。endpoint も資格情報もブラウザへ出さず、
  * ここが受けて `adapters/server` へ渡します。
  *
- * 認証を要求しない口なので、本体を読む前に型と大きさで落とします（防御の中身と根拠は
+ * 認証を要求しない口なので、JSON の型と本体の上限を `readJsonBody` で確認します（防御の中身と根拠は
  * [`readJsonBody`](../../../adapters/server/http/json-request.ts)）。
  *
  * 成功しても内容を返しません。送り手は `sendBeacon`（使えない実行では `keepalive` を付けた取得）で、

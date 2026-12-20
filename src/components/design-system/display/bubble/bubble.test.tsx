@@ -40,7 +40,7 @@ describe("Bubble", () => {
     expect(bubble).toHaveAttribute("data-align", BUBBLE_ALIGN.END);
   });
 
-  it("variant は見た目だけを変え、支援技術へは何の意味も伝えない", () => {
+  it("destructive の見た目を指定しても role を追加しない", () => {
     const { container } = render(
       <Bubble variant={BUBBLE_VARIANT.DESTRUCTIVE}>
         <BubbleContent>送信できませんでした。</BubbleContent>
@@ -91,7 +91,7 @@ describe("Bubble", () => {
     expect(screen.getByRole("link", { name: "利用条件を開く" })).toHaveAttribute("href", "/terms");
   });
 
-  it("Message の中でも本文と送信者を読み上げ順のテキストとして残す", () => {
+  it("Message の中で送信者、本文の順にテキストを残す", () => {
     render(
       <Message align={MESSAGE_ALIGN.END} data-testid="message">
         <MessageContent>

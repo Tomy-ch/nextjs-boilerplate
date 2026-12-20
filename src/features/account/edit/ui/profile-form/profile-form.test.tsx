@@ -46,7 +46,7 @@ beforeEach(() => {
 });
 
 describe("ProfileForm", () => {
-  it("契約が要求する 9 項目を並べる", () => {
+  it("プロフィールの 9 項目を表示する", () => {
     renderForm();
 
     for (const label of LABELS) {
@@ -130,7 +130,7 @@ describe("ProfileForm", () => {
     expect(updateProfileAction.mock.calls[0]?.[1].get("city")).toBe("港区");
   });
 
-  it("成功したとき画面を移さず toast で伝える", async () => {
+  it("保存が成功したときに toast で伝える", async () => {
     const user = userEvent.setup();
 
     renderForm();
@@ -139,7 +139,7 @@ describe("ProfileForm", () => {
     expect(await screen.findByText("プロフィールを保存しました")).toBeVisible();
   });
 
-  it("失敗したときフォームの先頭に理由を出す", async () => {
+  it("失敗したときは見出しと理由を表示する", async () => {
     const user = userEvent.setup();
 
     updateProfileAction.mockResolvedValue(

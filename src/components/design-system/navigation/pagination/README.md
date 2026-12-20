@@ -24,7 +24,7 @@ Shows links to the previous / next, current and omitted pages in a page-based li
 
 It holds no fetch, current page calculation or URL building. The feature passes the href and the current page.
 
-Links are rendered with `next/link`. Because they are in-app route navigations, the destination is prefetched once it enters the viewport, and navigation is a client-side transition. When prefetch should be suppressed, such as when many page numbers are listed, the caller passes `prefetch={false}`.
+Links use `next/link` for client-side navigation. In production, its prefetch behavior depends on the destination route and the prefetch setting. The caller can pass `prefetch={false}` when listing many page numbers.
 
 The caller decides how many are shown. **When they do not fit, they wrap** — how many fit depends on the container width and cannot be known from the component. Stretching horizontally without wrapping would let the overflow spill sideways with the whole page, making other content unreadable without horizontal scrolling.
 

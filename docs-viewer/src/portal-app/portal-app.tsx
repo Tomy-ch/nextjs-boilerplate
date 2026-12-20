@@ -36,8 +36,8 @@ export type PortalAppProps = {
  * ポータルのビューアー本体。
  *
  * @remarks
- * 表示状態は位置ハッシュだけが持ちます。検索語と表示言語はハッシュへ載せません（理由は
- * [README](../../README.md#view-state-and-routing)）。
+ * 共有できる位置はハッシュで表します。検索語、表示言語、開いている文書はコンポーネントの
+ * state に持ちます（[README](../../README.md#view-state-and-routing)）。
  */
 export function PortalApp({ docs }: PortalAppProps) {
   const [lang, setLang] = useState<PortalLang>("EN");

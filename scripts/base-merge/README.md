@@ -34,7 +34,7 @@ additions.
 ## Two states it refuses
 
 - **On a protected branch** (`production` / `staging` / `develop` / `release/**` / `hotfix/**`) —
-  the push after the merge hits 0150's rule against pushing directly to a protected branch. Noticing only after merging
+  the push after the merge hits the restriction on direct pushes in [0069](../../docs/adr/0069-git-workflow.md). Noticing only after merging
   leaves the working tree stuck in MERGING with nowhere to go
 - **A dirty working tree** — conflict resolution and uncommitted local changes mix in the same tree, and it becomes impossible
   to tell afterwards which came from the conflict

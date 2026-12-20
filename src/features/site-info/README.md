@@ -80,9 +80,6 @@ None. These three screens have no operations.
 - **All three are rendered statically.** They do no fetching, and their content changes only when the code is rewritten
 - **They are not protected.** Neither the disclaimer nor the storage location means anything unless it can be read before logging in and before
   entering anything
-- **The privacy explanation does not take the generic form.** Where entered information remains changes in three ways depending on how this
-  boilerplate is started (connected to your own Go side / still on mocks / the public sample).
-  With stock wording, users could not tell which case applies to them
 - **The warning asking for a pseudonym is placed first.** Writing it after the three explanations means it is read after the user
   has already entered information
 - **Its role is kept separate from the top page's caveat.** That one (`SampleNotice` in `features/home`) carries only
@@ -96,6 +93,22 @@ None. These three screens have no operations.
 - **Repository descriptions are placed only in the HoverCard.** Showing them at all times would give the footer as much text as
   the body. The button text alone makes clear what is behind it, so the link works as a link even when the
   supplement cannot be read
+
+<!-- sample:begin -->
+## Privacy copy for the bundled sample
+
+[`privacy/view.tsx`](privacy/view.tsx) presents these cases so users can identify how they are running the sample.
+
+| Startup mode | Storage described on the page |
+| --- | --- |
+| The sample uses a locally hosted backend | The database used by the configured local backend |
+| The sample uses the generated mock responses | Mock responses are generated without a database for the submitted form data |
+| The public sample site | The demo backend can store data. Users are asked to use fictitious personal details |
+
+The page describes Google Tag Manager as conditional on both deployment configuration and consent. It identifies the measurement identifier passed to the tag manager.
+Use the actual deployment's storage and processing practices when writing its policy.
+
+<!-- sample:end -->
 
 ## Related ADRs
 

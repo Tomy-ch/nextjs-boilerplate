@@ -9,7 +9,7 @@ import {
 
 describe("LIVE_BRANCH_PATTERNS", () => {
   // ----- 正常系 -----
-  it("常設ブランチを漏れなく持つ", () => {
+  it("production・staging・develop を保持する", () => {
     expect(LIVE_BRANCH_PATTERNS).toEqual(
       expect.arrayContaining(["production", "staging", "develop"]),
     );
@@ -27,7 +27,7 @@ describe("LIVE_BRANCH_PATTERNS", () => {
 
 describe("PRUNE_THRESHOLDS", () => {
   // ----- 正常系 -----
-  it("GitHub が推奨する 1 GiB より手前で鳴る", () => {
+  it("リポジトリサイズが 1 GiB に達する前に通知する", () => {
     expect(PRUNE_THRESHOLDS.repositoryMiB).toBeLessThan(1024);
   });
 

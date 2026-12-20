@@ -31,7 +31,7 @@ describe("ProductTeaser", () => {
     expect(screen.getByText("$19.99")).toBeVisible();
   });
 
-  it("カード全体を詳細への導線にする", () => {
+  it("商品名を含むリンクから商品詳細へ移る", () => {
     render(<ProductTeaser item={itemOf()} />);
 
     expect(screen.getByRole("link", { name: /ワイヤレスイヤホン/ })).toHaveAttribute(
@@ -40,7 +40,7 @@ describe("ProductTeaser", () => {
     );
   });
 
-  it("一覧のカードが持つ判断材料を持たない", () => {
+  it("分類・状態・カート操作を表示しない", () => {
     render(<ProductTeaser item={itemOf()} />);
 
     expect(screen.queryByText("オーディオ")).not.toBeInTheDocument();
@@ -60,7 +60,7 @@ describe("ProductTeaser", () => {
     expect(screen.getByRole("img", { name: "ワイヤレスイヤホン" })).not.toHaveAttribute("loading");
   });
 
-  it("折り返し後の位置では画像を見えてから読み込む", () => {
+  it("優先度を指定しない画像に loading=lazy を付ける", () => {
     render(<ProductTeaser item={itemOf()} />);
 
     expect(screen.getByRole("img", { name: "ワイヤレスイヤホン" })).toHaveAttribute(

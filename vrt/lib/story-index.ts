@@ -94,8 +94,7 @@ export function excludeDeclared(stories: Story[], excluded: readonly ExcludedSto
  * 目録の項目が撮影対象の story か。
  *
  * @remarks
- * 目録には docs ページも同じ entries に並びます。撮るのは story だけで、docs は story の再掲と
- * 自動生成の表からなるため、退行はいずれ story 側に出ます。
+ * 目録には docs ページも同じ entries に並びます。この撮影は、コンポーネントを描く story の差分を対象にするため、目録の docs ページを飛ばします。
  *
  * @param entry - 目録の 1 項目
  * @returns story で、かつ id / title / name が文字列なら true

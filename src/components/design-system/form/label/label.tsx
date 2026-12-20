@@ -9,8 +9,8 @@ export type LabelProps = ComponentProps<"label">;
  * form control の項目名を利用者へ伝えるためのラベル部品。
  *
  * @remarks
- * `htmlFor` には対象 control の `id` を指定する。対応する control をクリック可能にし、
- * スクリーンリーダーが項目名として認識できるようにする。`id` は `useId` などで一意に生成する。
+ * `htmlFor` には対象 control の `id` を指定する。ラベルを押したときに対応する control が反応し、
+ * 支援技術がラベルの文言を項目名として扱えるようにする。`id` は `useId` などで一意に生成する。
  *
  * 説明文や検証エラー、必須表示などの field 全体のレイアウトは持たない。複数の要素をまとめる
  * 必要がある場合は `Field`、または feature 側の form 構成で組み合わせる。

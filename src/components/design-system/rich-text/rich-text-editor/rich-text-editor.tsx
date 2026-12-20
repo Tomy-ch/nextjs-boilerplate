@@ -597,8 +597,7 @@ export function RichTextEditor({
       },
     },
     extensions: EDITOR_EXTENSIONS,
-    // これを外すと戻り値が `Editor | null` から `Editor` へ変わり、下の番人が死枝になる。
-    // 初回の描画を遅らせるのは、server の描画と食い違わせないためである。
+    // サーバーとブラウザーの初回描画を揃えるため、editor の生成は mount 後まで待つ。
     immediatelyRender: false,
     onUpdate: ({ editor: updated }) => onChange(updated.getHTML()),
   });

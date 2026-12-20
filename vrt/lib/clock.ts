@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test";
 export const FIXED_NOW = new Date("2024-01-01T00:00:00Z");
 
 /**
- * ページが読む現在時刻を [FIXED_NOW](#FIXED_NOW) に固定する。ページを開く前に呼ぶこと。
+ * ページが読む現在時刻を {@link FIXED_NOW} に固定する。ページを開く前に呼ぶこと。
  *
  * @remarks
  * 差し替えるのは `Date` だけで、タイマーは実時間で走ります(`clock.install` ではない)。

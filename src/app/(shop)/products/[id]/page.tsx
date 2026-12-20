@@ -26,7 +26,7 @@ export async function generateMetadata({
  * 商品の中身。
  *
  * @remarks
- * 見つからないことの伝え方は {@link generateMetadata} が呼ぶ `detail/metadata.ts` が持ちます。
+ * 商品が見つからないときの表示は `detail/page-content.tsx` が、metadata は `detail/metadata.ts` が決めます。
  */
 async function ProductDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

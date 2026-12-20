@@ -7,10 +7,9 @@ import { loadBreakpoints, VIEWPORT_HEIGHT } from "../lib/viewports";
  * 被せた面を開いたときの焦点の行き先。
  *
  * @remarks
- * jsdom はフォーカスの実装を持ちません（[README](../README.md#focus)）。component
- * テストの `toHaveFocus` が確かめているのは「その要素へ focus を当てられること」であって、
- * **開いたときに焦点が入るか・Tab が背面へ抜けないか・閉じたときに戻るか**ではありません。
- * ここが唯一の検査地点です。
+ * 実ブラウザーで、開いたときにフォーカスが入るか、Tab で背面へ抜けないか、閉じたときに
+ * 開く導線へ戻るかを確かめます。jsdom の要素単位のフォーカス検査を補うためです
+ * （[README](../README.md#focus)）。
  *
  * 見るのはその 3 点だけで、機構ごとに 1 本です。menu も閉じ込める側に数える理由を含め、形は
  * [README](../README.md#focus)が持ちます。Radix の menu は既定で modal であり、dialog と

@@ -15,7 +15,7 @@
 
 ## いつ使うか
 
-**scrollbar を消した領域だけです。** [`scrollbar`](../scrollbar/README.ja.md) が存在・残量・現在地を常時示すため、scrollbar がある領域にこの演出は要りません。
+**意図的に scrollbar を消した領域に使います。** [scrollbar](../scrollbar/README.ja.md) は表示中に範囲と位置を示します。標準の scrollbar が現れるタイミングはブラウザーと OS の設定で決まります。
 
 要るのは `scrollbar-none` を当てた領域です。そこでは続きがあることを示す手掛かりが他にありません。`AttachmentGroup` がこれに当たります。
 

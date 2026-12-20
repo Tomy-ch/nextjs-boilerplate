@@ -45,7 +45,7 @@ describe("PurchaseRow", () => {
     expect(screen.getByText("キャンセル")).toHaveAttribute("data-variant", "destructive");
   });
 
-  it("まだ動いている購入には色を付けない", () => {
+  it("支払い済みの購入は secondary のバッジで示す", () => {
     renderRow(LARGE_AMOUNT_ENTRY);
 
     expect(screen.getByText("支払い済み")).toHaveAttribute("data-variant", "secondary");

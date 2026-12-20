@@ -47,7 +47,7 @@ function ContextMenu({ ...props }: ComponentProps<typeof ContextMenuPrimitive.Ro
  * menu を開く対象の領域。
  *
  * @remarks
- * 子として渡した要素そのものが対象領域になる。行・card・画像など、操作の対象と一致する
+ * 子を対象領域にまとめる。子そのものを領域にする場合は `asChild` を指定する。行・card・画像など、操作の対象と一致する
  * 範囲だけを覆う。領域が広すぎると、無関係な場所の右クリックまで奪う。
  *
  * この領域は focus を受け取らない。keyboard から開くには、領域内の focus 可能な要素へ
@@ -257,7 +257,7 @@ function ContextMenuItem({
  * 選択状態を切り替える menu 項目。
  *
  * @remarks
- * `role="menuitemcheckbox"` として選択状態が読み上げられる。左端の check は表示用であり、
+ * `role="menuitemcheckbox"` と `aria-checked` で選択状態を伝える。左端の check は表示用であり、
  * 状態そのものは `checked` が表す。切り替えは即座に反映され、確定操作の扱いは
  * {@link ContextMenuRadioGroup} と同じ。
  *
@@ -295,7 +295,7 @@ function ContextMenuCheckboxItem({
  * 単一選択の menu 項目。
  *
  * @remarks
- * `role="menuitemradio"` として選択状態が読み上げられる。`ContextMenuRadioGroup` の子に置き、
+ * `role="menuitemradio"` と `aria-checked` で選択状態を伝える。`ContextMenuRadioGroup` の子に置き、
  * 群の `value` と一致する項目が選択状態になる。
  *
  * `value` で項目を識別する。

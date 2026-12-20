@@ -22,9 +22,9 @@ Wrap a screen that contains a form being edited, and set `when` to `true` while 
 | --- | --- |
 | In-app navigation through links beneath it | ✅ |
 | Reload / closing the tab / navigating to an external site | ❌ Handled by [`UnloadGuard`](../unload-guard/README.md) |
-| The browser's back / forward | ❌ **Cannot be blocked by either** |
+| The browser's back / forward within the same document | ❌ **Outside the scope of both guards** |
 
-Back / forward cannot be blocked because the App Router has no API to stop a client-side navigation, and `popstate` fires only after the navigation has happened. Blocking it would require pushing the history back, which overrides the user's action, so it is not adopted.
+The guards leave same-document history traversal to the browser because the App Router has no API to stop a client-side navigation, and `popstate` fires only after the navigation has happened. Blocking it would require pushing the history back, which overrides the user's action, so it is not adopted.
 
 On screens that block both, use it together with `UnloadGuard`. Their responsibilities differ, so they are not combined into one component.
 
@@ -32,7 +32,7 @@ On screens that block both, use it together with `UnloadGuard`. Their responsibi
 
 The following do not stop navigation. In each case, either "the intent to leave this screen is explicit" or "no navigation happens".
 
-- Links to another origin, links with `target`, links with `download`
+- Links to another origin, links that specify a target other than `_self`, and links with `download`
 - The same URL as the current location, including one that differs only in the hash (an in-page move)
 - Clicks with a modifier key, middle clicks (an action to open in another tab; this screen is not left)
 - Clicks already `preventDefault`-ed further out

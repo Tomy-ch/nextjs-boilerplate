@@ -42,7 +42,7 @@ function TooltipProvider({
  * 行うため hydration が必要である。内容自体に client runtime が要らない場合は、Server Component で
  * 組み立てた要素を `children` として渡す。
  *
- * tooltip は pointer hover と keyboard focus でしか開かないため、touch 環境では到達できない。
+ * タッチポインターを動かしても hover による表示は始まらない。
  * 操作や判断に不可欠な情報は tooltip だけに置かず、常時表示または明示的な導線を feature 側にも
  * 用意する。
  *
@@ -78,8 +78,7 @@ function TooltipTrigger({ ...props }: ComponentProps<typeof TooltipPrimitive.Tri
  *
  * @remarks
  * `role="tooltip"` を持ち、開いている間だけ trigger の `aria-describedby` から参照される。
- * 短い説明文だけを置き、link・button・入力などの focus 可能な要素は入れない。pointer が離れると
- * 閉じるため、tooltip 内の操作は到達できない。操作が必要な場合は `Popover` を使う。
+ * 短い説明文を置く。link・button・入力など、フォーカスを移して操作する内容には `Popover` を使う。
  *
  * 面は `bg-foreground` / `text-background` の反転色で描画し、trigger を指す arrow を伴う。ページ
  * 内容の上へ重ねるため面は不透明である必要があり、反転色は同時に、常時表示の補足文と一時的な

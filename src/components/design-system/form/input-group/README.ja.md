@@ -41,7 +41,7 @@ SSR first の選定では `△` に当たります。デフォルトは `Input` 
 
 **枠内の control は自分の focus 表示を持ちません。** focus 表示は `outline` で描かれるため、`InputGroupInput` / `InputGroupTextarea` は `outline` 側で打ち消します。`ring` を打ち消しても消えず、外枠の輪と二重になります。
 
-外枠は focus・invalid・disabled の三つを control の状態から導出します。枠線は control の `disabled` に反応して控えめな色へ落ちるため、呼び出し元の追加指定は要りません。addon も同時に減光したい場合だけ、外枠へ `disabled` を渡します。減光の見た目を作る `data-disabled` と、枠ごと操作できないことを支援技術へ伝える `aria-disabled` の両方が付きます。
+外枠は focus・invalid・disabled の三つを control の状態から導出します。枠線は control の `disabled` に反応して控えめな色へ落ちるため、呼び出し元の追加指定は要りません。addon も同時に減光したい場合だけ、外枠へ `disabled` を渡します。減光の見た目を作る `data-disabled` と、無効状態を支援技術へ伝える `aria-disabled` の両方が付きます。実際に操作を無効にするには、内側の control にも `disabled` を渡します。
 
 `InputGroupInput` の枠は入力内容では伸縮しません。focus と invalid の ring はどちらも影として描かれ、枠線は太さを変えずに色だけが変わるため、状態が変わっても周囲のレイアウトは動きません。invalid でレイアウトが動くのは、feature がエラー文言を追加したときだけで、伸びる量は文言そのものの高さです。
 

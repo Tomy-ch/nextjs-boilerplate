@@ -98,8 +98,8 @@ export async function storeSession(record: SessionRecord): Promise<void> {
  * ログアウトする。自分の cookie を破棄し、IdP 側を終わらせるための送り先を返す。
  *
  * @remarks
- * **cookie の破棄を先に行い、これは必ず成功します。** 送り先の組み立てはそのあとです。順序を
- * 逆にすると、IdP を引けないときに手元の session まで残ります。
+ * IdP の送り先を組み立てる前に cookie を削除します。送り先を取得できない場合も、ローカルでは
+ * 先にログアウトを済ませるためです。
  *
  * **IdP 側の終了はここでは済んでいません。** 終わらせるのは、返した先へ利用者のブラウザが
  * 実際に着いたときです（`SessionResolver.endSession`）。返り値を捨てると手元だけのログアウトに

@@ -22,8 +22,8 @@ const GATED = <script data-testid="gated" src="https://analytics.example.com/tag
  * 島を読み込み直す。
  *
  * @remarks
- * 同意状態は module の読み込み時に一度だけ cookie から作られる。作り直さないと、前のケースで
- * 選んだ意思が次のケースへ残る。
+ * module の読み込みで同意ストアを初期化し、ブラウザで mount した後に cookie を読む。
+ * 読み込み直して、前のケースで更新したストアの値を次へ持ち越さない。
  */
 async function loadIsland() {
   vi.resetModules();
@@ -52,7 +52,7 @@ describe("Consent", () => {
     expect(document.querySelector('[data-testid="gated"]')).toBeNull();
   });
 
-  it("同意すると、ゲートの先の資材を読み込む", async () => {
+  it("同意すると、ゲートの先の script 要素を DOM へ置く", async () => {
     const Consent = await loadIsland();
     render(<Consent>{GATED}</Consent>);
 
@@ -61,7 +61,7 @@ describe("Consent", () => {
     expect(document.querySelector('[data-testid="gated"]')).not.toBeNull();
   });
 
-  it("拒否すると、尋ねるのをやめたうえで資材を読み込まない", async () => {
+  it("拒否すると、尋ねるのをやめて script 要素も置かない", async () => {
     const Consent = await loadIsland();
     render(<Consent>{GATED}</Consent>);
 

@@ -31,14 +31,7 @@ and that a human only notices by reading.
    - Duplication and copy-paste, too little or too much abstraction, functions/components with responsibilities crammed into one place (low cohesion).
    - Excessive complexity (deep nesting, long functions, huge switches, unnecessary branches, boolean flag arguments).
    - Gaps between a name and what it is, misleading names, comments that disagree with the implementation.
-   - Redundant or self-evident comments. What a comment keeps is a description of behavior/contract (what it does, preconditions, side effects) and
-     a constraint whose premise sits at that call site (a statement that cannot be made false without editing that declaration). A play-by-play narration of
-     internal steps, or a repetition of the WHAT that is obvious from reading the code, is unnecessary. Design intent and trade-offs whose premise is not at the call site
-     go to the document that owns them (`docs/adr/` / `docs/design/**` / layer and feature READMEs / `docs/spec/**`),
-     and the code keeps only the part that acts plus a one-line reference to the README. History is written nowhere.
-     However, the TSDoc/JSDoc of the public API of `src/components/**` (exported functions, types, components) is
-     a surface Storybook renders, so it is kept and not reported. Doc comments in other layers follow the questions of
-     `docs/rules.md#comments`, and are reportable when they copy a statement that already has an evaluator.
+   - Comment quality. If the repository has a Comments and Documentation section in `docs/rules.md`, read `docs/rules.md#comments` at runtime and apply it as the authority. In a repository without a comment policy, flag misleading or redundant comments using the implementation and the available design basis.
    - Dead code, unused exported symbols, unnecessary indirection, reinventing the wheel (where a standard/existing utility would do).
    - Consistency of error handling (swallowing, missing context, absorbing in catch).
    - Inconsistent implementation style between similar pieces of processing in the same module.

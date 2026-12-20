@@ -34,8 +34,8 @@ export function claudeConfigDir(env: ClaudeEnv = process.env): string {
  * 導入する外部スキル。増やす場合はここに足す。
  *
  * @remarks
- * Claude Code だけを対象にするのは、本リポジトリが `.codex/` などの他アシスタント用の器を
- * 持たず、着地検証ができないためです。器を用意したら platform を足します。
+ * 導入先は Claude Code のユーザー設定ディレクトリです。インストール後は、その中の
+ * `skills/graphify/SKILL.md` で導入結果を確認します。
  *
  * 引数は `install --platform claude` から動かしません。他の綴り（`--project` を足す、`--platform` を
  * cursor / gemini にする、`<name> install` を使う）はリポジトリの保護対象ファイルを書き換えます。

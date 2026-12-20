@@ -93,7 +93,7 @@ export function ActivityTimelineItem({
  *
  * @remarks
  * 表示用の文字列と機械可読な値の両方を必ず持つ。`children` は利用者が読む形で、`dateTime` は
- * 支援技術と機械が読む ISO 8601 の値である。
+ * 機械可読な ISO 8601 の値である。
  * 表示だけだと「3 日前」のような相対表記で正確な時刻が失われ、`dateTime` だけだと読み手に
  * 伝わらない。
  *

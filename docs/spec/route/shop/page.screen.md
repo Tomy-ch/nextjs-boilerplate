@@ -21,8 +21,8 @@ mistaken for real transactions. Unless it is where the eye lands before starting
 
 It conveys three things — that this is a sample, that the listings do not exist, and that purchasing and payment do not work.
 
-**The link to the terms of use is placed in the same caveat.** Since viewing is deemed consent, the user must reach what they are consenting to
-first, and a position reachable only by going down to the footer does not hold.
+**The link to the terms of use is placed in the same caveat.** The notice text describes how the sample treats browsing,
+and the link lets readers open the terms before browsing the product sections.
 
 This place does not hold the detailed explanation. [`/about`](../site-info/about/page.screen.md) and [`/terms`](../site-info/terms/page.screen.md)
 hold it, and this stays short.

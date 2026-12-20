@@ -32,7 +32,7 @@ describe("DevSessionForm", () => {
     expect(form).toHaveAttribute("method", "post");
   });
 
-  it("直接開かれたなら、送信先を属性に出さない", () => {
+  it('直接開かれた場合は form に method="post" を設定しない', () => {
     const { container } = render(
       <DevSessionForm
         action={issue}
@@ -151,7 +151,7 @@ describe("DevSessionForm", () => {
     expect(container.querySelector('input[name="returnUrl"]')).toHaveValue("/account");
   });
 
-  it("発行している間は、押せなくしたうえで進行を読み上げる", async () => {
+  it("発行中はボタンを無効にし、アクセシブルな名前で進行を示す", async () => {
     const user = userEvent.setup();
     let settle: (() => void) | undefined;
     const pendingIssue: IssueDevSessionAction = () =>

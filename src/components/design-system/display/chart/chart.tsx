@@ -136,8 +136,7 @@ function formatTooltipValue(value: TooltipValueType): string {
  * 系列の色を CSS 変数として配る `style` 要素。
  *
  * @remarks
- * `ChartContainer` が内部で描画するため、通常は直接指定しない。`config` の色は開発者が書く定数で
- * あることを前提に、そのまま stylesheet へ載せる。利用者入力や API 応答を色として渡さない。
+ * `ChartContainer` が内部で描画するため、通常は直接指定しない。`id`、系列キー、色は stylesheet の生成に使う。開発者が定めた値を使い、利用者入力や API 応答を直接渡さない。
  *
  * `id` は変数を適用する `data-chart` の値、`config` は系列ごとの色定義。
  *
@@ -248,9 +247,7 @@ export const ChartTooltip = RechartsPrimitive.Tooltip;
  * tooltip の中身。系列名・色の印・値を並べる。
  *
  * @remarks
- * `ChartContainer` の配下でのみ使える。pointer を合わせている間だけ現れるため、touch 環境と
- * keyboard 利用者には到達できない。ここでしか読めない情報を置かず、同じ内容へ到達できる表や
- * 要約を feature 側に用意する。
+ * `ChartContainer` の配下でのみ使える。表示の条件は Recharts の `Tooltip` が決める。操作しなくても同じ情報を確認できるよう、表や要約を feature 側に用意する。
  *
  * @see Storybook `Display/Chart`
  */

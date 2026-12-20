@@ -9,8 +9,7 @@ import { DASHBOARD_PERIOD, type DashboardPeriodSelection, PERIOD_KEY } from "./p
  * **読めない値はキーごと返します。** 何が読めなかったかを画面が名指しできないと、URL を直す手が
  * かりが「どこかが違う」しか残りません。
  *
- * 区分は画面が持つ語彙で、契約はもう受け取りません。日付は暦の上に実在する日だけを通します
- * （`2026-06-31` は書式では通ってしまい、繰り上がって別の日になります）。
+ * 区分は画面の選択値で、API へは期間の両端を渡します。日付は暦の上に実在する日だけを通します。
  */
 const selectionSchema = z.object({
   [PERIOD_KEY.PERIOD]: singleValue(

@@ -96,7 +96,7 @@ describe("ButtonGroup", () => {
     expect(screen.getByLabelText("金額")).toHaveAttribute("name", "amount");
   });
 
-  it("区切りは既定で読み上げ対象にしない", () => {
+  it("区切りは既定でアクセシビリティツリーに公開しない", () => {
     render(
       <ButtonGroup aria-label="項目の操作">
         <Button variant={BUTTON_VARIANT.OUTLINE}>編集</Button>

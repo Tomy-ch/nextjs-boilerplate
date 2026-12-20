@@ -17,7 +17,7 @@ export const metadata: Metadata = {
  * やり取りの中身。
  *
  * @remarks
- * 識別子の形が契約に合わない要求は、取得が `not-found` として返します。
+ * URL の識別子を `toInquiryId` で検証してから、やり取りの取得に渡します。
  */
 async function AdminInquiryDetailContent({ params }: { params: Promise<{ inquiryId: string }> }) {
   const { inquiryId } = await params;

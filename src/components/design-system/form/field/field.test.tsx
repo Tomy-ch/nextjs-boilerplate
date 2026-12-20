@@ -159,7 +159,7 @@ describe("FieldSeparator", () => {
 });
 
 describe("FieldError", () => {
-  it("エラーを即時に読み上げられる領域として描画する", () => {
+  it("エラーを alert のロールで公開する", () => {
     render(<FieldError>入力内容を確認してください。</FieldError>);
 
     const error = screen.getByText("入力内容を確認してください。");

@@ -167,9 +167,8 @@ export function useProductImages(
       const formData = new FormData();
       formData.append(PRODUCT_FORM_NAMES.images, entry.file);
 
-      // 送信そのものが失敗する経路（切断・上限超過・5xx）は action の外で起きるため、戻り値では
-      // 受け取れない。捕まえないと、その枚は送信中でも失敗でもない状態に居残り、送信が永久に
-      // 塞がる。
+      // 通信の中断などで action の戻り値を受け取れなかった場合も、画像を送信中のまま残さず
+      // 失敗として表示する。
       let failure: string | undefined;
       let imagePath: string | undefined;
 

@@ -36,10 +36,8 @@
 
 ### `main.ts`
 
-- **使用状況と更新確認の外部送信は切る**（`core.disableTelemetry` / `disableWhatsNewNotifications`）。
-  カタログの build は CI の中で最も多く回る対象（vrt / a11y / storybook-build / docs の配信）で、
-  デフォルトのままだとそのたびに外へ出る。送る相手はこのリポジトリのユーザーではなくテンプレートとして配られた先の
-  CI であり、送る値も送り先もテンプレートから作った側が選んだものではない
+- **使用状況の送信と更新通知は無効にする**（`core.disableTelemetry` / `disableWhatsNewNotifications`）。
+  有効にするかは、テンプレートを採用したリポジトリが判断する
   （[0005](../docs/adr/0005-standards-and-non-lockin.ja.md) は外部への送信をデフォルトで無効にしておく）
 - **横取り用の service worker は設定の読み込み時に依存から `public/` へコピーする。** 起動コマンドに
   持たせない理由は [0029](../docs/adr/0029-ui-catalog-storybook.ja.md)。コピーした実体は追跡しない

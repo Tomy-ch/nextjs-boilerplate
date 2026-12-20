@@ -43,7 +43,7 @@ describe("CursorPagination", () => {
     expect(screen.getByRole("button", { name: "次へ" })).toBeDisabled();
   });
 
-  it("行き先が無くても要素は残り、位置が動かない", () => {
+  it("片方に行き先が無くても 2 つの項目を描画する", () => {
     render(<CursorPagination nextHref="?after=abc" />);
 
     expect(screen.getAllByRole("listitem")).toHaveLength(2);

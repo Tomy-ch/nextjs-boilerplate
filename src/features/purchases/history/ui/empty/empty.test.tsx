@@ -14,7 +14,7 @@ describe("PurchaseHistoryEmpty", () => {
     expect(screen.getByRole("link", { name: "商品を探す" })).toHaveAttribute("href", "/products");
   });
 
-  it("絞り込んだ結果が無いときは、条件を外せば出てくることを示す", () => {
+  it("期間の結果が空のときは全期間へのリンクを出す", () => {
     render(<PurchaseHistoryEmpty reason="filtered" resetHref="/purchases" />);
 
     expect(screen.getByText("この期間の購入はありません。")).toBeVisible();

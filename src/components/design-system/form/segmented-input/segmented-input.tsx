@@ -77,9 +77,8 @@ export type SegmentedInputSlotProps = ComponentProps<"div"> & {
  * **アクセシブルな名前は必ず与える。** 実体は 1 本の `input` で、桁の枠は名前を持たない。`Field` の
  * `FieldLabel` を `htmlFor` で結ぶか、`aria-label` を渡す。
  *
- * **`mask` は見た目だけを伏せる。** 実体は `text` の `input` のままなので、支援技術は値をそのまま
- * 読み上げ、password manager も文字列として扱う。肩越しに覗かれることは防げるが、秘密を扱う入力
- * そのものとしては扱わない。
+ * **`mask` は見た目だけを伏せる。** 実体の `input` には入力値が残る。値を秘密入力として扱う必要がある場合は、
+ * `type="password"` の入力を選ぶ。
  *
  * 値の検証・送信・再送は持たない。`value` と `onChange` で呼び出し元が扱う。
  *

@@ -1,6 +1,6 @@
 # Design Reference
 
-This directory holds **design explanations** per topic. Each one gathers, on a single page, a topic's role, how it came to be, where it is implemented, and where it is easy to get wrong.
+This directory holds **design explanations** per topic. Each one gathers, on a single page, a topic's role, rationale, implementation, and where it is easy to get wrong.
 
 ## What Goes Here and What Does Not
 
@@ -27,7 +27,7 @@ The decision itself belongs to the ADR. What a page here holds is the background
 | [auth.md](auth.md) | The front side of authentication | The line of responsibility that relays but does not verify, how the session is held, where protection applies, the development endpoint |
 | [security.md](security.md) | Defense | Delivery headers and CSP, data classification, the `NEXT_PUBLIC_` boundary, what entry points hold |
 | [observability.md](observability.md) | Observability | How the two kernels divide the work, how one trace connects, the relay endpoint, rendering instrumentation |
-| [realtime-delivery.md](realtime-delivery.md) | Subscription and delivery | The shape for giving the subscription seam, which **has no implementation yet**, a real one. From ticket issuance to ordering and reconnection, which layer holds what |
+| [realtime-delivery.md](realtime-delivery.md) | Subscription and delivery | Layer responsibilities from ticket issuance to event ordering and reconnection |
 | [vrt.md](vrt.md) | Pinning the visuals | What baseline images protect and what they do not. How to stop flakiness |
 | [context-map.md](context-map.md) | Map of touchpoints | The list of places that touch the outside, and per edge who owns the boundary and whether it translates. The mechanisms live in each topic's document; this one only points to them |
 

@@ -11,8 +11,8 @@
 // base は引数ではなく環境 TOOLS_COOLDOWN_BASE から受ける。ブランチ名はシェルのメタ文字を含みうる
 // ので、呼ぶ側の make が recipe 行へ展開しない（.makefiles/README.md）。
 //
-// 終了コード: 違反があれば 1、公開日時を引けなかった pin があれば 2（検査が成立していない）。
-// 窓の対象外の pin は棚卸しに載るだけで、どちらにも数えない。
+// 終了コード: 検査が成立しなければ 2、成立した検査に違反があれば 1。
+// 窓の対象外の pin も棚卸しに載せ、不要な免除が付いていれば違反として数える。
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -30,7 +30,7 @@ const BROKEN = 2;
 
 const FETCH_TIMEOUT_MS = 30_000;
 
-/** 同時に投げる問い合わせの上限。GitHub API の枠を 1 回の実行で使い切らない。 */
+/** 同時に公開日時を確認する pin の上限。 */
 const FETCH_CONCURRENCY = 4;
 
 const MARK: Record<Judgement["verdict"], string> = {
@@ -48,7 +48,7 @@ type Subject = {
 };
 
 /**
- * JSON を返す HTTP GET。GitHub API には、あれば token を添える（未認証の枠は 1 回の実行に足りない）。
+ * JSON を返す HTTP GET。GitHub API に限り、設定済みの token を添える。
  *
  * @param url - 取得する URL
  * @returns 状態コードと、成功したときの本文（失敗なら null）

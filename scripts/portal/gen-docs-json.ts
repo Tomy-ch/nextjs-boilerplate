@@ -13,7 +13,7 @@ const DOCS_DIR = "docs";
 const MANIFEST_PATH = "docs/portal/manifest.yaml";
 const OUTPUT_PATH = "docs/portal/docs.json";
 
-/** ビューアー自身は生成物なので section にしない。 */
+/** ビューアーの設定と配信ファイルを置く区画は、文書のセクションへ含めない。 */
 const NON_SECTION_DIRECTORIES = new Set(["portal"]);
 
 /**

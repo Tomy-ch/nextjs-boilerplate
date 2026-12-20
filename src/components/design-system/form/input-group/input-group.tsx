@@ -18,7 +18,7 @@ import {
 
 /** {@link InputGroup} の props。 */
 export type InputGroupProps = ComponentProps<"div"> & {
-  /** 枠ごと操作できない状態にするか。内側の control の `disabled` とは別に指定する。 */
+  /** 枠に無効状態を示す属性を付けるか。操作を無効にするには内側の control にも `disabled` を渡す。 */
   disabled?: boolean;
 };
 

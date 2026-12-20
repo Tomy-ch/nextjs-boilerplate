@@ -58,7 +58,7 @@ describe("SelectClient", () => {
     expect(screen.getByRole("combobox", { name: "表示形式" })).toBeDisabled();
   });
 
-  it("item-aligned の配置も明示的に選べる", () => {
+  it("item-aligned を指定しても閉じた操作を表示する", () => {
     render(<SelectFixture position="item-aligned" />);
 
     expect(screen.getByRole("combobox", { name: "表示形式" })).toBeVisible();
@@ -132,7 +132,7 @@ describe("SelectContent", () => {
     expect(screen.getByRole("listbox")).toHaveAttribute("data-slot", "select-content");
   });
 
-  it("閉じている間は候補を描画しない", () => {
+  it("閉じている間は listbox を公開しない", () => {
     render(<SelectFixture />);
 
     expect(screen.queryByRole("listbox")).toBeNull();

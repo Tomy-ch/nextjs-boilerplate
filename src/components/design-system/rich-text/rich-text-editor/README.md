@@ -46,7 +46,7 @@ Rich text takes two forms: **an HTML string for editing and saving**, and **`San
 | Inspection | HTML string → `SanitizedRichText` | `SanitizedRichText.from` in [`model/rich-text/`](../../../../model/rich-text/README.md) |
 | Display | `SanitizedRichText` | [`RichTextContent`](../rich-text-content/README.md) (Server Component) |
 
-The preview also goes through the same path as the display side. It passes through `SanitizedRichText.from` and renders with [`RichTextContent`](../rich-text-content/README.md), so **what is not visible in the preview is not displayed after saving either**. The purpose is not to enlarge the editing surface's look as it is, but to show the shape after the allowlist.
+The preview also goes through the same path as the display side. It passes through `SanitizedRichText.from` and renders with [`RichTextContent`](../rich-text-content/README.md), so the preview shows how the current draft is rendered after sanitization.
 
 The editing surface is only hidden, not removed from the DOM. Removing it would break the editor's internal state, and the draft would be lost on returning.
 

@@ -43,12 +43,7 @@ The Node.js and pnpm versions are declared in `mise.toml` as the **single source
 Local development uses [mise](https://mise.jdx.dev/) to obtain exactly the declared versions.
 How CI delivers them is left to that layer's native means (the delivery layer does not use Docker: [0006-no-docker.md](0006-no-docker.md). See [0003-version-manager.md](0003-version-manager.md) for details).
 
-```toml
-# mise.toml
-[tools]
-node = "24.14.1"
-pnpm = "10.33.0"
-```
+The current tool pins live under `[tools]` in [`mise.toml`](../../mise.toml).
 
 Local installation is done in one go with the following command.
 
@@ -81,12 +76,7 @@ pnpm add -D <package>
 
 ## Usage in CI
 
-CI prioritizes reproducibility and speed and adopts the following approach.
-
-```bash
-pnpm fetch
-pnpm install --offline --frozen-lockfile
-```
+CI installs dependencies against the frozen lockfile. The shared [`setup-deps`](../../.github/actions/setup-deps/action.yaml) action caches the pnpm store and runs `pnpm install --frozen-lockfile --ignore-scripts`.
 
 > The delivery layer does not use Docker ([0006-no-docker.md](0006-no-docker.md)). This repository is a presentation-layer application foundation that primarily assumes PaaS / static CDN delivery, and does not bundle a `Dockerfile` for delivering the application itself.
 

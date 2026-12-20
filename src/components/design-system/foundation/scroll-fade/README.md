@@ -11,7 +11,7 @@ A CSS foundation that fades the edges of a scrolling area to show that there is 
 
 ## When to Use
 
-**Only on areas whose scrollbar has been removed.** [`scrollbar`](../scrollbar/README.md) always shows existence, remaining amount and current position, so areas with a scrollbar do not need this effect.
+**Use it on areas whose scrollbar is hidden intentionally.** A visible [scrollbar](../scrollbar/README.md) already indicates the scroll range and position. Browser and OS settings determine when a native scrollbar appears.
 
 It is needed on areas with `scrollbar-none` applied. There, nothing else indicates that there is more. `AttachmentGroup` is such a case.
 

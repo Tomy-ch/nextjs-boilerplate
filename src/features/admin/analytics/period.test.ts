@@ -20,7 +20,7 @@ describe("toPeriodRequest", () => {
     });
   });
 
-  it("month は今月を、翌月の始まりで閉じた区間にする", () => {
+  it("month は今月の始まりから翌月の始まりまでの半開区間にする", () => {
     expect(
       toPeriodRequest(
         { period: DASHBOARD_PERIOD.MONTH, from: "2026-08-01", to: "2026-08-31" },
@@ -32,7 +32,7 @@ describe("toPeriodRequest", () => {
     });
   });
 
-  it("range で両端が揃うとき、終了日の翌日で閉じた区間にする", () => {
+  it("range で両端が揃うとき、終了日の翌日を含まない上限にする", () => {
     expect(
       toPeriodRequest(
         { period: DASHBOARD_PERIOD.RANGE, from: "2026-08-01", to: "2026-08-19" },

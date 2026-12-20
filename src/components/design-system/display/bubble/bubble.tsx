@@ -70,8 +70,7 @@ const bubbleVariants = cva(
  * 親の `align` に追従して左右へ寄る。`Message` の外で単独に使う場合だけ、この component の
  * `align` で寄せる向きを指定する。
  *
- * `variant` は面の見た目だけを変え、意味論を持たない。`destructive` を選んでも支援技術へは
- * 何も伝わらないため、失敗や取り消しといった意味は本文の文言で示す。
+ * `variant` は面の見た目を制御する。失敗や取り消しといった意味は本文の文言で伝える。
  *
  * @example
  * ```tsx

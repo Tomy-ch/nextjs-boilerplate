@@ -27,8 +27,7 @@ export type ProductSortSelectProps = {
  * @remarks
  * 幅によらず選んだ時点で反映します（[画面要件](../../../../../../docs/spec/route/shop/products/page.screen.md#responsive-layout)）。
  *
- * `select` を使うのは、狭い幅で OS の選択 UI に乗るためです。選択肢が増えても画面を覆わず、
- * 支援技術からも既知の操作として扱えます。
+ * `select` を使い、小さい画面でも端末の標準の選択 UI を利用できるようにします。
  */
 export function ProductSortSelect({ options, selection }: ProductSortSelectProps) {
   const router = useRouter();

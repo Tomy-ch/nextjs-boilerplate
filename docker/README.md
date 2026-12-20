@@ -84,9 +84,8 @@ conditions, all fail-closed.
 | Orphan | In the lockfile but referenced from nowhere | Delete the line, or `make images-pin-resolve` |
 | Unparseable notation | The error row in the table above | Rewrite the reference in a supported notation |
 
-`apply` settles whether every file can be written before writing any. If even one entry is unregistered or
-orphaned, no file is rewritten, so "a working tree partly pinned even though the command failed" never
-remains.
+`apply` prepares all rewrites first. A missing lock entry, an orphan entry, or an unparseable reference prevents
+all writes. Once writing starts, a file system error can leave earlier rewrites in place.
 
 ### Procedures
 

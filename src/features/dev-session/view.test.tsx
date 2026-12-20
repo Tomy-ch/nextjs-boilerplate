@@ -40,7 +40,7 @@ describe("DevSessionView", () => {
     expect(current.compareDocumentPosition(issuing)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it("受け取った送信先を両方の操作へ配る", () => {
+  it("session があるときは破棄と発行の両方を表示する", () => {
     render(
       <DevSessionView
         {...actions}

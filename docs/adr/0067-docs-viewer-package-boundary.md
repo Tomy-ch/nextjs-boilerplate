@@ -1,6 +1,6 @@
 # The docs-viewer Package Boundary
 
-This project places the documentation portal's viewer (`docs-viewer/`) as a workspace package separate from the application itself, sharing no dependencies. The viewer references the application's source, but the application cannot reach the viewer. **This separation is guaranteed by a package boundary, not by a rule.**
+This project places the documentation portal's viewer (`docs-viewer/`) as a workspace package with its own dependency declarations. The viewer references the application's source, but the application cannot reach the viewer. **This separation is guaranteed by a package boundary, not by a rule.**
 
 [0063](0063-portal-operations.md) owns the portal's manifest, generation and delivery, and goes as far as stating that the viewer is an independent package. What this ADR owns is what that boundary separates, what it does not separate, and what protects it.
 
@@ -12,7 +12,7 @@ Accepted
 
 - **The tolerated range of sanitization differs.** What the application passes through its sanitizer is content users post, and the allowlist of `src/model/rich-text` lets through neither `table` nor `pre` nor the `class` attribute. What the viewer renders is committed documents the repository itself holds, and it is useless if it cannot show tables, code blocks and diagrams. With a wide and a narrow allowlist side by side in the same package, only a rule would stop the application from importing the wide one
 - **Separate the supply surface.** The dependencies the viewer pulls in (Markdown conversion, diagram rendering, search) do not land in the application's dependency list. They appear neither in the application's bundle nor in the set audited as the application's dependencies
-- **Give the design system a real user.** The viewer is the first user of the components outside Storybook, with real data volumes, real document lengths and real combinations. A copy cannot play this role
+- **Give the design system a real user.** The viewer uses the same components outside Storybook with real data volumes, document lengths and combinations
 
 ## An independent workspace package
 

@@ -13,7 +13,7 @@ Placed at the end of a list that accumulates as you read on, it shows how loadin
 
 ## Layout shift while fetching
 
-While loading, `placeholder` reserves the space the incoming items will take, so appending at the end of the list does not move this box. The shift that appending causes happens only as the user reads on, so a synthetic (lab) measurement, which does not scroll, never sees it; only field data (RUM) does.
+While loading, pass a `placeholder` sized to the incoming items to reduce layout shift when they arrive. To observe that shift in a lab run, include the scroll that triggers the next fetch.
 
 ## The reload action appears only after a failure
 

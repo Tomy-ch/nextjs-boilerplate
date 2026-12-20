@@ -42,7 +42,7 @@ describe("initializeObservability", () => {
   });
 
   // ----- 正常系 -----
-  it("trace が無効なら SDK を構築しない", async () => {
+  it("すべての signal が無効なら SDK を構築しない", async () => {
     const { initializeObservability } = await import("./initialize.server");
 
     initializeObservability({
@@ -50,7 +50,7 @@ describe("initializeObservability", () => {
       tracesEnabled: false,
       metricsEnabled: false,
       logsEnabled: false,
-      serviceName: "Boilerplate Web",
+      serviceName: "test-service",
       tracePropagationOrigins: ["https://api.example.test/v1"],
     });
 
@@ -65,7 +65,7 @@ describe("initializeObservability", () => {
       tracesEnabled: true,
       metricsEnabled: false,
       logsEnabled: false,
-      serviceName: "Boilerplate Web",
+      serviceName: "test-service",
       tracePropagationOrigins: ["https://api.example.test/v1"],
     });
     initializeObservability({
@@ -73,7 +73,7 @@ describe("initializeObservability", () => {
       tracesEnabled: true,
       metricsEnabled: false,
       logsEnabled: false,
-      serviceName: "Boilerplate Web",
+      serviceName: "test-service",
       tracePropagationOrigins: ["https://api.example.test/v1"],
     });
 
@@ -89,7 +89,7 @@ describe("initializeObservability", () => {
       tracesEnabled: true,
       metricsEnabled: false,
       logsEnabled: false,
-      serviceName: "Boilerplate Web",
+      serviceName: "test-service",
       tracePropagationOrigins: ["https://api.example.test/v1"],
     });
 
@@ -107,7 +107,7 @@ describe("initializeObservability", () => {
       tracesEnabled: true,
       metricsEnabled: false,
       logsEnabled: false,
-      serviceName: "Boilerplate Web",
+      serviceName: "test-service",
       tracePropagationOrigins: ["https://api.example.test/v1"],
     });
 
@@ -122,7 +122,7 @@ describe("initializeObservability", () => {
       tracesEnabled: true,
       metricsEnabled: false,
       logsEnabled: false,
-      serviceName: "Boilerplate Web",
+      serviceName: "test-service",
       tracePropagationOrigins: ["https://api.example.test/v1"],
     });
 
@@ -141,7 +141,7 @@ describe("initializeObservability", () => {
       tracesEnabled: true,
       metricsEnabled: false,
       logsEnabled: false,
-      serviceName: "Boilerplate Web",
+      serviceName: "test-service",
       tracePropagationOrigins: ["https://api.example.test/v1"],
     });
 
@@ -158,7 +158,7 @@ describe("initializeObservability", () => {
       tracesEnabled: true,
       metricsEnabled: false,
       logsEnabled: false,
-      serviceName: "Boilerplate Web",
+      serviceName: "test-service",
       tracePropagationOrigins: ["https://api.example.test", "https://media.example.test"],
     });
 
@@ -175,7 +175,7 @@ describe("initializeObservability", () => {
       tracesEnabled: false,
       metricsEnabled: true,
       logsEnabled: true,
-      serviceName: "Boilerplate Web",
+      serviceName: "test-service",
       tracePropagationOrigins: ["https://api.example.test"],
     });
 
@@ -197,7 +197,7 @@ describe("initializeObservability", () => {
       tracesEnabled: false,
       metricsEnabled: true,
       logsEnabled: false,
-      serviceName: "Boilerplate Web",
+      serviceName: "test-service",
       tracePropagationOrigins: ["https://api.example.test"],
     });
 
@@ -212,7 +212,7 @@ describe("initializeObservability", () => {
       tracesEnabled: false,
       metricsEnabled: false,
       logsEnabled: true,
-      serviceName: "Boilerplate Web",
+      serviceName: "test-service",
       tracePropagationOrigins: ["https://api.example.test"],
     });
 

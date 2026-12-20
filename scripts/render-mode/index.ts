@@ -21,8 +21,8 @@ import {
  * 突合しない route。
  *
  * @remarks
- * framework が持つ route で、アプリの判断ではありません。どちらもバックエンドから何も取らずに
- * 描けるため、Next.js は常に固めます。`favicon.ico` はそもそも画面ではありません。
+ * Next.js のエラー処理用の経路と `favicon.ico` は、アプリが画面ごとに決める描画モードの
+ * 宣言と突き合わせる対象に含めません。
  */
 const EXEMPT = ["/_not-found", "/_global-error", "/favicon.ico"];
 

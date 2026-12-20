@@ -14,7 +14,7 @@ import { createStaticServer } from "./lib/static-server";
 import { excludeDeclared, parseStoryIndex, selectStories, storyURL } from "./lib/story-index";
 import { openAtDeclaredViewport } from "./lib/viewport";
 
-// Storybook の全 story を基準画像と比べる。
+// 除外を適用した Storybook の撮影対象を基準画像と比べる。
 //
 // 比較単位を story に取る理由は [README](README.md) にある。
 

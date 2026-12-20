@@ -80,9 +80,8 @@ const monthNameFormatters = new Map<string, Intl.DateTimeFormat>();
  * 暦の月を、locale に沿った短い月名にする。
  *
  * @remarks
- * 瞬時ではなく暦の月を受け取るので、タイムゾーンを通しません。月の初日を指す `Date` は作られた
- * 場所の現地時刻で 0 時を指しており、{@link DEFAULT_TIME_ZONE} で読み直すと、それより東の
- * 現地時刻では前の月に落ちます。
+ * 月初の基準時刻を UTC で作り、月名も UTC で取得します。生成時と表示時のタイムゾーンが
+ * 違うと、同じ時刻が前月の日付として表示されるためです。
  *
  * @param monthIndex - 0 始まりの月（1 月が 0）
  * @param locale - 用いる locale。省略時は {@link DEFAULT_LOCALE}

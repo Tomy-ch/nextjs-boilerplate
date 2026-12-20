@@ -12,9 +12,8 @@ const TOKENS_FILE = "tokens/primitives.json";
  * `rem` を px へ直すときの根の font-size。
  *
  * @remarks
- * CSS の初期値であり、`html` の `font-size` を上書きしていない限りこの値になります
- * （`src/app/globals.css`）。上書きすると Tailwind のブレークポイントも一緒に動くため、
- * 上書きする側がここも動かすことになります。
+ * テスト用ブラウザーの既定フォントサイズを 16 px として換算します。
+ * 画面幅のメディアクエリはページの `html` に指定した `font-size` によって変わりません。
  */
 const ROOT_FONT_SIZE_PX = 16;
 

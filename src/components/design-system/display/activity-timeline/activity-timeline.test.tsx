@@ -81,7 +81,7 @@ describe("ActivityTimeline", () => {
     expect(screen.getByText("田中 が 公開しました")).toBeInTheDocument();
   });
 
-  it("印を渡さなくても行の頭が揃う", () => {
+  it("印を渡さなくても各行に印を置く領域がある", () => {
     const { container } = render(<TimelineFixture />);
 
     expect(container.querySelectorAll("[data-slot='activity-timeline-item-marker']")).toHaveLength(

@@ -22,7 +22,7 @@ export function FieldSet({ className, ...props }: ComponentProps<"fieldset">) {
  * {@link FieldSet} が表す選択群の名称。
  *
  * @remarks
- * `fieldset` の直下に置く。支援技術は群に属する各 control の名前へこの文字列を前置して読み上げる。
+ * `fieldset` の最初の子に置き、群のアクセシブルな名前を与える。
  *
  * @see Storybook `Form/Field`
  */
@@ -216,8 +216,8 @@ export function FieldSeparator({
  * 入力が受け付けられなかった理由を伝えるエラー表示。
  *
  * @remarks
- * `role="alert"` を持つため、描画された時点で支援技術が読み上げる。常に render して文言だけを
- * 空にすると読み上げが起きないため、エラーが無いときは要素ごと render しない。
+ * `role="alert"` で入力の誤りを支援技術へ通知する。呼び出し元は、伝える誤りがあるときに
+ * この要素を描画する。
  *
  * control との結び付け方は {@link FieldDescription} と同じで、併せて `aria-invalid` を立てる。
  * 利用者向けの文字列は呼び出し元が渡す。

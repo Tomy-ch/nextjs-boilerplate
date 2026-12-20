@@ -167,13 +167,13 @@ describe("MultiSelectClient", () => {
     expect(screen.getByText("1,2")).toBeInTheDocument();
   });
 
-  it("外の要素を名前にすると、読み上げは項目名と要約になる", () => {
+  it("外部ラベルと選択の要約をボタンのアクセシブルな名前に含める", () => {
     render(<LabelledFixture />);
 
     expect(screen.getByRole("button", { name: "タグ 下書き" })).toBeInTheDocument();
   });
 
-  it("aria-label を渡した場合も、要約が読み上げから消えない", () => {
+  it("aria-label を渡した場合もボタンのアクセシブルな名前に要約を含める", () => {
     render(<Fixture defaultValue={["1"]} />);
 
     expect(screen.getByRole("button", { name: "タグ 下書き" })).toBeInTheDocument();

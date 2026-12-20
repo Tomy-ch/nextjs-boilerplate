@@ -7,9 +7,8 @@ import { cn } from "@/components/cn";
  *
  * @remarks
  * `Card` は見た目だけを提供する `div` であり、特定の業務型を受け取らない。
- * 必要な内容を `CardHeader`、`CardContent`、`CardFooter` として合成する。カード全体を
- * 遷移先にする場合は、内部に単一の link を置くのではなく、操作対象の範囲と見出しの link を
- * feature 側で明示する。`className` では幅や配置だけを足す。
+ * 必要な内容を `CardHeader`、`CardContent`、`CardFooter` として合成する。遷移先のリンクと
+ * クリック領域は feature 側が決める。`className` では幅や配置を足せる。
  *
  * @see Storybook `Display/Card`
  */

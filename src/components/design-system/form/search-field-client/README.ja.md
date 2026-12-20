@@ -54,7 +54,7 @@ JavaScript が無くても送信できる形が要る場合や、検索が主導
 
 ### `onSearch` は安定した関数を渡す
 
-`commit` が `typing` のとき、`onSearch` の参照が変わるたびに待ち時間が測り直されます。render のたびに新しい関数を渡すと通知が発火しません。呼び出し元は `useCallback` などで参照を安定させます。
+`commit` が `typing` のとき、`onSearch` の参照が変わるたびに待ち時間が測り直されます。入力と関係のない再描画で通知を遅らせないよう、`useCallback` などで参照を安定させます。
 
 ### 空の送信を押せなくするかは画面が決める
 
@@ -68,7 +68,7 @@ JavaScript が無くても送信できる形が要る場合や、検索が主導
 
 `commit` が `typing` のときは Enter による確定は行いません。`submit` を選ぶと Enter でも送信ボタンでも確定しますが、どちらの場合も form は持ちません。form にすると hydration が終わる前の操作で browser のデフォルトの送信が走り、いま効いている条件を伴わないまま現在の URL へ遷移するためです。
 
-landmark は `role="search"` 属性ではなく HTML の `search` 要素で表します。browser は `search` 要素を `search` role へマップしますが、テストで使う `aria-query` 5.3.0 はまだこの要素を登録していないため、`getByRole("search")` からは引けません。これはツール側の未対応であり、実装を `div role="search"` へ戻して回避することはしません。テストは `data-slot` で要素を取得し、`search` 要素であることを直接検証します。
+HTML の `search` 要素を使って landmark を示します。テストは `data-slot` で要素を取得し、要素名を直接確認します。
 
 消去ボタンは検索語があるときだけレンダリングし、押すと入力を空にして focus を入力へ戻します。消去は入力の変更で、確定は `commit` に従います —— `typing` では待ち時間の後に空文字列が通知され、`submit` では送信の操作でだけ通知されます。
 

@@ -10,8 +10,8 @@
  * 生成物の置き場。`orval.config.ts` の target / schemas と 1 対 1 で対応する。
  *
  * @remarks
- * **手書きを含めてはいけません。** `src/adapters/gen/README.md` と `mocks/` 直下は人が書いた
- * ものなので、消してよいのは契約ごとの部分木だけです。
+ * **手書きの README やモックの実行コードを含めてはいけません。** 退避・削除は契約名ごとの
+ * 生成物の部分木に限ります（`openapi/README.md`）。
  *
  * **末尾の `api` は契約の名前で、`openapi/sources.yaml` の `name` と揃えます。** 同じ綴りが
  * `orval.config.ts` にも入っており、**片方だけ動かしても型検査も lint も通ってしまいます**。

@@ -39,11 +39,11 @@ It owns no handling after submission, building of URLs or persistence of the sel
 
 ### Handling the hidden input
 
-Each item makes the `label` the visible element and hides the input inside it only visually with `sr-only`. `display: none` and `aria-hidden` are not used because they make it unreachable from both assistive technology and the keyboard. The input receives focus, and the `label` follows its look with `has-[:checked]` / `has-[:focus-visible]`.
+Each item makes the `label` the visible element and hides the input inside it only visually with `sr-only`. This keeps the input available to assistive technology and keyboard users. The input receives focus, and the `label` follows its look with `has-[:checked]` / `has-[:focus-visible]`.
 
 The selected surface and sizes share `toggleVariants`, so they match `Toggle`. Adjacent items overlap their borders, and rounded corners go only on the two ends, so it looks like one continuous segmented control.
 
-It has the same semantics as `RadioGroupNative` and differs only in look. Use `RadioGroupNative` for a vertical list with dots, and this one for pressable surfaces side by side.
+In exclusive selection, it uses the same native radio semantics as `RadioGroupNative`. Use `RadioGroupNative` for a vertical list with dots, and this one for pressable surfaces side by side.
 
 ## Storybook and Tests
 

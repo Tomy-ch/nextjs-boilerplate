@@ -32,12 +32,12 @@ export const NO_ROUTES_MESSAGE =
  * `src/app` 配下のパスを、対応する仕様書のディレクトリへ写す。入口でなければ null。
  *
  * @remarks
- * route group は URL に現れないので括弧を外し、動的セグメントは URL に現れるので角括弧を保ちます
+ * route group は括弧を外して仕様書を整理する区分として残します。動的セグメントは角括弧を保ちます
  * ([`docs/spec/README.md`](../../docs/spec/README.md))。ここが写像の唯一の実装で、ゲートの
  * 判定もこの関数を通ります —— 写像が 2 つあると、片方だけが規約に追随します。
  *
- * @param appPath - リポジトリ相対のパス（例: `src/app/(shop)/products/[id]/page.tsx`）
- * @returns 仕様書のディレクトリ（例: `docs/spec/route/shop/products/[id]`）。入口でなければ null
+ * @param appPath - リポジトリ相対のパス（例: `src/app/(workspace)/records/[id]/page.tsx`）
+ * @returns 仕様書のディレクトリ（例: `docs/spec/route/workspace/records/[id]`）。入口でなければ null
  */
 export function toSpecDir(appPath: string): string | null {
   if (!appPath.startsWith(APP_PREFIX)) {

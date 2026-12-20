@@ -41,8 +41,8 @@ const PENDING_LABEL = "カートに追加しています";
  *
  * `useFormStatus` は form の子でしか状態を読めないため、別の部品に切り出しています。
  *
- * 送信中の見せ方は `Button`（`pending`）が持ちます。一覧では幅の揺れが隣の値まで動かすため、
- * 視覚の文言は差し替えません。
+ * 送信中も `Button` の `pending` で表示ラベルの幅を保ちます。一覧では、ボタンの幅が変わると
+ * 隣の値の位置まで動くためです。
  */
 function AddSubmit({ disabled, placement }: { disabled: boolean; placement: "detail" | "list" }) {
   const { pending } = useFormStatus();

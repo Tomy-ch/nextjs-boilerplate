@@ -18,7 +18,7 @@ Accepted
 
 - **UI カタログとして Storybook を本リポジトリに採用する**。コンポーネントの視覚的仕様・使い方・状態バリエーションのカタログ置き場を Storybook が担う
 - **カタログ性は Storybook を第一の担保とし、`components` カーネルのレイヤー別 README([0008](0008-frontend-responsibility.ja.md) per-package README / [0063](0063-portal-operations.ja.md) portal)の叙述と併走**させる。README は責務・設計意図の叙述、Storybook は視覚的仕様・インタラクションのカタログという役割分担で、ドキュメント portal(0063)と UI カタログを混同しない
-- **Storybook をコンポーネントの唯一の在庫リストとする。** 全画面を並べて見る場が他に無いため、一貫性は「story を持たないコンポーネントが存在しない」ことで担保する。story を持たない component を新規に作らない(feature 配下も同じ)
+- **Storybook はコンポーネントの見た目のカタログとする。** コンポーネントが持つ状態をカタログで確認できるよう、新規コンポーネントには story を添える。feature 配下も同じ
 - **`.stories.*` ファイルは対象コンポーネントに co-locate する**([0014](0014-directory-structure.ja.md) の co-location に story ファイルを乗せる)
 - Storybook 本体および addon の依存追加は **exact pin + `pnpm audit`**([0004](0004-library-management.ja.md))。CI 上のビルド組込は [0072](0072-ci-configuration.ja.md) が持つ(本 ADR では二重に決めない)
 - **story は「そのコンポーネントが何のためにあるか」を、開いた canvas から読める形で示す。** default 1 本で終えず、そのコンポーネント自身が表現する状態(variant / disabled / invalid / 開いた状態など)へ canvas 上で到達できるようにする。**story 名が約束した状態に canvas が届いていないものはカタログとして成立していない**
@@ -65,7 +65,7 @@ Accepted
 - ❌ Storybook を「機能 seam」として扱い、アプリ本体のランタイム経路や機能フラグに結合させること(あくまで開発ツール = カタログである)（強制: 散文 —— **一部寄せられる**。story 以外の `src` から `storybook` / `@storybook/*` / `.storybook/` を import することは `no-restricted-imports` で落とせるが規則は無い。機能フラグへの結合は値の意味で決まり、形からは決まらない）
 - ❌ ドキュメント portal([0063](0063-portal-operations.ja.md))と UI カタログ(Storybook)の役割を混同し、叙述ドキュメントを Storybook へ、視覚カタログを portal へ二重化すること（強制: 散文 —— **寄せられない**。叙述か視覚的仕様かは内容の役割で決まり、置き場の形からは決まらない）
 - ❌ `.stories.*` を co-location 外(集約ディレクトリ等)に散在させること([0014](0014-directory-structure.ja.md) co-location に従う)（強制: scaffold（`pnpm gen`）がコンポーネントの隣に `.stories.tsx` を生成する。生成後の移動と手で作る story は散文 —— **寄せられる**（`.stories.*` の隣に同じ名前の実装が在るかで落とせる。規則は無い））
-- ❌ story を持たない component を新規に作ること(Storybook が唯一の在庫リスト)（強制: scaffold（`pnpm gen`）がコンポーネントと同時に story を生成する。手で作るコンポーネントは散文 —— **一部寄せられる**。`src/components` のコンポーネントディレクトリに `.stories.tsx` が在るかは `pnpm check:ui` と同じスキャン単位で落とせるが規則は無い。feature 配下はどのファイルがコンポーネントかが命名から決まらない）
+- ❌ story を持たない component を新規に作ること(Storybook はコンポーネントの見た目のカタログ)（強制: scaffold（`pnpm gen`）がコンポーネントと同時に story を生成する。手で作るコンポーネントは散文 —— **一部寄せられる**。`src/components` のコンポーネントディレクトリに `.stories.tsx` が在るかは `pnpm check:ui` と同じスキャン単位で落とせるが規則は無い。feature 配下はどのファイルがコンポーネントかが命名から決まらない）
 - ❌ Storybook / addon 依存を exact pin / `pnpm audit` なしに追加すること([0004](0004-library-management.ja.md))（強制: `dependency-audit` job（`make audit`）が lockfile に届く PR で `pnpm audit` を走らせ、修正版のある high / critical を落とす。exact-pin は散文 —— **寄せられる**（`package.json` のバージョン指定に `^` / `~` などの範囲があるかで落とせる。規則は無い））
 - ❌ story の中で `fetch` を差し替えて応答を作ること(コンポーネントが通る経路を迂回する)（強制: 散文 —— **寄せられる**（`*.stories.tsx` での `fetch` への代入や spy を構文木で拾えば落とせる。規則は無い））
 - ❌ 契約から生成したモックの置き場へ、手書きのハンドラーを足すこと（強制: `gen-drift` job（`make api-gen` で出力先を空にして作り直し、`git status --porcelain -- src/adapters/gen mocks` を見る）が生成物の置き場へ足した手書きのファイルを落とす）

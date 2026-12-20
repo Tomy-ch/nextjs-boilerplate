@@ -13,7 +13,7 @@
 分岐元を答えられそうな参照は他にもあるが、どれも警告を出さずに古い答えを返す。
 
 - `refs/remotes/origin/HEAD` は clone 時に一度決まったきりで、`git fetch` では更新されない（更新には
-  `git remote set-head` が要る）。エージェントの harness が提示する "Main branch" もこの参照を読んでいる
+  `git remote set-head` が要る）
 - GitHub のデフォルトブランチは張り替えられて初めて動く設定で、最新のリリースラインと一致している保証が無い
 - 手元の `release/*` は、取り込んでいなければ無い
 

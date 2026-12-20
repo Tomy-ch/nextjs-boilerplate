@@ -4,7 +4,7 @@ import { withScreenSpan } from "@/observability/render-span";
 import { MypageView } from "./view";
 
 /**
- * 履歴の dialog へ渡す件数。契約の既定値に揃える。
+ * 履歴のダイアログへ渡す件数。ダイアログはページ送りを持たず、続きは購入履歴の画面が扱う。
  */
 const HISTORY_PAGE_SIZE = 50;
 

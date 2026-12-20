@@ -23,8 +23,8 @@ afterEach(() => {
  *
  * @remarks
  * **ここは `user-event` を使いません。**この部品の主題は打鍵を待ってから通知することで、
- * 待ち時間そのものを確かめるには偽の時計が要ります。`user-event` は入力の再現に自前の待ち合わせを
- * 挟むため、偽の時計の下では進め方を渡しても止まったままになります。
+ * 待ち時間を確かめるために偽の時計を使います。入力イベントを直接起こし、部品側の待ち時間だけを
+ * 明示的に進めます。
  */
 function type(value: string) {
   fireEvent.change(screen.getByRole("searchbox"), { target: { value } });
@@ -37,7 +37,7 @@ function advance(ms: number) {
 }
 
 describe("SearchFieldClient", () => {
-  it("search landmark の中に type=search の検索入力を置く", () => {
+  it("search 要素と type=search の入力欄を表示する", () => {
     const { container } = render(<SearchFieldClient label="項目を検索" onSearch={noop} />);
 
     expect(container.querySelector("[data-slot='search-field']")?.tagName).toBe("SEARCH");

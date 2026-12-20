@@ -56,14 +56,12 @@ no one has walked. Mixing them buries what would be done by doing it under "cann
 **Where to mechanize, and why it is not being started now, are held by the rule side.** Copying them here
 makes double bookkeeping ([0066](adr/0066-decision-enforcement-pairing.md): the tally holds no decisions).
 
-**The mechanizing work itself is not done here.** Holding a verdict and writing the rule are separate PRs
-(excluding the 2 awaiting a design judgment, the rest is #634).
+**The tally records work remaining.** Mechanical enforcement is added through the rule that owns the decision.
 
 ## ADR
 
-**Unlike the rules, this chapter is not generated.** Where enforcement is stated is scattered differently per
-document and cannot be counted by exact match (see *Locations are scattered four ways* below). The
-following are **values counted at the point of 82 ADRs**, and do not include those added since.
+ADR enforcement is assessed from the decision and its prohibitions. Its location varies among documents
+(see *Locations are scattered four ways* below).
 
 **The unit of decision is one bullet line in each ADR's `## Prohibitions`.** An ADR without prohibitions
 ([0059](adr/0059-i18n-strategy.md) / [0060](adr/0060-pwa-strategy.md); both exclusions) counts the
@@ -73,28 +71,10 @@ Counting lines, anyone who counts the bullets of `## Prohibitions` arrives at th
 **Decisions that exist only in the body and are not carried into the prohibitions are not in this
 population.**
 
-**82 ADRs, 557 decisions.** Split by where enforcement is stated, they are as follows, and **there is no
-decision without a declaration anywhere.**
-
-| | Count | ADR | Actual state |
-| --- | --- | --- | --- |
-| Stated by the ADR itself | 518 | 82 | `Enforcement:` attached to a line, enforcement attached to a decision in the body, an `Enforcement` section, a table of where machines reach |
-| Placement deviation | 39 | 22 | A `rules.md` section holds the same rule and its section header's means covers it. **Covered** |
-| No declaration anywhere | 0 | — | — |
-
 ### Verdicts Attached to Lines
 
-Of the 518 stated by the ADR itself, 432 carry a verdict at the end of the prohibition line in the form
-`(Enforcement: …)`. This is their breakdown.
-
-| Verdict | Count |
-| --- | --- |
-| none — a decision not to adopt | 47 |
-| a machine catches it | 25 |
-| a machine catches part; the rest is prose | 93 |
-| Prose — not mechanizable | 134 |
-| Prose — partly mechanizable | 64 |
-| Prose — mechanizable | 69 |
+Check the verdict at the end of each prohibition line. When it is absent, follow the enforcement
+locations below to see whether a rule or check already covers it.
 
 **A decision not to adopt has no enforcement.** As with "do not bundle Docker" and "do not bundle an i18n
 library", not having adopted it is itself the state; a change that overturns it appears in the diff as an added
@@ -102,16 +82,16 @@ dependency or file and comes with a revision of the ADR. Growing a machine to gu
 catch. **A prohibition on behaviour inside an adopted mechanism** (do not use npm, do not import across
 layers) is not a decision not to adopt, even though it is written in the negative.
 
-### 172 decisions with work remaining
+### Decisions with work remaining
 
-Lines that write the shape of a detection and state "there is no rule" (68 ADRs). This covers the
+Look for prohibitions that describe a possible check and state that no rule exists. This covers the
 mechanizable side of "mechanizable" and "partly mechanizable" among the prose verdicts, and those remainders
 of lines where a machine catches part whose shape can be written. It is the state of a road that no one has
 walked, and searching the prohibitions in `docs/adr/` for "there is no rule" lists them. **Where to mechanize
 and the shape are held by the line.** Copying them here makes double bookkeeping
 ([0066](adr/0066-decision-enforcement-pairing.md): the tally holds no decisions).
 
-### 39 Placement Deviations
+### Placement Deviations
 
 What the ADR does not state itself and a `rules.md` section header takes on. This departs from
 [0066](adr/0066-decision-enforcement-pairing.md)'s requirement that enforcement be written in the same place
@@ -134,26 +114,13 @@ enforcement appears in one of the following forms.
 
 ## Implementation Tasks (Issues)
 
-50 issues. **13 have the enforcement field**, of which 3 include prose (#483 / #447 / #317).
+The implementation task template requires an enforcement field. The GitHub web form enforces its presence.
+A task created with `gh issue create --body-file` must include the field in its body.
 
-### 37 lack the field
+- `.github/workflows/issue-field-lint.yaml` checks the issue body on creation and edit, and comments on missing fields.
+- `make issue-field-lint` checks open implementation tasks in bulk.
 
-The field is a required item of the issue template, but the template's `required: true` binds only GitHub's
-web form, and `gh issue create --body-file` passes straight through — **and that is the path by which AI
-files issues.**
-
-Whether the field is present does not correlate with when the issue was filed (#116 of 2026-07-30 has it, #521 of
-2026-09-02 does not). It is missing not because the issue is old but **because of the path**.
-
-It is closed in two ways.
-
-- `.github/workflows/issue-field-lint.yaml` — when an issue is created / edited, it reads the body and
-  comments on the issue about missing fields. It is not a PR gate because **a PR does not create issues**
-- `make issue-field-lint` — checks the open implementation tasks in bulk. The entry point for sweeping those
-  left open from the past
-
-**Do not fill in the field on closed issues.** No one reads from them any more, and filling them in does not
-change the implementation that already landed. Only open ones will be read from now on.
+Check open tasks before implementation. The checks apply to the issues in the repository where they run.
 
 ## Where machines are known not to reach
 
@@ -182,8 +149,5 @@ become a gate that returns green.
   summary is a quotation recopied on every generation, not an identifier
   ([0068](adr/0068-rule-reference-stability.md)). Only the section anchors keep their target, and their
   existence is checked by `scripts/doc-links.gate.test.ts`
-- **Whether the ADR tally is current.** Unlike the rules, it is not generated. Where enforcement is stated is
-  scattered four ways across documents and cannot be counted by exact match. **The counts in the ADR chapter
-  above are values counted by hand at the point of 82 ADRs and do not include ADRs and lines added since.**
-  The population (the number of prohibition lines) can be recounted, but the classification by location cannot
-  be recounted without reading the bodies
+- **How many ADR decisions are covered by each form of enforcement.** Counting prohibition lines gives the
+  population. Classifying their enforcement requires reading the ADR bodies.

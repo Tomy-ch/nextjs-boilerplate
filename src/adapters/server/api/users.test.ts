@@ -344,7 +344,7 @@ describe("withdrawMe", () => {
     expect(withdrawals[0]?.method).toBe("DELETE");
   });
 
-  it("退会が成立したら続けて session を終わらせる", async () => {
+  it("退会 API が 204 を返したら signOut を 1 回呼ぶ", async () => {
     serveJson(ME_URL, wireUser);
     serveStatus("delete", USER_URL, 204);
 
@@ -371,7 +371,7 @@ describe("withdrawMe", () => {
   });
 
   // ----- 異常系 -----
-  it("送り先を組み立てられなくても退会は成立として返し、記録を残す", async () => {
+  it("退会 API が 204 の後に signOut が失敗すると null と警告を返す", async () => {
     serveJson(ME_URL, wireUser);
     serveStatus("delete", USER_URL, 204);
     signOut.mockRejectedValue(new Error("idp down"));

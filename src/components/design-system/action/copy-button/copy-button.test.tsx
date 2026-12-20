@@ -48,7 +48,7 @@ describe("CopyButton", () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith("abc");
   });
 
-  it("写した後は合図を読み上げ、一定時間で消す", async () => {
+  it("コピー後に合図の文言を表示し、一定時間で消す", async () => {
     render(<CopyButton label="識別子を写す" value="abc" />);
 
     await clickCopy();

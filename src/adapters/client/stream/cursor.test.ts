@@ -4,7 +4,7 @@ import { isAfterCursor, STREAM_ORIGIN, streamCursorSchema, toStreamCursor } from
 
 describe("toStreamCursor", () => {
   // ----- 正常系 -----
-  it("履歴が返した位置を、そのまま 10 進の文字列にする", () => {
+  it("数値で受け取った位置を 10 進の文字列にする", () => {
     expect(toStreamCursor(12)).toBe("12");
   });
 
@@ -20,12 +20,12 @@ describe("toStreamCursor", () => {
 
 describe("streamCursorSchema", () => {
   // ----- 正常系 -----
-  it("契約が許す最大の桁数まで受け取る", () => {
+  it("位置を 19 桁まで受け取る", () => {
     expect(streamCursorSchema.safeParse("9".repeat(19)).success).toBe(true);
   });
 
   // ----- 異常系 -----
-  it("桁数が契約を超えた位置を落とす", () => {
+  it("20 桁の位置を拒否する", () => {
     expect(streamCursorSchema.safeParse("9".repeat(20)).success).toBe(false);
   });
 

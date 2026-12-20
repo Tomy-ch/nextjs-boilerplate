@@ -44,7 +44,7 @@ import { expectedTotal, isShardFile, parseShard, shardFileName } from "./shard";
 import { decideTrigger } from "./trigger";
 
 /**
- * 画面ごとの Core Web Vitals を測り、予算と照らす。
+ * 画面ごとに Lighthouse の LCP・CLS・TBT を測り、予算と照らす。
  *
  * 使い方:
  *

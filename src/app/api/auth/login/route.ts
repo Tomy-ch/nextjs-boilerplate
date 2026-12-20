@@ -13,8 +13,8 @@ import { toSafeReturnUrl } from "@/model/return-url";
  * 送り先が借り物の画面になるのは、既定の Resolver が federation の経路を採っているためです。
  * 所有画面へ移す形では、資格情報を受け取るのが `/login` になり、ここは中継する側へ変わります。
  *
- * 復帰先は受け取った時点で検証し、以降は検証済みの値だけを持ち回ります。入口で 1 度だけ
- * 検証するのは、経路の途中で検証し忘れる箇所を作らないためです。
+ * 復帰先は認可の開始時に検証してから一時状態へ渡します。コールバックはその状態から復帰先を読み直し、
+ * 遷移を返す直前にも検証します（`../callback/route.ts`）。
  */
 export async function GET(request: Request): Promise<Response> {
   const returnUrl = toSafeReturnUrl(new URL(request.url).searchParams.get("returnUrl"));

@@ -11,7 +11,7 @@ describe("createRandomToken", () => {
     expect(createRandomToken()).toMatch(/^[A-Za-z0-9_-]+$/);
   });
 
-  it("呼ぶたびに違う値を作る", () => {
+  it("32 回の生成で異なる値が得られる", () => {
     const tokens = new Set(Array.from({ length: 32 }, () => createRandomToken()));
 
     expect(tokens.size).toBe(32);

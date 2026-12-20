@@ -55,8 +55,8 @@ function HoverCardTrigger({ ...props }: React.ComponentProps<typeof HoverCardPri
  * その代わり DOM 上は trigger の兄弟ではなくなるので、test で取得するときは `container` ではなく
  * `baseElement` を見ます。
  *
- * hover でしか開かないため、**ここにしか無い情報を置きません。** 操作や重要な内容は本文側にも
- * 置きます。
+ * hover やフォーカスで開く補足です。操作に必要な情報には、本文や明示的な導線からも到達できる
+ * ようにします。
  *
  * `align` は trigger に対する寄せ方向（既定 `center`）、`sideOffset` は trigger との間隔（px、
  * 既定 `4`）です。

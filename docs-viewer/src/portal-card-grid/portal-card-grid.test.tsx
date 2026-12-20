@@ -8,9 +8,9 @@ import type { PortalItem } from "../docs-json/docs-json";
 import { PortalCardGrid } from "./portal-card-grid";
 
 const document: PortalItem = {
-  name: "ADR 0001",
-  path: "./guides/0001.md",
-  source: "docs/adr/0001.md",
+  name: "利用ガイド",
+  path: "./guides/example-guide.md",
+  source: "docs/example-guide.md",
   lang: "ja",
 };
 
@@ -20,7 +20,7 @@ describe("PortalCardGrid", () => {
   it("Markdown の項目を押せる操作として描画する", () => {
     render(<PortalCardGrid items={[document]} onOpenDocument={vi.fn()} />);
 
-    expect(screen.getByRole("button", { name: "ADR 0001" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "利用ガイド" })).toBeInTheDocument();
   });
 
   it("Markdown 以外の項目を別タブへの link として描画する", () => {
@@ -36,7 +36,7 @@ describe("PortalCardGrid", () => {
     const onOpenDocument = vi.fn();
 
     render(<PortalCardGrid items={[document]} onOpenDocument={onOpenDocument} />);
-    fireEvent.click(screen.getByRole("button", { name: "ADR 0001" }));
+    fireEvent.click(screen.getByRole("button", { name: "利用ガイド" }));
 
     expect(onOpenDocument).toHaveBeenCalledWith(document);
   });
@@ -44,7 +44,7 @@ describe("PortalCardGrid", () => {
   it("出所が分かる項目は出所を添える", () => {
     render(<PortalCardGrid items={[document]} onOpenDocument={vi.fn()} />);
 
-    expect(screen.getByText("docs/adr/0001.md")).toBeInTheDocument();
+    expect(screen.getByText("docs/example-guide.md")).toBeInTheDocument();
   });
 
   it("出所を持たない項目は経路を添える", () => {

@@ -21,12 +21,10 @@ security assumptions.
 
 ## How to Write About Security
 
-The danger is not being public itself but that **no special customization is done**. General best practices,
-including placing a WAF, are followed, but because even the configuration values are public and nothing is built individually, attacks are
-relatively easier than against a company's site — write along that line.
+Identify the site as a public sample for trying the application. Ask users to avoid entering information from a
+production service or real personal information.
 
-Write the place where the configuration is published as "planned to be published in the future as samples of a series of boilerplates". **Do not name
-a repository that does not exist yet.**
+Refer to [About This Site](../about/page.screen.md) for the repositories that publish the bundled site's implementation.
 
 State clearly that users and viewers are not contacted even if unauthorized access or a database intrusion occurs.
 

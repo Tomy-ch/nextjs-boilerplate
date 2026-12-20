@@ -30,16 +30,16 @@ SSR first の選定では `◎` に当たります。`overflow` と browser 標�
 
 スクロールできる領域は keyboard だけで操作するユーザーも到達できる必要があるため、`tabIndex` を `0` にしています。要素は `section` で、`aria-label` か `aria-labelledby` を与えると `region` として公開されます。**アクセシブルな名前は必ず与えます**。名前がないと `section` は landmark にならず、focus したときに何の領域へ入ったのか判りません。
 
-内容が focus 可能な要素だけで構成される場合は `tabIndex={-1}` を渡して外します。子を辿れば browser が自動でスクロールするため、領域自体の tab stop は増えるだけになります。逆に読み取り専用の内容で外すと、keyboard だけではスクロールできなくなります。判定は内容を知る呼び出し元が行い、デフォルトは安全側の `0` にしています。
+内容が focus 可能な要素だけで構成される場合は `tabIndex={-1}` を渡して外します。子を辿れば browser が自動でスクロールするため、領域自体の tab stop は増えるだけになります。読み取り専用の内容では既定の `0` を使い、領域を明示的に Tab 順序へ加えます。切り替えは内容に応じて呼び出し元が決めます。
 
 デフォルトではスクロールを親へ連鎖させません（`overscroll-contain`）。領域の端まで送ったあとに続けて画面全体が動くと、どちらを操作しているのか判らなくなるためです。これは背面へ重なる面や、周囲から切り離して読ませる領域を想定したデフォルトです。
 
 本文の流れに置く領域は例外で、`className` に `overscroll-auto` を渡して連鎖させます（[`Table`](../../display/table/README.ja.md) がそうしています）。本文の途中で端を止めると、その領域に指を置いているあいだページ全体が動かなくなるためです。判断の基準は、端まで送ったあとに続けて動くべきものが、下層の面か、同じ本文かです。
 
-scrollbar は browser と OS がレンダリングするため、見た目は環境で異なります。**統一した scrollbar をレンダリングする client island は用意していません。** catalog が client island の条件として挙げるのは custom scrollbar だけで、現時点でそれを要求する画面がないためです。要件が確定した時点で `scroll-area-client` として追加し、このディレクトリを `scroll-area-native` へ改名します。
+`ScrollArea` はブラウザーと OS が提供するスクロールバーを使います。見た目は環境の設定に従います。独自のスクロールバーが必要かどうかは、呼び出し元の画面の設計で決めます。
 
 ## Storybook とテスト
 
 Storybook は縦方向、横方向、両方向、内容が収まる場合、見出しを `aria-labelledby` で名前にする場合を確認します。
 
-テストは `region` role として公開されること、keyboard 到達可能であること、`aria-label` と `aria-labelledby` の双方でアクセシブルな名前を与えられること、`tabIndex={-1}` で領域自体の tab stop を外せること、`orientation` による方向の切り替え、スクロールを親へ連鎖させないこと、`className` で大きさを与えられること、a11y 自動検査を確認します。
+テストは `region` role として公開されること、既定で `tabIndex={0}` が付くこと、`aria-label` と `aria-labelledby` の双方でアクセシブルな名前を与えられること、`tabIndex={-1}` で領域自体の tab stop を外せること、`orientation` による方向の切り替え、`overscroll-contain` が付くこと、`className` で大きさを与えられること、a11y 自動検査を確認します。

@@ -17,8 +17,7 @@ import { usePullGesture } from "./use-pull-gesture";
  * どの画面に置いても同じ意味になります。画面ごとの再取得の中身はそれぞれの画面が持ち、この器は
  * 合図を送るところまでを担います。
  *
- * **ブラウザの再読み込みとは別物です。** client state が保たれるため、開いている入力や一時的な
- * 選択が消えません（[rendering.md](../../../../docs/design/rendering.md)）。
+ * 影響を受けない Client Component の状態は保たれます（[rendering.md](../../../../docs/design/rendering.md#navigation)）。
  *
  * touch を持たない環境では何も描きません。引く手段が無い場所に目印だけ出しても操作へ
  * つながらないためです。

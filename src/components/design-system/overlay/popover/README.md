@@ -24,7 +24,7 @@ Use it for content that should open and close without leaving the main flow: a l
 
 A client island that needs hydration for position calculation, outside clicks, Escape and focus management. It does not own the text it displays, fetching, business decisions, or the choice of whether to put the open state in the URL. When the content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
 
-`PopoverContent` carries `role="dialog"`, so always give it an accessible name, with `aria-label` or with `aria-labelledby` pointing at the `id` of `PopoverTitle`. When adding a `PopoverDescription`, reference its `id` from `aria-describedby`. Information reachable only by opening the popover is missed by assistive technology and touch environments, so for content essential to an action or a decision the feature also provides an always-visible display or an explicit path to it.
+`PopoverContent` carries `role="dialog"`, so always give it an accessible name, with `aria-label` or with `aria-labelledby` pointing at the `id` of `PopoverTitle`. When adding a `PopoverDescription`, reference its `id` from `aria-describedby`. The feature provides an always-visible display or an explicit path for information essential to an action or a decision.
 
 The surface sits on top of the page content, so it is rendered opaque with the semantic tokens `bg-background` for the background and `border-border` for the border. For a class with no token definition Tailwind emits no CSS, and the surface stays transparent, overlaps the text behind it and loses contrast.
 

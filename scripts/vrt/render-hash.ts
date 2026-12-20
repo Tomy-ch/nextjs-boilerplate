@@ -1,7 +1,7 @@
 // 絵を決める入力を 1 つのハッシュに畳む。
 //
 // 基準画像を撮った時点のハッシュは置き場が持ち、`make vrt` は撮る前に現在の値と突き合わせる。
-// 一致していれば、撮っても前と同じ絵にしかならない。
+// 比較対象の入力が一致する場合は前の検査結果を再利用する。
 import { collectInputs, inputsHash } from "../lib/input-hash.js";
 
 export { decideGate } from "../lib/input-hash.js";

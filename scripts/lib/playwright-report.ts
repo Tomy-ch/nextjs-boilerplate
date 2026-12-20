@@ -136,7 +136,7 @@ export function annotationValues(tests: readonly JSONTest[], type: string): stri
 }
 
 /**
- * 入れ子の suite をたどり、葉にある spec を平らに並べる。
+ * 入れ子の suite をたどり、各階層にある spec を平らに並べる。
  *
  * @param suites - たどる suite
  * @returns 全 spec

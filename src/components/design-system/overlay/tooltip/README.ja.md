@@ -34,7 +34,7 @@ SSR first の選定では `△` に当たります。デフォルトは静的な
 
 `TooltipContent` は `role="tooltip"` を持ち、開いている間だけ trigger の `aria-describedby` から参照される**説明**です。trigger のアクセシブルな名前にはならないため、アイコンだけの trigger には `aria-label` か視覚的に隠したテキストを trigger 側で必ず与えます。内容には link・button・入力などの focus 可能な要素を入れません。pointer が離れると閉じるため、tooltip 内の操作には到達できません。
 
-tooltip は pointer hover と keyboard focus でしか開かず、touch 環境では到達できません。操作や判断に不可欠な情報は tooltip だけに置かず、常時表示または明示的な導線を feature 側にも用意します。
+trigger にポインターを重ねるか、キーボードでフォーカスすると tooltip が開きます。タッチ操作でポインターを動かしても開きません。操作や判断に不可欠な情報は tooltip だけに置かず、常時表示または明示的な導線を feature 側にも用意します。
 
 面は `bg-foreground` / `text-background` の反転色でレンダリングし、trigger を指す arrow を伴います。ページ内容の上へ重なるため面は不透明である必要があり、反転色は同時に、常時表示の補足文と一時的な tooltip を見分けられるようにします。arrow が trigger へ接するよう `sideOffset` のデフォルトは `0` です。
 

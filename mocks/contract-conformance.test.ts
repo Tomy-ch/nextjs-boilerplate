@@ -31,7 +31,7 @@ const pairs = Object.entries(apiMocks)
 
 describe("契約駆動モック", () => {
   // ----- 正常系 -----
-  it("応答を返すハンドラをすべて突合の対象にする", () => {
+  it("突合の対象となるモック応答が 1 件以上ある", () => {
     expect(pairs.length).toBeGreaterThan(0);
   });
 

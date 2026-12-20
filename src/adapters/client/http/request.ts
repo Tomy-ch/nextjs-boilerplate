@@ -43,8 +43,8 @@ export type RequestOptions = {
  * 同一オリジンの BFF を叩き、応答を検証して返す。
  *
  * @remarks
- * ブラウザから出る fetch 要求はここだけを通ります（`EventSource` によるストリーム接続は通りません。
- * `client/stream/subscription.ts` 参照）。timeout・再試行・遮断を持たない理由は
+ * ブラウザーから BFF へ送る本文のない要求に使います。ストリーム接続とテレメトリーの送信は
+ * それぞれのアダプターが持ちます。timeout・再試行・遮断を持たない理由は
  * [adapters の README](../../README.md#browser-originated-fetch-endpoints) が持ちます。
  *
  * **送る前に予算を確かめます。** 予算を超えた要求は経路の中継が弾き、返るのは中継が

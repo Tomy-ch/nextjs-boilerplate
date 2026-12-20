@@ -9,7 +9,7 @@ export type PortalLang = "EN" | "JA";
  * @remarks
  * section 単位で適用する理由は [README](../../README.md#filtering-by-display-language) を参照。
  *
- * @param items - section の項目。
+ * @param items - section 直下の項目。
  * @param lang - 利用者が選んだ表示言語。
  * @returns `JA` が指定され、日本語の項目がある場合は `JA`。それ以外は `EN`。
  */

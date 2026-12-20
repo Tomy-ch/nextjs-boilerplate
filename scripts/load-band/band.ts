@@ -16,7 +16,7 @@ export type BandResolution = {
   readonly reason: string;
 };
 
-/** ここを超えたら飽和と見なす。CPU 1 つあたり実行待ちが 1 つ以上ある状態。 */
+/** 1 分間の負荷平均を論理 CPU 数で割った値がこのしきい値以上なら、飽和と見なす。 */
 const SATURATED_UTILIZATION = 1;
 
 /** ここを超えたら働いていると見なす。 */

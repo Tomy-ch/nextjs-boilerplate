@@ -9,8 +9,8 @@ and makes both "not found." Even if the target is rewritten, this screen never s
 
 ## The URL points to the purchase shown
 
-The response to placing the order is not rendered as is; **the purchase is refetched and rendered**. Because it lives at a separate URL, reloading and
-sharing show the same content, and the back operation does not return to the pre-confirmation screen.
+The completion screen refetches and renders the purchase. Reloading uses the purchase code in the URL to fetch the same purchase
+for its owner. The separate URL lets the browser show the receipt without submitting the order again.
 
 What the URL carries is the purchase code, **the same value shown to the user as the order number**. Its shape is checked before it is passed
 to fetching (it is a value that can be rewritten by hand, and passing it unchecked would send a string the contract does not accept straight

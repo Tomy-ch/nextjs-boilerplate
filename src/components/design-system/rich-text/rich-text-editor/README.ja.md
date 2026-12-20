@@ -50,7 +50,7 @@ toolbar の右端に**プレビュー**の切り替えを持ちます。押し�
 | 検査 | HTML 文字列 → `SanitizedRichText` | [`model/rich-text/`](../../../../model/rich-text/README.ja.md) の `SanitizedRichText.from` |
 | 表示 | `SanitizedRichText` | [`RichTextContent`](../rich-text-content/README.ja.md)（Server Component） |
 
-プレビューも表示側と同じ経路を通ります。`SanitizedRichText.from` を通して [`RichTextContent`](../rich-text-content/README.ja.md) でレンダリングするため、**プレビューで見えないものは保存しても表示されません**。編集面の見た目をそのまま拡大するのではなく、allowlist を通した後の姿を見せるのが目的です。
+プレビューも表示側と同じ経路を通ります。`SanitizedRichText.from` を通して [`RichTextContent`](../rich-text-content/README.ja.md) でレンダリングするため、プレビューでは現在の下書きにサニタイズを適用した結果が確認できます。
 
 編集面は隠すだけで DOM から外しません。外すと editor の内部状態が壊れ、戻ったときに書きかけが失われます。
 

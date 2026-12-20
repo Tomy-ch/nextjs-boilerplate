@@ -34,8 +34,7 @@ function MessageGroup({ className, ...props }: ComponentProps<"div">) {
  * hydration を必要としない。送信・受信・既読といった状態の判定、日時の整形、本文の
  * sanitize はいずれも持たない。整形済みの内容を子として受け取る。
  *
- * `align` は avatar と本文の左右を入れ替えるだけの視覚的な区別であり、意味論を持たない。
- * 支援技術は向きを読み上げないため、誰の発言かは `MessageHeader` のテキストとして必ず示す。
+ * `align` はアバターと本文の配置を変える。誰の発言かは `MessageHeader` のテキストで示す。
  *
  * 吹き出しの面は持たない。本文の背景や角丸が必要な場合は `MessageContent` の子として
  * 呼び出し元が組む。
@@ -134,8 +133,8 @@ function MessageContent({ className, ...props }: ComponentProps<"div">) {
  * 本文の前に置く、送信者名や時刻などの補助情報。
  *
  * @remarks
- * 誰の発言かを支援技術へ伝える唯一の経路であるため、`align` で向きを分けるメッセージには
- * 送信者が分かる文言を置く。日時は整形済みの文字列として受け取る。
+ * `align` で向きを分けるメッセージには、送信者が分かる文言を置く。
+ * 日時は整形済みの文字列として受け取る。
  *
  * @see Storybook `Display/Message`
  */

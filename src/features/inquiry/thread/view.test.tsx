@@ -24,7 +24,7 @@ describe("InquiryThreadView", () => {
     expect(screen.getByRole("heading", { level: 1, name: "お問い合わせ" })).toHaveClass("sr-only");
   });
 
-  it("器の高さを確定させ、画面ごとは流れないようにする", () => {
+  it("表示領域からヘッダーと上下余白を引いた高さを指定する", () => {
     const { container } = render(<InquiryThreadView history={HISTORY} />);
 
     const height = container.firstElementChild?.getAttribute("style") ?? "";

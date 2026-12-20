@@ -13,7 +13,7 @@ describe("AdminInquiryListSkeleton", () => {
     expect(container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(PLACEHOLDER_ROWS);
   });
 
-  it("読み上げへ何も伝えない", () => {
+  it("待機表示にテキストを出さない", () => {
     const { container } = render(<AdminInquiryListSkeleton />);
 
     expect(container.textContent).toBe("");

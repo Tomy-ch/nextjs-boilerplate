@@ -21,7 +21,7 @@ describe("PurchaseLoadMoreList", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(ENTRIES.length);
   });
 
-  it("読み込み済みの件数を読み上げへ伝える", () => {
+  it("読み込み済みの件数をライブリージョンに表示する", () => {
     render(<PurchaseLoadMoreList entries={ENTRIES} loadMore={{ status: "idle" }} />);
 
     expect(screen.getByText("4 件を表示中")).toHaveAttribute("aria-live", "polite");
@@ -33,7 +33,7 @@ describe("PurchaseLoadMoreList", () => {
     expect(screen.queryByText(/全 .* 件中/)).not.toBeInTheDocument();
   });
 
-  it("続きがあるあいだは読み直す操作を出さない", () => {
+  it("待機中は読み直すボタンを出さない", () => {
     render(<PurchaseLoadMoreList entries={ENTRIES} loadMore={{ status: "idle" }} />);
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument();

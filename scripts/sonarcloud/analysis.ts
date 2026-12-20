@@ -45,8 +45,7 @@ const SETTLED_WITHOUT_RESULT: ReadonlySet<string> = new Set(["FAILED", "CANCELED
  * `/api/ce/task` の応答から entry を読む。
  *
  * @remarks
- * 状態が読めないことと、状態が「処理中」であることを同じ `UNKNOWN` へ寄せています。どちらも
- * 「まだ読みに行けない」で、区別できたとしても次の一手は変わりません。
+ * 状態を読めない場合は `UNKNOWN` を返します。処理中など、認識できる文字列はそのまま返します。
  *
  * @param payload - `/api/ce/task` の応答
  * @returns 状態と解析の id

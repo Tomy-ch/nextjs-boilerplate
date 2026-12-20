@@ -67,7 +67,7 @@ describe("renderSpansValidator", () => {
 describe("serviceNameValidator", () => {
   // ----- 正常系 -----
   it("service 名を受け入れる", () => {
-    expect(serviceNameValidator().safeParse("Boilerplate Web").success).toBe(true);
+    expect(serviceNameValidator().safeParse("test-service").success).toBe(true);
   });
 
   // ----- 異常系 -----

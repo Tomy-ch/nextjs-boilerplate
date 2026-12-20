@@ -24,7 +24,7 @@ The export script (`pnpm design:bundle`) **knows no destination**. It emits only
 | `catalog.md` | The inventory of components: layer, heading, purpose, what the component **does not hold**, story names | The first sheet to hand over. The whole design system can be read in one file |
 | `tokens.css` | The generated semantic tokens | Colors, spacing, typefaces. Tools with their own variable system read this |
 
-The registry format is adopted to emit, in reverse, exactly the format used when taking components in ([0027](0027-ui-component-policy.md)). The inventory's purposes and responsibility boundaries are drawn from each component's README, and story names from the Storybook index. The README is the authority on component descriptions ([0027](0027-ui-component-policy.md)), and Storybook is the single list of what components exist ([0029](0029-ui-catalog-storybook.md)), so no separate description is written for the inventory. Tokens carry [0026](0026-styling-system.md)'s generated artifacts as-is.
+The registry format is adopted to emit, in reverse, exactly the format used when taking components in ([0027](0027-ui-component-policy.md)). The export takes its list of components from the shadcn manifest. It draws purposes and responsibility boundaries from each component's README ([0027](0027-ui-component-policy.md)) and story names from the Storybook index ([0029](0029-ui-catalog-storybook.md)). Tokens carry [0026](0026-styling-system.md)'s generated artifacts as-is.
 
 **Everything that differs per destination is held by agent skills** ([0073](0073-claude-skills-operations.md)). An assistant that reads files is handed the bundle as-is; for a tool that can create design content only inside its editor, the bundle is handed as the authority to an agent that can operate that tool — which path to take, and its procedure, are on the skill's side. Skills sit where they can be swapped without touching permanent parts of the repo, and anything shaped like a vendor is confined there.
 
@@ -65,6 +65,6 @@ The bundle contains **neither rendered HTML nor screenshots**. Stories are rende
 - [0005-standards-and-non-lockin.md](0005-standards-and-non-lockin.md) — the direction of dependence (one-way, repo → tool) and the principle of not writing tool-specific procedures into permanent documents. This ADR is the decision body
 - [0025-styling-strategy.md](0025-styling-strategy.md) / [0026-styling-system.md](0026-styling-system.md) — the frame and system of tokens. Where `tokens.css` comes from, and the positioning that the synchronization method is not defined there
 - [0027-ui-component-policy.md](0027-ui-component-policy.md) — the shadcn registry format, and that the authority for component layers, placement and descriptions is in the README
-- [0029-ui-catalog-storybook.md](0029-ui-catalog-storybook.md) — that Storybook is the single list of what components exist (where the inventory's story names come from)
+- [0029-ui-catalog-storybook.md](0029-ui-catalog-storybook.md) — Storybook supplies the inventory's story names
 - [0073-claude-skills-operations.md](0073-claude-skills-operations.md) — where the skills that hold per-destination delivery procedures live
 - [0075-browser-observation-tooling.md](0075-browser-observation-tooling.md) — the means of "seeing" that the bundle cannot carry

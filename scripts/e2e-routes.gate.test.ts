@@ -74,7 +74,7 @@ describe("E2E の spec が指す経路", () => {
     expect(literals.length).toBeGreaterThan(0);
   });
 
-  it("すべて実在する route に着く", () => {
+  it("実在しないと宣言した経路を除き、すべて実在する route に着く", () => {
     expect(findUnknownRoutes(literals, routes, ABSENT_BY_DESIGN)).toEqual([]);
   });
 

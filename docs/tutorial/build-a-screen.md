@@ -82,6 +82,8 @@ git switch -c tutorial/build-a-screen
 
 ---
 
+<!-- sample:begin -->
+
 ## Step 0 — Reset to Zero
 
 **Purpose:** delete the bundled sample and see what remains. This is the starting point.
@@ -123,6 +125,8 @@ ls src/features src/adapters/server
 At this point `src/adapters/server/api/` does not exist. The following Steps rebuild it.
 
 ---
+
+<!-- sample:end -->
 
 ## Step 1 — Import the Contract and Generate
 
@@ -2209,7 +2213,6 @@ git commit   # `/commit` skill があれば、それが prefix と分割を決�
 
 | Step | Layer | What was written | What was noted | Check |
 | --- | --- | --- | --- | --- |
-| 0 | — | `make setup-remove-sample` | The line between what remains and what disappears | The purge chain is green |
 | 1 | Contract / generation | `openapi/sources.yaml` + `make api-gen` | Do not edit generated artifacts. Fix the contract and regenerate | `make api-gen-check` |
 | 2 | `model` | `note.ts` / `note-schema.ts` | `Date` and brands. Display validation uses `zod/mini` | `pnpm exec vitest run src/model/note` |
 | 3 | `adapters/server` | `api/notes.ts` | `scope` is the nature of the endpoint. Wire types do not leave here | `pnpm exec vitest run …/notes.test.ts` |

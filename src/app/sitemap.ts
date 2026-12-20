@@ -87,8 +87,8 @@ async function findProductPaths(): Promise<string[]> {
  * **build では組み立てません**（`connection()` を待つ）。理由は
  * [README](./README.md#metadata-base-and-per-route-differences)。
  *
- * `lastModified` / `changeFrequency` / `priority` は付けません。更新日時は契約が返さず、残りは
- * 根拠の無い数になるためです。
+ * `lastModified` / `changeFrequency` / `priority` は付けません。根拠となる情報を持つ経路にのみ付ける方針です
+ * （[README](./README.md#metadata-base-and-per-route-differences)）。
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();

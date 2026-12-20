@@ -9,7 +9,7 @@ The answer is built from `git ls-remote --heads origin 'refs/heads/release/*'`; 
 Other refs look as if they could answer which branch to cut from, but every one of them returns a stale answer without a warning.
 
 - `refs/remotes/origin/HEAD` is set once at clone time and is not updated by `git fetch` (updating it
-  needs `git remote set-head`). The "Main branch" an agent harness presents also reads this ref
+  needs `git remote set-head`)
 - The GitHub default branch is a setting that moves only when someone repoints it, and nothing guarantees it matches the latest release line
 - A local `release/*` does not exist unless it has been fetched
 

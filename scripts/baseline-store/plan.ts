@@ -99,7 +99,7 @@ export function planPrune(refs: readonly SnapshotRef[], retained: ReadonlySet<st
 }
 
 /**
- * 掃除を人へ促すか。閾値のどちらかを超えたときだけ鳴らす。
+ * 掃除を人へ促すか。いずれかの閾値に達したときに通知する。
  *
  * @param plan - 掃除の計画
  * @param repositoryMiB - 置き場の総量（MiB）

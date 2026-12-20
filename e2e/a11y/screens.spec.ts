@@ -23,8 +23,7 @@ import { expect, test } from "../lib/test";
 //
 // 開く画面は撮影と同じ一覧（[screens](../lib/screens.ts)）から採る。
 //
-// **回すエンジンは 1 つ。** 見ているのは DOM の構造で、描画エンジンでは変わらない。どのエンジンで
-// 回すかは `playwright.e2e.config.ts` が決める。
+// 画面のアクセシビリティ検査に使うエンジンは `playwright.e2e.config.ts` が 1 つに絞る。
 
 const screens = selectScreens(
   resolveScreens(listScreenRoutes(readFileSync(SCREEN_MANIFEST_FILE, "utf8")), SCREENS),

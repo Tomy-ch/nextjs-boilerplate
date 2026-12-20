@@ -14,7 +14,7 @@ The layout shell that wraps the site information. It consists of a header, the b
 **Make it look the same as the user-facing outer frame.** The layout shells are separate for reasons of rendering time, and to users it
 must look like a continuation of the same site.
 
-**Only the cart entry point is missing.** The reason is held by [`layout.function.md`](layout.function.md).
+**The header omits the cart and admin links.** The reasons are held by [`layout.function.md`](layout.function.md).
 
 ## Beside the Body
 

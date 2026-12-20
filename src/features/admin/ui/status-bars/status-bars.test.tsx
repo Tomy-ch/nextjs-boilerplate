@@ -15,7 +15,7 @@ const COUNTS: readonly PurchaseStatusCount[] = [
 
 describe("StatusBars", () => {
   // ----- 件数が無いとき -----
-  it("行を 1 つも出さず、軸だけを残す", () => {
+  it("空のときはステータス名を出さず、目盛りの 1 を表示する", () => {
     render(<StatusBars counts={[]} />);
 
     expect(screen.queryByText("検討中")).not.toBeInTheDocument();
@@ -44,7 +44,7 @@ describe("StatusBars", () => {
     expect(screen.getByText("4,000")).toBeInTheDocument();
   });
 
-  it("先頭の目盛りだけは、指す位置へ寄せない", () => {
+  it("先頭の目盛りを中央揃えにせず、中間の目盛りを中央に揃える", () => {
     render(<StatusBars counts={COUNTS} />);
 
     expect(screen.getByText("0")).not.toHaveStyle({ transform: "translateX(-50%)" });

@@ -34,8 +34,8 @@ type PurchaseSummaryCardProps = {
  * 総数・合計・内訳はキャンセル済みを除いた値で、キャンセルの行は出しません
  * （`docs/spec/route/shop/mypage/page.function.md#purchase-summary-details`）。
  *
- * 表に caption を置きません。カードの見出しが同じことを言っており、`Table` の `label` が
- * scroll 領域の名前を供給するので、支援技術から見た名前も失われません。
+ * カードの見出しが集計を示します。`Table` の `label` はキーボードでフォーカスする
+ * スクロール領域に内訳の名前を付けます。
  */
 export const PurchaseSummaryCard = withPartSpan(
   "features/account/mypage/ui/purchase-summary-card/purchase-summary-card",

@@ -83,7 +83,7 @@ describe("ProductListResults", () => {
     expect(getProductCount).toHaveBeenCalledWith(query);
   });
 
-  it("一覧と件数を並行して取得する", async () => {
+  it("一覧と件数の取得をそれぞれ 1 回呼ぶ", async () => {
     render(await ProductListResults({ query: {}, selection: {} }));
 
     expect(getProductListPage).toHaveBeenCalledTimes(1);
@@ -107,7 +107,7 @@ describe("ProductListResults", () => {
     );
   });
 
-  it("読み進めた位置を落とした条件を続きの取得へ渡す", async () => {
+  it("カーソルと取得件数を含む条件でも商品を表示する", async () => {
     render(
       await ProductListResults({
         query: {},

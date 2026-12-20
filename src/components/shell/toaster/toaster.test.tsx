@@ -32,7 +32,7 @@ describe("Toaster", () => {
     expect(screen.getByRole("status")).toHaveTextContent("保存に失敗しました");
   });
 
-  it("失敗だけを割り込みで読み上げ、ほかは順番を待たせる", () => {
+  it("失敗の通知を alert、既定の通知を status として公開する", () => {
     render(
       <Toaster
         toasts={[

@@ -43,7 +43,7 @@ export function parseCommonFlags(argv: string[]): CommonOptions {
 }
 
 /**
- * エラーと使い方を標準エラーへ出し、終了コード 1 でプロセスを終える。戻らない。
+ * エラーを標準エラーへ出し、使い方の出力後に終了コード 1 でプロセスを終える。
  *
  * @param error - 利用者へ見せるエラー
  * @param printUsage - 使い方を出力する関数

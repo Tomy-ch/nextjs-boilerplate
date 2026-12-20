@@ -3,15 +3,15 @@
 // 閉じた窓を、このリポジトリの issue トラッカーへ送出する入口。
 //
 //   closed-loop-send             送る
-//   closed-loop-send --dry-run   何を送るかだけ出す
+//   closed-loop-send --dry-run --no-summary   issue を投稿せず、モデルも呼ばずに確認する
 //   closed-loop-send --no-summary 読解を省いて送る
 //
 // 送出先は `.git` の remote から導く（[remote.ts](../remote.ts)）。**設定項目で宛先を持たない**
 // —— このリポジトリが押している先そのものが、決定の言う issue トラッカーである
 // （[README](../../README.md)）。
 //
-// 外へ出るのは数えた事実と**読解の結果**だけで、セッションの記録の抜粋は出さない。
-// 逐語は手元のモデルへ渡って終わる。
+// issue に載せるのは集計と読解結果。読解を省かない場合、候補の抜粋は Claude CLI に渡す。
+// --dry-run 単独でも読解は行う。
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -192,7 +192,7 @@ function readTranscripts(roots: readonly string[]): readonly string[] {
 }
 
 /**
- * 手元のモデルに読解させる。呼べない・失敗した・時間切れなら `undefined`。
+ * Claude CLI で読解する。呼べない・失敗した・時間切れなら `undefined`。
  *
  * @remarks
  * **リポジトリの外で走らせます。**中で走らせると 2 つ壊れます —— `SessionEnd` のフックが発火して

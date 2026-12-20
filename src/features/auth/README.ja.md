@@ -16,7 +16,7 @@
 
 - 認証そのもの（IdP との往復、トークンの交換、session の作成）。すべて `/api/auth/*` の
   Route Handler と `adapters/server/auth` が持ちます
-- メールアドレスとパスワードの入力欄。**この構成では**資格情報を IdP の画面が受け取るため、この画面を通りません。[0045](../../../docs/adr/0045-auth-frontend-seam.ja.md) は**入力面を所有画面へ置く**ことを決めており、ここはその到達点にまだ居ません
+- 認証基盤へ遷移する経路では、資格情報の入力は遷移先の画面で行います。経路は[機能要件](../../../docs/spec/route/auth/login/page.function.ja.md)、入力の責務は [0045](../../../docs/adr/0045-auth-frontend-seam.ja.md) を参照してください
 - session の読み取り（画面は認証済みかどうかを知らない。判定は `verifySession()` と `proxy.ts`）
 
 ## Route と契約

@@ -305,7 +305,7 @@ memoization が効いていない。
 | --- | --- | --- |
 | Client-side navigation | ページ全体を作り直さず、変わった部分だけ差し替える遷移 | `<a>` による通常の遷移とは別物。`Link` はこちら |
 | Prefetching | 遷移先を先読みしておくこと | — |
-| `router.refresh()` | サーバーからレンダリングし直すが、**client state は保つ** | ブラウザーの再読み込みとは別物。あちらは client state を捨てる |
+| `router.refresh()` | サーバーから受け取った Server Component の結果を反映し、影響を受けない Client Component の状態を保つ | ブラウザーの再読み込みとは別物。あちらは client state を捨てる |
 | `refresh()`（`next/cache`） | Server Action 側の対応物。キャッシュを何も無効化せず、現在の route を action の応答でレンダリングし直す | `revalidatePath` とは別物。あちらは path を無効化し、訪問済みのページにも取り直しの印を付ける |
 | Version skew | ユーザーが開いたままの間に新しいバージョンがデプロイされ、新旧が食い違うこと | 「たまに壊れる」で片付けられがちだが、原因の名前が付いている |
 

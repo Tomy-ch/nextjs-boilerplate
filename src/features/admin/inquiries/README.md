@@ -131,7 +131,8 @@ target**; it receives it from the route through props (`AdminInquiryReplyAction`
   in its body is a position within the conversation, not the feed's resume position. Mixing them up shifts
   the resume position in an environment with two or more inquiries
 - **Subscribe without passing a start position.** The list fetch does not return a feed position, so the
-  subscription starts from the position the ticket bundled. Missed updates are recovered by the next update
+  subscription starts from the position the ticket bundled. Each received update triggers a fresh list fetch,
+  which reflects earlier changes already visible in the backend result
 - **Operators' messages align to the right.** In the same exchange, "me" switches depending on who is reading.
   That is why no components are shared with the user side; sharing them would leak the direction judgment to
   both as an argument

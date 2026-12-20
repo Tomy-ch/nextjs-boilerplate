@@ -27,7 +27,7 @@ Not used when showing the whole list matters. A carousel is a display that assum
 
 ## Responsibility Boundaries
 
-In the SSR-first selection it falls under `○`. Advancing works with CSS Scroll Snap and standard browser scrolling, so `Carousel` / `CarouselContent` / `CarouselItem` / `CarouselNav` have no `"use client"`, React state or browser API. Slide content is also output as Server Components and does not cross the client boundary.
+In the SSR-first selection it falls under `○`. Advancing works with CSS Scroll Snap and standard browser scrolling, so `Carousel` / `CarouselContent` / `CarouselItem` / `CarouselNav` have no `"use client"`, React state or browser API. Callers can compose slide content as Server Components and place the advance controls alongside that content.
 
 ### Only the advance actions are client islands
 

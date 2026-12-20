@@ -47,7 +47,7 @@ describe("CartContents", () => {
     expect(screen.getByRole("link", { name: "カートを見る" })).toHaveAttribute("href", "/cart");
   });
 
-  it("明細だけを局所スクロールさせる", () => {
+  it("カートの明細を名前付きの領域として公開する", () => {
     render(<CartContents cart={CART} />);
 
     expect(screen.getByRole("region", { name: "カートの明細" })).toBeInTheDocument();

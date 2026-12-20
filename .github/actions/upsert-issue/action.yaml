@@ -1,14 +1,10 @@
 name: Upsert issue
 description: Raise one issue per title, commenting on the open one rather than opening a second
 
-# For a failure that happens where no pull request can carry it — a push to a protected branch,
-# a nightly run, a monthly measurement. A red check is only readable on a pull request, so off
-# one the finding has to become something with an owner.
-#
-# **One issue per title, reopened rather than duplicated.** A second failure on a branch already
-# flagged is the same unresolved fact, and a second issue splits the conversation about it in
-# two. The title is therefore the identity: callers put whatever distinguishes one occurrence
-# from another — usually the branch — into it.
+# Track failures from runs that have no pull request conversation, such as a scheduled run.
+# Comment on an open issue whose title matches exactly. Create an issue when no open issue
+# matches. Callers use a title that stays stable for the same condition and identifies its branch
+# when failures on different branches need separate issues.
 #
 # The body is composed by the caller and handed over as a file. That split is the point: what
 # the issue says is the caller's subject knowledge, and finding-or-creating is this action's.

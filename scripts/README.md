@@ -242,6 +242,25 @@ an addition to `SAMPLE_PATHS`). **If the word may stay on the surviving side, re
 | `make scripts-test-cached` | pre-commit |
 | `make scripts-test` | pre-push / CI (`scripts-check`). Enforces 100% coverage |
 
+<!-- sample:begin -->
+## Performance measurements for the bundled sample
+
+These measurements describe the bundled sample. Threshold rules live in [ADR 0052](../docs/adr/0052-performance-budget.md)
+and CI reads the values in [`performance-budget.yaml`](../performance-budget.yaml).
+
+- Measuring 23 screens three times in sequence took about 16 minutes.
+- With a simulated 150 ms round trip, a screen with little layout or client code took 2.16 s for LCP.
+- Across ten runs, TBT ranged from 11 to 50 ms on `not-found` and from 60 to 179 ms on heavier screens. The screens'
+  timings rose and fell together by a factor of 3 to 4.5. Across four releases, three screens exceeded 200 ms in
+  different runs and measured less than half their respective peaks in other runs.
+- The sample screen with the most client islands had median TBT values of 92, 179 and 234 ms over three runs,
+  with individual attempts ranging from 89 to 252 ms.
+- The sample measurements exclude assets served by `MEDIA_ORIGIN`, which is unset in the test environment.
+- In a CPU-throttled interaction comparison, repeating the same build changed timings by +12% to +63%.
+  The candidate's difference of −9% to −11% was within that variation.
+
+<!-- sample:end -->
+
 ## Related ADRs
 
 The decisions the tools here follow in their own operation, and the decisions the gates enforce on behalf of `src/`.

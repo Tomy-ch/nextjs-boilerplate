@@ -43,7 +43,7 @@ import { reportWeekly } from "../weekly-report.js";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
 
-/** 一度に読む issue の上限。越えたぶんは次の期間指定で拾う。 */
+/** 期間で絞り込む前に取得する issue の上限。 */
 const ISSUE_LIMIT = 200;
 
 /** 畳み込みに許さない道具。 */
@@ -107,7 +107,7 @@ function repoSlug(): string {
 }
 
 /**
- * 所見の issue をすべて読む。
+ * 取得上限まで所見の issue を読む。
  *
  * @remarks
  * `gh search` は REST の検索枠を消費します。`issue list` は GraphQL 側（5,000/h）

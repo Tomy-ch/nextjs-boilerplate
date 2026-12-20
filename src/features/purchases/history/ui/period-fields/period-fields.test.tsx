@@ -121,8 +121,7 @@ describe("PurchasePeriodFields", () => {
 
     const radio = screen.getByRole("radio", { name: "月で指定" });
 
-    // 選択肢の値は KIND_OPTIONS から作られるため、画面の操作では起こらない。
-    // URL や拡張から差し込まれた値が届いた場合に、そのまま流さないことを見る。
+    // 通常の選択肢にない値を DOM に入れ、変更ハンドラーが受け入れないことを確かめる。
     radio.setAttribute("value", "yesterday");
     await userEvent.click(radio);
 

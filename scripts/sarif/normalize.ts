@@ -19,7 +19,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * ソースで抑止された所見かどうか。SARIF はそれを `suppressions` の空でない配列で表す。
+ * 所見に抑止情報があるか。`suppressions` が空でない配列かを確かめる。
  *
  * @param result - SARIF の結果 1 件
  * @returns 抑止されていれば true

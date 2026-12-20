@@ -29,7 +29,7 @@ The summary does not replace `FieldError`. **Show both.** The summary gives the 
 
 It does not own validation rules, classifying errors, or converting them into copy. The feature converts them into copy that makes sense to the user and passes it.
 
-**It does not own moving focus.** It is rendered as a Server Component, so it receives the `id` and the caller (the client boundary) moves focus. The summary itself has no `tabIndex`, so if you want it to receive focus, the caller adds one.
+**The caller moves focus when needed.** The summary exposes its `id`. To focus the summary area, the caller can wrap it in an element with `tabIndex={-1}` and focus that wrapper.
 
 ## Accessibility
 

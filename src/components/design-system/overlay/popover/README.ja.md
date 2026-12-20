@@ -28,7 +28,7 @@ trigger の近傍に補足内容や補助操作を開き、画面を離れずに
 
 位置計算・外側クリック・Escape・focus 管理のため hydration が必要な client island です。表示する文言、取得、業務判断、開閉を URL へ載せるかの選択は持ちません。内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
 
-`PopoverContent` は `role="dialog"` を持つため、`aria-label` または `PopoverTitle` の `id` を指す `aria-labelledby` でアクセシブルな名前を必ず与えます。`PopoverDescription` を添える場合は、その `id` を `aria-describedby` から参照します。popover を開かなければ到達できない情報は支援技術・touch 環境で見落とされるため、操作や判断に不可欠な内容は常時表示または明示的な導線も feature 側に用意します。
+`PopoverContent` は `role="dialog"` を持つため、`aria-label` または `PopoverTitle` の `id` を指す `aria-labelledby` でアクセシブルな名前を必ず与えます。`PopoverDescription` を添える場合は、その `id` を `aria-describedby` から参照します。操作や判断に不可欠な内容は、feature 側で常時表示するか、明示的な導線を用意します。
 
 面はページ内容の上へ重なるため、背景は `bg-background`、境界は `border-border` の semantic token で不透明にレンダリングします。トークンに定義のない class は Tailwind が CSS を出力せず、面が透明のまま背後の文字と重なって contrast を失います。
 

@@ -62,8 +62,8 @@ export type KeyboardShortcutKeysProps = Omit<ComponentProps<typeof KbdGroup>, "c
  * `mod` などの修飾キーは Apple で `⌘`、それ以外で `Ctrl` と表記が変わる。判定に閲覧環境の情報が
  * 要るため hydration が必要である。
  *
- * **hydration までは Apple 以外の表記で描画する。** Apple 環境では hydration 後に `Ctrl` から
- * `⌘` へ切り替わる。表記を固定したい場合は `platform` を渡す。
+ * **`platform` を省略した場合、hydration までは Apple 以外の表記で描画する。** Apple 環境では
+ * hydration 後に `Ctrl` から `⌘` へ切り替わる。表記を固定したい場合は `platform` を渡す。
  *
  * 表記の変わらないキーは受け取った文字列をそのまま表示する。`K` を小文字で渡せば小文字のまま
  * 出るため、大文字・小文字の見せ方は呼び出し元が決める。

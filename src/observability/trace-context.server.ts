@@ -39,7 +39,7 @@ export function extractActiveTraceContext(): ActiveTraceContext | undefined {
  * @remarks
  * ブラウザへ渡す形です。なぜサーバから配る必要があるのかは、[README](./README.md#browser-side-signals) が持ちます。
  *
- * @returns アクティブな span が無い実行（静的生成・テスト）では `undefined`
+ * @returns W3C の `traceparent`。有効なアクティブ span が無ければ `undefined`
  */
 export function findActiveTraceparent(): string | undefined {
   const spanContext = findActiveSpanContext();

@@ -228,7 +228,7 @@ function classLiteralsIn(region: string): string[] {
 }
 
 /**
- * `src/components` 配下の `.tsx` を集める。story と test は実装ではないため対象にしない。
+ * `src/components` 配下の `.tsx` を集め、`*.stories.tsx` と `*.test.tsx` を除く。
  *
  * @param directory - 走査を始めるディレクトリ。
  * @returns 見つかった実装ファイルのパス。

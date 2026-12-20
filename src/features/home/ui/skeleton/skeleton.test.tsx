@@ -14,7 +14,7 @@ describe("HomeSkeleton", () => {
     expect(screen.getByText("売れ筋ランキング")).toBeInTheDocument();
   });
 
-  it("待たずに配れる分類の帯は持たない", () => {
+  it("静的な分類の導線をこの待機表示には含めない", () => {
     render(<HomeSkeleton />);
 
     expect(screen.queryByText("カテゴリから探す")).not.toBeInTheDocument();
@@ -26,7 +26,7 @@ describe("HomeSkeleton", () => {
     expect(container.querySelector("[aria-hidden='true']")).toBeInTheDocument();
   });
 
-  it("a11y 違反が無い", async () => {
+  it("a11y 自動検査に違反しない", async () => {
     const { container } = render(<HomeSkeleton />);
 
     expect((await axe(container)).violations).toEqual([]);

@@ -23,12 +23,9 @@ export const TermsView = withScreenSpan("features/site-info/terms/view", () => {
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-emphasis">セキュリティについて</h2>
         <p>
-          このサイトの構成は、将来的に一連の boilerplate のサンプルとして公開する予定です。WAF の
-          設置を含め、一般的なセキュリティ対策のベストプラクティスには則りますが、
-          <strong>
-            設定値を含めて内容がすべて公開され特別なカスタマイズは行わないため、相対的に攻撃の
-            難易度は企業のサイトより低くなります。
-          </strong>
+          このサンプルの実装を公開しているリポジトリは「このサイトについて」に掲載しています。
+          このサイトは動作確認用の公開サンプルです。
+          <strong>本番サービスで扱う情報や実在する個人情報は入力しないでください。</strong>
         </p>
         <p>
           外部からの不正アクセスやデータベースへの侵入が起きた場合でも、

@@ -64,7 +64,7 @@ function deleteAll(): void {
 /**
  * リポジトリに実在するラベル名を gh で引く。
  *
- * @returns ラベル名の全数
+ * @returns `LIST_LIMIT` を上限とするラベル名の一覧
  */
 function listLabelNames(): string[] {
   const listed: { name: string }[] = JSON.parse(

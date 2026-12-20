@@ -86,7 +86,7 @@ describe("ToggleGroupNative", () => {
     expect(screen.getByRole("checkbox", { name: "アーカイブ" })).toBeChecked();
   });
 
-  it("input は視覚的に隠しても支援技術と keyboard から到達できる", () => {
+  it("input は sr-only を使い、有効な radio として公開する", () => {
     render(<SingleFixture />);
 
     const option = screen.getByRole("radio", { name: "JPY" });

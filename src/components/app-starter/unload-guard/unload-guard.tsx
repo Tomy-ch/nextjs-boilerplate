@@ -9,19 +9,11 @@ export type UnloadGuardProps = {
 };
 
 /**
- * 未保存のまま画面を離れようとしたときに、browser 標準の確認を出す client island。
+ * 未保存のまま画面を離れようとしたときに、ブラウザへ標準の確認ダイアログを要求する。
  *
  * @remarks
- * `beforeunload` を登録するだけで、何も描画しない。抑止できるのは **リロード・タブや window を
- * 閉じる操作・外部サイトへの遷移** の 3 つで、いずれも browser が離脱の直前に確認を出す。
- *
- * 確認の文言と見た目は browser が持ち、変更できない。仕様上 `beforeunload` のメッセージは
- * 無視されるため、この部品は文言を受け取らない。「何が失われるか」を伝えるのは画面側の役割で、
- * 未保存であることは form の近くに表示する。
- *
- * **アプリ内の遷移は抑止しない。** Next.js の App Router は client 側の遷移を止める API を
- * 持たないため、`Link` による遷移は `beforeunload` を発火させない。そこは `NavigationGuard` が
- * 扱う。アプリ内の戻る / 進む（同一 document 内の履歴移動）はどちらでも塞げない。
+ * `when` が真のあいだだけ `beforeunload` を登録し、イベントが届いたら既定の動作を取り消します。
+ * 対象となる遷移とブラウザ側の表示条件は [README](README.md) に記載します。
  *
  * 未保存かどうかの判定、保存処理、フォームの値は持たない。呼び出し元が `when` として渡す。
  *
@@ -37,7 +29,7 @@ export function UnloadGuard({ when }: UnloadGuardProps) {
     if (!when) return;
 
     /**
-     * browser 標準の離脱確認を出させる。
+     * ブラウザへ標準の離脱確認を要求する。
      *
      * @param event - `beforeunload`。
      */

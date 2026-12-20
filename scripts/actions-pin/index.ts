@@ -278,8 +278,8 @@ function runApplyOrCheck(root: string, files: string[], dryRun: boolean): void {
  * 解釈できない `uses:` があれば落とす。
  *
  * @remarks
- * resolve は対象ファイルを 1 行ずつ書き換えないため、解釈できない `uses:` を applyPins と同じ形で
- * 検出できない。ロックファイルに載らない参照を作らないよう、走査前に同じ検査を掛ける。
+ * resolve は対象ファイルを 1 行ずつ書き換えないため、ロックファイルへ値を書く前に
+ * 対象を検査する。解釈できない行がある状態でロックファイルを更新しないためである。
  *
  * @param root - リポジトリルート
  * @param files - 対象ファイルの絶対パス
@@ -332,7 +332,7 @@ function parseMinAgeDays(args: string[]): number {
  * 移動を承認するキーを環境変数から読む。
  *
  * @remarks
- * 承認リストはコマンドライン引数ではなく環境変数で受ける。環境変数ならシェルを一度も経由しない。
+ * 環境変数の値を空白区切りのキー一覧として扱い、空の要素は除く。
  *
  * @returns 承認したキー
  */

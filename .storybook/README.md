@@ -46,12 +46,8 @@ below), so the decisions placed in them are written here.
 
 ### `main.ts`
 
-- **Outbound usage reporting and update checks are turned off** (`core.disableTelemetry` / `disableWhatsNewNotifications`).
-  The catalog build is the most frequently run target in CI (vrt / a11y / storybook-build / docs
-  deployment), and with the defaults it would reach outward every time. The sender would not be this
-  repository's user but the CI of whoever received it as a template, and neither the values sent nor the
-  destination are something the side that created it from the template chose
-  ([0005](../docs/adr/0005-standards-and-non-lockin.md), which keeps outbound sending off by default)
+- **Usage reporting and update notifications are disabled** (`core.disableTelemetry` / `disableWhatsNewNotifications`).
+  An adopting repository decides whether to enable them under [ADR 0005](../docs/adr/0005-standards-and-non-lockin.md).
 - **The interception service worker is copied from the dependency into `public/` when the configuration is
   loaded.** Why the start command does not do it is in [0029](../docs/adr/0029-ui-catalog-storybook.md).
   The copied file is not tracked ([`public/README.md`](public/README.md))

@@ -21,7 +21,8 @@ export function ensureRepositoryReference(value: string): void {
  * リポジトリ名が npm のパッケージ名として使える形であることを確かめる。
  *
  * @remarks
- * `package.json` の `name` へ書き込むため、npm の命名規則（小文字と限られた記号）に従わせる。
+ * `package.json` の `name` に使う初期化時の名前は、小文字の英数字で始め、続きは小文字の
+ * 英数字と `.` / `_` / `-` に限る。
  *
  * @param value - 検査するリポジトリ名
  * @throws 形に合わないとき

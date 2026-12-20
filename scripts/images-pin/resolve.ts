@@ -62,7 +62,7 @@ export async function resolveDigest(reference: string): Promise<string> {
 }
 
 /**
- * image:tag が指す digest の公開からの経過日数を返す。
+ * image:tag の config にある最も古い作成時刻からの経過日数を返す。
  *
  * @param reference - `image:tag`
  * @returns 経過日数

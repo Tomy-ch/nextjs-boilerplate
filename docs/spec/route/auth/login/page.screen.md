@@ -9,8 +9,7 @@ A screen holding only the action that starts authentication. It sits in the auth
 A single panel is placed in the center of the screen, its width kept narrower than the reading width. It holds only four things:
 the heading, the description, the notice (if any), and the action; nothing else is listed.
 
-**It has no credential input fields and sends the user out to the authentication provider's screen.** Why that path is taken, and
-what it will look like once input fields arrive, are held by [`page.function.md`](page.function.md).
+The action opens the authentication provider's screen, where the user enters credentials.
 
 ## Description
 

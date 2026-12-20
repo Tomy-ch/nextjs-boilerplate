@@ -36,7 +36,7 @@ describe("Kbd", () => {
     expect(group?.querySelectorAll("[data-slot='kbd']")).toHaveLength(2);
   });
 
-  it("文中に置いても前後の文言と続けて読み上げられる", () => {
+  it("文中ではキーの表示と説明が続けて並ぶ", () => {
     render(
       <p>
         <KbdGroup>

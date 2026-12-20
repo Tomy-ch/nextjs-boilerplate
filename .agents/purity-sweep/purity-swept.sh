@@ -142,6 +142,10 @@ out_of_scope_reason() {
       printf '翻訳のミラー'
       return
       ;;
+    *.story.ts | *.story.tsx | *.stories.ts | *.stories.tsx)
+      printf 'Storybook の Story ファイル'
+      return
+      ;;
     *.png | *.jpg | *.jpeg | *.gif | *.ico | *.webp | *.avif | *.svg | *.woff | *.woff2 | *.ttf | *.otf)
       printf '資材'
       return

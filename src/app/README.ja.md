@@ -271,6 +271,9 @@ canonical を root に置かないのは、`alternates` が segment 単位で丸
 
 外から見た origin とインデックスの可否は環境変数で、[`env/README.md`](../../env/README.ja.md#boilerplate-導入時の変更点) が持ちます。`site.ts` が持つのは環境に依らない名乗りだけです。
 
+アプリを公開する前に、[`consent.tsx`](consent.tsx) の `POLICY_HREF` を配備先のプライバシーポリシーに合わせます。
+同梱サンプルでは `(site-info)` の `/privacy` を使います。このページはサンプルと一緒に削除されます。 <!-- sample:line -->
+
 同意ゲートの裏で読み込むタグマネージャーを別のものへ替えるなら、`analytics.tsx` と配信ヘッダーの
 許可 origin（[`src/config/README.md`](../config/README.ja.md#boilerplate-導入時の変更点)）の両方を
 動かします。

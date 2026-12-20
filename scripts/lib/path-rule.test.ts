@@ -9,7 +9,7 @@ function rule(...globs: string[]): PathRule {
 describe("matchesPathRule", () => {
   // ----- 正常系 -----
   it("いずれかの glob に当たるパスが 1 つでもあれば当たる", () => {
-    expect(matchesPathRule(rule("src/app/**/layout.tsx"), ["src/app/(site-info)/layout.tsx"])).toBe(
+    expect(matchesPathRule(rule("src/app/**/layout.tsx"), ["src/app/(section)/layout.tsx"])).toBe(
       true,
     );
   });
@@ -29,7 +29,7 @@ describe("matchesPathRule", () => {
 
   // ----- 異常系 -----
   it("当たるパスが 1 つも無ければ当たらない", () => {
-    expect(matchesPathRule(rule("src/app/**/layout.tsx"), ["src/app/(site-info)/page.tsx"])).toBe(
+    expect(matchesPathRule(rule("src/app/**/layout.tsx"), ["src/app/(section)/page.tsx"])).toBe(
       false,
     );
   });

@@ -80,7 +80,7 @@
 
 ## 上流との対応
 
-registry item は `item` です。この repo では `*Item` が「集合の要素」を指す語として 17 component で使われているため、単独の `Item` は意味が衝突します。root を `List`、行を `ListItem` とすることで `BreadcrumbItem` / `PaginationItem` / `NavigationMenuItem` と同じ形に揃えました。対応は `shadcn-manifest.yaml` の `directory` / `localPath` が宣言します。
+registry item は `item` です。一覧を `List`、行を `ListItem` と名付け、`BreadcrumbItem`、`PaginationItem`、`NavigationMenuItem` と同じ命名に揃えています。対応は `shadcn-manifest.yaml` の `directory` / `localPath` が宣言します。
 
 上流の `ItemGroup` は `role="list"` を持つ `div` でしたが、子が `listitem` にならず `aria-required-children` に違反していました。`ul` / `li` を素直に render することで構造的に解消しています。
 

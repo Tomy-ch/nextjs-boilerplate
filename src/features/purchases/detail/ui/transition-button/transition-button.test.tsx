@@ -110,7 +110,7 @@ describe("PurchaseTransitionButton", () => {
     expect(within(dialog).getByText(/元に戻すことはできません/)).toBeVisible();
   });
 
-  it("対象の購入を送信に載せる", async () => {
+  it("対象の購入コードを purchaseCode 欄に入れる", async () => {
     const user = userEvent.setup();
     renderButton();
 
@@ -120,7 +120,7 @@ describe("PurchaseTransitionButton", () => {
     expect(hidden).toHaveAttribute("name", "purchaseCode");
   });
 
-  it("成立したことは伝えない", async () => {
+  it("成立した状態で開き直しても alert を表示しない", async () => {
     const user = userEvent.setup();
     renderButton({ state: succeededActionState(undefined) });
 

@@ -263,8 +263,8 @@ export function generateDesignTokenTs(
  * W3C Design Tokens 形式の入力から Tailwind v4 用 CSS を生成する。
  *
  * @remarks
- * `surfaces` の先頭が既定の系統でないとき、その系統が配色を 1 つも持たないとき、参照が宣言済みの
- * primitive へ解決できないときは例外を投げます。
+ * `surfaces` は既定の系統と配色を先頭に並べて渡します。先頭の系統または配色が無い場合や、参照が
+ * 宣言済みの primitive へ解決できない場合は例外を投げます。
  */
 export function generateTokensCss(primitives: TokenGroup, surfaces: readonly Surface[]): string {
   const primitivePaths = flattenTokens(primitives);

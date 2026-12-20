@@ -56,7 +56,7 @@ describe("RadioGroupNative", () => {
     expect(standard).not.toBeChecked();
   });
 
-  it("Story と同じラベルのクリックでも選択値を切り替える", async () => {
+  it("関連付けたラベルのクリックで選択値を切り替える", async () => {
     render(<LabelInteractionFixture />);
 
     await userEvent.click(screen.getByText("簡潔"));

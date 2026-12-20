@@ -37,7 +37,7 @@ In the SSR-first selection it is `◎`. It is a display-only Server Component th
 
 It owns neither fetching messages, their order, the decision of where to break groups, date formatting, nor sanitizing the body. The caller decides all of these, and this component receives already formatted content as children. To show sanitized Markdown / HTML in the body, use `Typeset` alongside it.
 
-`align` is only a visual distinction that swaps avatar and body left and right, and carries no semantics. Assistive technology does not read out the direction, so always indicate who is speaking as text in `MessageHeader`.
+`align` changes the placement of the avatar and body. Identify the sender in `MessageHeader` so the same information is available in text.
 
 When `align="end"`, `MessageContent` aligns only direct children that carry `data-slot` to the right edge. This rule does not apply when a bare element such as `p` is placed in the body, so the caller fits the width to the content and aligns it to the right edge. Storybook puts a local bubble component inside the story and shows the form including this specification.
 

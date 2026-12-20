@@ -1,20 +1,10 @@
 import type { Rule } from "eslint";
 
 /**
- * 太さの utility を直に書かせないルール。
+ * `src/components/README.md#font-weight` が定める太さの直接指定を検査する。
  *
- * 規約そのものは `src/components/README.md#font-weight` が持つ。
- *
- * 文字列リテラルだけを見る。式で組んだ class は見送る（`no-internal-anchor` と同じ線引き）。
- *
- * test と story は対象外。除外は `eslint.config.ts` の `ignores` が持ち、理由もそこにある。
- */
-
-/**
- * 直に書かせない utility。
- *
- * **`font-normal` は含めません。** あれは「強調しない」を明示する打ち消しで、400 はどの書体も
- * 持つため丸められません。禁じたいのは**太さを数値の段で直に指定すること**だけです。
+ * 文字列リテラルとテンプレートリテラルの静的な部分を読む。テストと Story の除外は
+ * `eslint.config.ts` が持つ。`font-normal` は強調を解除するため検査の対象外。
  */
 const RAW_WEIGHT = /\bfont-(thin|extralight|light|medium|semibold|bold|extrabold|black)\b/;
 

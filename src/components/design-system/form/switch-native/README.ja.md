@@ -36,7 +36,7 @@
 | --- | --- | --- |
 | 意味論 | `checkbox` / `switch` | `button` + `aria-pressed` |
 | 表すもの | 設定の入り / 切り（通知を受け取る、公開する） | 表示の適用状態（今この見え方になっている） |
-| 送信値 | **持つ**（form の値になる） | 持たない（操作ボタン） |
+| 送信値 | チェックボックスのフォーム値 | 送信に使う場合は呼び出し元が指定する |
 | 効き方 | 保存して永続する | その画面の見せ方を変える |
 | 例 | 通知の受け取り、公開 / 非公開 | 表示密度、折り返しの有無 |
 
@@ -46,7 +46,7 @@
 
 実体は `input type="checkbox"` で、`role="switch"` は与えていません。
 
-`switch` role は `aria-checked` を必須としますが、uncontrolled な native input ではユーザーの操作で React が再 render されないため同期できません。実状態と食い違う `aria-checked` は、checkbox として読み上げるより有害です。biome の `useAriaPropsForRole` もこの不足を検出します。
+チェック状態はネイティブのチェックボックスが提供します。ARIA in HTML は、チェックボックスに `role="switch"` を指定する場合もネイティブの状態を使い、入力に `aria-checked` を付けないよう定めています。このコンポーネントでは暗黙のチェックボックスロールを使います。[ARIA in HTML](https://www.w3.org/TR/html-aria/#el-input-checkbox)。
 
 支援技術へ「入り / 切り」として伝える必要がある場合は、状態と role を Radix が対応させる [`SwitchClient`](../switch-client/README.ja.md) を使います。このコンポーネントが提供するのは **switch の見た目と native form の値**であり、読み上げは checkbox です。
 

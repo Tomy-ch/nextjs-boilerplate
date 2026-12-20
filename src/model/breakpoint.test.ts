@@ -8,7 +8,7 @@ const NAMES: readonly BreakpointName[] = ["sm", "md", "lg", "xl", "2xl"];
 describe("mediaBelow", () => {
   // ----- 正常系 -----
   it("その段に達していない幅を表す", () => {
-    expect(mediaBelow("lg")).toBe("not all and (min-width: 64rem)");
+    expect(mediaBelow("lg")).toBe(`not all and (min-width: ${BREAKPOINT.lg})`);
   });
 
   it("段の幅は design token から引く", () => {

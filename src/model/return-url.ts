@@ -8,7 +8,7 @@ import * as z from "zod/mini";
  */
 const safeReturnUrlSchema = z.string().brand<"safeReturnUrl">();
 
-/** {@link toSafeReturnUrl} を通った復帰先。同一 origin の相対パスであることが保証される。 */
+/** {@link toSafeReturnUrl} が組み立てた復帰先。 */
 export type SafeReturnUrl = z.infer<typeof safeReturnUrlSchema>;
 
 /** 復帰先が無いときに送る先。 */
@@ -27,16 +27,9 @@ const PROBE_ORIGIN = "http://internal.invalid"; // DevSkim: ignore DS137138
  * 未認証で弾いた利用者を、認証後に戻す先を検証する。
  *
  * @remarks
- * 受け取った値をそのままリダイレクト先にすると、攻撃者の用意した URL へ自サイトの導線で送れて
- * しまいます（open redirect）。同一 origin の相対パスだけを通し、それ以外は既定の行き先へ倒します。
- *
- * **判定は文字列の見た目ではなく、URL パーサに解かせた結果で行います。** 文字列を先頭から検査する
- * 書き方は、パーサ側の正規化を再現できません。たとえば `/\t/evil.com` はタブが解析時に除去されて
- * `//evil.com`（protocol-relative URL）になり、「2 文字目が `/` か」という検査を素通りします。
- * 実際にリダイレクトへ渡るのは解決後の形なので、検査もその形に対して行う必要があります。
- *
- * 先頭が `/` であることも併せて要求します。origin の一致だけを見ると `reports/1` のような
- * 相対パスも通り、呼び出し側がどこを基準に解決するかで行き先が変わります。
+ * 復帰先はルートから始まるパスとして受け取ります。URL パーサで解決した origin を確認し、
+ * 条件を満たす場合はパス、クエリ、フラグメントを返します。復帰先の規則は
+ * `docs/design/auth.md` を参照してください。
  *
  * @param candidate - クエリや form から受け取った復帰先候補。文字列でない値もここへ届く
  * @returns 安全と判定した、解決済みの相対パス。判定に落ちたときは `/`
@@ -56,8 +49,6 @@ function resolveReturnUrl(candidate: unknown): string {
     return FALLBACK_RETURN_URL;
   }
 
-  // 先頭が `/` である相対参照は、基準 URL が妥当なら解析に失敗しない。ここを try で囲むと、
-  // 到達できない分岐が残る。
   const resolved = new URL(candidate, PROBE_ORIGIN);
 
   if (resolved.origin !== PROBE_ORIGIN) {

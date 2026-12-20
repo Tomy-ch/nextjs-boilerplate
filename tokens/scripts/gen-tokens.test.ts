@@ -167,7 +167,7 @@ describe("generateTokensCss", () => {
     expect(css).toContain('@media screen {\n  :root[data-theme="dark"] {\n    color-scheme: dark;');
   });
 
-  it("既定以外の配色を screen に限定し、印刷は既定の配色にする", () => {
+  it("既定以外の配色の media query を screen に限定する", () => {
     const css = generateTokensCss(primitives, surfaces);
 
     expect(css).not.toMatch(/@media \(prefers-color-scheme/);
@@ -205,7 +205,7 @@ describe("generateTokensCss", () => {
     for (const block of schemeBlocks) expect(block).toMatch(/^\s*color-scheme:/m);
   });
 
-  it("既定の系統を先に出し、あとに来る系統が同じ木で勝つようにする", () => {
+  it(":root の既定の系統を admin のセレクターより前に出す", () => {
     const css = generateTokensCss(primitives, surfaces);
 
     expect(css.indexOf(":root {")).toBeLessThan(css.indexOf('[data-surface="admin"]'));
@@ -238,7 +238,7 @@ describe("generateTokensCss", () => {
 
 describe("generateOrCheckTokens", () => {
   // ----- 正常系 -----
-  it("生成では出力先を作ってから CSS と breakpoint を書き出す", async () => {
+  it("生成では出力先を 3 つ作り、CSS と定数 2 種類を書き出す", async () => {
     await generateOrCheckTokens(false);
 
     expect(mkdir).toHaveBeenCalledTimes(3);

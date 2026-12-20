@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
  *
  * @remarks
  * `--version` が非ゼロで終わる状態（初回セットアップ待ちなど）を「居ない」とは扱いません。
- * シェルの `command -v` と挙動を揃え、`ENOENT` のときだけ false を返します。居るのに
+ * `--version` を起動し、実行時のエラーコードが `ENOENT` のときだけ false を返します。居るのに
  * 「居ない」と答えると、導入済みの環境で毎回セットアップ手順を促すことになります。
  *
  * @param command - 確かめるコマンド名

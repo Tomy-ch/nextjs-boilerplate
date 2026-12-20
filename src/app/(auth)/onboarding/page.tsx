@@ -23,8 +23,8 @@ export const metadata: Metadata = {
  * 登録の中身。
  *
  * @remarks
- * 判定を穴の内側へ置いても、登録済みの主体を送り返す働きは変わりません。転送は描画の途中でも
- * 効き、殻を先に配ったぶんだけ早く判定へ入ります。
+ * 登録状態の判定を `Suspense` の内側に置きます。判定中は画面の外枠と待機表示を出し、
+ * 登録済みの主体はフォームを描く前に戻り先へ転送します。
  */
 async function OnboardingContent({
   searchParams,

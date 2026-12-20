@@ -97,7 +97,7 @@ describe("Carousel", () => {
     expect(slide).toHaveAttribute("data-slot", "carousel-item");
   });
 
-  it("送り領域は keyboard で到達でき、スクロールを親へ連鎖させない", () => {
+  it("送り領域に tabindex と横スクロールの連鎖を抑える class を付ける", () => {
     const { container } = render(<SlidesFixture />);
 
     const content = container.querySelector('[data-slot="carousel-content"]');
@@ -162,7 +162,7 @@ describe("Carousel", () => {
     expect(target).toHaveAccessibleName(`3 / ${SLIDES.length}`);
   });
 
-  it("端の送りは記号だけを描き、名前を aria-label で持つ", () => {
+  it("端の送りを前へ・次へという名前のリンクで表示する", () => {
     render(<StepFixture />);
 
     expect(screen.getAllByRole("link", { name: "前へ" })).toHaveLength(SLIDES.length - 1);

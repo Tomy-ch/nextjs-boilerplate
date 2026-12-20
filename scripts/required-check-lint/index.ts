@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// 必須ステータスチェックに登録した context が、すべての PR で実際に報告されるかを検査する
+// 必須ステータスチェックの context を報告できるワークフロー定義かを検査する
 // CLI 入口。なぜ報告されないと困るのか、何を落とすのかは required-checks.ts が持つ。
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -15,7 +15,7 @@ import {
 
 const SETTINGS_FILE = ".github/settings/branch-protection.json";
 
-/** ruleset と全 workflow を読み、必須 context が報告され続けるかを検査して報告する。 */
+/** ruleset とワークフローの宣言を突き合わせ、必須 context の報告条件を検査する。 */
 function main(): void {
   const root = process.cwd();
 

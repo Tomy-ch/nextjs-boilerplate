@@ -2,7 +2,7 @@
  * IdP を通さずに session を発行する画面。
  *
  * @remarks
- * 開発と CI でだけ開きます（[機能要件](../../../docs/spec/route/dev/session/page.function.md)）。
+ * 開発用アクセスを許可した環境で開きます（[機能要件](../../../docs/spec/route/dev/session/page.function.md)）。
  */
 export const DEV_SESSION_PATH = "/dev/session";
 

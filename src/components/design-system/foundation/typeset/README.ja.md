@@ -14,7 +14,7 @@ sanitizer 済みの Markdown / HTML を一定の組版 rhythm で表示します
 | --- | --- |
 | `.typeset` | HTML 要素へ共通の組版 rhythm を適用する起点です。 |
 | `.typeset-<preset>` | font、size、leading、flow を文脈ごとに上書きする preset です。 |
-| `.not-typeset` / `[data-not-typeset]` | 配下を Typeset の適用対象から外す escape hatch です。 |
+| `.not-typeset` / `[data-not-typeset]` | 指定した要素とその配下を Typeset の要素セレクタの適用範囲から外します。 |
 | `.typeset-scroll` | 横に収まらない table などを横スクロール可能にする wrapper です。 |
 
 `typeset.css` がこれらを定義する CSS foundation で、Story は `Foundation/Typeset` に置きます。

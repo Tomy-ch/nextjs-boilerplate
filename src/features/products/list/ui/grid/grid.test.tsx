@@ -51,7 +51,7 @@ describe("ProductGrid", () => {
     expect(screen.getByRole("list", { name: "商品の一覧" })).toBeVisible();
   });
 
-  it("並べた商品それぞれが詳細を指す", () => {
+  it("商品 2 へのリンクがその商品詳細を指す", () => {
     render(<ProductGrid items={ITEMS} />);
 
     expect(screen.getByRole("link", { name: "商品2" })).toHaveAttribute(

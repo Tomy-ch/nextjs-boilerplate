@@ -76,9 +76,9 @@ export function reportClientError(
  * 報告を中継へ渡す。
  *
  * @remarks
- * **`sendBeacon` を先に試します。** Web Vitals の多くは画面を離れる直前に確定するため、通常の
- * 取得では遷移で打ち切られます。`sendBeacon` は離脱後もブラウザが送り切ります。使えない実行では
- * `keepalive` を付けた取得へ落とします。
+ * **`sendBeacon` を先に試します。** ページを離れるときにも送信できるようにし、キューに入った
+ * 時点で呼び出しを終えます。ブラウザが受け付けない場合は `keepalive` を付けた `fetch` を試します。
+ * 到達の確認は行いません（[Beacon 仕様](https://www.w3.org/TR/beacon/#sendbeacon-method)）。
  *
  * 失敗は握り潰します。記録できないことで、記録の対象になった操作まで失敗させないためです。
  *

@@ -80,7 +80,7 @@ export function priceChangedNames(cart: Cart): readonly string[] {
  *
  * @remarks
  * 承知は**その明細を今の数量で設定し直す**ことでバックエンドへ伝わります
- * （[機能要件](../../../docs/spec/route/shop/checkout/page.function.md#submitting-the-order)）。
+ * （[機能要件](../../../docs/spec/route/shop/checkout/page.function.md#line-items-included-in-the-purchase)）。
  *
  * @param cart - 対象のカート。
  * @returns 値が変わったことを承知した明細。

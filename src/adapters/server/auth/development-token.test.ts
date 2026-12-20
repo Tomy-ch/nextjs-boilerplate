@@ -27,7 +27,7 @@ function respond(body: unknown, status = 200): Response {
   });
 }
 
-/** Discovery と token endpoint の 2 回の要求に、順に応答を割り当てる。 */
+/** Discovery には固定の応答を返し、token endpoint の応答はテストから受け取る。 */
 function stubFetch(tokenResponse: Response): ReturnType<typeof vi.fn<typeof fetch>> {
   const fetchImpl = vi.fn<typeof fetch>(async (input) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;

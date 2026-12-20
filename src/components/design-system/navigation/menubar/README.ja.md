@@ -15,7 +15,7 @@
 | `Menubar` | 横一列の menu 群をまとめる client-side root です。左右キーによる移動と、開いている menu の切り替えを管理します。 |
 | `MenubarMenu` | trigger と内容の対を、menubar の中の一つの menu として束ねます。`value` で識別します。 |
 | `MenubarTrigger` | 常に見えている menu の trigger です。`aria-haspopup` と `aria-expanded` を持ちます。 |
-| `MenubarContent` | Portal へ表示する menu 本体です。デフォルトでは trigger の左端へ寄せて開きます。 |
+| `MenubarContent` | Portal へ表示する menu 本体です。デフォルトでは trigger の始端へ寄せて開きます（`align="start"`）。 |
 | `MenubarPortal` | レンダリング先の Portal です。`MenubarContent` が内部で使います。 |
 | `MenubarItem` | 選択すると menu を閉じて操作を実行する項目です。`variant` で破壊的操作を区別します。 |
 | `MenubarCheckboxItem` | 選択状態を切り替える項目です。 |
@@ -72,6 +72,4 @@ Storybook は複数 menu を並べた基本構成と `disabled` な trigger、`d
 
 a11y 自動検査では `region`（すべてのページ内容が landmark に含まれること）を対象から外しています。Radix が menu を `document.body` 直下の Portal へレンダリングするため landmark の外に出ますが、これは Portal を使う UI に共通する制約であり、`region` は axe の `best-practice` タグでリポジトリの目標水準（WCAG 2.x AA）の対象外です。
 
-jsdom には Radix が位置計算に使う `ResizeObserver` と `scrollIntoView` が無いため、テスト側で stub しています。実装からその依存を取り除く方向では対処しません。
-
-枠外の操作で閉じることはテストに含めていません。jsdom が `PointerEvent` を実装しておらず Radix の検出機構を再現できないためで、Storybook で実ブラウザー確認します。
+テストでは Radix が使う `ResizeObserver` と `scrollIntoView` を stub します。外側を押して閉じる操作は、実ブラウザーで Storybook を開いて確認します。

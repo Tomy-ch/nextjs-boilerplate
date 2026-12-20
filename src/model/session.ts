@@ -21,8 +21,8 @@ export type Session = {
  * 役割の集合。
  *
  * @remarks
- * ここが敷くのは「特権を持つ側」と「持たない側」の 2 つだけです。実際の役割体系は
- * バックエンドと IdP が所有するため、この集合は自分の体系へ置き換えます。
+ * テンプレートの既定は管理者と一般ユーザーです。実際の役割体系はバックエンドが所有するため、
+ * 採用時はバックエンドの契約に合わせます（[ADR 0045](../../docs/adr/0045-auth-frontend-seam.md)）。
  */
 export const SESSION_ROLE: Readonly<{ admin: "admin"; user: "user" }> = {
   admin: "admin",

@@ -78,7 +78,7 @@ describe("NotificationTrigger", () => {
 });
 
 describe("NotificationPanel", () => {
-  it("未読の件数を開いている間だけ伝える", () => {
+  it("パネル内の未読件数を aria-live で伝える", () => {
     const { container } = render(<PanelFixture />);
 
     const count = container.querySelector("[data-slot='notification-count']");

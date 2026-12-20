@@ -12,7 +12,7 @@ export type InputProps = ComponentProps<"input">;
  * `<form action>` と組み合わせる場合は、送信する値を識別するため `name` を指定する。
  *
  * 入力項目の意味を利用者へ伝える `label`、説明文、検証エラーはこの部品の責務ではない。
- * form を構成するときは、後で追加する `Label` / `Field` か、同等の native 要素で補う。
+ * form を構成するときは、`Label` / `Field` か、同等の native 要素で補う。
  * `aria-invalid` を `true` にすると、入力内容が不正であることを視覚的にも表す。
  *
  * この部品は state や browser API を持たないため、Server Component と Client Component の

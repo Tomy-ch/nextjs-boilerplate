@@ -160,7 +160,7 @@ describe("Drawer", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("DrawerPortal と DrawerOverlay を直接指定して描画先と背面を差し替えられる", () => {
+  it("DrawerPortal と DrawerOverlay を明示した構成でも dialog を表示する", () => {
     render(
       <Drawer defaultOpen>
         <DrawerTrigger>開く</DrawerTrigger>

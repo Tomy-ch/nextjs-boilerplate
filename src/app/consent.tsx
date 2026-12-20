@@ -27,7 +27,7 @@ const POLICY_HREF = "/privacy";
  * 描画しないので、DOM にも要素が現れません。属性で無効にする形にすると、要素が存在する時点で取得が
  * 始まる資材を止められません。
  *
- * **何を裏へ置き、何を置かないかは器が決めます** —— 本体は何も繋がず、運用テレメトリも通しません
+ * root layout は `Analytics` を `children` に渡し、運用テレメトリはこの部品の外に置きます
  * （`docs/spec/route/layout.function.md#load-nothing-without-consent`）。
  */
 export function Consent({ children }: Readonly<{ children?: ReactNode }>) {

@@ -66,7 +66,7 @@ describe("DeliveryListCard", () => {
     expect(submittedCodes(0)).toEqual([SHIPPED_PURCHASES[1]?.code]);
   });
 
-  it("通ったら、どの注文を確認したのかを述べる", async () => {
+  it("成立すると配達確認の見出しを出す", async () => {
     render(<DeliveryListCard deliverAction={deliverAction} purchases={SHIPPED_PURCHASES} />);
 
     await userEvent.click(deliverActionAt(0));

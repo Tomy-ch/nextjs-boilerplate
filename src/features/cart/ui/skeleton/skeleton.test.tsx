@@ -7,13 +7,13 @@ import { axe } from "vitest-axe";
 import { CartSkeleton } from "./skeleton";
 
 describe("CartSkeleton", () => {
-  it("実際に並ぶ明細と同じ数の枠を出す", () => {
+  it("明細の枠を 3 件出す", () => {
     render(<CartSkeleton />);
 
     expect(screen.getAllByRole("listitem", { hidden: true })).toHaveLength(3);
   });
 
-  it("1 画面ぶんの高さを確保し、中身が届いても footer を動かさない", () => {
+  it("表示領域 1 画面分の最小高さを指定する", () => {
     const { container } = render(<CartSkeleton />);
 
     expect(container.firstChild).toHaveClass("min-h-svh");

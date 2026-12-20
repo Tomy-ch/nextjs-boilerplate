@@ -44,7 +44,7 @@ describe("ScrollArea", () => {
     expect(screen.getByRole("region")).toHaveAttribute("tabindex", "-1");
   });
 
-  it("既定では縦方向だけスクロールする", () => {
+  it("既定では縦スクロールの class を付ける", () => {
     render(<ScrollArea aria-label="明細">内容</ScrollArea>);
 
     expect(screen.getByRole("region")).toHaveClass("overflow-y-auto");
@@ -68,7 +68,7 @@ describe("ScrollArea", () => {
     expect(screen.getByRole("region")).toHaveClass("overflow-auto");
   });
 
-  it("スクロールを親へ連鎖させない", () => {
+  it("スクロールの連鎖を抑える class を付ける", () => {
     render(<ScrollArea aria-label="明細">内容</ScrollArea>);
 
     expect(screen.getByRole("region")).toHaveClass("overscroll-contain");

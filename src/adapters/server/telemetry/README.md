@@ -4,7 +4,7 @@ test-requirement: unit
 
 # telemetry
 
-The receiving side that validates signals relayed from the browser and puts them onto signals.
+Validates the reports relayed from the browser and records the corresponding telemetry.
 
 **This directory does not declare the import ceiling.** Boundaries are declared at an element's root, and the root of the element containing this directory is [`adapters/`](../../README.md) ([0008](../../../../docs/adr/0008-frontend-responsibility.md)).
 

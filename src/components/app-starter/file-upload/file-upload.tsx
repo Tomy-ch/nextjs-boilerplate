@@ -40,8 +40,8 @@ export type FileUploadProps = Omit<ComponentProps<"input">, "onSelect" | "type" 
    */
   triggerLabel?: string;
   /**
-   * 選択された内容を伝える。受け付けたものだけが渡り、全件が弾かれたときや選択が取り消されたときは
-   * 空配列で呼ぶ。
+   * 選択された内容を伝える。受け付けたものだけを渡す。入力の変更や drop を処理した結果、
+   * 受け付けたファイルがなければ空配列で呼ぶ。
    */
   onSelect?: (files: File[]) => void;
   /**
@@ -121,10 +121,8 @@ function rejectionOf(
  * 送信前に形式と大きさを確かめ、受け付けた分だけを `onSelect` へ、弾いた分を理由つきで
  * `onReject` へ渡す。選択の保持と検証のために hydration が必要な client island である。
  *
- * **drop は加速手段であり、唯一の経路にしない。** ドラッグは pointer を持つ環境でしか使えず、
- * touch にも keyboard にも効かない。領域全体が `input` の `label` なので、どこを押しても選択
- * ダイアログが開き、`input` 自体は tab で到達して Enter で開ける。WCAG 2.5.7 が求めるドラッグ
- * 操作の代替はこれで満たす。
+ * **ドラッグせずにファイルを選べる。** 領域全体を入力のラベルにして押せるようにし、
+ * キーボードでは Tab キーでファイル入力へ移動して選択ダイアログを開ける。
  *
  * 領域の文言は `input` のアクセシブルな名前にも加わる。`Field` の `FieldLabel` と併せると名前が
  * 連なるため、`prompt` と `triggerLabel` は短い語にする。
@@ -141,7 +139,7 @@ function rejectionOf(
  * それ以上の組み立ては上位の composition が担う。
  *
  * `accept` と `multiple` は native の属性としてそのまま働き、検証にも使われる。
- * 落としたファイルも native form の送信にそのまま載る。
+ * drop で受け付けたファイルは `input.files` へ書き戻すので、native form でも送信できる。
  * `multiple` を指定しない場合、複数を落としても先頭の 1 件だけを受け付ける。
  *
  * native の下地は `Field` と `Input type="file"` の組み合わせで、Server Action による検証だけで

@@ -16,9 +16,7 @@ export type MarksReader = {
  * `git worktree list --porcelain` の出力から作業ツリーのパスを取り出す。
  *
  * @remarks
- * **形が崩れた出力を 0 件へ縮退させません。**`worktree ` で始まる行だけを読み、他の行は
- * 無視します。git の出力は版によって行が増えるので、知らない行で落ちると
- * **git が新しいだけで窓を 1 つも数えなくなります**。
+ * git が属性行を追加しても読めるように、`worktree ` で始まる行から空でないパスだけを取り出します。
  *
  * @param stdout - `git worktree list --porcelain` の出力
  * @returns 作業ツリーのパス

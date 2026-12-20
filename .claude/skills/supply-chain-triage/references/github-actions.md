@@ -48,9 +48,8 @@ gh api repos/<owner>/<repo>/compare/<baseline-sha>...<candidate-sha> --jq '.file
 **A `dist/` change with no corresponding `src/` change is the single strongest signal in this
 ecosystem.** Score it `3` and say so.
 
-Also read `action.yml` in the diff: a composite action gaining a `run:` step, or a change of `runs.main`, <!-- skill-lint-ignore -->
-is code that executes with the job's credentials. (That file belongs to the upstream Action, not to this
-repository, so it will never exist here; the suppression goes when this repo publishes an Action of its own.)
+Read the candidate Action's metadata in its upstream repository. A new `run:` step in a composite Action
+or a change to `runs.main` changes the code that runs with the job's credentials.
 
 ## Axis S — surface
 
@@ -63,5 +62,5 @@ network call in a composite action's `run:` block belongs here as well as in D.
 
 ## Exposure
 
-Always the highest band: an Action executes in CI with the job's credentials **before this
-repository's own code runs**. Say so on the exposure line.
+Report the highest exposure band for an Action that runs in CI. Identify the job and the credentials and permissions
+available to the Action's step.

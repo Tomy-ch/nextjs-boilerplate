@@ -162,7 +162,7 @@ describe("Stepper", () => {
     expect(screen.queryByText("完了")).not.toBeInTheDocument();
   });
 
-  it("段階の遷移や操作を持たず、渡された state をそのまま描く", () => {
+  it("段階の表示にボタンやリンクを追加しない", () => {
     render(<Fixture />);
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
