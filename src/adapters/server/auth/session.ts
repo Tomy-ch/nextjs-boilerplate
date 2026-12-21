@@ -20,11 +20,11 @@ import {
 import type { AuthorizationRecord, AuthorizationTransaction } from "./session-resolver";
 import {
   advanceSessionBinding,
-  beginBrowserAttempt,
+  beginBrowserAttempt, // sample:line
   createBrowserAttempt,
-  currentSessionBinding,
+  currentSessionBinding, // sample:line
   readBrowserAttempt,
-  resetBrowserAttempt,
+  resetBrowserAttempt, // sample:line
   type SessionBinding,
 } from "./sign-in-attempt";
 
@@ -128,9 +128,11 @@ export async function activateRegistrationSession(attempt: string, role: Session
   }
   const { userId, expiresAt, returnUrl } = record.session;
   const promoted = { ...record, session: { userId, expiresAt, role } };
+  // sample:begin
   if (record.binding !== undefined) {
     return (await storeBoundSession(promoted, record.binding, "pending")) ? returnUrl : null;
   }
+  // sample:end
   const sealed = await getSessionResolver().seal(promoted);
   const store = await cookies();
   if (store.get(REGISTRATION_COOKIE_NAME)?.value !== record.registrationReference) return null;
@@ -152,7 +154,7 @@ export async function activateRegistrationSession(attempt: string, role: Session
  */
 export async function storeSession(record: AuthorizationRecord): Promise<void> {
   if (
-    ownedSignInEnabled() ||
+    ownedSignInEnabled() || // sample:line
     record.binding !== undefined ||
     record.source === "owned" ||
     record.registrationReference !== undefined
@@ -207,10 +209,14 @@ export async function clearSession(): Promise<void> {
  * @throws IdP を引けず送り先を組み立てられなかったとき
  */
 export async function signOut(expectedGeneration?: string): Promise<string | null> {
-  const expected = expectedGeneration ?? (await browserAttemptContext())?.generation;
+  const expected = expectedGeneration ?? (await browserAttemptContext())?.generation; // sample:line
   const record = await currentRecord(await readSessionRecord());
 
+  // sample:replace-begin
   if (!(await discardBrowserSession(expected))) return null;
+  // sample:replace-with
+  // = await discardBrowserSession(expectedGeneration);
+  // sample:replace-end
 
   if (record === null) {
     return null;
@@ -237,6 +243,7 @@ export async function storeTransaction(transaction: AuthorizationTransaction): P
   });
 }
 
+// sample:replace-begin
 /**
  * 認可要求の一時状態を取り出し、同時に破棄する。
  *
@@ -248,13 +255,26 @@ export async function storeTransaction(transaction: AuthorizationTransaction): P
  * @returns 無い、または解釈できなければ null
  */
 export async function takeTransaction(state?: string): Promise<AuthorizationTransaction | null> {
+  // sample:replace-with
+  // = /**
+  // =  * 認可要求の一時状態を取り出し、同時に破棄する。
+  // =  * @param _state - この構成では使わない認可応答の state
+  // =  * @returns 無い、または解釈できなければ null
+  // =  */
+  // = export async function takeTransaction(_state?: string): Promise<AuthorizationTransaction | null> {
+  // sample:replace-end
   const store = await cookies();
   const sealed = store.get(TRANSACTION_COOKIE_NAME)?.value;
 
+  // sample:replace-begin
   if (!ownedSignInEnabled()) store.delete(TRANSACTION_COOKIE_NAME);
+  // sample:replace-with
+  // = store.delete(TRANSACTION_COOKIE_NAME);
+  // sample:replace-end
   if (sealed === undefined) return null;
 
   const transaction = await getSessionResolver().restoreTransaction(sealed);
+  // sample:replace-begin
   if (!ownedSignInEnabled()) return transaction?.binding === undefined ? transaction : null;
   const binding = transaction?.binding;
   if (
@@ -267,6 +287,9 @@ export async function takeTransaction(state?: string): Promise<AuthorizationTran
     return null;
   store.delete(TRANSACTION_COOKIE_NAME);
   return transaction;
+  // sample:replace-with
+  // = return transaction?.binding === undefined ? transaction : null;
+  // sample:replace-end
 }
 /**
  * ローカルに所有ログインの接続設定が揃っているか調べる。
@@ -312,7 +335,11 @@ export async function readBrowserCookie(): Promise<string | undefined> {
  * @returns 有効な試行情報。継続値は含めない
  */
 export async function browserAttemptContext() {
+  // sample:replace-begin
   return ownedSignInEnabled() ? readBrowserAttempt(await readBrowserCookie()) : null;
+  // sample:replace-with
+  // = return null;
+  // sample:replace-end
 }
 /**
  * ブラウザに有効な試行参照がなければ発行する。
@@ -334,6 +361,7 @@ export async function prepareBrowserAttempt(): Promise<string | null> {
  * @returns ローカル世代管理時の試行。従来モードでは undefined
  */
 export async function beginDevelopmentSession(): Promise<SessionBinding | undefined> {
+  // sample:replace-begin
   if (!ownedSignInEnabled()) return undefined;
   const browser = await prepareBrowserAttempt();
   const attempt = browser === null ? null : readBrowserAttempt(browser);
@@ -345,6 +373,9 @@ export async function beginDevelopmentSession(): Promise<SessionBinding | undefi
   const binding = beginBrowserAttempt(browser, "running");
   if (binding === null) throw new Error("開発用の認証試行を開始できませんでした");
   return binding;
+  // sample:replace-with
+  // = return undefined;
+  // sample:replace-end
 }
 /**
  * 復元済みのセッションが現在も認可に使えるか確かめる。
@@ -356,18 +387,20 @@ async function currentRecord(
 ): Promise<AuthorizationRecord | null> {
   if (record === null) return null;
   const binding = record.binding;
-  if (!ownedSignInEnabled()) {
-    if (binding !== undefined || record.source === "owned") return null;
-    const reference = record.registrationReference;
-    if (reference === undefined) return record.session.role === null ? null : record;
-    return reference === (await cookies()).get(REGISTRATION_COOKIE_NAME)?.value ? record : null;
+  // sample:begin
+  if (ownedSignInEnabled()) {
+    const stage = record.session.role === null ? "pending" : "active";
+    return binding !== undefined &&
+      binding.browser === (await readBrowserCookie()) &&
+      currentSessionBinding(binding, stage)
+      ? record
+      : null;
   }
-  const stage = record.session.role === null ? "pending" : "active";
-  return binding !== undefined &&
-    binding.browser === (await readBrowserCookie()) &&
-    currentSessionBinding(binding, stage)
-    ? record
-    : null;
+  // sample:end
+  if (binding !== undefined || record.source === "owned") return null;
+  const reference = record.registrationReference;
+  if (reference === undefined) return record.session.role === null ? null : record;
+  return reference === (await cookies()).get(REGISTRATION_COOKIE_NAME)?.value ? record : null;
 }
 /**
  * 現在の試行を確定し、対応するセッション Cookie を発行する。
@@ -399,13 +432,23 @@ export async function storeBoundSession(
   store.set(SESSION_COOKIE_NAME, sealed, { ...baseCookieOptions(), maxAge });
   return true;
 }
+// sample:replace-begin
 /**
  * 指定された世代の認証試行と Cookie を破棄する。
  * @param expectedGeneration - 遅延した処理から破棄を許す世代
  * @returns 現在の認証状態を破棄できた場合は true
  */
 export async function discardBrowserSession(expectedGeneration?: string) {
+  // sample:replace-with
+  // = /**
+  // =  * セッションと登録継続用の Cookie を破棄する。
+  // =  * @param _expectedGeneration - この構成では使わない試行世代
+  // =  * @returns Cookie の破棄を完了したら true
+  // =  */
+  // = export async function discardBrowserSession(_expectedGeneration?: string) {
+  // sample:replace-end
   const store = await cookies();
+  // sample:begin
   const browser = store.get(BROWSER_ATTEMPT_COOKIE_NAME)?.value;
   if (
     ownedSignInEnabled() &&
@@ -414,8 +457,9 @@ export async function discardBrowserSession(expectedGeneration?: string) {
     !resetBrowserAttempt(browser, expectedGeneration)
   )
     return false;
+  // sample:end
   store.delete(SESSION_COOKIE_NAME);
   store.delete(REGISTRATION_COOKIE_NAME);
-  if (ownedSignInEnabled()) store.delete(TRANSACTION_COOKIE_NAME);
+  if (ownedSignInEnabled()) store.delete(TRANSACTION_COOKIE_NAME); // sample:line
   return true;
 }

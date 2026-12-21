@@ -81,10 +81,11 @@ export function createDevelopmentSessionResolver(
         });
       }
 
+      // sample:replace-begin
       const record = toDevelopmentSessionRecord(
         authorization.spec,
-        state, // sample:line
-        transaction.hasReturnUrl === false ? "/mypage" : transaction.returnUrl, // sample:line
+        state,
+        transaction.hasReturnUrl === false ? "/mypage" : transaction.returnUrl,
       );
       if (record.session.role !== null || deps.resolveRegistration === undefined) {
         return record;
@@ -96,6 +97,9 @@ export function createDevelopmentSessionResolver(
       const returnUrl =
         registration === "registered" ? transaction.returnUrl : record.session.returnUrl;
       return { ...record, session: { ...record.session, registration, returnUrl } };
+      // sample:replace-with
+      // = return toDevelopmentSessionRecord(authorization.spec);
+      // sample:replace-end
     },
 
     seal: sealing.seal,

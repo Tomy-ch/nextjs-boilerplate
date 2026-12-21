@@ -266,10 +266,14 @@ export function createDefaultSessionResolver(deps: DefaultSessionResolverDeps): 
         if (registration === "unavailable") {
           throw createAppError(ErrorKind.PERMISSION_DENIED);
         }
+        // sample:replace-begin
         const returnUrl =
           registration === "eligible" && transaction.hasReturnUrl === false
             ? "/mypage"
             : transaction.returnUrl;
+        // sample:replace-with
+        // = const returnUrl = transaction.returnUrl;
+        // sample:replace-end
         return {
           ...credentials,
           session: { ...identity, role: null, registration, attempt: transaction.state, returnUrl },

@@ -131,6 +131,9 @@ describe("proxy", () => {
     expect((await proxy(headRequest("/login"))).headers.get("location")).toBeNull();
   });
 
+  // sample:end
+
+  // sample:replace-begin
   it("登録用セッションは登録画面へ進め、他の保護画面からは登録画面へ戻す", async () => {
     readOptimisticSession.mockResolvedValue({ ...session, role: null });
     expect((await proxy(request("/onboarding", "pending"))).headers.get("location")).toBeNull();
@@ -138,7 +141,13 @@ describe("proxy", () => {
       "http://localhost:3000/onboarding",
     );
   });
-  // sample:end
+  // sample:replace-with
+  // = it("登録用セッションでは保護画面からログインへ戻す", async () => {
+  // =   readOptimisticSession.mockResolvedValue({ ...session, role: null });
+  // =   const response = await proxy(request("/account", "pending"));
+  // =   expect(response.headers.get("location")).toBe("http://localhost:3000/login");
+  // = });
+  // sample:replace-end
 
   it("保護されていないパスは素通しする", async () => {
     const response = await proxy(request("/help"));

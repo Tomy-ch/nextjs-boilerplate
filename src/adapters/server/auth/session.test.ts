@@ -93,9 +93,8 @@ function prepareRegistration() {
   resolver.seal.mockResolvedValue("active-cookie");
 }
 
-// sample:begin
 function beginLocal(stage: "running" | "federation" = "running") {
-  localSignIn.mockReturnValue({});
+  localSignIn.mockReturnValue({}); // sample:line
   const browser = attempts.createBrowserAttempt();
   if (browser === null) throw new Error("参照を作成できませんでした");
   const binding = attempts.beginBrowserAttempt(browser, stage);
@@ -105,7 +104,7 @@ function beginLocal(stage: "running" | "federation" = "running") {
   }));
   return binding;
 }
-// sample:end
+
 describe("verifySession", () => {
   // ----- 正常系 -----
   it("cookie から復元した身元を返す", async () => {
@@ -655,7 +654,6 @@ describe("storeBoundSession", () => {
     ).toBe(false);
     expect(cookieStore.set).not.toHaveBeenCalled();
   });
-  // sample:begin
   it("登録を待つ身元を現在の世代に関連付けて保存する", async () => {
     const binding = beginLocal();
     resolver.seal.mockResolvedValue("pending-cookie");
@@ -669,7 +667,18 @@ describe("storeBoundSession", () => {
     );
     expect(attempts.currentSessionBinding(binding, "pending")).toBe(true);
   });
-  // sample:end
+
+  it("通常の身元を現在の世代に関連付け、終了した世代からの保存は拒む", async () => {
+    const binding = beginLocal();
+    resolver.seal.mockResolvedValue("session-cookie");
+
+    await expect(storeBoundSession(record, binding, "running")).resolves.toBe(true);
+    expect(attempts.currentSessionBinding(binding, "active")).toBe(true);
+    expect(cookieStore.set).toHaveBeenCalledOnce();
+
+    await expect(storeBoundSession(record, binding, "running")).resolves.toBe(false);
+    expect(cookieStore.set).toHaveBeenCalledOnce();
+  });
 });
 
 describe("discardBrowserSession", () => {

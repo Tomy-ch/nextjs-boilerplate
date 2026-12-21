@@ -270,7 +270,6 @@ describe("createDefaultSessionResolver", () => {
     expect(record.session.userId).toBe("user-1");
   });
 
-  // sample:begin
   it.each(["eligible", "registered"] as const)(
     "登録照会が %s ならロール付与を保留する",
     async (status) => {
@@ -295,6 +294,7 @@ describe("createDefaultSessionResolver", () => {
     },
   );
 
+  // sample:begin
   it("復帰先の指定がなく登録可能なら登録後の復帰先をマイページにする", async () => {
     const { resolver, transaction } = await startSignIn({
       resolveRegistration: async () => "eligible",
@@ -310,6 +310,8 @@ describe("createDefaultSessionResolver", () => {
       returnUrl: "/mypage",
     });
   });
+
+  // sample:end
 
   it("登録照会で利用不可の主体にはロールも登録継続も付与しない", async () => {
     const resolveRole = vi.fn(async () => SESSION_ROLE.admin);
@@ -359,7 +361,6 @@ describe("createDefaultSessionResolver", () => {
     await expect(resolver.endSession(restored)).resolves.toBeNull();
     expect(fetchImpl).not.toHaveBeenCalled();
   });
-  // sample:end
 
   it("連携ログインの発行元と世代を復元し、従来の登録参照との併用を拒む", async () => {
     const resolver = createResolver(vi.fn<typeof fetch>());
