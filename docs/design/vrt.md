@@ -137,6 +137,12 @@ and approval would wait for the retake while the retake waits for approval. **Wh
 Summing attempts would leave a check that flaked once failing for as long as that commit lives,
 and even rerunning it to green would not allow a retake.
 
+When a protected base advances, CI can merge it into an open, non-draft same-repository work branch if a three-way merge
+finds only a gitlink conflict at `baseline/images` and the PR also changes other files. It uses the base gitlink as the input for
+both comparisons. Additional conflicts and pointer-only PRs go through the ordinary review process.
+If the comparison fails on that exact merge commit from the baseline App, the regular report-scoped retake runs.
+Keeping the authorization on the merge commit prevents a green comparison from authorizing a retake on a later revision.
+
 **A retake is not an approval.** `baseline-retake` only makes the pixels viewable; acceptance of the look is
 expressed by `baseline-approve`. On PRs where baseline images move, `baseline-approval` makes this required. The unit of approval is taken
 as a label rather than a PR review because the subject of the judgment is the baseline images, not the whole PR; the property that **it works even in a single-person

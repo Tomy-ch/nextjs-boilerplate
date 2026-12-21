@@ -130,6 +130,9 @@ jobs:
           GH_TOKEN: ${{ steps.api-token.outputs.token || secrets.GITHUB_TOKEN }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
+          RUN_ACTOR: ${{ github.event.workflow_run.actor.login }}
+          APP_SLUG: ${{ steps.api-token.outputs.app-slug }}
         run: |
           set -euo pipefail
 
@@ -141,8 +144,23 @@ jobs:
             exit 0
           fi
 
+          if [ "$(jq -r '.head.sha' <<<"$pr")" != "$RUN_HEAD" ]; then
+            echo '比較の対象コミットから PR が進んでいます。'
+            echo 'found=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Verify the App actor from the run event before using the commit subject.
+          auto_retake=false
+          if [ -n "$APP_SLUG" ] && [ "$RUN_ACTOR" = "${APP_SLUG}[bot]" ] &&
+              [ "$(jq -r '.head.repo.full_name' <<<"$pr")" = "$GITHUB_REPOSITORY" ]; then
+            auto_retake="$(gh api "repos/$GITHUB_REPOSITORY/commits/$RUN_HEAD" --jq \
+              '(.parents | length) == 2 and (.commit.message | split("\n")[0]) == "CI: 基準画像ポインターの競合を解消する"')"
+          fi
+
           {
             echo 'found=true'
+            echo "auto_retake=$auto_retake"
             echo "number=$(jq -r '.number' <<<"$pr")"
             echo "head_ref=$(jq -r '.head.ref' <<<"$pr")"
             echo "head_repo=$(jq -r '.head.repo.full_name' <<<"$pr")"
@@ -163,16 +181,16 @@ jobs:
             '❌ fork からの PR には基準画像を push できません。手元で make vrt-update を実行してコミットしてください。' || true
           exit 1
 
-      # A revert retakes everything and needs no label; everything else needs one. Why
-      # the exception is safe is in docs/design/vrt.md.
+      # A revert retakes everything. A baseline conflict sync grants a retake for its exact head.
       - name: Decide what to retake
         id: mode
         if: steps.pr.outputs.found == 'true'
         env:
           LABELLED: ${{ steps.pr.outputs.labelled }}
+          AUTO_RETAKE: ${{ steps.pr.outputs.auto_retake }}
           HEAD_REF: ${{ steps.pr.outputs.head_ref }}
         run: |
-          if [ "$LABELLED" = 'true' ]; then
+          if [ "$LABELLED" = 'true' ] || [ "$AUTO_RETAKE" = 'true' ]; then
             mode=reported
           elif [ "${HEAD_REF#revert-}" != "$HEAD_REF" ]; then
             mode=full
@@ -307,6 +325,12 @@ jobs:
           # does not start a workflow run, and this design depends on the push
           # starting the VRT run that confirms the new baselines.
           persist-credentials: false
+
+      - name: Verify the checked out comparison commit
+        if: steps.gate.outputs.deferred == 'false'
+        env:
+          RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
+        run: test "$(git rev-parse HEAD)" = "$RUN_HEAD"
 
       - name: Fetch the baseline images
         id: baselines
@@ -692,6 +716,7 @@ jobs:
           SCREENS_ABSENT: ${{ steps.screens.outputs.absent }}
           HEAD_REF: ${{ steps.pr.outputs.head_ref }}
           MODE: ${{ steps.mode.outputs.mode }}
+          LABELLED: ${{ steps.pr.outputs.labelled }}
           # What actually moved, not what was asked for — the same set the count above is
           # taken from, so the images the comment counts and the ones it opens agree.
           STORIES: ${{ steps.push-store.outputs.stories }}
@@ -710,7 +735,11 @@ jobs:
             {
               echo "⏸️ 他のチェックが落ちているため、基準画像は撮り直していません: ${FAILED}"
               echo
-              echo "落ちている木から撮ると、その原因ごと基準画像に焼き込まれます。**ラベルは付けたままです** — 修正を push すれば、比較の完了に合わせて自動で撮り直します。"
+              if [ "$LABELLED" = 'true' ]; then
+                echo 'ラベルは付けたままです。修正を push すると、比較の完了時に再判定します。'
+              else
+                echo 'このコミットの比較を再実行すると、撮り直せるか再判定します。修正を push する場合は baseline-retake ラベルを付けてください。'
+              fi
             } > comment.md
           elif [ -n "$SHA" ]; then
             STORE_REPOSITORY="$(git config --file .gitmodules --get submodule.baseline/images.url |
@@ -738,7 +767,7 @@ jobs:
       # `unlabeled`, so it would add a pointless run and read as a revoked acceptance.
       - name: Remove the label
         if: >-
-          always() && steps.mode.outputs.mode == 'reported' &&
+          always() && steps.pr.outputs.labelled == 'true' && steps.mode.outputs.mode == 'reported' &&
           (steps.push.outputs.sha != '' ||
             steps.pointer-pr.outputs.pull-request-head-sha != '') &&
           steps.screens.outputs.pending != 'true'
