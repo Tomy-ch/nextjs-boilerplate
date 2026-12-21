@@ -1,6 +1,15 @@
 import { mergeGuestCart } from "@/adapters/server/api/cart"; // sample:line
+import { fetchSessionRole } from "@/adapters/server/api/user-roles"; // sample:line
+import { fetchPendingRegistrationStatus } from "@/adapters/server/api/users"; // sample:line
 import { getSessionResolver } from "@/adapters/server/auth/resolver";
-import { storeSession, takeTransaction } from "@/adapters/server/auth/session";
+import {
+  activateRegistrationSession, // sample:line
+  clearSession,
+  storeSession,
+  takeTransaction,
+  verifyRegistrationSession, // sample:line
+} from "@/adapters/server/auth/session";
+import { isUnauthenticated } from "@/errors/app-error"; // sample:line
 import { getLogger, reportQuietly } from "@/logging/logging.server";
 import { toSafeReturnUrl } from "@/model/return-url";
 
@@ -19,9 +28,9 @@ const LOGIN_PATH = "/login";
  * 起こすのはここだけです。未認証時の識別子と確立直後の session が同時に手元にあるのはこの 1 箇所で、
  * 複数の起点を持つと同じ状態遷移に二重適用と競合の面が増えます。
  */
-async function takeOverGuestState(): Promise<void> {
+async function takeOverGuestState(attempt?: string): Promise<void> {
   try {
-    const result = await mergeGuestCart();
+    const result = attempt === undefined ? await mergeGuestCart() : await mergeGuestCart(attempt);
 
     if (
       result !== null &&
@@ -43,14 +52,15 @@ async function takeOverGuestState(): Promise<void> {
 // sample:end
 
 /**
- * 認可コードを受け取り、session を確立して元の画面へ戻す。
+ * 認可コードを受け取り、session の状態に応じて次の画面へ送る。
  *
  * @remarks
  * 失敗はすべてログイン画面へ戻します。ここで理由を画面へ持ち出さないのは、`state` 不一致や
  * 復号失敗のような検証結果が、攻撃者に「何が通って何が弾かれたか」を教える材料になるためです。
  * 利用者にとってはどの失敗も「やり直す」しかありません。
  *
- * IdP がエラーを返した場合（利用者が同意を拒否した等）も同じ扱いにします。
+ * ロール解決前の session は登録の確認へ送ります。次のリクエストは cookie から資格情報を読めるので、
+ * そこで登録済みとロールを確かめてから通常の session を発行します。
  */
 export async function GET(request: Request): Promise<Response> {
   const params = new URL(request.url).searchParams;
@@ -58,7 +68,7 @@ export async function GET(request: Request): Promise<Response> {
   const state = params.get("state");
   const transaction = await takeTransaction();
 
-  if (code === null || state === null || transaction === null) {
+  if (code === null || state === null || transaction === null || state !== transaction.state) {
     // 何が欠けたのかは記録に残す。認可要求から戻るまでに時間が空いて一時状態が切れた場合と、
     // IdP がエラーを返した場合とで、運用側の打ち手が違う。
     reportQuietly(() =>
@@ -73,9 +83,15 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   try {
+    await clearSession();
     const record = await getSessionResolver().completeAuthorization({ code, state, transaction });
 
     await storeSession(record);
+    // sample:begin
+    if (record.session.role === null) {
+      return Response.redirect(new URL("/onboarding", request.url), 302);
+    }
+    // sample:end
     await takeOverGuestState(); // sample:line
 
     // 復帰先は認可要求の時点で検証済みだが、cookie を経由して戻ってきた値なのでもう一度通す。
@@ -89,3 +105,46 @@ export async function GET(request: Request): Promise<Response> {
     return Response.redirect(new URL(LOGIN_PATH, request.url), 302);
   }
 }
+
+// sample:begin
+/**
+ * 登録済みと業務ロールを確認し、登録用 session を通常の session に切り替える。
+ *
+ * @remarks
+ * フォームを開いた後にログインをやり直せるため、送信の試みと現在の cookie を照合してから本人の API を呼ぶ。
+ */
+export async function POST(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  if (request.headers.get("origin") !== url.origin) {
+    return new Response(null, { status: 403 });
+  }
+
+  const form = await request.formData().catch(() => null);
+  const attempt = form?.get("attempt");
+  const pending = await verifyRegistrationSession();
+  if (typeof attempt !== "string" || pending === null || attempt !== pending.attempt) {
+    return Response.redirect(new URL(LOGIN_PATH, url), 303);
+  }
+
+  try {
+    if ((await fetchPendingRegistrationStatus()) !== "registered") {
+      return Response.redirect(new URL("/onboarding", url), 303);
+    }
+    const destination = await activateRegistrationSession(attempt, await fetchSessionRole());
+    if (destination === null) {
+      return Response.redirect(new URL(LOGIN_PATH, url), 303);
+    }
+    await takeOverGuestState(attempt);
+    return Response.redirect(new URL(toSafeReturnUrl(destination), url), 303);
+  } catch (cause) {
+    reportQuietly(() => getLogger().warn("ロールを確定できませんでした", { cause: String(cause) }));
+    if (isUnauthenticated(cause)) {
+      await clearSession();
+      const login = new URL(LOGIN_PATH, url);
+      login.searchParams.set("returnUrl", toSafeReturnUrl(pending.returnUrl));
+      return Response.redirect(login, 303);
+    }
+    return Response.redirect(new URL("/onboarding?retry=1", url), 303);
+  }
+}
+// sample:end

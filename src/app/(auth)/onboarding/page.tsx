@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { verifyRegistrationSession } from "@/adapters/server/auth/session";
+import { Button } from "@/components/design-system/action/button/button";
 
 import { ContentContainer } from "@/components/shell/content-container/content-container";
 import {
@@ -23,41 +25,46 @@ export const metadata: Metadata = {
  * 登録の中身。
  *
  * @remarks
- * **`searchParams` と登録済みかの判定を解くのはここです。** どちらも器の側で待つと、
- * 待っている間は殻すら配れません。
- *
- * 判定を穴の内側へ置いても、登録済みの主体を送り返す働きは変わりません。転送は描画の途中でも
- * 効き、殻を先に配ったぶんだけ早く判定へ入ります。
- *
- * @param searchParams - 復帰先を運ぶ検索パラメータ。
+ * 検索条件と cookie の読み取りを Suspense の内側に置き、先に画面の殻を配る。
+ * @param searchParams - 復帰先の候補と、ログイン継続の再試行を示す検索条件。
  */
 async function OnboardingContent({
   searchParams,
 }: {
-  searchParams: Promise<{ returnUrl?: string }>;
+  searchParams: Promise<{ returnUrl?: string; retry?: string }>;
 }) {
-  const { returnUrl } = await searchParams;
-  const destination = toSafeReturnUrl(returnUrl ?? MYPAGE_PATH);
+  const { returnUrl, retry } = await searchParams;
+  const pending = await verifyRegistrationSession();
+  const destination = toSafeReturnUrl(pending?.returnUrl ?? returnUrl ?? MYPAGE_PATH);
+  const status = await requireUnregisteredUser(destination);
+  if (pending === null) {
+    return null;
+  }
 
-  await requireUnregisteredUser(destination);
+  if (status === "ready") {
+    return (
+      <form action="/api/auth/callback" method="post" className="space-y-4">
+        <input type="hidden" name="attempt" value={pending.attempt} />
+        {retry === "1" ? <p>ログインを完了できませんでした。もう一度お試しください。</p> : null}
+        <Button type="submit">ログインを続ける</Button>
+      </form>
+    );
+  }
 
-  return <OnboardingPageContent returnUrl={destination} />;
+  return <OnboardingPageContent returnUrl={destination} attempt={pending.attempt} />;
 }
 
 /**
  * 登録（オンボーディング）。
  *
  * @remarks
- * 認証は済んでいるが利用者の記録がまだ無い主体だけが入れます。登録済みで踏んだ場合は戻り先へ
- * 送り返します。2 人目の利用者を作る操作を見せないためです。
- *
- * 利用者向けの shell ではなく認証の器に載せます。ここを通る主体は保護された画面のどれも開けず、
- * nav を出しても行ける先がありません。
+ * 登録できる主体には入力フォームを出す。登録が済み、業務ロールがまだ確定していない主体には
+ * ログイン継続だけを出す。通常の session を持つ登録済みの主体は復帰先へ送る。
  */
 export default function OnboardingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ returnUrl?: string }>;
+  searchParams: Promise<{ returnUrl?: string; retry?: string }>;
 }) {
   return (
     <ContentContainer className="py-8">

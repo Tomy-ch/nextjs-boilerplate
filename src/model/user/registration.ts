@@ -6,4 +6,4 @@
  * 記録が無いことがあります（初回ログイン）。前者はログインでしか、後者は登録でしか解消しない
  * ので、「入れない」を 1 つに畳みません。
  */
-export type RegistrationStatus = "unauthenticated" | "unregistered" | "registered";
+export type RegistrationStatus = "unauthenticated" | "unregistered" | "ready" | "registered";

@@ -4,7 +4,7 @@ import { isDevelopmentOnlyEndpointOpen } from "@/config/application-environment"
 import { getAuthConfig } from "@/config/auth/auth.server";
 import { getHttpConfig } from "@/config/http/http.server";
 
-import { fetchSessionRole } from "../api/user-roles"; // sample:line
+import { fetchInitialRegistrationStatus } from "../api/registration-status"; // sample:line
 import { taintUniqueValue } from "../taint/taint";
 import {
   createDefaultSessionResolver,
@@ -61,7 +61,7 @@ export function getSessionResolver(): SessionResolver {
     scopes: config.scopes,
     sessionSecret: config.sessionSecret,
     maxUrlBytes: getHttpConfig().maxUrlBytes,
-    resolveRole: fetchSessionRole, // sample:line
+    resolveRegistration: fetchInitialRegistrationStatus, // sample:line
   };
 
   resolver ??= usesDevelopmentAuthorization()

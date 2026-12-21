@@ -9,6 +9,7 @@ import { serveJson } from "../../../../vitest.setup.msw";
 const { getEnvironment } = vi.hoisted(() => ({ getEnvironment: vi.fn(() => PARSED_ENVIRONMENT) }));
 
 vi.mock("@/config/environment", () => ({ getEnvironment }));
+vi.mock("../auth/session", () => ({ getRegistrationAccessToken: async () => "access-token" }));
 
 import { fetchSessionRole } from "./user-roles";
 
@@ -24,25 +25,25 @@ describe("fetchSessionRole", () => {
       ],
     });
 
-    expect(await fetchSessionRole("access-token")).toBe(SESSION_ROLE.admin);
+    expect(await fetchSessionRole()).toBe(SESSION_ROLE.admin);
   });
 
   it("一般のロールだけを持つ主体は一般として扱う", async () => {
     serveJson(ROLES_URL, { roles: [{ code: "general", name: "一般" }] });
 
-    expect(await fetchSessionRole("access-token")).toBe(SESSION_ROLE.user);
+    expect(await fetchSessionRole()).toBe(SESSION_ROLE.user);
   });
 
   it("ロールを 1 つも持たない主体は権限を持たない側へ倒す", async () => {
     serveJson(ROLES_URL, { roles: [] });
 
-    expect(await fetchSessionRole("access-token")).toBe(SESSION_ROLE.user);
+    expect(await fetchSessionRole()).toBe(SESSION_ROLE.user);
   });
 
-  it("渡されたトークンを Bearer として載せる", async () => {
+  it("登録用セッションのトークンを Bearer として載せる", async () => {
     const requests = serveJson(ROLES_URL, { roles: [] });
 
-    await fetchSessionRole("access-token");
+    await fetchSessionRole();
 
     expect(requests[0]?.headers.get("authorization")).toBe("Bearer access-token");
   });
@@ -51,7 +52,7 @@ describe("fetchSessionRole", () => {
   it("契約に無い形の応答を内層へ渡さない", async () => {
     serveJson(ROLES_URL, { roles: [{ code: "owner", name: "所有者" }] });
 
-    await expect(fetchSessionRole("access-token")).rejects.toSatisfy(
+    await expect(fetchSessionRole()).rejects.toSatisfy(
       (error: unknown) => findAppError(error)?.kind === ErrorKind.INTERNAL,
     );
   });

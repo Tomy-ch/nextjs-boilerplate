@@ -123,7 +123,7 @@ type PublicRequestSpec<T> = BaseRequestSpec<T> & {
  * キャッシュしたい値の扱いは `docs/rules.md#data-classification`の「サーバへ保存されるキャッシュから
  * user-scoped な取得の口を引かない」が持ちます。
  */
-type UserScopedRequestSpec<T> = BaseRequestSpec<T> & {
+export type UserScopedRequestSpec<T> = BaseRequestSpec<T> & {
   cache?: never;
   tags?: never;
   /**

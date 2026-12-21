@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 
 import { storeSession } from "./session";
 import { SESSION_COOKIE_NAME } from "./session-cookie";
-import { type TestSessionSpec, toTestSessionRecord } from "./test-session-record";
+import { type TestSessionSpec, toDevelopmentSessionRecord } from "./test-session-record";
 
 /**
  * テスト用の session を発行する。
@@ -20,7 +20,7 @@ import { type TestSessionSpec, toTestSessionRecord } from "./test-session-record
  * @param spec - 発行するテスト用 session の指定
  */
 export async function issueTestSession(spec: TestSessionSpec): Promise<void> {
-  await storeSession(toTestSessionRecord(spec));
+  await storeSession(toDevelopmentSessionRecord(spec));
 }
 
 /**

@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_ROLE } from "@/model/session";
 import {
+  activateRegistrationSession,
   getAccessToken,
+  getRegistrationAccessToken,
   signOut,
   storeSession,
   storeTransaction,
   takeTransaction,
+  verifyRegistrationSession,
   verifySession,
 } from "./session";
 
@@ -229,5 +232,44 @@ describe("takeTransaction", () => {
 
     expect(await takeTransaction()).toBeNull();
     expect(cookieStore.delete).toHaveBeenCalledWith("auth_tx");
+  });
+});
+
+describe("verifyRegistrationSession", () => {
+  const pending = {
+    ...session,
+    role: null,
+    attempt: "attempt-1",
+    returnUrl: "/mypage",
+    registration: "eligible",
+  };
+
+  beforeEach(() => {
+    cookieStore.get.mockReturnValue({ value: "sealed" });
+    resolver.restore.mockResolvedValue({ ...record, session: pending });
+    resolver.seal.mockResolvedValue("active-cookie");
+  });
+
+  it("登録専用の身元と資格情報を通常の認可へ渡さない", async () => {
+    await expect(verifySession()).resolves.toBeNull();
+    await expect(getAccessToken()).resolves.toBeNull();
+    await expect(verifyRegistrationSession()).resolves.toEqual(pending);
+    await expect(getRegistrationAccessToken()).resolves.toBe(record.accessToken);
+  });
+
+  it("フォームを開いた試みと一致するときだけ通常セッションへ切り替える", async () => {
+    await expect(
+      activateRegistrationSession("stale-attempt", SESSION_ROLE.admin),
+    ).resolves.toBeNull();
+    expect(cookieStore.set).not.toHaveBeenCalled();
+
+    await expect(activateRegistrationSession("attempt-1", SESSION_ROLE.admin)).resolves.toBe(
+      "/mypage",
+    );
+    expect(resolver.seal).toHaveBeenCalledWith({
+      ...record,
+      session: { ...session, role: SESSION_ROLE.admin },
+    });
+    expect(cookieStore.set).toHaveBeenCalledOnce();
   });
 });

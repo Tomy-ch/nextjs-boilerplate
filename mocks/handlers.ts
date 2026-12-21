@@ -1,6 +1,7 @@
 // sample:replace-begin
 import * as generated from "./api/endpoints.msw";
 import { REFERENCE_PATCHES } from "./references";
+import { registrationPatches } from "./registration-status";
 import { stableHandlers } from "./stable-responses";
 
 /**
@@ -15,9 +16,7 @@ import { stableHandlers } from "./stable-responses";
  */
 export const handlers = stableHandlers(
   generated,
-  new Map(REFERENCE_PATCHES).set("getGetUsersMeRegistrationStatusResponseMock", () =>
-    generated.getGetUsersMeRegistrationStatusResponseMock({ status: "registered" }),
-  ),
+  new Map([...REFERENCE_PATCHES, ...registrationPatches]),
 );
 // sample:replace-with
 // = /**

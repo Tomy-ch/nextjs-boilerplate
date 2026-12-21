@@ -19,6 +19,7 @@ const SealedCode = z.object({
   role: z.enum([SESSION_ROLE.admin, SESSION_ROLE.user]),
   expiresInSeconds: z.number(),
   accessToken: z.string().optional(),
+  registration: z.enum(["eligible", "unavailable"]).optional(),
 });
 
 /**
@@ -74,6 +75,7 @@ export async function issueDevelopmentAuthorizationCode(
     role: spec.role,
     expiresInSeconds: spec.expiresInSeconds,
     ...(spec.accessToken === undefined ? {} : { accessToken: spec.accessToken }),
+    ...(spec.registration === undefined ? {} : { registration: spec.registration }),
   })
     .setProtectedHeader(SEAL_HEADER)
     .setIssuedAt(issuedAt)
@@ -108,6 +110,7 @@ export async function openDevelopmentAuthorizationCode(
         role: parsed.role,
         expiresInSeconds: parsed.expiresInSeconds,
         ...(parsed.accessToken === undefined ? {} : { accessToken: parsed.accessToken }),
+        ...(parsed.registration === undefined ? {} : { registration: parsed.registration }),
       },
     };
   } catch (cause) {

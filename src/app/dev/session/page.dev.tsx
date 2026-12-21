@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isDevelopmentAccessAllowed } from "@/adapters/server/auth/development-access";
-import { verifySession } from "@/adapters/server/auth/session";
+import { verifyRegistrationSession, verifySession } from "@/adapters/server/auth/session";
 import { ContentContainer } from "@/components/shell/content-container/content-container";
 import {
   PageHeader,
@@ -68,6 +68,7 @@ export default async function DevSessionPage({
   const params = await searchParams;
   const returnUrl = params[RETURN_URL_PARAM];
   const state = params[STATE_PARAM];
+  const session = (await verifySession()) ?? (await verifyRegistrationSession());
 
   return (
     <main>
@@ -89,7 +90,11 @@ export default async function DevSessionPage({
           discardAction={discardDevSessionAction}
           issueAction={issueDevSessionAction}
           returnUrl={toSafeReturnUrl(typeof returnUrl === "string" ? returnUrl : undefined)}
-          session={await verifySession()}
+          session={
+            session === null
+              ? null
+              : { userId: session.userId, role: session.role, expiresAt: session.expiresAt }
+          }
         />
       </ContentContainer>
     </main>

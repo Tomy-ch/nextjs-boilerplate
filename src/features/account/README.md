@@ -30,13 +30,14 @@ The screen slice for creating, checking, changing and ending your own registrati
 | --- | --- | --- |
 | `/mypage` | [`screen`](../../../docs/spec/route/shop/mypage/page.screen.md) / [`function`](../../../docs/spec/route/shop/mypage/page.function.md) | Required |
 | `/mypage/edit` | [`screen`](../../../docs/spec/route/shop/mypage/edit/page.screen.md) / [`function`](../../../docs/spec/route/shop/mypage/edit/page.function.md) | Required |
-| `/onboarding` | [`screen`](../../../docs/spec/route/auth/onboarding/page.screen.md) / [`function`](../../../docs/spec/route/auth/onboarding/page.function.md) | Required (with no registration yet) |
+| `/onboarding` | [`screen`](../../../docs/spec/route/auth/onboarding/page.screen.md) / [`function`](../../../docs/spec/route/auth/onboarding/page.function.md) | Required (while registration or role resolution is pending) |
 
 operationIds used.
 
 | operationId | Purpose |
 | --- | --- |
-| `GetUsersMe` | Your own information. The registration check calls the same endpoint |
+| `GetUsersMe` | Your own user information |
+| `GetUsersMeRegistrationStatus` | The current registration state for the authenticated subject |
 | `PostUsers` | Registration. Carries an idempotency key |
 | `PutUsersDetail` | Profile update |
 | `DeleteUsersDetail` | Account closure |
@@ -214,9 +215,9 @@ On `UNAUTHENTICATED`, every action redirects to sign-in with this screen as the 
   pressed, so both the sending indicator and the failure wording appear where the user is not looking. It
   closes only when the operation succeeds and the screen changes
 - **The entry point of protected screens checks registration too**. Authentication and registration are
-  separate states; the former is resolved only by logging in, the latter only by registering. The check calls
-  `/v1/users/me`, so every screen passing this entry point does that fetch once per request. The fetch is
-  collapsed by React's `cache()`, so screens that read your own information see no real increase
+  separate states. The check calls `/v1/users/me/registration-status`. The normal user profile fetch is independent.
+  The registration form requires an eligible registration session. The callback uses this session to recheck registration and
+  resolve roles before promoting it to a normal session
 - **In registration, you cannot proceed past an unfilled step**. Server Actions apply the same rule, but
   learning on the spot is easier to fix than being told "it is missing" only after a round trip. Error wording
   is shown only for touched fields, while the judgment of whether you may proceed does not look at whether a
@@ -224,8 +225,8 @@ On `UNAUTHENTICATED`, every action redirects to sign-in with this screen as the 
 - **The idempotency key collapses duplicate registration submissions**. Registration is a one-time submission,
   so the wizard makes the key when it mounts and puts it on the submission; however many times it is sent from the
   same screen, the user remains one person. The key is renewed once a response settles the
-  registration (a `409` here is an existing user, a settled conflict). While the outcome is open the wizard
-  cannot leave the confirmation step, so the resend carries what was sent
+  registration. If a conflict leaves the subject eligible, the wizard offers either replaying the same submission from
+  the confirmation step or revising the form with a fresh key
 - **Only the edit screen has breadcrumbs**. My Page is pointed at directly by the global nav, so breadcrumbs
   there would duplicate the same path
 

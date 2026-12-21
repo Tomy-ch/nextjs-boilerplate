@@ -15,7 +15,6 @@ import {
   DeleteUsersDetailResponse,
   GetUsersDetailResponse,
   GetUsersMePurchasesSummaryResponse,
-  GetUsersMeRegistrationStatusResponse,
   GetUsersMeResponse,
   GetUsersQueryParams,
   GetUsersResponse,
@@ -24,10 +23,11 @@ import {
   PutUsersDetailResponse,
 } from "../../gen/api/endpoints.zod";
 import type { UserPutRequest, UsersPostRequest } from "../../gen/api/model";
-import { signOut, verifySession } from "../auth/session";
+import { signOut, verifyRegistrationSession, verifySession } from "../auth/session";
 import { IDEMPOTENCY_KEY_HEADER } from "../http/request";
-import { getUserScopedClient } from "../http/user-scoped-client";
+import { getRegistrationClient, getUserScopedClient } from "../http/user-scoped-client";
 import { taintObjectReference } from "../taint/taint";
+import { readRegistrationStatus } from "./registration-status";
 
 type WireUser = z.infer<typeof GetUsersMeResponse>;
 
@@ -94,17 +94,22 @@ export async function getMyProfile(): Promise<UserProfile> {
  * @returns 通常のセッションを維持できる登録済みの主体か、再認証が必要な主体か
  */
 export async function findRegistration(): Promise<RegistrationStatus> {
-  if ((await verifySession()) === null) {
+  const pending = await verifyRegistrationSession();
+  if (pending === null && (await verifySession()) === null) {
     return "unauthenticated";
   }
 
-  const { status } = await getUserScopedClient().request({
-    path: "/v1/users/me/registration-status",
-    schema: GetUsersMeRegistrationStatusResponse,
-  });
+  const status =
+    pending === null
+      ? await readRegistrationStatus(getUserScopedClient())
+      : await fetchPendingRegistrationStatus();
 
   if (status === "unavailable") {
     throw createAppError(ErrorKind.PERMISSION_DENIED);
+  }
+
+  if (pending !== null) {
+    return status === "registered" ? "ready" : "unregistered";
   }
 
   return status === "registered" ? "registered" : "unauthenticated";
@@ -154,7 +159,7 @@ export const getMyPurchaseSummary = cache(async (): Promise<PurchaseSummary> => 
  * @param idempotencyKey - 同一の試みを指す鍵。契約は表示可能 ASCII 255 文字以内を要求する
  */
 export async function registerUser(profile: UserProfile, idempotencyKey: string): Promise<void> {
-  await getUserScopedClient().request({
+  await getRegistrationClient().request({
     path: "/v1/users",
     method: "POST",
     headers: { [IDEMPOTENCY_KEY_HEADER]: idempotencyKey },
@@ -172,6 +177,22 @@ export async function registerUser(profile: UserProfile, idempotencyKey: string)
     } satisfies UsersPostRequest,
     schema: PostUsersResponse,
   });
+}
+
+export async function findRegistrationForAttempt(attempt: string) {
+  const pending = await verifyRegistrationSession();
+  if (pending === null || pending.attempt !== attempt) {
+    throw createAppError(ErrorKind.UNAUTHENTICATED);
+  }
+  const status = await fetchPendingRegistrationStatus();
+  if (status === "unavailable") {
+    throw createAppError(ErrorKind.PERMISSION_DENIED);
+  }
+  return status;
+}
+
+export function fetchPendingRegistrationStatus() {
+  return readRegistrationStatus(getRegistrationClient());
 }
 
 /**

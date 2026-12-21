@@ -4,7 +4,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/design-system/display/card/card";
-import type { Session } from "@/model/session";
+import type { SessionIdentity } from "@/model/session";
 import { withScreenSpan } from "@/observability/render-span";
 import type { DiscardDevSessionAction, IssueDevSessionAction } from "./form-state";
 import { CurrentSession } from "./ui/current-session/current-session";
@@ -13,7 +13,7 @@ import { type AuthorizationHandoff, DevSessionForm } from "./ui/session-form/ses
 /** {@link DevSessionView} の props。 */
 export type DevSessionViewProps = {
   /** いま持っている session。持っていなければ null。 */
-  session: Session | null;
+  session: Pick<SessionIdentity, "userId" | "role" | "expiresAt"> | null;
   /** 発行したあとの戻り先。 */
   returnUrl: string;
   /**

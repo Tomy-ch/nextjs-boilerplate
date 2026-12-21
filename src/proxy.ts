@@ -299,6 +299,13 @@ async function authorize(request: NextRequest): Promise<NextResponse> {
     return NextResponse.redirect(login);
   }
 
+  // sample:begin
+  if (session.role === null) {
+    return url.pathname === "/onboarding"
+      ? NextResponse.next()
+      : NextResponse.redirect(new URL("/onboarding", url));
+  }
+  // sample:end
   if (!hasAllowedRole(session, allowed)) {
     return NextResponse.redirect(new URL(FALLBACK_PATH, url));
   }

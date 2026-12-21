@@ -15,6 +15,7 @@ import {
   PutCartsMeItemResponse,
 } from "../../gen/api/endpoints.zod";
 import type { CartItemPutRequest } from "../../gen/api/model";
+import { IDEMPOTENCY_KEY_HEADER } from "../http/request";
 import { getUserScopedClient } from "../http/user-scoped-client";
 import { resolveMediaUrl } from "../media/media-url";
 import { clearCartSession, readCartSession, storeCartSession } from "./cart-session";
@@ -171,7 +172,7 @@ export async function removeMyCartItem(productId: ProductId): Promise<void> {
  *
  * @returns 引き継ぐ識別子を持っていなければ null
  */
-export async function mergeGuestCart(): Promise<CartMergeResult | null> {
+export async function mergeGuestCart(attempt?: string): Promise<CartMergeResult | null> {
   const token = await readCartSession();
 
   if (token === null) {
@@ -181,7 +182,11 @@ export async function mergeGuestCart(): Promise<CartMergeResult | null> {
   const wire = await getUserScopedClient().request({
     path: `${CART_PATH}/merge`,
     method: "POST",
-    headers: { [CART_SESSION_HEADER]: token },
+    headers:
+      attempt === undefined
+        ? { [CART_SESSION_HEADER]: token }
+        : { [CART_SESSION_HEADER]: token, [IDEMPOTENCY_KEY_HEADER]: attempt },
+    idempotent: attempt !== undefined,
     schema: PostCartsMeMergeResponse,
   });
 

@@ -9,6 +9,7 @@ export type DevSessionField =
   | "role"
   | "expiresInSeconds"
   | "accessToken"
+  | "registration"
   | "issueAccessToken"
   | "issuerUrl";
 
@@ -32,6 +33,7 @@ type DevSessionInput =
       readonly issueAccessToken: false;
       /** API へ載せる Bearer。貼らなければ検証されない前提の値が使われる。 */
       readonly accessToken?: string;
+      readonly registration?: "eligible" | "unavailable";
     })
   | (DevSessionCommon & {
       readonly issueAccessToken: true;
@@ -78,6 +80,7 @@ const devSessionSchema = z.object({
     .positive("秒数は 1 以上で指定してください。")
     .max(MAX_EXPIRES_IN_SECONDS, `秒数は ${MAX_EXPIRES_IN_SECONDS} 以下で指定してください。`),
   accessToken: z.string(),
+  registration: z.enum(["", "eligible", "unavailable"]),
   issueAccessToken: z.boolean(),
   issuerUrl: z.string(),
 });
@@ -135,6 +138,7 @@ export function parseDevSessionForm(formData: FormData): DevSessionParseResult {
     role: readField(formData, "role"),
     expiresInSeconds: readField(formData, "expiresInSeconds"),
     accessToken: issueAccessToken ? "" : readField(formData, "accessToken"),
+    registration: issueAccessToken ? "" : readField(formData, "registration"),
     issueAccessToken,
     issuerUrl: readField(formData, "issuerUrl"),
   });
@@ -143,7 +147,7 @@ export function parseDevSessionForm(formData: FormData): DevSessionParseResult {
     return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors };
   }
 
-  const { accessToken, issuerUrl, issueAccessToken: _, ...rest } = parsed.data;
+  const { accessToken, issuerUrl, issueAccessToken: _, registration, ...rest } = parsed.data;
 
   if (issueAccessToken) {
     return { ok: true, input: { ...rest, issueAccessToken: true, issuer: issuerUrl } };
@@ -153,7 +157,7 @@ export function parseDevSessionForm(formData: FormData): DevSessionParseResult {
     ok: true,
     input:
       accessToken === ""
-        ? { ...rest, issueAccessToken: false }
+        ? { ...rest, issueAccessToken: false, ...(registration === "" ? {} : { registration }) }
         : { ...rest, issueAccessToken: false, accessToken },
   };
 }

@@ -1,18 +1,33 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_ROLE } from "@/model/session";
-import { GET } from "./route";
+import { GET, POST } from "./route"; // sample:line
 
 const completeAuthorization = vi.hoisted(() => vi.fn());
 const storeSession = vi.hoisted(() => vi.fn());
 const takeTransaction = vi.hoisted(() => vi.fn());
+const clearSession = vi.hoisted(() => vi.fn());
+// sample:begin
+const verifyRegistrationSession = vi.hoisted(() => vi.fn());
+const activateRegistrationSession = vi.hoisted(() => vi.fn());
+const fetchPendingRegistrationStatus = vi.hoisted(() => vi.fn());
+const fetchSessionRole = vi.hoisted(() => vi.fn());
+// sample:end
 const mergeGuestCart = vi.hoisted(() => vi.fn()); // sample:line
 const logger = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn() })); // sample:line
 
 vi.mock("@/adapters/server/auth/resolver", () => ({
   getSessionResolver: () => ({ completeAuthorization }),
 }));
-vi.mock("@/adapters/server/auth/session", () => ({ storeSession, takeTransaction }));
+vi.mock("@/adapters/server/auth/session", () => ({
+  clearSession,
+  storeSession,
+  takeTransaction,
+  verifyRegistrationSession, // sample:line
+  activateRegistrationSession, // sample:line
+}));
 // sample:begin
+vi.mock("@/adapters/server/api/users", () => ({ fetchPendingRegistrationStatus }));
+vi.mock("@/adapters/server/api/user-roles", () => ({ fetchSessionRole }));
 vi.mock("@/adapters/server/api/cart", () => ({ mergeGuestCart }));
 vi.mock("@/logging/logging.server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/logging/logging.server")>()),
@@ -147,3 +162,80 @@ describe("GET", () => {
     expect(response.headers.get("location")).toBe("http://localhost:3000/");
   });
 });
+
+// sample:begin
+describe("POST", () => {
+  const pending = {
+    ...record.session,
+    role: null,
+    registration: "eligible",
+    attempt: "attempt-1",
+    returnUrl: "/checkout",
+  };
+
+  function continuation(attempt = pending.attempt, origin = "http://localhost:3000") {
+    return new Request("http://localhost:3000/api/auth/callback", {
+      method: "POST",
+      headers: { origin },
+      body: new URLSearchParams({ attempt }),
+    });
+  }
+
+  beforeEach(() => {
+    verifyRegistrationSession.mockReset().mockResolvedValue(pending);
+    activateRegistrationSession.mockReset().mockResolvedValue("/checkout");
+    fetchPendingRegistrationStatus.mockReset().mockResolvedValue("registered");
+    fetchSessionRole.mockReset().mockResolvedValue(SESSION_ROLE.user);
+    logger.warn.mockReset();
+  });
+
+  it("登録前のログインではカートを引き継がない", async () => {
+    completeAuthorization.mockResolvedValue({ ...record, session: pending });
+    const response = await GET(callback("?code=authorization-code&state=state-value"));
+
+    expect(response.headers.get("location")).toBe("http://localhost:3000/onboarding");
+    expect(storeSession).toHaveBeenCalledWith({ ...record, session: pending });
+    expect(mergeGuestCart).not.toHaveBeenCalled();
+  });
+
+  it("同じ試みの登録を確認してから通常セッションにし、カートを引き継ぐ", async () => {
+    const response = await POST(continuation());
+
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("http://localhost:3000/checkout");
+    expect(activateRegistrationSession).toHaveBeenCalledWith("attempt-1", SESSION_ROLE.user);
+    expect(mergeGuestCart).toHaveBeenCalledWith("attempt-1");
+    expect(activateRegistrationSession.mock.invocationCallOrder[0]).toBeLessThan(
+      mergeGuestCart.mock.invocationCallOrder[0] ?? 0,
+    );
+  });
+
+  it("別の origin と別の試みの送信は本人情報を引かない", async () => {
+    expect((await POST(continuation("attempt-1", "http://other.example.test"))).status).toBe(403);
+    expect((await POST(continuation("attempt-2"))).headers.get("location")).toBe(
+      "http://localhost:3000/login",
+    );
+    expect(fetchPendingRegistrationStatus).not.toHaveBeenCalled();
+    expect(activateRegistrationSession).not.toHaveBeenCalled();
+  });
+
+  it("未登録のままならロールを取得しない", async () => {
+    fetchPendingRegistrationStatus.mockResolvedValue("eligible");
+
+    expect((await POST(continuation())).headers.get("location")).toBe(
+      "http://localhost:3000/onboarding",
+    );
+    expect(fetchSessionRole).not.toHaveBeenCalled();
+  });
+
+  it("ロール取得に失敗したら登録をやり直さず継続できる", async () => {
+    fetchSessionRole.mockRejectedValue(new Error("GBP unavailable"));
+
+    expect((await POST(continuation())).headers.get("location")).toBe(
+      "http://localhost:3000/onboarding?retry=1",
+    );
+    expect(activateRegistrationSession).not.toHaveBeenCalled();
+    expect(mergeGuestCart).not.toHaveBeenCalled();
+  });
+});
+// sample:end

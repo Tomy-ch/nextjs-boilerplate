@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Session } from "@/model/session";
+import type { SessionIdentity } from "@/model/session";
 
 import { getSessionResolver } from "./resolver";
 
@@ -20,7 +20,9 @@ import { getSessionResolver } from "./resolver";
  * @param sealed - session cookie の値。無ければ undefined
  * @returns 復元できなければ null
  */
-export async function readOptimisticSession(sealed: string | undefined): Promise<Session | null> {
+export async function readOptimisticSession(
+  sealed: string | undefined,
+): Promise<SessionIdentity | null> {
   if (sealed === undefined) {
     return null;
   }

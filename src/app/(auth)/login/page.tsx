@@ -43,7 +43,7 @@ export default async function LoginPage({
 
   return (
     <LoginView
-      returnUrl={toSafeReturnUrl(typeof returnUrl === "string" ? returnUrl : null)}
+      returnUrl={typeof returnUrl === "string" ? toSafeReturnUrl(returnUrl) : undefined}
       notice={readLoginNotice(params)}
     />
   );

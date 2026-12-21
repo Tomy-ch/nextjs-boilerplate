@@ -15,9 +15,16 @@ const { redirect, registerUser, revalidatePath, updateMyProfile, withdrawMe } = 
   withdrawMe: vi.fn(),
 }));
 
+const findRegistrationForAttempt = vi.hoisted(() => vi.fn());
+
 vi.mock("next/cache", () => ({ revalidatePath }));
 vi.mock("next/navigation", () => ({ redirect }));
-vi.mock("@/adapters/server/api/users", () => ({ registerUser, updateMyProfile, withdrawMe }));
+vi.mock("@/adapters/server/api/users", () => ({
+  findRegistrationForAttempt,
+  registerUser,
+  updateMyProfile,
+  withdrawMe,
+}));
 
 import { registerAction, updateProfileAction, withdrawAction } from "./actions";
 import { MYPAGE_PATH } from "./facade/paths/paths";
@@ -59,6 +66,7 @@ function rejectedFields(details: readonly string[]): Error {
 beforeEach(() => {
   redirect.mockClear();
   revalidatePath.mockReset();
+  findRegistrationForAttempt.mockReset().mockResolvedValue("eligible");
   registerUser.mockReset().mockResolvedValue(undefined);
   updateMyProfile.mockReset().mockResolvedValue(PROFILE);
   withdrawMe.mockReset().mockResolvedValue(null);
@@ -175,6 +183,7 @@ describe("registerAction", () => {
   function registrationFormDataOf(overrides: Partial<Record<string, string>> = {}): FormData {
     return formDataOf({
       idempotencyKey: IDEMPOTENCY_KEY,
+      attempt: "test-attempt",
       [RETURN_URL_FIELD]: "/mypage",
       ...overrides,
     });
@@ -189,12 +198,12 @@ describe("registerAction", () => {
     expect(registerUser).toHaveBeenCalledWith(PROFILE, IDEMPOTENCY_KEY);
   });
 
-  it("成立したら戻り先へ送る", async () => {
+  it("成立したら登録状態の再確認へ送る", async () => {
     await expect(
       registerAction(IDLE_PROFILE, registrationFormDataOf({ [RETURN_URL_FIELD]: "/checkout" })),
     ).rejects.toThrow("NEXT_REDIRECT");
 
-    expect(redirect).toHaveBeenCalledWith("/checkout");
+    expect(redirect).toHaveBeenCalledWith("/onboarding");
   });
 
   // ----- 異常系 -----
@@ -218,6 +227,28 @@ describe("registerAction", () => {
       status: "error",
       formError: "登録の要求を受け取れませんでした。画面を開き直してください。",
     });
+    expect(registerUser).not.toHaveBeenCalled();
+  });
+
+  it("書き込み後の競合でも本人の登録を確認できれば登録を繰り返さない", async () => {
+    registerUser.mockRejectedValue(createAppError(ErrorKind.CONFLICT));
+    findRegistrationForAttempt
+      .mockResolvedValueOnce("eligible")
+      .mockResolvedValueOnce("registered");
+
+    await expect(registerAction(IDLE_PROFILE, registrationFormDataOf())).rejects.toThrow(
+      "NEXT_REDIRECT:/onboarding",
+    );
+    expect(registerUser).toHaveBeenCalledOnce();
+    expect(findRegistrationForAttempt).toHaveBeenCalledTimes(2);
+  });
+
+  it("再送前に登録済みと確認できれば書き込まずに進む", async () => {
+    findRegistrationForAttempt.mockResolvedValue("registered");
+
+    await expect(registerAction(IDLE_PROFILE, registrationFormDataOf())).rejects.toThrow(
+      "NEXT_REDIRECT:/onboarding",
+    );
     expect(registerUser).not.toHaveBeenCalled();
   });
 
@@ -254,7 +285,7 @@ describe("registerAction", () => {
 
     await expect(
       registerAction(IDLE_PROFILE, registrationFormDataOf({ [RETURN_URL_FIELD]: "/checkout" })),
-    ).rejects.toThrow("NEXT_REDIRECT:/login?returnUrl=%2Fonboarding%3FreturnUrl%3D%252Fcheckout");
+    ).rejects.toThrow("NEXT_REDIRECT:/login?returnUrl=%2Fcheckout");
     expect(redirect).toHaveBeenCalledOnce();
   });
 

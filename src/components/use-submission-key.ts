@@ -26,6 +26,7 @@ export type SubmissionKey = {
   readonly idempotencyKey: string;
   /** 直前の送信の結果が定まっていないか。true のあいだ、送信の中身を形づくる入力を変えさせない。 */
   readonly outcomeOpen: boolean;
+  readonly startNewSubmission: () => void;
 };
 
 /**
@@ -56,6 +57,7 @@ export function useSubmissionKey(
 ): SubmissionKey {
   const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
   const [seenState, setSeenState] = useState(state);
+  const [discardedState, setDiscardedState] = useState<ActionState<unknown> | null>(null);
 
   if (seenState !== state) {
     setSeenState(state);
@@ -65,5 +67,12 @@ export function useSubmissionKey(
     }
   }
 
-  return { idempotencyKey, outcomeOpen: leavesOutcomeOpen(state, conflict) };
+  return {
+    idempotencyKey,
+    outcomeOpen: discardedState !== state && leavesOutcomeOpen(state, conflict),
+    startNewSubmission: () => {
+      setDiscardedState(state);
+      setIdempotencyKey(newIdempotencyKey());
+    },
+  };
 }

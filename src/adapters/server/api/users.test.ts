@@ -33,7 +33,14 @@ vi.mock("@/logging/logging.server", () => ({
   getLogger,
   reportQuietly: (run: () => void) => run(),
 }));
-vi.mock("../auth/session", () => ({ getAccessToken, signOut, verifySession }));
+const verifyRegistrationSession = vi.hoisted(() => vi.fn());
+vi.mock("../auth/session", () => ({
+  getAccessToken,
+  getRegistrationAccessToken: getAccessToken,
+  signOut,
+  verifySession,
+  verifyRegistrationSession,
+}));
 vi.mock("../taint/taint", () => ({ taintObjectReference }));
 
 import {
@@ -124,6 +131,7 @@ beforeEach(() => {
   getAccessToken.mockResolvedValue("access-token");
   signOut.mockReset();
   signOut.mockResolvedValue(null);
+  verifyRegistrationSession.mockReset().mockResolvedValue(null);
   verifySession.mockReset();
   verifySession.mockResolvedValue({ userId: "subject", role: "user", expiresAt: new Date() });
   taintObjectReference.mockReset();

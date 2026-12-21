@@ -44,7 +44,7 @@ describe("GET", () => {
   it("一時状態を保存してから送り出す", async () => {
     await GET(new Request("http://localhost:3000/api/auth/login"));
 
-    expect(storeTransaction).toHaveBeenCalledWith(transaction);
+    expect(storeTransaction).toHaveBeenCalledWith({ ...transaction, hasReturnUrl: false });
   });
 
   it("復帰先が無ければルートへ戻す前提で組む", async () => {

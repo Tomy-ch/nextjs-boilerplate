@@ -14,14 +14,14 @@ import {
 } from "@/components/design-system/display/key-value-list/key-value-list";
 import { idleActionState } from "@/model/action-state";
 import { formatDateTime } from "@/model/datetime";
-import type { Session } from "@/model/session";
+import type { SessionIdentity } from "@/model/session";
 
 import type { DiscardDevSessionAction, DiscardSessionFormState } from "../../form-state";
 
 /** {@link CurrentSession} の props。 */
 export type CurrentSessionProps = {
   /** いま持っている session。持っていなければ null。 */
-  session: Session | null;
+  session: Pick<SessionIdentity, "userId" | "role" | "expiresAt"> | null;
   /** 破棄の送信先。route が渡す。 */
   action: DiscardDevSessionAction;
 };
@@ -75,7 +75,7 @@ export function CurrentSession({ session, action }: CurrentSessionProps) {
         </KeyValueItem>
         <KeyValueItem>
           <KeyValueLabel>役割</KeyValueLabel>
-          <KeyValueValue>{session.role}</KeyValueValue>
+          <KeyValueValue>{session.role ?? "登録状態を確認中"}</KeyValueValue>
         </KeyValueItem>
         <KeyValueItem>
           <KeyValueLabel>失効</KeyValueLabel>

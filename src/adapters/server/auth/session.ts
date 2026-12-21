@@ -3,7 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
-import type { Session } from "@/model/session";
+import type { PendingSession, Session } from "@/model/session";
 
 import { taintObjectReference } from "../taint/taint";
 import { getSessionResolver } from "./resolver";
@@ -13,7 +13,7 @@ import {
   TRANSACTION_COOKIE_NAME,
   TRANSACTION_MAX_AGE_SECONDS,
 } from "./session-cookie";
-import type { AuthorizationTransaction, SessionRecord } from "./session-resolver";
+import type { AuthorizationRecord, AuthorizationTransaction } from "./session-resolver";
 
 /**
  * cookie から session とトークンを復元する。
@@ -32,7 +32,7 @@ import type { AuthorizationTransaction, SessionRecord } from "./session-resolver
  *
  * @returns 復元した session の記録。cookie が無い、または復元できなければ null
  */
-const readSessionRecord = cache(async (): Promise<SessionRecord | null> => {
+async function restoreSessionRecord(): Promise<AuthorizationRecord | null> {
   const sealed = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
 
   if (sealed === undefined) {
@@ -49,7 +49,11 @@ const readSessionRecord = cache(async (): Promise<SessionRecord | null> => {
   }
 
   return record;
-});
+}
+
+const readSessionRecord = cache(restoreSessionRecord);
+// 昇格前の照会と昇格後のカート引継ぎが同じリクエストで走る。通常側には昇格後の cookie を読ませる。
+const readRegistrationSessionRecord = cache(restoreSessionRecord);
 
 /**
  * 確定認可の入口。session を検証して身元を返す。
@@ -63,8 +67,14 @@ const readSessionRecord = cache(async (): Promise<SessionRecord | null> => {
  * @returns 未認証・失効・復号できないときは null
  */
 export const verifySession = cache(async (): Promise<Session | null> => {
-  return (await readSessionRecord())?.session ?? null;
+  const session = (await readSessionRecord())?.session;
+  return session === undefined || session.role === null ? null : session;
 });
+
+export async function verifyRegistrationSession(): Promise<PendingSession | null> {
+  const session = (await readRegistrationSessionRecord())?.session;
+  return session?.role === null ? session : null;
+}
 
 /**
  * 認証済みの API 呼び出しに付ける Bearer を返す。
@@ -75,7 +85,23 @@ export const verifySession = cache(async (): Promise<Session | null> => {
  * @returns 未認証なら null
  */
 export async function getAccessToken(): Promise<string | null> {
-  return (await readSessionRecord())?.accessToken ?? null;
+  const record = await readSessionRecord();
+  return record === null || record.session.role === null ? null : record.accessToken;
+}
+
+export async function getRegistrationAccessToken(): Promise<string | null> {
+  const record = await readRegistrationSessionRecord();
+  return record?.session.role === null ? record.accessToken : null;
+}
+
+export async function activateRegistrationSession(attempt: string, role: Session["role"]) {
+  const record = await readRegistrationSessionRecord();
+  if (record?.session.role !== null || record.session.attempt !== attempt) {
+    return null;
+  }
+  const { userId, expiresAt, returnUrl } = record.session;
+  await storeSession({ ...record, session: { userId, expiresAt, role } });
+  return returnUrl;
 }
 
 /**
@@ -87,11 +113,15 @@ export async function getAccessToken(): Promise<string | null> {
  *
  * @param record - cookie へ載せる session の記録
  */
-export async function storeSession(record: SessionRecord): Promise<void> {
+export async function storeSession(record: AuthorizationRecord): Promise<void> {
   const sealed = await getSessionResolver().seal(record);
   const maxAge = Math.max(0, Math.floor((record.session.expiresAt.getTime() - Date.now()) / 1000));
 
   (await cookies()).set(SESSION_COOKIE_NAME, sealed, { ...baseCookieOptions(), maxAge });
+}
+
+export async function clearSession(): Promise<void> {
+  (await cookies()).delete(SESSION_COOKIE_NAME);
 }
 
 /**
@@ -115,7 +145,7 @@ export async function storeSession(record: SessionRecord): Promise<void> {
 export async function signOut(): Promise<string | null> {
   const record = await readSessionRecord();
 
-  (await cookies()).delete(SESSION_COOKIE_NAME);
+  await clearSession();
 
   if (record === null) {
     return null;
