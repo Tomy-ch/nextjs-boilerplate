@@ -9,7 +9,7 @@
  * Handlers (oapi-codegen) and the published reference documentation are both generated from this
  * file, so every endpoint change starts here.
  *
- * OpenAPI spec version: 2.3.0+f44f490
+ * OpenAPI spec version: 2.3.0+7e7ec54
  */
 
 export * from "./activeParamParameter";
@@ -174,6 +174,15 @@ export * from "./roleRef";
 export * from "./roleRefCode";
 export * from "./serviceUnavailable503Response";
 export * from "./shippableLimitParamParameter";
+export * from "./signInAuthenticated";
+export * from "./signInAuthenticatedStatus";
+export * from "./signInChallenge";
+export * from "./signInChallengeChallenge";
+export * from "./signInChallengeStatus";
+export * from "./signInChallengesPostRequest";
+export * from "./signInChallengesPostRequestChallenge";
+export * from "./signInResponse";
+export * from "./signInsPostRequest";
 export * from "./sortParamParameter";
 export * from "./statusCodesParamParameter";
 export * from "./statusIdParamParameter";
@@ -185,6 +194,8 @@ export * from "./unsupportedMediaType415Response";
 export * from "./userBaseInputRequest";
 export * from "./userPatchRequest";
 export * from "./userPutRequest";
+export * from "./userRegistrationStatusResponse";
+export * from "./userRegistrationStatusResponseStatus";
 export * from "./userResponse";
 export * from "./userRolesResponse";
 export * from "./usersFeedResponse";

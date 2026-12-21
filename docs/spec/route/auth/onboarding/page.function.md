@@ -7,9 +7,10 @@ A user using this system for the first time creates their own registration infor
 
 ## Actor and Ownership
 
-**Only actors who are authenticated but have no user record yet can enter.** Authentication and registration are separate states; the
-former is resolved only by login, the latter only by registration. An unauthenticated actor who lands here is sent to login, and a
-registered actor is sent back to the return destination. This is **so the action that creates a second user is never shown**.
+**The registration form requires verified credentials and a current `eligible` answer from the backend.** The backend checks
+the authenticated subject through `GET /v1/users/me/registration-status`. A registered subject with a completed session goes
+to the return destination. A registered subject with a session awaiting role resolution is offered the login continuation.
+An unauthenticated subject goes to login. An unavailable subject is denied, and a failure to determine registration surfaces as an error.
 
 **The entry points of protected screens go through the same check.** The check on authentication and registration is held closest to
 the data source, and the screen side only turns its result into a destination ([0045](../../../../adr/0045-auth-frontend-seam.md)).
@@ -63,15 +64,14 @@ easier to fix. The last step accepts no input and exists only for reading back t
 
 **One submission at the end.** Input in steps not currently shown rides on the same request.
 
-**Submitting twice still creates only one user.** The point that built the screen creates the first key and puts it in the
-submission. While the outcome is open the same key is resent, and the receiving side treats the second as a replay of the first;
-until then the steps cannot be left, so the resend carries what was sent. Once a response settles the registration — a conflict, or
-a refused field — the next submission carries a new key. Reopening the screen gives a different key, but if registration has
-completed by then, this screen cannot be entered.
+**A submission is scoped to the login attempt that opened the form.** The server checks the attempt and current registration state
+before sending a write. The form makes one idempotency key per submission. An uncertain result keeps the key and locks the steps so
+a retry sends the same values. A rejected field settles the submission and allows a new key.
 
-**A conflict is conveyed as a failure to register.** The user has no way to distinguish a registration that has already completed
-from one that duplicates another registration.
+**Resolve an ambiguous write by rechecking the subject.** A conflict or an ambiguous failure can coincide with a successful
+registration. If the backend confirms the subject is registered, continue without submitting again. If there is still a conflict
+and the subject remains eligible, the user can retry the same submission or explicitly revise the input and start a new one.
 
-**On success, move to another screen.** Registration is not an operation that stays here; there are **screens that can be opened only
-after registering** ([0035](../../../../adr/0035-mutation-result-notification.md)). The destination is the carried return destination,
-or My Page if there is none.
+**Finish login by continuing after the registration check.** Once the subject is registered, continuing resolves roles and allows the
+normal session. This step can be retried after a temporary role lookup failure. The destination is the carried return destination,
+or My Page if there is none. Protected screens stay locked until the session is established.

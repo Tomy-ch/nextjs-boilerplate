@@ -3,7 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { registerUser, updateMyProfile, withdrawMe } from "@/adapters/server/api/users";
+import {
+  findRegistrationForAttempt,
+  registerUser,
+  updateMyProfile,
+  withdrawMe,
+} from "@/adapters/server/api/users";
 import { findAppError, isUnauthenticated } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
 import { loginPath } from "@/features/auth/facade/paths";
@@ -14,9 +19,10 @@ import {
 } from "@/model/action-state";
 import { MYPAGE_PATH, PROFILE_EDIT_PATH } from "./facade/paths/paths";
 import type { ProfileFormState, WithdrawFormState } from "./form-state";
+import { REGISTRATION_ATTEMPT_FIELD } from "./onboarding/form-names";
 import { parseRegistrationForm } from "./onboarding/parse-registration-form";
 import { parseProfileForm } from "./parse-profile-form";
-import { onboardingPath } from "./paths";
+import { ONBOARDING_PATH } from "./paths";
 import { toProfileFieldErrors } from "./profile-rejection";
 
 const INVALID_INPUT_MESSAGE = "入力内容を確認してください。";
@@ -123,19 +129,42 @@ export async function registerAction(
     });
   }
 
+  const attempt = formData.get(REGISTRATION_ATTEMPT_FIELD);
+  if (typeof attempt !== "string" || attempt === "") {
+    return failedActionState({ formError: BROKEN_REQUEST_MESSAGE });
+  }
+  const onboarding = ONBOARDING_PATH;
   try {
-    await registerUser(parsed.profile, parsed.idempotencyKey);
+    if ((await findRegistrationForAttempt(attempt)) === "eligible") {
+      await registerUser(parsed.profile, parsed.idempotencyKey);
+    }
   } catch (error) {
-    if (isUnauthenticated(error)) redirect(loginPath(onboardingPath(parsed.returnUrl)));
+    if (isUnauthenticated(error)) redirect(loginPath(parsed.returnUrl));
 
-    if (findAppError(error)?.kind === ErrorKind.CONFLICT) {
-      return failedActionState({ formError: REGISTER_CONFLICT_MESSAGE, kind: ErrorKind.CONFLICT });
+    const kind = findAppError(error)?.kind;
+    if (
+      kind === ErrorKind.CONFLICT ||
+      kind === ErrorKind.UNAVAILABLE ||
+      kind === ErrorKind.CANCELED ||
+      kind === ErrorKind.INTERNAL
+    ) {
+      let registered = false;
+      try {
+        registered = (await findRegistrationForAttempt(attempt)) === "registered";
+      } catch (cause) {
+        if (isUnauthenticated(cause)) redirect(loginPath(parsed.returnUrl));
+        return actionStateFromError(cause);
+      }
+      if (registered) redirect(onboarding);
+      if (kind === ErrorKind.CONFLICT) {
+        return failedActionState({ formError: REGISTER_CONFLICT_MESSAGE, kind });
+      }
     }
 
     return rejectedFieldsState(error) ?? actionStateFromError(error);
   }
 
-  redirect(parsed.returnUrl);
+  redirect(onboarding);
 }
 
 /**

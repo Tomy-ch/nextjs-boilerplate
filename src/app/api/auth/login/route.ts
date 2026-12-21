@@ -17,13 +17,19 @@ import { toSafeReturnUrl } from "@/model/return-url";
  * 遷移を返す直前にも検証します（`../callback/route.ts`）。
  */
 export async function GET(request: Request): Promise<Response> {
-  const returnUrl = toSafeReturnUrl(new URL(request.url).searchParams.get("returnUrl"));
+  const suppliedReturnUrl = new URL(request.url).searchParams.get("returnUrl");
+  const candidate = new URL(toSafeReturnUrl(suppliedReturnUrl), request.url);
+  const destination =
+    candidate.pathname === "/onboarding"
+      ? (candidate.searchParams.get("returnUrl") ?? "/mypage")
+      : suppliedReturnUrl;
+  const returnUrl = toSafeReturnUrl(destination);
 
   try {
     const { authorizationUrl, transaction } =
       await getSessionResolver().startAuthorization(returnUrl);
 
-    await storeTransaction(transaction);
+    await storeTransaction({ ...transaction, hasReturnUrl: suppliedReturnUrl !== null });
 
     return Response.redirect(authorizationUrl, 302);
   } catch {

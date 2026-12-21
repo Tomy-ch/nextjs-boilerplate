@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import type { z } from "zod";
 
-import { findAppError } from "@/errors/app-error";
+import { createAppError } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
 import { getLogger, reportQuietly } from "@/logging/logging.server";
 import type { OffsetPage } from "@/model/pagination";
@@ -23,10 +23,11 @@ import {
   PutUsersDetailResponse,
 } from "../../gen/api/endpoints.zod";
 import type { UserPutRequest, UsersPostRequest } from "../../gen/api/model";
-import { signOut, verifySession } from "../auth/session";
+import { signOut, verifyRegistrationSession, verifySession } from "../auth/session";
 import { IDEMPOTENCY_KEY_HEADER } from "../http/request";
-import { getUserScopedClient } from "../http/user-scoped-client";
+import { getRegistrationClient, getUserScopedClient } from "../http/user-scoped-client";
 import { taintObjectReference } from "../taint/taint";
+import { readRegistrationStatus } from "./registration-status";
 
 type WireUser = z.infer<typeof GetUsersMeResponse>;
 
@@ -80,27 +81,6 @@ export async function getMyProfile(): Promise<UserProfile> {
 }
 
 /**
- * 自分のプロフィールを、まだ登録していない場合を含めて取得する。
- *
- * @remarks
- * 登録前（契約が `404` で表す）の主体は例外にせず null を返す。呼び出し側は失敗の報告ではなく、
- * 登録へ促す判断をするため。
- *
- * @returns 未登録なら null
- */
-export async function findMyProfile(): Promise<UserProfile | null> {
-  try {
-    return await getMyProfile();
-  } catch (error) {
-    if (findAppError(error)?.kind === ErrorKind.NOT_FOUND) {
-      return null;
-    }
-
-    throw error;
-  }
-}
-
-/**
  * いま操作している主体が、利用者として登録済みかを調べる。
  *
  * @remarks
@@ -108,17 +88,28 @@ export async function findMyProfile(): Promise<UserProfile | null> {
  * 持ち、身元とトークンは外の層へ出しません。画面側が要るのは「入れるか、どちらの理由で入れないか」
  * だけなので、それだけを返します。
  *
- * 未認証を先に判定します。身元が無いまま `/v1/users/me` を叩いても `401` が返るだけで、
- * 往復が 1 つ増えます。
- *
- * @returns 未認証 / 未登録 / 登録済みのいずれか
+ * @returns 通常のセッションを維持できる登録済みの主体か、再認証が必要な主体か
  */
 export async function findRegistration(): Promise<RegistrationStatus> {
-  if ((await verifySession()) === null) {
+  const pending = await verifyRegistrationSession();
+  if (pending === null && (await verifySession()) === null) {
     return "unauthenticated";
   }
 
-  return (await findMyProfile()) === null ? "unregistered" : "registered";
+  const status =
+    pending === null
+      ? await readRegistrationStatus(getUserScopedClient())
+      : await fetchPendingRegistrationStatus();
+
+  if (status === "unavailable") {
+    throw createAppError(ErrorKind.PERMISSION_DENIED);
+  }
+
+  if (pending !== null) {
+    return status === "registered" ? "ready" : "unregistered";
+  }
+
+  return status === "registered" ? "registered" : "unauthenticated";
 }
 
 /**
@@ -158,7 +149,7 @@ export const getMyPurchaseSummary = cache(async (): Promise<PurchaseSummary> => 
  * @param idempotencyKey - 再送を初回の結果へ畳むための鍵
  */
 export async function registerUser(profile: UserProfile, idempotencyKey: string): Promise<void> {
-  await getUserScopedClient().request({
+  await getRegistrationClient().request({
     path: "/v1/users",
     method: "POST",
     headers: { [IDEMPOTENCY_KEY_HEADER]: idempotencyKey },
@@ -176,6 +167,22 @@ export async function registerUser(profile: UserProfile, idempotencyKey: string)
     } satisfies UsersPostRequest,
     schema: PostUsersResponse,
   });
+}
+
+export async function findRegistrationForAttempt(attempt: string) {
+  const pending = await verifyRegistrationSession();
+  if (pending === null || pending.attempt !== attempt) {
+    throw createAppError(ErrorKind.UNAUTHENTICATED);
+  }
+  const status = await fetchPendingRegistrationStatus();
+  if (status === "unavailable") {
+    throw createAppError(ErrorKind.PERMISSION_DENIED);
+  }
+  return status;
+}
+
+export function fetchPendingRegistrationStatus() {
+  return readRegistrationStatus(getRegistrationClient());
 }
 
 /**

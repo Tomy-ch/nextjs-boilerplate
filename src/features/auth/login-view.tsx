@@ -41,7 +41,7 @@ export type LoginViewProps = {
    * この画面は受け取った値をそのまま送り出すだけで、妥当性は判断しません。検証済みで
    * あることは型が示します（`toSafeReturnUrl`）。
    */
-  returnUrl: SafeReturnUrl;
+  returnUrl?: SafeReturnUrl;
   /**
    * この画面へ戻された理由。無ければ null。
    *
@@ -89,7 +89,9 @@ export const LoginView = withScreenSpan(
             </Alert>
           )}
           <form action="/api/auth/login" method="get">
-            <input type="hidden" name="returnUrl" value={returnUrl} />
+            {returnUrl === undefined ? null : (
+              <input type="hidden" name="returnUrl" value={returnUrl} />
+            )}
             <Button type="submit" className="w-full">
               ログインへ進む
             </Button>

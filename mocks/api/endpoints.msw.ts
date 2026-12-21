@@ -9,7 +9,7 @@
  * Handlers (oapi-codegen) and the published reference documentation are both generated from this
  * file, so every endpoint change starts here.
  *
- * OpenAPI spec version: 2.3.0+f44f490
+ * OpenAPI spec version: 2.3.0+7e7ec54
  */
 import { faker } from "@faker-js/faker";
 import type { RequestHandlerOptions } from "msw";
@@ -54,6 +54,10 @@ import type {
   PurchaseShippableResponse,
   PurchaseShipResponse,
   PurchasesStatusesResponse,
+  SignInAuthenticated,
+  SignInChallenge,
+  SignInResponse,
+  UserRegistrationStatusResponse,
   UserResponse,
   UserRolesResponse,
   UsersFeedResponse,
@@ -108,6 +112,68 @@ export const getGetStreamResponseMock = (): DeliveryEvent | ControlEvent =>
   faker.helpers.arrayElement([
     { ...getGetStreamResponseDeliveryEventMock() },
     { ...getGetStreamResponseControlEventMock() },
+  ]);
+
+export const getPostSignInsResponseSignInAuthenticatedMock = (
+  overrideResponse: Partial<SignInAuthenticated> = {},
+): SignInAuthenticated => ({
+  ...{
+    status: faker.helpers.arrayElement(["authenticated"] as const),
+    accessToken: faker.string.alpha({ length: { min: 1, max: 20 } }),
+    expiresAt: faker.date.past().toISOString().slice(0, 19) + "Z",
+    issuer: faker.string.alpha({ length: { min: 1, max: 20 } }),
+    subject: faker.string.alpha({ length: { min: 1, max: 20 } }),
+  },
+  ...overrideResponse,
+});
+
+export const getPostSignInsResponseSignInChallengeMock = (
+  overrideResponse: Partial<SignInChallenge> = {},
+): SignInChallenge => ({
+  ...{
+    status: faker.helpers.arrayElement(["challenge"] as const),
+    challenge: faker.helpers.arrayElement(["totp"] as const),
+    continuation: faker.string.alpha({ length: { min: 16, max: 256 } }),
+    expiresAt: faker.date.past().toISOString().slice(0, 19) + "Z",
+  },
+  ...overrideResponse,
+});
+
+export const getPostSignInsResponseMock = (): SignInResponse =>
+  faker.helpers.arrayElement([
+    { ...getPostSignInsResponseSignInAuthenticatedMock() },
+    { ...getPostSignInsResponseSignInChallengeMock() },
+  ]);
+
+export const getPostSignInChallengesResponseSignInAuthenticatedMock = (
+  overrideResponse: Partial<SignInAuthenticated> = {},
+): SignInAuthenticated => ({
+  ...{
+    status: faker.helpers.arrayElement(["authenticated"] as const),
+    accessToken: faker.string.alpha({ length: { min: 1, max: 20 } }),
+    expiresAt: faker.date.past().toISOString().slice(0, 19) + "Z",
+    issuer: faker.string.alpha({ length: { min: 1, max: 20 } }),
+    subject: faker.string.alpha({ length: { min: 1, max: 20 } }),
+  },
+  ...overrideResponse,
+});
+
+export const getPostSignInChallengesResponseSignInChallengeMock = (
+  overrideResponse: Partial<SignInChallenge> = {},
+): SignInChallenge => ({
+  ...{
+    status: faker.helpers.arrayElement(["challenge"] as const),
+    challenge: faker.helpers.arrayElement(["totp"] as const),
+    continuation: faker.string.alpha({ length: { min: 16, max: 256 } }),
+    expiresAt: faker.date.past().toISOString().slice(0, 19) + "Z",
+  },
+  ...overrideResponse,
+});
+
+export const getPostSignInChallengesResponseMock = (): SignInResponse =>
+  faker.helpers.arrayElement([
+    { ...getPostSignInChallengesResponseSignInAuthenticatedMock() },
+    { ...getPostSignInChallengesResponseSignInChallengeMock() },
   ]);
 
 export const getGetUsersResponseMock = (): UsersResponse => ({
@@ -287,6 +353,13 @@ export const getGetUsersMeRolesResponseMock = (
     code: faker.helpers.arrayElement(["admin", "general"] as const),
     name: faker.string.alpha({ length: { min: 10, max: 100 } }),
   })),
+  ...overrideResponse,
+});
+
+export const getGetUsersMeRegistrationStatusResponseMock = (
+  overrideResponse: Partial<Extract<UserRegistrationStatusResponse, object>> = {},
+): UserRegistrationStatusResponse => ({
+  status: faker.helpers.arrayElement(["eligible", "registered", "unavailable"] as const),
   ...overrideResponse,
 });
 
@@ -1508,6 +1581,54 @@ export const getGetStreamMockHandler = (
   );
 };
 
+export const getPostSignInsMockHandler = (
+  overrideResponse?:
+    | SignInResponse
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<SignInResponse> | SignInResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/v1/sign-ins",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getPostSignInsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getPostSignInChallengesMockHandler = (
+  overrideResponse?:
+    | SignInResponse
+    | ((
+        info: Parameters<Parameters<typeof http.post>[1]>[0],
+      ) => Promise<SignInResponse> | SignInResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    "*/v1/sign-ins/challenges",
+    async (info: Parameters<Parameters<typeof http.post>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getPostSignInChallengesResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getGetUsersMockHandler = (
   overrideResponse?:
     | UsersResponse
@@ -1712,6 +1833,30 @@ export const getGetUsersMeRolesMockHandler = (
             ? await overrideResponse(info)
             : overrideResponse
           : getGetUsersMeRolesResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetUsersMeRegistrationStatusMockHandler = (
+  overrideResponse?:
+    | UserRegistrationStatusResponse
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<UserRegistrationStatusResponse> | UserRegistrationStatusResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/v1/users/me/registration-status",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetUsersMeRegistrationStatusResponseMock(),
         { status: 200 },
       );
     },
@@ -2886,6 +3031,8 @@ export const getPostInquiriesDetailMessagesMockHandler = (
 };
 export const getGoBoilerplateAPIMock = () => [
   getGetStreamMockHandler(),
+  getPostSignInsMockHandler(),
+  getPostSignInChallengesMockHandler(),
   getGetUsersMockHandler(),
   getPostUsersMockHandler(),
   getGetUsersDetailMockHandler(),
@@ -2895,6 +3042,7 @@ export const getGoBoilerplateAPIMock = () => [
   getGetUsersMeMockHandler(),
   getGetUsersMePurchasesSummaryMockHandler(),
   getGetUsersMeRolesMockHandler(),
+  getGetUsersMeRegistrationStatusMockHandler(),
   getGetUsersMeCouponsMockHandler(),
   getGetUsersSearchMockHandler(),
   getGetUsersFeedMockHandler(),

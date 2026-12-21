@@ -202,6 +202,21 @@ export function DevSessionForm({
         ))}
       </RadioGroupNative>
 
+      {connectsLiveApi ? null : (
+        <RadioGroupNative>
+          <legend className="mb-3 font-emphasis text-sm">登録状態</legend>
+          <label>
+            <input type="radio" name="registration" value="" defaultChecked /> 登録済み
+          </label>
+          <label>
+            <input type="radio" name="registration" value="eligible" /> 未登録
+          </label>
+          <label>
+            <input type="radio" name="registration" value="unavailable" /> 利用不可
+          </label>
+        </RadioGroupNative>
+      )}
+
       <FormField
         controlId={expiresId}
         description={EXPIRES_DESCRIPTION}

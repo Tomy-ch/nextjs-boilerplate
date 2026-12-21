@@ -6,9 +6,8 @@ sources:
   - name: api
     repo: Tomy-ch/go-boilerplate
     path: openapi/openapi.gen.yaml
-    # コミット SHA で固定する。この commit はクーポン / キャンペーン / 廃番の口と、定額の値引きの
-    # 単位の記述を含む。上流の進展の取り込みはこの ref の書き換えとして明示的に行う。
-    ref: d5abaf2c7b57d4e50f9c0de093dae4caa3cb0b3f
-    sha: f44f4909cd80f565d5dc43710c5927e7a862c3dd
-    fetchedAt: 2026-10-11T14:56:47.514Z
+    # 登録状態の照会と、共通の認証開始・追加入力を含む契約を使用する。
+    ref: 799c7c0c3e05840264007c1965881bdcb4d189c3
+    sha: 7e7ec54c66e062b1db85a119579d6f68ec441ef7
+    fetchedAt: 2026-12-21T03:07:50.099Z
   # sample:end

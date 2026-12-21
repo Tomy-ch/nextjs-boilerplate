@@ -33,11 +33,17 @@ vi.mock("@/logging/logging.server", () => ({
   getLogger,
   reportQuietly: (run: () => void) => run(),
 }));
-vi.mock("../auth/session", () => ({ getAccessToken, signOut, verifySession }));
+const verifyRegistrationSession = vi.hoisted(() => vi.fn());
+vi.mock("../auth/session", () => ({
+  getAccessToken,
+  getRegistrationAccessToken: getAccessToken,
+  signOut,
+  verifySession,
+  verifyRegistrationSession,
+}));
 vi.mock("../taint/taint", () => ({ taintObjectReference }));
 
 import {
-  findMyProfile,
   findRegistration,
   getManagedUser,
   getManagedUserPage,
@@ -56,6 +62,7 @@ const USERS_URL = `${PARSED_ENVIRONMENT.APP_API_BASE_URL}/v1/users`;
 
 /** 自分を指す口。更新と退会は、まずここで識別子を解決してから対象の口を叩く。 */
 const ME_URL = `${USERS_URL}/me`;
+const REGISTRATION_STATUS_URL = `${ME_URL}/registration-status`;
 const SUMMARY_URL = `${ME_URL}/purchases/summary`;
 const USER_URL = `${USERS_URL}/:userId`;
 
@@ -124,6 +131,7 @@ beforeEach(() => {
   getAccessToken.mockResolvedValue("access-token");
   signOut.mockReset();
   signOut.mockResolvedValue(null);
+  verifyRegistrationSession.mockReset().mockResolvedValue(null);
   verifySession.mockReset();
   verifySession.mockResolvedValue({ userId: "subject", role: "user", expiresAt: new Date() });
   taintObjectReference.mockReset();
@@ -400,49 +408,54 @@ describe("withdrawMe", () => {
   });
 });
 
-describe("findMyProfile", () => {
-  // ----- 正常系 -----
-  it("登録済みならプロフィールを返す", async () => {
-    serveJson(ME_URL, wireUser);
-
-    await expect(findMyProfile()).resolves.toEqual(profile);
-  });
-
-  // ----- 異常系 -----
-  it("まだ登録していない主体は、失敗ではなく null として返す", async () => {
-    serveStatus("get", ME_URL, 404);
-
-    await expect(findMyProfile()).resolves.toBeNull();
-  });
-
-  it("登録の有無と関係の無い失敗はそのまま投げる", async () => {
-    serveStatus("get", ME_URL, 503);
-
-    expect(await kindOf(() => findMyProfile())).toBe(ErrorKind.UNAVAILABLE);
-  });
-});
-
 describe("findRegistration", () => {
   // ----- 正常系 -----
   it("身元があり記録もあれば登録済みと答える", async () => {
-    serveJson(ME_URL, wireUser);
+    serveJson(REGISTRATION_STATUS_URL, { status: "registered" });
 
     await expect(findRegistration()).resolves.toBe("registered");
   });
 
-  it("身元はあるが記録が無ければ未登録と答える", async () => {
-    serveStatus("get", ME_URL, 404);
+  it("通常セッションの主体が登録可能に変わった場合は再認証を求める", async () => {
+    serveJson(REGISTRATION_STATUS_URL, { status: "eligible" });
 
-    await expect(findRegistration()).resolves.toBe("unregistered");
+    await expect(findRegistration()).resolves.toBe("unauthenticated");
   });
 
   // ----- 異常系 -----
   it("身元が無ければ、記録を引かずに未認証と答える", async () => {
     verifySession.mockResolvedValue(null);
-    const requests = serveJson(ME_URL, wireUser);
+    const requests = serveJson(REGISTRATION_STATUS_URL, { status: "registered" });
 
     await expect(findRegistration()).resolves.toBe("unauthenticated");
     expect(requests).toHaveLength(0);
+  });
+
+  it("上流が資格情報を拒否した場合は未登録と判定しない", async () => {
+    const requests = serveStatus("get", REGISTRATION_STATUS_URL, 401);
+
+    await expect(kindOf(findRegistration)).resolves.toBe(ErrorKind.UNAUTHENTICATED);
+    expect(requests.map((request) => request.headers.get("authorization"))).toEqual([
+      "Bearer access-token",
+    ]);
+  });
+
+  it("利用不可なら権限不足として拒否する", async () => {
+    serveJson(REGISTRATION_STATUS_URL, { status: "unavailable" });
+
+    await expect(kindOf(findRegistration)).resolves.toBe(ErrorKind.PERMISSION_DENIED);
+  });
+
+  it("状態を判定できない場合は障害として扱う", async () => {
+    serveStatus("get", REGISTRATION_STATUS_URL, 503);
+
+    await expect(kindOf(findRegistration)).resolves.toBe(ErrorKind.UNAVAILABLE);
+  });
+
+  it("契約にない状態は判定結果として扱わない", async () => {
+    serveJson(REGISTRATION_STATUS_URL, { status: "unexpected" });
+
+    await expect(kindOf(findRegistration)).resolves.toBe(ErrorKind.INTERNAL);
   });
 });
 

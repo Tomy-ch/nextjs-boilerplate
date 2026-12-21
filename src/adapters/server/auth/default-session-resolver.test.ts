@@ -1,6 +1,6 @@
 import { exportJWK, generateKeyPair, type JWK, SignJWT } from "jose";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { findAppError } from "@/errors/app-error";
+import { createAppError, findAppError } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
 import { SESSION_ROLE, type SessionRole } from "@/model/session";
 import { createDefaultSessionResolver } from "./default-session-resolver";
@@ -419,6 +419,17 @@ describe("createDefaultSessionResolver", () => {
   });
 
   // ----- 異常系 -----
+  it.each([ErrorKind.UNAUTHENTICATED, ErrorKind.UNAVAILABLE])(
+    "役割の取得が %s で失敗した場合は認可を完了しない",
+    async (kind) => {
+      const resolveRole = vi.fn().mockRejectedValue(createAppError(kind));
+      const { complete } = await startSignIn({ resolveRole });
+
+      await expect(kindOf(complete)).resolves.toBe(kind);
+      expect(resolveRole).toHaveBeenCalledExactlyOnceWith("access-token");
+    },
+  );
+
   it("state が一致しなければ交換しない", async () => {
     const { resolver, fetchImpl, transaction } = await startSignIn();
 

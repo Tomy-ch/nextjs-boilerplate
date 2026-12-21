@@ -54,7 +54,7 @@ describe("requireUnregisteredUser", () => {
   it("未登録ならそのまま登録画面を描かせる", async () => {
     findRegistration.mockResolvedValue("unregistered");
 
-    await expect(requireUnregisteredUser("/mypage")).resolves.toBeUndefined();
+    await expect(requireUnregisteredUser("/mypage")).resolves.toBe("unregistered");
     expect(redirect).not.toHaveBeenCalled();
   });
 
@@ -70,8 +70,6 @@ describe("requireUnregisteredUser", () => {
     findRegistration.mockResolvedValue("unauthenticated");
 
     await expect(requireUnregisteredUser("/checkout")).rejects.toThrow("NEXT_REDIRECT");
-    expect(redirect).toHaveBeenCalledWith(
-      "/login?returnUrl=%2Fonboarding%3FreturnUrl%3D%252Fcheckout",
-    );
+    expect(redirect).toHaveBeenCalledWith("/login?returnUrl=%2Fcheckout");
   });
 });

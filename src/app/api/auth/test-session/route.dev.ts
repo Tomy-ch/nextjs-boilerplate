@@ -10,6 +10,7 @@ const IssueRequest = z.object({
   role: z.enum([SESSION_ROLE.admin, SESSION_ROLE.user]).default(SESSION_ROLE.user),
   /** 失効までの秒数。失効の挙動を試すために短くもできる。 */
   expiresInSeconds: z.number().int().positive().default(3600),
+  registration: z.enum(["eligible", "unavailable"]).optional(),
 });
 
 /**

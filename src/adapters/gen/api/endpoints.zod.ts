@@ -9,7 +9,7 @@
  * Handlers (oapi-codegen) and the published reference documentation are both generated from this
  * file, so every endpoint change starts here.
  *
- * OpenAPI spec version: 2.3.0+f44f490
+ * OpenAPI spec version: 2.3.0+7e7ec54
  */
 import * as zod from "zod";
 
@@ -67,6 +67,141 @@ export const GetStreamHeader = zod.object({
 });
 
 export const GetStreamResponse = zod.unknown();
+
+/**
+ * BFF から利用者の入力を受け付け、認証の完了または最初の追加入力を返します。既存の federation のブラウザ遷移はこの操作を経由しません。
+ * BFF 認証器の配線がない環境では 401 を返します。
+ * 同じ BFF と試行識別子の重複開始は、最初の受理から最低 24 時間、使用済み記録が保持される間は再起動後も 410 です。
+ * BFF は試行識別子を再利用しません。拒否や結果が不明な場合は、新しい試行識別子で開始します。
+ * 完了後のアプリ内登録状態と業務ロールは、Access Token を使う別の操作で確認します。
+ * @summary 認証試行を開始
+ */
+export const postSignInsBodyAttemptIdMin = 16;
+export const postSignInsBodyAttemptIdMax = 128;
+
+export const postSignInsBodyLoginIdMax = 256;
+
+export const postSignInsBodyPasswordMax = 256;
+
+export const PostSignInsBody = zod.object({
+  attemptId: zod
+    .string()
+    .min(postSignInsBodyAttemptIdMin)
+    .max(postSignInsBodyAttemptIdMax)
+    .describe("BFF が現在のブラウザ試行に割り当てた推測困難な識別子。"),
+  loginId: zod
+    .string()
+    .min(1)
+    .max(postSignInsBodyLoginIdMax)
+    .describe("利用者が入力したログイン識別子。"),
+  password: zod
+    .string()
+    .min(1)
+    .max(postSignInsBodyPasswordMax)
+    .describe("認証開始の中継に一度だけ用いる秘密。"),
+});
+
+export const postSignInsResponseTwoContinuationMin = 16;
+export const postSignInsResponseTwoContinuationMax = 256;
+
+export const PostSignInsResponse = zod
+  .union([
+    zod.object({
+      status: zod.enum(["authenticated"]),
+      accessToken: zod
+        .string()
+        .min(1)
+        .describe("GBP が検証した API 用の Bearer トークン。BFF のサーバー側で保持します。"),
+      expiresAt: zod.iso
+        .datetime({ offset: true })
+        .describe("API 用トークンが使用できる上限時刻。"),
+      issuer: zod.string().min(1).describe("検証済みトークンの発行元。"),
+      subject: zod.string().min(1).describe("検証済みトークンが示す外部主体。"),
+    }),
+    zod.object({
+      status: zod.enum(["challenge"]),
+      challenge: zod.enum(["totp"]).describe("設定済みの認証アプリから 6 桁のコードを入力します。"),
+      continuation: zod
+        .string()
+        .min(postSignInsResponseTwoContinuationMin)
+        .max(postSignInsResponseTwoContinuationMax)
+        .describe("GBP が発行した単回使用の継続値。BFF のサーバー側でだけ保持します。"),
+      expiresAt: zod.iso
+        .datetime({ offset: true })
+        .describe("試行開始から 3 分と上流側の期限のうち、早い方を超えない時刻。"),
+    }),
+  ])
+  .describe("認証の完了、または最新の追加入力要求。");
+
+/**
+ * 同じ BFF と試行に結び付いた最新の継続値を一度だけ使用します。次の追加入力がある場合は継続値を更新します。試行の期限は更新で延長しません。
+ * BFF 認証器の配線がない環境では 401 を返します。
+ * 継続値の失効・再送・試行不一致は 410 です。結果が不明な場合は同じ継続値を再送せず、新しい試行を開始します。
+ * 完了後のアプリ内登録状態と業務ロールは、Access Token を使う別の操作で確認します。
+ * @summary 認証試行を継続
+ */
+export const postSignInChallengesBodyAttemptIdMin = 16;
+export const postSignInChallengesBodyAttemptIdMax = 128;
+
+export const postSignInChallengesBodyContinuationMin = 16;
+export const postSignInChallengesBodyContinuationMax = 256;
+
+export const postSignInChallengesBodyCodeMin = 6;
+export const postSignInChallengesBodyCodeMax = 6;
+
+export const postSignInChallengesBodyCodeRegExp = new RegExp("^[0-9]{6}$");
+
+export const PostSignInChallengesBody = zod.object({
+  attemptId: zod
+    .string()
+    .min(postSignInChallengesBodyAttemptIdMin)
+    .max(postSignInChallengesBodyAttemptIdMax)
+    .describe("開始時と同じ BFF 管理の試行識別子。"),
+  continuation: zod
+    .string()
+    .min(postSignInChallengesBodyContinuationMin)
+    .max(postSignInChallengesBodyContinuationMax)
+    .describe("GBP が直前の応答で発行した継続値。"),
+  challenge: zod.enum(["totp"]).describe("直前の応答で要求された追加入力の種類。"),
+  code: zod
+    .string()
+    .min(postSignInChallengesBodyCodeMin)
+    .max(postSignInChallengesBodyCodeMax)
+    .regex(postSignInChallengesBodyCodeRegExp)
+    .describe("利用者が入力した 6 桁の認証コード。先頭の 0 も保持します。"),
+});
+
+export const postSignInChallengesResponseTwoContinuationMin = 16;
+export const postSignInChallengesResponseTwoContinuationMax = 256;
+
+export const PostSignInChallengesResponse = zod
+  .union([
+    zod.object({
+      status: zod.enum(["authenticated"]),
+      accessToken: zod
+        .string()
+        .min(1)
+        .describe("GBP が検証した API 用の Bearer トークン。BFF のサーバー側で保持します。"),
+      expiresAt: zod.iso
+        .datetime({ offset: true })
+        .describe("API 用トークンが使用できる上限時刻。"),
+      issuer: zod.string().min(1).describe("検証済みトークンの発行元。"),
+      subject: zod.string().min(1).describe("検証済みトークンが示す外部主体。"),
+    }),
+    zod.object({
+      status: zod.enum(["challenge"]),
+      challenge: zod.enum(["totp"]).describe("設定済みの認証アプリから 6 桁のコードを入力します。"),
+      continuation: zod
+        .string()
+        .min(postSignInChallengesResponseTwoContinuationMin)
+        .max(postSignInChallengesResponseTwoContinuationMax)
+        .describe("GBP が発行した単回使用の継続値。BFF のサーバー側でだけ保持します。"),
+      expiresAt: zod.iso
+        .datetime({ offset: true })
+        .describe("試行開始から 3 分と上流側の期限のうち、早い方を超えない時刻。"),
+    }),
+  ])
+  .describe("認証の完了、または最新の追加入力要求。");
 
 /**
  * ユーザーの一覧を取得します。ページネーションを指定できます。
@@ -158,7 +293,9 @@ export const GetUsersResponse = zod
 /**
  * 認証済みの主体を内部ユーザーとして登録します。認証したトークンの issuer と subject を
  * そのまま外部アイデンティティとして結び付けるため、リクエストボディには本人の属性だけを含めます。
- * 同じ主体で 2 回目を呼ぶと 409 を返します。
+ * 同じ冪等キーと同じ内容の完了済み要求は 201 を再送します。新しいキーによる同じ主体の
+ * 二重登録や、他の利用者が登録済みのメールアドレスとの競合は 409 です。
+ * 201 の再送や 409 を受けたら、現在の登録状態を確認してください。
  * @summary ユーザーの作成
  */
 export const postUsersHeaderIdempotencyKeyMax = 255;
@@ -173,7 +310,7 @@ export const PostUsersHeader = zod.object({
     .regex(postUsersHeaderIdempotencyKeyRegExp)
     .optional()
     .describe(
-      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n",
+      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\nキーの一意性は認証主体ごとに判定し、全操作で共通です。再送の扱いは次のとおりです。\n- 初回が成功していれば、同じキーと同じ本文の再送には初回の応答をそのまま返します。\n- 同じキーを別の操作や別の本文に使うと 422（code は IDEMPOTENCY_KEY_REUSED）です。\n- 失敗した応答（4xx \/ 5xx）はキーを消費しません。本文を直して同じキーで再送すれば、新しく実行されます。\n- 初回の処理中に同じキーで再送すると 409（code は IDEMPOTENCY_KEY_IN_PROGRESS）です。時間をおいて再送してください。\n- キーは最初の要求を受け付けてから少なくとも 24 時間保持します。保持期間を過ぎて掃除された後の再送は、新しい実行として扱います。\n- 形式に違反するキーは 400 です。\n",
     ),
 });
 
@@ -580,7 +717,7 @@ export const GetUsersMeResponse = zod
  * いずれも省略でき、両方省略した場合は全期間を集計します。orderedBefore が orderedAfter 以前
  * （同値を含む）の場合は 400 を返します。
  * キャンセル済みの購入はすべての集計値から除外します（ステータス別内訳にもキャンセルは現れません）。
- * 金額は 2 種類返します。totalAmount は支払金額（小計 + 税額 + 送料）の合計、itemsTotal は明細金額
+ * 金額は 2 種類返します。totalAmount は支払金額（小計 - 値引き額 + 税額 + 送料）の合計、itemsTotal は明細金額
  * （単価 × 数量）の合計で、税額・送料は明細に按分できないため両者は一致しません。
  * groupBy を指定すると itemsTotal をその単位へ分解した groups を返します（未指定なら groups を返しません）。
  * 対象の購入が 1 件もない場合はエラーではなくゼロ値（件数 0・合計 0・内訳は空配列）を返します。
@@ -622,7 +759,7 @@ export const GetUsersMePurchasesSummaryResponse = zod
     totalAmount: zod
       .int()
       .describe(
-        "対象期間の支払金額の合計（小計 + 税額 + 送料、キャンセル済みを除く）。\nstatusBreakdown の totalAmount の総和と一致します。USD セント単位の整数です。対象がない場合は 0 です。\n",
+        "対象期間の支払金額の合計（小計 - 値引き額 + 税額 + 送料、キャンセル済みを除く）。\nstatusBreakdown の totalAmount の総和と一致します。USD セント単位の整数です。対象がない場合は 0 です。\n",
       ),
     itemsTotal: zod
       .string()
@@ -743,6 +880,19 @@ export const GetUsersMeRolesResponse = zod
   .describe(
     "認証ユーザー自身に割り当てられたロールのレスポンススキーマ。\nクライアントの楽観的な権限分岐（導線の出し分け）を用途とし、確定的な認可判断はサーバー側が行います。\n",
   );
+
+/**
+ * 検証済みの Bearer トークンの issuer と subject を使って、本人のアプリ内登録状態を照会します。
+ * 登録前でも呼び出せます。登録の最終判定は POST /v1/users が行います。
+ * @summary 認証済みの本人の登録状態を取得
+ */
+export const GetUsersMeRegistrationStatusResponse = zod.object({
+  status: zod
+    .enum(["eligible", "registered", "unavailable"])
+    .describe(
+      "eligible は照会時点で本人の登録を妨げる identity がない状態です。物理削除が完了した主体も\n含み、登録入力の受理は登録操作で判定します。registered は有効な内部ユーザーが存在する\n状態です。unavailable は内部ユーザーが論理削除済みなどで利用できない状態です。\n",
+    ),
+});
 
 /**
  * 認証コンテキスト（Bearer トークン）の内部 UserID に該当するユーザーが保有するクーポンを取得します。
@@ -1926,7 +2076,8 @@ export const PatchProductsDetailResponse = zod
  * 非公開化とクーポンの発行は同一トランザクションで原子的に行います。**クーポンだけが配られて商品がまだ
  * 買える状態は observable になりません。**
  * **進行中の購入（完了 / キャンセル / 配達済みのいずれでもない購入）がある商品は廃番にできません**（409）。
- * 409 はこの一義で、要求が版の食い違いで拒まれることはありません（本操作はバージョンを受け取らないため）。
+ * 業務上の 409 はこの一義で、要求が版の食い違いで拒まれることはありません（本操作はバージョンを受け取らないため）。
+ * このほか、同じ Idempotency-Key の初回がまだ処理中のときにも 409 を返します。
  * どの購入が残っているかは GET /v1/purchases に productId を指定して辿れます。
  * **カートの明細は取り除きません。** 以降の取得で discontinued の issue が立ち、なぜ買えないのかが
  * 利用者に伝わります。黙って明細が減るより、理由が残るほうが正しいためです。
@@ -1967,7 +2118,7 @@ export const PostProductsDiscontinueHeader = zod.object({
     .regex(postProductsDiscontinueHeaderIdempotencyKeyRegExp)
     .optional()
     .describe(
-      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n",
+      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\nキーの一意性は認証主体ごとに判定し、全操作で共通です。再送の扱いは次のとおりです。\n- 初回が成功していれば、同じキーと同じ本文の再送には初回の応答をそのまま返します。\n- 同じキーを別の操作や別の本文に使うと 422（code は IDEMPOTENCY_KEY_REUSED）です。\n- 失敗した応答（4xx \/ 5xx）はキーを消費しません。本文を直して同じキーで再送すれば、新しく実行されます。\n- 初回の処理中に同じキーで再送すると 409（code は IDEMPOTENCY_KEY_IN_PROGRESS）です。時間をおいて再送してください。\n- キーは最初の要求を受け付けてから少なくとも 24 時間保持します。保持期間を過ぎて掃除された後の再送は、新しい実行として扱います。\n- 形式に違反するキーは 400 です。\n",
     ),
 });
 
@@ -2184,7 +2335,7 @@ export const PatchProductsStockResponse = zod
  * 集計の母集団は「公開済み（published_at 非 NULL）の商品」×「キャンセルされていない購入」の明細です。
  * 未払いの購入は集計に含みます。
  * この母集団は GET /v1/dashboard/summary の salesAmount とは一致しません。salesAmount は購入の
- * 支払金額（小計 + 税額 + 送料）を商品の公開状態に関わらず合計するのに対し、こちらは明細を
+ * 支払金額（小計 - 値引き額 + 税額 + 送料）を商品の公開状態に関わらず合計するのに対し、こちらは明細を
  * 公開済み商品に限って集計するためです。
  * 集計対象期間は orderedAfter / orderedBefore が指す半開区間 [orderedAfter, orderedBefore) です。
  * いずれも省略でき、両方省略した場合は全期間を集計します。orderedBefore が orderedAfter 以前
@@ -2260,7 +2411,7 @@ export const GetProductsRankingQuantityResponse = zod
  * 集計の母集団は「公開済み（published_at 非 NULL）の商品」×「キャンセルされていない購入」の明細です。
  * 未払いの購入は集計に含みます。
  * この母集団は GET /v1/dashboard/summary の salesAmount とは一致しません。salesAmount は購入の
- * 支払金額（小計 + 税額 + 送料）を商品の公開状態に関わらず合計するのに対し、こちらは明細を
+ * 支払金額（小計 - 値引き額 + 税額 + 送料）を商品の公開状態に関わらず合計するのに対し、こちらは明細を
  * 公開済み商品に限って集計するためです。
  * 集計対象期間は orderedAfter / orderedBefore が指す半開区間 [orderedAfter, orderedBefore) です。
  * いずれも省略でき、両方省略した場合は全期間を集計します。orderedBefore が orderedAfter 以前
@@ -2666,7 +2817,9 @@ export const GetPurchasesResponse = zod
             code: zod.string().describe("購入コード（利用者へ注文番号として見せる一意の識別子）"),
             totalAmount: zod
               .int()
-              .describe("合計（小計 + 税額 + 送料）。USD セント単位の整数です。"),
+              .describe(
+                "合計（小計 - 値引き額 + 税額 + 送料）。税額は値引き後の金額に対する額です。USD セント単位の整数です。",
+              ),
             status: zod
               .object({
                 id: zod.uuid().describe("購入ステータスID"),
@@ -2737,7 +2890,7 @@ export const PostPurchasesHeader = zod.object({
     .regex(postPurchasesHeaderIdempotencyKeyRegExp)
     .optional()
     .describe(
-      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n",
+      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\nキーの一意性は認証主体ごとに判定し、全操作で共通です。再送の扱いは次のとおりです。\n- 初回が成功していれば、同じキーと同じ本文の再送には初回の応答をそのまま返します。\n- 同じキーを別の操作や別の本文に使うと 422（code は IDEMPOTENCY_KEY_REUSED）です。\n- 失敗した応答（4xx \/ 5xx）はキーを消費しません。本文を直して同じキーで再送すれば、新しく実行されます。\n- 初回の処理中に同じキーで再送すると 409（code は IDEMPOTENCY_KEY_IN_PROGRESS）です。時間をおいて再送してください。\n- キーは最初の要求を受け付けてから少なくとも 24 時間保持します。保持期間を過ぎて掃除された後の再送は、新しい実行として扱います。\n- 形式に違反するキーは 400 です。\n",
     ),
 });
 
@@ -2852,7 +3005,11 @@ export const PostPurchasesResponse = zod
       ),
     taxAmount: zod.int().describe("税額（国内消費税）。USD セント単位の整数です。"),
     shippingFee: zod.int().describe("送料。USD セント単位の整数です。"),
-    totalAmount: zod.int().describe("合計（小計 + 税額 + 送料）。USD セント単位の整数です。"),
+    totalAmount: zod
+      .int()
+      .describe(
+        "合計（小計 - 値引き額 + 税額 + 送料）。税額は値引き後の金額に対する額です。USD セント単位の整数です。",
+      ),
     details: zod
       .array(
         zod
@@ -2958,7 +3115,9 @@ export const GetPurchasesShippableResponse = zod
                       ),
                     totalAmount: zod
                       .int()
-                      .describe("合計（小計 + 税額 + 送料）。USD セント単位の整数です。"),
+                      .describe(
+                        "合計（小計 - 値引き額 + 税額 + 送料）。税額は値引き後の金額に対する額です。USD セント単位の整数です。",
+                      ),
                     orderedAt: zod.iso.datetime({ offset: true }).describe("注文日時"),
                   })
                   .describe(
@@ -3077,7 +3236,11 @@ export const GetPurchasesDetailResponse = zod
       ),
     taxAmount: zod.int().describe("税額（国内消費税）。USD セント単位の整数です。"),
     shippingFee: zod.int().describe("送料。USD セント単位の整数です。"),
-    totalAmount: zod.int().describe("合計（小計 + 税額 + 送料）。USD セント単位の整数です。"),
+    totalAmount: zod
+      .int()
+      .describe(
+        "合計（小計 - 値引き額 + 税額 + 送料）。税額は値引き後の金額に対する額です。USD セント単位の整数です。",
+      ),
     details: zod
       .array(
         zod
@@ -3154,7 +3317,11 @@ export const PatchPurchasesCancelResponse = zod
     subtotalAmount: zod.int().describe("小計。明細（単価×数量）の合計。USD セント単位の整数です。"),
     taxAmount: zod.int().describe("税額（国内消費税）。USD セント単位の整数です。"),
     shippingFee: zod.int().describe("送料。USD セント単位の整数です。"),
-    totalAmount: zod.int().describe("合計（小計 + 税額 + 送料）。USD セント単位の整数です。"),
+    totalAmount: zod
+      .int()
+      .describe(
+        "合計（小計 - 値引き額 + 税額 + 送料）。税額は値引き後の金額に対する額です。USD セント単位の整数です。",
+      ),
     details: zod
       .array(
         zod
@@ -3221,7 +3388,11 @@ export const PatchPurchasesPayResponse = zod
     subtotalAmount: zod.int().describe("小計。明細（単価×数量）の合計。USD セント単位の整数です。"),
     taxAmount: zod.int().describe("税額（国内消費税）。USD セント単位の整数です。"),
     shippingFee: zod.int().describe("送料。USD セント単位の整数です。"),
-    totalAmount: zod.int().describe("合計（小計 + 税額 + 送料）。USD セント単位の整数です。"),
+    totalAmount: zod
+      .int()
+      .describe(
+        "合計（小計 - 値引き額 + 税額 + 送料）。税額は値引き後の金額に対する額です。USD セント単位の整数です。",
+      ),
     details: zod
       .array(
         zod
@@ -3285,7 +3456,11 @@ export const PatchPurchasesShipResponse = zod
     subtotalAmount: zod.int().describe("小計。明細（単価×数量）の合計。USD セント単位の整数です。"),
     taxAmount: zod.int().describe("税額（国内消費税）。USD セント単位の整数です。"),
     shippingFee: zod.int().describe("送料。USD セント単位の整数です。"),
-    totalAmount: zod.int().describe("合計（小計 + 税額 + 送料）。USD セント単位の整数です。"),
+    totalAmount: zod
+      .int()
+      .describe(
+        "合計（小計 - 値引き額 + 税額 + 送料）。税額は値引き後の金額に対する額です。USD セント単位の整数です。",
+      ),
     details: zod
       .array(
         zod
@@ -3351,7 +3526,11 @@ export const PatchPurchasesDeliverResponse = zod
     subtotalAmount: zod.int().describe("小計。明細（単価×数量）の合計。USD セント単位の整数です。"),
     taxAmount: zod.int().describe("税額（国内消費税）。USD セント単位の整数です。"),
     shippingFee: zod.int().describe("送料。USD セント単位の整数です。"),
-    totalAmount: zod.int().describe("合計（小計 + 税額 + 送料）。USD セント単位の整数です。"),
+    totalAmount: zod
+      .int()
+      .describe(
+        "合計（小計 - 値引き額 + 税額 + 送料）。税額は値引き後の金額に対する額です。USD セント単位の整数です。",
+      ),
     details: zod
       .array(
         zod
@@ -3852,7 +4031,7 @@ export const PostCartsMeMergeHeader = zod.object({
     .regex(postCartsMeMergeHeaderIdempotencyKeyRegExp)
     .optional()
     .describe(
-      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n",
+      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\nキーの一意性は認証主体ごとに判定し、全操作で共通です。再送の扱いは次のとおりです。\n- 初回が成功していれば、同じキーと同じ本文の再送には初回の応答をそのまま返します。\n- 同じキーを別の操作や別の本文に使うと 422（code は IDEMPOTENCY_KEY_REUSED）です。\n- 失敗した応答（4xx \/ 5xx）はキーを消費しません。本文を直して同じキーで再送すれば、新しく実行されます。\n- 初回の処理中に同じキーで再送すると 409（code は IDEMPOTENCY_KEY_IN_PROGRESS）です。時間をおいて再送してください。\n- キーは最初の要求を受け付けてから少なくとも 24 時間保持します。保持期間を過ぎて掃除された後の再送は、新しい実行として扱います。\n- 形式に違反するキーは 400 です。\n",
     ),
 });
 
@@ -4019,7 +4198,7 @@ export const PostCouponsHeader = zod.object({
     .max(postCouponsHeaderIdempotencyKeyMax)
     .regex(postCouponsHeaderIdempotencyKeyRegExp)
     .describe(
-      "冪等キー。同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\n\*\*この操作では必須です。\*\* 必須になる理由は 2 通りあり、どちらかに当たれば必須です。ひとつは、\n重複が取り消せない金銭的価値の配布になること。クーポンの発行・一括発行・コードによる受け取りが\nこれで、配り終えたクーポンを回収する経路は持ちません。もうひとつは、重複そのものは一意制約で\n弾かれるものの、返る 409 から初回の結果を辿れないこと。キャンペーンの定義がこれで、コードで\n引く操作が無いため一覧を辿るほかありません。\n\nキーが任意の操作では、重複を許容できます。二度目が弾かれる（同じ主体の二度目の登録は 409 で、\n初回の結果は GET \/v1\/users\/me から辿れます）、状態が収束する（廃番済みの商品は再度廃番にならず\n200 を返します）、事後に取り消せる（購入はキャンセルできます）、重複が残っても新たな価値を\n生まない（問い合わせメッセージの追記）のいずれかです。\n",
+      "冪等キー。同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\nキーの一意性は認証主体ごとに判定し、全操作で共通です。再送の扱いは次のとおりです。\n- 初回が成功していれば、同じキーと同じ本文の再送には初回の応答をそのまま返します。\n- 同じキーを別の操作や別の本文に使うと 422（code は IDEMPOTENCY_KEY_REUSED）です。\n- 失敗した応答（4xx \/ 5xx）はキーを消費しません。本文を直して同じキーで再送すれば、新しく実行されます。\n- 初回の処理中に同じキーで再送すると 409（code は IDEMPOTENCY_KEY_IN_PROGRESS）です。時間をおいて再送してください。\n- キーは最初の要求を受け付けてから少なくとも 24 時間保持します。保持期間を過ぎて掃除された後の再送は、新しい実行として扱います。\n- 形式に違反するキーと、キーの欠落は 400 です。\n\n\*\*この操作では必須です。\*\* 必須になる理由は 2 通りあり、どちらかに当たれば必須です。ひとつは、\n重複が取り消せない金銭的価値の配布になること。クーポンの発行・一括発行・コードによる受け取りが\nこれで、配り終えたクーポンを回収する経路は持ちません。もうひとつは、重複そのものは一意制約で\n弾かれるものの、返る 409 から初回の結果を辿れないこと。キャンペーンの定義がこれで、コードで\n引く操作が無いため一覧を辿るほかありません。\n\nキーが任意の操作では、重複を許容できます。二度目が弾かれる（同じ主体の二度目の登録は 409 で、\n初回の結果は GET \/v1\/users\/me から辿れます）、状態が収束する（廃番済みの商品は再度廃番にならず\n200 を返します）、事後に取り消せる（購入はキャンセルできます）、重複が残っても新たな価値を\n生まない（問い合わせメッセージの追記）のいずれかです。\n",
     ),
 });
 
@@ -4198,7 +4377,7 @@ export const PostCouponsBulkIssueHeader = zod.object({
     .max(postCouponsBulkIssueHeaderIdempotencyKeyMax)
     .regex(postCouponsBulkIssueHeaderIdempotencyKeyRegExp)
     .describe(
-      "冪等キー。同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\n\*\*この操作では必須です。\*\* 必須になる理由は 2 通りあり、どちらかに当たれば必須です。ひとつは、\n重複が取り消せない金銭的価値の配布になること。クーポンの発行・一括発行・コードによる受け取りが\nこれで、配り終えたクーポンを回収する経路は持ちません。もうひとつは、重複そのものは一意制約で\n弾かれるものの、返る 409 から初回の結果を辿れないこと。キャンペーンの定義がこれで、コードで\n引く操作が無いため一覧を辿るほかありません。\n\nキーが任意の操作では、重複を許容できます。二度目が弾かれる（同じ主体の二度目の登録は 409 で、\n初回の結果は GET \/v1\/users\/me から辿れます）、状態が収束する（廃番済みの商品は再度廃番にならず\n200 を返します）、事後に取り消せる（購入はキャンセルできます）、重複が残っても新たな価値を\n生まない（問い合わせメッセージの追記）のいずれかです。\n",
+      "冪等キー。同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\nキーの一意性は認証主体ごとに判定し、全操作で共通です。再送の扱いは次のとおりです。\n- 初回が成功していれば、同じキーと同じ本文の再送には初回の応答をそのまま返します。\n- 同じキーを別の操作や別の本文に使うと 422（code は IDEMPOTENCY_KEY_REUSED）です。\n- 失敗した応答（4xx \/ 5xx）はキーを消費しません。本文を直して同じキーで再送すれば、新しく実行されます。\n- 初回の処理中に同じキーで再送すると 409（code は IDEMPOTENCY_KEY_IN_PROGRESS）です。時間をおいて再送してください。\n- キーは最初の要求を受け付けてから少なくとも 24 時間保持します。保持期間を過ぎて掃除された後の再送は、新しい実行として扱います。\n- 形式に違反するキーと、キーの欠落は 400 です。\n\n\*\*この操作では必須です。\*\* 必須になる理由は 2 通りあり、どちらかに当たれば必須です。ひとつは、\n重複が取り消せない金銭的価値の配布になること。クーポンの発行・一括発行・コードによる受け取りが\nこれで、配り終えたクーポンを回収する経路は持ちません。もうひとつは、重複そのものは一意制約で\n弾かれるものの、返る 409 から初回の結果を辿れないこと。キャンペーンの定義がこれで、コードで\n引く操作が無いため一覧を辿るほかありません。\n\nキーが任意の操作では、重複を許容できます。二度目が弾かれる（同じ主体の二度目の登録は 409 で、\n初回の結果は GET \/v1\/users\/me から辿れます）、状態が収束する（廃番済みの商品は再度廃番にならず\n200 を返します）、事後に取り消せる（購入はキャンセルできます）、重複が残っても新たな価値を\n生まない（問い合わせメッセージの追記）のいずれかです。\n",
     ),
 });
 
@@ -4305,7 +4484,7 @@ export const PostCampaignsHeader = zod.object({
     .max(postCampaignsHeaderIdempotencyKeyMax)
     .regex(postCampaignsHeaderIdempotencyKeyRegExp)
     .describe(
-      "冪等キー。同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\n\*\*この操作では必須です。\*\* 必須になる理由は 2 通りあり、どちらかに当たれば必須です。ひとつは、\n重複が取り消せない金銭的価値の配布になること。クーポンの発行・一括発行・コードによる受け取りが\nこれで、配り終えたクーポンを回収する経路は持ちません。もうひとつは、重複そのものは一意制約で\n弾かれるものの、返る 409 から初回の結果を辿れないこと。キャンペーンの定義がこれで、コードで\n引く操作が無いため一覧を辿るほかありません。\n\nキーが任意の操作では、重複を許容できます。二度目が弾かれる（同じ主体の二度目の登録は 409 で、\n初回の結果は GET \/v1\/users\/me から辿れます）、状態が収束する（廃番済みの商品は再度廃番にならず\n200 を返します）、事後に取り消せる（購入はキャンセルできます）、重複が残っても新たな価値を\n生まない（問い合わせメッセージの追記）のいずれかです。\n",
+      "冪等キー。同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\nキーの一意性は認証主体ごとに判定し、全操作で共通です。再送の扱いは次のとおりです。\n- 初回が成功していれば、同じキーと同じ本文の再送には初回の応答をそのまま返します。\n- 同じキーを別の操作や別の本文に使うと 422（code は IDEMPOTENCY_KEY_REUSED）です。\n- 失敗した応答（4xx \/ 5xx）はキーを消費しません。本文を直して同じキーで再送すれば、新しく実行されます。\n- 初回の処理中に同じキーで再送すると 409（code は IDEMPOTENCY_KEY_IN_PROGRESS）です。時間をおいて再送してください。\n- キーは最初の要求を受け付けてから少なくとも 24 時間保持します。保持期間を過ぎて掃除された後の再送は、新しい実行として扱います。\n- 形式に違反するキーと、キーの欠落は 400 です。\n\n\*\*この操作では必須です。\*\* 必須になる理由は 2 通りあり、どちらかに当たれば必須です。ひとつは、\n重複が取り消せない金銭的価値の配布になること。クーポンの発行・一括発行・コードによる受け取りが\nこれで、配り終えたクーポンを回収する経路は持ちません。もうひとつは、重複そのものは一意制約で\n弾かれるものの、返る 409 から初回の結果を辿れないこと。キャンペーンの定義がこれで、コードで\n引く操作が無いため一覧を辿るほかありません。\n\nキーが任意の操作では、重複を許容できます。二度目が弾かれる（同じ主体の二度目の登録は 409 で、\n初回の結果は GET \/v1\/users\/me から辿れます）、状態が収束する（廃番済みの商品は再度廃番にならず\n200 を返します）、事後に取り消せる（購入はキャンセルできます）、重複が残っても新たな価値を\n生まない（問い合わせメッセージの追記）のいずれかです。\n",
     ),
 });
 
@@ -4638,7 +4817,7 @@ export const PostCampaignsClaimsHeader = zod.object({
     .max(postCampaignsClaimsHeaderIdempotencyKeyMax)
     .regex(postCampaignsClaimsHeaderIdempotencyKeyRegExp)
     .describe(
-      "冪等キー。同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\n\*\*この操作では必須です。\*\* 必須になる理由は 2 通りあり、どちらかに当たれば必須です。ひとつは、\n重複が取り消せない金銭的価値の配布になること。クーポンの発行・一括発行・コードによる受け取りが\nこれで、配り終えたクーポンを回収する経路は持ちません。もうひとつは、重複そのものは一意制約で\n弾かれるものの、返る 409 から初回の結果を辿れないこと。キャンペーンの定義がこれで、コードで\n引く操作が無いため一覧を辿るほかありません。\n\nキーが任意の操作では、重複を許容できます。二度目が弾かれる（同じ主体の二度目の登録は 409 で、\n初回の結果は GET \/v1\/users\/me から辿れます）、状態が収束する（廃番済みの商品は再度廃番にならず\n200 を返します）、事後に取り消せる（購入はキャンセルできます）、重複が残っても新たな価値を\n生まない（問い合わせメッセージの追記）のいずれかです。\n",
+      "冪等キー。同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\nキーの一意性は認証主体ごとに判定し、全操作で共通です。再送の扱いは次のとおりです。\n- 初回が成功していれば、同じキーと同じ本文の再送には初回の応答をそのまま返します。\n- 同じキーを別の操作や別の本文に使うと 422（code は IDEMPOTENCY_KEY_REUSED）です。\n- 失敗した応答（4xx \/ 5xx）はキーを消費しません。本文を直して同じキーで再送すれば、新しく実行されます。\n- 初回の処理中に同じキーで再送すると 409（code は IDEMPOTENCY_KEY_IN_PROGRESS）です。時間をおいて再送してください。\n- キーは最初の要求を受け付けてから少なくとも 24 時間保持します。保持期間を過ぎて掃除された後の再送は、新しい実行として扱います。\n- 形式に違反するキーと、キーの欠落は 400 です。\n\n\*\*この操作では必須です。\*\* 必須になる理由は 2 通りあり、どちらかに当たれば必須です。ひとつは、\n重複が取り消せない金銭的価値の配布になること。クーポンの発行・一括発行・コードによる受け取りが\nこれで、配り終えたクーポンを回収する経路は持ちません。もうひとつは、重複そのものは一意制約で\n弾かれるものの、返る 409 から初回の結果を辿れないこと。キャンペーンの定義がこれで、コードで\n引く操作が無いため一覧を辿るほかありません。\n\nキーが任意の操作では、重複を許容できます。二度目が弾かれる（同じ主体の二度目の登録は 409 で、\n初回の結果は GET \/v1\/users\/me から辿れます）、状態が収束する（廃番済みの商品は再度廃番にならず\n200 を返します）、事後に取り消せる（購入はキャンセルできます）、重複が残っても新たな価値を\n生まない（問い合わせメッセージの追記）のいずれかです。\n",
     ),
 });
 
@@ -4765,7 +4944,7 @@ export const PostCampaignsSuspendHeader = zod.object({
     .regex(postCampaignsSuspendHeaderIdempotencyKeyRegExp)
     .optional()
     .describe(
-      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n",
+      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\nキーの一意性は認証主体ごとに判定し、全操作で共通です。再送の扱いは次のとおりです。\n- 初回が成功していれば、同じキーと同じ本文の再送には初回の応答をそのまま返します。\n- 同じキーを別の操作や別の本文に使うと 422（code は IDEMPOTENCY_KEY_REUSED）です。\n- 失敗した応答（4xx \/ 5xx）はキーを消費しません。本文を直して同じキーで再送すれば、新しく実行されます。\n- 初回の処理中に同じキーで再送すると 409（code は IDEMPOTENCY_KEY_IN_PROGRESS）です。時間をおいて再送してください。\n- キーは最初の要求を受け付けてから少なくとも 24 時間保持します。保持期間を過ぎて掃除された後の再送は、新しい実行として扱います。\n- 形式に違反するキーは 400 です。\n",
     ),
 });
 
@@ -5006,7 +5185,7 @@ export const PostInquiriesMeMessagesHeader = zod.object({
     .regex(postInquiriesMeMessagesHeaderIdempotencyKeyRegExp)
     .optional()
     .describe(
-      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n",
+      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\nキーの一意性は認証主体ごとに判定し、全操作で共通です。再送の扱いは次のとおりです。\n- 初回が成功していれば、同じキーと同じ本文の再送には初回の応答をそのまま返します。\n- 同じキーを別の操作や別の本文に使うと 422（code は IDEMPOTENCY_KEY_REUSED）です。\n- 失敗した応答（4xx \/ 5xx）はキーを消費しません。本文を直して同じキーで再送すれば、新しく実行されます。\n- 初回の処理中に同じキーで再送すると 409（code は IDEMPOTENCY_KEY_IN_PROGRESS）です。時間をおいて再送してください。\n- キーは最初の要求を受け付けてから少なくとも 24 時間保持します。保持期間を過ぎて掃除された後の再送は、新しい実行として扱います。\n- 形式に違反するキーは 400 です。\n",
     ),
 });
 
@@ -5197,7 +5376,7 @@ export const PostInquiriesDetailMessagesHeader = zod.object({
     .regex(postInquiriesDetailMessagesHeaderIdempotencyKeyRegExp)
     .optional()
     .describe(
-      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n",
+      "冪等キー。非冪等な変更操作（作成系など）で、同一キーによるリトライを重複実行なく\n安全にするための識別子。サーバは同一 (認証主体, キー) の再送を初回結果のリプレイとして扱う。\nこのヘッダを宣言する操作は、ハンドラが必ず idempotency.Run 経由で処理する契約（完全性テストで機械検証）。\n\nキーの一意性は認証主体ごとに判定し、全操作で共通です。再送の扱いは次のとおりです。\n- 初回が成功していれば、同じキーと同じ本文の再送には初回の応答をそのまま返します。\n- 同じキーを別の操作や別の本文に使うと 422（code は IDEMPOTENCY_KEY_REUSED）です。\n- 失敗した応答（4xx \/ 5xx）はキーを消費しません。本文を直して同じキーで再送すれば、新しく実行されます。\n- 初回の処理中に同じキーで再送すると 409（code は IDEMPOTENCY_KEY_IN_PROGRESS）です。時間をおいて再送してください。\n- キーは最初の要求を受け付けてから少なくとも 24 時間保持します。保持期間を過ぎて掃除された後の再送は、新しい実行として扱います。\n- 形式に違反するキーは 400 です。\n",
     ),
 });
 

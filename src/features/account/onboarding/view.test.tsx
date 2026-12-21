@@ -153,7 +153,7 @@ describe("OnboardingView", () => {
     expect(container.querySelector(`[name="${IDEMPOTENCY_KEY_FIELD}"]`)).toHaveValue(first);
   });
 
-  it("結果が定まった拒否のあとの登録は、別の鍵で送る", async () => {
+  it("競合後に入力の修正を選んだら、別の鍵で送る", async () => {
     const user = userEvent.setup();
 
     registerAction.mockResolvedValueOnce(
@@ -166,6 +166,7 @@ describe("OnboardingView", () => {
     await goToConfirm(user);
     await user.click(await screen.findByRole("button", { name: "登録する" }));
     await screen.findByText("すでに登録が済んでいます。");
+    await user.click(screen.getByRole("button", { name: "入力を修正してやり直す" }));
     await user.click(screen.getByRole("button", { name: "登録する" }));
 
     await waitFor(() => expect(registerAction).toHaveBeenCalledTimes(2));

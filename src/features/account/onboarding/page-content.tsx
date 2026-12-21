@@ -6,6 +6,7 @@ import { OnboardingView } from "./view";
 type OnboardingPageContentProps = {
   /** 登録を終えた利用者を戻す先。 */
   readonly returnUrl: SafeReturnUrl;
+  readonly attempt?: string;
 };
 
 /**
@@ -16,7 +17,13 @@ type OnboardingPageContentProps = {
  */
 export const OnboardingPageContent = withScreenSpan(
   "features/account/onboarding/page-content",
-  async ({ returnUrl }: OnboardingPageContentProps) => {
-    return <OnboardingView prefectures={await getPrefectures()} returnUrl={returnUrl} />;
+  async ({ returnUrl, attempt }: OnboardingPageContentProps) => {
+    return (
+      <OnboardingView
+        prefectures={await getPrefectures()}
+        returnUrl={returnUrl}
+        attempt={attempt}
+      />
+    );
   },
 );

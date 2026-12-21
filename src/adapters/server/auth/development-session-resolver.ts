@@ -9,8 +9,8 @@ import {
 } from "./default-session-resolver";
 import { openDevelopmentAuthorizationCode } from "./development-authorization-code";
 import { createRandomToken } from "./random-token";
-import type { AuthorizationRequest, SessionRecord, SessionResolver } from "./session-resolver";
-import { toTestSessionRecord } from "./test-session-record";
+import type { AuthorizationRequest, SessionResolver } from "./session-resolver";
+import { toDevelopmentSessionRecord } from "./test-session-record";
 
 /**
  * 認可を始める代わりに開く面。
@@ -65,7 +65,7 @@ export function createDevelopmentSessionResolver(
       return { authorizationUrl: url.toString(), transaction };
     },
 
-    async completeAuthorization({ code, state, transaction }): Promise<SessionRecord> {
+    async completeAuthorization({ code, state, transaction }) {
       if (state !== transaction.state) {
         throw createAppError(ErrorKind.UNAUTHENTICATED, {
           cause: new Error("認可応答の state が要求時のものと一致しません"),
@@ -81,7 +81,21 @@ export function createDevelopmentSessionResolver(
         });
       }
 
-      return toTestSessionRecord(authorization.spec);
+      const record = toDevelopmentSessionRecord(
+        authorization.spec,
+        state,
+        transaction.hasReturnUrl === false ? "/mypage" : transaction.returnUrl,
+      );
+      if (record.session.role !== null || deps.resolveRegistration === undefined) {
+        return record;
+      }
+      const registration = await deps.resolveRegistration(record.accessToken);
+      if (registration === "unavailable") {
+        throw createAppError(ErrorKind.PERMISSION_DENIED);
+      }
+      const returnUrl =
+        registration === "registered" ? transaction.returnUrl : record.session.returnUrl;
+      return { ...record, session: { ...record.session, registration, returnUrl } };
     },
 
     seal: sealing.seal,

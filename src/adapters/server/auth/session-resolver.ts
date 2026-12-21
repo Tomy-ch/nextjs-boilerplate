@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Session } from "@/model/session";
+import type { Session, SessionIdentity } from "@/model/session";
 
 /**
  * 認可要求の往復で持ち回る一時状態。
@@ -17,6 +17,7 @@ export type AuthorizationTransaction = {
   readonly nonce: string;
   /** 認証後に戻す先。検証済みの相対パス。 */
   readonly returnUrl: string;
+  readonly hasReturnUrl?: boolean;
 };
 
 /** 認可要求の開始結果。 */
@@ -47,6 +48,10 @@ export type SessionRecord = {
    * 利用者から見れば「ログアウトできていない」のと同じです。
    */
   readonly idToken: string;
+};
+
+export type AuthorizationRecord = Omit<SessionRecord, "session"> & {
+  readonly session: SessionIdentity;
 };
 
 /**
@@ -81,10 +86,10 @@ export type SessionResolver = {
     readonly state: string;
     /** 要求時に保存した一時状態。 */
     readonly transaction: AuthorizationTransaction;
-  }): Promise<SessionRecord>;
+  }): Promise<AuthorizationRecord>;
 
   /** cookie へ載せる 1 つの文字列へ封緘する。 */
-  seal(record: SessionRecord): Promise<string>;
+  seal(record: AuthorizationRecord): Promise<string>;
 
   /**
    * 認可要求の一時状態を、cookie へ載せる 1 つの文字列へ封緘する。
@@ -101,7 +106,7 @@ export type SessionResolver = {
    *
    * @returns 復元できなければ null。壊れた cookie と未ログインを呼び出し側で区別させない
    */
-  restore(sealed: string): Promise<SessionRecord | null>;
+  restore(sealed: string): Promise<AuthorizationRecord | null>;
 
   /**
    * cookie の値から一時状態を復元する。
@@ -125,5 +130,5 @@ export type SessionResolver = {
    *
    * @returns 利用者のブラウザを送り出す先。終わらせる口を持たない IdP なら null
    */
-  endSession(record: SessionRecord): Promise<string | null>;
+  endSession(record: AuthorizationRecord): Promise<string | null>;
 };

@@ -9,7 +9,7 @@
  * Handlers (oapi-codegen) and the published reference documentation are both generated from this
  * file, so every endpoint change starts here.
  *
- * OpenAPI spec version: 2.3.0+f44f490
+ * OpenAPI spec version: 2.3.0+7e7ec54
  */
 
 /**
@@ -19,7 +19,7 @@
 export interface PurchaseShippableItemResponse {
   /** 購入コード（利用者へ注文番号として見せる一意の識別子）。発送指示（`PATCH /v1/purchases/{purchaseCode}/ship`）に用います。 */
   code: string;
-  /** 合計（小計 + 税額 + 送料）。USD セント単位の整数です。 */
+  /** 合計（小計 - 値引き額 + 税額 + 送料）。税額は値引き後の金額に対する額です。USD セント単位の整数です。 */
   totalAmount: number;
   /** 注文日時 */
   orderedAt: string;

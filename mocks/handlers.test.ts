@@ -65,6 +65,33 @@ describe("handlers", () => {
       server.close();
     });
 
+    it("登録後は同じ主体だけを登録済みにし、利用不可と既定値を保つ", async () => {
+      const registrationStatus = (credential: string) =>
+        fetch(`${ORIGIN}/v1/users/me/registration-status`, {
+          headers: { authorization: `Bearer ${credential}` },
+        }).then((response) => response.json());
+
+      const token = "test-registration:eligible:user:signup-subject";
+      await expect(registrationStatus(token)).resolves.toEqual({ status: "eligible" });
+      const created = await fetch(`${ORIGIN}/v1/users`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: "{}",
+      });
+      expect(created.status).toBe(201);
+
+      await expect(registrationStatus(token)).resolves.toEqual({ status: "registered" });
+      await expect(
+        registrationStatus("test-registration:eligible:user:another-subject"),
+      ).resolves.toEqual({ status: "eligible" });
+      await expect(
+        registrationStatus("test-registration:unavailable:user:signup-subject"),
+      ).resolves.toEqual({ status: "unavailable" });
+      await expect(registrationStatus("test-access-token:signup-subject")).resolves.toEqual({
+        status: "registered",
+      });
+    });
+
     it("どれも同じ要求へ同じ応答を返し、応答の組み立てに差し替えが掛かっている", async () => {
       const requests = handlers.map((handler) => {
         const method = String(handler.info.method);
