@@ -40,6 +40,6 @@ Codex CLI は `.codex/skills/` のスキルを自動検出しない。タスク�
 
 実行ツールの `workdir` に対象ディレクトリを渡し、承認ルールに一致する引数順でコマンドを直接呼ぶ。先頭に `env`、シェルラッパー、代入を付けて一致する prefix を変えない。sandbox が許可されるはずのコマンドを拒否した場合は、再試行前に実際の呼び出しと読み込まれたルールを調べる。拒否を避けるだけのために権限を広げたり、worktree を移したりしない。
 
-ルールは、PR、Issue、run、workflow、release、リポジトリ情報、検索に関する通常の `gh` 読み取りコマンドを許可する。GitHub の REST GET には `sh .codex/scripts/gh-read.sh api-get <path>` を使い、名前付きの読み取り専用 query には `graphql-query <query>` を使う。スクリプトは機密情報に関わるパスと mutation の語を拒否する。Issue や PR の本文にはユーザーが書いた機密情報が含まれうるため、応答は確認して扱う。プロジェクトルールは直接の `gh api` を禁止する。
+ルールは、PR、Issue、run、workflow、release、リポジトリ情報、検索に関する通常の `gh` 読み取りコマンドを許可する。GitHub の REST GET には `sh .codex/scripts/gh-read.sh api-get <path>` を使い、名前付きの読み取り専用 query には `graphql-query <query>` を使う。スクリプトは機密情報に関わるパスと mutation の語を拒否する。Issue や PR の本文にはユーザーが書いた機密情報が含まれうるため、応答は確認して扱う。直接 `gh api` を実行する場合は、REST メソッドまたは GraphQL の操作、対象、リクエストの影響を示し、その実行について承認を得る。GitHub 上の削除、リポジトリのアーカイブ、ワークフローの無効化も、対象と影響を示し、その実行について承認を得る。削除する場合は復元の可否も説明する。
 
 実装の承認がある場合、タスクが所有するサービスの起動、`.codex/http-probe.sh` による loopback endpoint の確認、停止は一連の動作確認として扱う。sandbox が必要な socket や loopback リクエストをブロックした場合は、その確認を行える最小限のツール権限昇格を求める。昇格が却下されたら、別のツールに切り替えて回避しない。

@@ -1,7 +1,7 @@
 prefix_rule(
     pattern = ["gh", "api"],
-    decision = "forbidden",
-    justification = "読み取りは検証済みの gh-read.sh、更新は個別の gh サブコマンドを使う",
+    decision = "prompt",
+    justification = "REST のメソッドと対象、または GraphQL の操作と対象を示し、更新の影響を説明して承認を得る",
 )
 
 prefix_rule(
@@ -18,20 +18,20 @@ prefix_rule(
 
 prefix_rule(
     pattern = ["gh", ["issue", "repo", "release", "cache", "gist", "run", "secret", "variable", "ssh-key", "gpg-key"], "delete"],
-    decision = "forbidden",
-    justification = "GitHub 上の資産を Codex から削除しない",
+    decision = "prompt",
+    justification = "削除する対象と影響、復元の可否を示して承認を得る",
 )
 
 prefix_rule(
     pattern = ["gh", "repo", "archive"],
-    decision = "forbidden",
-    justification = "リポジトリのアーカイブは Codex から行わない",
+    decision = "prompt",
+    justification = "アーカイブするリポジトリと影響を示して承認を得る",
 )
 
 prefix_rule(
     pattern = ["gh", "workflow", "disable"],
-    decision = "forbidden",
-    justification = "GitHub Actions の無効化は Codex から行わない",
+    decision = "prompt",
+    justification = "無効化するワークフローと影響を示して承認を得る",
 )
 
 prefix_rule(
