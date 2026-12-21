@@ -334,7 +334,7 @@ export async function readBrowserCookie(): Promise<string | undefined> {
  * 画面と公開操作が使える現在の試行情報を取得する。
  * @returns 有効な試行情報。継続値は含めない
  */
-export async function browserAttemptContext() {
+export async function browserAttemptContext(): Promise<ReturnType<typeof readBrowserAttempt>> {
   // sample:replace-begin
   return ownedSignInEnabled() ? readBrowserAttempt(await readBrowserCookie()) : null;
   // sample:replace-with
