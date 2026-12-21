@@ -29,6 +29,13 @@ describe("CurrentSession", () => {
     expect(screen.getByText("2026/08/18 12:00")).toBeVisible();
   });
 
+  it("役割が未確定のときは登録状態の確認中と表示する", () => {
+    render(<CurrentSession action={discard} session={{ ...SESSION, role: null }} />);
+
+    expect(screen.getByText("登録状態を確認中")).toBeVisible();
+    expect(screen.queryByText(SESSION_ROLE.user)).not.toBeInTheDocument();
+  });
+
   it("捨てる操作を出す", () => {
     render(<CurrentSession action={discard} session={SESSION} />);
 

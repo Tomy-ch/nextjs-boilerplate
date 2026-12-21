@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getEnvironment } from "../environment";
-import type { AuthEnvironment, AuthMode } from "./auth.schema";
+import type { AuthEnvironment, AuthMode, LocalSignInConfig } from "./auth.schema";
 
 class AuthConfig {
   readonly #mode: AuthMode;
@@ -10,6 +10,7 @@ class AuthConfig {
   readonly #redirectUri: string;
   readonly #scopes: string;
   readonly #sessionSecret: string;
+  readonly #localSignIn: LocalSignInConfig | null;
 
   private constructor(
     mode: AuthMode,
@@ -18,6 +19,7 @@ class AuthConfig {
     redirectUri: string,
     scopes: string,
     sessionSecret: string,
+    localSignIn: LocalSignInConfig | null,
   ) {
     this.#mode = mode;
     this.#issuer = issuer;
@@ -25,6 +27,7 @@ class AuthConfig {
     this.#redirectUri = redirectUri;
     this.#scopes = scopes;
     this.#sessionSecret = sessionSecret;
+    this.#localSignIn = localSignIn;
   }
 
   /**
@@ -34,6 +37,9 @@ class AuthConfig {
    * @returns 組み立てた {@link AuthConfig}
    */
   static fromValues(values: AuthEnvironment): AuthConfig {
+    const origin = values.AUTH_LOCAL_SIGN_IN_ORIGIN;
+    const caFile = values.AUTH_LOCAL_SIGN_IN_CA_FILE;
+    const keyFile = values.AUTH_LOCAL_SIGN_IN_KEY_FILE;
     return new AuthConfig(
       values.AUTH_MODE,
       values.AUTH_ISSUER,
@@ -41,6 +47,7 @@ class AuthConfig {
       values.AUTH_REDIRECT_URI,
       values.AUTH_SCOPES,
       values.AUTH_SESSION_SECRET,
+      origin && caFile && keyFile ? { origin: new URL(origin).origin, caFile, keyFile } : null,
     );
   }
 
@@ -100,6 +107,10 @@ class AuthConfig {
    */
   get sessionSecret(): string {
     return this.#sessionSecret;
+  }
+
+  get localSignIn(): LocalSignInConfig | null {
+    return this.#localSignIn;
   }
 }
 

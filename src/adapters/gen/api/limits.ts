@@ -4,7 +4,7 @@
  *
  * 生成した zod スキーマから、検証を伴わない定数だけを写したもの。client はこちらを引く。
  *
- * OpenAPI spec version: 2.3.0+f44f490
+ * OpenAPI spec version: 2.3.0+7e7ec54
  */
 
 export const getStreamPathDestinationMax = 128;
@@ -18,6 +18,36 @@ export const getStreamQueryAfterRegExp = new RegExp("^(0|[1-9][0-9]{0,18})$");
 export const getStreamHeaderLastEventIDMax = 19;
 
 export const getStreamHeaderLastEventIDRegExp = new RegExp("^(0|[1-9][0-9]{0,18})$");
+
+export const postSignInsBodyAttemptIdMin = 16;
+
+export const postSignInsBodyAttemptIdMax = 128;
+
+export const postSignInsBodyLoginIdMax = 256;
+
+export const postSignInsBodyPasswordMax = 256;
+
+export const postSignInsResponseTwoContinuationMin = 16;
+
+export const postSignInsResponseTwoContinuationMax = 256;
+
+export const postSignInChallengesBodyAttemptIdMin = 16;
+
+export const postSignInChallengesBodyAttemptIdMax = 128;
+
+export const postSignInChallengesBodyContinuationMin = 16;
+
+export const postSignInChallengesBodyContinuationMax = 256;
+
+export const postSignInChallengesBodyCodeMin = 6;
+
+export const postSignInChallengesBodyCodeMax = 6;
+
+export const postSignInChallengesBodyCodeRegExp = new RegExp("^[0-9]{6}$");
+
+export const postSignInChallengesResponseTwoContinuationMin = 16;
+
+export const postSignInChallengesResponseTwoContinuationMax = 256;
 
 export const getUsersQueryPageDefault = 1;
 

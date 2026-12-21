@@ -75,6 +75,18 @@ start a new round trip themselves and exchange it (consuming the temporary state
 oneself"). With a real IdP the PKCE verifier carries this role, and that property is kept on the development
 path too.
 
+<!-- sample:begin -->
+## Local Owned Sign-in
+
+The local backend connection enables an owned sign-in flow. The browser carries an opaque attempt reference and form identifier.
+The server keeps the latest continuation until it is consumed or expires. Sign-in starts and session issuance share a generation
+check with the federation callback, registration continuation and logout. Authorized API calls check the current generation before
+supplying a Bearer. Restarting a local process discards its generations.
+
+Read [the login functional requirements](../../../../docs/spec/route/auth/login/page.function.md) for the visible flow.
+
+<!-- sample:end -->
+
 ## What Sits Alongside
 
 - The authentication round-trip endpoints are [`src/app/api/auth/`](../../../app/api/auth)

@@ -1,5 +1,11 @@
 import { clearCartSession } from "@/adapters/server/api/cart-session"; // sample:line
-import { signOut } from "@/adapters/server/auth/session";
+import {
+  browserAttemptContext,
+  matchesLocalAuthOrigin,
+  ownedSignInEnabled,
+  signOut,
+} from "@/adapters/server/auth/session";
+import { readSignInForm } from "@/adapters/server/http/form-request";
 
 /** ログアウト後に見せる画面。 */
 const HOME_PATH = "/";
@@ -17,11 +23,27 @@ const HOME_PATH = "/";
  * セッション Cookie を破棄してから、IdP 側の送り先を求めます。
  */
 export async function POST(request: Request): Promise<Response> {
+  const localSignIn = ownedSignInEnabled();
+  let expectedGeneration: string | undefined;
+  if (localSignIn) {
+    if (!matchesLocalAuthOrigin(request, true)) {
+      return new Response(null, { status: 403 });
+    }
+    const context = await browserAttemptContext();
+    const form = await readSignInForm(request);
+    if (typeof form === "number") return new Response(null, { status: form });
+    if (context === null || form.size !== 1 || form.get("formKey") !== context.formKey) {
+      return Response.redirect(new URL("/login", request.url), 303);
+    }
+    expectedGeneration = context.generation;
+  }
   await clearCartSession(); // sample:line
 
-  const destination = await resolveDestination();
-
-  return Response.redirect(destination ?? new URL(HOME_PATH, request.url).toString(), 303);
+  const destination = await resolveDestination(expectedGeneration);
+  return Response.redirect(
+    destination ?? new URL(localSignIn ? "/login" : HOME_PATH, request.url).toString(),
+    303,
+  );
 }
 
 /**
@@ -29,9 +51,9 @@ export async function POST(request: Request): Promise<Response> {
  *
  * @returns IdP のログアウト。終わらせる口が無いとき、または引けなかったとき null
  */
-async function resolveDestination(): Promise<string | null> {
+async function resolveDestination(generation?: string): Promise<string | null> {
   try {
-    return await signOut();
+    return generation === undefined ? await signOut() : await signOut(generation);
   } catch {
     // 送り先の取得に失敗したら、呼び出し元がトップへの遷移を返す。
     return null;

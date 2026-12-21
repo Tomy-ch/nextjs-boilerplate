@@ -44,7 +44,13 @@ What the same asymmetry makes impossible is **verifying the session's contents i
 
 **Two types are kept apart.** `Session` (`userId` / `role` / `expiresAt`) is the identity that may be passed to inner layers, and `SessionRecord` is that plus the Access Token and ID Token. `verifySession()` returns only the former; the latter never leaves `adapters/server/auth`. `readSessionRecord` registers the restored record with taint, so passing the record itself to a Client Component makes rendering fail — but because taint can follow only references, it does not reach a copy with fields picked out of it. The promise is primary; taint is a backstop.
 
-**There are two cookies.**
+**Federation uses these two cookies.**
+
+<!-- sample:begin -->
+
+For the optional local flow, see the browser binding under [Owned Sign-in and Federation](#owned-sign-in-and-federation).
+
+<!-- sample:end -->
 
 | Cookie | Contents | Lifetime |
 | --- | --- | --- |
@@ -55,13 +61,21 @@ Both have the attributes `httpOnly` / `sameSite: "lax"` / `path: "/"`, and `secu
 
 **The session's lifetime equals the Access Token's lifetime.** The Resolver surface has no `refresh` — because there is no default implementation that would use it; if the IdP has refresh, it is completed inside `restore`. For an expired session `restore` returns `null`, indistinguishable from unauthenticated (a broken cookie is the same). If the caller could tell expiry, tampering and key rotation apart, that distinction would become a clue for an attacker.
 
-**The role is fetched only once, when the session is established.** The default Resolver takes `resolveRole` as a dependency and calls it with the Access Token partway through `completeAuthorization`. This is the only round trip in which the cookie does not exist yet, so the fetch endpoint is handed the already-resolved value under the spelling `bearerToken` rather than through `getBearerToken` (the exception in [ADR 0056](../adr/0056-data-classification-cache-boundary.md)). **If `resolveRole` is not passed, it falls to the unprivileged side.** The source of roles (the backend's role endpoint) is connected by the adopter in `resolver.ts`.
-
 <!-- sample:begin -->
-The bundled sample connects the backend's role endpoint, but that adapter disappears with the sample, so the surviving side reconnects the source of roles.
+
+For the bundled registration flow, the verified access token first checks registration status. The login continuation
+resolves roles using the registration session Cookie, after the backend confirms registration. The pending session never
+supplies the regular API client with a Bearer. See [registration](../spec/route/auth/onboarding/page.function.md)
+and [ADR 0056](../adr/0056-data-classification-cache-boundary.md) for the boundary.
+
+In the default federation flow, the initial pending session sets an additional `auth_registration` Cookie with
+the same expiry. Role promotion carries its reference into the normal session and leaves the reference Cookie
+untouched. The DAL requires a match before using the session. Logging out or establishing a different session
+invalidates the previous reference, so a delayed role-promotion response cannot restore that session.
+
 <!-- sample:end -->
 
-## The Authentication Round Trip
+## The Federation Round Trip
 
 ```mermaid
 sequenceDiagram
@@ -78,9 +92,9 @@ sequenceDiagram
   B->>I: Authorization request. Authenticate on the borrowed screen
   I-->>B: 302 redirect_uri?code&state
   B->>C: GET
-  Note over C: Take out and delete auth_tx → match state → exchange token → verify ID Token → fetch roles
-  Note over C: Set auth_session. The only place unauthenticated state is carried over
-  C-->>B: 302 returnUrl (after validating it once more)
+  Note over C: Take out and delete auth_tx → match state → exchange token → verify ID Token → check registration
+  Note over C: Store the session for the verified identity and its registration status
+  C-->>B: 302 to the continuation destination
 ```
 
 **It starts from a form, not a link.** Starting an authorization request is an operation that sets a temporary-state cookie, so as a link it would start on prefetch without the user having pressed anything.
@@ -163,21 +177,21 @@ The development IdP that `local` connects to (started by the backend's compose) 
 
 **Responsibility for a value that only passes through expands the moment you start storing, logging or deriving from it.** The ID Token alone is the exception: it leaves as `id_token_hint` embedded in the logout destination — RP-Initiated Logout is the procedure that delivers it to the IdP via the user's browser, and without it the IdP side does not end. This one use is the only way it leaves, and the Access Token still never leaves.
 
-## The credential entry surface — the current implementation versus ADR 0045
+<!-- sample:begin -->
+## Owned Sign-in and Federation
 
-**The shape [ADR 0045](../adr/0045-auth-frontend-seam.md) prescribes and the current implementation do not match.** Which one is reality is stated first.
+With the local owned sign-in connection configured, `/login` offers credential input and a separate federation action.
+The BFF sends credentials and authenticator codes through the backend's dedicated TLS listener. The backend owns verification,
+challenge issuance, and the token it returns. The application continues through the normal registration and role boundary.
 
-| | The shape the ADR prescribes (own the authentication screens including their design; borrowed screens only for federation) | The current implementation |
-| --- | --- | --- |
-| The credential entry surface | Owned by `/login`. Users never leave your domain | **The IdP's (borrowed) screen receives them.** `/login` is a single 「ログインへ進む」 ("proceed to login") button, and `/api/auth/login` 302s to the authorize endpoint |
-| The contact point with verification | A Route Handler relays to the backend, and the backend returns a normalized challenge | **The default Resolver, acting as an OIDC client, round-trips directly with the IdP** (Discovery / token exchange / JWKS) |
-| Where borrowed screens appear | Only at federation partners and the IdP's end-session endpoint | **On the main path itself** |
+A short-lived process-local attempt keeps the continuation. A browser reference and generation bind the attempt and the sealed
+session. Starting another attempt or logging out invalidates the older generation. The DAL checks it before admitting the
+session or supplying the access token. A late response can require another login. It cannot make an older generation valid.
 
-In other words, the current implementation takes as its main path the shape that the same ADR allows **only for federation**. The ADR has not been rewritten — because the decision is the correct one and the implementation simply has not caught up; bending the ADR to fit reality would erase the grounds for going back.
+In the configured local flow, restarting the server ends existing attempts and requires reauthentication. Federation retains
+the authorization-code callback and ends its provider session when the user logs out. Owned sign-in ends at the BFF.
 
-The implementation has not reached it because it depends on a chain of preconditions that cannot be advanced inside this layer alone. The order is **first build the IdP, next have the backend hold an authentication mechanism and return normalized challenges, and last this layer's screens**; starting in reverse order means writing screens with no contract and rewriting them once the contract is settled. The blank `AUTH_*` in `env/.env.{dev,stg,prd}` is a consequence of this: authentication in cloud environments cannot be closed by this layer alone.
-
-When the chain is resolved, what changes is that `/login` holds the entry surface, and that `/api/auth/login` turns from "the endpoint that sends the user to the IdP" into "the endpoint that relays to the backend". Sealing the session, the protected-route decision, return-destination validation and discarding on logout sit outside the Resolver and are not rewritten by this switch.
+<!-- sample:end -->
 
 ## Common Pitfalls
 

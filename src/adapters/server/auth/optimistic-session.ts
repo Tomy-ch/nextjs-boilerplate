@@ -1,6 +1,7 @@
 import "server-only";
 
-import type { Session } from "@/model/session";
+import { getAuthConfig } from "@/config/auth/auth.server";
+import type { SessionIdentity } from "@/model/session";
 
 import { getSessionResolver } from "./resolver";
 
@@ -20,10 +21,15 @@ import { getSessionResolver } from "./resolver";
  * @param sealed - session cookie の値。無ければ undefined
  * @returns 復元できなければ null
  */
-export async function readOptimisticSession(sealed: string | undefined): Promise<Session | null> {
+export async function readOptimisticSession(
+  sealed: string | undefined,
+): Promise<SessionIdentity | null> {
   if (sealed === undefined) {
     return null;
   }
 
-  return (await getSessionResolver().restore(sealed))?.session ?? null;
+  const record = await getSessionResolver().restore(sealed);
+  if (record === null) return null;
+  const enabled = getAuthConfig().localSignIn != null;
+  return enabled === (record.binding !== undefined) ? record.session : null;
 }

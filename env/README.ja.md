@@ -123,6 +123,16 @@ Type 列の `URL` は http / https だけを、`origin` はパス無し（`new U
 | `AUTH_SCOPES` | 認可リクエストの space-delimited scope | string | `openid profile email api.read api.write` | Required |
 | `AUTH_SESSION_SECRET` | BFF session cookie を保護する秘密値 | string | `local-development-session-secret-change-before-production` | **Secret management required**。32 文字以上。`local` / `ci` に同梱している値は公開リポジトリに載っているため、それ以外の環境では起動時に拒否される |
 
+<!-- sample:begin -->
+
+| 変数名 | 説明 | 型 | 例 | 備考 |
+| --- | --- | --- | --- | --- |
+| `AUTH_LOCAL_SIGN_IN_ORIGIN` | GBP のサインイン専用リスナー | HTTPS origin | `https://localhost:8443` | ローカルの実 API 接続時のみ。3 項目を揃えて指定する |
+| `AUTH_LOCAL_SIGN_IN_CA_FILE` | 専用リスナーを検証する CA 証明書 | PEM の絶対パス | — | NJBP サーバーに供給する |
+| `AUTH_LOCAL_SIGN_IN_KEY_FILE` | サービス JWT の署名鍵 | PKCS#8 PEM の絶対パス | — | 秘密管理が必要。チェックアウトの外に置く |
+
+<!-- sample:end -->
+
 ### HTTP
 
 | Variable Name | Description | Type | Example | Notes |

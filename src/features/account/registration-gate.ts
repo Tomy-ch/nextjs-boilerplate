@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { findRegistration } from "@/adapters/server/api/users";
+import { isUnauthenticated } from "@/errors/app-error";
 import { loginPath } from "@/features/auth/facade/paths";
 import { toSafeReturnUrl } from "@/model/return-url";
 
@@ -22,38 +23,41 @@ import { onboardingPath } from "./paths";
  * @param returnTo - 認証・登録を終えた利用者を戻す先
  */
 export async function requireRegisteredUser(returnTo: string): Promise<void> {
-  const registration = await findRegistration();
+  const registration = await findRegistration().catch((cause: unknown) => {
+    if (isUnauthenticated(cause)) redirect(loginPath(returnTo));
+    throw cause;
+  });
 
   if (registration === "unauthenticated") {
     redirect(loginPath(returnTo));
   }
 
-  if (registration === "unregistered") {
+  if (registration === "unregistered" || registration === "ready") {
     redirect(onboardingPath(returnTo));
   }
 }
 
 /**
- * まだ登録していない主体であることを、登録画面を描く前に確かめる。
+ * 登録用の画面で出せる操作を判定する。
  *
  * @remarks
- * {@link requireRegisteredUser} の裏返しです。登録済みの主体を登録画面へ留めると、2 人目の
- * 利用者を作る操作を見せることになります。
- *
- * 認証は要求します。誰の登録なのかが決まらないまま入力させても、送る先がありません。
- *
- * @param returnTo - 登録済みだった場合に送る先
+ * まだ登録できる主体だけにフォームを見せる。登録済みでロール未確定ならログイン継続へ進め、
+ * 通常セッションで登録済みなら復帰先に戻す。
+ * @param returnTo - 認証後に戻す先
  */
-export async function requireUnregisteredUser(returnTo: string): Promise<void> {
-  const registration = await findRegistration();
+export async function requireUnregisteredUser(returnTo: string): Promise<"unregistered" | "ready"> {
+  const registration = await findRegistration().catch((cause: unknown) => {
+    if (isUnauthenticated(cause)) redirect(loginPath(returnTo));
+    throw cause;
+  });
 
   if (registration === "unauthenticated") {
-    // 戻り先は登録画面の内側へ入れて渡す。ここで捨てると、認証をやり直した利用者は登録を終えた
-    // 後に元居た場所へ戻れない —— 登録画面自身が戻り先を検索条件で受け取るためである。
-    redirect(loginPath(onboardingPath(returnTo)));
+    redirect(loginPath(returnTo));
   }
 
   if (registration === "registered") {
     redirect(toSafeReturnUrl(returnTo));
   }
+
+  return registration;
 }

@@ -1,12 +1,9 @@
 import "server-only";
 
-import { getApiConfig } from "@/config/api/api.server";
-import { getHttpConfig } from "@/config/http/http.server";
 import { SESSION_ROLE, type SessionRole } from "@/model/session";
 
 import { GetUsersMeRolesResponse } from "../../gen/api/endpoints.zod";
-// eslint-disable-next-line project-rules/no-client-outside-connection-port -- 確立中の 1 往復で、トークンが呼び出しと一緒に届く
-import { createHttpClient } from "../http/request";
+import { getRegistrationClient } from "../http/user-scoped-client";
 
 /** 管理者を表すロールコード。契約が持つ安定コードで、表示名では判定しない。 */
 const ADMIN_ROLE_CODE = "admin";
@@ -21,21 +18,15 @@ const ROLES_PATH = "/v1/users/me/roles";
  * IdP が持つのは身元だけです。ID Token の claim から読むと、IdP を差し替えるたびに役割の出所が
  * 変わります。
  *
- * **session を確立する途中で呼ぶため、トークンを引数で受け取ります。** この時点では cookie が
- * まだ無く、cookie から Bearer を組む共有の接続口（`getUserScopedClient`）は使えません。
- *
  * 役割が 1 つも無い主体は一般利用者として扱います。空配列はエラーではなく、契約がそう定めています。
  *
- * @param accessToken - 確立しようとしている session の Access Token
  * @returns 主体が持つ役割
  */
-export async function fetchSessionRole(accessToken: string): Promise<SessionRole> {
-  const wire = await createHttpClient({
-    scope: "user-scoped",
-    baseUrl: getApiConfig().baseUrl,
-    maxUrlBytes: getHttpConfig().maxUrlBytes,
-    bearerToken: accessToken,
-  }).request({ path: ROLES_PATH, schema: GetUsersMeRolesResponse });
+export async function fetchSessionRole(): Promise<SessionRole> {
+  const wire = await getRegistrationClient().request({
+    path: ROLES_PATH,
+    schema: GetUsersMeRolesResponse,
+  });
 
   return wire.roles.some((role) => role.code === ADMIN_ROLE_CODE)
     ? SESSION_ROLE.admin

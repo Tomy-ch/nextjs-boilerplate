@@ -228,6 +228,21 @@ describe("mergeGuestCart", () => {
     });
   });
 
+  it.each([
+    { name: "登録から継続するとき", attempt: "registration-attempt", key: "registration-attempt" },
+    { name: "通常の認証のとき", attempt: undefined, key: null },
+  ])("$name のカート識別子と冪等キーを送信条件に合わせる", async ({ attempt, key }) => {
+    readCartSession.mockResolvedValue(TOKEN);
+    getAccessToken.mockResolvedValue("access-token");
+    const requests = serveWrite("post", CART_MERGE_URL, { clamped: [], dropped: [] });
+
+    await mergeGuestCart(attempt);
+
+    expect(requests).toHaveLength(1);
+    expect(requests[0]?.headers.get("X-Cart-Session")).toBe(TOKEN);
+    expect(requests[0]?.headers.get("Idempotency-Key")).toBe(key);
+  });
+
   it("成功したとき、引き継ぎ元の識別子を破棄する", async () => {
     readCartSession.mockResolvedValue(TOKEN);
     getAccessToken.mockResolvedValue("access-token");

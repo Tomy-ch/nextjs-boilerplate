@@ -30,6 +30,7 @@ type ClientOverrides = {
   now?: () => number;
   wallClockNow?: () => number;
   getBearerToken?: () => Promise<string | null>;
+  classifyRejectedResponse?: (response: Response) => Error | undefined;
   sleep?: (ms: number) => Promise<void>;
 };
 
@@ -108,6 +109,18 @@ async function kindOf(run: () => Promise<unknown>): Promise<string | undefined> 
 }
 
 describe("createHttpClient", () => {
+  it("接続先が分類した拒否はそのまま返し、再試行しない", async () => {
+    const response = jsonResponse(503, { error: "known rejection" });
+    const rejection = new Error("classified rejection");
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(response);
+    const classifyRejectedResponse = vi.fn().mockReturnValue(rejection);
+    const client = createClient(fetchImpl, { classifyRejectedResponse });
+
+    await expect(client.request({ path: "/rejected", schema })).rejects.toBe(rejection);
+    expect(classifyRejectedResponse).toHaveBeenCalledExactlyOnceWith(response);
+    expect(fetchImpl).toHaveBeenCalledOnce();
+  });
+
   // ----- 正常系 -----
   it("実装を渡さなければ呼び出し時の fetch を使う", async () => {
     const globalFetch = vi.fn<typeof fetch>(async () => jsonResponse(200, { ok: true }));

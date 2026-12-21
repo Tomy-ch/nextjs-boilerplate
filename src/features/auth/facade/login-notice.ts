@@ -20,6 +20,11 @@ export const LOGIN_NOTICE_KEY = "error";
 export const LOGIN_NOTICE = {
   /** IdP へ到達できず、認可要求を始められなかった。 */
   UNAVAILABLE: "unavailable",
+  REJECTED: "rejected",
+  EXPIRED: "expired",
+  WAIT: "wait",
+  INVALID_INPUT: "invalid-input",
+  ACCOUNT_UNAVAILABLE: "account-unavailable",
 } as const;
 
 /** ログイン画面が案内する、認証を始められなかった理由。 */

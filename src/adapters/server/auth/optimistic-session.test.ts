@@ -34,9 +34,21 @@ describe("readOptimisticSession", () => {
   });
 
   // ----- 異常系 -----
+  it("世代管理が無効な場合は世代付きの記録から身元を返さない", async () => {
+    restore.mockResolvedValueOnce({
+      session,
+      accessToken: "token",
+      idToken: "id",
+      binding: { browser: "browser", generation: "generation" },
+    });
+    expect(await readOptimisticSession("sealed")).toBeNull();
+  });
+
   it("復元できなければ null にする", async () => {
     restore.mockResolvedValueOnce(null);
 
     expect(await readOptimisticSession("broken")).toBeNull();
   });
 });
+
+vi.mock("@/config/auth/auth.server", () => ({ getAuthConfig: () => ({ localSignIn: null }) }));

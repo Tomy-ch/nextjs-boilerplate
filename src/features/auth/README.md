@@ -29,9 +29,8 @@ The login screen slice. It holds only the path that "starts authentication".
 
 The outer frame's promises are held by [the `auth` layout](../../../docs/spec/route/auth/layout.screen.md).
 
-**No operationId is used.** This screen calls only the same-origin `/api/auth/login`, and the Route Handler is
-what talks to the IdP. The screen does not change whichever IdP is connected because the contract is not
-brought in here.
+The screen submits to the same-origin `/api/auth/login`. The app and server adapters mediate authentication and map the
+backend's response to a screen state. The view only receives the action and notice needed for that state.
 
 ## States and Design References
 

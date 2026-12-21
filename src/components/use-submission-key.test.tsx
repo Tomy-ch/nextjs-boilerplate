@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ErrorKind } from "@/errors/error-kind";
@@ -73,6 +73,19 @@ describe("useSubmissionKey", () => {
 
     expect(result.current.idempotencyKey).not.toBe(first);
     expect(result.current.outcomeOpen).toBe(false);
+  });
+
+  it("結果が未確定でも送信を明示的にやり直すと鍵を変更できる", () => {
+    const { result, rerender } = renderKey({ state: idleActionState() });
+    const first = result.current.idempotencyKey;
+    rerender({ state: failedActionState({ kind: ErrorKind.UNAVAILABLE }) });
+    expect(result.current.outcomeOpen).toBe(true);
+    expect(result.current.idempotencyKey).toBe(first);
+
+    act(() => result.current.startNewSubmission());
+
+    expect(result.current.outcomeOpen).toBe(false);
+    expect(result.current.idempotencyKey).not.toBe(first);
   });
 
   it("同じ結果のまま描き直しても、鍵を作り直さない", () => {
