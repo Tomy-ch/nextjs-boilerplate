@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareBaselineMerge } from "./index";
 
 const originalPointer = "1".repeat(40);
@@ -32,6 +32,12 @@ function commit(
 }
 
 beforeEach(() => {
+  const localGitVariables = execFileSync("git", ["rev-parse", "--local-env-vars"], {
+    encoding: "utf8",
+  })
+    .trim()
+    .split("\n");
+  for (const name of localGitVariables) vi.stubEnv(name, undefined);
   repository = mkdtempSync(join(tmpdir(), "resolve-baseline-conflict-test-"));
   git(["init", "--quiet", "--object-format=sha1"]);
   git(["config", "user.name", "Test"]);
@@ -40,6 +46,7 @@ beforeEach(() => {
 
 afterEach(() => {
   rmSync(repository, { recursive: true, force: true });
+  vi.unstubAllEnvs();
 });
 
 describe("prepareBaselineMerge", () => {
