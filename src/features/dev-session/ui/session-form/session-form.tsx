@@ -173,7 +173,7 @@ export function DevSessionForm({
     </RadioGroupNative>
   );
   // sample:replace-with
-  // = const registrationOptions = null;
+  // = const registrationOptions: null = null;
   // sample:replace-end
   /**
    * API 接続モードの切り替えから、トークンを取りに行くかの状態を更新する。
