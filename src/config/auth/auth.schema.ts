@@ -122,7 +122,8 @@ export const localSignInOriginValidator = z
     return (
       url !== null &&
       url.protocol === "https:" &&
-      url.hostname === "localhost" &&
+      // 資格情報の転送先をローカルに限定する。この制約を変えるときに除外を外す。
+      url.hostname === "localhost" && // DevSkim: ignore DS162092
       url.port !== "" &&
       (value === url.origin || value === `${url.origin}/`)
     );

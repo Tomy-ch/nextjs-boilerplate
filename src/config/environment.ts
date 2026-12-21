@@ -97,7 +97,8 @@ function parseEnvironment(environment: NodeJS.ProcessEnv): Environment {
       values.AUTH_LOCAL_SIGN_IN_KEY_FILE,
     ];
     if (settings.some(Boolean)) {
-      const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
+      // ローカル専用認証の戻り先をループバックに限定する。この制約を変えるときに除外を外す。
+      const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]); // DevSkim: ignore DS162092
       if (
         !settings.every(Boolean) ||
         findApplicationEnvironment() !== "local" ||
@@ -106,7 +107,7 @@ function parseEnvironment(environment: NodeJS.ProcessEnv): Environment {
         !localHosts.has(new URL(values.AUTH_REDIRECT_URI).hostname)
       ) {
         throw new Error(
-          "AUTH_LOCAL_SIGN_IN_* は3項目を揃えた localhost の実 API 接続で使ってください",
+          "AUTH_LOCAL_SIGN_IN_* はローカルの実 API 接続で3項目を揃え、認証の戻り先をループバックに設定してください",
         );
       }
     }

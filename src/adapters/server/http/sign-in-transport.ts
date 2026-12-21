@@ -42,7 +42,8 @@ export function createSignInTransport(config: LocalSignInConfig): typeof fetch {
           method: "POST",
           signal: init.signal ?? undefined,
           ca,
-          minVersion: "TLSv1.2",
+          // TLS 1.2 未満を拒否する。下限の指定方法を変えるときに除外を外す。
+          minVersion: "TLSv1.2", // DevSkim: ignore DS440001
           headers: {
             "Content-Type": "application/json",
             "Content-Length": Buffer.byteLength(payload),
