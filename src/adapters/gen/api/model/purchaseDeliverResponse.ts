@@ -9,7 +9,7 @@
  * Handlers (oapi-codegen) and the published reference documentation are both generated from this
  * file, so every endpoint change starts here.
  *
- * OpenAPI spec version: 2.3.0+f44f490
+ * OpenAPI spec version: 2.3.0+a341836
  */
 import type { PurchaseDetailResponse } from "./purchaseDetailResponse";
 import type { PurchaseStatusRef } from "./purchaseStatusRef";
@@ -32,7 +32,7 @@ export interface PurchaseDeliverResponse {
   taxAmount: number;
   /** 送料。USD セント単位の整数です。 */
   shippingFee: number;
-  /** 合計（小計 + 税額 + 送料）。USD セント単位の整数です。 */
+  /** 合計（小計 - 値引き額 + 税額 + 送料）。税額は値引き後の金額に対する額です。USD セント単位の整数です。 */
   totalAmount: number;
   /** 購入明細の配列 */
   details: PurchaseDetailResponse[];

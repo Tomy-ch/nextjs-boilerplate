@@ -9,7 +9,7 @@
  * Handlers (oapi-codegen) and the published reference documentation are both generated from this
  * file, so every endpoint change starts here.
  *
- * OpenAPI spec version: 2.3.0+f44f490
+ * OpenAPI spec version: 2.3.0+a341836
  */
 import type { CursorPaginationMetadataResponse } from "./cursorPaginationMetadataResponse";
 import type { UserResponse } from "./userResponse";

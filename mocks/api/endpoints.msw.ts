@@ -9,7 +9,7 @@
  * Handlers (oapi-codegen) and the published reference documentation are both generated from this
  * file, so every endpoint change starts here.
  *
- * OpenAPI spec version: 2.3.0+f44f490
+ * OpenAPI spec version: 2.3.0+a341836
  */
 import { faker } from "@faker-js/faker";
 import type { RequestHandlerOptions } from "msw";
@@ -54,6 +54,7 @@ import type {
   PurchaseShippableResponse,
   PurchaseShipResponse,
   PurchasesStatusesResponse,
+  UserRegistrationStatusResponse,
   UserResponse,
   UserRolesResponse,
   UsersFeedResponse,
@@ -287,6 +288,13 @@ export const getGetUsersMeRolesResponseMock = (
     code: faker.helpers.arrayElement(["admin", "general"] as const),
     name: faker.string.alpha({ length: { min: 10, max: 100 } }),
   })),
+  ...overrideResponse,
+});
+
+export const getGetUsersMeRegistrationStatusResponseMock = (
+  overrideResponse: Partial<Extract<UserRegistrationStatusResponse, object>> = {},
+): UserRegistrationStatusResponse => ({
+  status: faker.helpers.arrayElement(["eligible", "registered", "unavailable"] as const),
   ...overrideResponse,
 });
 
@@ -1719,6 +1727,30 @@ export const getGetUsersMeRolesMockHandler = (
   );
 };
 
+export const getGetUsersMeRegistrationStatusMockHandler = (
+  overrideResponse?:
+    | UserRegistrationStatusResponse
+    | ((
+        info: Parameters<Parameters<typeof http.get>[1]>[0],
+      ) => Promise<UserRegistrationStatusResponse> | UserRegistrationStatusResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    "*/v1/users/me/registration-status",
+    async (info: Parameters<Parameters<typeof http.get>[1]>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === "function"
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetUsersMeRegistrationStatusResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getGetUsersMeCouponsMockHandler = (
   overrideResponse?:
     | CouponListResponse
@@ -2895,6 +2927,7 @@ export const getGoBoilerplateAPIMock = () => [
   getGetUsersMeMockHandler(),
   getGetUsersMePurchasesSummaryMockHandler(),
   getGetUsersMeRolesMockHandler(),
+  getGetUsersMeRegistrationStatusMockHandler(),
   getGetUsersMeCouponsMockHandler(),
   getGetUsersSearchMockHandler(),
   getGetUsersFeedMockHandler(),

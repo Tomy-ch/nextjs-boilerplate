@@ -9,7 +9,7 @@
  * Handlers (oapi-codegen) and the published reference documentation are both generated from this
  * file, so every endpoint change starts here.
  *
- * OpenAPI spec version: 2.3.0+f44f490
+ * OpenAPI spec version: 2.3.0+a341836
  */
 
 export * from "./activeParamParameter";
@@ -185,6 +185,8 @@ export * from "./unsupportedMediaType415Response";
 export * from "./userBaseInputRequest";
 export * from "./userPatchRequest";
 export * from "./userPutRequest";
+export * from "./userRegistrationStatusResponse";
+export * from "./userRegistrationStatusResponseStatus";
 export * from "./userResponse";
 export * from "./userRolesResponse";
 export * from "./usersFeedResponse";
