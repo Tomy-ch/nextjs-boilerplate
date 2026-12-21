@@ -60,6 +60,21 @@ Only what `gh` cannot do on your behalf.
 3. **Confirm the required checks** — after running CI once, check that the `required_status_checks` of the ruleset `make setup-repo` applied
    match the actual context names ([`.github/workflows/README.md`](../../.github/workflows/README.md))
 
+### Choose how to keep PRs current before merging
+
+**If your Organization repository supports GitHub Merge Queue, prefer it.** GitHub runs the required checks on the queued merge
+result, including earlier PRs in the queue, so it can validate the latest base without updating every PR branch.
+[GitHub lists the eligible repository plans and setup steps](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue).
+
+1. Configure every required check to run and report its result on `merge_group`. Verify that VRT and E2E compare the queued tree
+   and that `baseline-approval` still enforces the image approval.
+2. Enable Merge Queue on the intended branch and confirm that a queued PR reports every required check. Once that works,
+   use the queue in place of requiring each PR branch to be up to date on that branch.
+3. When the queue covers every branch that uses `sync-before-merge`, remove the fallback
+   [as described in the workflows README](../../.github/workflows/README.md#keep-a-pr-up-to-date-before-merging).
+
+For repositories without GitHub Merge Queue, keep the strict required checks and use `sync-before-merge` where it helps.
+
 ## 4. Make It Your Own Repository
 
 ```bash

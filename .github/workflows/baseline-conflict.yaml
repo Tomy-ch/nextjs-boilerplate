@@ -3,6 +3,8 @@ name: Baseline Conflict
 on:
   push:
     branches: [production, staging, develop, 'release/**', 'hotfix/**']
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -48,9 +50,22 @@ jobs:
             nodejs.org
             registry.npmjs.org
 
+      - name: Check for scheduled work
+        id: waiting
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          queued="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls" --method GET \
+            -f state=open -f "base=$GITHUB_REF_NAME" -F per_page=100 |
+            jq 'any(.[][] | select(.draft == false) | .labels[]; .name == "sync-before-merge")')"
+          echo "queued=$queued" >> "$GITHUB_OUTPUT"
+
       # The write token is used with the workflow and script from the protected base.
       # Candidate PR trees are read as Git objects and are never checked out.
       - name: Check out the protected base
+        if: github.event_name != 'schedule' || steps.waiting.outputs.queued == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.sha }}
@@ -58,6 +73,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up the pinned Node
+        if: github.event_name != 'schedule' || steps.waiting.outputs.queued == 'true'
         uses: ./.github/actions/setup-mise
         with:
           tools: core:node
@@ -65,15 +81,15 @@ jobs:
 
       - name: Mint a token for the current repository
         id: app
-        if: env.BASELINE_APP_ID != ''
+        if: env.BASELINE_APP_ID != '' && (github.event_name != 'schedule' || steps.waiting.outputs.queued == 'true')
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
         with:
           app-id: ${{ secrets.BASELINE_APP_ID }}
           private-key: ${{ secrets.BASELINE_APP_PRIVATE_KEY }}
           permission-contents: write
-          permission-pull-requests: read
+          permission-pull-requests: write
 
-      - name: Resolve baseline pointer conflicts
+      - name: Update eligible pull request branches
         if: steps.app.outputs.token != ''
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}

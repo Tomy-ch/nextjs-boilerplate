@@ -17,6 +17,11 @@
   { "name": "wontfix", "description": "対応なし", "color": "ffffff" },
   { "name": "release", "description": "リリース用のラベル", "color": "c5def5" },
   {
+    "name": "sync-before-merge",
+    "description": "マージに備えて最新の base を自動で取り込む",
+    "color": "1d76db"
+  },
+  {
     "name": "baseline-retake",
     "description": "報告された見た目の差分の基準画像を撮り直させる",
     "color": "8b5cf6"
