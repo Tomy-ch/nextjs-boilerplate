@@ -103,7 +103,7 @@ export async function verifyRegistrationSession(): Promise<PendingSession | null
  */
 export async function getAccessToken(): Promise<string | null> {
   const record = await currentRecord(await readSessionRecord());
-  return record === null || record.session.role === null ? null : record.accessToken;
+  return record?.session.role == null ? null : record.accessToken;
 }
 
 /**
@@ -362,9 +362,10 @@ async function currentRecord(
     if (reference === undefined) return record.session.role === null ? null : record;
     return reference === (await cookies()).get(REGISTRATION_COOKIE_NAME)?.value ? record : null;
   }
+  const stage = record.session.role === null ? "pending" : "active";
   return binding !== undefined &&
     binding.browser === (await readBrowserCookie()) &&
-    currentSessionBinding(binding, record.session.role === null ? "pending" : "active")
+    currentSessionBinding(binding, stage)
     ? record
     : null;
 }

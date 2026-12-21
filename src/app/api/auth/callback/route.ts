@@ -4,9 +4,9 @@ import { fetchPendingRegistrationStatus } from "@/adapters/server/api/users"; //
 import { getSessionResolver } from "@/adapters/server/auth/resolver";
 import {
   activateRegistrationSession, // sample:line
-  browserAttemptContext,
+  browserAttemptContext, // sample:line
   clearSession,
-  discardBrowserSession,
+  discardBrowserSession, // sample:line
   getAuthRedirectOrigin, // sample:line
   ownedSignInEnabled,
   storeBoundSession,
@@ -76,7 +76,7 @@ export async function GET(request: Request): Promise<Response> {
     ? await takeTransaction(state ?? undefined)
     : await takeTransaction();
 
-  if (code === null || state === null || transaction === null || state !== transaction.state) {
+  if (code === null || state === null || state !== transaction?.state) {
     // 何が欠けたのかは記録に残す。認可要求から戻るまでに時間が空いて一時状態が切れた場合と、
     // IdP がエラーを返した場合とで、運用側の打ち手が違う。
     reportQuietly(() =>
@@ -136,7 +136,7 @@ export async function POST(request: Request): Promise<Response> {
   const attempt = form.get("attempt");
   const generation = (await browserAttemptContext())?.generation;
   const pending = await verifyRegistrationSession();
-  if (typeof attempt !== "string" || pending === null || attempt !== pending.attempt) {
+  if (typeof attempt !== "string" || attempt !== pending?.attempt) {
     return Response.redirect(new URL(LOGIN_PATH, url), 303);
   }
 

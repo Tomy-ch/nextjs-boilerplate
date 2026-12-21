@@ -80,6 +80,94 @@ export type LoginViewProps = {
 };
 
 /**
+ * 現在の認証段階に合う画面の説明を選ぶ。
+ * @param owned - 所有ログインの段階とフォーム識別子
+ * @returns ログイン画面の説明
+ */
+function loginDescription(owned: LoginViewProps["owned"]) {
+  if (owned === undefined) return DESCRIPTION;
+  if (owned.stage === "totp") return "認証アプリの6桁のコードを入力してください。";
+  if (owned.stage === "active" || owned.stage === "pending") {
+    return "このブラウザにログイン情報が残っています。";
+  }
+  return "ログイン ID とパスワードを入力してください。";
+}
+
+/**
+ * 入力できる段階で、ログイン資格情報または認証コードのフォームを表示する。
+ */
+function OwnedCredentialsForm({ owned, returnUrl }: Pick<LoginViewProps, "owned" | "returnUrl">) {
+  if (owned?.stage !== "idle" && owned?.stage !== "totp") return null;
+  const isChallenge = owned.stage === "totp";
+  return (
+    <form action="/api/auth/login" method="post" className="space-y-4">
+      <input type="hidden" name="formKey" value={owned.formKey} />
+      <input type="hidden" name="intent" value={isChallenge ? "continue" : "start"} />
+      {isChallenge ? (
+        <Label className="flex flex-col items-stretch gap-2">
+          認証コード
+          <Input
+            name="code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            required
+          />
+        </Label>
+      ) : (
+        <>
+          {returnUrl === undefined ? null : (
+            <input type="hidden" name="returnUrl" value={returnUrl} />
+          )}
+          <Label className="flex flex-col items-stretch gap-2">
+            ログイン ID
+            <Input name="loginId" autoComplete="username" maxLength={256} required />
+          </Label>
+          <Label className="flex flex-col items-stretch gap-2">
+            パスワード
+            <Input
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              maxLength={256}
+              required
+            />
+          </Label>
+        </>
+      )}
+      <Button type="submit" className="w-full">
+        {isChallenge ? "確認する" : "ログインする"}
+      </Button>
+    </form>
+  );
+}
+
+/**
+ * 連携ログインまたはその準備を開始できるときにフォームを表示する。
+ */
+function FederationForm({
+  owned,
+  returnUrl,
+  needsPreparation,
+}: Pick<LoginViewProps, "owned" | "returnUrl" | "needsPreparation">) {
+  if (!needsPreparation && owned !== undefined && owned.stage !== "idle") return null;
+  const federationLabel = owned === undefined ? "ログインへ進む" : "連携先でログインする";
+  const label = needsPreparation ? "ログインを始める" : federationLabel;
+  return (
+    <form action="/api/auth/login" method="get">
+      {needsPreparation ? <input name="prepare" type="hidden" value="1" /> : null}
+      {owned === undefined ? null : <input name="formKey" type="hidden" value={owned.formKey} />}
+      {returnUrl === undefined ? null : <input type="hidden" name="returnUrl" value={returnUrl} />}
+      <Button type="submit" className="w-full">
+        {label}
+      </Button>
+    </form>
+  );
+}
+
+/**
  * 現在の認証段階に必要な入力と操作を表示する。
  *
  * @remarks
@@ -103,15 +191,7 @@ export const LoginView = withScreenSpan(
           <CardTitle>
             <h1>ログイン</h1>
           </CardTitle>
-          <CardDescription>
-            {owned === undefined
-              ? DESCRIPTION
-              : owned.stage === "totp"
-                ? "認証アプリの6桁のコードを入力してください。"
-                : owned.stage === "active" || owned.stage === "pending"
-                  ? "このブラウザにログイン情報が残っています。"
-                  : "ログイン ID とパスワードを入力してください。"}
-          </CardDescription>
+          <CardDescription>{loginDescription(owned)}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {notice === null ? null : (
@@ -122,53 +202,7 @@ export const LoginView = withScreenSpan(
               </AlertDescription>
             </Alert>
           )}
-          {owned?.stage === "idle" || owned?.stage === "totp" ? (
-            <form action="/api/auth/login" method="post" className="space-y-4">
-              <input type="hidden" name="formKey" value={owned.formKey} />
-              <input
-                type="hidden"
-                name="intent"
-                value={owned.stage === "totp" ? "continue" : "start"}
-              />
-              {owned.stage === "totp" ? (
-                <Label className="flex flex-col items-stretch gap-2">
-                  認証コード
-                  <Input
-                    name="code"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    pattern="[0-9]{6}"
-                    maxLength={6}
-                    required
-                  />
-                </Label>
-              ) : (
-                <>
-                  {returnUrl === undefined ? null : (
-                    <input type="hidden" name="returnUrl" value={returnUrl} />
-                  )}
-                  <Label className="flex flex-col items-stretch gap-2">
-                    ログイン ID
-                    <Input name="loginId" autoComplete="username" maxLength={256} required />
-                  </Label>
-                  <Label className="flex flex-col items-stretch gap-2">
-                    パスワード
-                    <Input
-                      name="password"
-                      type="password"
-                      autoComplete="current-password"
-                      maxLength={256}
-                      required
-                    />
-                  </Label>
-                </>
-              )}
-              <Button type="submit" className="w-full">
-                {owned.stage === "totp" ? "確認する" : "ログインする"}
-              </Button>
-            </form>
-          ) : null}
+          <OwnedCredentialsForm owned={owned} returnUrl={returnUrl} />
           {owned?.stage === "running" || owned?.stage === "totp" ? (
             <form action="/api/auth/login" method="post">
               <input type="hidden" name="formKey" value={owned.formKey} />
@@ -196,24 +230,7 @@ export const LoginView = withScreenSpan(
               </form>
             </>
           ) : null}
-          {needsPreparation || owned === undefined || owned.stage === "idle" ? (
-            <form action="/api/auth/login" method="get">
-              {needsPreparation ? <input name="prepare" type="hidden" value="1" /> : null}
-              {owned === undefined ? null : (
-                <input name="formKey" type="hidden" value={owned.formKey} />
-              )}
-              {returnUrl === undefined ? null : (
-                <input type="hidden" name="returnUrl" value={returnUrl} />
-              )}
-              <Button type="submit" className="w-full">
-                {needsPreparation
-                  ? "ログインを始める"
-                  : owned === undefined
-                    ? "ログインへ進む"
-                    : "連携先でログインする"}
-              </Button>
-            </form>
-          ) : null}
+          <FederationForm owned={owned} returnUrl={returnUrl} needsPreparation={needsPreparation} />
         </CardContent>
       </Card>
     </div>

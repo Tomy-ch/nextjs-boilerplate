@@ -538,6 +538,55 @@ export function createHttpClient({
     });
   }
 
+  /**
+   * 一回の試行結果を分類し、接続先の応答として記録する。
+   * @param url - 送信先
+   * @param spec - 呼び出しの指定
+   * @param signal - 要求全体の中断信号
+   * @param authorization - この要求に付ける認証ヘッダ
+   * @returns 成功応答、または再試行の判断に使う失敗の分類
+   * @throws 接続先固有の拒否を受け取ったとき
+   */
+  async function sendAttempt(
+    url: URL,
+    spec: RequestSpec<unknown>,
+    signal: AbortSignal,
+    authorization: Record<string, string>,
+  ) {
+    let response: Response;
+    try {
+      response = await attempt(url, spec, signal, authorization);
+    } catch (cause) {
+      const error = cause instanceof Error ? cause : new Error(String(cause));
+      const kind = signal.aborted ? ErrorKind.CANCELED : ErrorKind.UNAVAILABLE;
+      breaker.record(false);
+      budget.record(false);
+      return { status: "failed" as const, response: undefined, error, kind, details: [] };
+    }
+
+    if (response.ok) {
+      breaker.record(true);
+      budget.record(true);
+      return { status: "ok" as const, response };
+    }
+
+    const rejection = classifyRejectedResponse?.(response);
+    if (rejection !== undefined) {
+      breaker.record(true);
+      budget.record(true);
+      throw rejection;
+    }
+    breaker.record(false);
+    budget.record(false);
+    return {
+      status: "failed" as const,
+      response,
+      error: new Error(`${spec.method ?? "GET"} ${spec.path} が失敗しました`),
+      kind: toErrorKind(response.status),
+      details: await readErrorDetails(response),
+    };
+  }
+
   return {
     async request<T>(spec: RequestSpec<T>): Promise<T> {
       assertSpecWithinScope(scope, spec);
@@ -567,38 +616,14 @@ export function createHttpClient({
       let lastDetails: readonly string[] = [];
 
       for (let count = 1; count <= profile.maxAttempts; count += 1) {
-        let response: Response | undefined;
-
-        try {
-          response = await attempt(url, spec, overall, authorization);
-        } catch (cause) {
-          lastError = cause instanceof Error ? cause : new Error(String(cause));
-          lastKind = overall.aborted ? ErrorKind.CANCELED : ErrorKind.UNAVAILABLE;
-          // 分類と詳細が別々の試行のものにならないよう捨てる。
-          lastDetails = [];
+        const result = await sendAttempt(url, spec, overall, authorization);
+        if (result.status === "ok") {
+          return parse(spec.schema, await readBody(result.response), spec.path);
         }
-
-        if (response?.ok === true) {
-          breaker.record(true);
-          budget.record(true);
-
-          return parse(spec.schema, await readBody(response), spec.path);
-        }
-
-        const rejection = response === undefined ? undefined : classifyRejectedResponse?.(response);
-        if (rejection !== undefined) {
-          breaker.record(true);
-          budget.record(true);
-          throw rejection;
-        }
-        breaker.record(false);
-        budget.record(false);
-
-        if (response !== undefined) {
-          lastKind = toErrorKind(response.status);
-          lastError = new Error(`${spec.method ?? "GET"} ${spec.path} が失敗しました`);
-          lastDetails = await readErrorDetails(response);
-        }
+        const { response } = result;
+        lastError = result.error;
+        lastKind = result.kind;
+        lastDetails = result.details;
 
         const canRetry =
           retryable &&

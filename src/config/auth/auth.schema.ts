@@ -139,9 +139,9 @@ export type LocalSignInConfig = {
 };
 
 export type AuthEnvironment = {
-  AUTH_LOCAL_SIGN_IN_ORIGIN?: string | undefined;
-  AUTH_LOCAL_SIGN_IN_CA_FILE?: string | undefined;
-  AUTH_LOCAL_SIGN_IN_KEY_FILE?: string | undefined;
+  AUTH_LOCAL_SIGN_IN_ORIGIN?: string;
+  AUTH_LOCAL_SIGN_IN_CA_FILE?: string;
+  AUTH_LOCAL_SIGN_IN_KEY_FILE?: string;
   AUTH_MODE: AuthMode;
   AUTH_ISSUER: z.infer<ReturnType<typeof authIssuerValidator>>;
   AUTH_CLIENT_ID: z.infer<ReturnType<typeof authClientIdValidator>>;

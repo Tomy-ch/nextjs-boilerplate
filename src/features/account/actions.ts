@@ -98,6 +98,44 @@ export async function updateProfileAction(
 }
 
 /**
+ * 登録の失敗をフォームに伝え、登録済みになっていれば手続きを継続する。
+ * @param error - 登録または登録状態の照会で発生したエラー
+ * @param attempt - 登録フォームが属する試行
+ * @param returnUrl - 認証後の復帰先
+ * @returns 登録操作を続けられないときのフォーム状態
+ */
+async function handleRegistrationFailure(
+  error: unknown,
+  attempt: string,
+  returnUrl: string,
+): Promise<ProfileFormState> {
+  if (isUnauthenticated(error)) redirect(loginPath(returnUrl));
+
+  const kind = findAppError(error)?.kind;
+  if (
+    kind !== ErrorKind.CONFLICT &&
+    kind !== ErrorKind.UNAVAILABLE &&
+    kind !== ErrorKind.CANCELED &&
+    kind !== ErrorKind.INTERNAL
+  ) {
+    return rejectedFieldsState(error) ?? actionStateFromError(error);
+  }
+
+  let registered: boolean;
+  try {
+    registered = (await findRegistrationForAttempt(attempt)) === "registered";
+  } catch (cause) {
+    if (isUnauthenticated(cause)) redirect(loginPath(returnUrl));
+    return actionStateFromError(cause);
+  }
+  if (registered) redirect(ONBOARDING_PATH);
+  if (kind === ErrorKind.CONFLICT) {
+    return failedActionState({ formError: REGISTER_CONFLICT_MESSAGE, kind });
+  }
+  return rejectedFieldsState(error) ?? actionStateFromError(error);
+}
+
+/**
  * 利用者として登録する。
  *
  * @remarks
@@ -133,38 +171,15 @@ export async function registerAction(
   if (typeof attempt !== "string" || attempt === "") {
     return failedActionState({ formError: BROKEN_REQUEST_MESSAGE });
   }
-  const onboarding = ONBOARDING_PATH;
   try {
     if ((await findRegistrationForAttempt(attempt)) === "eligible") {
       await registerUser(parsed.profile, parsed.idempotencyKey);
     }
   } catch (error) {
-    if (isUnauthenticated(error)) redirect(loginPath(parsed.returnUrl));
-
-    const kind = findAppError(error)?.kind;
-    if (
-      kind === ErrorKind.CONFLICT ||
-      kind === ErrorKind.UNAVAILABLE ||
-      kind === ErrorKind.CANCELED ||
-      kind === ErrorKind.INTERNAL
-    ) {
-      let registered = false;
-      try {
-        registered = (await findRegistrationForAttempt(attempt)) === "registered";
-      } catch (cause) {
-        if (isUnauthenticated(cause)) redirect(loginPath(parsed.returnUrl));
-        return actionStateFromError(cause);
-      }
-      if (registered) redirect(onboarding);
-      if (kind === ErrorKind.CONFLICT) {
-        return failedActionState({ formError: REGISTER_CONFLICT_MESSAGE, kind });
-      }
-    }
-
-    return rejectedFieldsState(error) ?? actionStateFromError(error);
+    return handleRegistrationFailure(error, attempt, parsed.returnUrl);
   }
 
-  redirect(onboarding);
+  redirect(ONBOARDING_PATH);
 }
 
 /**

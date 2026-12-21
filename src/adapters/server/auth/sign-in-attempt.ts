@@ -15,7 +15,7 @@ type Attempt = {
   stage: Stage;
   expiresAt: number;
   challengeDeadline: number;
-  continuation?: string | undefined;
+  continuation?: string;
   returnUrl?: string;
   retryAt?: number;
 };

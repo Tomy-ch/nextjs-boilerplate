@@ -1,4 +1,3 @@
-import { relayOwnedSignIn } from "@/adapters/server/auth/owned-sign-in"; // sample:line
 import { getSessionResolver } from "@/adapters/server/auth/resolver";
 import {
   browserAttemptContext,
@@ -7,13 +6,30 @@ import {
   prepareBrowserAttempt,
   storeTransaction,
 } from "@/adapters/server/auth/session";
-import {
-  beginBrowserAttempt,
-  currentSessionBinding,
-  type SessionBinding,
-} from "@/adapters/server/auth/sign-in-attempt";
+import { beginBrowserAttempt, currentSessionBinding } from "@/adapters/server/auth/sign-in-attempt";
 import { unavailableLoginPath } from "@/features/auth/facade/login-notice";
 import { toSignInReturnUrl } from "@/model/return-url";
+
+/**
+ * 所有ログインが有効なブラウザで連携ログインの開始条件を確認する。
+ * @param request - 連携ログインの開始要求
+ * @param url - 開始要求の URL
+ * @param login - 準備後や試行切れのときに戻す画面
+ * @returns 開始した試行、または連携先への遷移を止める応答
+ */
+async function prepareFederation(request: Request, url: URL, login: URL) {
+  if (!matchesLocalAuthOrigin(request) || request.headers.get("sec-fetch-site") === "cross-site") {
+    return new Response(null, { status: 403 });
+  }
+  const browser = await prepareBrowserAttempt();
+  if (browser === null) return new Response(null, { status: 503 });
+  if (url.searchParams.get("prepare") === "1") return Response.redirect(login, 302);
+  const state = await browserAttemptContext();
+  if (state?.stage === "pending") return Response.redirect(new URL("/onboarding", url), 302);
+  const key = url.searchParams.get("formKey");
+  if (key === null) return Response.redirect(login, 302);
+  return beginBrowserAttempt(browser, "federation", key) ?? Response.redirect(login, 302);
+}
 
 /**
  * 認可要求を組み立て、IdP へ送り出す。
@@ -33,30 +49,10 @@ export async function GET(request: Request): Promise<Response> {
   const suppliedReturnUrl = url.searchParams.get("returnUrl");
   const returnUrl = toSignInReturnUrl(suppliedReturnUrl);
 
-  const mode = ownedSignInEnabled();
   const login = new URL("/login", request.url);
   if (suppliedReturnUrl !== null) login.searchParams.set("returnUrl", returnUrl);
-  let binding: SessionBinding | undefined;
-  if (mode) {
-    if (
-      !matchesLocalAuthOrigin(request) ||
-      request.headers.get("sec-fetch-site") === "cross-site"
-    ) {
-      return new Response(null, { status: 403 });
-    }
-    const browser = await prepareBrowserAttempt();
-    if (url.searchParams.get("prepare") === "1" || browser === null) {
-      if (browser === null) return new Response(null, { status: 503 });
-      return Response.redirect(login, 302);
-    }
-    const state = await browserAttemptContext();
-    if (state?.stage === "pending") return Response.redirect(new URL("/onboarding", url), 302);
-    const key = url.searchParams.get("formKey");
-    if (key === null) return Response.redirect(login, 302);
-    const started = beginBrowserAttempt(browser, "federation", key);
-    if (started === null) return Response.redirect(login, 302);
-    binding = started;
-  }
+  const binding = ownedSignInEnabled() ? await prepareFederation(request, url, login) : undefined;
+  if (binding instanceof Response) return binding;
 
   try {
     const { authorizationUrl, transaction } =
@@ -79,4 +75,4 @@ export async function GET(request: Request): Promise<Response> {
   }
 }
 
-export const POST = relayOwnedSignIn; // sample:line
+export { relayOwnedSignIn as POST } from "@/adapters/server/auth/owned-sign-in"; // sample:line

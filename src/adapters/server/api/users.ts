@@ -181,7 +181,7 @@ export async function registerUser(profile: UserProfile, idempotencyKey: string)
  */
 export async function findRegistrationForAttempt(attempt: string) {
   const pending = await verifyRegistrationSession();
-  if (pending === null || pending.attempt !== attempt) {
+  if (pending?.attempt !== attempt) {
     throw createAppError(ErrorKind.UNAUTHENTICATED);
   }
   const status = await fetchPendingRegistrationStatus();
