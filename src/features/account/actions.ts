@@ -3,7 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { registerUser, updateMyProfile, withdrawMe } from "@/adapters/server/api/users";
+import {
+  findRegistrationForAttempt,
+  registerUser,
+  updateMyProfile,
+  withdrawMe,
+} from "@/adapters/server/api/users";
 import { findAppError, isUnauthenticated } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
 import { loginPath } from "@/features/auth/facade/paths";
@@ -14,9 +19,10 @@ import {
 } from "@/model/action-state";
 import { MYPAGE_PATH, PROFILE_EDIT_PATH } from "./facade/paths/paths";
 import type { ProfileFormState, WithdrawFormState } from "./form-state";
+import { REGISTRATION_ATTEMPT_FIELD } from "./onboarding/form-names";
 import { parseRegistrationForm } from "./onboarding/parse-registration-form";
 import { parseProfileForm } from "./parse-profile-form";
-import { onboardingPath } from "./paths";
+import { ONBOARDING_PATH } from "./paths";
 import { toProfileFieldErrors } from "./profile-rejection";
 
 const INVALID_INPUT_MESSAGE = "入力内容を確認してください。";
@@ -92,6 +98,42 @@ export async function updateProfileAction(
 }
 
 /**
+ * 登録の失敗をフォームに伝え、登録済みになっていれば手続きを継続する。
+ * @param error - 登録または登録状態の照会で発生したエラー
+ * @param attempt - 登録フォームが属する試行
+ * @param returnUrl - 認証後の復帰先
+ * @returns 登録操作を続けられないときのフォーム状態
+ */
+async function handleRegistrationFailure(
+  error: unknown,
+  attempt: string,
+  returnUrl: string,
+): Promise<ProfileFormState> {
+  if (isUnauthenticated(error)) redirect(loginPath(returnUrl));
+
+  const kind = findAppError(error)?.kind;
+  if (
+    kind === ErrorKind.CONFLICT ||
+    kind === ErrorKind.UNAVAILABLE ||
+    kind === ErrorKind.CANCELED ||
+    kind === ErrorKind.INTERNAL
+  ) {
+    let registered: boolean;
+    try {
+      registered = (await findRegistrationForAttempt(attempt)) === "registered";
+    } catch (cause) {
+      if (isUnauthenticated(cause)) redirect(loginPath(returnUrl));
+      return actionStateFromError(cause);
+    }
+    if (registered) redirect(ONBOARDING_PATH);
+    if (kind === ErrorKind.CONFLICT) {
+      return failedActionState({ formError: REGISTER_CONFLICT_MESSAGE, kind });
+    }
+  }
+  return rejectedFieldsState(error) ?? actionStateFromError(error);
+}
+
+/**
  * 利用者として登録する。
  *
  * @remarks
@@ -123,19 +165,19 @@ export async function registerAction(
     });
   }
 
+  const attempt = formData.get(REGISTRATION_ATTEMPT_FIELD);
+  if (typeof attempt !== "string" || attempt === "") {
+    return failedActionState({ formError: BROKEN_REQUEST_MESSAGE });
+  }
   try {
-    await registerUser(parsed.profile, parsed.idempotencyKey);
-  } catch (error) {
-    if (isUnauthenticated(error)) redirect(loginPath(onboardingPath(parsed.returnUrl)));
-
-    if (findAppError(error)?.kind === ErrorKind.CONFLICT) {
-      return failedActionState({ formError: REGISTER_CONFLICT_MESSAGE, kind: ErrorKind.CONFLICT });
+    if ((await findRegistrationForAttempt(attempt)) === "eligible") {
+      await registerUser(parsed.profile, parsed.idempotencyKey);
     }
-
-    return rejectedFieldsState(error) ?? actionStateFromError(error);
+  } catch (error) {
+    return handleRegistrationFailure(error, attempt, parsed.returnUrl);
   }
 
-  redirect(parsed.returnUrl);
+  redirect(ONBOARDING_PATH);
 }
 
 /**

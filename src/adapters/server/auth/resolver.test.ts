@@ -15,7 +15,7 @@ const {
   getAuthConfig,
   taintUniqueValue,
 } = vi.hoisted(() => ({
-  createDefaultSessionResolver: vi.fn((_deps: { resolveRole: unknown }) => ({
+  createDefaultSessionResolver: vi.fn((_deps: { resolveRegistration: unknown }) => ({
     marker: "default",
   })),
   createDevelopmentSessionResolver: vi.fn(() => ({ marker: "development" })),
@@ -64,7 +64,7 @@ describe("getSessionResolver", () => {
       scopes: config.scopes,
       sessionSecret: config.sessionSecret,
       maxUrlBytes: 8_000,
-      resolveRole: expect.any(Function), // sample:line
+      resolveRegistration: expect.any(Function), // sample:line
     });
   });
 
@@ -77,16 +77,16 @@ describe("getSessionResolver", () => {
   });
 
   // sample:begin
-  it("役割の取得口を渡す", async () => {
+  it("初回の登録状態照会を渡す", async () => {
     const { getSessionResolver } = await importResolver();
     // 読み直したあとの実体と比べる。上で読んだものは resolver.ts が掴んでいるものと別になる。
-    const { fetchSessionRole } = await import("../api/user-roles");
+    const { fetchInitialRegistrationStatus } = await import("../api/registration-status");
 
     getSessionResolver();
 
     const [deps] = createDefaultSessionResolver.mock.calls[0] ?? [];
 
-    expect(deps?.resolveRole).toBe(fetchSessionRole);
+    expect(deps?.resolveRegistration).toBe(fetchInitialRegistrationStatus);
   });
   // sample:end
 

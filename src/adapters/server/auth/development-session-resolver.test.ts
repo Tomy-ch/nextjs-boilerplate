@@ -14,14 +14,33 @@ vi.mock("@/config/auth/auth.server", () => ({
   getAuthConfig: () => ({ sessionSecret }),
 }));
 
-const resolver = createDevelopmentSessionResolver({
+const deps = {
   issuer: "http://localhost:4000",
   clientId: "boilerplate-client",
   redirectUri: "http://localhost:3000/api/auth/callback",
   scopes: "openid profile",
   sessionSecret,
   maxUrlBytes: 8_000,
-});
+};
+const resolver = createDevelopmentSessionResolver(deps);
+
+// sample:begin
+vi.mock("@/config/api/api.server", () => ({ getApiConfig: () => ({ mode: "mock" }) }));
+
+async function registrationRequest() {
+  const { transaction } = await resolver.startAuthorization("/");
+  const code = await issueDevelopmentAuthorizationCode({
+    state: transaction.state,
+    spec: {
+      subject: "dev-user",
+      role: SESSION_ROLE.user,
+      expiresInSeconds: 120,
+      registration: "eligible",
+    },
+  });
+  return { code, state: transaction.state, transaction: { ...transaction, hasReturnUrl: false } };
+}
+// sample:end
 
 /** 発行の指定を、その要求の認可コードへ封緘する。callback が受け取るものと同じ形。 */
 function issueCode(state: string, subject: string, role: "admin" | "user"): Promise<string> {
@@ -69,6 +88,50 @@ describe("createDevelopmentSessionResolver", () => {
       role: SESSION_ROLE.admin,
     });
   });
+
+  // sample:begin
+  it.each([
+    { status: "eligible", returnUrl: "/mypage" },
+    { status: "registered", returnUrl: "/" },
+  ] as const)(
+    "復帰先の指定がなく登録照会が $status なら $returnUrl へ戻す",
+    async ({ status, returnUrl }) => {
+      const resolveRegistration = vi.fn(async () => status);
+      const local = createDevelopmentSessionResolver({ ...deps, resolveRegistration });
+      const request = await registrationRequest();
+      const record = await local.completeAuthorization(request);
+      expect(resolveRegistration).toHaveBeenCalledExactlyOnceWith(record.accessToken);
+      expect(record.session).toMatchObject({
+        role: null,
+        registration: status,
+        returnUrl,
+        attempt: request.state,
+      });
+    },
+  );
+
+  it("登録照会が未設定なら開発用の登録待ちの身元を維持する", async () => {
+    const request = await registrationRequest();
+    const record = await resolver.completeAuthorization(request);
+    expect(record.session).toMatchObject({
+      role: null,
+      registration: "eligible",
+      returnUrl: "/mypage",
+      attempt: request.state,
+    });
+  });
+
+  it("登録照会で利用不可なら認可を完了しない", async () => {
+    const local = createDevelopmentSessionResolver({
+      ...deps,
+      resolveRegistration: async () => "unavailable",
+    });
+    const error = await local
+      .completeAuthorization(await registrationRequest())
+      .catch((cause: unknown) => cause);
+    expect(findAppError(error)?.kind).toBe(ErrorKind.PERMISSION_DENIED);
+  });
+  // sample:end
 
   it("封緘した session を、そのまま復元できる", async () => {
     const { transaction } = await resolver.startAuthorization("/");

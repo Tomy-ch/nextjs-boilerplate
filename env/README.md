@@ -128,6 +128,16 @@ value; served environments leave it unset and run on the real clock.
 | `AUTH_SCOPES` | Space-delimited scopes for the authorization request | string | `openid profile email api.read api.write` | Required |
 | `AUTH_SESSION_SECRET` | Secret protecting the BFF session cookie | string | `local-development-session-secret-change-before-production` | **Secret management required**. At least 32 characters. The values bundled for `local` / `ci` are in a public repository, so any other environment rejects them at startup |
 
+<!-- sample:begin -->
+
+| Variable Name | Description | Type | Example | Notes |
+| --- | --- | --- | --- | --- |
+| `AUTH_LOCAL_SIGN_IN_ORIGIN` | GBP sign-in listener | HTTPS origin | `https://localhost:8443` | Local live API only. Set all three local sign-in variables together |
+| `AUTH_LOCAL_SIGN_IN_CA_FILE` | Local sign-in listener's CA certificate | Absolute PEM path | — | Supplied to the NJBP server |
+| `AUTH_LOCAL_SIGN_IN_KEY_FILE` | Service JWT signing key | Absolute PKCS#8 PEM path | — | Secret management required. Supply outside the checkout |
+
+<!-- sample:end -->
+
 ### HTTP
 
 | Variable Name | Description | Type | Example | Notes |

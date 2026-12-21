@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toSafeReturnUrl } from "./return-url";
+import { toSafeReturnUrl, toSignInReturnUrl } from "./return-url";
 
 describe("toSafeReturnUrl", () => {
   // ----- 正常系 -----
@@ -54,5 +54,18 @@ describe("toSafeReturnUrl", () => {
 
   it("先頭が / でないパスを落とす", () => {
     expect(toSafeReturnUrl("reports/1")).toBe("/");
+  });
+});
+
+describe("toSignInReturnUrl", () => {
+  it.each([
+    ["/onboarding?returnUrl=%2Fcheckout", "/checkout"],
+    ["/onboarding", "/mypage"],
+    ["/onboarding?returnUrl=%2Fonboarding", "/"],
+    ["/api/auth/login", "/"],
+    ["/login?returnUrl=%2Fmypage", "/"],
+    ["/mypage/edit?section=profile", "/mypage/edit?section=profile"],
+  ])("復帰先 %s を %s に確定する", (candidate, expected) => {
+    expect(toSignInReturnUrl(candidate)).toBe(expected);
   });
 });

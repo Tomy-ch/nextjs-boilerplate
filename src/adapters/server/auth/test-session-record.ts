@@ -1,8 +1,10 @@
 import "server-only";
 
+import { getApiConfig } from "@/config/api/api.server"; // sample:line
 import type { SessionRole } from "@/model/session";
 
-import type { SessionRecord } from "./session-resolver";
+import { createRandomToken } from "./random-token"; // sample:line
+import type { AuthorizationRecord, SessionRecord } from "./session-resolver";
 
 /** IdP を通さずに発行する session の指定。 */
 export type TestSessionSpec = {
@@ -14,6 +16,7 @@ export type TestSessionSpec = {
   readonly expiresInSeconds: number;
   /** API へ載せる Bearer。省略すると検証されない前提の値を組み立てる。 */
   readonly accessToken?: string;
+  readonly registration?: "eligible" | "unavailable";
 };
 
 /**
@@ -43,4 +46,42 @@ export function toTestSessionRecord(spec: TestSessionSpec): SessionRecord {
     accessToken: spec.accessToken ?? `test-access-token:${spec.subject}`,
     idToken: `test-id-token:${spec.subject}`,
   };
+}
+
+/**
+ * 開発用に通常セッションまたは登録を続けるセッションを組み立てる。
+ * @param spec - 発行する開発用セッションの指定
+ * @param attempt - 登録を続ける試行の識別子 // sample:line
+ * @param returnUrl - 登録を終えたときの復帰先 // sample:line
+ * @returns 保存する開発用セッションの記録
+ */
+export function toDevelopmentSessionRecord(
+  spec: TestSessionSpec,
+  attempt = createRandomToken(), // sample:line
+  returnUrl = "/mypage", // sample:line
+): AuthorizationRecord {
+  const record = toTestSessionRecord(spec);
+  // sample:replace-begin
+  if (
+    spec.registration === undefined ||
+    spec.accessToken !== undefined ||
+    getApiConfig().mode !== "mock"
+  ) {
+    return record;
+  }
+  return {
+    ...record,
+    accessToken: `test-registration:${spec.registration}:${spec.role}:${encodeURIComponent(spec.subject)}`,
+    session: {
+      userId: record.session.userId,
+      expiresAt: record.session.expiresAt,
+      role: null,
+      attempt,
+      returnUrl,
+      registration: "eligible",
+    },
+  };
+  // sample:replace-with
+  // = return record;
+  // sample:replace-end
 }

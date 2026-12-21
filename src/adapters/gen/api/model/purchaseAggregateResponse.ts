@@ -9,7 +9,7 @@
  * Handlers (oapi-codegen) and the published reference documentation are both generated from this
  * file, so every endpoint change starts here.
  *
- * OpenAPI spec version: 2.3.0+f44f490
+ * OpenAPI spec version: 2.3.0+7e7ec54
  */
 import type { PurchaseAggregateResponseGroups } from "./purchaseAggregateResponseGroups";
 import type { PurchaseStatusBreakdownResponse } from "./purchaseStatusBreakdownResponse";
@@ -26,7 +26,7 @@ export interface PurchaseAggregateResponse {
    */
   totalCount: number;
   /**
-   * 対象期間の支払金額の合計（小計 + 税額 + 送料、キャンセル済みを除く）。
+   * 対象期間の支払金額の合計（小計 - 値引き額 + 税額 + 送料、キャンセル済みを除く）。
    * statusBreakdown の totalAmount の総和と一致します。USD セント単位の整数です。対象がない場合は 0 です。
    */
   totalAmount: number;

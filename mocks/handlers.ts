@@ -1,6 +1,7 @@
 // sample:replace-begin
 import * as generated from "./api/endpoints.msw";
 import { REFERENCE_PATCHES } from "./references";
+import { registrationPatches } from "./registration-status";
 import { stableHandlers } from "./stable-responses";
 
 /**
@@ -13,7 +14,10 @@ import { stableHandlers } from "./stable-responses";
  *
  * 手書きしない理由は [README](README.md) が持ちます。
  */
-export const handlers = stableHandlers(generated, REFERENCE_PATCHES);
+export const handlers = stableHandlers(
+  generated,
+  new Map([...REFERENCE_PATCHES, ...registrationPatches]),
+);
 // sample:replace-with
 // = /**
 // =  * 契約から生成した MSW ハンドラ一式。

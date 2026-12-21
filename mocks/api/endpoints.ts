@@ -9,7 +9,7 @@
  * Handlers (oapi-codegen) and the published reference documentation are both generated from this
  * file, so every endpoint change starts here.
  *
- * OpenAPI spec version: 2.3.0+f44f490
+ * OpenAPI spec version: 2.3.0+7e7ec54
  */
 import type {
   AddressCandidatesResponse,
@@ -31,6 +31,7 @@ import type {
   CouponsPostRequest,
   DashboardSummaryResponse,
   DeliveryEvent,
+  ErrorResponse,
   ExchangeRateResponse,
   Forbidden403Response,
   GetAddressesParams,
@@ -93,11 +94,15 @@ import type {
   PurchasesPostRequest,
   PurchasesStatusesResponse,
   ServiceUnavailable503Response,
+  SignInChallengesPostRequest,
+  SignInResponse,
+  SignInsPostRequest,
   Unauthorized401Response,
   UnprocessableEntity422Response,
   UnsupportedMediaType415Response,
   UserPatchRequest,
   UserPutRequest,
+  UserRegistrationStatusResponse,
   UserResponse,
   UserRolesResponse,
   UsersFeedResponse,
@@ -201,6 +206,191 @@ export const getStream = async (
       : body
     : {};
   return { data, status: res.status, headers: res.headers } as getStreamResponse;
+};
+
+export type postSignInsResponse200 = {
+  data: SignInResponse;
+  status: 200;
+};
+
+export type postSignInsResponse400 = {
+  data: BadRequest400Response;
+  status: 400;
+};
+
+export type postSignInsResponse401 = {
+  data: ErrorResponse;
+  status: 401;
+};
+
+export type postSignInsResponse405 = {
+  data: MethodNotAllowed405Response;
+  status: 405;
+};
+
+export type postSignInsResponse410 = {
+  data: ErrorResponse;
+  status: 410;
+};
+
+export type postSignInsResponse413 = {
+  data: PayloadTooLarge413Response;
+  status: 413;
+};
+
+export type postSignInsResponse429 = {
+  data: ErrorResponse;
+  status: 429;
+};
+
+export type postSignInsResponse500 = {
+  data: InternalServerError500Response;
+  status: 500;
+};
+
+export type postSignInsResponse503 = {
+  data: ErrorResponse;
+  status: 503;
+};
+
+export type postSignInsResponseSuccess = postSignInsResponse200 & {
+  headers: Headers;
+};
+export type postSignInsResponseError = (
+  | postSignInsResponse400
+  | postSignInsResponse401
+  | postSignInsResponse405
+  | postSignInsResponse410
+  | postSignInsResponse413
+  | postSignInsResponse429
+  | postSignInsResponse500
+  | postSignInsResponse503
+) & {
+  headers: Headers;
+};
+
+export type postSignInsResponse = postSignInsResponseSuccess | postSignInsResponseError;
+
+export const getPostSignInsUrl = () => {
+  return `/v1/sign-ins`;
+};
+
+/**
+ * BFF から利用者の入力を受け付け、認証の完了または最初の追加入力を返します。既存の federation のブラウザ遷移はこの操作を経由しません。
+ * BFF 認証器の配線がない環境では 401 を返します。
+ * 同じ BFF と試行識別子の重複開始は、最初の受理から最低 24 時間、使用済み記録が保持される間は再起動後も 410 です。
+ * BFF は試行識別子を再利用しません。拒否や結果が不明な場合は、新しい試行識別子で開始します。
+ * 完了後のアプリ内登録状態と業務ロールは、Access Token を使う別の操作で確認します。
+ * @summary 認証試行を開始
+ */
+export const postSignIns = async (
+  signInsPostRequest: SignInsPostRequest,
+  options?: RequestInit,
+): Promise<postSignInsResponse> => {
+  const res = await fetch(getPostSignInsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(signInsPostRequest),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: postSignInsResponse["data"] = body ? JSON.parse(body) : {};
+  return { data, status: res.status, headers: res.headers } as postSignInsResponse;
+};
+
+export type postSignInChallengesResponse200 = {
+  data: SignInResponse;
+  status: 200;
+};
+
+export type postSignInChallengesResponse400 = {
+  data: BadRequest400Response;
+  status: 400;
+};
+
+export type postSignInChallengesResponse401 = {
+  data: ErrorResponse;
+  status: 401;
+};
+
+export type postSignInChallengesResponse405 = {
+  data: MethodNotAllowed405Response;
+  status: 405;
+};
+
+export type postSignInChallengesResponse410 = {
+  data: ErrorResponse;
+  status: 410;
+};
+
+export type postSignInChallengesResponse413 = {
+  data: PayloadTooLarge413Response;
+  status: 413;
+};
+
+export type postSignInChallengesResponse429 = {
+  data: ErrorResponse;
+  status: 429;
+};
+
+export type postSignInChallengesResponse500 = {
+  data: InternalServerError500Response;
+  status: 500;
+};
+
+export type postSignInChallengesResponse503 = {
+  data: ErrorResponse;
+  status: 503;
+};
+
+export type postSignInChallengesResponseSuccess = postSignInChallengesResponse200 & {
+  headers: Headers;
+};
+export type postSignInChallengesResponseError = (
+  | postSignInChallengesResponse400
+  | postSignInChallengesResponse401
+  | postSignInChallengesResponse405
+  | postSignInChallengesResponse410
+  | postSignInChallengesResponse413
+  | postSignInChallengesResponse429
+  | postSignInChallengesResponse500
+  | postSignInChallengesResponse503
+) & {
+  headers: Headers;
+};
+
+export type postSignInChallengesResponse =
+  | postSignInChallengesResponseSuccess
+  | postSignInChallengesResponseError;
+
+export const getPostSignInChallengesUrl = () => {
+  return `/v1/sign-ins/challenges`;
+};
+
+/**
+ * 同じ BFF と試行に結び付いた最新の継続値を一度だけ使用します。次の追加入力がある場合は継続値を更新します。試行の期限は更新で延長しません。
+ * BFF 認証器の配線がない環境では 401 を返します。
+ * 継続値の失効・再送・試行不一致は 410 です。結果が不明な場合は同じ継続値を再送せず、新しい試行を開始します。
+ * 完了後のアプリ内登録状態と業務ロールは、Access Token を使う別の操作で確認します。
+ * @summary 認証試行を継続
+ */
+export const postSignInChallenges = async (
+  signInChallengesPostRequest: SignInChallengesPostRequest,
+  options?: RequestInit,
+): Promise<postSignInChallengesResponse> => {
+  const res = await fetch(getPostSignInChallengesUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(signInChallengesPostRequest),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: postSignInChallengesResponse["data"] = body ? JSON.parse(body) : {};
+  return { data, status: res.status, headers: res.headers } as postSignInChallengesResponse;
 };
 
 export type getUsersResponse200 = {
@@ -357,7 +547,9 @@ export const getPostUsersUrl = () => {
 /**
  * 認証済みの主体を内部ユーザーとして登録します。認証したトークンの issuer と subject を
  * そのまま外部アイデンティティとして結び付けるため、リクエストボディには本人の属性だけを含めます。
- * 同じ主体で 2 回目を呼ぶと 409 を返します。
+ * 同じ冪等キーと同じ内容の完了済み要求は 201 を再送します。新しいキーによる同じ主体の
+ * 二重登録や、他の利用者が登録済みのメールアドレスとの競合は 409 です。
+ * 201 の再送や 409 を受けたら、現在の登録状態を確認してください。
  * @summary ユーザーの作成
  */
 export const postUsers = async (
@@ -888,7 +1080,7 @@ export const getGetUsersMePurchasesSummaryUrl = (params?: GetUsersMePurchasesSum
  * いずれも省略でき、両方省略した場合は全期間を集計します。orderedBefore が orderedAfter 以前
  * （同値を含む）の場合は 400 を返します。
  * キャンセル済みの購入はすべての集計値から除外します（ステータス別内訳にもキャンセルは現れません）。
- * 金額は 2 種類返します。totalAmount は支払金額（小計 + 税額 + 送料）の合計、itemsTotal は明細金額
+ * 金額は 2 種類返します。totalAmount は支払金額（小計 - 値引き額 + 税額 + 送料）の合計、itemsTotal は明細金額
  * （単価 × 数量）の合計で、税額・送料は明細に按分できないため両者は一致しません。
  * groupBy を指定すると itemsTotal をその単位へ分解した groups を返します（未指定なら groups を返しません）。
  * 対象の購入が 1 件もない場合はエラーではなくゼロ値（件数 0・合計 0・内訳は空配列）を返します。
@@ -975,6 +1167,71 @@ export const getUsersMeRoles = async (options?: RequestInit): Promise<getUsersMe
 
   const data: getUsersMeRolesResponse["data"] = body ? JSON.parse(body) : {};
   return { data, status: res.status, headers: res.headers } as getUsersMeRolesResponse;
+};
+
+export type getUsersMeRegistrationStatusResponse200 = {
+  data: UserRegistrationStatusResponse;
+  status: 200;
+};
+
+export type getUsersMeRegistrationStatusResponse401 = {
+  data: Unauthorized401Response;
+  status: 401;
+};
+
+export type getUsersMeRegistrationStatusResponse405 = {
+  data: MethodNotAllowed405Response;
+  status: 405;
+};
+
+export type getUsersMeRegistrationStatusResponse500 = {
+  data: InternalServerError500Response;
+  status: 500;
+};
+
+export type getUsersMeRegistrationStatusResponse503 = {
+  data: ServiceUnavailable503Response;
+  status: 503;
+};
+
+export type getUsersMeRegistrationStatusResponseSuccess =
+  getUsersMeRegistrationStatusResponse200 & {
+    headers: Headers;
+  };
+export type getUsersMeRegistrationStatusResponseError = (
+  | getUsersMeRegistrationStatusResponse401
+  | getUsersMeRegistrationStatusResponse405
+  | getUsersMeRegistrationStatusResponse500
+  | getUsersMeRegistrationStatusResponse503
+) & {
+  headers: Headers;
+};
+
+export type getUsersMeRegistrationStatusResponse =
+  | getUsersMeRegistrationStatusResponseSuccess
+  | getUsersMeRegistrationStatusResponseError;
+
+export const getGetUsersMeRegistrationStatusUrl = () => {
+  return `/v1/users/me/registration-status`;
+};
+
+/**
+ * 検証済みの Bearer トークンの issuer と subject を使って、本人のアプリ内登録状態を照会します。
+ * 登録前でも呼び出せます。登録の最終判定は POST /v1/users が行います。
+ * @summary 認証済みの本人の登録状態を取得
+ */
+export const getUsersMeRegistrationStatus = async (
+  options?: RequestInit,
+): Promise<getUsersMeRegistrationStatusResponse> => {
+  const res = await fetch(getGetUsersMeRegistrationStatusUrl(), {
+    ...options,
+    method: "GET",
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getUsersMeRegistrationStatusResponse["data"] = body ? JSON.parse(body) : {};
+  return { data, status: res.status, headers: res.headers } as getUsersMeRegistrationStatusResponse;
 };
 
 export type getUsersMeCouponsResponse200 = {
@@ -1974,7 +2231,8 @@ export const getPostProductsDiscontinueUrl = (productId: string) => {
  * 非公開化とクーポンの発行は同一トランザクションで原子的に行います。**クーポンだけが配られて商品がまだ
  * 買える状態は observable になりません。**
  * **進行中の購入（完了 / キャンセル / 配達済みのいずれでもない購入）がある商品は廃番にできません**（409）。
- * 409 はこの一義で、要求が版の食い違いで拒まれることはありません（本操作はバージョンを受け取らないため）。
+ * 業務上の 409 はこの一義で、要求が版の食い違いで拒まれることはありません（本操作はバージョンを受け取らないため）。
+ * このほか、同じ Idempotency-Key の初回がまだ処理中のときにも 409 を返します。
  * どの購入が残っているかは GET /v1/purchases に productId を指定して辿れます。
  * **カートの明細は取り除きません。** 以降の取得で discontinued の issue が立ち、なぜ買えないのかが
  * 利用者に伝わります。黙って明細が減るより、理由が残るほうが正しいためです。
@@ -2270,7 +2528,7 @@ export const getGetProductsRankingQuantityUrl = (params?: GetProductsRankingQuan
  * 集計の母集団は「公開済み（published_at 非 NULL）の商品」×「キャンセルされていない購入」の明細です。
  * 未払いの購入は集計に含みます。
  * この母集団は GET /v1/dashboard/summary の salesAmount とは一致しません。salesAmount は購入の
- * 支払金額（小計 + 税額 + 送料）を商品の公開状態に関わらず合計するのに対し、こちらは明細を
+ * 支払金額（小計 - 値引き額 + 税額 + 送料）を商品の公開状態に関わらず合計するのに対し、こちらは明細を
  * 公開済み商品に限って集計するためです。
  * 集計対象期間は orderedAfter / orderedBefore が指す半開区間 [orderedAfter, orderedBefore) です。
  * いずれも省略でき、両方省略した場合は全期間を集計します。orderedBefore が orderedAfter 以前
@@ -2363,7 +2621,7 @@ export const getGetProductsRankingAmountUrl = (params?: GetProductsRankingAmount
  * 集計の母集団は「公開済み（published_at 非 NULL）の商品」×「キャンセルされていない購入」の明細です。
  * 未払いの購入は集計に含みます。
  * この母集団は GET /v1/dashboard/summary の salesAmount とは一致しません。salesAmount は購入の
- * 支払金額（小計 + 税額 + 送料）を商品の公開状態に関わらず合計するのに対し、こちらは明細を
+ * 支払金額（小計 - 値引き額 + 税額 + 送料）を商品の公開状態に関わらず合計するのに対し、こちらは明細を
  * 公開済み商品に限って集計するためです。
  * 集計対象期間は orderedAfter / orderedBefore が指す半開区間 [orderedAfter, orderedBefore) です。
  * いずれも省略でき、両方省略した場合は全期間を集計します。orderedBefore が orderedAfter 以前

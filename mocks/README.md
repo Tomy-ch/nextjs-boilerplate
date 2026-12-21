@@ -9,8 +9,8 @@ coverage-exclusions:
 # Contract-Driven Mocks
 
 This is where the MSW handlers that `make api-gen` generates from the contract live. **They are never edited by hand.**
-The place exists to keep one direction — when the contract changes, the mocks change automatically —
-and adding a hand-written mock makes the contract and the mocks start moving separately.
+When the contract changes, regeneration updates the endpoints and response shapes. Use the generated response
+factories when an override needs to select a state.
 
 It sits outside `src/` per the rule in [0014](../docs/adr/0014-directory-structure.md).
 
@@ -59,19 +59,24 @@ It is the same reason a hook checked through RTL is still `unit`.
 | `contract-conformance.test.ts` | Validates every handler's response against the corresponding zod. Consistency between generator declarations is also checked here <!-- sample:line --> |
 
 <!-- sample:replace-begin -->
-**What can only be written per contract is `handlers.ts`, `references.ts`, and the contract-conformance test.**
-They read the generated artifacts by name, so they are rewritten when the contract changes. The rest is contract-independent mechanism.
+**Per-contract wiring consists of `handlers.ts`, `references.ts`, state selectors such as `registration-status.ts`, and the
+contract-conformance test.** They read the generated artifacts by name.
+
+The registration selector defaults to registered. The development session screen selects eligible or unavailable for
+a synthetic subject. After a successful registration, a later lookup of that eligible subject returns registered.
+The selection stays in the mock process, is keyed by scenario and subject, and is bounded by expiry and capacity.
+The handler tests check the transition and subject isolation.
 <!-- sample:replace-with -->
-<!-- = **Once a contract is in, what you write is one line in `handlers.ts`, the reference table, and the contract-conformance test.** All of them -->
-<!-- = read the generated artifacts by name, so they cannot be written while there is no contract. The rest is contract-independent mechanism. -->
+<!-- = **Once a contract is in, write the wiring in `handlers.ts`, the reference table, and the contract-conformance test.** -->
+<!-- = Keep any contract-specific state selector with that wiring. -->
 <!-- sample:replace-end -->
 
 Only `mocks/<contract-name>/` is generated. The files directly under this directory are hand-written and stay subject to the linter.
 
-**Only mechanism may be placed here by hand.** If it derives its set of endpoints from the contract's set, holds no body, and carries
-only statuses whose meaning HTTP itself defines or a matching order, it cannot disagree with the mocks even when the contract changes
-(`absent.ts` has this shape). The moment you assemble a body by hand, you are copying by hand the shape the contract declares, and that is
-a hand-written mock.
+**A hand-written override can select a state already declared in the contract.** Keep the generated handler and use its response
+factory for the selected state. A scenario may use a synthetic identity to choose the state and record an observable transition
+after a successful mock request. The contract owns the response shape, and the backend owns authentication, authorization, and
+business rules. HTTP-level matching and status selection, such as `absent.ts`, belong to the mock mechanism.
 
 ## Startup
 

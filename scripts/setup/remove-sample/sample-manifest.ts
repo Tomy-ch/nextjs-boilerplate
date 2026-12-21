@@ -63,6 +63,14 @@ export const SAMPLE_PATHS: readonly string[] = [
   "src/stores/cart-store.test.ts",
   // 題材の契約に固有の adapter
   "src/adapters/server/api",
+  "src/adapters/server/auth/owned-sign-in.ts",
+  "src/adapters/server/auth/owned-sign-in.test.ts",
+  "src/adapters/server/http/sign-in-client.ts",
+  "src/adapters/server/http/sign-in-client.test.ts",
+  "src/adapters/server/http/sign-in-transport.ts",
+  "src/adapters/server/http/sign-in-transport.test.ts",
+  "src/adapters/server/auth/service-credential.ts",
+  "src/adapters/server/auth/service-credential.test.ts",
   "src/adapters/client/api",
   // 契約と生成物
   "src/adapters/gen",
@@ -73,6 +81,7 @@ export const SAMPLE_PATHS: readonly string[] = [
   "mocks/handlers.test.ts",
   // 口をまたいで指し合う項目の表。契約ごとの知識なので、整合を取る機構（`stable-responses.ts`）
   // とは別に置いてある。
+  "mocks/registration-status.ts",
   "mocks/references.ts",
   "mocks/references.test.ts",
   // 題材の画面の一覧。画面と API の対応表で、中身は題材そのものである。

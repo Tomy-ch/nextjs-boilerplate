@@ -100,7 +100,11 @@ export type DrawFromEndpoint = (name: string, path: string) => unknown;
  * **この機構は表を持ちません。** どの項目がどの口を指すかは契約ごとの知識であり、`stableHandlers`
  * の呼び出し側が渡します。
  */
-export type ReferencePatch = (response: unknown, draw: DrawFromEndpoint) => unknown;
+export type ReferencePatch = (
+  response: unknown,
+  draw: DrawFromEndpoint,
+  request?: Request,
+) => unknown;
 
 /** 応答生成関数の名前から、その応答へ掛ける差し替えを引く表。 */
 export type ReferencePatches = ReadonlyMap<string, ReferencePatch>;
@@ -169,7 +173,9 @@ export function stableHandlers(
 
         // 参照の整合は本体を組み立て**終えてから**取る。途中で seed を与え直すと、本体の続きが
         // 別の seed の並びから作られ、同じ要求に同じ応答を返せなくなる。
-        return patch === undefined ? response : patch(response, drawFrom(generated, request.url));
+        return patch === undefined
+          ? response
+          : patch(response, drawFrom(generated, request.url), request);
       }),
     );
   }

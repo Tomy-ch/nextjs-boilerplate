@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isDevelopmentAccessAllowed } from "@/adapters/server/auth/development-access";
+import { beginDevelopmentSession, ownedSignInEnabled } from "@/adapters/server/auth/session";
 import { issueTestSession } from "@/adapters/server/auth/test-session";
 import { SESSION_ROLE } from "@/model/session";
 
@@ -10,6 +11,7 @@ const IssueRequest = z.object({
   role: z.enum([SESSION_ROLE.admin, SESSION_ROLE.user]).default(SESSION_ROLE.user),
   /** 失効までの秒数。失効の挙動を試すために短くもできる。 */
   expiresInSeconds: z.number().int().positive().default(3600),
+  registration: z.enum(["eligible", "unavailable"]).optional(),
 });
 
 /**
@@ -39,7 +41,8 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ message: "session の指定が不正です" }, { status: 400 });
   }
 
-  await issueTestSession(parsed.data);
+  if (ownedSignInEnabled()) await issueTestSession(parsed.data, await beginDevelopmentSession());
+  else await issueTestSession(parsed.data);
 
   return new Response(null, { status: 204 });
 }

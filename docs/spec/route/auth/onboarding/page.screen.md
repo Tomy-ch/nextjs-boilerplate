@@ -7,7 +7,7 @@ Before arriving here, the user has completed authentication at [`/login`](../log
 
 ## What It Shows
 
-Nine fields split into three steps, showing only one step at a time.
+When the subject is eligible to register, show nine fields split into three steps, one step at a time.
 
 | Step | Fields |
 | --- | --- |
@@ -64,11 +64,13 @@ and would move the positions of the other fields.
 
 ## Submission Result
 
-Whether it succeeds or fails, no result is left on this screen. On success the screen moves; on failure the reason appears at the top
-of the form.
+After the backend confirms registration, show the login continuation instead of the form. This also applies when a returning
+registered subject is awaiting role resolution. A temporary failure to finish login leaves the continuation available for retry.
+A failure to submit the registration form is shown at the top of the form.
 
 **When the outcome is not known (a temporary failure or a lost response), the confirmation step cannot be left.** "Back" and the
-progress links do not move, and one line above the steps says to register again with the same content.
+progress links do not move, and one line above the steps says to register again with the same content. If the backend reports a
+conflict and the subject is still eligible, the user can choose to unlock the steps and start a new submission.
 
 ## Checking in the Catalog
 

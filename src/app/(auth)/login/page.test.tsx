@@ -1,9 +1,21 @@
 // @vitest-environment jsdom
 
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import LoginPage, { metadata } from "./page";
+
+const { browserAttemptContext, ownedSignInEnabled } = vi.hoisted(() => ({
+  browserAttemptContext: vi.fn(),
+  ownedSignInEnabled: vi.fn(),
+}));
+
+vi.mock("@/adapters/server/auth/session", () => ({ browserAttemptContext, ownedSignInEnabled }));
+
+beforeEach(() => {
+  browserAttemptContext.mockReset().mockResolvedValue(null);
+  ownedSignInEnabled.mockReset().mockReturnValue(false);
+});
 
 async function renderPage(searchParams: Record<string, string | string[] | undefined>) {
   return render(await LoginPage({ searchParams: Promise.resolve(searchParams) }));
@@ -41,10 +53,10 @@ describe("LoginPage", () => {
     ).toEqual([]);
   });
 
-  it("復帰先が無ければルートへ戻す", async () => {
+  it("復帰先を指定しなければ開始フォームにも含めない", async () => {
     const { container } = await renderPage({});
 
-    expect(container.querySelector('input[name="returnUrl"]')).toHaveValue("/");
+    expect(container.querySelector('input[name="returnUrl"]')).not.toBeInTheDocument();
   });
 
   it("外部 URL の復帰先を落とす", async () => {
@@ -56,7 +68,7 @@ describe("LoginPage", () => {
   it("復帰先が複数指定されていれば落とす", async () => {
     const { container } = await renderPage({ returnUrl: ["/account", "/admin"] });
 
-    expect(container.querySelector('input[name="returnUrl"]')).toHaveValue("/");
+    expect(container.querySelector('input[name="returnUrl"]')).not.toBeInTheDocument();
   });
 
   it("認証を始められなかったとき、その案内を画面へ渡す", async () => {
@@ -84,5 +96,30 @@ describe("LoginPage", () => {
     await renderPage({ error: ["unavailable", "unavailable"] });
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+  it("所有ログインを構成して試行がまだ無ければ、準備に進める", async () => {
+    ownedSignInEnabled.mockReturnValue(true);
+    await renderPage({});
+    expect(screen.getByRole("button", { name: "ログインを始める" })).toBeVisible();
+  });
+
+  it("所有ログインが有効で試行があれば、フォームが現行の鍵を送る", async () => {
+    ownedSignInEnabled.mockReturnValue(true);
+    browserAttemptContext.mockResolvedValue({ stage: "idle", formKey: "test-key" });
+    await renderPage({});
+    expect(
+      screen
+        .getByRole("button", { name: "ログインする" })
+        .closest("form")
+        ?.querySelector('[name="formKey"]'),
+    ).toHaveValue("test-key");
+  });
+
+  it("連携先での認証中は入力欄を隠し、やり直しを表示する", async () => {
+    ownedSignInEnabled.mockReturnValue(true);
+    browserAttemptContext.mockResolvedValue({ stage: "federation", formKey: "test-key" });
+    await renderPage({});
+    expect(screen.getByRole("button", { name: "最初からやり直す" })).toBeVisible();
+    expect(screen.queryByLabelText("パスワード")).not.toBeInTheDocument();
   });
 });

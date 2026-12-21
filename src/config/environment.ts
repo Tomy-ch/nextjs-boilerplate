@@ -10,6 +10,8 @@ import {
   authRedirectUriValidator,
   authScopesValidator,
   authSessionSecretValidator,
+  localSignInFileValidator,
+  localSignInOriginValidator,
 } from "./auth/auth.schema";
 import { fixedNowValidator } from "./clock/clock.schema";
 import {
@@ -60,6 +62,9 @@ const environmentSchema = z.object({
   AUTH_REDIRECT_URI: authRedirectUriValidator(),
   AUTH_SCOPES: authScopesValidator(),
   AUTH_SESSION_SECRET: authSessionSecretValidator(allowsShippedSecrets()),
+  AUTH_LOCAL_SIGN_IN_ORIGIN: localSignInOriginValidator,
+  AUTH_LOCAL_SIGN_IN_CA_FILE: localSignInFileValidator,
+  AUTH_LOCAL_SIGN_IN_KEY_FILE: localSignInFileValidator,
   NEXT_PUBLIC_HTTP_MAX_URL_BYTES: maxUrlBytesValidator(),
   NEXT_PUBLIC_HTTP_MAX_UPLOAD_BYTES: maxUploadBytesValidator(),
   HTTP_ALLOWED_ORIGINS: allowedOriginsValidator(),
@@ -85,7 +90,28 @@ function parseEnvironment(environment: NodeJS.ProcessEnv): Environment {
   const result = environmentSchema.safeParse(environment);
 
   if (result.success) {
-    return result.data;
+    const values = result.data;
+    const settings = [
+      values.AUTH_LOCAL_SIGN_IN_ORIGIN,
+      values.AUTH_LOCAL_SIGN_IN_CA_FILE,
+      values.AUTH_LOCAL_SIGN_IN_KEY_FILE,
+    ];
+    if (settings.some(Boolean)) {
+      // ローカル専用認証の戻り先をループバックに限定する。この制約を変えるときに除外を外す。
+      const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]); // DevSkim: ignore DS162092
+      if (
+        !settings.every(Boolean) ||
+        findApplicationEnvironment() !== "local" ||
+        values.AUTH_MODE !== "idp" ||
+        values.APP_API_MODE !== "live" ||
+        !localHosts.has(new URL(values.AUTH_REDIRECT_URI).hostname)
+      ) {
+        throw new Error(
+          "AUTH_LOCAL_SIGN_IN_* はローカルの実 API 接続で3項目を揃え、認証の戻り先をループバックに設定してください",
+        );
+      }
+    }
+    return values;
   }
 
   const fields = result.error.issues.map((issue) => issue.path.join(".")).join(", ");

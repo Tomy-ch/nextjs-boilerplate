@@ -2,7 +2,11 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 import { readOptimisticSession } from "@/adapters/server/auth/optimistic-session";
-import { SESSION_COOKIE_NAME } from "@/adapters/server/auth/session-cookie";
+import {
+  BROWSER_ATTEMPT_COOKIE_NAME, // sample:line
+  SESSION_COOKIE_NAME,
+} from "@/adapters/server/auth/session-cookie";
+import { getAuthConfig } from "@/config/auth/auth.server"; // sample:line
 import { getHttpConfig } from "@/config/http/http.server";
 import { getMaintenanceConfig } from "@/config/maintenance/maintenance.server";
 import { allowedRolesFor } from "@/model/authz";
@@ -140,6 +144,21 @@ export async function proxy(request: NextRequest): Promise<Response> {
     return new NextResponse(null, { status: 403 });
   }
 
+  // sample:begin
+  if (
+    url.pathname === "/login" &&
+    request.method === "GET" &&
+    !request.cookies.has(BROWSER_ATTEMPT_COOKIE_NAME) &&
+    getAuthConfig().localSignIn != null
+  ) {
+    const prepare = new URL("/api/auth/login", url);
+    prepare.searchParams.set("prepare", "1");
+    const destination = url.searchParams.get("returnUrl");
+    if (destination !== null) prepare.searchParams.set("returnUrl", toSafeReturnUrl(destination));
+    return finalize(request, NextResponse.redirect(prepare), url);
+  }
+  // sample:end
+
   const response =
     verdict.kind === "allowed" && url.pathname.startsWith(BFF_PREFIX)
       ? await openCors(request, verdict.origin)
@@ -172,7 +191,12 @@ export async function proxy(request: NextRequest): Promise<Response> {
 function finalize(request: NextRequest, response: NextResponse, url: URL): NextResponse {
   syncMeasurementId(request, response, url);
 
-  if (request.cookies.has(SESSION_COOKIE_NAME) || response.headers.getSetCookie().length > 0) {
+  if (
+    url.pathname === "/login" ||
+    url.pathname.startsWith("/api/auth/") ||
+    request.cookies.has(SESSION_COOKIE_NAME) ||
+    response.headers.getSetCookie().length > 0
+  ) {
     response.headers.set("Cache-Control", PRIVATE_CACHE_CONTROL);
   }
 
@@ -292,6 +316,15 @@ async function authorize(request: NextRequest): Promise<NextResponse> {
     return NextResponse.redirect(login);
   }
 
+  if (session.role === null) {
+    // sample:replace-begin
+    return url.pathname === "/onboarding"
+      ? NextResponse.next()
+      : NextResponse.redirect(new URL("/onboarding", url));
+    // sample:replace-with
+    // = return NextResponse.redirect(new URL(LOGIN_PATH, url));
+    // sample:replace-end
+  }
   if (!hasAllowedRole(session, allowed)) {
     return NextResponse.redirect(new URL(FALLBACK_PATH, url));
   }

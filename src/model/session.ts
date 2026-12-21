@@ -17,6 +17,15 @@ export type Session = {
   readonly expiresAt: Date;
 };
 
+export type PendingSession = Omit<Session, "role"> & {
+  readonly role: null;
+  readonly attempt: string;
+  readonly returnUrl: string;
+  readonly registration: "eligible" | "registered";
+};
+
+export type SessionIdentity = Session | PendingSession;
+
 /**
  * 役割の集合。
  *

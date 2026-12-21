@@ -15,6 +15,7 @@ import {
   PutCartsMeItemResponse,
 } from "../../gen/api/endpoints.zod";
 import type { CartItemPutRequest } from "../../gen/api/model";
+import { IDEMPOTENCY_KEY_HEADER } from "../http/request";
 import { getUserScopedClient } from "../http/user-scoped-client";
 import { resolveMediaUrl } from "../media/media-url";
 import { clearCartSession, readCartSession, storeCartSession } from "./cart-session";
@@ -166,12 +167,10 @@ export async function removeMyCartItem(productId: ProductId): Promise<void> {
  * その識別子はどこも指さなくなります。残すと二重適用の経路になります。失敗したときは残します。
  * 指していたカートがまだ生きており、次の機会に引き継げるためです。
  *
- * 再送のための鍵は付けません。付ける利点は初回の報告を再送でも受け取れることだけで、この呼び出しは
- * 認証の往復につき 1 度しか起こしません。
- *
+ * @param attempt - 登録から継続する場合に再送を照合する試行。通常の認証の往復では省略する
  * @returns 引き継ぐ識別子を持っていなければ null
  */
-export async function mergeGuestCart(): Promise<CartMergeResult | null> {
+export async function mergeGuestCart(attempt?: string): Promise<CartMergeResult | null> {
   const token = await readCartSession();
 
   if (token === null) {
@@ -181,7 +180,11 @@ export async function mergeGuestCart(): Promise<CartMergeResult | null> {
   const wire = await getUserScopedClient().request({
     path: `${CART_PATH}/merge`,
     method: "POST",
-    headers: { [CART_SESSION_HEADER]: token },
+    headers:
+      attempt === undefined
+        ? { [CART_SESSION_HEADER]: token }
+        : { [CART_SESSION_HEADER]: token, [IDEMPOTENCY_KEY_HEADER]: attempt },
+    idempotent: attempt !== undefined,
     schema: PostCartsMeMergeResponse,
   });
 

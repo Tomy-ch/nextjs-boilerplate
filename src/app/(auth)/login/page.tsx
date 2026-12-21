@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { browserAttemptContext, ownedSignInEnabled } from "@/adapters/server/auth/session";
 
 import { LoginView } from "@/features/auth/login-view";
 import { readLoginNotice } from "@/features/auth/read-login-notice";
@@ -33,10 +34,18 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
   const { returnUrl } = params;
+  const destination = typeof returnUrl === "string" ? toSafeReturnUrl(returnUrl) : undefined;
+  const state = await browserAttemptContext();
+  const owned =
+    state === null
+      ? undefined
+      : { stage: state.stage === "federation" ? "running" : state.stage, formKey: state.formKey };
 
   return (
     <LoginView
-      returnUrl={toSafeReturnUrl(typeof returnUrl === "string" ? returnUrl : null)}
+      returnUrl={destination}
+      owned={owned}
+      needsPreparation={ownedSignInEnabled() && state === null}
       notice={readLoginNotice(params)}
     />
   );

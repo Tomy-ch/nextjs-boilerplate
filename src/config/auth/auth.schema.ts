@@ -115,7 +115,34 @@ export function authSessionSecretValidator(allowShipped: boolean) {
 /** 認可の開始先。 */
 export type AuthMode = z.infer<ReturnType<typeof authModeValidator>>;
 
+export const localSignInOriginValidator = z
+  .url()
+  .refine((value) => {
+    const url = URL.parse(value);
+    return (
+      url !== null &&
+      url.protocol === "https:" &&
+      // 資格情報の転送先をローカルに限定する。この制約を変えるときに除外を外す。
+      url.hostname === "localhost" && // DevSkim: ignore DS162092
+      url.port !== "" &&
+      (value === url.origin || value === `${url.origin}/`)
+    );
+  })
+  .or(z.literal(""))
+  .optional();
+
+export const localSignInFileValidator = z.string().startsWith("/").or(z.literal("")).optional();
+
+export type LocalSignInConfig = {
+  readonly origin: string;
+  readonly caFile: string;
+  readonly keyFile: string;
+};
+
 export type AuthEnvironment = {
+  AUTH_LOCAL_SIGN_IN_ORIGIN?: string;
+  AUTH_LOCAL_SIGN_IN_CA_FILE?: string;
+  AUTH_LOCAL_SIGN_IN_KEY_FILE?: string;
   AUTH_MODE: AuthMode;
   AUTH_ISSUER: z.infer<ReturnType<typeof authIssuerValidator>>;
   AUTH_CLIENT_ID: z.infer<ReturnType<typeof authClientIdValidator>>;

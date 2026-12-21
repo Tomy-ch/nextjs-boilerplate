@@ -2,11 +2,9 @@
 
 > Screen requirements: [`page.screen.md`](page.screen.md).
 
-Where authentication starts. **This screen does not verify credentials.** Only the backend can verify them; what this repository can
-hold is the relay ([0045](../../../../adr/0045-auth-frontend-seam.md)).
-
-This specification covers the default Resolver's provider-hosted flow. The user enters credentials on the
-authentication provider's screen. [ADR 0045](../../../../adr/0045-auth-frontend-seam.md) defines ownership of credential entry and verification.
+Where authentication starts. In the configured local stand-alone environment, the user enters credentials on `/login`
+and the site's server relays the input to the backend. The backend verifies credentials and determines whether the user
+needs to provide an authenticator code. Federation opens the linked provider's authorization screen.
 
 ## Actor and Ownership
 
@@ -39,20 +37,25 @@ way to make it show arbitrary text.
 users to an external URL (open redirect). Validation is done once, at the entry point.
 
 **The screen does not serve a static shell (`instant = false`).** What is visible — the notice for why the user was sent back, and
-the submission carrying the return destination — is decided entirely by `searchParams`. Splitting it would leave only the card heading in
+the form state and validated return destination — is resolved for the current request. Splitting it would leave only the card heading in
 the shell and increase the number of swaps with the waiting display.
 
 ## Starting Authentication
 
-**Starting is an operation that creates state.** Building the authorization request and storing the temporary state its round trip
-needs belong to the receiving endpoint; this screen only passes the return destination to it. The temporary state's content is
-determined by the authentication method, and the method is closed behind the replacement endpoint
-([0045](../../../../adr/0045-auth-frontend-seam.md)).
+**Owned sign-in uses a same-origin form.** The user enters a login ID and password. If the backend requires TOTP, the same screen
+asks for a six-digit code. Authentication inputs are used for that submission only. The browser receives a form identifier;
+the backend continuation stays on the server and is consumed once. A repeated challenge may ask for another code.
 
-**Therefore it is not a link.** As a link, prefetching would **start authentication without the user pressing anything**.
+**A new attempt replaces the previous attempt for that browser.** Expiry, rejection, and an unknown result require a fresh start.
+A temporary wait instructed by the backend applies before the next attempt. A delayed result can complete only its own current
+attempt. Logout invalidates the current attempt and prevents a delayed result from establishing a session.
 
-**When it could not start, return to this screen carrying the reason.** Failing to reach the authentication provider cannot be fixed
-by the user's input, so only the classification is carried; neither the body the IdP returned nor where it failed is included.
+**Federation starts from the explicit federation action.** The authorization callback validates the response and returns control
+to the site. Logout ends the provider's browser session when the active authentication used federation.
+
+**Configuration determines the available actions.** The owned form is available when the local backend connection is configured.
+An existing session can be continued or ended via POST. The login-result redirect to this screen carries only a fixed notice and a
+validated return destination. The local federation form submission also carries the identifier of the current form.
 
 ## Search Indexing
 
@@ -64,7 +67,7 @@ separate URL for every return destination, none of which means anything on its o
 
 | State | Where it is resolved |
 | --- | --- |
-| Not authenticated | This screen (sends the user out to the authentication provider) |
+| Not authenticated | This screen (owned sign-in or federation) |
 | Authenticated, but no user record yet | The registration screen |
 
 **The email address the registration screen receives is a contact address, not the authentication identity.** The registration side

@@ -3,10 +3,16 @@ import "server-only";
 import { getApiConfig } from "@/config/api/api.server";
 import { getHttpConfig } from "@/config/http/http.server";
 
-import { getAccessToken } from "../auth/session";
-import { createHttpClient, type UserScopedHttpClient } from "./request";
+import { getAccessToken, getRegistrationAccessToken } from "../auth/session";
+import { createHttpClient, type UserScopedHttpClient, type UserScopedRequestSpec } from "./request";
 
 let client: UserScopedHttpClient | undefined;
+type RegistrationRequest<T> = UserScopedRequestSpec<T> & { allowAnonymous?: never } & (
+    | { path: "/v1/users/me/registration-status" | "/v1/users/me/roles"; method?: "GET" }
+    | { path: "/v1/users"; method: "POST" }
+  );
+
+let registrationClient: UserScopedHttpClient | undefined;
 
 /**
  * 主体に紐づくものを取る口が共有する接続先。
@@ -31,4 +37,18 @@ export function getUserScopedClient(): UserScopedHttpClient {
   });
 
   return client;
+}
+
+/**
+ * 登録前の資格情報を登録用 API に限って送るクライアントを返す。
+ * @returns リクエストごとに登録用 Bearer を解決するクライアント
+ */
+export function getRegistrationClient(): { request<T>(spec: RegistrationRequest<T>): Promise<T> } {
+  registrationClient ??= createHttpClient({
+    scope: "user-scoped",
+    baseUrl: getApiConfig().baseUrl,
+    maxUrlBytes: getHttpConfig().maxUrlBytes,
+    getBearerToken: getRegistrationAccessToken,
+  });
+  return registrationClient;
 }

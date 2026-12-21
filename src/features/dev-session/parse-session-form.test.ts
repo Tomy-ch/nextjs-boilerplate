@@ -34,10 +34,20 @@ describe("parseDevSessionForm", () => {
     });
   });
 
+  it.each(["eligible", "unavailable"])("トークン未指定なら登録状態 %s を渡す", (registration) => {
+    expect(parseDevSessionForm(formDataOf({ registration }))).toMatchObject({
+      ok: true,
+      input: { issueAccessToken: false, registration },
+    });
+  });
+
   it("貼られたトークンを載せる", () => {
-    const result = parseDevSessionForm(formDataOf({ accessToken: " real-token " }));
+    const result = parseDevSessionForm(
+      formDataOf({ accessToken: " real-token ", registration: "eligible" }),
+    );
 
     expect(result).toMatchObject({ ok: true, input: { accessToken: "real-token" } });
+    expect(result).not.toHaveProperty("input.registration");
   });
 
   it("取りに行く指定と、その接続先を伝える", () => {
@@ -51,11 +61,16 @@ describe("parseDevSessionForm", () => {
 
   it("取りに行くときは、切り替える前に打たれた値を捨てる", () => {
     const result = parseDevSessionForm(
-      formDataOf({ issueAccessToken: "on", accessToken: "stale-token" }),
+      formDataOf({
+        issueAccessToken: "on",
+        accessToken: "stale-token",
+        registration: "unavailable",
+      }),
     );
 
     expect(result).toMatchObject({ ok: true, input: { issueAccessToken: true } });
     expect(result).not.toMatchObject({ input: { accessToken: expect.anything() } });
+    expect(result).not.toHaveProperty("input.registration");
   });
 
   it("取りに行かないときは、接続先を持ち回らない", () => {

@@ -48,7 +48,13 @@
 
 **2 つの型を分けている。** `Session`（`userId` / `role` / `expiresAt`）は内側のレイヤーへ渡してよい身元で、`SessionRecord` はそれに Access Token と ID Token を足したものである。`verifySession()` が返すのは前者だけで、後者は `adapters/server/auth` の外へ出ない。`readSessionRecord` は復元した記録を taint に登録するので、記録そのものを Client Component へ渡すとレンダリングが落ちる —— ただし参照でしか追えないため、項目を抜き出したコピーには及ばない。約束が主で、taint は補助である。
 
-**cookie は 2 枚ある。**
+**federation は以下の 2 つの Cookie を使います。**
+
+<!-- sample:begin -->
+
+オプションのローカル経路で使うブラウザとの紐付けは、[所有ログインと federation](#所有ログインと-federation)を参照してください。
+
+<!-- sample:end -->
 
 | cookie | 中身 | 寿命 |
 | --- | --- | --- |
@@ -59,13 +65,20 @@
 
 **session の寿命は Access Token の寿命と同じである。** Resolver の面に `refresh` は無い —— それを使うデフォルト実装が無いためで、IdP が refresh を持つなら `restore` の内側で完結させる。失効した session は `restore` が `null` を返し、未認証と区別されない（壊れた cookie も同じ）。失効・改竄・鍵の入れ替えを呼び出し側が区別できると、その区別が攻撃者への手掛かりになる。
 
-**役割は確立時に 1 度だけ引く。** デフォルト Resolver は `resolveRole` を依存として受け取り、`completeAuthorization` の途中で Access Token を渡して呼ぶ。ここは cookie がまだ無い唯一の往復なので、取得エンドポイントは `getBearerToken` ではなく `bearerToken` の綴りで解決済みの値を渡す（[ADR 0056](../adr/0056-data-classification-cache-boundary.ja.md) の例外）。**`resolveRole` を渡さなければ、権限を持たない側へ倒す。** 役割の出所（バックエンドの役割のエンドポイント）は利用側が `resolver.ts` で繋ぐ。
-
 <!-- sample:begin -->
-同梱サンプルはバックエンドの役割のエンドポイントを繋いでいるが、その adapter はサンプルと一緒に消えるので、残る側では役割の出所を繋ぎ直す。
+
+同梱の登録導線では、検証済みの Access Token で登録状態を照会します。登録済みと確認できたら、登録用 Cookie から
+資格情報を取り直して業務ロールを確定します。登録用セッションから通常 API に Bearer は渡りません。
+取得経路の境界は[登録画面の機能要件](../spec/route/auth/onboarding/page.function.ja.md) と
+[ADR 0056](../adr/0056-data-classification-cache-boundary.ja.md) を参照してください。
+
+既定の federation では、登録用セッションの発行時に同じ期限の `auth_registration` Cookie を置きます。
+ロールを確定する処理は参照を通常セッションへ引き継ぎ、参照 Cookie 自体は更新しません。DAL はセッションを使う前に一致を確認します。
+ログアウトや別のセッションを確立すると前の参照が無効になり、遅れて届いたロール確定の応答で以前のセッションが復活することを防ぎます。
+
 <!-- sample:end -->
 
-## 認証の往復
+## federation の往復
 
 ```mermaid
 sequenceDiagram
@@ -82,9 +95,9 @@ sequenceDiagram
   B->>I: 認可要求。借り物の画面で認証
   I-->>B: 302 redirect_uri?code&state
   B->>C: GET
-  Note over C: auth_tx を取り出して消す → state 突合 → token 交換 → ID Token 検証 → 役割取得
-  Note over C: auth_session を置く。未認証時の状態の引き継ぎはここだけ
-  C-->>B: 302 returnUrl（もう一度検証してから）
+  Note over C: auth_tx を取り出して消す → state 突合 → token 交換 → ID Token 検証 → 登録状態を照会
+  Note over C: 検証済みの主体と登録状態に応じたセッションを保存
+  C-->>B: 302 で継続先へ
 ```
 
 **始めるのは form であってリンクではない。** 認可要求の開始は一時状態の cookie を置く操作なので、リンクにすると prefetch でユーザーが押していないのに始まる。
@@ -167,21 +180,20 @@ matcher は `_next/static` / `_next/image` / metadata ファイルを外して�
 
 **通過するだけの値に責任範囲が広がるのは、保存・ログ・派生を始めた時点である。** ID Token だけは例外で、ログアウトの送り先に `id_token_hint` として埋めて外へ出る —— RP-Initiated Logout はユーザーのブラウザー経由でそれを IdP へ届ける手順であり、届かないと IdP 側が終わらない。出るのはこの 1 用途だけで、Access Token は今も外へ出ない。
 
-## 資格情報の入力面 —— いまの実装と ADR 0045 の差
+<!-- sample:begin -->
+## 所有ログインと federation
 
-**[ADR 0045](../adr/0045-auth-frontend-seam.ja.md) が定める形と、いまの実装は一致していない。** どちらが実態かを先に書く。
+ローカルの所有ログインを設定すると、`/login` は資格情報フォームと連携先に進む操作を表示します。
+BFF は専用 TLS リスナーに資格情報や認証コードを中継します。検証、追加入力の発行、返却するトークンは GBP が扱います。
 
-| | ADR が定める形（認証画面を意匠ごと所有し、借り物の画面は federation に限る） | いまの実装 |
-| --- | --- | --- |
-| 資格情報の入力面 | `/login` が所有する。ユーザーは自分のドメインを離れない | **IdP の画面（借り物）が受け取る。** `/login` は「ログインへ進む」の 1 ボタンで、`/api/auth/login` が authorize endpoint へ 302 する |
-| 検証との接点 | Route Handler がバックエンドへ中継し、バックエンドが正規化したチャレンジを返す | **デフォルト Resolver が OIDC クライアントとして IdP と直接往復する**（Discovery / token 交換 / JWKS） |
-| 借り物の画面が現れる場所 | federation の連携先と IdP の終了エンドポイントだけ | **主たる経路そのもの** |
+継続値は有効期限付きの試行記録に保持します。ブラウザ参照と世代を試行と封緘済みセッションにひも付けます。
+別の試行を開始したときやログアウトしたときに旧世代を無効にします。DAL はセッションや Bearer を使う前に現在の世代を
+確認します。遅延した応答で再認証が必要になることはありますが、旧世代は無効のままです。
 
-つまり、いまの実装は同 ADR が **federation に限って**認めている形を、主たる経路として採っている。ADR は書き戻していない —— 決定のほうが正しく、実装が追いついていないだけだからで、ADR を実態へ倒すと、戻す根拠が消える。
+ローカルのプロセスを再起動すると、試行は終了し、再ログインが必要になります。federation は既存の認可コードの callback を
+使い、ログアウト時に認証基盤の終了先へブラウザを送ります。所有ログインは BFF で終了します。
 
-実装がそこへ届いていないのは、このレイヤーの中だけでは進められない前提の連鎖に従属しているためである。**IdP の構築が先、次にバックエンドが認証機構を持って正規化されたチャレンジを返すこと、最後にこのレイヤーの画面**の順で、逆順に着手すると、契約が無い状態で画面を書き、契約が決まった時点で書き直すことになる。`env/.env.{dev,stg,prd}` の `AUTH_*` が空欄なのはこの帰結で、cloud 環境の認証はこのレイヤーが単独で閉じられない。
-
-連鎖が解けたとき変わるのは、`/login` が入力面を持つことと、`/api/auth/login` が「IdP へ送り出すエンドポイント」から「バックエンドへ中継するエンドポイント」へ変わることである。session の封緘・保護ルートの判定・復帰先の検証・ログアウト時の破棄は Resolver の外にあり、この切り替えで書き直さない。
+<!-- sample:end -->
 
 ## 間違えやすいところ
 

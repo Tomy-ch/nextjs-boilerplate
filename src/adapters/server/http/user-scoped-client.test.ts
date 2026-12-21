@@ -3,17 +3,18 @@ import { z } from "zod";
 import { PARSED_ENVIRONMENT } from "@/config/environment.fixture";
 import { findAppError } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
-import { serveJson } from "../../../../vitest.setup.msw";
+import { serveJson, serveWrite } from "../../../../vitest.setup.msw";
 
-const { getAccessToken, getEnvironment } = vi.hoisted(() => ({
+const { getAccessToken, getRegistrationAccessToken, getEnvironment } = vi.hoisted(() => ({
   getAccessToken: vi.fn(async (): Promise<string | null> => null),
+  getRegistrationAccessToken: vi.fn(async (): Promise<string | null> => null),
   getEnvironment: vi.fn(() => PARSED_ENVIRONMENT),
 }));
 
 vi.mock("@/config/environment", () => ({ getEnvironment }));
-vi.mock("../auth/session", () => ({ getAccessToken }));
+vi.mock("../auth/session", () => ({ getAccessToken, getRegistrationAccessToken }));
 
-import { getUserScopedClient } from "./user-scoped-client";
+import { getRegistrationClient, getUserScopedClient } from "./user-scoped-client";
 
 const PING_URL = `${PARSED_ENVIRONMENT.APP_API_BASE_URL}/v1/ping`;
 
@@ -55,6 +56,36 @@ describe("getUserScopedClient", () => {
     const requests = serveJson(PING_URL, { ok: true });
 
     await expect(getUserScopedClient().request({ path: "/v1/ping", schema })).rejects.toSatisfy(
+      (error: unknown) => findAppError(error)?.kind === ErrorKind.UNAUTHENTICATED,
+    );
+    expect(requests).toHaveLength(0);
+  });
+});
+
+describe("getRegistrationClient", () => {
+  const path = "/v1/users/me/registration-status";
+  const base = PARSED_ENVIRONMENT.APP_API_BASE_URL;
+
+  it("登録専用のクライアントを再利用する", () => {
+    expect(getRegistrationClient()).toBe(getRegistrationClient());
+    expect(getRegistrationClient()).not.toBe(getUserScopedClient());
+  });
+
+  it("照会と登録のたびに登録用の資格情報を取得する", async () => {
+    const reads = serveJson(base + path, { ok: true });
+    const writes = serveWrite("post", `${base}/v1/users`, { ok: true });
+    getAccessToken.mockResolvedValue("regular");
+    getRegistrationAccessToken.mockResolvedValueOnce("first").mockResolvedValueOnce("second");
+    await getRegistrationClient().request({ path, schema });
+    await getRegistrationClient().request({ method: "POST", path: "/v1/users", body: {}, schema });
+    expect(reads[0]?.headers.get("authorization")).toBe("Bearer first");
+    expect(writes[0]?.headers.get("authorization")).toBe("Bearer second");
+  });
+
+  it("登録用の資格情報がなければ通常の資格情報があっても送信しない", async () => {
+    const requests = serveJson(base + path, { ok: true });
+    getAccessToken.mockResolvedValue("regular");
+    await expect(getRegistrationClient().request({ path, schema })).rejects.toSatisfy(
       (error: unknown) => findAppError(error)?.kind === ErrorKind.UNAUTHENTICATED,
     );
     expect(requests).toHaveLength(0);

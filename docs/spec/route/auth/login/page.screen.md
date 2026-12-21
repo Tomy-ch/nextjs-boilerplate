@@ -2,27 +2,22 @@
 
 > Functional requirements: [`page.function.md`](page.function.md).
 
-A screen holding only the action that starts authentication. It sits in the authentication layout shell ([`layout.screen.md`](../layout.screen.md)).
+The login screen sits in the authentication layout shell ([`layout.screen.md`](../layout.screen.md)).
 
 ## What It Shows
 
-A single panel is placed in the center of the screen, its width kept narrower than the reading width. It holds only four things:
-the heading, the description, the notice (if any), and the action; nothing else is listed.
+Place one narrow card in the center of the screen with the heading, one description, the current action, and any notice.
 
-The action opens the authentication provider's screen, where the user enters credentials.
+| State | Controls |
+| --- | --- |
+| Owned sign-in available | Login ID, password, a primary sign-in button, and a federation action |
+| Additional input required | Authenticator code, confirmation, and an action to start over |
+| An attempt is in flight | An action to start over |
+| A session exists | Continue and log out |
+| Owned sign-in unavailable in this configuration | The federation or development authorization entry |
 
-## Description
-
-**Write three things that only mean something before pressing.**
-
-1. That authentication is required to continue the operation
-2. That authentication happens at an authentication provider outside this app, and returns to the original operation once done
-3. That no account is created on this screen, and first-time users are also guided to complete authentication first
-
-That the destination is a screen that looks different, and that no account is created here, are too late to say after pressing.
-
-**Write neither the name of a specific authentication provider nor per-environment guidance (trial credentials and the like).** Write
-only what is true whichever authentication provider is connected.
+Use the browser autocomplete hints for username, current password and one-time code. Accept a pasted code and retain its leading
+zero. Describe provider-neutral actions and keep fixture credentials out of the screen.
 
 ## Notice
 
@@ -35,8 +30,8 @@ area itself is not placed.** An empty frame that is always present makes the fac
 
 ## Interaction
 
-**There is only one action**, spanning the full width of the panel. There is nothing to choose, so no reason to make the user look for
-what to press.
+The current form shows its primary submit action at full width. Show the additional input form in place of the initial
+credentials and clear the prior input from the displayed page.
 
 ## Related
 
