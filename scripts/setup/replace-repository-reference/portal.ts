@@ -36,6 +36,8 @@ const PORTAL_URL_PLACEHOLDER = "__PORTAL_URL__";
  * 転送だけを持つ層なので、後から並ぶ生成物のために転送先が動いても、こちらの URL は追随します。
  *
  * @param repository - `<owner>/<repo>` 形式のリポジトリ参照
+ * @returns 配信先の URL
+ * @throws `repository` が `<owner>/<repo>` の形でないとき
  */
 export function buildDefaultPortalUrl(repository: string): string {
   const [owner, name] = repository.split("/");
@@ -73,6 +75,7 @@ export type PortalReplacement = {
  * @param relativePath - 対象ファイルのリポジトリルート相対パス
  * @param content - 対象ファイルの本文
  * @param portalUrl - 差し込む portal の URL（正規化済みであること）
+ * @returns 書き換えた本文と変更の数
  * @throws マーカーの対応が取れていない場合。
  */
 export function applyPortalUrl(

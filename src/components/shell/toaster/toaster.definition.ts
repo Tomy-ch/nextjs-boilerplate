@@ -11,8 +11,7 @@ const DESTRUCTIVE_TOAST_VARIANT = "destructive";
  * - `warning`: 処理は進んだが利用者の確認が要る状態
  * - `destructive`: 失敗の報告
  *
- * `destructive` だけが支援技術へ割り込んで読み上げられる。ほかは読み上げ中の内容を
- * 妨げずに順番を待つ。
+ * `destructive` は `role="alert"`、ほかは `role="status"` で通知の優先度を表す。
  *
  * @see Storybook `Feedback/Toaster`
  */
@@ -82,8 +81,7 @@ export const TOAST_STACK_SCALE_STEP = 0.05;
 /**
  * 通知の領域へ focus を移すキー操作。
  *
- * 修飾キーの既定は `Alt`、キーは `T`。`code` は物理キーであり、キーボード配列が変わっても
- * 同じ位置のキーを指す。
+ * `code` は物理キーであり、キーボード配列が変わっても同じ位置のキーを指す。
  */
 export type ToastHotkey = {
   /** `KeyboardEvent.code`。 */

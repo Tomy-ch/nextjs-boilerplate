@@ -1,11 +1,4 @@
-/**
- * ページに分かれて届く所見の検索結果を、1 つの応答へまとめる。
- *
- * @remarks
- * 所見の件数はそのまま SARIF の結果と PR へ報告する件数になる。取り切れなかった分を黙って
- * 落とすと、報告は全件に見えたまま欠ける。**取れた件数が `paging.total` に届かなければ例外で
- * 止める。**
- */
+// SARIF と PR に全件を報告できるよう、件数が不足した取得結果は返さない。
 
 import { ISSUE_PAGE_SIZE, MAX_SERVABLE_ISSUES } from "./endpoints.js";
 import { fieldOf, itemsOf } from "./payload.js";

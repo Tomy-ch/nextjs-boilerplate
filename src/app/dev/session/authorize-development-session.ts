@@ -23,8 +23,8 @@ const MAX_BODY_BYTES = 64 * 1024;
  * 認可の結果。HTTP の形へ直すのは呼び出し側（Route Handler）。
  *
  * @remarks
- * 状態ごとに持つ値が違うため判別可能 union にしてあります。転送先まで組んで返すのは、戻す行き先が
- * `features` の語彙（失敗の分類）で決まるためです。**Route Handler は `features` を引けません。**
+ * 転送先まで組んで返すのは、戻す行き先が `features` の語彙（失敗の分類）で決まり、
+ * **Route Handler は `features` を引けない**ためです。
  */
 export type AuthorizeOutcome =
   | { readonly kind: "redirect"; readonly destination: string }
@@ -35,17 +35,16 @@ export type AuthorizeOutcome =
  * 開発用 IdP の認可要求を受け、応答へ送り出す先を決める。
  *
  * @remarks
- * **Route Handler の本体をここへ置きます。** `route.ts` に許される import 先は `adapters/server` /
- * `errors` / `logging` で、原則は thin proxy です。form の解析も失敗の分類も `features` の
- * 語彙なので、受け口の隣へ出して口そのものを薄く保ちます。
+ * **Route Handler の本体をここへ置きます。** form の解析と失敗の分類は `features` の語彙のため、
+ * 受け口の隣に置いて口を薄く保ちます。
  *
  * 失敗は分類だけを URL へ載せて画面へ戻します。分類しか戻さない理由は
  * `features/dev-session/authorize-error.ts` の `AUTHORIZE_ERROR` が持ちます。項目ごとの理由は、
  * 自分の画面へ留まる送信（その場で発行する Server Action）の側です。
  *
- * **対応づける値が正しいかは判定しません。** 突き合わせるのは `/api/auth/callback` が復元する
- * 一時状態で、ここでも判定すると同じ判定が 2 か所に分かれます。ここが見るのは、載っているか
- * どうかだけです。
+ * **対応づける値が正しいかは判定しません。** 突き合わせは `/api/auth/callback` が復元する一時状態の側
+ * （`docs/spec/route/dev/session/page.function.md#when-opened-as-the-authorization-start-point`）。
+ * ここが見るのは載っているかどうかだけです。
  *
  * @param request - 開発用 IdP からの認可応答を運ぶ要求。
  * @returns 送り出す先を表す結果。

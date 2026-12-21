@@ -8,6 +8,12 @@ import { execFileSync } from "node:child_process";
 
 import { type IssueBody, missingRequiredFields } from "./required-fields.js";
 
+/**
+ * issue を gh で引いて、検査する形へ直す。
+ *
+ * @param requested - 引く issue の状態（`open` / `all`）
+ * @returns 検査する issue
+ */
 function listIssues(requested: string): readonly IssueBody[] {
   const raw = execFileSync(
     "gh",

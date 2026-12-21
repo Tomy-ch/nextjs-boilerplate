@@ -17,7 +17,7 @@ describe("movesResult", () => {
   });
 
   // ----- 異常系 -----
-  it("jsdom で完結する単体テストは動かさない", () => {
+  it("単体テストのファイルは検査結果を動かさない", () => {
     expect(movesResult("src/features/settings/settings-view.test.tsx")).toBe(false);
     expect(movesResult("src/features/settings/total.test.ts")).toBe(false);
   });

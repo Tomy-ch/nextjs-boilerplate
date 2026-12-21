@@ -39,6 +39,9 @@ const SOURCES_LINE = /^sources:(.*)$/;
  * **改善案を持たない窓は畳みません。**畳み込みの目的は議題を作ることで、対応の当てが無い
  * 観測を束ねても議題にはなりません。それらは大元のまま残り、次に同じ鍵が増えたときに
  * 順位付けの側で浮きます。
+ *
+ * @param sources - 畳む候補の所見
+ * @returns 改善案の節に中身がある所見
  */
 export function rollupTargets(sources: readonly RollupSource[]): readonly RollupSource[] {
   return sources.filter((source) => {
@@ -54,6 +57,9 @@ export function rollupTargets(sources: readonly RollupSource[]): readonly Rollup
  * @remarks
  * 分解の軸を**「窓」でも「ブランチ」でもなく関心**に置くことを明示します。窓で切ると、同じ
  * 問題が別の窓に現れたときに別々の課題として並び、**同じ議論を 2 回する**ことになります。
+ *
+ * @param targets - 畳む対象の所見
+ * @returns モデルへ渡す問いの本文
  */
 export function buildConcernPrompt(targets: readonly RollupSource[]): string {
   const lines: string[] = [
@@ -105,6 +111,10 @@ export function buildConcernPrompt(targets: readonly RollupSource[]): string {
  * @remarks
  * `sources` を持たない見出しは捨てます。**根拠の無い関心は、後から「なぜこれが挙がったか」を
  * 辿れず、大元を閉じる根拠にもなりません。**既知の番号だけを残すのも同じ理由です。
+ *
+ * @param output - モデルの出力
+ * @param known - 畳む対象として渡した issue の番号
+ * @returns 既知の根拠を 1 つ以上持つ関心
  */
 export function parseConcerns(output: string, known: readonly number[]): readonly Concern[] {
   const valid = new Set(known);
@@ -113,6 +123,7 @@ export function parseConcerns(output: string, known: readonly number[]): readonl
   let sources: number[] = [];
   let buffer: string[] = [];
 
+  /** 読みかけの関心を、根拠が残るときだけ確定させて次へ進む。 */
   const flush = (): void => {
     const body = buffer.join("\n").trim();
     const kept = sources.filter((number) => valid.has(number));
@@ -165,6 +176,9 @@ export function parseConcerns(output: string, known: readonly number[]): readonl
  * @remarks
  * **根拠を必ず置きます。**畳んだ先は「読解の読解」で、大元より 1 段抽象が上がっているぶん、
  * どの観測から来たのかを辿れないと**検証できない主張**になります。
+ *
+ * @param concern - 畳んだ先の関心
+ * @returns 本文と根拠の一覧を並べた issue の本文
  */
 export function renderIntegrationBody(concern: Concern): string {
   return [
@@ -184,6 +198,9 @@ export function renderIntegrationBody(concern: Concern): string {
  * @remarks
  * 畳み先は 1 つとは限りません。**1 つの窓が別々の関心を同時に含むことは普通にあり**、そのとき
  * 複数の関心から根拠として参照されます。1 つだけ書くと、残りの関心へ辿れなくなります。
+ *
+ * @param integrationIssues - 畳み先の issue 番号
+ * @returns 畳み先をすべて挙げたコメントの本文
  */
 export function renderRollupComment(integrationIssues: readonly number[]): string {
   const refs = issueRefs(integrationIssues);
@@ -198,6 +215,9 @@ export function renderRollupComment(integrationIssues: readonly number[]): strin
  * 関心ごとに閉じると、複数の関心が同じ大元を指したとき 2 回目以降が「既に閉じている」に
  * なります。実害はありませんが、**コメントも 1 本ずつ増えて辿り先が散らばる**ので、大元を鍵に
  * 反転させてから 1 回だけ閉じます。
+ *
+ * @param created - 作った関心の issue と、その根拠の番号
+ * @returns 大元の番号から畳み先の issue 番号への対応
  */
 export function rollupDestinations(
   created: readonly { readonly issue: number; readonly sources: readonly number[] }[],

@@ -45,7 +45,7 @@ A GET form discards the whole URL query on submission. Pass to `hiddenParams` wh
 
 ### The `search` Element and Landmark
 
-It can be reached from assistive technology's list of landmarks. When placing several search fields on one screen, distinguish the landmarks with `aria-label`.
+It can be reached from assistive technology's list of landmarks. The remaining props are spread onto the inner `form`, so an `aria-label` passed to distinguish several search fields names that `form`, not the `search` landmark.
 
 The landmark is expressed with the HTML `search` element rather than a `role="search"` attribute. Browsers map the `search` element to the `search` role, but `aria-query` 5.3.0, used in the tests, does not register this element yet, so it cannot be found with `getByRole("search")`. This is a gap in the tool, and the implementation is not reverted to `div role="search"` to work around it. The tests get the element by `data-slot` and verify directly that it is a `search` element.
 

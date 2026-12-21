@@ -17,7 +17,7 @@ describe("quarantine", () => {
     expect(ageOf).not.toHaveBeenCalled();
   });
 
-  it("窓を満たす解決先を採用する", async () => {
+  it("最低経過日数を満たす解決先を採用する", async () => {
     await expect(quarantine(async () => 14, "k", CANDIDATE, 14, new Map())).resolves.toEqual({
       use: CANDIDATE,
       note: null,

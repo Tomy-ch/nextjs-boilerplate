@@ -9,7 +9,6 @@ import {
   selectScreens,
 } from "./screens";
 
-/** build が書き出す対応表と同じ形を組み立てる。 */
 function manifest(entries: Record<string, string>): string {
   return JSON.stringify(entries);
 }
@@ -72,7 +71,6 @@ describe("resolveScreens", () => {
   });
 
   it("撮影から外す領域の宣言を、撮る側まで運ぶ", () => {
-    // 運ばれないと、要求時刻から導く値を描く画面が、基準を撮った日を過ぎた時点で毎回落ちる。
     const withMask: readonly ScreenDeclaration[] = [
       { route: "/", name: "home", path: "/", mask: ['[data-slot="clock"]'] },
     ];
@@ -85,7 +83,6 @@ describe("resolveScreens", () => {
   });
 
   it("描き終わりの目印の宣言を、撮る側まで運ぶ", () => {
-    // 運ばれないと、最初の一式から外した島を持つ画面が、枠のまま撮られた絵と交互に基準へ入る。
     const withSettled: readonly ScreenDeclaration[] = [
       { route: "/", name: "home", path: "/", settled: '[data-slot="quote"]' },
     ];
@@ -143,7 +140,6 @@ describe("resolveScreens", () => {
   });
 
   it("宣言の無い画面を落とす", () => {
-    // 文言まで固定する。route 名だけを見ると、2 つの分岐が同じ文言へ壊れても気づけない。
     expect(() => resolveScreens(["/", "/新しい画面", "/_global-error"], declarations)).toThrow(
       /^画面の宣言がありません: \/新しい画面/,
     );

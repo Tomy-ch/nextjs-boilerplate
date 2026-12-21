@@ -20,9 +20,8 @@ export type ProductListResultsProps = {
  * 条件に一致する一覧。
  *
  * @remarks
- * **条件が変わったときに取り直す範囲がここです。** 一覧と件数だけを持ち、検索欄・条件の chip・
- * 絞り込みの入力欄は外側にあります。分けていないと、条件を 1 つ変えるたびに分類の一覧まで
- * 取り直され、絞り込みの操作面ごと待機表示へ落ちます。
+ * **条件が変わったときに取り直す範囲がここです。** 検索欄・条件の chip・絞り込みの入力欄は
+ * 外側にあります。
  *
  * 一覧と件数を並行して取得します。直列にすると、件数が返るまで一覧の取得が始まりません。
  *
@@ -46,8 +45,7 @@ export async function ProductListResults({ query, selection }: ProductListResult
     <ProductInfiniteList
       initial={page}
       // 取り直した結果で積み上げを捨てるための鍵。読み進めた分は island の state にあり、
-      // props が変わっても入れ替わらない。中身から鍵を作れば、変わったときだけ積み直り、
-      // 変わっていなければ読み進めた位置が保たれる。
+      // props が変わっても入れ替わらない。最初のページの商品を鍵にし、その並びや内容が変われば一覧を作り直す。
       key={JSON.stringify(page.items)}
       query={toConditions(selection)}
       total={total}

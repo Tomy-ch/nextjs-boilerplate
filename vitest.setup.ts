@@ -5,7 +5,7 @@ import { afterEach, beforeAll, vi } from "vitest";
 // テストから外へ出る取得を、宛先を名指しして落とす。**応答は作らない。**
 //
 // HTTP を止めるのは MSW で、立てるのは要るファイルだけである（`vitest.setup.msw.ts`）。誰が読み込み、
-// なぜ全ファイルへ掛けないかは `docs/testing-conventions.md#mock-boundaries`が持つ。
+// なぜ全ファイルへ掛けないかは `docs/testing-conventions.md#mock-boundaries` が持つ。
 //
 // 据えるのが hook なのは、`vitest.setup.msw.ts` を読み込んだファイルでは MSW が module の評価時に
 // 先に席を取り、ここが何もしないで済むようにするためである。応答を自分で作るテスト
@@ -48,9 +48,6 @@ configure({ asyncUtilTimeout: 3000 });
 
 vi.mock("server-only", () => ({}));
 
-// jsdom は Pointer Events の capture API を実装しない。ドラッグを扱う部品（vaul の drawer など）は
-// pointerdown で setPointerCapture を呼ぶため、実際の入力列を再現する user-event がそこで落ちる。
-// 回避のために click だけを直接発火させると、ドラッグ判定の経路を 1 行も通らないテストになる。
 // jsdom は transform の計算値を空文字で返す。vaul は `style.transform || style.webkitTransform ||
 // style.mozTransform` の形で読むため、空文字だと undefined へ落ちて文字列操作で例外になる。
 if (typeof window !== "undefined") {
@@ -105,13 +102,16 @@ export type StubTouch = {
  * touch の入力列を発火する。
  *
  * @remarks
- * jsdom は `TouchEvent` も `Touch` も実装しないため、`window` へ流す形をここで組み立てます。
+ * jsdom は `Touch` を生成できないため、判定に必要なプロパティを持つイベントを組み立てて `window` に流します。
  * 個別のテストで発火方法を変えると、ジェスチャー判定の経路を通らないテストが生まれるので、
  * 補いは 1 箇所に置きます。
  *
  * `touches` は画面に触れている指、`changedTouches` はその発火で状態が変わった指という
  * ブラウザの区別をそのまま持ちます。省略時に前者を後者へ流用するのは、指が 1 本のときは
  * 両者が一致するためです。
+ *
+ * @param type - 発火する touch event の種別
+ * @param init - 画面に触れている指（touches）と、その発火で変わった指（changedTouches）
  */
 export function dispatchTouch(
   type: "touchstart" | "touchmove" | "touchend" | "touchcancel",
@@ -128,9 +128,17 @@ export function dispatchTouch(
   });
 }
 
+// jsdom は Pointer Events の capture API を実装しない。ドラッグを扱う部品（vaul の drawer など）は
+// pointerdown で setPointerCapture を呼ぶため、実際の入力列を再現する user-event がそこで落ちる。
+// 回避のために click だけを直接発火させると、ドラッグ判定の経路を 1 行も通らないテストになる。
 if (typeof Element !== "undefined" && Element.prototype.setPointerCapture === undefined) {
   const captured = new WeakMap<Element, Set<number>>();
 
+  /**
+   * 捕捉した pointer の識別子を要素ごとに記録する。
+   *
+   * @param pointerId - 捕捉する pointer の識別子
+   */
   Element.prototype.setPointerCapture = function setPointerCapture(pointerId: number): void {
     const ids = captured.get(this) ?? new Set<number>();
 
@@ -138,12 +146,23 @@ if (typeof Element !== "undefined" && Element.prototype.setPointerCapture === un
     captured.set(this, ids);
   };
 
+  /**
+   * 記録した識別子を外す。
+   *
+   * @param pointerId - 解放する pointer の識別子
+   */
   Element.prototype.releasePointerCapture = function releasePointerCapture(
     pointerId: number,
   ): void {
     captured.get(this)?.delete(pointerId);
   };
 
+  /**
+   * 識別子が記録されているかを返す。
+   *
+   * @param pointerId - 調べる pointer の識別子
+   * @returns 捕捉中なら true
+   */
   Element.prototype.hasPointerCapture = function hasPointerCapture(pointerId: number): boolean {
     return captured.get(this)?.has(pointerId) ?? false;
   };
@@ -157,6 +176,7 @@ if (typeof Element !== "undefined" && Element.prototype.setPointerCapture === un
 // 意味を与えられないためである。**量そのものが主題のテストは矩形を明示して単体で検証する**
 // （`carousel-scroll.test.ts`）。ここが担うのは、経路を通せるようにすることだけである。
 if (typeof Element !== "undefined" && Element.prototype.scrollBy === undefined) {
+  /** 何もしない。経路を通すためだけの補い。 */
   Element.prototype.scrollBy = function scrollBy(): void {
     // 意図的に空。
   };
@@ -166,6 +186,7 @@ if (typeof Element !== "undefined" && Element.prototype.scrollBy === undefined) 
 // 呼ぶ。frame の到達は実行の混み具合で決まるため、補わないと**同じ木が回すたびに落ちたり
 // 落ちなかったりする**。呼び出しを記録したいテストは、そのファイルで `vi.fn()` を被せる。
 if (typeof Element !== "undefined" && Element.prototype.scrollIntoView === undefined) {
+  /** 何もしない。経路を通すためだけの補い。 */
   Element.prototype.scrollIntoView = function scrollIntoView(): void {
     // 意図的に空。
   };
@@ -173,6 +194,7 @@ if (typeof Element !== "undefined" && Element.prototype.scrollIntoView === undef
 
 // 位置を指して送る API も無い。末尾へ追従する一覧は、届いた 1 件ごとにここを呼ぶ。
 if (typeof Element !== "undefined" && Element.prototype.scrollTo === undefined) {
+  /** 何もしない。経路を通すためだけの補い。 */
   Element.prototype.scrollTo = function scrollTo(): void {
     // 意図的に空。
   };
@@ -193,9 +215,19 @@ if (typeof Range !== "undefined" && Range.prototype.getClientRects === undefined
     x: 0,
     y: 0,
   } as const;
+  /**
+   * 要素を持たない矩形の一覧を返す。
+   *
+   * @returns 空の矩形リスト
+   */
   Range.prototype.getClientRects = function getClientRects(): DOMRectList {
     return Object.assign([], { item: () => null }) as unknown as DOMRectList;
   };
+  /**
+   * 全項目 0 の矩形を返す。
+   *
+   * @returns 全項目 0 の矩形
+   */
   Range.prototype.getBoundingClientRect = function getBoundingClientRect(): DOMRect {
     return emptyRect as unknown as DOMRect;
   };

@@ -42,13 +42,13 @@ describe("AdminInquiryResults", () => {
     );
   });
 
-  it("続きが無ければ、次へ進む導線を押せなくする", async () => {
+  it("続きが無ければ、次へ進むリンクを出さない", async () => {
     render(await AdminInquiryResults({ location: FIRST_PAGE }));
 
     expect(screen.queryByRole("link", { name: "次へ" })).not.toBeInTheDocument();
   });
 
-  it("先頭ページでは、前へ戻る導線を押せなくする", async () => {
+  it("先頭ページでは、前へ戻るリンクを出さない", async () => {
     render(await AdminInquiryResults({ location: FIRST_PAGE }));
 
     expect(screen.queryByRole("link", { name: "前へ" })).not.toBeInTheDocument();

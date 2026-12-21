@@ -7,10 +7,9 @@ import { axe } from "vitest-axe";
 import { InquiryThreadSkeleton, PLACEHOLDER_MESSAGES } from "./skeleton";
 
 describe("InquiryThreadSkeleton", () => {
-  it("出来上がりと同じ高さの器を先に置く", () => {
+  it("表示領域からヘッダーと上下余白を引いた高さを指定する", () => {
     const { container } = render(<InquiryThreadSkeleton />);
 
-    // 正規化の順序は比較の主題ではない。器の高さが、画面の高さから header と余白を引いた値であること。
     const height = container.firstElementChild?.getAttribute("style") ?? "";
 
     expect(height).toContain("100dvh");
@@ -39,7 +38,7 @@ describe("InquiryThreadSkeleton", () => {
     }
   });
 
-  it("読み上げへ何も伝えない", () => {
+  it("待機表示の枠に本文を表示しない", () => {
     const { container } = render(<InquiryThreadSkeleton />);
 
     expect(container.textContent).toBe("");

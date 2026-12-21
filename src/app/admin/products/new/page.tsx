@@ -20,10 +20,6 @@ export const metadata: Metadata = {
 
 /**
  * 商品を作る画面。
- *
- * @remarks
- * 受け付ける大きさをここで読んで渡します。config を読んでよいのは起動・ビルドの境界と app 層で、
- * 画面の側は受け取った値で判定するだけです。
  */
 export default function AdminProductNewPage() {
   return (

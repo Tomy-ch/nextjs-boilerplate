@@ -9,7 +9,7 @@ Brings up operations specific to a target, close at hand, when the target is rig
 | Component | Role |
 | --- | --- |
 | `ContextMenu` | The client-side root that manages the open state. |
-| `ContextMenuTrigger` | The area that is the right-click target. The element passed as its child is itself the target. |
+| `ContextMenuTrigger` | The area that is the right-click target. It renders a `span` by default and can use its child as the target with `asChild`. |
 | `ContextMenuContent` | The menu body shown in a Portal. Has `role="menu"`. |
 | `ContextMenuItem` | An item that runs an operation when chosen. `variant` distinguishes operations that cannot be undone. |
 | `ContextMenuCheckboxItem` / `ContextMenuRadioItem` | Items with a selection state. Read out as `menuitemcheckbox` / `menuitemradio`. |
@@ -28,9 +28,9 @@ Brings up operations specific to a target, close at hand, when the target is rig
 
 ## Responsibility Boundaries
 
-In the SSR-first selection it is `△`. The default is ordinary links / buttons and a visible menu; choose this client island when acceleration from a right-click becomes necessary. It needs hydration for opening / closing and focus management, and cannot be rendered directly from a Server Component. When the item content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
+In the SSR-first selection it is `△`. The default is ordinary links / buttons and a visible menu; choose this client island when acceleration from a right-click becomes necessary. It needs hydration for opening / closing and focus management. When the item content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
 
-**Do not put operations that exist only in this menu.** The only ways to open it are the pointer's secondary button, a long press on touch, and the keyboard's Context Menu key (Shift+F10); no trigger appears on screen. There is no cue to its existence, and `ContextMenuTrigger` does not receive focus, so it cannot be opened from the keyboard if the area contains no focusable element. Always provide a visible path on the feature side that reaches the same operations. For per-row operations `RowActions` plays that role, and for a menu with a trigger `DropdownMenu`.
+**Do not put operations that exist only in this menu.** The menu opens on a secondary click, a touch or pen long press, or a browser context-menu event from a keyboard shortcut. The default `ContextMenuTrigger` is not focusable. Keyboard access needs a focusable target or descendant, plus browser support for the shortcut. Always provide a visible path on the feature side that reaches the same operations. For per-row operations `RowActions` plays that role, and for a menu with a trigger `DropdownMenu`.
 
 Within the area covered by `ContextMenuTrigger`, the browser's default context menu no longer opens, and saving images or copying links becomes unavailable. Limit the covered area to the target element.
 
@@ -44,6 +44,6 @@ The vendor is currently Radix, but the public API contains no vendor name.
 
 Storybook checks the basic composition, a composition placed alongside a visible `DropdownMenu`, headings and groups with unselectable items, checkbox / radio items with a selection state, and nested menus. Radix's context menu cannot fix the open state as a story's initial value, so each is checked by right-clicking the target area.
 
-The tests check that the menu is not rendered until opened, that `contextmenu` brings up `role="menu"` and the items, that choosing an item runs the operation and closes, disabled items, closing with Escape, that a shortcut is display only and pressing those keys does not run the operation, the roles and selection states of checkbox / radio, expanding a nested menu, and the automated a11y check. For the keyboard's Context Menu key, the browser fires the same `contextmenu` event, so it is treated as the same path.
+The tests check that the menu is not rendered until opened, that `contextmenu` brings up `role="menu"` and the items, that choosing an item runs the operation and closes, disabled items, closing with Escape, that a shortcut is display only and pressing those keys does not run the operation, the roles and selection states of checkbox / radio, expanding a nested menu, and the automated a11y check. The component tests dispatch `contextmenu` directly. The same handler receives keyboard-generated `contextmenu` events in browsers that provide them.
 
 The automated a11y check disables `region` in addition to `color-contrast`. `region` is a page-level best-practice rule that checks "whether all page content is contained in landmarks", and is structurally incompatible both with rendering a component alone without landmarks and with content that goes directly under `body` through a Portal.

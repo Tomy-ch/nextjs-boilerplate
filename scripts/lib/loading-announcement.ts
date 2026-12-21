@@ -19,7 +19,7 @@ const LEAF_SPECIFIER = "@/components/shell/loading-announcer/loading-announcer";
  *
  * @param source - 読む module
  * @param name - 告知の module が書き出す名前
- * @returns 別名で取り込んでいればその名前、`import type` だけなら `null`
+ * @returns 値として取り込んだ手元の名前（別名があれば別名）。取り込んでいない、または型だけの取り込みなら `null`
  */
 function localNameOf(source: ts.SourceFile, name: string): string | null {
   for (const statement of source.statements) {

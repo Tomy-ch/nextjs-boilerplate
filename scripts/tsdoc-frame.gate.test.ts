@@ -11,9 +11,6 @@ import { findMissingFrames, formatMissingFrames } from "./lib/tsdoc-frame";
  * @remarks
  * 検査の中身は {@link findMissingFrames} が持ち、ここは走査範囲だけを担う（`doc-links.gate.test.ts`
  * と同形）。
- *
- * biome も ESLint も doc comment の有無を要求しない。枠は呼び出し地点の hover へ出る成果物で、
- * 欠けていても何も落ちないため、綴りのほうを見ている。
  */
 
 const REPOSITORY_ROOT = resolve(import.meta.dirname, "..");

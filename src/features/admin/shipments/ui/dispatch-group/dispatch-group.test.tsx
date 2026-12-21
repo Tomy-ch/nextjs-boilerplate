@@ -33,7 +33,7 @@ describe("DispatchGroupCard", () => {
     expect(screen.getByText(MULTI_PURCHASE_GROUP.userId)).toBeVisible();
   });
 
-  it("便に入っている注文を、契約が返した順で並べる", () => {
+  it("便に入っている注文をすべて表示する", () => {
     render(<DispatchGroupCard group={MULTI_PURCHASE_GROUP} shipAction={shipAction} />);
 
     for (const purchase of MULTI_PURCHASE_GROUP.purchases) {

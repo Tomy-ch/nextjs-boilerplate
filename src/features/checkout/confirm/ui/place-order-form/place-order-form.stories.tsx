@@ -3,8 +3,6 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { PlaceOrderStateProvider } from "../place-order-state/place-order-state";
 import { PlaceOrderForm } from "./place-order-form";
 
-/** 画面が組み立てた鍵の代わり。カタログでは確定を実行しないため、値そのものに意味はない。 */
-
 const meta = {
   title: "Features/Checkout/Confirm/PlaceOrderForm",
   component: PlaceOrderForm,
@@ -21,7 +19,6 @@ const meta = {
     },
   },
   decorators: [
-    // 送信の状態は画面に 1 つだけ置く `PlaceOrderStateProvider` が持ち、その外では読めない。
     (Story) => (
       <PlaceOrderStateProvider coupons={[]}>
         <div className="w-72">

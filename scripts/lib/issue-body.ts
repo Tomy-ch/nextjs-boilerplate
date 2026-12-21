@@ -41,8 +41,8 @@ export type IssueEvidence =
    * 道具の出力と違って、この散文は**読まれること自体が用途**です。
    *
    * 代わりに、公開の面で**取り消せない 2 つ**だけを潰します —— mention と、他スレッドを
-   * 指す生のリンクです。どちらも上流へ通知や逆参照を残し、本文を後から直しても取り消せません
-   * （他リポジトリへの参照の規律は [README](../README.md) が持つ）。見た目が崩れるだけの記法は潰しません。
+   * 指す生のリンクです。どちらも上流へ通知や逆参照を残し、本文を後から直しても取り消せません。
+   * 見た目が崩れるだけの記法は潰しません。
    */
   | { readonly kind: "model-prose"; readonly text: string };
 
@@ -122,6 +122,9 @@ export function drawToolOutputInline(text: string): string {
  * 見るのは**閉じ損なったフェンスが無いか**の 1 点です。開いたフェンスが閉じられないまま終わると、
  * そこから先は道具の文言が生の markdown として描かれます。ここが弾けば、`authored` は
  * 「呼ぶ側がそう言った」ではなく「この口を通った」という意味になります。
+ *
+ * @param text - `authored` として渡された本文
+ * @throws 閉じていないコードフェンスがあるとき
  */
 function assertFenced(text: string): void {
   let open: string | undefined;
@@ -147,7 +150,13 @@ function assertFenced(text: string): void {
   }
 }
 
-/** 出どころごとの描き方。呼ぶ側は出どころを渡すだけで、選び方はここが持つ。 */
+/**
+ * 出どころごとの描き方。呼ぶ側は出どころを渡すだけで、選び方はここが持つ。
+ *
+ * @param evidence - 本文へ載せる証拠
+ * @returns 出どころに応じて描いた markdown
+ * @throws `authored` に閉じていないコードフェンスがあるとき（{@link assertFenced}）
+ */
 function drawEvidence(evidence: IssueEvidence): string {
   switch (evidence.kind) {
     case "tool-output":

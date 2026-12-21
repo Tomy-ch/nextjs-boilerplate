@@ -29,7 +29,7 @@ For supplementary text that makes sense outside the input, use `FieldDescription
 
 ## Responsibility Boundaries
 
-In the SSR-first selection it is `△`. The default is to assemble `Input` / `Textarea` and `Label` / `Field` as Server Components; choose this component once it is settled that symbols or actions must fit **inside the input's frame**. `InputGroupAddon` delegates focus from where it was pressed to the control inside the frame, so it needs hydration and cannot be rendered directly from a Server Component. When the addon's content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
+In the SSR-first selection it is `△`. The default is to assemble `Input` / `Textarea` and `Label` / `Field` as Server Components; choose this component once it is settled that symbols or actions must fit **inside the input's frame**. `InputGroupAddon` delegates focus from where it was pressed to the control inside the frame, so it is a client island that needs hydration. When the addon's content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
 
 It holds no value state, validation, submission or error text. It only takes `aria-invalid` and changes the outer frame's display; the feature decides whether it is invalid.
 
@@ -37,7 +37,7 @@ It holds no value state, validation, submission or error text. It only takes `ar
 
 **Controls inside the frame have no focus indicator of their own.** The focus indicator is drawn with `outline`, so `InputGroupInput` / `InputGroupTextarea` cancel it on the `outline` side. Cancelling `ring` does not remove it, and it doubles up with the outer frame's ring.
 
-The outer frame derives three things from the control's state: focus, invalid and disabled. The border reacts to the control's `disabled` and drops to a subdued color, so the caller needs no extra specification. Pass `disabled` to the outer frame only when the addons should dim at the same time. Both `data-disabled`, which creates the dimmed look, and `aria-disabled`, which tells assistive technology that the whole frame is not operable, are set.
+The outer frame derives three things from the control's state: focus, invalid and disabled. The border reacts to the control's `disabled` and drops to a subdued color, so the caller needs no extra specification. Pass `disabled` to the outer frame only when the addons should dim at the same time. Both `data-disabled`, which creates the dimmed look, and `aria-disabled`, which exposes the disabled state, are set. Disable the inner controls separately to stop interaction.
 
 The frame of `InputGroupInput` does not grow or shrink with its content. The focus and invalid rings are both drawn as shadows, and the border changes only its color without changing its width, so the surrounding layout does not move when the state changes. Layout moves on invalid only when the feature adds error text, and the amount it grows is the height of the text itself.
 

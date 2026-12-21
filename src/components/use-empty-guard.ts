@@ -16,8 +16,8 @@ export type EmptyGuard = {
  * 必須の欄が空のまま送られないようにする。
  *
  * @remarks
- * 送信の操作は押せるまま、押された時点で止め、欄に紐づける文言を返します。送信を止めても
- * Server Action 側の検証は省けません。
+ * 送信操作を有効にしたままにし、返された文言を欄に関連付けてください（[README](./README.md#operations)）。
+ * Server Action 側でも入力を検証してください。
  *
  * @param value - いまの入力
  * @param message - 空のまま送ろうとしたときの文言
@@ -25,18 +25,22 @@ export type EmptyGuard = {
  *
  * @example
  * ```tsx
- * import { type ChangeEvent, useState } from "react";
+ * import { type ChangeEvent, useId, useState } from "react";
  *
  * import { useEmptyGuard } from "@/components/use-empty-guard";
  *
  * function NoteForm({ action }: { action: (formData: FormData) => void }) {
  *   const [note, setNote] = useState("");
  *   const guard = useEmptyGuard(note, "メモを入力してください。");
+ *   const noteId = useId();
  *
  *   return (
  *     <form action={action} onSubmit={guard.refuseEmpty}>
+ *       <label htmlFor={noteId}>メモ</label>
  *       <textarea
+ *         aria-describedby={guard.error === null ? undefined : `${noteId}-error`}
  *         aria-invalid={guard.error === null ? undefined : true}
+ *         id={noteId}
  *         name="note"
  *         onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
  *           setNote(event.target.value);
@@ -44,7 +48,7 @@ export type EmptyGuard = {
  *         }}
  *         value={note}
  *       />
- *       {guard.error === null ? null : <p>{guard.error}</p>}
+ *       {guard.error === null ? null : <p id={`${noteId}-error`}>{guard.error}</p>}
  *       <button type="submit">送る</button>
  *     </form>
  *   );

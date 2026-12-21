@@ -11,8 +11,8 @@
 // base は引数ではなく環境 TOOLS_COOLDOWN_BASE から受ける。ブランチ名はシェルのメタ文字を含みうる
 // ので、呼ぶ側の make が recipe 行へ展開しない（.makefiles/README.md）。
 //
-// 終了コード: 違反があれば 1、公開日時を引けなかった pin があれば 2（検査が成立していない）。
-// 窓の対象外の pin は棚卸しに載るだけで、どちらにも数えない。
+// 終了コード: 検査が成立しなければ 2、成立した検査に違反があれば 1。
+// 窓の対象外の pin も棚卸しに載せ、不要な免除が付いていれば違反として数える。
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -30,7 +30,7 @@ const BROKEN = 2;
 
 const FETCH_TIMEOUT_MS = 30_000;
 
-/** 同時に投げる問い合わせの上限。GitHub API の枠を 1 回の実行で使い切らない。 */
+/** 同時に公開日時を確認する pin の上限。 */
 const FETCH_CONCURRENCY = 4;
 
 const MARK: Record<Judgement["verdict"], string> = {
@@ -47,7 +47,12 @@ type Subject = {
   readonly route: Route;
 };
 
-/** JSON を返す HTTP GET。GitHub API には、あれば token を添える（未認証の枠は 1 回の実行に足りない）。 */
+/**
+ * JSON を返す HTTP GET。GitHub API に限り、設定済みの token を添える。
+ *
+ * @param url - 取得する URL
+ * @returns 状態コードと、成功したときの本文（失敗なら null）
+ */
 const fetchJson: FetchJson = async (url) => {
   const headers = new Headers({ Accept: "application/json" });
   const token = process.env["GITHUB_TOKEN"];
@@ -61,16 +66,33 @@ const fetchJson: FetchJson = async (url) => {
   return { status: response.status, body: response.ok ? await response.json() : null };
 };
 
+/**
+ * 失敗の文言を標準エラーへ出す。
+ *
+ * @param message - 出す文言
+ */
 function printError(message: string): void {
   console.error(`❌ ${message}`);
 }
 
+/**
+ * 失敗の文言を出して終了する。
+ *
+ * @param message - 出す文言
+ * @param code - 終了コード
+ */
 function abort(message: string, code: number): never {
   printError(message);
   process.exit(code);
 }
 
-/** base 時点の mise.toml。読めなければ検査は成立しない —— 差分が空のまま通る。 */
+/**
+ * base 時点の mise.toml の pin を読む。読めなければ検査は成立しない —— 差分が空のまま通る。
+ *
+ * @param base - 比較する git ref
+ * @param root - リポジトリのルート
+ * @returns base 時点の pin
+ */
 function basePins(base: string, root: string): readonly MisePin[] {
   let text: string;
   try {
@@ -93,7 +115,11 @@ function basePins(base: string, root: string): readonly MisePin[] {
   }
 }
 
-/** 窓を当てる経路を持つ pin だけ公開日時を引く。それ以外は引かない（null）。 */
+/**
+ * 窓を当てる経路を持つ pin だけ公開日時を引く。
+ *
+ * @returns 取得の結果。窓を当てる経路を持たなければ null
+ */
 async function lookup({ pin, route }: Subject): Promise<Lookup | null> {
   if (route.kind !== "channel") return null;
 
@@ -104,7 +130,12 @@ async function lookup({ pin, route }: Subject): Promise<Lookup | null> {
   }
 }
 
-/** 同時数を絞って全件を引く。 */
+/**
+ * 同時数を絞って全件を引く。
+ *
+ * @param subjects - 判定する pin と、その backend の扱い
+ * @returns 取得の結果（subjects と同じ順）
+ */
 async function lookupAll(subjects: readonly Subject[]): Promise<(Lookup | null)[]> {
   const results: (Lookup | null)[] = [];
 
@@ -117,6 +148,7 @@ async function lookupAll(subjects: readonly Subject[]): Promise<(Lookup | null)[
   return results;
 }
 
+/** pin を選んで公開日時を引き、窓と免除を判定して報告する。 */
 async function main(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
 
@@ -185,6 +217,7 @@ async function main(): Promise<void> {
     console.log(`  ${MARK[verdict]} ${pinId(pin)}: ${message}`);
   }
 
+  /** その判定になった pin の数を数える。 */
   const count = (verdict: Judgement["verdict"]): number =>
     judgements.filter((judgement) => judgement.verdict === verdict).length;
   const violations = count("violation");

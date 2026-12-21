@@ -30,7 +30,7 @@
 
 ## 責務境界
 
-SSR first の選定では、入力に応じた絞り込みとキーボード操作が本質のため client island です。hydration が必要で、Server Component からは直接 render できません。候補そのものに client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
+SSR first の選定では、入力に応じた絞り込みとキーボード操作が本質のため client island です。hydration が必要です。候補そのものに client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
 
 候補の取得、並び順、決定時の遷移や実行は持ちません。いずれも呼び出し元が `onSelect` で扱います。`CommandDialog` は開閉状態も持たず、`open` / `onOpenChange` で呼び出し元が制御します。キーボード shortcut で開く導線を作る場合も、キー入力の購読は feature 側に置きます。
 

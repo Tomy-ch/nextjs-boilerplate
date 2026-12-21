@@ -15,11 +15,23 @@ import { parseOptions, requireOption } from "../lib/cli-options.js";
 import { composeIssueBody, type IssueEvidence } from "../lib/issue-body.js";
 import { composeReviewBlock } from "../lib/review-block.js";
 
+/**
+ * 失敗を出して終了コード 1 で終える。
+ *
+ * @param message - 出す文言
+ */
 function fail(message: string): never {
   console.error(`❌ ${message}`);
   process.exit(1);
 }
 
+/**
+ * issue の本文を組み立てる。
+ *
+ * @param options - 解釈済みの引数
+ * @returns issue の本文
+ * @throws 必須の引数が無いとき、ファイルを読めないとき、本文として組めないとき
+ */
 function issueBody(options: Map<string, string>): string {
   const kind = requireOption(options, "kind");
 
@@ -40,6 +52,13 @@ function issueBody(options: Map<string, string>): string {
   });
 }
 
+/**
+ * 見直しへの案内の塊を組み立てる。
+ *
+ * @param options - 解釈済みの引数
+ * @returns 案内の塊。載せるものが無ければ空文字
+ * @throws 必須の引数が無いとき、貼れない値を受け取ったとき
+ */
 function reviewBlock(options: Map<string, string>): string {
   return composeReviewBlock({
     kind: requireOption(options, "kind"),
@@ -51,6 +70,7 @@ function reviewBlock(options: Map<string, string>): string {
   });
 }
 
+/** サブコマンドに応じた文面を標準出力へ書く。 */
 function main(): void {
   const [command, ...rest] = process.argv.slice(2);
   const options = parseOptions(rest);

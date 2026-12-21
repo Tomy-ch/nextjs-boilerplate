@@ -189,7 +189,7 @@ describe("useAddressField", () => {
     expect(screen.getByRole("button", { name: "住所を検索" })).toBeDisabled();
   });
 
-  it("補完が起きたことを読み上げ用の文言で伝える", async () => {
+  it("補完したことと残りの入力を文言で伝える", async () => {
     const user = userEvent.setup();
 
     renderProbe();

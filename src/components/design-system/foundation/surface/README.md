@@ -35,7 +35,7 @@ The token side shows two options, "place it on the equivalent of `body`" or "poi
 | Body | `data-surface` placed on the outer frame by the layout shell | When the server renders. The switch never appears on screen |
 | Overlay content | `SurfacePortalBridge` puts it on `body` | After hydration |
 
-**The latter is sufficient even after hydration because overlays open through interaction.** They can only be opened after hydration, so there is no moment when the content is rendered in the default family. The option of replacing `container` was not taken because it would mean adding a hook-in point to the 6 overlay components and having callers specify it every time.
+**Interaction-triggered overlays use the family applied after hydration.** The bridge configures one shared Portal destination on `body`, so callers do not need to supply a `container` for each overlay.
 
 **It removes the attribute when unmounted.** If it stayed on `body` after leaving the subtree that has the family, the next overlay opened would be rendered in the previous screen's family.
 

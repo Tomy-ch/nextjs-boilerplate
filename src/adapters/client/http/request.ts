@@ -15,13 +15,8 @@ import { ErrorKind, type ErrorKind as ErrorKindType } from "@/errors/error-kind"
  * `414` を載せるのは、経路の中継が返すためです。予算を広く取りすぎた設定では送信前の判定を
  * すり抜け、ブラウザには中継が組み立てた応答だけが返ります。
  *
- * **`401` を内部の失敗へ畳みません。** 認証の内側にある口は、読み進めている最中に session が
- * 切れることがあります。畳むと画面に出せるのは読み直す操作だけで、押しても同じ経路を辿るので
- * 永久に直りません。分類が分かれていれば、呼び出し側は入り直しを促せます。
- *
- * **`403` と `404` も同じ理由で分けます。** 張り直しを繰り返す購読は、同じ経路を辿るだけの失敗
- * （権限が無い・対象が無い）とそうでない失敗を見分けられないと止まりません。畳むと、直らない
- * 相手へ張り直し続けます。
+ * **`401` / `403` / `404` を内部の失敗へ畳みません。** 呼び出し側が入り直しの促しや購読の
+ * 打ち切りを分けるためです（[adapters の README](../../README.md#browser-originated-fetch-endpoints)）。
  */
 const KIND_BY_STATUS: Readonly<Partial<Record<number, ErrorKindType>>> = {
   400: ErrorKind.INVALID_ARGUMENT,
@@ -39,8 +34,7 @@ export type RequestOptions = {
    * HTTP メソッド。既定は `GET`。
    *
    * @remarks
-   * **本文を載せる口を持ちません。** ブラウザから状態を作る操作は Server Action が持つため、
-   * この口を通るのは取得と、購読を開くための発券のように**引数を持たない要求**だけです。
+   * **本文を載せる口を持ちません。** 引数を持たない要求（取得、購読の発券）だけがここを通ります。
    */
   readonly method?: "GET" | "POST";
 };
@@ -49,8 +43,9 @@ export type RequestOptions = {
  * 同一オリジンの BFF を叩き、応答を検証して返す。
  *
  * @remarks
- * ブラウザから出る fetch 要求はここだけを通ります（`EventSource` によるストリーム接続はここを通りません。`client/stream/subscription.ts` 参照）。timeout・再試行・遮断は `adapters/server` が持ちます。
- * ここで独自に持つと、同じ要求に対して 2 つの再試行が別々の勘定で走ります。
+ * ブラウザーから BFF へ送る本文のない要求に使います。ストリーム接続とテレメトリーの送信は
+ * それぞれのアダプターが持ちます。timeout・再試行・遮断を持たない理由は
+ * [adapters の README](../../README.md#browser-originated-fetch-endpoints) が持ちます。
  *
  * **送る前に予算を確かめます。** 予算を超えた要求は経路の中継が弾き、返るのは中継が
  * 組み立てた応答です。送る前に落とせば、条件が多すぎることを画面が同じ 1 つの分類で扱えます。
@@ -60,13 +55,12 @@ export type RequestOptions = {
  *
  * @typeParam T - 検証を通過した応答本体の型（`schema` の推論結果）
  * @param path - 同一オリジンの絶対パス。クエリを含み、percent-encode 済みであること
- * @param schema - 応答の検証スキーマ。**流儀は問わない** —— `zod` と `zod/mini` は同じ core の型を
- *   共有するため、ここは core の口だけを見る。共有層が片方の流儀を要求すると、呼び出し側の移行が
- *   この 1 箇所のために止まる
+ * @param schema - 応答の検証スキーマ。core の型を受けるため、`zod` と `zod/mini` のどちらも渡せる
  * @param options - 打ち切りの合図と、取得以外の要求で使う method
  * @returns 検証を通過した応答本体（`schema` が推論する `T`）
  * @throws 送る前に URL が予算を超えているとき（`uri-too-long`）、応答が `ok` でないとき、または
- *   検証に失敗したときに `AppError` を投げる
+ *   検証に失敗したときに `AppError` を投げる。通信そのものの失敗・打ち切り（`AbortError`）・JSON
+ *   として読めない応答は `AppError` に包まず、そのまま伝わる
  */
 export async function request<T>(
   path: string,

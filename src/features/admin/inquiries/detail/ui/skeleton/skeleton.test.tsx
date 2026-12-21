@@ -28,7 +28,7 @@ describe("AdminInquiryDetailSkeleton", () => {
     }
   });
 
-  it("読み上げへ何も伝えない", () => {
+  it("待機表示の枠に本文を表示しない", () => {
     const { container } = render(<AdminInquiryDetailSkeleton />);
 
     expect(container.textContent).toBe("");

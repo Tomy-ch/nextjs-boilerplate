@@ -10,8 +10,8 @@ import {
   WHOLE_TIME,
 } from "./time-window";
 
-/** JST では 8/24 11:00。UTC ではまだ 8/24 02:00。 */
-const NOON_IN_JST = new Date("2026-08-24T02:00:00Z");
+/** JST では 8/24 の 11:00。 */
+const DAYTIME_IN_JST = new Date("2026-08-24T02:00:00Z");
 
 /** JST では 8/24 01:30。**UTC ではまだ 8/23** で、日付が跨いでいる。 */
 const AFTER_MIDNIGHT_IN_JST = new Date("2026-08-23T16:30:00Z");
@@ -30,7 +30,7 @@ describe("WHOLE_TIME", () => {
 describe("calendarDate", () => {
   // ----- 正常系 -----
   it("基準のタイムゾーンで見た暦日を返す", () => {
-    expect(calendarDate(NOON_IN_JST)).toBe("2026-08-24");
+    expect(calendarDate(DAYTIME_IN_JST)).toBe("2026-08-24");
   });
 
   it("協定世界時では前日でも、基準のタイムゾーンでは翌日として読む", () => {
@@ -41,7 +41,7 @@ describe("calendarDate", () => {
 describe("calendarMonth", () => {
   // ----- 正常系 -----
   it("基準のタイムゾーンで見た暦月を返す", () => {
-    expect(calendarMonth(NOON_IN_JST)).toBe("2026-08");
+    expect(calendarMonth(DAYTIME_IN_JST)).toBe("2026-08");
   });
 
   it("協定世界時では前日でも、基準のタイムゾーンでは翌日の属する月として読む", () => {
@@ -115,14 +115,14 @@ describe("dateRangeWindow", () => {
 describe("recentDaysWindow", () => {
   // ----- 正常系 -----
   it("今日を含めて遡り、明日の始まりで閉じる", () => {
-    expect(recentDaysWindow(7, NOON_IN_JST)).toEqual({
+    expect(recentDaysWindow(7, DAYTIME_IN_JST)).toEqual({
       after: "2026-08-18T00:00:00+09:00",
       before: "2026-08-25T00:00:00+09:00",
     });
   });
 
   it("月をまたいで遡る", () => {
-    expect(recentDaysWindow(30, NOON_IN_JST).after).toBe("2026-07-26T00:00:00+09:00");
+    expect(recentDaysWindow(30, DAYTIME_IN_JST).after).toBe("2026-07-26T00:00:00+09:00");
   });
 
   it("基準のタイムゾーンで日付が変わっていれば、UTC がまだ前日でも今日として数える", () => {
@@ -136,7 +136,7 @@ describe("recentDaysWindow", () => {
 describe("todayWindow", () => {
   // ----- 正常系 -----
   it("今日 1 日を指す", () => {
-    expect(todayWindow(NOON_IN_JST)).toEqual({
+    expect(todayWindow(DAYTIME_IN_JST)).toEqual({
       after: "2026-08-24T00:00:00+09:00",
       before: "2026-08-25T00:00:00+09:00",
     });

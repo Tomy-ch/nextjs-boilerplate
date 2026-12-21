@@ -26,6 +26,8 @@ The hierarchy down to the current location is passed to `breadcrumb`. The layout
 
 It is a separate layout shell from the user-facing [`AppShell`](../app-shell/README.md). Merging them into one would make the layout shell carry branches that swap navigation depending on the audience.
 
+The header uses the same fixed height on desktop and mobile (`ADMIN_SHELL_HEADER_HEIGHT`). This lets the layout reserve the right space during server rendering, before browser measurements are available. Revisit the fixed height if navigation wraps or the header needs a variable number of rows.
+
 Navigation is placed at the side rather than across the top because it grows vertically. Admin operations grow per target, and a horizontal header raises the width at which it must collapse with every addition.
 
 The side list is permanent only at `lg` and above; below that it collapses into the `AdminShellMenu` overlay. Tablets in portrait concentrate at `md` and above but below `lg`, and giving width to the side on that band would leave the body almost no more width than on mobile.

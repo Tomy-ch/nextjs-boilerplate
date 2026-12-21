@@ -9,19 +9,16 @@ export type ProductListErrorProps = {
   message: string;
   /** サーバログとの突合に使う識別子。 */
   digest?: string;
-  /** 再取得を試みる。App Router の error 境界が渡す `reset`。 */
+  /** 押したときの処理。境界が再描画または再読み込みを指定する。 */
   onRetry: () => void;
 };
 
 /**
- * 一覧の取得に失敗したときの表示。
+ * 商品一覧または詳細の取得に失敗したときの表示。
  *
  * @remarks
- * 生のエラーもスタックも出しません。production では Server Component から投げられたエラーの
- * 本文が伏せられ、境界には汎用文言と `digest` だけが渡るためです。原因の特定は `digest` と
- * サーバ側のログの突合で行います。
- *
- * @param props - 表示する文言、突合用の識別子、再取得の呼び出し。
+ * 画面へ出す文言と再試行の処理は、呼び出し元のエラー境界が渡します。
+ * `digest` を受け取ったときだけ、ログとの突合に使える問い合わせ番号を表示します。
  */
 export function ProductListError({ message, digest, onRetry }: ProductListErrorProps) {
   return (

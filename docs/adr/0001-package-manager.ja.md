@@ -47,12 +47,7 @@ Node.js および pnpm のバージョンは `mise.toml` で **単一ソース (
 ローカル開発では [mise](https://mise.jdx.dev/) を用いてこの宣言通りのバージョンを取得する。
 CI の配送方針はそのレイヤーのネイティブ手段に委ねる（配送層に Docker は用いない。[0006-no-docker.md](0006-no-docker.ja.md)。詳細は [0003-version-manager.md](0003-version-manager.ja.md) を参照）。
 
-```toml
-# mise.toml
-[tools]
-node = "24.14.1"
-pnpm = "10.33.0"
-```
+現在の固定バージョンは [`mise.toml`](../../mise.toml) の `[tools]` を参照する。
 
 ローカルへのインストールは以下のコマンドで一括実行する。
 
@@ -85,12 +80,7 @@ pnpm add -D <package>
 
 ## CI における利用
 
-CI では、再現性と速度を重視し以下の方式を採用する。
-
-```bash
-pnpm fetch
-pnpm install --offline --frozen-lockfile
-```
+CI は lockfile を固定して依存関係をインストールする。共通の [`setup-deps`](../../.github/actions/setup-deps/action.yaml) が pnpm のストアをキャッシュし、`pnpm install --frozen-lockfile --ignore-scripts` を実行する。
 
 > 配送層に Docker は用いない（[0006-no-docker.md](0006-no-docker.ja.md)）。本リポジトリはプレゼンテーションレイヤー アプリケーション基盤として PaaS / 静的 CDN 配送を主想定とし、アプリ本体配送用の `Dockerfile` は同梱しない。
 

@@ -22,9 +22,10 @@ import { CONTEXT_MENU_ITEM_VARIANT, type ContextMenuItemVariant } from "./contex
  * 画像の保存やリンクのコピーといった browser の機能もその範囲で使えなくなるため、
  * 覆う範囲は操作対象の要素に限る。
  *
- * 開閉と focus 管理のため hydration が必要で、Server Component からは直接 render できない。
- * 項目の内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を
- * `children` として渡す。
+ * 開閉と focus 管理のため hydration が必要である。項目の内容自体に client runtime が要らない
+ * 場合は、Server Component で組み立てた要素を `children` として渡す。
+ *
+ * `modal` を `false` にすると、開いている間も背後の内容を操作・スクロールできる。
  *
  * @example
  * ```tsx
@@ -36,9 +37,6 @@ import { CONTEXT_MENU_ITEM_VARIANT, type ContextMenuItemVariant } from "./contex
  * </ContextMenu>
  * ```
  *
- * @param props - Radix `ContextMenu.Root` の props。`modal` を `false` にすると、開いている
- *   間も背後の内容を操作・スクロールできる。
- *
  * @see Storybook `Overlay/ContextMenu`
  */
 function ContextMenu({ ...props }: ComponentProps<typeof ContextMenuPrimitive.Root>) {
@@ -49,15 +47,14 @@ function ContextMenu({ ...props }: ComponentProps<typeof ContextMenuPrimitive.Ro
  * menu を開く対象の領域。
  *
  * @remarks
- * 子として渡した要素そのものが対象領域になる。行・card・画像など、操作の対象と一致する
+ * 子を対象領域にまとめる。子そのものを領域にする場合は `asChild` を指定する。行・card・画像など、操作の対象と一致する
  * 範囲だけを覆う。領域が広すぎると、無関係な場所の右クリックまで奪う。
  *
  * この領域は focus を受け取らない。keyboard から開くには、領域内の focus 可能な要素へ
  * tab で移動してから Context Menu キー（または Shift+F10）を押す。行そのものに focus 可能な
  * 要素が無い場合、keyboard からは開けないため、可視の導線が唯一の経路になる。
  *
- * @param props - Radix `ContextMenu.Trigger` の props。`disabled` を指定すると領域を無効にし、
- *   browser 既定のコンテキストメニューへ戻す。
+ * `disabled` を指定すると領域を無効にし、browser 既定のコンテキストメニューへ戻す。
  *
  * @see Storybook `Overlay/ContextMenu`
  */
@@ -72,8 +69,6 @@ function ContextMenuTrigger({ ...props }: ComponentProps<typeof ContextMenuPrimi
  * 見た目の区切り線は引かない。線が必要な場合は `ContextMenuSeparator` を併せて置く。
  * 群に名前を与える場合は `ContextMenuLabel` を先頭に置く。
  *
- * @param props - Radix `ContextMenu.Group` の props。
- *
  * @see Storybook `Overlay/ContextMenu`
  */
 function ContextMenuGroup({ ...props }: ComponentProps<typeof ContextMenuPrimitive.Group>) {
@@ -87,7 +82,7 @@ function ContextMenuGroup({ ...props }: ComponentProps<typeof ContextMenuPrimiti
  * `ContextMenuContent` は内部で Portal を通すため、通常は明示的に置く必要がない。描画先の
  * container を差し替える場合だけ使う。
  *
- * @param props - Radix `ContextMenu.Portal` の props。`container` で描画先を指定する。
+ * `container` で描画先を指定する。
  *
  * @see Storybook `Overlay/ContextMenu`
  */
@@ -102,8 +97,6 @@ function ContextMenuPortal({ ...props }: ComponentProps<typeof ContextMenuPrimit
  * `ContextMenuSubTrigger` と `ContextMenuSubContent` を子に置く。階層を深くするほど pointer の
  * 移動が難しくなるため、入れ子は一段に留め、それ以上の分岐が必要なら別の画面か `Dialog` を使う。
  *
- * @param props - Radix `ContextMenu.Sub` の props。
- *
  * @see Storybook `Overlay/ContextMenu`
  */
 function ContextMenuSub({ ...props }: ComponentProps<typeof ContextMenuPrimitive.Sub>) {
@@ -116,8 +109,6 @@ function ContextMenuSub({ ...props }: ComponentProps<typeof ContextMenuPrimitive
  * @remarks
  * `ContextMenuRadioItem` を子に置き、`value` と `onValueChange` で選択値を扱う。選択は即座に
  * 反映されるため、確定操作を挟みたい場合は menu ではなく form を使う。
- *
- * @param props - Radix `ContextMenu.RadioGroup` の props。
  *
  * @see Storybook `Overlay/ContextMenu`
  */
@@ -133,8 +124,6 @@ function ContextMenuRadioGroup({
  * @remarks
  * 右端に開く向きを示す装飾のアイコンを伴う。項目自体は操作を実行せず、`ContextMenuSubContent`
  * を開くだけである。
- *
- * @param props - Radix `ContextMenu.SubTrigger` の props と、`inset`。
  *
  * @see Storybook `Overlay/ContextMenu`
  */
@@ -170,8 +159,6 @@ function ContextMenuSubTrigger({
  * `ContextMenuSubTrigger` の隣へ開き、収まらない場合は自動で向きを変える。面の不透明さは
  * {@link ContextMenuContent} と同じ。
  *
- * @param props - Radix `ContextMenu.SubContent` の props。
- *
  * @see Storybook `Overlay/ContextMenu`
  */
 function ContextMenuSubContent({
@@ -195,14 +182,12 @@ function ContextMenuSubContent({
  *
  * @remarks
  * `role="menu"` を持ち、子の項目が `menuitem` として扱われる。Portal を通して body 直下へ
- * 描画し、pointer の位置に開く。開いている間は上下キーで項目を移動でき、Escape で閉じて
- * 対象領域へ focus が戻る。
+ * 描画し、pointer の位置に開く。開いている間は上下キーで項目を移動でき、Escape で閉じる。
  *
  * 面はページ内容の上へ重なるため不透明である必要がある。項目数が画面に収まらない場合は
  * 内容側がスクロールする。
  *
- * @param props - Radix `ContextMenu.Content` の props。`onCloseAutoFocus` で閉じた後の focus を
- *   変更できる。
+ * `onCloseAutoFocus` で閉じた後の focus を変更できる。
  *
  * @see Storybook `Overlay/ContextMenu`
  */
@@ -236,8 +221,6 @@ function ContextMenuContent({
  *
  * `inset` は、同じ menu 内に checkbox / radio 項目があるときに左端の余白を揃えるための表示
  * 指定であり、意味論は変えない。
- *
- * @param props - Radix `ContextMenu.Item` の props と、`variant` / `inset`。
  *
  * @see Storybook `Overlay/ContextMenu`
  */
@@ -274,12 +257,11 @@ function ContextMenuItem({
  * 選択状態を切り替える menu 項目。
  *
  * @remarks
- * `role="menuitemcheckbox"` として選択状態が読み上げられる。左端の check は表示用であり、
+ * `role="menuitemcheckbox"` と `aria-checked` で選択状態を伝える。左端の check は表示用であり、
  * 状態そのものは `checked` が表す。切り替えは即座に反映され、確定操作の扱いは
  * {@link ContextMenuRadioGroup} と同じ。
  *
- * @param props - Radix `ContextMenu.CheckboxItem` の props。`checked` と `onCheckedChange` で
- *   状態を扱う。
+ * `checked` と `onCheckedChange` で状態を扱う。
  *
  * @see Storybook `Overlay/ContextMenu`
  */
@@ -313,10 +295,10 @@ function ContextMenuCheckboxItem({
  * 単一選択の menu 項目。
  *
  * @remarks
- * `role="menuitemradio"` として選択状態が読み上げられる。`ContextMenuRadioGroup` の子に置き、
+ * `role="menuitemradio"` と `aria-checked` で選択状態を伝える。`ContextMenuRadioGroup` の子に置き、
  * 群の `value` と一致する項目が選択状態になる。
  *
- * @param props - Radix `ContextMenu.RadioItem` の props。`value` で項目を識別する。
+ * `value` で項目を識別する。
  *
  * @see Storybook `Overlay/ContextMenu`
  */
@@ -351,8 +333,6 @@ function ContextMenuRadioItem({
  * それ自体は選択できない。操作対象が何であるかを示す場合に、menu の先頭または
  * `ContextMenuGroup` の先頭へ置く。
  *
- * @param props - Radix `ContextMenu.Label` の props と、`inset`。
- *
  * @see Storybook `Overlay/ContextMenu`
  */
 function ContextMenuLabel({
@@ -383,8 +363,6 @@ function ContextMenuLabel({
  * 装飾であり、支援技術には項目として扱われない。群の意味を伝える必要がある場合は
  * `ContextMenuLabel` を使う。
  *
- * @param props - Radix `ContextMenu.Separator` の props。
- *
  * @see Storybook `Overlay/ContextMenu`
  */
 function ContextMenuSeparator({
@@ -406,8 +384,6 @@ function ContextMenuSeparator({
  * @remarks
  * 表示だけを担い、キーの割り当ては行わない。実際の shortcut は呼び出し元が別途実装する。
  * 割り当てていない表記を置くと、押しても何も起きない案内になる。
- *
- * @param props - native `span` 属性。
  *
  * @see Storybook `Overlay/ContextMenu`
  */

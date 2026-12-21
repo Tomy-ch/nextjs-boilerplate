@@ -8,15 +8,11 @@ import { ErrorKind } from "@/errors/error-kind";
  * root layout が壊れたときの最後の境界。
  *
  * @remarks
- * 他の境界と違い `html` と `body` を自分で描画します。この境界が出るのは root layout 自体が
- * 失敗した場合であり、そのとき layout の提供する枠は存在しません。
+ * 他の境界と違い `html` と `body` を自分で描画し、装飾は inline style だけで持ちます。理由は同層の
+ * README の "Conventions for Failure and Absence Surfaces" が持ちます。
  *
- * design token も Provider も当てにできないため、装飾は inline style だけで持ちます。
- * `globals.css` の読み込みに失敗している可能性がある経路で class に頼ると、文字が読めない
- * 画面になりえます。
- *
- * **版が揃っていない失敗だけは、描き直しではなく読み込み直しへ誘導します。** 配信が入れ替わった
- * あとの画面は古い識別子を持っており、同じ境界を描き直しても同じ失敗に戻ります。
+ * **版が揃っていない失敗だけは、描き直しではなく読み込み直しへ誘導します**（`boundary-feedback.ts`
+ * の `isStaleActionError`）。
  */
 export default function GlobalError({
   error,

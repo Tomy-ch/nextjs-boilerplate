@@ -149,7 +149,7 @@ describe("ToggleGroupClientItem", () => {
     );
   });
 
-  it("選択中の項目を押下状態として示す", () => {
+  it("単一選択では選んだ項目を radio の選択状態で示す", () => {
     render(<SingleFixture />);
 
     expect(screen.getByRole("radio", { name: "JPY" })).toBeChecked();

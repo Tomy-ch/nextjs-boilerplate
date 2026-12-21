@@ -30,6 +30,9 @@ export type FeedbackIssue = {
  * @remarks
  * 知らない分類は捨てます。ラベルは人も付けるので、綴り違いや将来増えた名前が混ざりえます。
  * ただし**捨てた結果が空になっても消えはしません** —— `UNCLASSIFIED` として数えられます。
+ *
+ * @param labels - issue に付いたラベル名
+ * @returns 知っている分類だけの並び
  */
 export function labelsToKinds(labels: readonly string[]): readonly FindingKind[] {
   const known = new Set<string>(FINDING_KINDS);
@@ -83,6 +86,9 @@ export type Cluster = {
  * @remarks
  * 率を出すのは、**規模の違う窓を並べても比較できる**ようにするためです。失敗 100 件でも
  * 呼び出し 10,000 件なら 1% であり、失敗 20 件で呼び出し 200 件の窓のほうが苦しんでいます。
+ *
+ * @param observation - 呼び出しと失敗の数を持つ観測
+ * @returns 失敗の割合。呼び出しが無いか観測できていなければ `undefined`
  */
 export function failureRate(observation: Observation): number | undefined {
   const calls = observation.toolCalls;
@@ -99,9 +105,9 @@ export function failureRate(observation: Observation): number | undefined {
  * PR 公開からマージまでの経過時間を取り出す。
  *
  * @param observation - PR 公開、マージ、その間のレビュー開始を区間として持つ観測。
- * @returns 開始と終了をつなげる場合は経過秒数、観測できない場合は `undefined`。
+ * @returns PR 公開からマージまでの経過秒数。区間が揃わないか負の区間を含むときは `undefined`
  * @remarks
- * 直接の区間を保存した過去の観測からも同じ経過時間を読み取れます。
+ * 旧形式（`prOpenedAt → mergedAt` を直接持つ観測）も同じ経過時間として読みます。
  */
 export function mergeWaitSec(observation: Observation): number | undefined {
   const { phases } = observation;
@@ -135,6 +141,9 @@ export function mergeWaitSec(observation: Observation): number | undefined {
  * @remarks
  * 分類のラベルが付いていればそれを鍵にし、無ければ `UNCLASSIFIED` にまとめます。
  * **意味による分類はここでは行いません** —— 決定的な集計が先に立ち、モデルはその後です。
+ *
+ * @param issue - 束ねる issue
+ * @returns 分類を名前順に `+` で繋いだ鍵。分類が無ければ `UNCLASSIFIED`
  */
 export function clusterKey(issue: FeedbackIssue): string {
   return issue.kinds.length === 0
@@ -142,7 +151,13 @@ export function clusterKey(issue: FeedbackIssue): string {
     : [...issue.kinds].sort((a, b) => a.localeCompare(b)).join("+");
 }
 
-/** issue 群を鍵ごとに束ね、点を付けて降順に並べる。 */
+/**
+ * issue 群を鍵ごとに束ね、点を付けて降順に並べる。
+ *
+ * @param issues - 束ねる issue
+ * @param weights - 指標ごとの重み
+ * @returns 点の高い順の束。同点は鍵の名前順
+ */
 export function clusterIssues(
   issues: readonly FeedbackIssue[],
   weights: Weights = DEFAULT_WEIGHTS,
@@ -230,8 +245,7 @@ export function waitDominated(issues: readonly FeedbackIssue[]): readonly number
  * 着地から測り直しまでの日数。
  *
  * @remarks
- * 着地から再計測までの待ち時間です（[README](../README.md)）。**短すぎれば母数が足りず、長すぎれば
- * 次の改善と混ざります。**
+ * **短すぎれば母数が足りず、長すぎれば次の改善と混ざります。**
  */
 export const REEVALUATION_DAYS = 14;
 
@@ -258,7 +272,9 @@ export type Reevaluation = {
  * `UNCLASSIFIED` は除きます。**何についての所見か分かっていない以上、「同じものが再発したか」に
  * 答えられません。**
  *
- * 再発の件数と、測り直しの時期が来たかを並べます。
+ * @param issues - 読む issue
+ * @param now - 基準時刻（epoch 秒）
+ * @returns 着地した改善ごとの再発と測り直しの時期。再発の多い順
  */
 export function reevaluations(
   issues: readonly FeedbackIssue[],

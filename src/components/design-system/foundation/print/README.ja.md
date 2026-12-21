@@ -15,10 +15,10 @@
 | 対象 | 内容 |
 | --- | --- |
 | 紙面 | 綴じ代を見込んだ余白（`@page { margin: 16mm }`） |
-| 見出し | 続く本文と同じ紙面に残す（`break-after: avoid`） |
-| 段落 | 1 行だけ次の紙へこぼれない（`orphans` / `widows` に 3） |
-| 表 | 見出し行を各紙面の先頭へ繰り返し、行は途中で切らない |
-| 図 | 途中で切らない |
+| 見出し | 直後の改ページを避ける（`break-after: avoid`） |
+| 段落 | 改ページの前後にそれぞれ 3 行以上を残すよう指定する（`orphans` / `widows`） |
+| 表 | 繰り返す見出しを `table-header-group` で指定し、行の途中の改ページを避ける |
+| 図 | 途中の改ページを避ける |
 
 ## 使い方
 
@@ -26,7 +26,7 @@
 
 ```tsx
 <nav className="print-hidden">…</nav>
-<p className="print-only">出力日: 2026-08-04</p>
+<p className="print-only">出力日: {printedOn}</p>
 <div className="print-color-keep bg-primary" style={{ width: "62%" }} />
 ```
 
@@ -34,13 +34,13 @@
 | --- | --- |
 | `print-hidden` | 画面には出て、紙には出ない |
 | `print-only` | 画面には出ず、紙にだけ出る |
-| `print-color-keep` | 面の色を紙にも残す |
+| `print-color-keep` | 印刷でも面の色を保つようブラウザーに指定する |
 
 `print-hidden` を tag で自動判定しないのは、**何が操作で何が内容かが画面ごとに違う**ためです。`nav` の中に印刷したい情報があることも、`div` が操作の塊であることもあります。
 
 `print-only` の用途は、画面では link や操作で辿れていた情報を紙で補うことです。宛先の URL、出力日時、ページの出典などが該当します。
 
-`print-color-keep` を付けるのは、**色そのものが情報を担う面だけ**です。browser はデフォルトで背景のグラフィックを紙面から省くため、色が装飾でしかない面は付けないほうが読めます（省かれるぶんインクが減ります）。帯グラフの帯や、状態を色で示す印は省かれると空白しか残らないので、こちらに当たります。文字と枠線はデフォルトでも紙に残るため、色を持たない要素に付ける意味はありません。
+`print-color-keep` を付けるのは、グラフの帯のように **色そのものが情報を担う面だけ**です。ブラウザーは背景を省くことがあり、ユーザーの印刷設定が色の指定より優先されます。[MDN の使用上の注意](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/print-color-adjust#usage_notes)。
 
 ## 責務境界
 

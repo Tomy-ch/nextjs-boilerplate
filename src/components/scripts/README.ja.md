@@ -108,7 +108,7 @@ CDN の `last-modified` はキャッシュ充填時刻であり内容の変更�
 
 ## 未定義 class の検出
 
-`pnpm check:classes`（[`check-classes.ts`](./check-classes.ts)）が `src/app/globals.css` を build し、`src/components` 配下の `.tsx` に書かれた class がすべて出力に現れるかを照合します。Tailwind は認識できない class を黙って無視するため、これを機械で見ないと欠陥が browser まで届きます。
+`pnpm check:classes`（[`check-classes.ts`](./check-classes.ts)）が `src/app/globals.css` を build し、`src/components` 配下の `.tsx` から取り出した class 候補を、出力された selector と照合します。`*.stories.tsx` と `*.test.tsx` は対象から外します。Tailwind は認識できない class を黙って無視するため、これを機械で見ないと欠陥が browser まで届きます。
 
 判定の要点は 3 つです。
 

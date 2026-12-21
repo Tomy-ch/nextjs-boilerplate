@@ -16,7 +16,13 @@ const METRIC_FORMAT: Readonly<Record<MetricKey, { label: string; format: (v: num
     tbtMs: { label: "TBT", format: (v) => `${Math.round(v)} ms` },
   };
 
-/** 1 つの指標を「値 / 上限」の形にする。超過していれば印を付ける。 */
+/**
+ * 1 つの指標を「値 / 上限」の形にする。超過していれば印を付ける。
+ *
+ * @param verdict - 画面 1 つぶんの判定
+ * @param key - 指標
+ * @returns 表の 1 セル
+ */
 function cell(verdict: Verdict, key: MetricKey): string {
   const { format } = METRIC_FORMAT[key];
   const measured = format(verdict.values[key]);
@@ -38,6 +44,7 @@ function cell(verdict: Verdict, key: MetricKey): string {
  *
  * @param measurements - 判定の対象を含む、その実行の全計測。
  * @param screen - 床の画面の名前。
+ * @returns 台ごとの床の 1 行。台が 2 つ未満なら空文字
  */
 export function renderFloor(measurements: readonly Measurement[], screen: string): string {
   // 台の番号と値だけを取り出してから並べる。`shard` を持つものだけを通した配列にしておかないと、
@@ -67,6 +74,8 @@ export function renderFloor(measurements: readonly Measurement[], screen: string
  * @param verdicts - 判定。
  * @param runs - 1 画面あたりの試行回数。中央値であることが読み取れるように添える。
  * @param floor - {@link renderFloor} が組んだ 1 行。空なら添えない。
+ * @defaultValue `floor` は `""`
+ * @returns PR コメントの本文
  *
  * @remarks
  * 全画面を出すのは、超過していない画面の余裕がどれだけ残っているかが、次に重くする判断の

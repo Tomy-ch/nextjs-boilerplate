@@ -43,6 +43,9 @@ const MARKERS: readonly string[] = ["sample", "boilerplate-only"];
  * [marker-baseline](../marker-baseline/index.ts) の受け持ちで、ここで落とすと**別の検査の失敗が
  * この検査の失敗として出ます** —— 直す場所を取り違えさせるより、囲われていない扱いで読むほうが
  * 安全側です（囲えていない前提は、いずれにせよ渡ってしまう）。
+ *
+ * @param content - 文書の全文
+ * @returns 剥がしのマーカーで囲われた範囲を落とした本文
  */
 // boilerplate-only:replace-with
 // = /**
@@ -52,6 +55,9 @@ const MARKERS: readonly string[] = ["sample", "boilerplate-only"];
 // =  * マーカーが対応していない本文は**そのまま読みます**。ここで落とすと**囲い方の誤りが、
 // =  * 前提の検査の失敗として出ます** —— 直す場所を取り違えさせるより、囲われていない扱いで
 // =  * 読むほうが安全側です（囲えていない前提は、いずれにせよ渡ってしまう）。
+// =  *
+// =  * @param content - 文書の全文
+// =  * @returns 剥がしのマーカーで囲われた範囲を落とした本文
 // =  */
 // boilerplate-only:replace-end
 export function survivingText(content: string): string {
@@ -113,12 +119,14 @@ function appears(line: string, phrase: string, shape: PremiseShape): boolean {
 /**
  * 本文から前提を拾う。
  *
- * @param file - 報告に出すパス
- *
  * @remarks
  * 行番号を返しません。読むのは**剥がした後**の本文で、そこでの行番号は元のファイルの行番号と
  * ずれます。**ずれた番号を出すほうが、番号が無いより悪い** —— 指した先に何も無い指摘は、
  * 読み手に検査そのものを疑わせます。代わりに当たった行を全文で返します。
+ *
+ * @param content - 文書の全文
+ * @param file - 報告に出すパス
+ * @returns 見つけた前提
  */
 export function findPremises(content: string, file: string): readonly Premise[] {
   const found: Premise[] = [];

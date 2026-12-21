@@ -77,8 +77,6 @@ function alignToIndex(content: Element, index: number): void {
  *
  * 紙には出しません。押せない操作であり、拡大版は開いていなければ DOM にも居ません。
  *
- * @param props - 拡大して見せる画像と、trigger として描く中身。
- *
  * @see Storybook `Overlay/ImageViewer`
  */
 export function ImageViewer({ images, index, children, className }: ImageViewerProps) {
@@ -156,7 +154,6 @@ export function ImageViewer({ images, index, children, className }: ImageViewerP
       >
         {children}
       </DialogTrigger>
-      {/* 既定の読み幅 (sm:max-w-lg) は文章のための値なので、変種ごと外して画像の幅を採る。 */}
       <DialogContent
         className="w-[min(92vw,72rem)] max-w-none p-2 sm:max-w-none"
         onCloseAutoFocus={restoreToReached}

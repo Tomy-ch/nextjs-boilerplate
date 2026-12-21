@@ -33,7 +33,7 @@ export const AllActions: Story = {
 /** 操作を渡さない場合。確認だけの一覧になる。 */
 export const ReadOnly: Story = { args: { items: ITEMS } };
 
-/** 横の束。件数が増えても縦を取らない。縮小表示を上、操作を右上へ重ねる。 */
+/** 横の束。件数が増えても縦を取らない。 */
 export const Row: Story = {
   args: {
     items: [

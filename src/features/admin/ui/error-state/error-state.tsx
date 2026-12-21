@@ -9,7 +9,7 @@ export type AdminScreenErrorProps = {
   message: string;
   /** サーバログとの突合に使う識別子。 */
   digest?: string;
-  /** 再取得を試みる。App Router の error 境界が渡す `reset`。 */
+  /** 押したときの処理。エラー境界が再描画または再読み込みを指定する。 */
   onRetry: () => void;
 };
 
@@ -20,9 +20,8 @@ export type AdminScreenErrorProps = {
  * **どの画面が落ちたかを言いません。** 使うのは `/admin` に 1 枚だけ置かれた error 境界で、
  * そこには落ちた画面の区別が届きません。画面ごとの文言にすると、当たらない画面で嘘になります。
  *
- * 生のエラーもスタックも出しません。production では Server Component から投げられたエラーの
- * 本文が伏せられ、境界には汎用文言と `digest` だけが渡るためです。原因の特定は `digest` と
- * サーバ側のログの突合で行います。
+ * 表示する文言はエラー境界が渡します。`digest` を受け取った場合は、ログと突合できる
+ * 問い合わせ番号として表示します。
  *
  * @param props - 表示する文言・digest・再取得の操作
  */

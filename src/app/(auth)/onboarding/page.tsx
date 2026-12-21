@@ -23,13 +23,8 @@ export const metadata: Metadata = {
  * 登録の中身。
  *
  * @remarks
- * **`searchParams` と登録済みかの判定を解くのはここです。** どちらも器の側で待つと、
- * 待っている間は殻すら配れません。
- *
- * 判定を穴の内側へ置いても、登録済みの主体を送り返す働きは変わりません。転送は描画の途中でも
- * 効き、殻を先に配ったぶんだけ早く判定へ入ります。
- *
- * @param searchParams - 復帰先を運ぶ検索パラメータ。
+ * 登録状態の判定を `Suspense` の内側に置きます。判定中は画面の外枠と待機表示を出し、
+ * 登録済みの主体はフォームを描く前に戻り先へ転送します。
  */
 async function OnboardingContent({
   searchParams,
@@ -48,11 +43,10 @@ async function OnboardingContent({
  * 登録（オンボーディング）。
  *
  * @remarks
- * 認証は済んでいるが利用者の記録がまだ無い主体だけが入れます。登録済みで踏んだ場合は戻り先へ
- * 送り返します。2 人目の利用者を作る操作を見せないためです。
+ * 認証は済んでいるが利用者の記録がまだ無い主体だけが入れ、登録済みで踏んだ場合は戻り先へ送り返します
+ * （`docs/spec/route/auth/onboarding/page.function.md#actor-and-ownership`）。
  *
- * 利用者向けの shell ではなく認証の器に載せます。ここを通る主体は保護された画面のどれも開けず、
- * nav を出しても行ける先がありません。
+ * 利用者向けの shell ではなく認証の器に載せます（`docs/spec/route/auth/layout.screen.md#what-it-shows`）。
  */
 export default function OnboardingPage({
   searchParams,

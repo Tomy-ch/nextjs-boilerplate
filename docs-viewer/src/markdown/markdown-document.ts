@@ -5,9 +5,11 @@ import { SanitizedDocument } from "../sanitize/sanitized-document";
 /**
  * Markdown を表示できる形へ変換します。
  *
- * marked の出力を検査せずに描画しません。生成物として配信される Markdown は、リポジトリの
- * ドキュメントから機械的に組まれたものですが、その前提が崩れたときに描画側が最後の防波堤に
- * なるよう、常に sanitize を通します。
+ * @remarks
+ * 変換結果は常にサニタイズします。理由は [README](../../README.md#the-path-to-rendering-the-body) を参照。
+ *
+ * @param markdown - 表示する Markdown 本文。
+ * @returns サニタイズしたドキュメント本文。
  */
 export function parseMarkdownDocument(markdown: string): SanitizedDocument {
   return SanitizedDocument.from(marked.parse(markdown, { async: false }));

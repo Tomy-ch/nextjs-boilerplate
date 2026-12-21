@@ -21,6 +21,10 @@ export type ExternalSkill = {
  * @remarks
  * 着地検証はインストーラと同じ優先順位で解決しないと、導入は成功しているのに検証だけが
  * `~/.claude` を見て失敗します。
+ *
+ * @param env - 置き場の解決に使う環境変数
+ * @defaultValue `process.env`
+ * @returns `CLAUDE_CONFIG_DIR`。無ければ `~/.claude`
  */
 export function claudeConfigDir(env: ClaudeEnv = process.env): string {
   return env["CLAUDE_CONFIG_DIR"] || path.join(os.homedir(), ".claude");
@@ -30,14 +34,15 @@ export function claudeConfigDir(env: ClaudeEnv = process.env): string {
  * 導入する外部スキル。増やす場合はここに足す。
  *
  * @remarks
- * Claude Code だけを対象にするのは、本リポジトリが `.codex/` などの他アシスタント用の器を
- * 持たず、着地検証ができないためです。器を用意したら platform を足します。
+ * 導入先は Claude Code のユーザー設定ディレクトリです。インストール後は、その中の
+ * `skills/graphify/SKILL.md` で導入結果を確認します。
  *
- * 引数は `install --platform claude` から動かしません。graphify の `install` 系統は綴り次第で
- * リポジトリの `CLAUDE.md` / `AGENTS.md` / `.cursor/` / `.gemini/` / git hook を書き換えます
- * (`--project` を足す、`--platform` を cursor / gemini にする、`<name> install` を使う)。
- * AGENTS.md が保護対象と定めているファイル群であり、`.claude/settings.json` の deny は
- * `install` 系統を丸ごと塞いでいます。この経路だけが例外で、スクリプトの外から叩かせません。
+ * 引数は `install --platform claude` から動かしません。他の綴り（`--project` を足す、`--platform` を
+ * cursor / gemini にする、`<name> install` を使う）はリポジトリの保護対象ファイルを書き換えます。
+ *
+ * @param env - 置き場の解決に使う環境変数
+ * @defaultValue `process.env`
+ * @returns 導入する外部スキル
  */
 export function externalSkills(env: ClaudeEnv = process.env): ExternalSkill[] {
   return [

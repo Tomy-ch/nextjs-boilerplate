@@ -11,7 +11,6 @@ import { RowActionsMenu, rowActionsColumn } from "./row-actions";
 import { ROW_ACTION_KIND, type RowAction } from "./row-actions.definition";
 
 beforeAll(() => {
-  // Radix の menu は位置計算に使う API を jsdom が持たないため、実装を変えずにここで補う。
   Element.prototype.scrollIntoView = vi.fn();
   globalThis.ResizeObserver ??= class {
     observe() {}

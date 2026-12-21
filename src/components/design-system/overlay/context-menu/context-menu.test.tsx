@@ -128,7 +128,7 @@ describe("ContextMenu", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
-  it("disabled の項目は操作を実行しない", async () => {
+  it("無効な項目に data-disabled を付ける", async () => {
     render(<ActionMenuFixture />);
     await openMenu("対象の行");
 
@@ -172,7 +172,7 @@ describe("ContextMenu", () => {
 });
 
 describe("ContextMenuCheckboxItem", () => {
-  it("選択状態を読み上げ、選ぶと切り替わる", async () => {
+  it("aria-checked は選ぶと false から true へ切り替わる", async () => {
     render(<SelectionMenuFixture />);
     await openMenu("表示設定");
 

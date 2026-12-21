@@ -8,8 +8,7 @@ import { SectionFailure } from "./ui/section-failure/section-failure";
  * 1 つの節の取得結果。
  *
  * @remarks
- * 失敗を例外ではなく値で持ちます。トップは系統ごとに成否が分かれる画面なので、投げてしまうと
- * 最初に落ちた 1 つが残りを道連れにします。
+ * 失敗を例外ではなく値で持ちます（[仕様書](../../../docs/spec/route/shop/page.function.md#failure-semantics)）。
  */
 export type SectionState<T> =
   | { readonly status: "ready"; readonly value: T }
@@ -27,14 +26,8 @@ export type HomeViewProps = {
  * 要求ごとに取る 2 節。
  *
  * @remarks
- * 取得を持ちません。節を受け取って積むだけにしてあるのは、節ごとの成否の組み合わせを取得なしで
- * 確かめられるようにするためです。
- *
- * 節の並びは、画像のある帯・行の帯の順です。同じ密度の帯が続くと、どこまでが 1 つの節なのかが
- * 読み取りにくくなります。3 つ目の帯（分類）はこの器の外、静的な殻の側に居ます
- * （[categories-content.tsx](./categories-content.tsx)）。
- *
- * @param props - 新着商品とランキング、2 節ぶんの状態。
+ * 節の並びは[仕様書](../../../docs/spec/route/shop/page.screen.md#section-order)のとおりです。3 つ目の帯（分類）は
+ * この器の外、静的な殻の側に居ます（[categories-content.tsx](./categories-content.tsx)）。
  */
 export const HomeView = withScreenSpan(
   "features/home/view",

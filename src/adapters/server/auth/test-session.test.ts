@@ -43,7 +43,7 @@ describe("discardTestSession", () => {
     expect(deleteCookie).toHaveBeenCalledWith(SESSION_COOKIE_NAME);
   });
 
-  it("IdP へは何も伝えない", async () => {
+  it("session の書き込みを呼ばない", async () => {
     await discardTestSession();
 
     expect(storeSession).not.toHaveBeenCalled();

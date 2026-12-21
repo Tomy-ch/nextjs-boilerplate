@@ -30,7 +30,7 @@ describe("ProductDetailError", () => {
     expect(reset).toHaveBeenCalledOnce();
   });
 
-  it("a11y 違反を持たない", async () => {
+  it("a11y 自動検査に違反しない", async () => {
     const { container } = render(
       <ProductDetailError
         error={Object.assign(new Error("connect ECONNREFUSED 127.0.0.1:8080"), {

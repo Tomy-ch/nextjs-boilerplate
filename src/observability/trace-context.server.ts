@@ -15,7 +15,7 @@ export type ActiveTraceContext = Readonly<{
   spanId: string;
 }>;
 
-/** W3C Trace Context の `traceparent` ヘッダ形式。version は `00` で固定されている。 */
+/** W3C Trace Context の `traceparent` ヘッダ形式。version は `00` のものだけを受け付ける。 */
 const TRACEPARENT = /^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$/;
 
 /**
@@ -37,10 +37,9 @@ export function extractActiveTraceContext(): ActiveTraceContext | undefined {
  * 現在アクティブな span を W3C の `traceparent` として書き出す。
  *
  * @remarks
- * ブラウザへ渡す形です。なぜサーバから配る必要があるのかは、[README](./README.md) の
- * 「ブラウザ側のシグナル」が持ちます。
+ * ブラウザへ渡す形です。なぜサーバから配る必要があるのかは、[README](./README.md#browser-side-signals) が持ちます。
  *
- * @returns アクティブな span が無い実行（静的生成・テスト）では `undefined`
+ * @returns W3C の `traceparent`。有効なアクティブ span が無ければ `undefined`
  */
 export function findActiveTraceparent(): string | undefined {
   const spanContext = findActiveSpanContext();

@@ -29,7 +29,7 @@ toolbar の右端に**プレビュー**の切り替えを持ちます。押し�
 | `label`（必須） | 編集面のアクセシブルな名前です。編集面は `textbox` として公開されますが視覚的なラベルを持たないため、これだけが「何を書く欄か」を伝えます。 |
 | `onChange`（必須） | 内容が変わるたびに、現在の内容を HTML 文字列として受け取ります。 |
 | `defaultValue` | 初期表示する HTML 文字列です。保存済みの内容を編集する場合に渡します。 |
-| `disabled` | `true` の間は読み取り専用になり、toolbar の操作も効きません。 |
+| `disabled` | `true` の間は読み取り専用になり、書式の操作が効きません。プレビューへの切り替えは効きます。 |
 | `className` | 外枠へ追加する class です。 |
 
 ## 利用ケース
@@ -50,7 +50,7 @@ toolbar の右端に**プレビュー**の切り替えを持ちます。押し�
 | 検査 | HTML 文字列 → `SanitizedRichText` | [`model/rich-text/`](../../../../model/rich-text/README.ja.md) の `SanitizedRichText.from` |
 | 表示 | `SanitizedRichText` | [`RichTextContent`](../rich-text-content/README.ja.md)（Server Component） |
 
-プレビューも表示側と同じ経路を通ります。`SanitizedRichText.from` を通して [`RichTextContent`](../rich-text-content/README.ja.md) でレンダリングするため、**プレビューで見えないものは保存しても表示されません**。編集面の見た目をそのまま拡大するのではなく、allowlist を通した後の姿を見せるのが目的です。
+プレビューも表示側と同じ経路を通ります。`SanitizedRichText.from` を通して [`RichTextContent`](../rich-text-content/README.ja.md) でレンダリングするため、プレビューでは現在の下書きにサニタイズを適用した結果が確認できます。
 
 編集面は隠すだけで DOM から外しません。外すと editor の内部状態が壊れ、戻ったときに書きかけが失われます。
 
@@ -124,7 +124,7 @@ export function Description({ html }: { html: string }) {
 
 ## 責務境界
 
-ProseMirror の編集面を browser 側で組み立てるため hydration が必要な client island です。Server Component からは直接 render できません。
+ProseMirror の編集面を browser 側で組み立てるため hydration が必要な client island です。
 
 保存・送信・検証は持ちません。内容が変わるたびに `onChange` へ HTML 文字列を渡すだけで、`<form>` にも載りません。呼び出し元が受け取った文字列を hidden input へ載せるか、Server Action の引数として渡します。
 

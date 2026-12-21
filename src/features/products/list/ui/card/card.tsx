@@ -25,17 +25,6 @@ export type ProductCardProps = {
  * @remarks
  * `components` へ上げていない理由とカード全体を link で包まない組み方は、
  * [products の README](../../../README.md#operations)にまとまっています。
- *
- * 分岐は器の幅で行います（`docs/rules.md#layout`の「部品の中身は帯で分岐させず
- * コンテナクエリで書く」）。狭い器では画像を上に積み、広い器では横へ並べます。
- *
- * **指を乗せたことを面で返します。** 押せる範囲が商品名の文字だけに見えないようにするためで、
- * link そのものの focus 表示とは別に要ります。
- *
- * **在庫が無い商品には問い合わせの入口を並べます。** カートへ入れる操作は押せないままにしてあり、
- * それだけでは「買えない」ことしか伝わりません。入荷を待つ以外の道をその場に出します。
- *
- * @param props - 表示する商品と画像の読み込み優先度。
  */
 export const ProductCard = withPartSpan(
   "features/products/list/ui/card/card",
@@ -62,7 +51,6 @@ export const ProductCard = withPartSpan(
               </Link>
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              {/* 長さの上限をバックエンドが決める値なので、1 行に収まる前提を置けない。 */}
               <Badge className="whitespace-normal break-words" variant="secondary">
                 {item.categoryName}
               </Badge>

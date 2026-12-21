@@ -38,7 +38,7 @@ After closing, focus returns not to the pressed trigger but to **the trigger at 
 
 It fits into a box relative to the viewport with `object-contain`. Rendering at full size without knowing the image's actual dimensions would make a tall image overflow the screen so that the whole cannot be seen. It is not cropped because enlarging is an operation for "seeing all of it".
 
-The default width of `Dialog` (`sm:max-w-lg`) is a reading width meant for text, so the class is removed together with its `sm:` variant and the image's own width is used.
+The viewer replaces the dialog's reading width with a viewport-relative width capped at `72rem`. The image fits within that box while preserving its aspect ratio.
 
 ## Accessibility
 

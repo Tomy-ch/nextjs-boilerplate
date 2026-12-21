@@ -17,13 +17,7 @@ import type { ConversationDay } from "@/model/inquiry/conversation";
 import { INQUIRY_AUTHOR_KIND, type InquiryMessage } from "@/model/inquiry/inquiry";
 import { withPartSpan } from "@/observability/render-span";
 
-/**
- * 送り手ごとの呼び名。
- *
- * @remarks
- * **利用者側の画面と逆です。** この画面で右へ寄るのは運営の発言で、問い合わせた本人は相手側に
- * 立ちます。同じやり取りでも、誰が読んでいるかで「自分」が入れ替わります。
- */
+/** 送り手ごとの呼び名。 */
 const AUTHOR_LABEL: Readonly<Record<string, string>> = {
   [INQUIRY_AUTHOR_KIND.user]: "利用者",
   [INQUIRY_AUTHOR_KIND.operator]: "運営",

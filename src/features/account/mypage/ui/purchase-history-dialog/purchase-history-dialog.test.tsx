@@ -74,7 +74,7 @@ describe("PurchaseHistoryDialog", () => {
     expect(first.getByText("$49.80")).toBeVisible();
   });
 
-  it("契約が返した降順の並びをそのまま保つ", async () => {
+  it("受け取った購入の順序をそのまま保つ", async () => {
     const user = userEvent.setup();
 
     render(<PurchaseHistoryDialog purchases={PURCHASE_HISTORY} />);

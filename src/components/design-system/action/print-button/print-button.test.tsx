@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe("PrintButton", () => {
-  it("押すと印刷を始める", async () => {
+  it("押すと window.print を呼ぶ", async () => {
     const print = vi.fn();
 
     vi.stubGlobal("print", print);
@@ -23,7 +23,7 @@ describe("PrintButton", () => {
     expect(print).toHaveBeenCalledOnce();
   });
 
-  it("押すまでは印刷を始めない", () => {
+  it("押すまでは window.print を呼ばない", () => {
     const print = vi.fn();
 
     vi.stubGlobal("print", print);
@@ -32,7 +32,7 @@ describe("PrintButton", () => {
     expect(print).not.toHaveBeenCalled();
   });
 
-  it("自分自身は紙へ出さない", () => {
+  it("印刷時に自身を隠すクラスを持つ", () => {
     render(<PrintButton />);
 
     expect(screen.getByRole("button", { name: "印刷する" })).toHaveClass("print-hidden");

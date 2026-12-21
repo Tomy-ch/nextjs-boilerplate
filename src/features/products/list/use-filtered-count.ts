@@ -15,11 +15,8 @@ export type FilteredCount = {
    * 一致する件数。
    *
    * @remarks
-   * 数え直している間は 1 つ前の条件の件数が入ります。取得のたびに消すと、条件を選ぶたびに数が
-   * 現れては消え、読み取る前に入れ替わります。
-   *
-   * **数えられなかったときは `undefined` になります。** 前の条件の件数を残すと、いまの条件の
-   * 件数として読まれます。まだ一度も数えていないときも同じです。
+   * 数え直している間は 1 つ前の条件の件数が入ります。数えられなかったとき（まだ一度も数えて
+   * いないときを含む）は `undefined` です（[画面要件](../../../../docs/spec/route/shop/products/page.screen.md#applying-the-conditions)）。
    */
   readonly count: number | undefined;
   /** いまの条件で数え終えていないか。 */
@@ -44,8 +41,7 @@ export type FilteredCount = {
  * @returns 一致する件数と、その取得の状況
  */
 export function useFilteredCount(conditions: ProductListSelection): FilteredCount {
-  // 条件そのものではなく、条件を表す 1 つの文字列で見張る。条件は描画のたびに別の object に
-  // なるため、そのまま見張ると毎回取り直しになる。
+  // 条件そのものではなく、条件を表す 1 つの文字列で見張る。条件を作り直しても内容が同じなら取り直さない。
   const search = toProductListSearchParams(conditions).toString();
   const [found, setFound] = useState<{ search: string; count?: number } | undefined>(undefined);
 

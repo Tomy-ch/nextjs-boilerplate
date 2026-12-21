@@ -46,7 +46,7 @@ covered by the E2E screen comparison (`e2e/lib/screens.ts` has `about` / `privac
 
 | File | Role |
 | --- | --- |
-| `facade/paths/` | Two routes. Exposed through the facade because the links on My Page (another feature) reference them |
+| `facade/paths/` | Three routes. Exposed through the facade because other features link to them (My Page: about / privacy, the top page's caveat: terms) |
 | `repositories.ts` | The repositories this site is built from. The links and the cards read the same table |
 | `about/view.tsx` | What the site is for, what it is made of, and what does not work |
 | `privacy/view.tsx` | Explains where entered information remains, for each way of starting the site |
@@ -77,12 +77,9 @@ None. These three screens have no operations.
 
 ## Operations
 
-- **Both are rendered statically.** They do no fetching, and their content changes only when the code is rewritten
+- **All three are rendered statically.** They do no fetching, and their content changes only when the code is rewritten
 - **They are not protected.** Neither the disclaimer nor the storage location means anything unless it can be read before logging in and before
   entering anything
-- **The privacy explanation does not take the generic form.** Where entered information remains changes in three ways depending on how this
-  boilerplate is started (connected to your own Go side / still on mocks / the public sample).
-  With stock wording, users could not tell which case applies to them
 - **The warning asking for a pseudonym is placed first.** Writing it after the three explanations means it is read after the user
   has already entered information
 - **Its role is kept separate from the top page's caveat.** That one (`SampleNotice` in `features/home`) carries only
@@ -96,6 +93,13 @@ None. These three screens have no operations.
 - **Repository descriptions are placed only in the HoverCard.** Showing them at all times would give the footer as much text as
   the body. The button text alone makes clear what is behind it, so the link works as a link even when the
   supplement cannot be read
+
+<!-- sample:begin -->
+## Privacy copy for the bundled sample
+
+The [sample privacy page](privacy/view.tsx) uses separate descriptions for a local backend, mock responses and the public sample so that users can find the case that applies to them. Before publishing a policy, check the deployment's storage, retention and measurement settings against the description shown to users.
+
+<!-- sample:end -->
 
 ## Related ADRs
 

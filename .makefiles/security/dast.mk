@@ -1,8 +1,7 @@
 ## 走っているアプリへの検査（OWASP ZAP）
 .PHONY: dast ## 走っているアプリへ HTTP を撃ち、配信面を検査する
 
-# ここだけが**ファイルではなく応答**を読む。CSP と
-# 同伴ヘッダが 0111 の宣言どおりに配信されているかは、成果物を読んでも分からない。
+# 応答ヘッダが docs/adr/0055-csp-security-headers.md の方針どおりに配信されるかを確認する。
 #
 # baseline（受動）を採り、api-scan は採らない。このリポジトリは表示層で API は別リポジトリが
 # 持つため、OpenAPI 駆動の走査は撃つ先が実質無い。
@@ -18,7 +17,7 @@ DAST_REPORT_DIR := tmp/dast
 
 # 抑止は $(DAST_RULES) が持つ。**そこに並んでいない所見はゲートを赤にする。** ZAP は IGNORE に
 # した規則も件数と規則名を出力に残すので、これは黙殺ではなく severity の引き下げにあたる
-# （0110 3.4 の「引き下げた所見が出力に残っていること」）。
+# （抑止の方針は docs/adr/0054-security-operations.md）。
 dast:
 	@command -v docker >/dev/null 2>&1 || { echo "❌ docker が PATH にありません。"; exit 1; }
 	@mkdir -p $(DAST_REPORT_DIR)

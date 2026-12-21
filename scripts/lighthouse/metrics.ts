@@ -69,8 +69,8 @@ export async function measureWithRetry(
  * @throws 計測そのものが失敗していた場合と、指標が欠けていた場合。
  *
  * @remarks
- * `runtimeError` を持つ結果を落とすのは、**そこに指標が 0 として入るため**です。落ちた計測を
- * 数値として扱うと、開けなかった画面が「最速の画面」として予算に収まります。
+ * `runtimeError` を持つ試行は、指標の値に関わらず失敗として扱います。
+ * 予算との比較には正常に完了した計測の値だけを使います。
  */
 export function readMetrics(lhr: unknown): MetricValues {
   const parsed = lhrSchema.parse(lhr);
@@ -81,6 +81,7 @@ export function readMetrics(lhr: unknown): MetricValues {
     throw code === "NO_NAVSTART" ? new MissingNavigationStart(detail) : new Error(detail);
   }
 
+  /** 指標 1 つを audit から読む。欠けていれば投げる。 */
   const read = (key: MetricKey): number => {
     const audit = auditSchema.safeParse(parsed.audits[AUDIT_IDS[key]]);
 
@@ -97,6 +98,8 @@ export function readMetrics(lhr: unknown): MetricValues {
 /**
  * 中央値を返す。偶数個のときは小さい側を採る。
  *
+ * @param values - 試行ごとの値
+ * @returns 中央値
  * @throws 値が 1 つも無い場合。
  *
  * @remarks
@@ -126,6 +129,7 @@ export function median(values: readonly number[]): number {
  * なります。
  */
 export function aggregate(runs: readonly MetricValues[]): MetricValues {
+  /** 指標 1 つの中央値を採る。 */
   const of = (key: MetricKey): number => median(runs.map((run) => run[key]));
 
   return { lcpMs: of("lcpMs"), clsScore: of("clsScore"), tbtMs: of("tbtMs") };

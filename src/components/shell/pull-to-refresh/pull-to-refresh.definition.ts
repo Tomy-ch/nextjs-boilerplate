@@ -1,7 +1,7 @@
 /**
  * 引っ張りの段階。
  *
- * @see Storybook `Shell/PullToRefresh`
+ * @see Storybook `Feedback/PullToRefresh`
  */
 export const PULL_STATE: Readonly<{
   IDLE: "idle";

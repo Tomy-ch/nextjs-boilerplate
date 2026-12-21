@@ -13,13 +13,13 @@ describe("PurchaseDetailSkeleton", () => {
     expect(container.firstChild).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("実際に並ぶ明細と同じ数の行を出す", () => {
+  it("明細の枠を 3 件出す", () => {
     render(<PurchaseDetailSkeleton />);
 
     expect(screen.getAllByRole("listitem", { hidden: true })).toHaveLength(3);
   });
 
-  it("実物の段組みと同じ数の枠を出す", () => {
+  it("スケルトンを 16 個出す", () => {
     const { container } = render(<PurchaseDetailSkeleton />);
 
     expect(container.querySelectorAll("[data-slot='skeleton']")).toHaveLength(16);

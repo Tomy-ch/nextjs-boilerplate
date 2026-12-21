@@ -14,7 +14,12 @@ const RELEASE_BRANCH_PREFIXES = ["hotfix", "release"] as const;
 
 export type ReleaseBranchPrefix = (typeof RELEASE_BRANCH_PREFIXES)[number];
 
-/** 引数として渡された値がブランチの種別になっているか。 */
+/**
+ * 引数として渡された値がブランチの種別になっているか。
+ *
+ * @param value - 渡された値
+ * @returns `hotfix` か `release` なら true
+ */
 export function isReleaseBranchPrefix(value: string): value is ReleaseBranchPrefix {
   return (RELEASE_BRANCH_PREFIXES as readonly string[]).includes(value);
 }
@@ -50,7 +55,10 @@ export type ReleaseBranchPlan = {
  * 出荷済みの断面から切らないと、まだ出していない変更をリリース版へ引き連れます。
  *
  * **順序は入れ替えられません。** 既定ブランチの張り替えは、push で ref が向こうに在ることが
- * 前提です。先に張り替えると、GitHub は存在しないブランチを既定として指したまま止まります。
+ * 前提です。GitHub で既定ブランチを切り替える前に、切り替え先を push します。
+ *
+ * @param input - 最新の版、次の版、ブランチの種別
+ * @returns 切るブランチ名、名乗り、存在の問い合わせ、踏む手順
  */
 export function planReleaseBranch(input: {
   readonly latest: string;
@@ -100,6 +108,9 @@ const BASELINE_STORE_PATH = "baseline/images";
  * **ここを分けないと、案内が嘘になります。** ずれは撮り直しでポインタが進んだ後に実体が
  * 追いつかないと起き、`git status` には他の変更と同じ顔で出ます。案内どおり commit すると
  * **間違った基準画像の指し先を保護ブランチへ載せる**ことになります。
+ *
+ * @param workTreeStatus - `git status --porcelain` の出力
+ * @returns 汚れが基準画像ストアの指し先だけなら true
  */
 function isOnlyBaselinePointer(workTreeStatus: string): boolean {
   const paths = workTreeStatus
@@ -120,6 +131,9 @@ function isOnlyBaselinePointer(workTreeStatus: string): boolean {
  *
  * 汚れた作業ツリーで進めないのは、`git switch -c` が持ち越した変更をリリースブランチへ連れて
  * 行くためです。**押した後では取り消せません** —— 保護ブランチは force push を受けません。
+ *
+ * @param input - 切るブランチ名、既に在るか、作業ツリーの状態
+ * @returns 止めるときに出す行。切ってよければ null
  */
 export function branchCreationBlocker(input: {
   readonly branchName: string;

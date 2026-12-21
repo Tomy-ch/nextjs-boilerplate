@@ -18,9 +18,6 @@ export const metadata: Metadata = {
 
 /**
  * 一覧の中身。
- *
- * @remarks
- * **`searchParams` を解くのはここです。** 器の側で待つと、待っている間は殻すら配れません。
  */
 async function AdminInquiryListContent({
   searchParams,

@@ -17,10 +17,7 @@ export type CheckboxClientProps = React.ComponentProps<typeof CheckboxPrimitive.
  * 項目名は `aria-label`、または `Label` と `id` を関連付けて必ず与える。業務上の選択状態や
  * 送信結果は feature 側が管理する。
  *
- * indeterminate は checked と別の印（横線）で示す。同じ印だと背景の塗りだけが違う状態になり、
- * 「一部選択」と「選択済み」が一目で区別できない。
- *
- * @param props - Radix `Checkbox.Root` の props。
+ * indeterminate は checked と別の印（横線）で示す。
  */
 function CheckboxClient({ className, ...props }: CheckboxClientProps) {
   return (

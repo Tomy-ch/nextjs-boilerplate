@@ -22,14 +22,10 @@ const NOTE =
  * 確定に載せるクーポンを 1 枚選ぶ欄。
  *
  * @remarks
- * **値引き額は受け取った値をそのまま出します。** 額面と範囲から計算し直すと、金額の決定が画面へ
- * 漏れます。
+ * **値引き額は受け取った値をそのまま出します**（[機能要件](../../../../../../docs/spec/route/shop/checkout/page.function.md#coupons)）。
  *
- * 使えるクーポンが無いときは欄を置きません。ただし直前の確定の結果が定まらないあいだは、見出しと
- * 案内だけを残します（{@link CouponLockedNotice}）。読めなかったときは、使わずに注文できることだけを
- * 告げます。
- *
- * @param props - {@link CouponFieldProps}。
+ * 直前の確定の結果が定まらないあいだは、候補が無くても見出しと案内を残します
+ * （{@link CouponLockedNotice}）。
  */
 export const CouponField = withPartSpan(
   "features/checkout/confirm/ui/coupon-field/coupon-field",
@@ -66,11 +62,7 @@ export const CouponField = withPartSpan(
   },
 );
 
-/**
- * クーポン 1 枚の額面・範囲・値引き額・期限。
- *
- * @param props - 見せるクーポン。
- */
+/** クーポン 1 枚の額面・範囲・値引き額・期限。 */
 function CouponSummary({ coupon }: { coupon: CartCoupon }) {
   const face = formatCouponDiscount(coupon.discount);
   const cap = formatCouponDiscountCap(coupon.discount);

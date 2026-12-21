@@ -34,8 +34,8 @@ job with worse tools. Your subject is what the files *say*.
 
 The spec states an observable promise the implementation does not keep, or keeps differently.
 
-**State which side you believe is wrong and why — but do not decide.** `docs/adr/0143` settles the
-direction: if the promise changed, the spec is what moves; if it did not, the implementation is.
+**State which side you believe is wrong and why.** [ADR 0065](../../../../docs/adr/0065-spec-driven-development.md)
+sets the rule for reconciling the promise with the implementation.
 Which of those happened is not visible from the diff, so report both readings.
 
 **Only observable promises count.** A spec describes what a user can observe, not how the code

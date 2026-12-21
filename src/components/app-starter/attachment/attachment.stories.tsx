@@ -526,8 +526,7 @@ export const States: Story = { render: () => <AllStates /> };
  * 送信が終わった添付が自動で消えるまでの見え方。残り時間を示し、hover / focus 中と画面が
  * 見えていない間は計時を止める。対処が必要な `error` は消えない。
  *
- * 自動削除は一覧を持つ側の設定であり、この component の機能ではない。実際の配線は
- * `UploadFlowAutoDismiss` を見る。
+ * 実際の配線は `UploadFlowAutoDismiss` を見る。
  */
 export const Dismissing: Story = { render: () => <DismissingFixture /> };
 
@@ -559,8 +558,7 @@ export const UploadFlow: Story = { render: () => <UploadFlowFixture /> };
  * 送信が終わった添付を自動で消す場合。消えるまでの残り時間を示し、hover / focus 中と
  * 画面が見えていない間は計時を止める。
  *
- * これは一覧を持つ側の設定であり、`Attachment` の機能ではない。対処が必要な `error` は
- * 自動で消さない。
+ * 対処が必要な `error` は自動で消さない。
  */
 export const UploadFlowAutoDismiss: Story = {
   render: () => <UploadFlowFixture autoDismiss />,

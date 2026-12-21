@@ -30,7 +30,7 @@
 
 ## 責務境界
 
-SSR first の選定では `○` に当たります。桁間の focus 移動と入力位置の追跡に hydration が必要な client island で、Server Component からは直接 render できません。
+SSR first の選定では `○` に当たります。桁間の focus 移動と入力位置の追跡に hydration が必要な client island です。
 
 **桁区切りの表示が要らない場合は使いません。** `Input` に `inputMode` と適切な `autoComplete` を与えれば足り、client runtime も要りません。この component が要るのは、**どこまで入力したかを桁の形で見せたい**場合です。
 
@@ -53,7 +53,7 @@ SSR first の選定では `○` に当たります。桁間の focus 移動と�
 | `inputMode` | 呼び出す keyboard |
 | `mask` | 入力した文字を伏せるか |
 
-**`mask` は見た目だけを伏せます。** 実体は `text` の `input` のままなので、支援技術は値をそのまま読み上げ、password manager も文字列として扱います。肩越しに覗かれることは防げますが、秘密を扱う入力そのものとしては扱いません。伏せ字は `maskChar` で差し替えられ、桁ごとに `SegmentedInputSlot` の `mask` で上書きできます。
+**`mask` は表示する桁を伏せます。** 実体は `text` の `input` のままで、入力値も保持します。ブラウザー標準のパスワード入力の扱いが必要な欄には `type="password"` を使います。伏せ字は `maskChar` で差し替えられ、桁ごとに `SegmentedInputSlot` の `mask` で上書きできます。
 
 桁は見た目です。実体の `input` は一つだけで、`SegmentedInputSlot` は入力も focus も受けません。`maxLength` と `SegmentedInputSlot` の数が食い違うと、入力できるのにレンダリングされない桁が生まれます。`SegmentedInput` の外に置いた `SegmentedInputSlot` は、何も映さない空の枠になります。
 

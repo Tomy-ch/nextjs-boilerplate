@@ -35,7 +35,12 @@ export type ReleaseTagPlan = {
   readonly missingNotes: readonly ReleaseStep[];
 };
 
-/** 版に対応するリリースノートのパス。 */
+/**
+ * 版に対応するリリースノートのパスを返す。
+ *
+ * @param version - 版（`vX.Y.Z`）
+ * @returns リリースノートのパス
+ */
 export function releaseNotesPath(version: string): string {
   return `${RELEASE_NOTES_DIRECTORY}/${version}.md`;
 }
@@ -52,6 +57,9 @@ export function releaseNotesPath(version: string): string {
  *
  * `--hard` で戻すのは、打つ対象を `origin/production` の先端に固定するためです。手元に残った
  * コミットへタグが載ると、リリースが誰の手元かで変わります。
+ *
+ * @param input - 最新の版と次の版
+ * @returns ノートの在り処と、準備・本体・ノートが無いときの手順
  */
 export function planReleaseTag(input: {
   readonly latest: string;

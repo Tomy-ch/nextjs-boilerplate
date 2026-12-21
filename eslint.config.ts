@@ -1,4 +1,4 @@
-// Biome では import 元の層ごとの依存方向を表現できないため、境界検査だけを担う。
+// Biome が表現できない検査（層の境界・react-hooks・独自規則・禁止構文）だけを担う。
 // 整形・汎用 lint は Biome の責務。
 //
 // 依存マトリクスは architecture.ts が正であり、ここは宣言を写さず import して強制へ変換する。
@@ -67,10 +67,8 @@ const PROCESS_ACCESS_SELECTOR = {
  *
  * @remarks
  * `EventSource` / `WebSocket` は import を持たない global なので、層の依存表（boundaries）には
- * 掛からない。整列・重複排除・張り直しを持たない購読が画面ごとに生まれるのを止めるのは、この
- * 選択子だけである。
- *
- * 見るのは組み立てだけで、型としての参照は落とさない —— 型は接続を開かない。
+ * 掛からず、止めるのはこの選択子だけである。見るのは組み立てだけで、型としての参照は落とさない
+ * —— 型は接続を開かない。
  */
 const SUBSCRIPTION_CONSTRUCTION_SELECTOR = {
   selector: "NewExpression[callee.name=/^(EventSource|WebSocket)$/]",
@@ -102,13 +100,10 @@ const elements = BOUNDARY_ELEMENTS.map(({ type, pattern }) => ({
 }));
 
 /**
- * 境界検査の設定と規則。**`src/` の中と外で 2 つのブロックが共有します。**
+ * 境界検査の設定と規則。`src/` の中と外の 2 ブロックが参照で共有する。
  *
- * `src/` の外に居る区画（`mocks`）は、`boundaries/include` に載っていてもルールが当たるファイル
- * 集合の外に在ると依存の宣言が評価されません。その状態では「検査して違反が無い」と「検査して
- * いない」が見分けられないので、宣言を持つ範囲へ規則を当てます。
- *
- * 写しではなく参照で共有するのは、片方だけが更新された状態を誰も検出できないためです。
+ * `src/` の外の区画（`mocks`）も規則を当てないと依存の宣言が評価されず、「違反なし」と「未検査」が
+ * 見分けられないため。
  */
 const boundarySettings = {
   "boundaries/files": [
@@ -356,11 +351,6 @@ export default [
     // 付けると配下の子まで束へ引き込む（`docs/design/rendering.md`）。島は葉に差す。
     //
     // `error.tsx` / `global-error.tsx` は framework が client を要求するため、ここに挙げない。
-    //
-    // **対象のファイル名を `architecture.ts` へ出さないのは、これが framework の綴りだから。**
-    // 隣の `NODE_RUNTIME_ACCESS` はこのリポジトリが決めた区画（どの層が実行環境へ触れてよいか）
-    // なので宣言を 1 箇所へ集めるが、`layout` / `page` / `template` / `default` を決めたのは
-    // Next.js であり、リポジトリの構造の宣言に混ぜると出所の違う 2 種類が同居する。
     files: ["src/app/**/{layout,page,template,default}.tsx"],
     rules: {
       "no-restricted-syntax": [
@@ -383,24 +373,9 @@ export default [
     },
   },
   {
-    // 危険なパターンの検出。SAST（opengrep）と同じ問いを、**型を解決したうえで
-    // 編集中に**答える層として置く。走査が CI にしか無いと、指摘が届くのは push の後になる。
-    //
-    // **推奨プリセット（`security.configs.recommended`）は当てない。** 能力ベース分担は束の適用
-    // を禁じており、束を当てれば biome と重なる規則と、この層に対象の無い規則が同時に入る。有効化するのは、biome に相当が無く、かつ表示層のコードで実際に起こりうるものだけ。
-    //
-    // **入れる規則は、0 件の baseline を保てるものだけ。** 赤が常態になると、赤を見て手を
-    // 止める習慣のほうが先に壊れる。除いた 5 つと、その理由:
-    //
-    // - `detect-object-injection` — `obj[key]` を全件鳴らす。TypeScript が型で保証している
-    //   添字まで指摘になる
-    // - `detect-unsafe-regex` — 星の高さだけで判定するため `/^\d+(\.\d+)?$/` すら鳴る。実測で
-    //   55 件、その大半は生成物（`src/adapters/gen/**`）で、直す先がそもそも無い
-    // - `detect-non-literal-fs-filename` — 対象は自分で組み立てたパスを読む build 時スクリプト
-    //   だけで、外から来る値がそこへ入る経路が無い
-    // - `detect-possible-timing-attacks` — 識別子の名前で判定する。比較の中身を見ていない
-    // - `detect-non-literal-regexp` — 引数から RegExp を組む形をすべて鳴らす。ReDoS の判定は
-    //   していないので、上の 1 つ目と同じく形だけを見ている
+    // 危険なパターンの検出。SAST（opengrep）と同じ問いを、編集中に型を解決して答える。
+    // 推奨プリセットは当てず、biome に相当が無く表示層で起こりうる規則だけを個別に列挙する。
+    // 入れるのは 0 件の baseline を保てる規則だけ。除いた規則は eslint-rules/README.md が持つ。
     files: ["src/**/*.{js,jsx,ts,tsx}"],
     plugins: { security },
     rules: {

@@ -21,8 +21,8 @@ export type SliderClientProps = ComponentProps<typeof SliderPrimitive.Root> & {
  * thumb を複数持てるため、下限と上限を一つの操作面で指定する範囲入力に使う。単一の値を選ぶだけで
  * 足りる場合は、native form へそのまま載る `SliderNative` を使う。
  *
- * hydration が必要で、Server Component からは直接 render できない。値の保持と確定、`searchParams`
- * への反映、送信は呼び出し元が持つ。`value` を渡すと制御 component、`defaultValue` を渡すと
+ * hydration が必要な client island である。値の保持と確定、`searchParams` への反映、送信は
+ * 呼び出し元が持つ。`value` を渡すと制御 component、`defaultValue` を渡すと
  * 非制御 component として動き、いずれも省略した場合は `min` を初期値とする thumb を一つ置く。
  *
  * 名前を持つのは Root ではなく各 thumb である。`slider` role は thumb 側に付くため、Root へ
@@ -34,7 +34,6 @@ export type SliderClientProps = ComponentProps<typeof SliderPrimitive.Root> & {
  *
  * `orientation="vertical"` を指定すると縦向きになる。その場合は高さを `className` で与える。
  *
- * @param props - Radix `Slider.Root` の props と `thumbLabels`。
  * @see Storybook `Form/SliderClient`
  */
 export function SliderClient({

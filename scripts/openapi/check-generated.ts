@@ -1,11 +1,17 @@
 #!/usr/bin/env node
-// 取得済みの契約と生成物の版が揃っているかを検査する（drift ゲートの観点 2）。
+// 取得済みの契約と生成物の版が揃っているかを検査する（drift ゲート）。
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { contractArtifactRoots, findStampDrift, type GeneratedArtifact } from "./generated-stamp";
 import { MANIFEST_PATH, parseSourcesManifest } from "./sources-manifest";
 
+/**
+ * 生成物の置き場の下にある `.ts` を、パスと本文の組として集める。
+ *
+ * @param root - 生成物の置き場
+ * @returns 見つかった生成物。置き場が無ければ空の並び
+ */
 function collectArtifacts(root: string): GeneratedArtifact[] {
   if (!existsSync(root)) {
     return [];

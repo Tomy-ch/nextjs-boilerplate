@@ -16,12 +16,8 @@ function hasPriceChange(line: CartLine): boolean {
  * カートのうち、この購入に載せる明細を取り出す。
  *
  * @remarks
- * **買えない事情のある明細だけを外します。** 値が変わっただけの明細は載せます。外すと、利用者が
- * 買うつもりだったものが黙って落ちるためです。ただし値が変わったことは、確定の前に画面が
- * 確かめます。
- *
- * 買えるかどうかの判定はバックエンドが済ませています。ここが決めるのは、その結果を
- * 「今回の購入に載せる / 載せない」へ写す一段だけです。
+ * **買えない事情のある明細だけを外します。** 値が変わっただけの明細は載せ、確かめは確定の前に
+ * 画面が行います（[機能要件](../../../docs/spec/route/shop/checkout/page.function.md#line-items-included-in-the-purchase)）。
  *
  * @param cart - 対象のカート。
  * @returns この購入に載せる明細。
@@ -50,8 +46,7 @@ export function hasExcludedLines(cart: Cart): boolean {
  * 値の変わった明細があるか。
  *
  * @remarks
- * **確定の前に確かめる根拠になります。** カートへ入れたときと違う金額で請求されることを、押す前に
- * 利用者が知っていなければなりません。
+ * **確定の前に確かめる根拠になります。**
  *
  * 上がったか下がったかで分けません。どちらも「見ていた金額と違う」ことに変わりはなく、確かめる
  * かどうかの判断は同じです。
@@ -84,8 +79,8 @@ export function priceChangedNames(cart: Cart): readonly string[] {
  * 値が変わったことを承知した明細。
  *
  * @remarks
- * 承知したことをバックエンドへ伝える手段は、**その明細を今の数量で設定し直すこと**です。設定は
- * 提示済みの価格を今の価格へ置き直すため、次の取得では事情が消え、小計にも含まれます。
+ * 承知は**その明細を今の数量で設定し直す**ことでバックエンドへ伝わります
+ * （[機能要件](../../../docs/spec/route/shop/checkout/page.function.md#line-items-included-in-the-purchase)）。
  *
  * @param cart - 対象のカート。
  * @returns 値が変わったことを承知した明細。

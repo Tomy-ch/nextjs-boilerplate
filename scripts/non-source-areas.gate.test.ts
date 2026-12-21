@@ -62,7 +62,7 @@ describe("mocks の依存の宣言", () => {
 
   // ----- 正常系 -----
   it(
-    "契約から来るもの（生成した wire 型と表示用の型）は引ける",
+    "model の型を型専用 import で参照できる",
     async () => {
       const errors = await boundaryErrorsOf(
         "mocks/probe.ts",

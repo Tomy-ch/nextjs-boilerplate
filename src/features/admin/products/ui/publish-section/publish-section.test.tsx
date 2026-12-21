@@ -59,7 +59,7 @@ describe("ProductPublishSection", () => {
     expect(screen.getByLabelText("公開日時")).toHaveValue("");
   });
 
-  it("公開日時に触れたら誤りを判定する", async () => {
+  it("任意の公開日時を空にして欄を離れてもエラーは出ない", async () => {
     renderSection();
 
     await userEvent.clear(screen.getByLabelText("公開日時"));

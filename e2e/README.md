@@ -28,7 +28,7 @@ or transitions that do not connect.
 | Screen-level appearance | Comparison against a whole-screen baseline image | Adding up every component comparison does not give the result of placing them together |
 | Screen-level a11y | Landmarks, `main`, h1, and the served document ([`lib/a11y-rules.ts`](lib/a11y-rules.ts)) | A story renders a component on its own, so these four do not hold, and it would evaluate Storybook's iframe document |
 | Not-found surface | When an item is not found, whether the not-found boundary inside the layout shell catches it and conveys the absence while keeping navigation | **Which boundary catches it is decided by the segment tree.** Rendering tests render components on their own and have no segments |
-| Focus | Whether an overlaid surface receives focus, traps it, and returns it on close | **jsdom has no focus implementation.** It has neither `inert` nor a focus trap, and the `Tab` order is an approximation |
+| Focus | Whether an overlaid surface receives focus, traps it, and returns it on close | Component tests can inspect the focused element in jsdom. This journey checks the actual browser's Tab navigation and focus restoration |
 | Service suspension | Whether a process started with `APP_MAINTENANCE_MODE=on` actually replaces every route | **Both the entry point branch and the configuration are verified per layer only through mocks.** The wiring is unknown until it is started |
 | Public surface | Whether `robots.txt` / `sitemap.xml` / each screen's canonical / icons and OG images hold in the form crawlers read. Both the indexable and the non-indexable settings ([`docs/rules.md`](../docs/rules.md#config)) | **Metadata can be broken without the screen breaking.** An empty sitemap, a canonical pointing at someone else, an `ImageResponse` that fails at runtime all pass the build and unit tests |
 
@@ -527,9 +527,9 @@ What matters in the evaluation procedure.
   capture side Playwright does the same thing itself, so here it is done explicitly to match
 - **It does not wait for the DOM to settle.** A screen that keeps receiving never stops being rewritten, and
   waiting always times out. Only motion is stopped; which state is measured is decided by `settled` (above)
-- **It runs on one engine.** What it looks at is DOM structure, which does not vary by rendering engine.
-  Other engines are excluded at the collection stage (`testIgnore`) rather than with a runtime skip;
-  skipping at runtime starts a browser container as many times as it skips
+- **It runs on one engine.** The checks include both page structure and computed styles such as contrast.
+  The Playwright configuration excludes the other engines during collection with `testIgnore`
+  to avoid starting browsers for tests that would skip
 - **Violations are listed as the violations themselves (rule, element), not as counts.** Otherwise whoever
   hits the failure has to open the screen and search again
 

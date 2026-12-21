@@ -6,7 +6,7 @@ test-requirement: [feature, component, unit]
 
 # maintenance
 
-The slice that owns the surface shown in place of every route while serving is stopped.
+The slice that renders the maintenance screen when the proxy rewrites a page request.
 
 ## What Belongs Here
 
@@ -62,13 +62,13 @@ None. This screen has no operations.
 
 ## Test Perspectives
 
-- [ ] Nothing pressable is placed (while stopped, every destination of a press comes back to this screen)
+- [ ] The maintenance content has no controls that navigate to a page covered by the rewrite
 - [ ] No inaccurate end time is shown
 
 ## Where to Change It
 
 The text is shown as is. **If you add a link to contact details or a status page, first confirm that the destination is reachable
-while service is stopped.** A link pointing at your own serving surface is replaced by the entry point with this same screen.
+while service is stopped.** Check the link’s destination against the [paths that pass during maintenance](../../../docs/spec/route/maintenance/page.function.md#paths-that-pass-even-while-stopped).
 
 ## Related ADRs
 

@@ -24,7 +24,8 @@ When what is listed is not everything, the description says so. Cutting it silen
 `[退会する]` ("Close account") opens a confirmation dialog. It runs as a submit inside the dialog, and `AlertDialogAction` is not used
 (because it closes the dialog when pressed, and the in-flight display and failure text would appear where the user is not looking).
 
-Only when it did not go through because a purchase is in progress is a dedicated message shown.
+The confirmation explains that closure is irreversible, that an in-progress purchase prevents closure, and that
+related data may take time to update after success. A rejection due to an in-progress purchase gets a dedicated message.
 
 ## Responsive Layout
 

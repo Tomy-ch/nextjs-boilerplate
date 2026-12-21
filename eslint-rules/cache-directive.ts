@@ -1,8 +1,5 @@
 /**
  * `use cache` の宣言を読む述語。
- *
- * 2 つの規則（`no-user-scoped-in-cached-module` / `no-cache-option-in-use-cache`）が同じ判定を
- * 要るため、ここが 1 か所で持つ。profile の綴りが増えたときに、片方だけが古くなることを避ける。
  */
 
 /** `use cache` と、profile を伴う綴り。 */

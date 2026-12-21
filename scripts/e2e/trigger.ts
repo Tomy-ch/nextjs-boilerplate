@@ -1,22 +1,3 @@
-/**
- * 差分から、その PR でジャーニーと画面の比較を回すべきかを決める。
- *
- * @remarks
- * 全数は保護ブランチへの merge と日次が持ちます（`.github/workflows/e2e.yaml` 冒頭）。ここが
- * 答えるのは**その待ち方では遅すぎる差分かどうか**だけで、
- * [`../lighthouse/trigger.ts`](../lighthouse/trigger.ts) と同じ位置にいます。
- *
- * **待たせる代償は、検出が 1 merge 遅れることだけではありません** —— 基準画像の撮り直しは PR の
- * 実行が出した報告にしか乗らないため（`baseline/README.md`）、merge 後に食い違うと撮り直す相手を
- * 名指しできる PR がもう居ません。この非対称が線を決めています（`.github/workflows/e2e.yaml` 冒頭の
- * "Why this does not run on every pull request"）。
- *
- * **ここが挙げるのは、届く範囲が全画面で、しかもそれが差分の見た目から分からないものだけです。**
- * mock の応答やジャーニーの宣言も画面を動かしますが、動かしていることは書いた人に見えているので、
- * ラベルの側（[`../deferred-checks/recommend.ts`](../deferred-checks/recommend.ts)）に残します。
- * 見えているものまでここへ足すと、ほとんどの PR で回る検査になり、先送りにしている意味が消えます。
- */
-
 import type { Change } from "../lib/numstat";
 import { matchesPathRule, type PathRule } from "../lib/path-rule";
 
@@ -37,7 +18,7 @@ export type Trigger =
  *
  * @remarks
  * 3 つとも「その差分が何を意味するか」で選んでいます。器と土台の CSS は全画面が通り、画面の宣言が
- * 動くのは**基準画像を一度も持っていない画面が生まれた**ときです。
+ * 動くと、まだ基準画像を持たない画面が追加されている場合があります。
  */
 const FORCE_RULES: readonly PathRule[] = [
   {
@@ -56,12 +37,26 @@ const FORCE_RULES: readonly PathRule[] = [
 ] as const;
 
 /**
- * 差分を判定する。
- *
- * @param changes - 変更されたファイルと、その変更行数。
+ * 差分から、その PR でジャーニーと画面の比較を回すべきかを決める。
  *
  * @remarks
+ * 全数は保護ブランチへの merge と日次が持ちます（`.github/workflows/README.md` の Deferred Checks）。
+ * ここが答えるのは**その待ち方では遅すぎる差分かどうか**だけで、
+ * [`../lighthouse/trigger.ts`](../lighthouse/trigger.ts) と同じ位置にいます。
+ *
+ * **待たせる代償は、検出が 1 merge 遅れることだけではありません** —— 基準画像の撮り直しは PR の
+ * 実行が出した報告にしか乗らないため（`baseline/README.md`）、merge 後に食い違うと撮り直す相手を
+ * 名指しできる PR がもう居ません。この非対称が線を決めています。
+ *
+ * **ここが挙げるのは、届く範囲が全画面で、しかもそれが差分の見た目から分からないものだけです。**
+ * mock の応答やジャーニーの宣言も画面を動かしますが、動かしていることは書いた人に見えているので、
+ * ラベルの側（[`../deferred-checks/recommend.ts`](../deferred-checks/recommend.ts)）に残します。
+ * 見えているものまでここへ足すと、ほとんどの PR で回る検査になり、先送りにしている意味が消えます。
+ *
  * 器を 1 行だけ直した差分は量では拾えませんが、効く範囲は全画面です。構造で見るのはそのためです。
+ *
+ * @param changes - 変更されたファイルと、その変更行数。
+ * @returns 回す理由を持つ `force`、または保護ブランチに任せる `skip`
  */
 export function decideTrigger(changes: readonly Change[]): Trigger {
   const paths = changes.map((change) => change.path);

@@ -86,6 +86,8 @@ git switch -c tutorial/build-a-screen
 
 ---
 
+<!-- sample:begin -->
+
 ## Step 0 — ゼロへリセット
 
 **目的:** 同梱サンプルを消し、何が残るかを確かめる。ここが出発点である。
@@ -127,6 +129,8 @@ ls src/features src/adapters/server
 この時点で `src/adapters/server/api/` は無い。以降の Step はこれを作り直していく。
 
 ---
+
+<!-- sample:end -->
 
 ## Step 1 — 契約を取り込み、生成する
 
@@ -2214,7 +2218,6 @@ git commit   # `/commit` skill があれば、それが prefix と分割を決�
 
 | Step | レイヤー | 書いたもの | 押さえたこと | 確認 |
 | --- | --- | --- | --- | --- |
-| 0 | — | `make setup-remove-sample` | 残る側と消える側の線 | 破棄の連鎖が緑 |
 | 1 | 契約 / 生成 | `openapi/sources.yaml` + `make api-gen` | 生成物は編集しない。契約を直して再生成 | `make api-gen-check` |
 | 2 | `model` | `note.ts` / `note-schema.ts` | `Date` と brand。表示検証は `zod/mini` | `pnpm exec vitest run src/model/note` |
 | 3 | `adapters/server` | `api/notes.ts` | `scope` はエンドポイントの性質。wire 型はここから出ない | `pnpm exec vitest run …/notes.test.ts` |

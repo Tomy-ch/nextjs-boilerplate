@@ -19,6 +19,9 @@ const UNREADABLE = "?";
  *
  * @remarks
  * 誰も定めていない判定は合格ではなく、`OK` 以外をどう扱うかは呼び出し側が決めます。
+ *
+ * @param payload - `/api/qualitygates/project_status` の応答
+ * @returns ゲートの状態
  */
 export function readGateStatus(payload: unknown): string {
   return textOf(fieldOf(fieldOf(payload, "projectStatus"), "status"), "UNKNOWN");
@@ -30,6 +33,7 @@ export function readGateStatus(payload: unknown): string {
  * @remarks
  * **通った条件は書きません。** それはゲートが仕事をしているだけで、並べると読むべき行が埋もれます。
  *
+ * @param payload - `/api/qualitygates/project_status` の応答
  * @returns 1 件も落ちていなければ空文字列。空かどうかを見て、貼る側が節ごと落とす
  */
 export function renderFailingConditions(payload: unknown): string {
@@ -39,7 +43,12 @@ export function renderFailingConditions(payload: unknown): string {
     .join("");
 }
 
-/** 落ちた条件 1 件を、閾値と実測値の組で読ませる。 */
+/**
+ * 落ちた条件 1 件を、閾値と実測値の組で読ませる。
+ *
+ * @param condition - 条件 1 件の応答
+ * @returns 箇条書きの 1 行
+ */
 function conditionLine(condition: unknown): string {
   const metric = textOf(fieldOf(condition, "metricKey"), UNREADABLE);
   const comparator = textOf(fieldOf(condition, "comparator"), UNREADABLE).toLowerCase();

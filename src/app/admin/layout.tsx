@@ -79,19 +79,12 @@ export const instant = false;
  * 伴うログインへの送り出しは前捌き（`proxy.ts`）が持ちます。行き先とその理由、403 の面を出さない
  * 理由は `docs/spec/route/admin/layout.function.md#where-to-send-actors-who-cannot-enter`。
  *
- * **現在地までの階層は並行の route から受け取ります**（`@breadcrumb`）。器へ渡すのはこの層です
- * が、何段目に何を出すかは画面ごとに違うため、画面と同じ形の route に持たせます。page から
- * layout へ props は渡せないので、slot がその橋渡しになります。
- *
  * **書きかけのまま離れる操作を、器ごと見張ります。** 離れる操作の起点（パンくず・脇の一覧）は
  * 画面より上にあり、画面の内側から包めません。書きかけかどうかを決めるのは入力を持つ画面で、
  * ここはその申告を読むだけです。
  *
  * 導線の顔ぶれをこの層が持つのは、admin にどの画面があるかが route の構成そのものだからです。
  * 器（`AdminShell`）は並べ方だけを知り、何を並べるかは知りません。
- *
- * 利用者向けの `(shop)` とは別の器を敷きます。root layout が持つのは `html` / `body` と Provider の
- * mount だけで、器の選択はこの段が行います。
  */
 export default async function AdminLayout({
   children,

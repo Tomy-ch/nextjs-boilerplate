@@ -25,20 +25,10 @@ export type CartViewProps = {
  * カートの全画面表示。
  *
  * @remarks
- * 明細と集計を左右に分け、広い幅では集計を貼り付けます。明細が伸びても小計と先へ進む導線が
- * 画面の中に残るためで、脇に置けない幅では画面の下から出す引き出しが同じ役割を持ちます
- * （`docs/rules.md#layout` の
- * "An area permanently placed beside the body (sidebar, rail) appears only at `lg` and above" と
- * "An action that must always be reachable is pinned to the bottom edge of the screen in the band
- * without a sidebar (below `lg`), and returns to normal placement at widths where a sidebar can be
- * permanent"）。
- *
- * 同じ集計を 2 か所に置いていますが、**出るのはどちらか一方だけ**です。器の出し分けは CSS で行い、
- * 中身は `CartSummaryCard` に 1 つだけ持ちます。
- *
- * 明細の下端には引き出しのぶんの余白を空けます。空けないと、最後の行の操作が引き出しに隠れます。
- *
- * @param props - {@link CartViewProps} を参照。
+ * 明細と集計を左右に分け、広い幅では集計を貼り付けます。狭い幅では画面の下から出す引き出し
+ * （`CartSummaryDock`）が同じ役割を持ち、明細の下端にその余白を空けます。同じ集計を 2 か所に置きますが
+ * **出るのはどちらか一方だけ**で（CSS で出し分け）、中身は `CartSummaryCard` が 1 つだけ持ちます。
+ * 約束は [spec](../../../docs/spec/route/shop/cart/page.screen.md#responsive-layout)。
  */
 export const CartView = withScreenSpan("features/cart/view", ({ cart }: CartViewProps) => {
   const presentProductIds = cart.lines.map((line) => line.productId);

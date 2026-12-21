@@ -14,13 +14,14 @@ client-side の API 失敗を、画面の責務に応じて Alert または Dial
 | --- | --- |
 | `ApiErrorAlert` | フォームや一覧など、文脈を保ったまま失敗を表示します。 |
 | `ApiErrorDialog` | 操作の継続を止め、確認・再試行を促します。`open` は呼び出し側で管理します。 |
-| `ApiError` | `client` / `server` / `network` の分類、表示メッセージ、リクエスト ID、再試行可否を表します。 |
+| `ApiError` | `client` / `server` / `network` / `stale` の分類、表示メッセージ、リクエスト ID、再試行可否を表します。 |
 
 ## 利用ケース
 
 - `client`: 入力内容や権限など、ユーザーの修正が必要な 4xx 相当の失敗です。`warning` で表示します。
 - `server`: サービス側の 5xx 相当の失敗です。再試行できる場合は `retryable` と `onRetry` を渡します。
 - `network`: 到達不能やタイムアウトです。`destructive` で表示し、操作を止める場合は Dialog、文脈内で済む場合は Alert を使います。
+- `stale`: 画面と配信の版が揃っていない失敗です。送り直しでは変わらないため、ボタンは「読み込み直す」になります。`warning` で表示します。
 
 `retryAfter` は 429 などで API が返した再試行待ち時間（秒）を表示するために使います。カウントダウンや再試行可能になったかの判定は feature 側で管理します。`retryPending` は再試行中の二重送信を防ぐために渡します。`children` にはログインや詳細画面への遷移など、feature 固有の補助操作だけを合成します。
 

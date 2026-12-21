@@ -17,8 +17,8 @@ const NAV_ITEMS = [
  * route と同じ器で包む。
  *
  * @remarks
- * `(shop)/layout.tsx` が置く shell と `page.tsx` が置く読み幅を再現します。**見出しは置きません**
- * —— 実物も置いておらず、画面の高さをやり取りと送信欄で使い切るためです。
+ * `(shop)/layout.tsx` が置く shell と `page.tsx` が置く読み幅を再現します。見出しは view が
+ * 持つため、この器では置きません。
  */
 function withPageFrame(Story: () => ReactElement) {
   return (
@@ -49,7 +49,7 @@ const meta = {
           "やり取りだけが枠の中で流れ、送信欄は常に下端に残ります。",
           "受信の状態は常に出したままで、繋がっているかどうかを画面から読めるようにしています。",
           "**カタログは購読先を持ちません。** 発券の口が「対象なし」を返すため、状態は待機のまま",
-          "止まります（[msw のハンドラ](../../../.storybook/msw/handlers.ts)）。",
+          "止まります（msw のハンドラ `.storybook/msw/handlers.ts`）。",
         ].join(""),
       },
     },

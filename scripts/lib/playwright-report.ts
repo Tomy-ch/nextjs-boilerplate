@@ -27,7 +27,13 @@ export type JSONResult = Loose<JSONReportTestResult>;
 export type JSONAnnotation = Loose<JSONReportTest["annotations"][number]>;
 export type JSONError = Loose<JSONReportTestResult["errors"][number]>;
 
-/** 配列でない値を空として読む。欠けたキーを 0 件として扱うのはたどる側の都合。 */
+/**
+ * 配列でない値を空として読む。欠けたキーを 0 件として扱うのはたどる側の都合。
+ *
+ * @typeParam T - 要素の型
+ * @param value - 読む値
+ * @returns 配列ならそのまま、そうでなければ空の配列
+ */
 export function asArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
 }
@@ -40,6 +46,8 @@ export function asArray<T>(value: unknown): T[] {
  * 「失敗なし」と読めてしまいます。
  *
  * @param json - Playwright の JSON レポート
+ * @returns 全 spec
+ * @throws JSON として読めないとき、`suites` が配列でないとき
  */
 export function parseSpecs(json: string): JSONSpec[] {
   const report = JSON.parse(json) as Loose<JSONReport>;
@@ -58,6 +66,7 @@ export function parseSpecs(json: string): JSONSpec[] {
  * 当たらない値として扱えば、突き合わせの結果は「その tag ではない」になります。
  *
  * @param tag - レポートに載っていた tag
+ * @returns `@` を外した名前。文字列でなければ空文字
  */
 export function tagName(tag: unknown): string {
   if (typeof tag !== "string") return "";
@@ -76,6 +85,7 @@ export function tagName(tag: unknown): string {
  * 落ちたのは `unexpected`（失敗）と `flaky`（再試行で通ったが 1 度落ちた）の 2 つです。
  *
  * @param test - レポートの test
+ * @returns `unexpected` か `flaky` なら true
  */
 export function isFailed(test: JSONTest): boolean {
   return test.status === "unexpected" || test.status === "flaky";
@@ -91,6 +101,7 @@ export function isFailed(test: JSONTest): boolean {
  * @param json - Playwright の JSON レポート
  * @param tag - spec を選ぶ tag
  * @param type - 取り出す注記の型
+ * @returns 注記の値。並べ替え済み
  */
 export function taggedAnnotations(json: string, tag: string, type: string): string[] {
   return parseSpecs(json)
@@ -108,6 +119,7 @@ export function taggedAnnotations(json: string, tag: string, type: string): stri
  *
  * @param tests - 1 つの spec の test
  * @param type - 取り出す注記の型
+ * @returns 注記の値。test と注記の順
  */
 export function annotationValues(tests: readonly JSONTest[], type: string): string[] {
   const values: string[] = [];
@@ -123,7 +135,12 @@ export function annotationValues(tests: readonly JSONTest[], type: string): stri
   return values;
 }
 
-// suites は入れ子になる。spec は葉にしか無いので、たどって平らにする。
+/**
+ * 入れ子の suite をたどり、各階層にある spec を平らに並べる。
+ *
+ * @param suites - たどる suite
+ * @returns 全 spec
+ */
 function flattenSpecs(suites: JSONSuite[]): JSONSpec[] {
   const specs: JSONSpec[] = [];
 

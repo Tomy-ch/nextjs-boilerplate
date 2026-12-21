@@ -42,7 +42,7 @@
 
 SSR first の選定では `◎` に当たります。選択中の観点を URL が持つため client runtime は必要なく、初期表示も Server 側で確定します。
 
-**`role="tab"` は使いません。** ARIA の tab パターンは「パネルを client 側で出し分ける」ことを前提としており、遷移を伴う link へ当てると、支援技術には切り替わったように伝わったまま実際はページが変わる、という食い違いが起きます。ここは link の集合であり、`nav` と `aria-current="page"` で現在地を伝えます。この違いが `TabsClient` との本質的な差です。
+移動先は `nav` 内のリンクとして公開し、現在の表示には `aria-current="page"` を付けます。各タブと対応するパネルを組み合わせるときは `TabsClient` を使います。[WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)。
 
 `href` は必須で、移動先の URL は呼び出し元が組み立てます。現在の `searchParams` を引き継ぐ責務は持たないため、絞り込みや並び順を保ったまま切り替える場合は既存の query を含めた URL を渡します。どの観点が現在かの判定も呼び出し元が行い、`isActive` として渡します。
 

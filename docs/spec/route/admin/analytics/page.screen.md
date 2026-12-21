@@ -45,8 +45,7 @@ on when the screen was viewed. Someone reading a shared screen or a captured ima
 
 When it points at a single day, do not use the range form. Listing the same date twice gives the reader nothing.
 
-**State that the boundaries are calendar dates in Japan time.** The backend decides this, and it is not in the response
-([`page.function.md`](page.function.md)).
+**State that the boundaries are calendar dates in Japan time.** The frontend uses the same time zone for the displayed dates and the requested interval ([`page.function.md`](page.function.md)).
 
 ## The Custom Range Overlay
 
@@ -89,5 +88,4 @@ and the best sellers stay.
 error color. Date order is also shown where the dates are chosen, but a swapped pair can still be submitted
 ([functional requirements](page.function.md)).
 
-**Neither has a role for screen readers.** Both appear only in the display at the moment of opening, never as the result of an
-interaction. Attaching a change-announcing mechanism to text that is there from the start only adds preamble.
+**Show both messages as paragraphs in the summary area.** They describe the period represented by the current URL, including when a user opens that URL directly.

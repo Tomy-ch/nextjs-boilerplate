@@ -46,13 +46,13 @@ describe("RepositoryLinks", () => {
     expect(screen.getByRole("navigation", { name: "リポジトリ" })).toBeVisible();
   });
 
-  it("既定では説明を出さず、フッターを本文と同じ量の文字にしない", () => {
+  it("初期表示では先頭のリポジトリの補足説明を出さない", () => {
     render(<RepositoryLinks />);
 
     expect(screen.queryByText(String(REPOSITORIES[0]?.summary))).not.toBeInTheDocument();
   });
 
-  it("hover を持たない利用者にも読めるよう focus で説明を開く", async () => {
+  it("Tab キーで先頭のリポジトリの補足説明が開く", async () => {
     const user = userEvent.setup();
 
     render(<RepositoryLinks />);

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
  * 問い合わせの中身。
  *
  * @remarks
- * 登録済みかの判定を穴の内側で行う理由は、マイページ（`../page.tsx`）と同じです。
+ * 登録済みかの判定を穴の内側で行う理由は `src/app/README.md`（Static Shell and Dynamic Hole Pattern）。
  */
 async function InquiryContent() {
   await requireRegisteredUser(INQUIRY_PATH);
@@ -29,8 +29,7 @@ async function InquiryContent() {
  * お問い合わせ。
  *
  * @remarks
- * **見出しを置きません。** 画面の高さいっぱいをやり取りと送信欄で使うためで、この画面が何かは
- * global nav とタブのタイトルが示します。見出しを置くと、その高さぶんだけやり取りが縮みます。
+ * **見出しを置きません。** 理由は `docs/spec/route/shop/mypage/inquiry/page.screen.md`。
  *
  * 確定認可をここで通します。`proxy.ts` の判定は前捌きです。
  */

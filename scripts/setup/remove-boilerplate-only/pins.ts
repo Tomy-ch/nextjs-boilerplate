@@ -6,9 +6,7 @@
  * [`make actions-pin-check`](../../../.makefiles/tools/actions-pin.mk) が落ちます。workflow を
  * まるごと消す剥がしは、その workflow だけが使っていた pin を必ず孤児にします。
  *
- * **ロックファイル側にマーカーを置いて済ませられません。** 書き出しはヘッダと本文を毎回組み直す
- * ため、`make actions-pin-resolve` を 1 度でも回した時点でマーカーが消え、**剥がしが黙って
- * 何もしなくなります**。宣言はロックファイルの外に持ちます。
+ * 宣言をロックファイルの外に持つ理由は [lib](../lib/actions-pin.ts) が持ちます。
  */
 
 /**
@@ -18,8 +16,6 @@
  * 版ではなく action の名前で宣言します。pin を上げるたびに書き換える宣言は、上げた人が
  * 気づかない場所で腐ります。
  *
- * **現在は空です。**剥がしが消す workflow は `strip-verify` だけで、それが専有する action が
- * ありません。空でも宣言を残すのは、workflow を 1 本足して剥がしの対象にした人が、pin の孤児を
- * ここへ書く場所を探さずに済むためです。
+ * 剥がしで消える workflow だけが参照し、剥がした後に参照元がなくなる action をここへ加えます。
  */
 export const ORPHANED_ACTIONS: readonly string[] = [];

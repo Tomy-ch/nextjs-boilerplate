@@ -74,7 +74,7 @@ describe("Attachment", () => {
     expect(attachment).toHaveAttribute("data-orientation", ATTACHMENT_ORIENTATION.VERTICAL);
   });
 
-  it("state は見た目だけを変え、支援技術へは何も伝えない", () => {
+  it("エラー時は補足文を表示し、role は加えない", () => {
     const { container } = render(
       <Attachment state={ATTACHMENT_STATE.ERROR}>
         <AttachmentContent>
@@ -127,7 +127,7 @@ describe("Attachment", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("trigger は既定で type=button の button として枠全体を押せるようにする", () => {
+  it("trigger は既定で type=button の button を描画する", () => {
     render(
       <Attachment>
         <AttachmentTrigger aria-label="仕様書.pdf を開く" />
@@ -143,7 +143,7 @@ describe("Attachment", () => {
     expect(trigger).toHaveAttribute("type", "button");
   });
 
-  it("trigger を asChild で link へ合成すると type を持たない遷移になる", () => {
+  it("asChild で渡した link の href を維持し、type を付けない", () => {
     render(
       <Attachment>
         <AttachmentTrigger asChild>

@@ -15,7 +15,13 @@ export type ProductDescriptionSectionProps = {
   initialValue: string;
   /** 今の本文。送信に載せる値でもある。 */
   value: string;
-  /** 本文が変わったことを伝える。 */
+  /**
+   * 本文が変わったことを伝える。
+   *
+   * @remarks
+   * 編集面は input event を出さないため、form 全体の `onInput` では拾えない。呼び側は結果の取り下げも
+   * ここで行う。
+   */
   onValueChange: (value: string) => void;
 };
 
@@ -33,9 +39,8 @@ export type ProductDescriptionSectionProps = {
  * ここで送るのは HTML 文字列です。検査は表示の直前に行うもので、保存のときに一度通した値を以後
  * ずっと検査済みとして扱いません（`model/rich-text`）。
  *
- * **送信に載せる欄は、編集面より先に置きます。** 編集面は開かれるまで読み込まれない一方で、
- * 開かれないまま送られる経路（tab の器）があります。値は器が持っているので、編集面の有無に
- * かかわらずここから送ります。
+ * **編集面を開かないまま送信しても、hidden の欄から値を送ります。** 編集面は開くまで
+ * 読み込まれず、現在の値は呼び出し元が `value` として渡します。
  *
  * @param props - 開閉の状態・入力欄の `id` の前置き・本文の初期値と今の値・変更の通知。
  */

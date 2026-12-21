@@ -5,7 +5,11 @@ import { countWorktrees } from "./worktree-count";
 
 /** ローカルゲートの帯を出力する入口。`env` は recipe が `eval` する形、`status` は人間が読む形。 */
 
-/** 作業ツリーの数を git へ問う。答えが読めなければ `null`。 */
+/**
+ * 作業ツリーの数を git へ問う。
+ *
+ * @returns 作業ツリーの数。答えが読めなければ `null`
+ */
 function askWorktreeCount(): number | null {
   try {
     return countWorktrees(

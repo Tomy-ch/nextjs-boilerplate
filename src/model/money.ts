@@ -27,9 +27,6 @@ const formatters = new Map<string, Intl.NumberFormat>();
 /**
  * locale と通貨の組ごとの整形器。
  *
- * @remarks
- * 生成には locale データの解決が伴うため、描画ごとに作ると件数に比例して積み上がります。
- *
  * @param locale - 用いる locale
  * @param currency - 用いる通貨
  * @returns 対応する `Intl.NumberFormat`
@@ -50,9 +47,7 @@ function formatterOf(locale: string, currency: string): Intl.NumberFormat {
  * 最小単位の整数を、その通貨の表記にする。
  *
  * @remarks
- * 1 単位あたりの最小単位の数は通貨ごとに違う（`USD` は 100、`JPY` は 1）ため、`Intl` が
- * その通貨に用いる小数桁から導きます。通貨と桁数の対応を手元の表に持つと、扱う通貨が
- * 増えるたびに 2 か所を揃えることになります。
+ * 小数桁は `Intl` の `resolvedOptions()` から導きます。
  *
  * @param minorUnits - 最小単位の整数で表した金額
  * @param currency - 用いる通貨
@@ -92,9 +87,9 @@ const decimalFormatters = new Map<string, Intl.NumberFormat>();
  * {@link formatMoney} が受け持ちます。どちらも同じ通貨の `Intl` 表記なので、同じ画面に並べても
  * 記号と区切りが揃います。
  *
- * 数へ直さずに渡し、**桁を落としません。** 契約は価格を最小単位より細かい桁まで保持しており、
- * 通貨の桁へ丸めると `"0.001"` が `$0.00` になって、値の付いたものが無料に見えます。通貨の桁に
- * 満たない値（`"5"`）は、その桁まで補います。
+ * 文字列のまま渡し、小数部を最大 20 桁まで表示します。通貨の最小単位へ丸めると、
+ * `"0.001"` が `$0.00` になって、値の付いたものが無料に見えます。通貨の表示に必要な
+ * 小数桁に満たない値は、その桁まで補います。
  *
  * @param value - 主単位の decimal 文字列で表した金額（`"5.00"` が 5 ドル）
  * @param locale - 用いる locale。省略時は {@link DEFAULT_LOCALE}

@@ -22,9 +22,18 @@ const NETWORK_TIMEOUT_MS = 30_000;
 // 契約 1 本が数百 KB になるため、既定の stdout 上限では足りない。
 const MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
 
+/**
+ * 座標 1 本の Contents API の応答を `gh api` で取る。
+ *
+ * @remarks
+ * path と ref はリポジトリ内のテキスト由来なので、シェルを介さず引数として渡し、URL の構造を
+ * 決める文字は符号化してから埋めます。
+ *
+ * @param source - 取得する契約の座標
+ * @returns 応答の JSON
+ * @throws `gh` が失敗したとき、または応答が JSON として読めないとき
+ */
 async function fetchContents(source: OpenApiSource): Promise<unknown> {
-  // path と ref はリポジトリ内のテキスト由来なので、シェルを介さず引数として渡し、
-  // URL の構造を決める文字は符号化してから埋める。
   const endpoint = `repos/${source.repo}/contents/${encodeContractPath(source.path)}?ref=${encodeURIComponent(source.ref)}`;
 
   const { stdout } = await execFileAsync("gh", ["api", endpoint], {
@@ -35,6 +44,7 @@ async function fetchContents(source: OpenApiSource): Promise<unknown> {
   return JSON.parse(stdout);
 }
 
+/** 宣言された（または引数で選んだ）契約を取得し、取得物と座標宣言のスタンプを書き出す。 */
 async function main(): Promise<void> {
   const declaration = readFileSync(MANIFEST_PATH, "utf8");
   const targets = selectSources(parseSourcesManifest(declaration), process.argv.slice(2));

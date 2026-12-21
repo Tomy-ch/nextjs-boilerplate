@@ -4,12 +4,7 @@ import type { Target } from "./plan";
  * Lighthouse を起動する指定を組み立てる。
  *
  * @remarks
- * 入口（[`index.ts`](index.ts)）から切り出してあります。起動そのものは遣り取りですが、何を渡すか
- * は入力だけで決まるためです。
- *
- * **ここが壊れても赤くなりません。** 応答の成否を見ない指定を落とせば 404 を返す画面が黙って
- * 計測から消え、ヘッダの条件を反転させれば役割の要る画面へ匿名で当たってログイン画面を測ります。
- * どちらも「測れた数値」が返るので、判定は通ります。
+ * Lighthouse が、エラー応答を表示する画面も計測し、起動時に指定したセッションを保てるようにします。
  */
 
 /** 応答が 2xx でない画面も測るための指定。 */
@@ -19,9 +14,9 @@ const IGNORE_STATUS_CODE = "--ignore-status-code";
  * 開く前に置いた cookie を消させないための指定。
  *
  * @remarks
- * Lighthouse は既定で保存物を消してから開きます。**同意を選び終えた状態から測るには、開く前に
- * 置いた cookie が残っていなければなりません**（`browser.ts`）。profile は実行ごとの使い捨てなので、
- * 消さないことで前の実行が残るわけではありません。
+ * Lighthouse は既定で保存物を消してから開きます。開く前に置いた cookie を残すために付けます
+ * （置く理由は `browser.ts` の `startBrowser`）。profile は実行ごとの使い捨てなので、消さないことで
+ * 前の実行が残るわけではありません。
  */
 const KEEP_STORAGE = "--disable-storage-reset";
 
@@ -34,6 +29,8 @@ const KEEP_STORAGE = "--disable-storage-reset";
  * @remarks
  * `--no-sandbox` を足すのは CI だけです。sandbox は多層防御の 1 枚で、外す理由があるのはそれが
  * 成立しない環境 —— runner が sandbox に要る user namespace を持たない —— に限られます。
+ *
+ * @returns 起動時の指定の並び
  */
 export function buildChromeFlags(env: { readonly CI?: string }): string[] {
   return ["--headless=new", ...(env.CI === undefined ? [] : ["--no-sandbox"])];
@@ -52,6 +49,8 @@ export function buildChromeFlags(env: { readonly CI?: string }): string[] {
  * （[`../../e2e/lib/screens.ts`](../../e2e/lib/screens.ts) の not-found）、既定では Lighthouse が
  * それを「読み込めなかった」として結果を落とすためです。ここが見ているのは応答の成否ではなく
  * 描画の速さで、404 の画面も利用者が実際に見る画面です。
+ *
+ * @returns CLI へ渡す引数の並び
  */
 export function buildLighthouseArgs(
   cli: string,

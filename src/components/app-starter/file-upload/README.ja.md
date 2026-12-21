@@ -26,7 +26,7 @@
 
 ## 責務境界
 
-SSR first の選定では、native の下地が `Field` + `Input type="file"` + Server Action にあたります。この component は、**送信前の検証・選択内容の表示・送信中の抑止と進捗**という、その下地では表せない部分だけを担う client island です。選択の保持のため hydration が必要で、Server Component からは直接 render できません。
+SSR first の選定では、native の下地が `Field` + `Input type="file"` + Server Action にあたります。この component は、**送信前の検証・選択内容の表示・送信中の抑止と進捗**という、その下地では表せない部分だけを担う client island です。選択の保持のため hydration が必要です。
 
 **送信経路を持ちません。** 選んだものをどこへ、どう送るかをこの component は知りません。送信中かどうかは `pending`、進捗は `progress`、完了後の識別子の扱いは、すべて呼び出し元が props と callback で受け渡します。経路が決まるのを待たずに使えます。
 
@@ -34,9 +34,9 @@ SSR first の選定では、native の下地が `Field` + `Input type="file"` + 
 
 **大きさの整形を持ちません。** 表示するのは受け付けたファイルの名前だけです。「2 MB まで」のような文言は呼び出し元が組み立てます。
 
-**drop は加速手段であり、唯一の経路にしません。** ドラッグは pointer を持つ環境でしか使えず、touch にも keyboard にも効きません。領域全体が `input` の `label` なので、どこを押しても選択ダイアログが開き、`input` 自体は tab で到達して Enter で開けます。WCAG 2.5.7（Dragging Movements）が求めるドラッグ操作の代替はこれで満たします。
+**ドラッグせずにファイルを選べます。** 領域全体がネイティブのファイル入力のラベルです。領域を押すか、Tab キーで入力へ移動してキーボードで操作すると、ファイル選択ダイアログを開けます。
 
-落としたファイルは `input` の `files` へ書き戻すため、native form の送信にもそのまま載ります。`multiple` を指定しない場合、複数を落としても先頭の 1 件だけを受け付けます。
+drop で受け付けたファイルは `input.files` へ書き戻すため、native form でも送信できます。`multiple` を指定しない場合、複数を落としても先頭の 1 件だけを受け付けます。
 
 領域の文言は `input` のアクセシブルな名前にも加わります。`Field` の `FieldLabel` と併せると名前が連なるため、`prompt` と `triggerLabel` は短い語にします。
 
@@ -50,4 +50,4 @@ SSR first の選定では、native の下地が `Field` + `Input type="file"` + 
 
 Storybook はデフォルトの形、複数選択、送信前の検証とエラー表示、送信中（進捗あり / 進捗なし）、操作できない状態、文言を差し替えた場合を確認します。
 
-テストは `type="file"` の control として公開すること、領域全体が `input` の `label` であること、`id` を渡さなければ自前で採番すること、落としたファイルも同じ検証を通して `input` の `files` へ書き戻すこと、`multiple` でなければ先頭 1 件だけを受け付けること、ドラッグ中の強調と領域内の移動では解かないこと、送信中は drop を受け付けないこと、受け付けたファイルの名前を並べて `onSelect` へ渡すこと、`accept` に合わない形式と `maxSize` を超える大きさを理由つきで `onReject` へ渡すこと、拡張子・総称・完全一致それぞれで `accept` を判定すること、`accept` の空の区切りと空白だけの指定の扱い、弾くものが無ければ `onReject` を呼ばないこと、選択の取り消し、呼び出し元の `onChange` も呼ぶこと、`pending` と `disabled` で操作できないこと、`progress` を渡したときだけ名前のある進捗を表示すること、a11y 自動検査を確認します。
+テストは `type="file"` の control として公開すること、領域全体が `input` の `label` であること、`id` を渡さなければ自前で採番すること、落としたファイルも同じ検証を通して `input` の `files` へ書き戻すこと、`multiple` でなければ先頭 1 件だけを受け付けること、ドラッグ中の強調と領域内の移動では解かないこと、送信中は drop を受け付けないこと、受け付けたファイルの名前を並べて `onSelect` へ渡すこと、`accept` に合わない形式と `maxSize` を超える大きさを理由つきで `onReject` へ渡すこと、拡張子・総称・完全一致それぞれで `accept` を判定すること、`accept` の空の区切りと空白だけの指定の扱い、弾くものが無ければ `onReject` を呼ばないこと、ファイルを持たない change の扱い、呼び出し元の `onChange` も呼ぶこと、`pending` と `disabled` で操作できないこと、`progress` を渡したときだけ名前のある進捗を表示すること、a11y 自動検査を確認します。

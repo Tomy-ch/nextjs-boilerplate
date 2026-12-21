@@ -6,9 +6,12 @@ export type PortalLang = "EN" | "JA";
 /**
  * section に実際に適用する言語を決める。
  *
- * JA を選んでいても JA の項目が 1 件も無い section は EN へ落とす。section 単位で
- * 決めた言語を配下の subgroup へ共有させることで、同じ section の中で subgroup ごとに
- * 言語が混ざる状態を防ぐ。
+ * @remarks
+ * section 単位で適用する理由は [README](../../README.md#filtering-by-display-language) を参照。
+ *
+ * @param items - section 直下の項目。
+ * @param lang - 利用者が選んだ表示言語。
+ * @returns `JA` が指定され、日本語の項目がある場合は `JA`。それ以外は `EN`。
  */
 export function effectiveLangFor(items: readonly PortalItem[], lang: PortalLang): PortalLang {
   if (lang !== "JA") {
@@ -18,7 +21,13 @@ export function effectiveLangFor(items: readonly PortalItem[], lang: PortalLang)
   return items.some((item) => item.lang === "ja") ? "JA" : "EN";
 }
 
-/** 決定済みの言語で項目を絞る。`all` の項目は言語によらず先頭に残る。 */
+/**
+ * 決定済みの表示言語で項目を絞る。
+ *
+ * @param items - 絞り込む項目。
+ * @param effectiveLang - section に適用する表示言語。
+ * @returns 全言語共通の項目を先頭に置き、指定言語の項目を続けた配列。
+ */
 export function filterItemsByLang(
   items: readonly PortalItem[],
   effectiveLang: PortalLang,
@@ -29,6 +38,13 @@ export function filterItemsByLang(
   return [...always, ...items.filter((item) => item.lang === target)];
 }
 
+/**
+ * section と配下の subgroup に同じ表示言語を適用する。
+ *
+ * @param section - 絞り込む section。
+ * @param lang - 利用者が選んだ表示言語。
+ * @returns 項目を絞り込み、空の subgroup を除いた section。
+ */
 function filterSection(section: PortalSection, lang: PortalLang): PortalSection {
   const sectionLang = effectiveLangFor(section.items, lang);
   const subgroups = section.subgroups
@@ -50,8 +66,12 @@ function filterSection(section: PortalSection, lang: PortalLang): PortalSection 
 /**
  * 表示言語で group / section / subgroup を絞り込み、空になったものを落とす。
  *
- * section は items と subgroups のどちらかに中身が残っていれば保持する。items を持たず
- * subgroups だけで構成される section を落とさないため。
+ * @remarks
+ * 絞り込み後に残る section の条件は [README](../../README.md#filtering-by-display-language) を参照。
+ *
+ * @param groups - 絞り込む group の一覧。
+ * @param lang - 利用者が選んだ表示言語。
+ * @returns 項目または subgroup が残る section と、それを含む group の一覧。
  */
 export function applyLangFilter(groups: readonly PortalGroup[], lang: PortalLang): PortalGroup[] {
   return groups

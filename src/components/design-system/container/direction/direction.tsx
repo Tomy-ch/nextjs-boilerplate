@@ -10,9 +10,17 @@ export type DirectionProviderProps = Omit<
   ComponentProps<typeof DirectionPrimitive.DirectionProvider>,
   "dir"
 > & {
-  /** 配下の component が読む文字送りの向き。 */
+  /**
+   * 配下の component が読む文字送りの向き。
+   *
+   * @defaultValue `ltr`
+   */
   dir?: DirectionValue;
-  /** `dir` の別名。指定された場合はこちらが優先される。 */
+  /**
+   * `dir` の別名。指定された場合はこちらが優先される。
+   *
+   * @defaultValue `ltr`
+   */
   direction?: DirectionValue;
 };
 
@@ -24,18 +32,14 @@ export type DirectionProviderProps = Omit<
  * `SliderClient` など）が、この Provider から向きを読む。Provider が無い場合、それらは `ltr` として
  * 振る舞う。
  *
- * このリポジトリは既定を `ltr` に固定し、**利用者が向きを切り替える機能は持たない**。`rtl` は
- * Provider を差し替えた場合に配下がどう変わるかを示すための値である。
+ * 利用者が向きを切り替える機能は持たない。`rtl` は Provider を差し替えた場合に配下がどう変わるかを
+ * 示すための値である。
  *
- * React context を配るため hydration が必要で、Server Component からは直接 render できない。
- * 内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` と
- * して渡す。
+ * React context を配るため hydration が必要な client island である。内容自体に client runtime が
+ * 要らない場合は、Server Component で組み立てた要素を `children` として渡す。
  *
  * `dir` は DOM 属性ではないため、文字の折り返しや `text-align` のような CSS の挙動は変わらない。
  * それらを変える必要がある場合は、呼び出し元が `html` 要素の `dir` 属性を併せて設定する。
- *
- * @param props - Radix `Direction.DirectionProvider` の props。`dir` と別名の `direction` は
- *   いずれも省略でき、省略時は `ltr` になる。
  *
  * @see Storybook `Container/Direction`
  */

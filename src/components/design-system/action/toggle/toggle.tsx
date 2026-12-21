@@ -50,7 +50,7 @@ export type ToggleProps = ComponentProps<"button"> &
  *
  * `aria-pressed` を持つ button として公開される。同じ二値でも、form の値として送るものは
  * `CheckboxNative`、設定の入り切りは `SwitchNative` / `SwitchClient` を使う。この component は
- * 「今その表示が適用されているか」を示す**操作ボタン**であり、送信値を持たない。
+ * 「今その表示が適用されているか」を示す**操作ボタン**であり、送信する値は呼び出し元が決める。
  *
  * 既定の `type` は `"button"` である。URL に載せて切り替える場合は、呼び出し元が `type="submit"`
  * と `name` / `value` を与えて native form へ載せるか、`Link` で置き換える。
@@ -59,7 +59,6 @@ export type ToggleProps = ComponentProps<"button"> &
  * 伝えるため、名前を「〜を有効にする」「〜を無効にする」と状態で切り替えない。名前は変えずに
  * 状態だけを変える。
  *
- * @param props - native `button` 属性と、押下状態および見た目の指定。
  * @see Storybook `Action/Toggle`
  */
 export function Toggle({

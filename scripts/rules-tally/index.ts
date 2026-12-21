@@ -18,7 +18,6 @@ const RULES = resolve(ROOT, "docs/rules.md");
 const tally = collectRuleTally(readFileSync(RULES, "utf8"));
 
 try {
-  // 書き出す前に貼り付け先を両方確かめ、欠けがあれば何も書かずに落とす。
   const missing = missingTargets(TALLY_TARGETS, (path) => existsSync(resolve(ROOT, path)));
 
   if (missing.length > 0) throw new Error(`${missing.join(" / ")} がありません`);

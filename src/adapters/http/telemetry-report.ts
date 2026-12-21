@@ -31,7 +31,7 @@ export const MAX_ERROR_NAME_LENGTH = 100;
 /** 例外の文言に許す長さ。 */
 export const MAX_ERROR_MESSAGE_LENGTH = 300;
 
-/** 例外の stack に許す長さ。上位のフレームだけで発生源は辿れる。 */
+/** 中継へ送る例外の stack に許す長さ。 */
 export const MAX_ERROR_STACK_LENGTH = 2000;
 
 /**

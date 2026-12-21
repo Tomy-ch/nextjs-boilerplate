@@ -33,10 +33,8 @@ export type FormValidationSummaryProps = {
  * 送信結果そのものの要約（成功・失敗・request ID）は `FormFeedback` が担う。この部品は
  * 検証エラーだけを扱い、成功時は描画しない。
  *
- * `Alert` を通すため `role="alert"` を持つ。submit 後にこの要約が現れると支援技術へ読み上げられる。
- * **focus の移動は持たない。** Server Component で描画されるため、`id` を受け取って呼び出し元
- * （client 境界）が移す。要約自体は `tabIndex` を持たないので、focus させたい場合は呼び出し元が
- * 付与する。
+ * 送信後の要約は `Alert` の `role="alert"` で伝える。必要なフォーカス移動は呼び出し元が担う
+ * （`README.md` を参照）。
  *
  * 検証規則、エラーの分類、文言への変換は持たない。feature が利用者に意味の通る文言へ変換して渡す。
  *
@@ -47,8 +45,6 @@ export type FormValidationSummaryProps = {
  *   id="form-errors"
  * />
  * ```
- *
- * @param props - 表示する検証エラーと、要約の見出し。
  *
  * @see Storybook `Feedback/FormValidationSummary`
  */

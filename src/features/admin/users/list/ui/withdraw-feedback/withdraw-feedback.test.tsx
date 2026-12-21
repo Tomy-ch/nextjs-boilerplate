@@ -24,7 +24,7 @@ describe("WithdrawFeedback", () => {
   it("成立の報せに、後始末が同時には終わらないことを添える", () => {
     render(<WithdrawFeedback state={succeededActionState({ name: "山田 太郎" })} />);
 
-    expect(screen.getByText(/後から順に進みます/)).toBeInTheDocument();
+    expect(screen.getByText(/関連データの処理や一覧への反映には時間がかかる/)).toBeInTheDocument();
   });
 
   it("拒まれたら、その理由をそのまま出す", () => {

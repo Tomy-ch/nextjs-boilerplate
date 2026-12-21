@@ -43,10 +43,10 @@ export const PARITY_EXCEPTIONS: readonly ParityException[] = [
 /**
  * Claude と Codex の定義名を照合し、片側だけの定義と陳腐化した例外を返す。
  *
- * @param kind 照合する定義の種類。
- * @param claudeNames Claude 側の定義名。
- * @param codexNames Codex 側の定義名。
- * @param exceptions 片側だけに置く定義の宣言。
+ * @param kind - 照合する定義の種類。
+ * @param claudeNames - Claude 側の定義名。
+ * @param codexNames - Codex 側の定義名。
+ * @param exceptions - 片側だけに置く定義の宣言。
  * @returns 対応関係と例外宣言の違反。
  */
 export function checkParity(
@@ -103,9 +103,9 @@ export function checkParity(
 /**
  * スキルディレクトリごとの入口ファイルの欠落を返す。
  *
- * @param side 検査するエージェント側。
- * @param names スキルディレクトリ名。
- * @param exists 入口ファイルの存在判定。
+ * @param side - 検査するエージェント側。
+ * @param names - スキルディレクトリ名。
+ * @param exists - 入口ファイルの存在判定。
  * @returns 入口ファイルがないスキル。
  */
 export function checkSkillEntryPoints(

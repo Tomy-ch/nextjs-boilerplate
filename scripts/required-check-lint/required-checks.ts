@@ -54,7 +54,10 @@ const REQUIRED_ACTIVITY_TYPES = ["opened", "synchronize"] as const;
  * 必須チェックの規則が無い・空である場合は例外にします。0 件を「違反なし」として返すと、
  * 宣言を読み違えた状態が合格として通り、この検査が守っている不変条件が黙って消えます。
  *
- * @throws 宣言が JSON として読めない、必須チェックの規則が無い、または 0 件のとき
+ * @param source - ruleset の宣言（JSON）
+ * @returns 必須 context 名の並び
+ * @throws 宣言が JSON として読めない、`rules` が配列でない、必須チェックの規則が無い・0 件である、
+ *   または context が文字列でないとき
  */
 export function readRequiredContexts(source: string): string[] {
   let parsed: unknown;
@@ -94,6 +97,9 @@ export function readRequiredContexts(source: string): string[] {
 /**
  * workflow 定義から context 名と `pull_request` の報告条件を読む。
  *
+ * @param file - リポジトリルート相対のパス
+ * @param source - workflow 定義の中身
+ * @returns job ごとの context と、`pull_request` の宣言
  * @throws YAML として読めない、マッピングでない、または `jobs:` が読めないとき
  */
 export function readWorkflowContexts(file: string, source: string): WorkflowContexts {
@@ -118,7 +124,12 @@ export function readWorkflowContexts(file: string, source: string): WorkflowCont
   return { file, jobs, pullRequest: readPullRequestTrigger(resolved.on) };
 }
 
-/** `on:` の値から `pull_request` の宣言を取り出す。3 つの記法（文字列・配列・マッピング）を受ける。 */
+/**
+ * `on:` の値から `pull_request` の宣言を取り出す。3 つの記法（文字列・配列・マッピング）を受ける。
+ *
+ * @param on - 解決済みの `on:` の値
+ * @returns 報告を絞るフィルタと活動種別。`pull_request` で走らなければ null
+ */
 function readPullRequestTrigger(on: unknown): PullRequestTrigger | null {
   const empty: PullRequestTrigger = { filters: [], types: null };
 
@@ -142,6 +153,7 @@ function readPullRequestTrigger(on: unknown): PullRequestTrigger | null {
  *
  * @param required - ruleset が必須に登録している context 名
  * @param workflows - リポジトリの全 workflow から読んだ context と報告条件
+ * @returns 違反の文。無ければ空
  */
 export function findViolations(
   required: readonly string[],
@@ -182,7 +194,14 @@ export function findViolations(
   return violations;
 }
 
-/** 名前が実行時に枝分かれする job を違反として挙げる。 */
+/**
+ * 名前が実行時に枝分かれする job を違反として挙げる。
+ *
+ * @param context - 必須 context 名
+ * @param workflow - その名前を宣言する workflow
+ * @param job - その名前を宣言する job
+ * @returns 違反の文。無ければ空
+ */
 function findJobViolations(context: string, workflow: WorkflowContexts, job: JobContext): string[] {
   const violations: string[] = [];
   if (job.matrix) {
@@ -198,7 +217,13 @@ function findJobViolations(context: string, workflow: WorkflowContexts, job: Job
   return violations;
 }
 
-/** すべての PR で報告されるトリガになっているかを見る。 */
+/**
+ * すべての PR で報告されるトリガになっているかを見る。
+ *
+ * @param context - 必須 context 名
+ * @param workflow - その名前を宣言する workflow
+ * @returns 違反の文。無ければ空
+ */
 function findTriggerViolations(context: string, workflow: WorkflowContexts): string[] {
   const trigger = workflow.pullRequest;
   if (trigger === null) {

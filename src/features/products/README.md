@@ -63,7 +63,7 @@ sits directly here without a screen directory in between, under the same rule.
 | `list/page-content.tsx` | Interprets the fetch conditions and assembles the screen. Fetches only what does not change with the conditions |
 | `list/results.tsx` | Fetches the list and the count matching the conditions. The loading UI boundary is placed here |
 | `facade/list-url/` | The list URL contract (path, filter keys, URL construction). Other features use it too |
-| `list/query.ts` | Normalizes raw `searchParams`, plus the count and option types |
+| `list/query.ts` | Normalizes raw `searchParams`, plus the option type |
 | `list/page-size.ts` | How many items to load at once. Kept apart from condition interpretation so that zod is not brought into the client |
 | `list/price-range.ts` | The price scale, and the mapping to and from the URL's lower and upper bounds |
 | `list/stock-availability.ts` | Stock presence, and the mapping to and from the URL's stock-quantity condition |

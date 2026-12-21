@@ -41,6 +41,9 @@ export const LISTING_HEADER = [
  * @remarks
  * カテゴリ見出しは空行と見出しの 2 行、説明コメント付きの `.PHONY` はターゲットごとの 1 行。
  * どちらでもなければ空。
+ *
+ * @param line - `.mk` の 1 行
+ * @returns 一覧へ出す行
  */
 function listingLinesIn(line: string): string[] {
   const category = CATEGORY_PATTERN.exec(line);
@@ -56,6 +59,12 @@ function listingLinesIn(line: string): string[] {
     .map((target) => `🛠  ${target.padEnd(TARGET_COLUMN_WIDTH)} ${comment}`);
 }
 
+/**
+ * `.mk` の並びから、ターゲットの一覧と説明を持たない `.PHONY` 行を組み立てる。
+ *
+ * @param sources - 走査した `.mk`。渡された順に一覧へ並ぶ
+ * @returns 一覧の行と、説明コメントを持たない `.PHONY` 行
+ */
 export function buildTargetListing(sources: readonly MakefileSource[]): TargetListing {
   const lines = [...LISTING_HEADER];
   const undocumented: string[] = [];

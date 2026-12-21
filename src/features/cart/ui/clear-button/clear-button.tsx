@@ -84,15 +84,10 @@ function ClearDialogBody() {
  * カートの明細をすべて取り除く操作。
  *
  * @remarks
- * 確認を挟みます。1 行の削除と違って戻すには入れ直す商品を思い出す必要があり、押し間違いの
- * 代償が行数に比例するためです。
- *
- * 確認は `AlertDialogAction` ではなく form の submit で行います。`AlertDialogAction` は押した
- * 時点で dialog を閉じるため、送信中の表示も失敗の文言も利用者の見ていない場所に出ます。
- * 同じ理由で、失敗の文言も dialog の内側に置きます —— 開いているあいだ、外側は overlay の
- * 背後にあるうえ `aria-hidden` が付き、**支援技術からも届きません**。
- *
- * カートそのものは残ります。空のカートは正当な状態で、利用者の同一性も切れません。
+ * 確認は `AlertDialogAction` ではなく form の submit で行います（約束は
+ * [spec](../../../../../docs/spec/route/shop/cart/page.screen.md#how-operations-look)）。失敗の文言も
+ * dialog の内側に置きます —— 開いているあいだ外側は overlay の背後で `aria-hidden` となり、
+ * **支援技術からも届きません**。
  *
  * @see Storybook `Features/Cart/ClearButton`
  */

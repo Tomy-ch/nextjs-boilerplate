@@ -205,7 +205,7 @@ describe("judge", () => {
 
     expect(verdict?.over.lcpMs).toBe(1000);
     expect(verdict?.over.tbtMs).toBe(300);
-    // 実装も期待値も同じ引き算をするので、丸め誤差まで一致する。0.2 そのものではない。
+    // 小数の引き算で生じる誤差は許容する。
     expect(verdict?.over.clsScore).toBeCloseTo(0.2, 10);
   });
 

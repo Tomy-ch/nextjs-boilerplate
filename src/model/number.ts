@@ -50,9 +50,9 @@ function isDecimal(value: string): value is `${number}` {
  * decimal 文字列を、数へ直さずに `Intl.NumberFormat` へ渡せる形として受け取る。
  *
  * @remarks
- * 数へ直さないのは、double へ戻した時点で桁を失うためです（`docs/rules.md`「Display and
- * Formatting」）。形は契約の pattern と同じで、値は境界の zod が先に確かめています。ここで
- * 同じ形を見るのは型を絞るためで、外れた値は別の表記へ倒さず失敗として投げます。
+ * 数へ直さない理由は `docs/rules.md#formatting` です。形は契約の pattern と同じで、値は境界の zod が
+ * 先に確かめています。ここで同じ形を見るのは型を絞るためで、外れた値は別の表記へ倒さず失敗として
+ * 投げます。
  *
  * @param value - 契約が返した decimal 文字列
  * @returns `Intl.NumberFormat#format` が受け取れる十進表記
@@ -72,12 +72,13 @@ const rateFormatters = new Map<string, Intl.NumberFormat>();
  * 掛ける率（`"0.10"` が 10%）を、locale に沿った百分率の表記にする。
  *
  * @remarks
- * 小数桁は丸めません。率は契約が決めた値そのもので、`"0.125"` を `13%` と見せると、画面が
- * 別の率を言っていることになります。
+ * 百分率の小数部を最大 20 桁まで表示します。整数に丸めると、`"0.125"` を `13%` と表示するなど、
+ * 契約が返した値と違う率に見えるためです。
  *
  * @param rate - 掛ける率の decimal 文字列
  * @param locale - 用いる locale。省略時は {@link DEFAULT_LOCALE}
  * @returns 百分率の表記
+ * @throws {RangeError} rate が十進表記でないとき
  */
 export function formatRate(rate: string, locale: string = DEFAULT_LOCALE): string {
   let formatter = rateFormatters.get(locale);

@@ -173,7 +173,7 @@ describe("Menubar", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
-  it("disabled な項目は操作できない", () => {
+  it("無効な項目に aria-disabled を付ける", () => {
     render(<EditorMenubarFixture defaultValue="file" />);
 
     expect(screen.getByRole("menuitem", { name: "取り込む" })).toHaveAttribute(
@@ -211,7 +211,7 @@ describe("Menubar", () => {
     );
   });
 
-  it("checkbox 項目と radio 項目が選択状態を読み上げ可能にする", () => {
+  it("checkbox 項目と radio 項目が選択状態を公開する", () => {
     render(
       <Menubar aria-label="表示設定" defaultValue="view">
         <MenubarMenu value="view">
@@ -285,7 +285,7 @@ describe("Menubar", () => {
     expect(screen.getByRole("menuitem", { name: "閲覧のみ" })).toBeInTheDocument();
   });
 
-  it("開いた状態で WCAG AA 相当の a11y 自動検査に違反しない", async () => {
+  it("開いた状態で有効にした axe の規則に違反しない", async () => {
     const { baseElement } = render(<EditorMenubarFixture defaultValue="file" />);
 
     const result = await axe(baseElement, {
@@ -403,7 +403,7 @@ describe("MenubarShortcut", () => {
 });
 
 describe("MenubarCheckboxItem", () => {
-  it("選択状態を menuitemcheckbox として読み上げ可能にする", () => {
+  it("menuitemcheckbox が選択状態を公開する", () => {
     render(<SelectionMenubarFixture />);
 
     expect(screen.getByRole("menuitemcheckbox", { name: "行番号" })).toBeChecked();

@@ -55,7 +55,7 @@ describe("ToastItem", () => {
     expect(onDismiss).toHaveBeenCalledWith("1");
   });
 
-  it("destructive な通知は alert として即時に伝える", () => {
+  it("destructive な通知の見出しを alert に出す", () => {
     renderItem({ ...TOAST, variant: TOAST_VARIANT.DESTRUCTIVE });
 
     expect(screen.getByRole("alert")).toHaveTextContent("保存しました");

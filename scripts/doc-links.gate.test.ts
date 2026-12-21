@@ -13,8 +13,7 @@ import { collectMarkdownFiles } from "./lib/markdown-files";
  * `scripts/` へ置くのは、これがアプリの振る舞いではなく開発機構の検査だから
  * （`one-to-one.gate.test.ts` と同形）。
  *
- * `pnpm lint:md` は Markdown の体裁だけを見てリンク先の実在は見ないため、この検査はそちらでは
- * 代替できない。
+ * リンク先の実在と見出しの解決は、このゲートが検査する。
  *
  * 見る先は 2 系統ある。Markdown は本文（コードフェンスとコードスパンを除く）、ソースはコメント行。
  */
@@ -60,8 +59,8 @@ function brokenIn(files: readonly string[]) {
   );
 }
 
-// リポジトリ全体を走査するため、既定の 5 秒では足りない。全量を並列で回すと取り合いでさらに伸び、
-// 走査の遅さがそのまま赤になる（`docs/testing-conventions.md#gates-that-scan-the-whole-repository`）。
+// リポジトリ全体を走査するため、既定の 5 秒では足りない
+// （`docs/testing-conventions.md#gates-that-scan-the-whole-repository`）。
 const TIMEOUT_MS = 300_000;
 
 /**

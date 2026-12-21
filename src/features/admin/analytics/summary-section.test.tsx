@@ -67,7 +67,7 @@ describe("AnalyticsSummarySection", () => {
     );
   });
 
-  it("最初から画面にある文言なので読み上げの役を持たせない", async () => {
+  it("日付の入力案内には alert のロールを付けない", async () => {
     render(await AnalyticsSummarySection({ request: { status: "incomplete" } }));
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();

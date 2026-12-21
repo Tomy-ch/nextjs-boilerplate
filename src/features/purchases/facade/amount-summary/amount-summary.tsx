@@ -19,20 +19,15 @@ export type PurchaseAmountSummaryProps = {
  * 請求額の内訳。
  *
  * @remarks
- * **確定した金額です。** 小計・値引き・税・送料・合計はいずれもバックエンドが決めた値で、画面は
- * 足し直しません。
+ * 金額はバックエンドが決めた確定値で足し直さない。参考換算額は合計にだけ添える
+ * （[機能要件](<../../../../../docs/spec/route/shop/purchases/[code]/page.function.md#amounts>) /
+ * [画面要件](<../../../../../docs/spec/route/shop/purchases/[code]/page.screen.md#how-amounts-look>)）。
  *
- * 値引きの行は値引きが立っているときだけ出し、差し引く額として負の符号で示します。値引きの中身を
- * 添えるかは画面が決めるため、`discountDetail` で受け取ります。
- *
- * 参考換算額を添えるのは合計にだけです。内訳のそれぞれに添えると、どれが請求された金額なのかが
- * 読み取れなくなります。切り替えの振る舞いは
+ * 値引きの行は値引きが立っているときだけ負の符号で出し、中身は `discountDetail` で受ける。
+ * 切り替えの振る舞いは
  * [`AmountWithReference`](../../../../components/design-system/display/amount-with-reference/README.md)
- * が持ちます。
+ * が持つ。
  *
- * 購入完了と購入詳細の両方がこれを出すため `facade` に置いています（README 参照）。
- *
- * @param props - 受け取る内容。個々の意味は {@link PurchaseAmountSummaryProps} の各メンバーが持つ。
  * @see Storybook `Features/Purchases/AmountSummary`
  */
 export function PurchaseAmountSummary({

@@ -7,6 +7,9 @@
  *
  * **改行と制御文字は空白へ均します。** 文言には外から来た応答や URL が混ざり得るので、そのまま
  * 流すと**記録に偽の 1 行を足せます** —— 読む側にも解析する側にも、本物と見分けが付きません。
+ *
+ * @param error - 投げられた値
+ * @returns 改行と制御文字を空白へ均した 1 行の文言
  */
 export function errorMessage(error: unknown): string {
   const text = error instanceof Error && error.message ? error.message : String(error);

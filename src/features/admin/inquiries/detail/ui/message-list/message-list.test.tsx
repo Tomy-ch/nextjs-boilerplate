@@ -50,7 +50,7 @@ describe("AdminInquiryMessageList", () => {
     }
   });
 
-  it("送信中の回答を末尾に置く", () => {
+  it("保留中の回答に本文と送信中の表示を出す", () => {
     render(
       <AdminInquiryMessageList
         days={DAYS}

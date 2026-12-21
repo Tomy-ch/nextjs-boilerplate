@@ -26,7 +26,7 @@ describe("MaintenanceView", () => {
     expect(screen.queryAllByRole("button")).toEqual([]);
   });
 
-  it("当たらない終了予定を出さない", () => {
+  it("終了時刻を示さず、予定を公表していない旨を伝える", () => {
     render(<MaintenanceView />);
 
     expect(screen.getByText(/終了の予定はお知らせしていません/)).toBeVisible();

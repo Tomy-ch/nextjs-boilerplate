@@ -6,26 +6,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ScrollDirection } from "./use-scroll-direction";
 
-/** 縦の位置を jsdom へ置く。`scrollY` は読み取り専用のため差し替える。 */
+/** `scrollY` は読み取り専用のため差し替える。 */
 function scrollTo(y: number): void {
   Object.defineProperty(window, "scrollY", { value: y, writable: true, configurable: true });
   window.dispatchEvent(new Event("scroll"));
 }
 
-/** いま検証している読み込み。読み込み直すたびに差し替える。 */
 let subject: () => ScrollDirection;
 
-/** 向きを表示するだけの部品。 */
 function Probe() {
   return <p>{subject()}</p>;
 }
 
-/**
- * hook を読み込み直し、{@link Probe} の呼ぶ先を差し替える。
- *
- * @remarks
- * 購読も直近の向きも module が 1 つだけ持つため、読み込みを跨ぐと前のテストの向きが残ります。
- */
+/** 前のテストの向きを引き継がないよう、README.md の手順でモジュールを読み込み直す。 */
 async function loadSubject(): Promise<void> {
   vi.resetModules();
   ({ useScrollDirection: subject } = await import("./use-scroll-direction"));

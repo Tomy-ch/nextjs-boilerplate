@@ -51,7 +51,7 @@ describe("RegistrationConfirmSection", () => {
     ]);
   });
 
-  it("入力欄を持たない", () => {
+  it("テキスト入力欄を出さない", () => {
     render(<Probe profile={PROFILE} />);
 
     expect(screen.queryAllByRole("textbox")).toHaveLength(0);

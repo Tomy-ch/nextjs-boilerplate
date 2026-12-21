@@ -42,7 +42,6 @@ export type PurchaseTransitionsProps = {
  * [画面要件](../../../../../../docs/spec/route/shop/purchases/[code]/page.screen.md)
  * "What Can Be Done with This Purchase"。
  *
- * @param props - 受け取る内容。個々の意味は {@link PurchaseTransitionsProps} の各メンバーが持つ。
  * @see Storybook `Features/Purchases/Detail/Transitions`
  */
 export function PurchaseTransitions({ purchase }: PurchaseTransitionsProps) {

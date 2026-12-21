@@ -11,8 +11,6 @@ import { ADMIN_DASHBOARD_PATH } from "@/features/admin/paths";
  * @remarks
  * `/admin` の直下へ置きます。ここが無いと配下の `notFound()` が root の not-found まで抜け、
  * 脇の導線もパンくずも失われた素の画面になります。
- *
- * 表示だけを持ちます。文言は分類ごとに `errors` が持つため、ここで組み立てません。
  */
 export default function AdminNotFound() {
   return (

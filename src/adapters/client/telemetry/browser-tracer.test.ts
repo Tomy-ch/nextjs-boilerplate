@@ -161,13 +161,13 @@ describe("startBrowserTracing", () => {
     expect(mocks.register).toHaveBeenCalled();
   });
 
-  it("1 回に送る span の数を、中継の上限に収まる数で切る", async () => {
+  it("一度に出力する上限を 32 span に設定する", async () => {
     (await load()).startBrowserTracing(TRACEPARENT);
 
     expect(mocks.processor.mock.calls[0]?.[1]).toEqual({ maxExportBatchSize: 32 });
   });
 
-  it("ブラウザが出す要求をすべて包む", async () => {
+  it("FetchInstrumentation を有効にする", async () => {
     (await load()).startBrowserTracing(TRACEPARENT);
 
     expect(mocks.enableInstrumentation).toHaveBeenCalled();
@@ -223,7 +223,7 @@ describe("startBrowserTracing", () => {
     expect(done).toHaveBeenCalledWith({ code: 0 });
   });
 
-  it("画面が隠れたときに溜めた span を送り切る", async () => {
+  it("画面が隠れたときに forceFlush を呼ぶ", async () => {
     (await load()).startBrowserTracing(TRACEPARENT);
     Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
     document.dispatchEvent(new Event("visibilitychange"));

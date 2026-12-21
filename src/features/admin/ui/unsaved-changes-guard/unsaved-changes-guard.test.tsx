@@ -34,7 +34,7 @@ function Declaring({ hasUnsavedChanges }: { hasUnsavedChanges: boolean }) {
 }
 
 describe("UnsavedChangesGuard", () => {
-  it("申告が無ければ、離れる操作を止めない", () => {
+  it("未保存の申告が無いときは両方のガードを無効にする", () => {
     render(
       <UnsavedChangesGuard>
         <Declaring hasUnsavedChanges={false} />
@@ -66,7 +66,7 @@ describe("UnsavedChangesGuard", () => {
     expect(screen.getByText("画面")).toBeInTheDocument();
   });
 
-  it("a11y 自動検査に違反しない。包んだだけで支援技術への見え方を変えない", async () => {
+  it("a11y 自動検査に違反しない", async () => {
     const { container } = render(
       <UnsavedChangesGuard>
         <Declaring hasUnsavedChanges={false} />

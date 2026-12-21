@@ -7,7 +7,7 @@ import { streamCursorSchema } from "./cursor";
  *
  * @remarks
  * **本文（`payload`）の形はここで決めません。** 封筒は feature に依らず同じで、中身の形は
- * event の種別ごとに呼び出し側が宣言します（{@link openStream} の `schema`）。ここが確かめるのは
+ * event の種別ごとに呼び出し側が宣言します（`openStream`（`subscription.ts`）の `schema`）。ここが確かめるのは
  * 「封筒として読めるか」までです。
  */
 const streamEnvelopeSchema = z.object({

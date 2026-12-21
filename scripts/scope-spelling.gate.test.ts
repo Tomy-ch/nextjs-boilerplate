@@ -15,9 +15,8 @@ import {
  * 判定の中身は `lib/scope-spelling.ts` が持ち、ここはツリーの走査だけを担う
  * （`server-only.gate.test.ts` と同形）。
  *
- * **綴りが崩れても何も赤くならない。** 型検査も lint も通り、`use cache` の下から user-scoped な
- * 口を引く検査だけが静かに何も言わなくなる。壊れたことが誰の目にも見えないので、走査した件数
- * そのものをここで主張する。
+ * `use cache` から user-scoped な口を引く検査は、その口の分類を読み取れることが前提です。
+ * このゲートで分類の書き方を検査し、走査範囲に取得の口が含まれることも確かめます。
  */
 
 const REPOSITORY_ROOT = resolve(import.meta.dirname, "..");
@@ -43,8 +42,7 @@ function collect(directory: string, into: ScopeDeclaringModule[]): ScopeDeclarin
   return into;
 }
 
-// 木を歩くので既定の 5 秒では足りない。全量を並列で回すと取り合いでさらに伸び、走査の遅さが
-// そのまま赤になる（`docs/testing-conventions.md#gates-that-scan-the-whole-repository`）。
+// 木全体を走査するため、既定の 5 秒では足りない（docs/testing-conventions.md#gates-that-scan-the-whole-repository）。
 const TIMEOUT_MS = 300_000;
 
 describe("取得の口の分類の綴り", () => {

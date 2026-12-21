@@ -47,8 +47,7 @@ const FAILURE_TITLE = "送信できませんでした";
  * 投稿の契約が競合（409）を何に充てているか。
  *
  * @remarks
- * 投稿は追記だけで、最初の投稿が並行しても両方が成立するため、状態が衝突する余地がありません。
- * 残る競合は同じ鍵の投稿がまだ処理中であることだけです。
+ * 同じ鍵の投稿が処理中であることだけ（[機能要件](../../../../../../docs/spec/route/shop/mypage/inquiry/page.function.md)）。
  */
 const POST_CONFLICT = "in-progress" satisfies ConflictMeaning;
 
@@ -62,18 +61,8 @@ export type InquiryConversationProps = {
  * やり取りの表示と送信。
  *
  * @remarks
- * **正本は props で届き、その続きだけをここが持ちます。** 購読が運ぶのは「まだ取り直していない
- * 追記分」であって、取得した一覧の写しではありません。画面を離れれば次の取得が最新を返すため、
- * ここが持つものが消えても正しさは壊れません。
- *
- * **取り直しの合図は購読から来ます。** 窓を越えて遅れた event を見つけた購読は、届いた位置へ
- * 挿し込む代わりに正本の取り直しを求めます。取り直した応答が持つ新しい開始位置で購読を再開
- * するまで、購読は張り直しません。
- *
- * まだ 1 通も無い利用者では購読を始めません。問い合わせが作られるのは最初の送信のときで、
- * それまで購読する対象が存在しないためです。
- *
- * @param props - 取得した正本と、購読の開始位置。
+ * **正本は props で届き、続きだけをここが持ちます。** 購読の対象が無い（問い合わせ未作成の）間は
+ * 購読を始めません。方針は同 feature の [README](../../../README.md) の Operations。
  */
 export function InquiryConversation({ history }: InquiryConversationProps) {
   const router = useRouter();

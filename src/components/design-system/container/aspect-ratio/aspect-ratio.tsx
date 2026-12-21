@@ -23,8 +23,6 @@ export type AspectRatioProps = ComponentProps<"div"> & {
  * `MEDIA_IMAGE_ASPECT_RATIO_CLASS` を直接 class として当てる方が軽い。この部品を使うのは、
  * 任意の比率を数値で指定する場合である。
  *
- * @param props - native `div` 属性。`className` で余白や背景を追加できる。
- *
  * @see Storybook `Container/AspectRatio`
  */
 export function AspectRatio({ className, ratio = 1, style, ...props }: AspectRatioProps) {

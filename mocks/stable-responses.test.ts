@@ -58,16 +58,8 @@ describe("seedFor", () => {
   });
 });
 
-/** 契約から生成した口の名前。ハンドラと応答が名前で対応する。 */
 const ENDPOINTS = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta"] as const;
 
-/**
- * 口 1 つぶんの宣言（ハンドラ生成関数と応答生成関数の組）を組み立てる。
- *
- * @remarks
- * 生成物と同じ形にします —— ハンドラ生成関数は応答の差し替えを受け取り、渡されなければ自分で
- * 応答を組み立てます。
- */
 function respondingEndpoint(name: string, path: string): Record<string, unknown> {
   return {
     [`get${name}MockHandler`]: (
@@ -82,15 +74,7 @@ function respondingEndpoint(name: string, path: string): Record<string, unknown>
   };
 }
 
-/**
- * 契約から生成したモックの module を模した相手。
- *
- * @remarks
- * 生成物と同じ形だけを取り出しています —— 口ごとに `get<名前>MockHandler` と
- * `get<名前>ResponseMock` を並べ、resolver は `async` で、応答の差し替えを受け取ります
- * （`api/endpoints.msw.ts`）。生成物そのものへ依存しないのは、契約が変わるたびにこの検査が
- * 動く必要はないためです。生成物との対応は隣の検査が見ます。
- */
+/** 生成モジュールの公開形式を模した fixture。契約を差し替えても組み立て処理を検査できるようにする。 */
 const generated: Record<string, unknown> = {
   ...Object.fromEntries(
     ENDPOINTS.flatMap((name) => [
@@ -109,7 +93,6 @@ const generated: Record<string, unknown> = {
       [`get${name}ResponseMock`, randomBody],
     ]),
   ),
-  // 本文を受け取る口。URL が同じでも本文が違えば別の資源になる。
   getWriteMockHandler: (
     override?: (info: { request: Request }) => Promise<unknown>,
   ): RequestHandler =>
@@ -119,24 +102,14 @@ const generated: Record<string, unknown> = {
       ),
     ),
   getWriteResponseMock: randomBody,
-  // 応答本文を持たない口（204 を返すもの）。差し替える相手が無い。
   getSilentMockHandler: (): RequestHandler =>
     http.get("https://mock.test/silent", () => new HttpResponse(null, { status: 204 })),
-  // パラメータ区間を持つ口と、それにも一致する具体的な口。生成関数の名前順では前者が先に来るため、
-  // 具体度で並べ替えなければ `/items/latest` への要求が `/items/:itemId` に食われる。
   ...respondingEndpoint("ItemById", "https://mock.test/items/:itemId"),
   ...respondingEndpoint("ItemLatest", "https://mock.test/items/latest"),
-  // 具体度が 3 段に分かれる口。名前順は Child → Item → Root で、具体度の順とはちょうど逆になる。
-  //
-  // **区間の数を数える実装と、区間の有無で 2 つに分ける実装を見分けるのがこの 3 つである。**
-  // 後者だと Item と Child が同じ組に入り、名前順のまま Child が先に残る。
-  //
-  // 生成物と同じくスキームを持たないパスにしてある。`/nested` はコロンを 1 つも含まないため、
-  // 数える側の「一致なし」もここで踏む。
+  // スキームなしのパスを使い、スキームのコロンがなくても区間を数えられることを確かめる。
   ...respondingEndpoint("NestedRoot", "/nested"),
   ...respondingEndpoint("NestedItem", "/nested/:id"),
   ...respondingEndpoint("NestedChild", "/nested/:id/:subId"),
-  // 名前順とパス順が食い違う組。名前は Mu → Nu、パスは `aaa-nu` → `zzz-mu` で逆になる。
   ...respondingEndpoint("Mu", "https://mock.test/zzz-mu"),
   ...respondingEndpoint("Nu", "https://mock.test/aaa-nu"),
 };
@@ -152,30 +125,21 @@ function randomBody(): Record<string, unknown> {
 
 const server = setupServer(...stableHandlers(generated));
 
-/** 参照を整合させる差し替えを渡したときだけ立ち上げる、別の口の一式。 */
 function patchedServer(patch: ReferencePatch) {
   return setupServer(...stableHandlers(generated, new Map([["getAlphaResponseMock", patch]])));
 }
 
-/** ハンドラが受け持つ口。並びと集合の比較に使う。 */
 function endpointOf(handler: HttpHandler): string {
   return `${String(handler.info.method)} ${String(handler.info.path)}`;
 }
 
-/** 組み立てた並びから、当たるパスだけを順序を保って取り出す。 */
 function pathsMatching(pattern: RegExp): string[] {
   return stableHandlers(generated)
     .map((handler) => String(handler.info.path))
     .filter((path) => pattern.test(path));
 }
 
-/**
- * 全ての口を一斉に叩き、応答を 1 本の文字列へ畳む。
- *
- * @remarks
- * 本文を持つ口も混ぜます。そちらは応答を組み立てる前に本文の読み取りを待つため、待たない口との
- * 間で実行が最も混ざりやすくなります。
- */
+// 本文を読む要求を混ぜ、応答を生成する前に待つ要求と待たない要求を並行させる。
 async function fetchAll(): Promise<string> {
   const bodies = await Promise.all([
     ...ENDPOINTS.map((name) =>
@@ -200,13 +164,7 @@ describe("stableHandlers", () => {
     server.close();
   });
 
-  /**
-   * 差し替えを渡した一式で 1 回叩く。
-   *
-   * @remarks
-   * ハンドラは組み立ての時点で差し替えを抱えるため、渡す相手ごとに一式を立て直します。立てている
-   * 間だけ既定の一式を畳むのは、同じ URL を 2 つの一式が受け持つと照合が先勝ちになるためです。
-   */
+  // 同じ URL を扱う既定の一式が差し替え用の要求を先に処理しないよう、一時的に閉じる。
   async function fetchPatched(patch: ReferencePatch): Promise<unknown> {
     server.close();
 
@@ -222,7 +180,6 @@ describe("stableHandlers", () => {
     }
   }
 
-  /** 本文を持つ口を 1 回叩く。 */
   async function write(body: unknown): Promise<string> {
     const response = await fetch("https://mock.test/write", {
       method: "POST",
@@ -347,9 +304,7 @@ describe("stableHandlers", () => {
   });
 
   it("module のキーが並ぶ順序によらず同じ並びを返す", () => {
-    // `import * as` が返す module のキーは仕様上ソート順で列挙されるが、bundler の変換を通すと
-    // 宣言順で見えることがある。並びが読み込み経路で変わると、同じ具体度の口どうしの照合順が
-    // 実行環境で変わる。
+    // 読み込み経路によるキー列挙順の違いは mocks/README.md を参照。
     const reversed = Object.fromEntries(Object.entries(generated).reverse());
 
     expect(stableHandlers(reversed).map(endpointOf)).toEqual(

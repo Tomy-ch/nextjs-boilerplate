@@ -23,6 +23,9 @@ export type ScopeDeclaringModule = {
  *
  * @remarks
  * 口を作らないモジュールは対象外。分類は口の性質なので、口が無ければ宣言する相手も居ない。
+ *
+ * @param modules - 調べるモジュール
+ * @returns 分類を綴りで宣言していないモジュール
  */
 export function findUnspelledScopes(
   modules: readonly ScopeDeclaringModule[],
@@ -32,7 +35,12 @@ export function findUnspelledScopes(
   );
 }
 
-/** 検出結果を、直せる形の文言へ整える。違反が無ければ空文字。 */
+/**
+ * 検出結果を、直せる形の文言へ整える。違反が無ければ空文字。
+ *
+ * @param modules - 検出したモジュール
+ * @returns 1 件 1 行の文言
+ */
 export function formatUnspelledScopes(modules: readonly ScopeDeclaringModule[]): string {
   return modules
     .map(

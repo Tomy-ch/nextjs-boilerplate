@@ -22,7 +22,7 @@ describe("InquiryMessageList", () => {
     }
   });
 
-  it("日付の区切りを、日が変わる位置に置く", () => {
+  it("会話が複数日にわたるときは両方の日付を表示する", () => {
     render(<InquiryMessageList days={DAYS} pending={[]} />);
 
     expect(screen.getByText("2026/09/01")).toBeVisible();
@@ -44,7 +44,7 @@ describe("InquiryMessageList", () => {
     expect(messages[1]).toHaveAttribute("data-align", "start");
   });
 
-  it("送信中の 1 通を末尾に置き、送信中であることを添える", () => {
+  it("送信中の 1 通に本文と送信中の表示を添える", () => {
     render(
       <InquiryMessageList
         days={DAYS}
@@ -108,7 +108,7 @@ describe("InquiryMessageList", () => {
     expect(screen.getByText(/1 行目/)).toHaveClass("whitespace-pre-wrap");
   });
 
-  it("何も無ければ何も描かない", () => {
+  it("確定済みと送信中がどちらも空なら表示する文言はない", () => {
     const { container } = render(<InquiryMessageList days={[]} pending={[]} />);
 
     expect(container.textContent).toBe("");

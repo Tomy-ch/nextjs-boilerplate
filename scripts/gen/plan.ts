@@ -73,7 +73,12 @@ export type GenerationInput =
       readonly name: string;
     };
 
-/** 引数が生成できる種類かを判定する。 */
+/**
+ * 引数が生成できる種類かを判定する。
+ *
+ * @param value - 利用者が渡した種類
+ * @returns 生成できる種類なら `true`
+ */
 export function isGenerationKind(value: string): value is GenerationKind {
   return (GENERATION_KINDS as readonly string[]).includes(value);
 }
@@ -113,6 +118,10 @@ const TEMPLATE_FRONTMATTER = /^---\n[\s\S]*?\n---\n*/;
  * 節の構成はテンプレートが正で、ここでは持ちません。frontmatter だけはテンプレートの写しではなく、
  * `architecture.ts` と層 README から組みます —— 境界の宣言の正はそちらで、写しを持つと
  * 片方だけが動いたときに生成物が古い宣言を運びます。
+ *
+ * @param input - feature の生成入力
+ * @param template - `feature-readme.md` の全文
+ * @returns README の全文
  */
 function featureReadme(
   input: Extract<GenerationInput, { kind: "feature" }>,
@@ -126,7 +135,13 @@ function featureReadme(
   )}`;
 }
 
-/** feature の置き場。README と画面ディレクトリの在り処は、計画と入口の存在判定がここを共有する。 */
+/**
+ * feature の置き場。README と画面ディレクトリの在り処は、計画と入口の存在判定がここを共有する。
+ *
+ * @param name - feature の名前
+ * @param screen - 画面の名前
+ * @returns README のパスと画面ディレクトリのパス（リポジトリルート相対）
+ */
 export function featureLocation(
   name: string,
   screen: string,
@@ -147,8 +162,11 @@ const LINE_WIDTH = 100;
  * formatter の規則は識別子と置き場の長さで結果が変わります。生成物を整形に掛けずに規約へ
  * 載せるため、同じ判定をここで行います。
  *
+ * @param symbol - export する識別子
+ * @param spanName - `withScreenSpan` に渡す span 名
  * @param parameters - 描画関数の引数部。`({ title }: Props)` / `async ()` の形
  * @param body - 描画関数の本文。インデント無しの行の並び
+ * @returns export 文の全文
  */
 function screenSpanExport(
   symbol: string,
@@ -158,6 +176,7 @@ function screenSpanExport(
 ): string {
   const head = `export const ${symbol} = withScreenSpan(`;
   const hugged = `${head}"${spanName}", ${parameters} => {`;
+  /** 本文の各行を指定の深さで字下げして連ねる。 */
   const indent = (depth: number) => body.map((line) => `${" ".repeat(depth)}${line}`).join("\n");
 
   if (hugged.length <= LINE_WIDTH) {
@@ -173,6 +192,11 @@ function screenSpanExport(
  * @remarks
  * 取得を持たず、値を props で受けて組み立てるだけの形で出します。取得を `page-content` の側へ
  * 寄せておくと、画面が取る状態を取得なしで story とテストから出せます。
+ *
+ * @param symbol - 表示の識別子
+ * @param spanName - span 名
+ * @param screen - 画面の名前
+ * @returns `view.tsx` の全文
  */
 function featureView(symbol: string, spanName: string, screen: string): string {
   return `import { withScreenSpan } from "@/observability/render-span";
@@ -200,7 +224,14 @@ ${screenSpanExport(symbol, spanName, `({ title }: ${symbol}Props)`, [
 ])}`;
 }
 
-/** 画面の取得と組み立て（`page-content.tsx`）の雛形。 */
+/**
+ * 画面の取得と組み立て（`page-content.tsx`）の雛形。
+ *
+ * @param symbol - 取得と組み立ての識別子
+ * @param viewSymbol - 値を渡す表示の識別子
+ * @param spanName - span 名
+ * @returns `page-content.tsx` の全文
+ */
 function featurePageContent(symbol: string, viewSymbol: string, spanName: string): string {
   const viewCall = `return <${viewSymbol} title="見出し" />;`;
 
@@ -223,6 +254,10 @@ ${screenSpanExport(symbol, spanName, "async ()", [viewCall])}`;
  * @remarks
  * route と同じ器で包むのは実装する人の仕事です。ここは読み幅の器と既定の 1 本、説明を書く場所
  * だけを出します。
+ *
+ * @param symbol - 表示の識別子
+ * @param title - story の `title`
+ * @returns `view.stories.tsx` の全文
  */
 function featureStory(symbol: string, title: string): string {
   return `import type { Meta, StoryObj } from "@storybook/nextjs-vite";
@@ -263,7 +298,12 @@ export const Default: Story = {};
 `;
 }
 
-/** `page-content.tsx` に対応するテスト。取得の差し替えと組み立ての観点は scaffold-test へ渡す。 */
+/**
+ * `page-content.tsx` に対応するテスト。取得の差し替えと組み立ての観点は scaffold-test へ渡す。
+ *
+ * @param symbol - 取得と組み立ての識別子
+ * @returns `page-content.test.tsx` の全文
+ */
 function featurePageContentTest(symbol: string): string {
   return `// @vitest-environment jsdom
 
@@ -292,12 +332,22 @@ const COMPONENT_NAME_PLACEHOLDER = "{{ComponentName}}";
  * @remarks
  * 節の構成はテンプレートが正で、ここでは持ちません。名前以外の placeholder は、実装に合わせて
  * 具体化する人へそのまま渡します。
+ *
+ * @param template - `component-template.md` の全文
+ * @param symbol - component の識別子
+ * @returns README の全文
  */
 function componentReadme(template: string, symbol: string): string {
   return template.replaceAll(COMPONENT_NAME_PLACEHOLDER, symbol);
 }
 
-/** React component の雛形。1 つの export に 1 つの describe が対応する形で出す。 */
+/**
+ * React component の雛形。1 つの export に 1 つの describe が対応する形で出す。
+ *
+ * @param symbol - component の識別子
+ * @param label - TSDoc の要約に入れる説明
+ * @returns component のソースの全文
+ */
 function componentSource(symbol: string, label: string): string {
   return `type ${symbol}Props = {
   /** 見出しに表示する文言。 */
@@ -326,6 +376,11 @@ export function ${symbol}({ title }: ${symbol}Props) {
  * @remarks
  * 部品自身が表現する状態へ canvas から届く story を揃えるのは実装する人の仕事です。ここは
  * 既定の 1 本と、説明を書く場所だけを出します。
+ *
+ * @param symbol - component の識別子
+ * @param importPath - story から component への import パス
+ * @param as - 目録の見出し
+ * @returns story の全文
  */
 function componentStory(symbol: string, importPath: string, as: CatalogHeading): string {
   return `import type { Meta, StoryObj } from "@storybook/nextjs-vite";
@@ -354,7 +409,13 @@ export const Default: Story = {};
 `;
 }
 
-/** component の雛形に対応するテスト。骨格だけを出し、観点の詰めは scaffold-test へ渡す。 */
+/**
+ * component の雛形に対応するテスト。骨格だけを出し、観点の詰めは scaffold-test へ渡す。
+ *
+ * @param symbol - component の識別子
+ * @param importPath - テストから component への import パス
+ * @returns テストの全文
+ */
 function componentTest(symbol: string, importPath: string): string {
   return `// @vitest-environment jsdom
 
@@ -382,7 +443,12 @@ describe("${symbol}", () => {
 `;
 }
 
-/** adapter の雛形。外部接続の境界に置く 1 関数と、その正規化の口。 */
+/**
+ * adapter の雛形。外部接続の境界に置く 1 関数と、その正規化の口。
+ *
+ * @param symbol - adapter の関数名
+ * @returns adapter のソースの全文
+ */
 function adapterSource(symbol: string): string {
   return `import "server-only";
 
@@ -399,7 +465,13 @@ export function ${symbol}(input: { readonly keyword: string }): string {
 `;
 }
 
-/** adapter の雛形に対応するテスト。 */
+/**
+ * adapter の雛形に対応するテスト。
+ *
+ * @param symbol - adapter の関数名
+ * @param importPath - テストから adapter への import パス
+ * @returns テストの全文
+ */
 function adapterTest(symbol: string, importPath: string): string {
   return `import { describe, expect, it } from "vitest";
 
@@ -420,6 +492,9 @@ describe("${symbol}", () => {
  * @remarks
  * 返す順序は書き出す順序です。README を先頭に置くのは、途中で失敗しても「何を作ろうとしたか」が
  * 残るようにするためです。feature の README が既に在るときは、画面のディレクトリだけを返します。
+ *
+ * @param input - 生成の種類と、導出に要る値
+ * @returns 書き出す順に並べたファイル
  */
 export function planGeneration(input: GenerationInput): readonly GeneratedFile[] {
   const symbol = toPascalCase(input.name);

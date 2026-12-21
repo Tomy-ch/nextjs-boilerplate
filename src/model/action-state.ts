@@ -21,11 +21,11 @@ export type FieldErrors<TField extends string = string> = Readonly<
  * Server Action ごとに戻り値の形を発明しないための共通の器です。入力検証が返す項目エラーも、
  * 結果の通知手段の選択も、この形を入力に取ります。
  *
- * `useActionState` の境界を越えてシリアライズされるため、素の値だけで構成します。`Error` も
- * `Date` も往復しません。
+ * `useActionState` へ渡す値は表示用のデータで構成します。日時は文字列、失敗は文言と分類で表します
+ * （[README](./README.md#how-display-types-are-shaped)）。
  *
- * @typeParam T 成功時に画面へ返す値
- * @typeParam TField 項目エラーのキーになり得る項目名
+ * @typeParam T - 成功時に画面へ返す値
+ * @typeParam TField - 項目エラーのキーになり得る項目名
  */
 export type ActionState<T, TField extends string = string> =
   | { readonly status: "idle" }

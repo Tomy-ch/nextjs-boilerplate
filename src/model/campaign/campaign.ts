@@ -2,28 +2,17 @@ import * as z from "zod/mini";
 
 import type { CouponDiscount, CouponScopeKind } from "../coupon/coupon";
 
-/**
- * キャンペーンの識別子を確定させるスキーマ。
- *
- * @remarks
- * 外へは出しません。確定させる口は {@link toCampaignId} だけです。
- */
+/** キャンペーンの識別子を確定させるスキーマ。 */
 const campaignIdSchema = z.string().brand<"campaign">();
 
-/**
- * キャンペーンを指す識別子。
- *
- * @remarks
- * 素の `string` を代入できない形にしてあります。ほかの識別子と同じく UUID の文字列で、取り違えても
- * 型では止まらないためです。
- */
+/** キャンペーンを指す識別子。 */
 export type CampaignId = z.infer<typeof campaignIdSchema>;
 
 /**
  * 文字列をキャンペーンの識別子として確定させる。
  *
  * @remarks
- * **呼んでよいのは境界だけ**です。`adapters` の検証の出口とフォームの受け取りで 1 度だけ通します。
+ * 呼んでよいのは境界だけです（`src/model/README.md` の「Identifiers」）。
  *
  * @param value - 確定させる文字列
  * @returns キャンペーンの識別子

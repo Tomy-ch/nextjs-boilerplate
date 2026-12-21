@@ -60,15 +60,15 @@ const SCANNED_EXTENSIONS: readonly string[] = [".md", ".ts", ".tsx", ".mk", ".sh
  * **理由を値の一部にしてあります。**外した覚えの無い除外は、規則として置いたつもりの無い規則と
  * 見分けが付きません。
  *
- * 外れるのは 2 種類だけです —— **前提と一緒に捨てられる文書**と、**マーカーの形をデータとして
- * 持つ区画**。それ以外を外すと、渡る側に前提が残ります。
+ * 除外するパスには、初期化時に取り除く文書、生成出力、マーカーを検査データとして扱う
+ * 区画などがあります。個々の範囲と理由は下の宣言に置きます。
  *
  * {@link SCANNED_PATHS} と同じく、文書を名指せばその翻訳のミラーも外れます。
  */
 export const EXCLUDED_PATHS: Readonly<Record<string, string>> = {
   "docs/get-started": "読み終えたら捨てる文書。boilerplate 限定の規約もここが持つ",
   "docs/tutorial": "読み終えたら捨てる文書",
-  "docs/portal": "生成物",
+  "docs/portal": "ポータルの生成出力と、構成を宣言する manifest の置き場",
   "src/adapters/gen": "契約からの生成物",
   ".github/release": "リリースノート。`make setup-repo` が初期化で消す",
   ".claude/worktrees": "別ブランチの作業ツリー。このリポジトリのソースではない",
@@ -88,6 +88,10 @@ export const EXCLUDED_PATHS: Readonly<Record<string, string>> = {
  * @remarks
  * ミラーは canonical の兄弟に `<name>.ja.md` として置くので、宣言の側で対を列挙しません。
  * 列挙すると、ミラーを足した日に宣言の足し忘れが黙って走査の穴（または除外の穴）になります。
+ *
+ * @param declared - 宣言したパス
+ * @param relativePath - 判定するパス
+ * @returns 宣言が覆うなら true
  */
 function covers(declared: string, relativePath: string): boolean {
   if (relativePath === declared || relativePath.startsWith(`${declared}/`)) {
@@ -103,6 +107,8 @@ function covers(declared: string, relativePath: string): boolean {
  * @remarks
  * ディレクトリはミラーごと配下を辿るので起点を足さない。文書を 1 本だけ名指した場合は、
  * その兄弟を起点に加えないとミラーが辿られない。実在しない起点は入口が読み飛ばす。
+ *
+ * @returns 走査の起点となる相対パス
  */
 export function scanRoots(): readonly string[] {
   return SCANNED_PATHS.flatMap((scanned) => {
@@ -112,7 +118,12 @@ export function scanRoots(): readonly string[] {
   });
 }
 
-/** そのパスが走査の対象か。 */
+/**
+ * そのパスが走査の対象か。
+ *
+ * @param relativePath - リポジトリ根からの相対パス
+ * @returns 走査対象なら true
+ */
 export function isScanned(relativePath: string): boolean {
   if (!SCANNED_EXTENSIONS.some((extension) => relativePath.endsWith(extension))) {
     return false;

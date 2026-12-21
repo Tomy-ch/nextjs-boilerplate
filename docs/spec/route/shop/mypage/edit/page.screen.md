@@ -17,7 +17,7 @@ Nine fields divided into three sections.
 The required / optional marker is placed before the label. 「必須」 ("Required") and 「任意」 ("Optional") are both two characters, so the marker column and the label's
 starting position line up at the same time. The marker is `aria-hidden`, and that a field is required is conveyed by the control's `aria-required`.
 
-The prefecture is a plain select. The options are static and fixed in number, so there is no reason to bring in a searchable client island.
+The prefecture is a native select populated from the prefecture master.
 
 ## How Errors Are Shown
 
@@ -52,9 +52,7 @@ Even on success the screen does not move; a toast reports it. It is a save that 
 
 ## Checking in the Catalog
 
-`/api/addresses` does not exist in Storybook, so the response is replaced inside the story. The postal codes that can be looked up
-are `150-0001` (the town area splits) and `220-0012` (resolved down to the town area); anything else has no match.
-See the [feature README](../../../../../../src/features/account/README.md) for details.
+The catalog intercepts the address lookup. The [account feature README](../../../../../../src/features/account/README.md) lists the postal codes and the outcomes they exercise.
 
 ## Related
 

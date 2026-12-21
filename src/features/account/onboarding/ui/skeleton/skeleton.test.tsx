@@ -32,7 +32,7 @@ describe("OnboardingSkeleton", () => {
     expect(blocksOf(container).at(-1)?.children).toHaveLength(2);
   });
 
-  it("待機であることを支援技術へ読ませない", () => {
+  it("待機表示の枠を支援技術から隠す", () => {
     const { container } = render(<OnboardingSkeleton />);
 
     expect(container.firstElementChild).toHaveAttribute("aria-hidden", "true");

@@ -26,17 +26,17 @@ The four paths are divided by the signal they ride on.
 
 | Path | Signal | Relay endpoint |
 | --- | --- | --- |
-| Browser-side traces (§0) | traces | An endpoint that passes OTLP through as is |
+| Browser-side traces (§0) | traces | An endpoint that forwards OTLP after checking the envelope and applying the relay’s attribute rules |
 | Web Vitals RUM (§1) | metrics | An endpoint that receives reports in a shape this repository decided |
 | Client errors (§2) | logs | Same as above |
 | Product analytics (§3) | — | Does not go through the relay. The tag manager talks to the delivery origin directly |
 
-The endpoints are split in two because **the contracts come from different places** — OTLP is decided by OTel, so it is passed through without reinterpretation; the report shape is decided by this repository, so it is validated and moved onto a signal.
+The endpoints are split in two because **the contracts come from different places** — The trace relay preserves the OTLP envelope and applies the attribute rules in [0047](0047-observability-logging.md). This repository defines the report payloads and maps them onto the corresponding signals.
 
 ### 0. Browser-side traces = adopted
 
 - The **OTel Web SDK** runs in the browser and turns browser-originated outbound requests into spans. Export goes through the relay, and neither the collector endpoint nor credentials are exposed to the browser (0047).
-- **What is wrapped is every `fetch`.** Wrapping only the fetches we call ourselves misses the RSC requests the router issues for navigation and prefetching, which become roots of separate traces. In exchange, more spans land on one trace.
+- **Once browser tracing is enabled, the instrumentation wraps the browser’s `fetch`.** This lets it observe RSC requests from the router’s navigation and prefetching as well as application requests through that function.
 - **Span names are set as method and path** (the actual path, not `GET /docs/[slug]`). The instrumentation's default is the method only (`GET`), which does not hold which route the request is for. The query is not put in the name — conditions differ per request, so including them scatters the same route across different names.
 - **The browser does not start its own trace.** It receives from the server the `traceparent` of the request that assembled the screen and takes it as its parent. This makes one trace from SSR through to the fetches that screen issues later. In executions where it is not passed (statically generated screens), a new trace is started.
 - **Instrumentation is loaded after the first render.** Putting the assets for measurement into the initial load worsens the very values [0052](0052-performance-budget.md) places as its primary metric.
@@ -79,7 +79,7 @@ The endpoints are split in two because **the contracts come from different place
 
 ### 5. The physical BFF endpoint
 
-- What this ADR settles is the **seam** (the 0047 relay / the `adapters/client` sending surface / `adapters/server` receiving) and **splitting the relay endpoint in two by where the contract comes from** (the table under Decision — an endpoint that passes OTLP through as is / an endpoint that receives reports in a shape this repository decided). Whether to split the report-receiving endpoint further per signal depends on the use case and is not fixed by the core.
+- What this ADR settles is the **seam** (the 0047 relay / the `adapters/client` sending surface / `adapters/server` receiving) and **splitting the relay endpoint in two by where the contract comes from** (the table under Decision — an OTLP trace relay / endpoints that receive reports in a shape this repository defines). Whether to split the report-receiving endpoint further per signal depends on the use case and is not fixed by the core.
 - **Protection of the relay endpoint** (rate limiting / body size limit / abuse countermeasures for an unauthenticated endpoint) is **out of this ADR's reach**. It is an infra-domain boundary seam = owned by [0043](0043-bff-abuse-protection-boundary.md). This ADR defines only the sending path and refers to 0043 for the protection policy (they are tightly coupled, so cross-references keep local reasoning).
 
 ## Prohibitions

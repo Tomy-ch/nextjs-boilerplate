@@ -12,8 +12,8 @@ const FOREIGN_SCRIPT = "https://probe.invalid/script.js";
  * 差し込む先の画面。
  *
  * @remarks
- * CSP は配信するヘッダなので、どの画面でも同じものが掛かります。選び方は同意の spec と同じで、
- * **題材に依らず、バックエンドから何も取らない**画面を指します（[`consent.spec.ts`](consent.spec.ts)）。
+ * CSP は配信するヘッダなので、どの画面でも同じものが掛かります。**題材に依らず、バックエンドから
+ * 何も取らない**画面を指します（[README](../README.md#specs-that-check-a-mechanism-point-at-a-screen-with-no-fetch-independent-of-the-sample)）。
  */
 const ENTRY_PATH = "/login";
 

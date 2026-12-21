@@ -25,7 +25,7 @@ Because the declaration is one file, a review can see "which tool is at which ve
 
 ### 2. Vendor Lock-in Resistance — a File That Reads as a Specification
 
-`mise.toml` is a plain TOML declaration file, and even without using mise's features it reads directly as the specification "install Node.js 24.14.1 / pnpm 10.33.0".
+[`mise.toml`](../../mise.toml) declares the pinned Node.js and pnpm versions in plain TOML, readable without running mise.
 
 Even if mise declines or is discontinued in the future, the following hold.
 
@@ -68,14 +68,6 @@ Responsibilities of each layer:
 Dependence on mise is confined to **the host part of the delivery layer and CI's `setup-mise`**. mise commands are not scattered into the SSOT, the contract, or other delivery routes.
 
 ## mise.toml as the SSOT
-
-```toml
-[tools]
-"core:node" = "24.14.1"
-"aqua:pnpm/pnpm" = "10.33.0"
-"aqua:rhysd/actionlint" = "1.7.12"
-"aqua:gitleaks/gitleaks" = "8.30.1"
-```
 
 - Versions are specified down to the patch (for reproducibility)
 - **Every entry states its backend (`core:` / `aqua:`, etc.) explicitly.** mise's registry maps one short name to several backends, and which one is the default can change at the registry's convenience. Written as a short name, such a swap **does not show up as a change of source; a different distribution gets installed while neither the version nor the lockfile moves**. Stating it explicitly makes the SSOT declare "what, and from where"

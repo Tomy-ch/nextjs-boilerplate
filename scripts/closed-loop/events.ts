@@ -87,7 +87,12 @@ const INJECTED_MARKERS: readonly string[] = [
   "This session is being continued from a previous conversation",
 ];
 
-/** ISO の時刻を epoch 秒にする。読めなければ 0。 */
+/**
+ * ISO の時刻を epoch 秒にする。
+ *
+ * @param value - 記録の `timestamp`
+ * @returns epoch 秒。文字列でないか読めなければ 0
+ */
 function toEpoch(value: unknown): number {
   if (typeof value !== "string") {
     return 0;
@@ -98,7 +103,13 @@ function toEpoch(value: unknown): number {
   return Number.isFinite(ms) ? Math.floor(ms / 1000) : 0;
 }
 
-/** 発話の中身 1 つ分から出来事を取り出す。 */
+/**
+ * 発話の中身 1 つ分から出来事を取り出す。
+ *
+ * @param part - 発話の中身のブロック
+ * @param at - その行の時刻（epoch 秒）
+ * @returns 道具の呼び出し・結果・起動の出来事
+ */
 function fromBlock(part: Block, at: number): readonly Event[] {
   const found: Event[] = [];
 
@@ -127,7 +138,13 @@ function fromBlock(part: Block, at: number): readonly Event[] {
   return found;
 }
 
-/** 本文から `/<名前>` の起動を取り出す。 */
+/**
+ * 本文から `/<名前>` の起動を取り出す。
+ *
+ * @param text - 本文
+ * @param at - その行の時刻（epoch 秒）
+ * @returns 綴りの数だけの `command` の出来事
+ */
 function fromText(text: string, at: number): readonly Event[] {
   const found: Event[] = [];
 
@@ -140,7 +157,13 @@ function fromText(text: string, at: number): readonly Event[] {
   return found;
 }
 
-/** user の行から、人の発話と中断を取り出す。 */
+/**
+ * user の行から、人の発話と中断を取り出す。
+ *
+ * @param record - 記録の 1 行
+ * @param at - その行の時刻（epoch 秒）
+ * @returns `prompt` と `interrupt` の出来事
+ */
 function fromUserLine(record: Line, at: number): readonly Event[] {
   const text = textOf(record);
   const found: Event[] = [];
@@ -163,6 +186,9 @@ function fromUserLine(record: Line, at: number): readonly Event[] {
  * 解釈できない行は**空を返します**。記録の形はツールが決めており、版が上がれば知らない形が
  * 現れます。そこで落ちると、**新しい形が 1 行混ざっただけで窓ごと読めなくなります**。
  * 落とした量は `countUnparsable` が別に数えるので、黙って消えるわけではありません。
+ *
+ * @param line - 記録の 1 行
+ * @returns 取り出した出来事。解釈できなければ空
  */
 export function parseLine(line: string): readonly Event[] {
   if (line.trim() === "") {
@@ -269,7 +295,12 @@ function isHumanPrompt(record: Line, text: string): boolean {
   );
 }
 
-/** 人の発話の本文。文字列でも、text ブロックの連なりでも拾う。 */
+/**
+ * 人の発話の本文。文字列でも、text ブロックの連なりでも拾う。
+ *
+ * @param record - 記録の 1 行
+ * @returns 本文。無ければ空文字
+ */
 function textOf(record: Line): string {
   const message = record.message;
   const content =
@@ -292,7 +323,12 @@ function textOf(record: Line): string {
     .join("\n");
 }
 
-/** 記録の全行から出来事を取り出す。 */
+/**
+ * 記録の全行から出来事を取り出す。
+ *
+ * @param lines - 記録の行
+ * @returns 全行の出来事を行の順に連ねたもの
+ */
 export function parseTranscript(lines: readonly string[]): readonly Event[] {
   return lines.flatMap(parseLine);
 }
@@ -303,6 +339,9 @@ export function parseTranscript(lines: readonly string[]): readonly Event[] {
  * @remarks
  * 記録の形が変わったのか、書き込みの途中だったのかはここでは決まりませんが、数えられなかった
  * 量は報告に出す必要があります。
+ *
+ * @param lines - 記録の行
+ * @returns 空行を除き、JSON として読めなかった行の数
  */
 export function countUnparsable(lines: readonly string[]): number {
   return lines.filter((line) => {
@@ -329,6 +368,11 @@ export function countUnparsable(lines: readonly string[]): number {
  *
  * 閉じていない窓は終端を持たないので、開いた後のすべてが入ります。集計の対象は閉じた窓
  * だけなので、この形が問題になるのは診断のときだけです。
+ *
+ * @param events - 出来事の列
+ * @param openedAt - 窓を開いた時刻（epoch 秒）
+ * @param closedAt - 窓を閉じた時刻（epoch 秒）。閉じていなければ null
+ * @returns 窓の時間帯に入る出来事
  */
 export function withinWindow(
   events: readonly Event[],

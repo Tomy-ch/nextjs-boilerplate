@@ -20,8 +20,7 @@ const HEALTH_PATH = "/api/health";
  *
  * @remarks
  * **実在する画面を指しません。** 止めているあいだは経路の有無に関わらず入口が差し替えるので、
- * 実在は前提になりません。題材の画面を指すと、テンプレートから作ってサンプルを破棄した側で
- * この spec だけが指す先を失います。
+ * 実在は前提になりません。題材の画面を避ける理由は [README](../README.md#specs-that-check-a-mechanism-point-at-a-screen-with-no-fetch-independent-of-the-sample)。
  */
 const STOPPED_PATH = "/help";
 

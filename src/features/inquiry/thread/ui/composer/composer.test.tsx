@@ -215,7 +215,6 @@ describe("InquiryComposer", () => {
     );
 
     expect(textarea).toHaveValue("打ち直したくない本文");
-    // 項目に紐づかない失敗なので、入力欄そのものへ不正の印は付かない。
     expect(textarea).not.toHaveAttribute("aria-invalid");
   });
 

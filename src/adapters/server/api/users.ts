@@ -34,11 +34,8 @@ type WireUser = z.infer<typeof GetUsersMeResponse>;
  * 自分の情報を契約の形のまま取る。
  *
  * @remarks
- * 外へは出しません。`id` を含むためで、これは更新と退会が対象を指すのに使う内部の識別子です。
- * 画面へ渡すと、ブラウザに置く理由の無い値がフォームの hidden や DOM に載ります。識別子は
- * この境界の内側で解決します。
- *
- * memo 化するのは、1 リクエストの中で表示と更新の双方がこれを引くためです。
+ * 外へは出しません。`id` を含むためで、更新と退会が対象を指すのに使う内部の識別子です
+ * （[adapters](../../README.md)）。
  *
  * @returns 契約の形のままの自分の情報
  */
@@ -86,12 +83,8 @@ export async function getMyProfile(): Promise<UserProfile> {
  * 自分のプロフィールを、まだ登録していない場合を含めて取得する。
  *
  * @remarks
- * 認証を通っても、この系に利用者の記録が無い状態があります（登録前）。契約はそれを `404` で
- * 表すため、**「まだ登録していない」を例外として扱いません**。呼び出し側は登録へ促す判断を
- * するのであって、失敗を報告するのではないからです。
- *
- * `404` 以外はそのまま投げます。取得できない理由が登録前かどうかを、ここで一緒くたにすると
- * 通信障害まで「未登録」に見えます。
+ * 登録前（契約が `404` で表す）の主体は例外にせず null を返す。呼び出し側は失敗の報告ではなく、
+ * 登録へ促す判断をするため。
  *
  * @returns 未登録なら null
  */
@@ -158,18 +151,11 @@ export const getMyPurchaseSummary = cache(async (): Promise<PurchaseSummary> => 
  * 認証済みの主体を利用者として登録する。
  *
  * @remarks
- * 認証と利用者の登録は別物です。IdP を通った主体には身元がありますが、この系にはまだ利用者の
- * 記録がありません。ここはその記録を初めて作る口で、以後 `/v1/users/me` が引けるようになります。
- *
- * **冪等キーは呼び出し側から受け取ります。** 送信のたびに新しい鍵を作ると、二重送信は 2 人の
- * 利用者になります。鍵は「この登録という 1 つの試み」に結び付いた値でなければならず、それを
- * 知っているのは画面を開いた地点だけです。
- *
- * 鍵を渡すことで再送してよい呼び出しになるため、`idempotent` を宣言します。宣言しなければ
- * 応答が返らなかったときに再試行されず、成立したかどうかが判らないまま失敗として返ります。
+ * 認証と利用者の登録は別物。この系に利用者の記録を初めて作る口で、以後 `/v1/users/me` が
+ * 引けるようになる。
  *
  * @param profile - 登録する内容
- * @param idempotencyKey - 同一の試みを指す鍵。契約は表示可能 ASCII 255 文字以内を要求する
+ * @param idempotencyKey - 再送を初回の結果へ畳むための鍵
  */
 export async function registerUser(profile: UserProfile, idempotencyKey: string): Promise<void> {
   await getUserScopedClient().request({
@@ -194,10 +180,6 @@ export async function registerUser(profile: UserProfile, idempotencyKey: string)
 
 /**
  * 自分のプロフィールを更新する。
- *
- * @remarks
- * 契約は全項目の置換（`PUT`）を要求します。部分更新の口もありますが、フォームが常に全項目を
- * 持って送るため、送った内容がそのまま更新後の状態になる形を選びます。
  *
  * @param profile - 更新後のプロフィール内容
  * @returns 更新後のプロフィール
@@ -242,8 +224,7 @@ export async function updateMyProfile(profile: UserProfile): Promise<UserProfile
  * session の破棄をここに含めるのは、退会が成立した時点で手元の cookie が「消えた利用者を
  * 指す session」になるためです。残すと、無効になった身元のまま画面を回れます。
  *
- * **IdP 側を終わらせるには、返した先へ利用者を送る必要があります。** 捨てると手元の cookie が
- * 消えるだけになり、退会したはずの主体で入り直せてしまいます。
+ * IdP 側の終了は {@link signOut} の返した先へ利用者を送って初めて済む。
  *
  * 送り先を組み立てられなくても退会は成立として返します。cookie の破棄は先に必ず済んでおり、
  * 利用者から見た結果は変わりません。IdP に session が残ったことは運用が拾えるよう記録します。
@@ -276,25 +257,16 @@ export async function withdrawMe(): Promise<string | null> {
  * @remarks
  * 生成物の宣言をそのまま公開します。呼び出し側は URL から来た番号をこれに収めてから渡します
  * —— 収めずに送ると、契約の検証で弾かれて一覧の代わりにエラーの面が出ます。
- *
- * 値を書き写さないのは、契約が変わったときに写した側だけが古い上限を持ち続けるためです。生成物へ
- * 直接触れてよいのはこの層までなので（`architecture.ts` の `adapters-gen`）、外へはここが渡します。
  */
 export const MANAGED_USER_PAGE_MAX: number = getUsersQueryPageMax;
 
-/**
- * 一覧を絞り込む条件。
- *
- * @remarks
- * **1 ページの件数を呼び出し側から受け取ります。** 何件並べると読めるかは表示の判断で、
- * 外部接続の都合ではありません。ここが持つのは「受け取った条件を契約の形へ写す」ことだけです。
- */
+/** 一覧を絞り込む条件。 */
 export type ManagedUserQuery = {
   /** 1 から数えるページ番号。 */
   readonly page: number;
   /** 1 ページあたりの件数。 */
   readonly perPage: number;
-  /** 有効な利用者だけ / 退会済みだけ。区別しないなら省く。 */
+  /** 有効な利用者だけ / 退会済みだけ。省くと退会済みを含む全件。 */
   readonly active?: boolean;
 };
 
@@ -321,14 +293,9 @@ function toManagedUser(
  * 利用者を一覧で取得する。
  *
  * @remarks
- * **offset 方式です**。契約が位置と全件数を返すため、任意のページへ跳べます。cursor 方式の
- * 一覧（商品・購入）とはページ送りの部品から違います。
+ * **offset 方式です**。契約が位置と全件数を返すため、任意のページへ跳べます。
  *
- * `active` を省くと退会済みを含む全件が返ります。3 値であることを `boolean | undefined` で
- * そのまま表すのは、「有効だけ」「退会済みだけ」「区別しない」がいずれも意味を持つためです。
- *
- * admin の役割を要します。役割の判定はこの手前（`app` 層の断言と `admin` の器）にあり、ここは
- * 通った要求だけを受けます。
+ * admin の役割を要する。役割の判定は呼び出し側の手前で済んでおり、ここでは行わない。
  *
  * @param query - 一覧を絞り込む条件
  * @returns 利用者一覧の 1 ページ
@@ -373,8 +340,7 @@ export const getManagedUserPage = cache(
  * 利用者を 1 件取得する。
  *
  * @remarks
- * 退会済みも返ります。退会しているかは `deletedAt` で判ります。memo 化するのは、1 リクエストの
- * 中で画面と階層の双方がこれを引くためです。admin の役割を要します。
+ * 退会済みも返ります。退会しているかは `deletedAt` で判ります。admin の役割を要します。
  *
  * @param id - 取得する利用者
  * @returns 一覧と同じ項目の利用者
@@ -402,8 +368,8 @@ export const getManagedUser = cache(async (id: UserId): Promise<ManagedUser> => 
  * {@link withdrawMe} と別の口にしています。あちらは自分を退会させたあと手元の session を畳み
  * ますが、こちらは他人が対象なので、操作した側の session は残ったままでなければなりません。
  *
- * `409` が返る事情は {@link withdrawMe} と同じです。**ただしその取消・在庫の戻しは同期しません**
- * —— 拒まれたという事実だけがここで判り、後始末が終わったかどうかは判りません。
+ * `409` の事情は {@link withdrawMe} と同じ（進行中の購入が残るとき）。退会に伴う後始末はイベントを
+ * 受ける側で結果整合に行われるため、成功が返った時点では終わっていない。
  *
  * @param id - 退会させる利用者
  */

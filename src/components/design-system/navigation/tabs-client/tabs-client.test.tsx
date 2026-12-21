@@ -66,7 +66,7 @@ describe("TabsClient", () => {
     expect(screen.queryByText("明細の内容です。")).not.toBeInTheDocument();
   });
 
-  it("DOM へ残す指定では、選んでいないパネルの入力も送信に残る", () => {
+  it("DOM へ残す指定では、選んでいないパネルの入力も DOM に残る", () => {
     render(<ForcedFixture />);
 
     expect(screen.getByDisplayValue("こちらも")).toBeInTheDocument();
@@ -166,7 +166,7 @@ describe("TabsClientTrigger", () => {
 });
 
 describe("TabsClientContent", () => {
-  it("選択中の内容だけを tabpanel として描画する", () => {
+  it("選択中の tabpanel に対応する中身を描画する", () => {
     render(<Fixture />);
 
     const panel = screen.getByRole("tabpanel");

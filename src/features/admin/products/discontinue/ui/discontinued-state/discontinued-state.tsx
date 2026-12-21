@@ -11,8 +11,8 @@ export type DiscontinuedStateProps = {
  * 既に廃番の商品であること。
  *
  * @remarks
- * **実行の入口も見積もりも出しません。** 廃番の商品へもう一度実行しても何も起きず、押せる操作を
- * 置くと何かが起きたように見えます。
+ * **実行の入口も見積もりも出しません。** 理由は機能要件
+ * （`docs/spec/route/admin/products/[id]/discontinue/page.function.md#fetching`）。
  *
  * @see Storybook `Features/Admin/Products/Discontinue/DiscontinuedState`
  */

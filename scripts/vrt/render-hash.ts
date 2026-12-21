@@ -1,7 +1,7 @@
 // 絵を決める入力を 1 つのハッシュに畳む。
 //
 // 基準画像を撮った時点のハッシュは置き場が持ち、`make vrt` は撮る前に現在の値と突き合わせる。
-// 一致していれば、撮っても前と同じ絵にしかならない。
+// 比較対象の入力が一致する場合は前の検査結果を再利用する。
 import { collectInputs, inputsHash } from "../lib/input-hash.js";
 
 export { decideGate } from "../lib/input-hash.js";
@@ -33,7 +33,12 @@ const RENDER_INPUTS = [
 /** ソースだけが入力に当たるディレクトリ。散文を入れると、文書を直すだけで比較が走る。 */
 const SOURCE_ONLY_DIRS = ["vrt/", "baseline/"];
 
-/** 入力から外すもの。 */
+/**
+ * 入力として数えるか判定する。
+ *
+ * @param relative - リポジトリルート相対のパス
+ * @returns 入力なら true。build の metadata、基準画像、仕組みの散文とテストは false
+ */
 function isInput(relative: string): boolean {
   // build のたびに変わる metadata。中身は telemetry 用で、描画には関わらない。
   if (relative === "storybook-static/project.json") return false;
@@ -53,12 +58,22 @@ function isInput(relative: string): boolean {
  * @remarks
  * 入力が 1 つでも見つからなければ例外を投げます。欠けたまま算出すると、別の状態が同じ
  * ハッシュを持ち得ます。
+ *
+ * @param root - リポジトリルート
+ * @returns 入力に当たるファイルの相対パス
+ * @throws 入力が 1 つでも見つからないとき
  */
 export function collectRenderInputs(root: string): string[] {
   return collectInputs(root, RENDER_INPUTS, isInput);
 }
 
-/** 列挙したファイルのパスと中身から 1 つのハッシュを作る。 */
+/**
+ * 列挙したファイルのパスと中身から 1 つのハッシュを作る。
+ *
+ * @param root - リポジトリルート
+ * @param files - 入力に当たるファイルの相対パス
+ * @returns ハッシュ
+ */
 export function renderInputsHash(root: string, files: readonly string[]): string {
   return inputsHash(root, files);
 }

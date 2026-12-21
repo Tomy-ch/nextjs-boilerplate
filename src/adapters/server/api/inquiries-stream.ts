@@ -102,7 +102,7 @@ export async function issueMyInquiryStreamConnection(): Promise<StreamConnection
 }
 
 /**
- * 問い合わせの更新フィードを購読する口を発券する（運営）。運ぶのは行の更新だけで、本文は含まない。
+ * 問い合わせの更新フィードを購読する口を発券する（運営）。
  *
  * @returns ブラウザが購読を始めるための接続情報
  */

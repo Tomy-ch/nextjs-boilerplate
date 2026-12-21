@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { StoryErrorBoundary } from "./story-error-boundary";
 
-/** 描画のたびに投げる部品。`message` を渡さなければ Error 以外を投げる。 */
 function Thrower({ message }: { message?: string }) {
   throw message === undefined ? "文字列の例外" : new Error(message);
 }

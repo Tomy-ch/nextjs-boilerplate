@@ -9,12 +9,9 @@ import ts from "typescript";
  * 型注釈を持たない関数では宣言の形から決まらず、「書かない」と決まっている場合（`void` を返す
  * 関数、JSX を返す component）と見分けられません。
  *
- * 対象から外すものは規約が名指ししています。**名前で呼ぶ読み手が居ない**もの（Next.js の特殊
- * ファイルが framework へ渡す export）と、**意図を別の場所が運ぶ**もの（テストファイルの中の
- * 関数は `it` の日本語名が運ぶ）です。object literal のメソッドも外します —— 呼び出し地点の
- * hover に出るのは実装ではなく型の側のメンバーです。**原理は 1 つ** —— 読み手の hover が型の
- * メンバーへ解決されるなら、doc は型の側が持ちます。規約が component の props について明文化
- * しているのは、この原理の 1 適用です。
+ * 対象から外すもの（framework が呼ぶ export、テストファイル、object literal・`implements` クラスの
+ * メソッド）は規約が名指ししている。判定は `typeCarriesTheDoc` と `SKIPPED` / `isFrameworkFile` が
+ * 持つ。
  */
 
 /** framework が名前で呼ぶファイル。ここの export は、人が名前で呼ぶ読み手を持たない。 */
@@ -55,19 +52,34 @@ export interface MissingFrame {
   readonly missing: "doc" | "param";
 }
 
-/** その名前で framework が呼ぶファイルか。 */
+/**
+ * その名前で framework が呼ぶファイルか。
+ *
+ * @param file - リポジトリ相対のパス
+ * @returns framework が名前で呼ぶファイルなら true
+ */
 function isFrameworkFile(file: string): boolean {
   const basename = file.slice(file.lastIndexOf("/") + 1);
 
   return FRAMEWORK_BASENAMES.has(basename.replace(/\.(tsx|ts)$/, "").replace(/\.dev$/, ""));
 }
 
-/** doc comment を持つ宣言か。`const f = …` の doc は、包む文の側に付く。 */
+/**
+ * doc comment を持つ宣言か。`const f = …` の doc は、包む文の側に付く。
+ *
+ * @param node - 宣言の節点
+ * @returns doc comment を持てば true
+ */
 function documented(node: ts.Node): boolean {
   return ts.getJSDocCommentsAndTags(node).length > 0;
 }
 
-/** `@param` を持つ doc comment か。 */
+/**
+ * `@param` を持つ doc comment か。
+ *
+ * @param node - 宣言の節点
+ * @returns `@param` を持てば true
+ */
 function hasParamTag(node: ts.Node): boolean {
   return ts.getJSDocTags(node).some((tag) => tag.tagName.text === "param");
 }
@@ -78,6 +90,9 @@ function hasParamTag(node: ts.Node): boolean {
  * @remarks
  * object literal は文脈の型が、`implements` を持つクラスはその型が、呼び出し地点の hover を
  * 占めます。どちらも doc は型の側が持ち、実装は持ちません。
+ *
+ * @param node - 関数の宣言の節点
+ * @returns doc を型の側が持つなら true
  */
 function typeCarriesTheDoc(node: ts.Node): boolean {
   const { parent } = node;
@@ -111,6 +126,11 @@ function namedFunctions(source: ts.SourceFile): Named[] {
   const found: Named[] = [];
   const seen = new Set<string>();
 
+  /**
+   * 節点を降りながら、名前の付いた関数を集める。
+   *
+   * @param node - 見る節点
+   */
   function visit(node: ts.Node): void {
     if (ts.isFunctionDeclaration(node) && node.name !== undefined) {
       // 多重定義は先頭の宣言だけが doc を持つ。呼び出し地点の hover もそちらを出す。

@@ -199,14 +199,14 @@ describe("CarouselThumbnails", () => {
     vi.unstubAllGlobals();
   });
 
-  it("名前のある一覧として公開し、hydration 前は印を付けない", () => {
+  it("名前のある一覧として公開し、初期 ID を省くと印を付けない", () => {
     render(<ThumbnailFixture />);
 
     expect(screen.getByRole("list", { name: "画像の一覧" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "1 枚目" })).not.toHaveAttribute("aria-current");
   });
 
-  it("defaultCurrentId を指定すると hydration 前から現在地の印が付く", () => {
+  it("defaultCurrentId が指す link に初期表示で印を付ける", () => {
     render(<ThumbnailFixture defaultCurrentId={firstSlideId} />);
 
     expect(screen.getByRole("link", { name: "1 枚目" })).toHaveAttribute("aria-current", "true");
@@ -324,7 +324,7 @@ describe("CarouselPrevious", () => {
     expect(scrollBy).toHaveBeenCalledWith({ left: -SLIDE_WIDTH });
   });
 
-  it("見た目の円より広い当たり判定を持つ", () => {
+  it("当たり判定を広げる擬似要素のクラスを付ける", () => {
     render(<StepFixture />);
 
     expect(linkIn("1 / 3", "次へ")).toHaveClass("size-9", "after:absolute", "after:-inset-4.5");

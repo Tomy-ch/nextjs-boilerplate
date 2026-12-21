@@ -41,10 +41,8 @@ const PENDING_LABEL = "カートに追加しています";
  *
  * `useFormStatus` は form の子でしか状態を読めないため、別の部品に切り出しています。
  *
- * 送信中の見せ方は `Button`（`pending`）が持ちます。一覧では幅の揺れが隣の値まで動かすため、
- * 視覚の文言は差し替えません。
- *
- * @param props - 押せない状態と、置かれる場所。
+ * 送信中も `Button` の `pending` で表示ラベルの幅を保ちます。一覧では、ボタンの幅が変わると
+ * 隣の値の位置まで動くためです。
  */
 function AddSubmit({ disabled, placement }: { disabled: boolean; placement: "detail" | "list" }) {
   const { pending } = useFormStatus();
@@ -78,7 +76,7 @@ function AddSubmit({ disabled, placement }: { disabled: boolean; placement: "det
  * バックエンドが持ちますが、1 つも無いと判っている商品にまで操作を残すと、押しても結果が
  * 変わらない操作が画面に残ります。
  *
- * 画面の下には置かれません。詳細と一覧の両方から使うため、どこへ置くかは呼び出し元が決めます。
+ * 詳細と一覧の両方から使うため、置き場所は呼び出し元が決めます。
  *
  * @see Storybook `Features/Cart/AddToCartButton`
  */

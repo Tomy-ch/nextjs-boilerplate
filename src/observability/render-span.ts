@@ -30,10 +30,8 @@ type RenderSpanConfiguration = Readonly<{
  * 注入された構成を置く場所。
  *
  * @remarks
- * **モジュール変数では届きません。** Next は起動境界と RSC を別のモジュールグラフとして組むため、
- * このファイルは 1 プロセスの中で 2 回インスタンス化されます（`process.pid` は同じで、モジュール
- * ごとの識別子だけが異なることを実測で確認しています）。realm は共有されているので、両方から
- * 見える場所として registered symbol を使います。
+ * 起動境界と RSC で別々にモジュールが評価されても、同じ realm で構成を共有できるようにします
+ * （[README](./README.md#where-injections-are-stored)）。
  */
 const CONFIGURATION_KEY = Symbol.for("nextjs-boilerplate.observability.render-spans");
 

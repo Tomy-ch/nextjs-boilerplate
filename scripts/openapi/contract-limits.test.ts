@@ -23,7 +23,6 @@ describe("collectContractLimits", () => {
   });
 
   it("new RegExp や テンプレート literal も、括弧を含んでいても拾う", () => {
-    // 生成器は制約をいろいろな形で出す。受ける形を列挙すると、形が変わるたびに黙って落ちる。
     expect(
       collectContractLimits(
         'export const aRegExp = new RegExp("^(a|b)$");\nexport const bDefault = `all`;',
@@ -41,14 +40,12 @@ describe("collectContractLimits", () => {
   });
 
   it("整形で折り返された宣言も拾う", () => {
-    // 生成器の出力は整形の前後で形が変わる。どちらでも同じ結果になる必要がある。
     expect(collectContractLimits('export const aRegExp = new RegExp(\n  "^(a|b)$",\n);')).toEqual([
       { name: "aRegExp", literal: 'new RegExp("^(a|b)$",)' },
     ]);
   });
 
   it("`;` で閉じないスキーマの後ろにある定数も拾う", () => {
-    // 生の出力ではスキーマが `})` で終わり `;` を持たない。最短一致だと次の宣言を飲み込む。
     expect(
       collectContractLimits(
         "export const aSchema = zod.object({\n  a: zod.string(),\n})\n\nexport const bMax = 100;",
@@ -62,7 +59,6 @@ describe("collectContractLimits", () => {
   });
 
   it("zod の呼び出しを含む宣言は拾わない", () => {
-    // 拾うと、切り出した module 自身が zod を引くことになり、切り出した意味が消える。
     expect(collectContractLimits("export const aSchema = zod.string().max(200);")).toEqual([]);
   });
 
@@ -84,7 +80,6 @@ describe("renderContractLimits", () => {
   });
 
   it("出所を orval ではなくこの手順として名乗る", () => {
-    // 再生成しても orval からは現れないファイルなので、orval の出力を名乗らせない。
     expect(renderContractLimits(HEADER, [{ name: "aMax", literal: "1" }])).toContain(
       "scripts/openapi/extract-limits.ts",
     );
@@ -104,7 +99,6 @@ describe("renderContractLimits", () => {
   });
 
   it("定数が 1 つも無ければ組み立てない", () => {
-    // ヘッダだけのファイルが残ると、抽出が壊れているのか契約に無いのかを読む人が判じられない。
     expect(renderContractLimits(HEADER, [])).toBeNull();
   });
 });

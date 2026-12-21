@@ -27,7 +27,6 @@ import { cn } from "@/components/cn";
  * </HoverCard>
  * ```
  *
- * @param props - Radix `HoverCard.Root` の props。
  * @see Storybook `Overlay/HoverCard`
  */
 function HoverCard({ ...props }: React.ComponentProps<typeof HoverCardPrimitive.Root>) {
@@ -38,11 +37,10 @@ function HoverCard({ ...props }: React.ComponentProps<typeof HoverCardPrimitive.
  * 補足を開く起点。
  *
  * @remarks
- * 既定では素の `span` として描画されます。link や button を起点にする場合は `asChild` を指定し、
- * 単一の要素を子として渡します。keyboard 利用者が到達できるよう、起点は focus できる要素に
- * します。
+ * 既定では `href` を持たない `a` として描画されるため、keyboard の focus を受けられません。link や
+ * button を起点にする場合は `asChild` を指定し、単一の要素を子として渡します。keyboard 利用者が
+ * 到達できるよう、起点は focus できる要素にします。
  *
- * @param props - Radix `HoverCard.Trigger` の props。
  * @see Storybook `Overlay/HoverCard`
  */
 function HoverCardTrigger({ ...props }: React.ComponentProps<typeof HoverCardPrimitive.Trigger>) {
@@ -57,12 +55,12 @@ function HoverCardTrigger({ ...props }: React.ComponentProps<typeof HoverCardPri
  * その代わり DOM 上は trigger の兄弟ではなくなるので、test で取得するときは `container` ではなく
  * `baseElement` を見ます。
  *
- * hover でしか開かないため、**ここにしか無い情報を置きません。** 操作や重要な内容は本文側にも
- * 置きます。
+ * hover やフォーカスで開く補足です。操作に必要な情報には、本文や明示的な導線からも到達できる
+ * ようにします。
  *
- * @param props - Radix `HoverCard.Content` の props。
- * @param props.align - trigger に対する寄せ方向。
- * @param props.sideOffset - trigger との間隔（px）。
+ * `align` は trigger に対する寄せ方向（既定 `center`）、`sideOffset` は trigger との間隔（px、
+ * 既定 `4`）です。
+ *
  * @see Storybook `Overlay/HoverCard`
  */
 function HoverCardContent({

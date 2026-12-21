@@ -1,14 +1,32 @@
-// owner は GitHub のアカウント名規則（英数字とハイフン / 先頭末尾はハイフン不可）、
-// repo は GitHub が許す文字種に合わせる
+/** `<owner>/<repo>` の形。 */
 const REPOSITORY_REFERENCE = /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\/[A-Za-z0-9._-]+$/;
 
+/**
+ * リポジトリ参照が `<owner>/<repo>` の形であることを確かめる。
+ *
+ * @remarks
+ * owner は GitHub のアカウント名規則（英数字とハイフン。先頭と末尾はハイフン不可）、repo は
+ * GitHub が許す文字種に合わせる。
+ *
+ * @param value - 検査するリポジトリ参照
+ * @throws 形に合わないとき
+ */
 export function ensureRepositoryReference(value: string): void {
   if (!REPOSITORY_REFERENCE.test(value)) {
     throw new Error("リポジトリ参照は <owner>/<repo> 形式で指定してください。");
   }
 }
 
-// package.json の name へ書き込むため npm の命名規則（小文字 + 限定記号）に従わせる
+/**
+ * リポジトリ名が npm のパッケージ名として使える形であることを確かめる。
+ *
+ * @remarks
+ * `package.json` の `name` に使う初期化時の名前は、小文字の英数字で始め、続きは小文字の
+ * 英数字と `.` / `_` / `-` に限る。
+ *
+ * @param value - 検査するリポジトリ名
+ * @throws 形に合わないとき
+ */
 export function ensurePackageName(value: string): void {
   if (!/^[a-z0-9][a-z0-9._-]*$/.test(value)) {
     throw new Error(
@@ -17,6 +35,12 @@ export function ensurePackageName(value: string): void {
   }
 }
 
+/**
+ * 西暦が 4 桁の数字であることを確かめる。
+ *
+ * @param value - 検査する西暦
+ * @throws 4 桁の数字でないとき
+ */
 export function ensureFourDigitYear(value: string): void {
   if (!/^\d{4}$/.test(value)) {
     throw new Error("--year は 4 桁の西暦で指定してください。");
@@ -34,6 +58,7 @@ export function ensureFourDigitYear(value: string): void {
  * scheme を http(s) に限るのは、差し替えたリンクが押した瞬間の実行経路にならないため
  * （`javascript:`）。資格情報付きを拒むのは、この値が公開リポジトリのソースへ焼き付くため。
  *
+ * @param value - 検査する URL
  * @returns 正規化した URL
  * @throws 絶対 URL でない場合、http(s) でない場合、資格情報を含む場合。
  */

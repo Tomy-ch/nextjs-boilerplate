@@ -23,7 +23,7 @@ describe("createOtlpLogSink", () => {
 
   it("OTel Logs API へ対応する severity と属性を送る", async () => {
     const { createOtlpLogSink } = await import("./otlp-log-sink.server");
-    const sink = createOtlpLogSink("Boilerplate Web");
+    const sink = createOtlpLogSink("test-service");
 
     sink({
       level: "warn",
@@ -46,7 +46,7 @@ describe("createOtlpLogSink", () => {
       },
     });
 
-    expect(mocks.getLogger).toHaveBeenCalledWith("Boilerplate Web");
+    expect(mocks.getLogger).toHaveBeenCalledWith("test-service");
     expect(mocks.emit).toHaveBeenCalledWith({
       severityNumber: 13,
       severityText: "warn",

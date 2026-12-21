@@ -6,6 +6,7 @@ import fs from "node:fs";
 
 import { normalizeSarif } from "./normalize.js";
 
+/** 使い方を出す。 */
 function printUsage(): void {
   console.log(
     [
@@ -16,6 +17,7 @@ function printUsage(): void {
   );
 }
 
+/** 渡された SARIF を整えて、同じファイルへ書き戻す。 */
 function main(): void {
   const args = process.argv.slice(2);
 

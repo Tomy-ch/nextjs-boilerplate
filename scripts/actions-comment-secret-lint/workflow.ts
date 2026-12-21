@@ -30,12 +30,13 @@ import { collectUsesFromValue, toJS } from "./uses.js";
 
 const JOBS_KEY = "jobs";
 
-// 走査対象の文字列 1 件。
+/** 走査対象の文字列 1 件。 */
 type ScalarText = {
+  /** スカラーの値。 */
   text: string;
-  // この文字列を含むコメント投稿ジョブの ID。ワークフロー全体に及ぶ位置にある場合は null。
+  /** この文字列を含むコメント投稿ジョブの ID。ワークフロー全体に及ぶ位置にある場合は null。 */
   jobId: string | null;
-  // text 内のオフセットをワークフローの行番号へ写す。
+  /** text 内のオフセットをワークフローの行番号へ写す。 */
   lineAt: (offset: number) => number;
 };
 
@@ -52,6 +53,9 @@ export type Workflow = {
  * ローカル参照（`./.github/workflows/x.yaml`）だけを解決します。リモート参照
  * （`owner/repo/.github/workflows/x.yaml@ref`）は `null` を返し、呼び出し側（`isPostingJob`）が
  * 落とします。
+ *
+ * @param uses - `uses:` の値
+ * @returns ワークフロー定義のパス。ローカル参照でなければ null
  */
 export function localWorkflowFile(uses: string): string | null {
   const value = uses.trim();
@@ -67,6 +71,11 @@ export function localWorkflowFile(uses: string): string | null {
  * reusable workflow の呼び出しは、**呼び出し先が投稿するときにだけ**投稿ジョブと見なします。
  * 呼び出し先は自前のランナーで動くため、そこへ渡した secret が呼び出し元のランナーに載ることは
  * ありません。届く先が投稿する場合だけを検査すれば足ります。
+ * @param file - ワークフロー定義のパス
+ * @param source - ワークフロー定義の内容
+ * @param commentDirs - 投稿へ到達するローカル action のディレクトリ
+ * @returns 投稿ジョブの ID と、走査対象の文字列
+ * @throws 定義を解析・解決できないとき、リモートの reusable workflow を呼ぶ投稿候補があるとき
  */
 export function parseWorkflow(
   file: string,
@@ -111,6 +120,12 @@ export function parseWorkflow(
 /**
  * そのジョブが PR コメントを投稿するか。
  *
+ * @param file - ワークフロー定義のパス
+ * @param id - ジョブの ID
+ * @param job - 解決済みのジョブ定義
+ * @param commentDirs - 投稿へ到達するローカル action のディレクトリ
+ * @param postingWorkflows - 投稿するワークフロー定義のパス
+ * @returns 投稿するなら true
  * @throws 呼び出し先がこのリポジトリに無い reusable workflow のとき
  */
 function isPostingJob(
@@ -140,6 +155,13 @@ function isPostingJob(
   return postingWorkflows.has(target);
 }
 
+/**
+ * ジョブが投稿へ到達するローカル action を使うか。
+ *
+ * @param job - 解決済みのジョブ定義
+ * @param commentDirs - 投稿へ到達するローカル action のディレクトリ
+ * @returns 使うなら true
+ */
 function postsComment(job: unknown, commentDirs: ReadonlySet<string>): boolean {
   const uses: string[] = [];
   collectUsesFromValue(job, uses);
@@ -149,8 +171,19 @@ function postsComment(job: unknown, commentDirs: ReadonlySet<string>): boolean {
   });
 }
 
-// ノードの下にある文字列スカラーを集める。alias は参照先へ降りるため、他のジョブに置いた
-// anchor をこのジョブから参照していても実体に届く。
+/**
+ * ノードの下にある文字列スカラーを集める。
+ *
+ * @remarks
+ * alias は参照先へ降りるため、他のジョブに置いた anchor をこのジョブから参照していても実体に届く。
+ *
+ * @param doc - パース済みの文書
+ * @param lineCounter - 位置を行番号へ写すカウンタ
+ * @param node - 走査を始めるノード
+ * @param jobId - 投稿ジョブの ID。ワークフロー全体に及ぶ位置なら null
+ * @param out - 見つけた文字列を積む先
+ * @param seen - 訪れたノード
+ */
 function collectScalars(
   doc: Document,
   lineCounter: LineCounter,
@@ -192,9 +225,17 @@ function collectScalars(
   }
 }
 
-// リテラル（`|`）のブロックスカラーだけは値の行とソースの行が 1 対 1 で対応するため、
-// 値の中の位置まで写せる。それ以外の書式は折り畳みや引用符で対応が崩れるので、
-// スカラーの開始行を指す。
+/**
+ * スカラー内のオフセットをワークフローの行番号へ写す関数を作る。
+ *
+ * @remarks
+ * リテラル（`|`）のブロックスカラーだけは値の行とソースの行が 1 対 1 で対応するため、値の中の
+ * 位置まで写せる。それ以外の書式は折り畳みや引用符で対応が崩れるので、スカラーの開始行を指す。
+ *
+ * @param lineCounter - 位置を行番号へ写すカウンタ
+ * @param scalar - 対象のスカラー
+ * @returns オフセットから行番号への写像
+ */
 function lineResolver(lineCounter: LineCounter, scalar: Scalar): (offset: number) => number {
   /* istanbul ignore next -- 走査対象へ入るのは range を持つスカラーだけ（collectScalars が範囲で
      絞っている）。範囲を持たない合成ノードが混ざったときに 0 行目を指して黙らないよう残す。 */
@@ -204,6 +245,12 @@ function lineResolver(lineCounter: LineCounter, scalar: Scalar): (offset: number
   return (offset) => firstLine + countNewlines(String(scalar.value).slice(0, offset));
 }
 
+/**
+ * 改行の数を数える。
+ *
+ * @param text - 数える文字列
+ * @returns 改行の数
+ */
 function countNewlines(text: string): number {
   let count = 0;
   for (let i = 0; i < text.length; i++) {
@@ -212,10 +259,17 @@ function countNewlines(text: string): number {
   return count;
 }
 
-// alias を参照先のノードへ置き換える。参照先の無い alias は YAML として不正だが、パーサは
-// errors に載せず未解決を返す。これを落とすのは走査より前に通る toJS で、fail-close の点を
-// 1 つに寄せてある（ここにも同じ検査を置くと、到達しない分岐が検査対象に残る）。
-// 値を持たないキー（`key:` だけの行）のように走査対象にならないノードは null を返す。
+/**
+ * alias を参照先のノードへ置き換える。
+ *
+ * @remarks
+ * 参照先の無い alias は YAML として不正だが、パーサは errors に載せず未解決を返す。これを落とす
+ * のは走査より前に通る toJS で、fail-close の点を 1 つに寄せてある。
+ *
+ * @param doc - パース済みの文書
+ * @param node - 置き換えるノード
+ * @returns 参照先のノード。値を持たないキーのように走査対象にならないノードは null
+ */
 function resolveAlias(doc: Document, node: unknown): Node | null {
   let current = node;
   while (isAlias(current)) {

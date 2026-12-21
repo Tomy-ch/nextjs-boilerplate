@@ -18,7 +18,7 @@ describe("PurchaseReceiptCard", () => {
     expect(screen.getByText("未処理")).toBeVisible();
   });
 
-  it("状況は一覧の行と同じ色で示す", () => {
+  it("配達済みの状況を成功のバッジで示す", () => {
     render(
       <PurchaseReceiptCard
         purchase={{

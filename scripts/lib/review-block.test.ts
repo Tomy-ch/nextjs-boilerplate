@@ -2,11 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { composeReviewBlock } from "./review-block";
 
-/** 画面を 1 つ開く、いちばん短い節。 */
 const BASE = {
   kind: "screen",
   ids: "home",
-  headRef: "release/v0.6.0",
+  headRef: "feature/example",
   heading: "### 手元で見る",
   lead: "落ちた画面を開きます。",
 } as const;
@@ -15,18 +14,18 @@ describe("composeReviewBlock", () => {
   // ----- 正常系 -----
   it("見出し・導入・コマンド・後始末をこの順に空行で区切って並べる", () => {
     expect(composeReviewBlock(BASE)).toBe(
-      "### 手元で見る\n\n落ちた画面を開きます。\n\n```bash\nmake e2e-review BRANCH='release/v0.6.0' E2E_ONLY='home'\n```\n\n作業ツリーは Ctrl-C では消えません。溜まったら `make review-clean` で片付けてください。",
+      "### 手元で見る\n\n落ちた画面を開きます。\n\n```bash\nmake e2e-review BRANCH='feature/example' E2E_ONLY='home'\n```\n\n作業ツリーは Ctrl-C では消えません。溜まったら `make review-clean` で片付けてください。",
     );
   });
 
   it("story は story 側の入口を指す", () => {
     expect(
       composeReviewBlock({ ...BASE, kind: "story", ids: "overlay-command--default" }),
-    ).toContain("make vrt-review BRANCH='release/v0.6.0' VRT_ONLY='overlay-command--default'");
+    ).toContain("make vrt-review BRANCH='feature/example' VRT_ONLY='overlay-command--default'");
   });
 
   it("実行を渡せば、成果物を引く先を添える", () => {
-    expect(composeReviewBlock({ ...BASE, runId: "33339223610" })).toContain("RUN='33339223610'");
+    expect(composeReviewBlock({ ...BASE, runId: "12345678" })).toContain("RUN='12345678'");
   });
 
   // ----- 異常系 -----

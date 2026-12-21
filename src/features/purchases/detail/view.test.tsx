@@ -29,7 +29,7 @@ describe("PurchaseDetailView", () => {
     expect(screen.getByRole("link", { name: "購入履歴" })).toHaveAttribute("href", "/purchases");
   });
 
-  it("紙には控えと内訳と明細だけを出す", () => {
+  it("印刷時に控え・内訳・明細を残し、ナビゲーションと操作を隠す", () => {
     render(<PurchaseDetailView purchase={PURCHASE_DETAIL} reference={null} />);
 
     expect(screen.getByRole("navigation", { name: "パンくずリスト" })).toHaveClass("print-hidden");

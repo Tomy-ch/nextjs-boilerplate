@@ -75,7 +75,7 @@ describe("controlIdOf", () => {
     expect(controlIdOf("form", "stockWarningThreshold")).toBe("form-stock-warning-threshold");
   });
 
-  it("同じ項目でも前置きが違えば別の id になる。1 つの文書へ 2 度置いても衝突しない", () => {
+  it("同じ項目でも前置きが違えば別の id になる", () => {
     expect(controlIdOf("a", "price")).not.toBe(controlIdOf("b", "price"));
   });
 });

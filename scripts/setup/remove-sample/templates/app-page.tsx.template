@@ -16,16 +16,11 @@ export const metadata: Metadata = {
 };
 
 /**
- * トップ。
+ * 動作確認用の最小トップページ。
  *
  * @remarks
- * **動作確認用の最小ページです。**置いてあるのは、入口が空になると成立しないものが 3 つある
- * ためです —— 不在の面から戻る導線（[`not-found.tsx`](./not-found.tsx)）、役割の足りない要求の
- * 戻り先（`src/proxy.ts`）、そしてサイトマップが唯一挙げる公開経路（[`sitemap.ts`](./sitemap.ts)）。
- * 画面を 1 枚も持たない木では、この 3 つがどれも指す先を失います。
- *
- * **器を通らないので `main` は自分で置きます**（[README](./README.md)）。route group の layout が
- * 置く landmark が無いためで、画面を作り始めたら器ごと組み直す前提です。
+ * この入口は、不在画面からの戻り先、役割を満たさないリクエストの戻り先、サイトマップに残る公開経路です。
+ * route group の外にあるため、ここで `main` を置きます（[README](./README.md)）。
  */
 export default function HomePage() {
   return (

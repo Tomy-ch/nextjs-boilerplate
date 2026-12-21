@@ -10,9 +10,8 @@ import { toProductDetailHref } from "@/features/products/facade/detail-url/detai
  * 1 つのサイトマップに載せてよい URL の上限。
  *
  * @remarks
- * Sitemaps protocol の値です。超える規模は `generateSitemaps` で分割するのが規約であり、
- * 分け方は経路の構成で決まるため用途依存です。ここでは上限で打ち切り、
- * 載せ切れないものを黙って落とすのではなく、分割が要ることが挙げた件数から読めるようにします。
+ * Sitemaps protocol の上限です。超えるときの分割の扱いは
+ * [README](./README.md#metadata-base-and-per-route-differences) が持ちます。
  */
 const SITEMAP_URL_LIMIT = 50_000;
 
@@ -39,13 +38,9 @@ const PUBLIC_PATHS: readonly string[] = [
  * 公開中の商品すべての経路。
  *
  * @remarks
- * 一覧の口は cursor で区切って返すため、末尾まで辿ります。**辿った結果は要求をまたいで
- * 持ちます**（`use cache`）。クローラは同じ URL を繰り返し開くので、開くたびに末尾まで辿ると
- * 1 要求が一覧の件数ぶんの backend 呼び出しへ膨らみます。`cacheLife` は「日に何度か変わる」
- * 商品の一覧に合わせています。
- *
- * 主体を名乗らない口を使うのは、`use cache` の中で cookie を読めないためです
- * （`adapters/server/api/public-products`）。
+ * cursor の末尾まで辿った結果を要求をまたいで持ちます（`use cache`）。`cacheLife` は「日に何度か
+ * 変わる」商品の一覧に合わせています。cookie を読めないため、主体を名乗らない口を使います
+ * （`adapters/server/api/public-products`）。理由は [README](./README.md#metadata-base-and-per-route-differences)。
  *
  * @returns 公開中の商品の詳細経路の一覧。
  */
@@ -89,13 +84,11 @@ async function findProductPaths(): Promise<string[]> {
  * サイトマップ。
  *
  * @remarks
- * **build では組み立てません。** 挙げる経路にはバックエンドから取る一覧が混ざり、build 時に
- * 取ると配信物を作る場所からバックエンドへ届くことが前提になり、その時点の一覧が焼き込まれます。
- * `connection()` を待つのはそのためで、`robots.txt` が静的なのと対照的です。一覧そのものは
- * 要求をまたいで持つので、要求のたびに辿り直しはしません。
+ * **build では組み立てません**（`connection()` を待つ）。理由は
+ * [README](./README.md#metadata-base-and-per-route-differences)。
  *
- * `lastModified` / `changeFrequency` / `priority` は付けません。更新日時は契約が返さず、残りは
- * 検索エンジンが参考程度にしか読まない値で、根拠の無い数を並べる意味がありません。
+ * `lastModified` / `changeFrequency` / `priority` は付けません。根拠となる情報を持つ経路にのみ付ける方針です
+ * （[README](./README.md#metadata-base-and-per-route-differences)）。
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();

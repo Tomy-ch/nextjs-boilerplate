@@ -37,8 +37,11 @@ Work on anything `high` or above starts within 48 hours ([ADR 0004](docs/adr/000
 | Latest release | ✅ |
 | Earlier | ❌ |
 
-This is a **template repository** and has no distributed artifacts. Rewrite the table above to fit
-your own operations.
+<!-- boilerplate-only:begin -->
+
+This template distributes source code. Set the supported versions for the application you deploy.
+
+<!-- boilerplate-only:end -->
 
 ## Checks this repository runs on itself
 
@@ -55,7 +58,7 @@ The defense-in-depth setup is owned by [ADR 0054](docs/adr/0054-security-operati
 | Language-agnostic string checks | DevSkim | CI (findings go to code scanning) |
 | Workflow definitions | zizmor / actionlint | pre-commit hook and CI |
 | The repository's own settings | OpenSSF Scorecard | CI (push to the default branch, and weekly) |
-| **Responses being served** | OWASP ZAP (baseline) | CI. The only dynamic check: it starts the app and attacks it |
+| **Responses being served** | OWASP ZAP (baseline) | CI starts the app and checks responses with the [ZAP baseline passive scan](https://www.zaproxy.org/docs/docker/baseline-scan/) |
 | Dependency updates | Dependabot + cooldown | Weekly |
 
 **Not everything is a gate.** Only layers whose baseline can be kept at zero and layers that ask "did this change add it"

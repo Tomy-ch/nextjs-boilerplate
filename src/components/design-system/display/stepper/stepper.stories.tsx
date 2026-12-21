@@ -142,7 +142,7 @@ export const WithoutMarkers: Story = {
 
 /**
  * 状態の語を段階の呼び名へ差し替えた場合。読み上げ専用のため見た目は変わらず、
- * スクリーンリーダーが「承認済み」「差し戻し」と読む。既定は「完了 / 現在の段階 / 未着手」。
+ * スクリーンリーダーが「承認済み」「差し戻し」と読む。
  */
 export const CustomStateLabels: Story = {
   args: { label: "承認の進捗" },

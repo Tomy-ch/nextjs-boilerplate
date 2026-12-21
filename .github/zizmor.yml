@@ -3,14 +3,6 @@
 # 抑止の様式は抑止の運用規約が正。ここに書くのは各エントリの理由だけである。
 
 rules:
-  # `.github/actions/setup-baselines` が App token を `repositories:` ではなく `owner:` で絞る。
-  # 意図したもので、理由はそのステップ自身が持つ（App が入っているのはこのリポジトリと基準画像の
-  # 置き場の 2 つだけで、置き場の名前をここへ書くと .gitmodules が持つ配線を二重に持つ）。
-  # 権限のほうは `permission-contents: write` で名指ししてあり、この所見には含まれない。
-  github-app:
-    remap:
-      severity: medium
-
   # `.github/actions/setup-mise` が `$GITHUB_PATH` へツールの位置を書く。setup 系の action が
   # ツールチェインを公開する唯一の手段であり、書く値は action 自身の計算結果でイベントデータでは
   # ない。zizmor 自身もこの検出を低確度としている。

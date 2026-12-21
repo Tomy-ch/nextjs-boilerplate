@@ -2,8 +2,7 @@
 
 // 残る文書に、その文書より先に失効する前提が書かれていないかを検査する入口。
 //
-// 規約は [`docs/rules.md#comments`](../../docs/rules.md#comments)が持ち、そこに**この検査へ移す**
-// と書いてある —— それまでは純化パスの通過が肩代わりしており、あの機構は台帳が埋まると消える。
+// 規約は [`docs/rules.md#comments`](../../docs/rules.md#comments) が持つ。ここはその機械側。
 import fs from "node:fs";
 import path from "node:path";
 
@@ -17,7 +16,12 @@ const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..");
 /** 走査から外すディレクトリ名。取得物と生成物。 */
 const SKIPPED_DIRECTORIES = new Set([".git", "node_modules", ".next", "coverage", "dist", "tmp"]);
 
-/** 走査対象の `.md` を集める。 */
+/**
+ * 走査対象の `.md` を集める。
+ *
+ * @param relative - リポジトリ根からの相対パス
+ * @returns 走査対象のファイルの相対パス
+ */
 function collect(relative: string): readonly string[] {
   const absolute = path.join(REPO_ROOT, relative);
 
@@ -43,6 +47,11 @@ function collect(relative: string): readonly string[] {
     .sort();
 }
 
+/**
+ * 見つけた前提をファイルごとに標準エラーへ書く。
+ *
+ * @param premises - 見つけた前提
+ */
 function report(premises: readonly Premise[]): void {
   const byFile = new Map<string, Premise[]>();
 
@@ -60,14 +69,14 @@ function report(premises: readonly Premise[]): void {
   }
 }
 
+/** 走査し、前提が見つかれば終了コード 1 で終わる。 */
 function main(): void {
   const files = scanRoots().flatMap(collect);
   const premises = files.flatMap((file) =>
     findPremises(fs.readFileSync(path.join(REPO_ROOT, file), "utf8"), file),
   );
 
-  // 検査していない形を毎回述べる。黙って通すと、緑が「前提なし」に読める
-  // 。
+  // 検査していない形を毎回述べる。黙って通すと、緑が「前提なし」に読める。
   const note = `検査 ${files.length} 文書 / 未検査の形: ${UNCHECKED_SHAPES.join(" / ")}`;
 
   if (premises.length === 0) {

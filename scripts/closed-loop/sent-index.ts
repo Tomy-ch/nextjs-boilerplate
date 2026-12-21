@@ -24,6 +24,9 @@ const EMPTY: SentIndex = { entries: [] };
  * @remarks
  * 壊れた索引で落とすと、以後どの窓も送れなくなります。形の合わない項目は 1 件ずつ落とし、
  * 残りは活かします。
+ *
+ * @param raw - JSON として読んだ索引
+ * @returns 形の合う項目だけの索引。全体が読めなければ空
  */
 export function parseSent(raw: unknown): SentIndex {
   if (typeof raw !== "object" || raw === null) {
@@ -63,6 +66,10 @@ export function parseSent(raw: unknown): SentIndex {
  * 索引に無いことを「送っていない」と読むのは、**送出が索引の書き込みより先**だからです。
  * 逆にすると、投稿に失敗した窓が送出済みとして残ります。この向きだと最悪でも同じ窓が
  * 二度立ち、それは題の窓 id で人が気づけます。
+ *
+ * @param windows - 候補の窓
+ * @param index - 送出済みの索引
+ * @returns 送るべき窓
  */
 export function unsent(windows: readonly WindowMarks[], index: SentIndex): readonly WindowMarks[] {
   const known = new Set(index.entries.map((entry) => entry.windowId));
@@ -73,7 +80,13 @@ export function unsent(windows: readonly WindowMarks[], index: SentIndex): reado
   );
 }
 
-/** 送出済みを 1 件足す。同じ窓が既に在れば置き換える。 */
+/**
+ * 送出済みを 1 件足す。同じ窓が既に在れば置き換える。
+ *
+ * @param index - 足す前の索引
+ * @param entry - 足す項目
+ * @returns 足した後の索引
+ */
 export function withSent(index: SentIndex, entry: SentEntry): SentIndex {
   return {
     entries: [...index.entries.filter((e) => e.windowId !== entry.windowId), entry],

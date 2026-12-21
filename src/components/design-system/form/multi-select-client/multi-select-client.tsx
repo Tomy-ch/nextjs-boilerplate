@@ -41,7 +41,7 @@ export type MultiSelectClientProps = {
    * 2 件以上選ばれたときの要約を組む。
    *
    * @remarks
-   * 省略すると「<先頭の文言> 他 N 件」になる。単位や語順を変えたい場合に渡す。
+   * 単位や語順を変えたい場合に渡す。
    *
    * @defaultValue 「<先頭の文言> 他 N 件」を組む関数。
    */
@@ -72,10 +72,6 @@ function defaultSummary(labels: readonly string[]): string {
 
 /**
  * 1 つ入り切りした後の選択を組み直す。
- *
- * @remarks
- * **候補の並び順で返します。** 押した順に積むと、同じ組み合わせでも並びが変わり、値を URL へ
- * 載せる呼び出し元では同じ条件が別のリンクとして見えます。
  *
  * @param options - 並べている候補。返り値の並び順の基準になる。
  * @param current - いま選ばれている値。
@@ -119,8 +115,7 @@ export function toSummary(
  *
  * @remarks
  * trigger を押すと候補が overlay で開き、その中の checkbox で選ぶ。**選択は即座に反映され、
- * 確定の操作を持たない。** 確定を待たせるかどうかは呼び出し元が決めるものなので、この部品は
- * 変更を `onValueChange` で通知するだけにしてある。
+ * 確定の操作を持たない。** 変更は `onValueChange` で通知する。
  *
  * **選ぶのは複数を同時に効かせる場合に限る**（使い分けは `README.md#choosing-which-to-use`）。
  * 絞り込みは持たないため、候補が画面に収まらないほど多い用途には向かない。
@@ -145,7 +140,6 @@ export function toSummary(
  * />
  * ```
  *
- * @param props - 表示用 props。native 属性は透過しない。
  * @see Storybook `Form/MultiSelectClient`
  */
 export function MultiSelectClient({

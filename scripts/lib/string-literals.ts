@@ -8,13 +8,19 @@
  * 直前のトークンが値で終わっていたことを示す文字。
  *
  * @remarks
- * `/` が正規表現の始まりか除算かは、**直前が値かどうか**でしか決まりません。値の直後なら除算、
- * それ以外なら正規表現です。取り違えると走査が乗っ取られます —— 正規表現を除算と読むと中身の
- * 引用符が文字列の開始に見え、以降のリテラルを丸ごと飲み込みます。
+ * `/` が正規表現の始まりか除算かは、この簡易走査では直前の文字などから推定します。正規表現の中の
+ * 引用符を文字列の始まりとして読むと、後続のリテラルの位置がずれます。
  */
 const VALUE_END = /[A-Za-z0-9_$)\]]/;
 
-/** 引用符で囲まれた文字列を読む。閉じずに行が終わったものは中身を返さない。 */
+/**
+ * 引用符で囲まれた文字列を読む。閉じずに行が終わったものは中身を返さない。
+ *
+ * @param source - ソース
+ * @param start - 開きの引用符の位置
+ * @param quote - 開きの引用符
+ * @returns 中身と、読み終えた次の位置
+ */
 function readQuoted(source: string, start: number, quote: string): { value: string; next: number } {
   let value = "";
   let index = start + 1;
@@ -49,6 +55,10 @@ function readQuoted(source: string, start: number, quote: string): { value: stri
  * @remarks
  * 中身は式なので拾いません。**読み飛ばすだけでは足りず、対応する括弧まで数える必要があります**
  * —— 中に入った文字列や入れ子のテンプレートが持つ `}` が、終わりに見えるためです。
+ *
+ * @param source - ソース
+ * @param start - `${` の直後の位置
+ * @returns 差し込みを閉じる `}` の次の位置
  */
 function skipInterpolation(source: string, start: number): number {
   let index = start;
@@ -81,6 +91,10 @@ function skipInterpolation(source: string, start: number): number {
  * @remarks
  * 差し込みの後ろは値が実行時にしか決まらないので、静的には読めません。差し込みで始まるものは
  * 頭が空になります。
+ *
+ * @param source - ソース
+ * @param start - 開きのバッククォートの位置
+ * @returns 静的な頭と、読み終えた次の位置
  */
 function readTemplate(source: string, start: number): { value: string; next: number } {
   let value = "";
@@ -126,6 +140,10 @@ function readTemplate(source: string, start: number): { value: string; next: num
  * 文字クラス（`[...]`）の中の `/` は区切りになりません。中身は拾いませんが、**読み飛ばすこと
  * 自体が要ります** —— 素通りさせると中の引用符が文字列の開始に見え、同じ行の後続のリテラルが
  * 走査から消えます。
+ *
+ * @param source - ソース
+ * @param start - 開きの `/` の位置
+ * @returns 正規表現リテラルを読み終えた次の位置
  */
 function skipRegExp(source: string, start: number): number {
   let index = start + 1;
@@ -158,14 +176,27 @@ function skipRegExp(source: string, start: number): number {
   return index;
 }
 
-/** 終わりの綴りまで送る。閉じていなければ末尾まで。 */
+/**
+ * 終わりの綴りまで送る。閉じていなければ末尾まで。
+ *
+ * @param source - ソース
+ * @param start - 探し始める位置
+ * @param terminator - 終わりの綴り
+ * @returns 終わりの綴りの次の位置。閉じていなければ末尾
+ */
 function skipTo(source: string, start: number, terminator: string): number {
   const end = source.indexOf(terminator, start);
 
   return end === -1 ? source.length : end + terminator.length;
 }
 
-/** コメントの始まりなら、その終わりまで送った位置を返す。コメントでなければ `null`。 */
+/**
+ * コメントの始まりなら、その終わりまで送った位置を返す。コメントでなければ `null`。
+ *
+ * @param source - ソース
+ * @param index - 調べる位置
+ * @returns コメントを読み終えた次の位置
+ */
 function skipCommentAt(source: string, index: number): number | null {
   if (source[index] !== "/") {
     return null;
@@ -190,6 +221,7 @@ function skipCommentAt(source: string, index: number): number | null {
  * だけを取る絞り込みは呼び出し側が持ちます。
  *
  * @param source - TypeScript のソース 1 本
+ * @returns 文字列リテラルの中身。書かれた順
  */
 export function listStringLiterals(source: string): string[] {
   const found: string[] = [];

@@ -8,7 +8,7 @@ describe("shouldWarnUnhandled", () => {
     expect(shouldWarnUnhandled("http://localhost:6006/api/help?scope=all")).toBe(true);
   });
 
-  it("下位のパスへ配信されていても、宛先が `/api/*` なら報せる", () => {
+  it("`/api/` 以下に複数のパス要素がある宛先も報せる", () => {
     expect(shouldWarnUnhandled("https://example.test/api/help/count")).toBe(true);
   });
 

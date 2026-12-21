@@ -60,17 +60,12 @@ export type MediaImageProps = Omit<
  * @remarks
  * 既定は CSS Skeleton を実画像の下に置き、画像が描画されるまで形状だけを表示する。LCP 候補は
  * `priority` に `preload` を指定して Skeleton を省略する。`placeholder="blur"` と `blurDataURL` は
- * API として透過するが、バックエンド由来画像の通常経路ではレスポンスを肥大させないため既定にしない。
+ * API として透過するが、既定にはしない。
  *
- * error fallback や読み込み完了に応じた表示切替が必要な場合は、これを包む client island を feature
- * 側に置く。`imagePath` から URL を組み立てる責務も feature / model 側に置く。
+ * 読み込み失敗時の切替と、`imagePath` からの URL の組み立ては持たない。
  *
- * 画像が無いときに何を出すかは呼び出し元が決める。`src` に `null` を渡せる形にしてあるのは、
- * 「無い」を分岐で表すと呼び出し側ごとに扱いが分かれるためである。差し替える画像は
- * `fallbackSrc` で受け取り、この component は経路を選ぶだけで既定のパスを持たない。どちらも
- * 無ければ枠ごと描画しない。
- *
- * @param props - `next/image` の props と、枠・代替画像・待機表示の指定。
+ * `src` に `null` を渡すと `fallbackSrc` の画像へ差し替わる。差し替える画像は呼び出し元が決め、
+ * この component は既定のパスを持たない。どちらも無ければ枠ごと描画しない。
  *
  * @see Storybook `Display/MediaImage`
  */
@@ -112,8 +107,7 @@ export function MediaImage({
         preload={priority === MEDIA_IMAGE_PRIORITY.PRELOAD}
         sizes={sizes}
         src={resolved}
-        // 代替画像は最適化を通さない。next/image は SVG を既定で最適化せず、通すには
-        // `dangerouslyAllowSVG` と CSP の考慮が要る。アプリ同梱の小さな画像に最適化の利は無い。
+        // 代替画像は同梱の静的アセットで、最適化を通さない（`fallbackSrc` の doc）。
         unoptimized={isFallback}
         {...props}
       />

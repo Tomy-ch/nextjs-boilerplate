@@ -16,7 +16,7 @@ describe("formatMegabytes", () => {
     expect(formatMegabytes(MAX)).toBe("4 MB");
   });
 
-  it("端数は切り捨てる。上限を超える値を「まだ入る」と読ませないため", () => {
+  it("表示上の MB 換算では端数を切り捨てる", () => {
     expect(formatMegabytes(MAX + 1024)).toBe("4 MB");
   });
 });

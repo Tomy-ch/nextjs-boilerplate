@@ -3,9 +3,8 @@ import { expect, test } from "../lib/test";
 
 /**
  * 索引させない起動（`SITE_INDEXABLE` 未指定 = `off`）で、公開面が索引を断っていること
- * （`docs/rules.md#config` の "Only an environment that may be indexed (usually `prd`) declares
- * `SITE_INDEXABLE=on`; the others (preview / staging) stay on the default `noindex`"）。
- * 索引させる側は `make e2e-metadata` が別の build で確かめる（`e2e/metadata/`）。両方が通ってはじめて、切り替えが設定で効いていると言える。
+ * （`docs/rules.md#config`）。索引させる側は `make e2e-metadata` が別の build で確かめる
+ * （`e2e/metadata/`）。両方が通ってはじめて、切り替えが設定で効いていると言える。
  */
 
 /**
@@ -13,7 +12,7 @@ import { expect, test } from "../lib/test";
  *
  * @remarks
  * `noindex` は root layout が置くので、継ぐ画面ならどれでも同じものを名乗ります。入口を選ぶのは
- * **題材に依らない**画面だからです（[README](../README.md)）。
+ * **題材に依らない**画面だからです（[README](../README.md#specs-that-check-a-mechanism-point-at-a-screen-with-no-fetch-independent-of-the-sample)）。
  */
 const ENTRY_PATH = "/";
 

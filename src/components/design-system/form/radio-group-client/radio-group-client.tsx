@@ -13,8 +13,8 @@ export type RadioGroupClientProps = React.ComponentProps<typeof RadioGroupPrimit
  * 排他的な選択肢を一組として扱う client island。
  *
  * @remarks
- * 選択状態を browser 側で保持するため hydration が必要で、Server Component からは直接 render
- * できない。静的で少数の候補を native form として送るだけなら `RadioGroupNative` を使い、
+ * 選択状態を browser 側で保持するため hydration が必要な client island である。静的で少数の
+ * 候補を native form として送るだけなら `RadioGroupNative` を使い、
  * この部品は native radio では満たせない操作要件がある場合に限る。
  *
  * 集合そのものは名前を持たないため、`aria-label` か `aria-labelledby` で**何の選択かを必ず
@@ -36,7 +36,6 @@ export type RadioGroupClientProps = React.ComponentProps<typeof RadioGroupPrimit
  * </RadioGroupClient>
  * ```
  *
- * @param props - Radix `RadioGroup.Root` の props。
  * @see Storybook `Form/RadioGroupClient`
  */
 function RadioGroupClient({ className, ...props }: RadioGroupClientProps) {
@@ -59,7 +58,6 @@ function RadioGroupClient({ className, ...props }: RadioGroupClientProps) {
  * 選べない項目は `disabled` を渡し、集合から取り除かずに残す。入力内容が不正であることを示す
  * 場合は `aria-invalid` を渡す。
  *
- * @param props - Radix `RadioGroup.Item` の props。
  * @see Storybook `Form/RadioGroupClient`
  */
 function RadioGroupClientItem({

@@ -1,18 +1,6 @@
 ## テスト
-#
-# 失敗だけを読みたいときは `make test-failures`。**`$(TEST_REPORT_JSON)` を直接読まないこと** ——
-# あれは通過したケースも全件・フルパス・メタつきで書くので、実測で素のテキスト出力の 1,100 倍
-# (690B に対して 785KB) ある。読むのは `scripts/test-report` だけにする。
-#
-# 人間向けの reporter は `dot` を採る。**通過を捨てるのはテキストの濾過ではなく reporter の選択で
-# 行う** —— 失敗行を語彙で拾う形は、失敗の理由そのものを通過行として捨てうる
-# ([0076](../../docs/adr/0076-inspection-declaration-discipline.md))。`dot` は vitest 自身が
-# 通過を 1 文字へ畳む出口で、失敗の理由もカバレッジ表もそのまま残る (実測で確認)。
-#
-# **これでログの大きさが通過件数に比例しなくなる。** 2,703 件の suite で 15,420B → 7,626B、行数は
-# 38 行。`tail -n 400` が全文を覆うので、フォールバックが部分読みでなくなる。
-# 外から来る値はレシピ行へ展開せず、環境変数として渡す。make の変数はシェルへ渡る前にテキスト
-# 置換されるため、`"` や `;` を含む値でクォートが破れる。
+# 失敗だけを確認するときは `make test-failures` を使う。出力形式は .makefiles/README.md を参照。
+# `SHARD` は環境変数として渡す（.makefiles/README.md のレシピ規約）。
 SHARD ?=
 export SHARD
 
@@ -30,31 +18,16 @@ test-cached:
 
 ## 分割実行
 #
-# 1 台で全量を走らせる `test-full` と同じものを、台数で割って走らせる。判定に要るのは
-# **合流させた結果**なので、各台は blob を書き出すだけで閾値を持たない (vitest.config.ts の
-# `VITEST_SHARDED`)。合流する側が閾値を掛ける。
-#
-# 割るのは PR の待ち時間のためだけである。保護ブランチと手元は `test-full` のまま —— 台数を
-# 増やすほど固定費 (準備・依存の取得) が台数ぶん重複するので、誰も待っていない実行で払う理由が
-# 無い。
+# カバレッジのしきい値は合流側で判定する（.makefiles/README.md の `test-shard`）。
 # blob の置き場。既定の `.vitest-reports` を使わないのは、**ドットで始まる名前を
 # upload-artifact の glob が拾わない**ため。台が書いても成果物が空で上がり、束ねる側は
 # 「1 台も届いていない」としか言えなくなる。追跡しない置き場は tmp に揃える。
 TEST_BLOB_DIR := tmp/test-blob
 
-# 台が自分の終了コードとログの末尾を書き出す先。**blob と同じ置き場にしない** —— あちらは
-# 台数を数える側（scripts/test-shards）と vitest の合流が名前で読む区画で、別種のファイルを
-# 混ぜると「届いた台数」の数え方が変わる。
+# 終了コードとログ末尾は blob と別の場所に保存し、CI でも別々に受け渡す。
 TEST_SHARD_STATUS_DIR := tmp/test-shard-status
 
-# 合流した結果を構造で書き出す先。報告は失敗だけを出すので、失敗行を語彙で拾う要約器ではなく
-# vitest 自身が分けた出口（`status` / `failureMessages`）を読む（ADR 0076）。組み立ては
-# `scripts/test-report`。
-
-# **終了コードを自分で書き出す。** 合流側が読む JSON はケースの成否とカバレッジしか持たないので、
-# 台が失敗を 1 件も記録せずに非ゼロで終わると、その事実はどこにも残らない —— 合流は成立し、本文は
-# 「全件通りました」と述べ、検査だけが赤くなる。台のログはその台の機械にしか無いため、末尾を
-# 添えて渡す。終了コードはそのまま返すので、この書き出しは判定を変えない。
+# ケースに現れない失敗も合流側へ届けるため、各台の終了コードとログ末尾を別に保存する。
 .PHONY: test-shard ## 分割の 1 台ぶんを走らせ、blob と自分の終了コードを書き出す (SHARD=<i>/<n>)
 test-shard:
 	@test -n "$$SHARD" || { echo "❌ SHARD=<i>/<n> を渡してください。例: make test-shard SHARD=1/4"; exit 1; }
@@ -70,9 +43,7 @@ test-shard:
 		rm -f $$log; \
 		exit $$status
 
-# 束ねる前に落とす。足りないまま束ねると、走らなかったテストがカバレッジの不足として現れ、
-# 原因を取り違える。台数は各台が書いた名前から読み戻すので、ここでは宣言しない
-# (`scripts/lib/shard-completeness.ts`)。
+# 結果の欠落をカバレッジ不足と取り違えないよう、合流前に確認する（.makefiles/README.md）。
 .PHONY: test-shards-verify ## 分割の結果が全台ぶん届いているかを確かめる (合流の前)
 test-shards-verify:
 	@pnpm exec tsx scripts/test-shards verify $(TEST_BLOB_DIR)
@@ -81,13 +52,7 @@ test-shards-verify:
 test-merge:
 	@pnpm exec vitest run --mergeReports=$(TEST_BLOB_DIR) --coverage $(TEST_REPORTERS)
 
-# 走らせた結果から、落ちたケースだけを出す。通過したケースは 1 行も出ない。
-#
-# **どこを走らせるかは `TEST_RUN` で差し替える。** 手元は `test-full`、CI の合流側は `test-merge` で、
-# 報告の組み立ては 1 か所しか無い。終了コードは走らせた側のものをそのまま返す。
-#
-# カバレッジの閾値割れは JSON に載らないので、テストが 0 件落ちているのに失敗しているときだけ
-# 末尾のログを添える。分岐は構造化された値だけで決まり、ログの語彙は読まない (ADR 0076)。
+# 手元は `test-full`、CI の合流側は `test-merge` を指定する。報告形式は .makefiles/README.md を参照。
 TEST_RUN ?= test-full
 
 .PHONY: test-failures ## テストを走らせ、失敗したケースだけを出す (TEST_RUN=test-merge で合流側)

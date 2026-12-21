@@ -44,7 +44,7 @@ import { expectedTotal, isShardFile, parseShard, shardFileName } from "./shard";
 import { decideTrigger } from "./trigger";
 
 /**
- * 画面ごとの Core Web Vitals を測り、予算と照らす。
+ * 画面ごとに Lighthouse の LCP・CLS・TBT を測り、予算と照らす。
  *
  * 使い方:
  *
@@ -88,12 +88,14 @@ const LIGHTHOUSE_CLI = createRequire(import.meta.url).resolve("lighthouse/cli/in
  * 数値も面が乗った状態のものになります。拒否の側で選ぶのは、同意すると計測 id が配られ、
  * 測っている画面と関係のない `Set-Cookie` が応答に載るためです。
  *
- * **要求ヘッダでは届きません。** 面を出すかどうかを決めるのはブラウザ側で `document.cookie` を
- * 読む層であり、Lighthouse に足させられるのは要求ヘッダだけだからです。だからブラウザを自分で
- * 立ち上げ、CDP で本物の cookie を置きます（[`browser.ts`](browser.ts)）。
+ * 面を出すかどうかを決めるのはブラウザ側で `document.cookie` を読む層なので、要求ヘッダではなく
+ * 本物の cookie として置きます（置き方は [`browser.ts`](browser.ts) の `startBrowser`）。
  *
  * `e2e/lib/test.ts` が同じ前提を置いています。**両方に要ります** —— あちらは Playwright の
  * context へ置くもので、経路が別です。
+ *
+ * @param host - cookie を効かせる宛先
+ * @returns 拒否を選び終えた同意の cookie
  */
 function consentCookie(host: string): BrowserCookie {
   return {
@@ -107,7 +109,11 @@ function consentCookie(host: string): BrowserCookie {
 /**
  * 役割を持つ画面のための session cookie を発行する。
  *
+ * @param baseUrl - 計測するアプリの起点
+ * @param role - 発行する役割
+ * @param host - cookie を効かせる宛先
  * @returns ブラウザへ置く cookie。同意ぶんは呼び出し側が足す。
+ * @throws 発行の口が session を発行しなかったとき、cookie を返さなかったとき
  */
 async function issueSessionCookies(
   baseUrl: string,
@@ -173,8 +179,8 @@ async function runOnce(
  * @throws ブラウザの準備や計測に失敗した場合、または有効な指標が揃わなかった場合。
  *
  * @remarks
- * **ブラウザはこちらで立ち上げ、Lighthouse には繋ぎ先だけを渡します。** CLI へ渡せるのは要求
- * ヘッダの追加までで、cookie 置き場へは触れないためです（[`browser.ts`](browser.ts)）。銘柄も版も
+ * **ブラウザはこちらで立ち上げ、Lighthouse には繋ぎ先だけを渡します**（理由は
+ * [`browser.ts`](browser.ts) の `startBrowser`）。銘柄も版も
  * ここでは選びません —— 版は lockfile の `@playwright/test` が決め、実体を入れるのは
  * `make lighthouse` の手前の段です。
  *
@@ -232,6 +238,11 @@ async function runOnceStrict(
  * @remarks
  * **並べません。** 測っているのは CPU 律速の値なので、同じ機械で並べた時点で互いの CPU を
  * 奪い合い、予算と照らす意味が消えます。
+ *
+ * @param target - 計測する画面
+ * @param runs - 試行の数
+ * @param cookies - 開く前にブラウザへ置く cookie
+ * @returns 試行の中央値
  */
 async function measure(
   target: Target,
@@ -253,6 +264,9 @@ async function measure(
  * @remarks
  * `kind` が `force` なら計測へ進み、`skip` なら保護ブランチの計測に任せます。判定そのものは
  * [`trigger.ts`](trigger.ts) が持ちます。
+ *
+ * @param baseRef - 差分の基準にする ref
+ * @throws 差分を取れないとき、`GITHUB_OUTPUT` が無いとき
  */
 function trigger(baseRef: string): void {
   const numstat = spawnSync("git", numstatArgs([`${baseRef}...HEAD`]), {
@@ -288,6 +302,9 @@ function trigger(baseRef: string): void {
  * @remarks
  * **全画面を測った側でしか呼べません。** 分割した 1 台がこれを呼ぶと、他の台が持つ画面がすべて
  * 「宣言されているのに居ない」として上がります。
+ *
+ * @param measurements - 全画面ぶんの計測
+ * @param budget - 宣言
  */
 function judgeAll(measurements: readonly Measurement[], budget: Budget): void {
   // 絞った実行では見ない。在るべき画面の集合が絞った側に縮み、対象外の緩和がすべて
@@ -327,6 +344,8 @@ function judgeAll(measurements: readonly Measurement[], budget: Budget): void {
  * 台数は結果の綴りから読み、束ねる側では宣言しません（[`shard.ts`](shard.ts)）。足りないまま
  * 束ねると、測らなかった画面が「緩和が宣言されているのに居ない画面」として現れ、原因を
  * 取り違えます。
+ *
+ * @throws 結果の台数が揃っていないとき（{@link expectedTotal}）
  */
 function merge(): void {
   const budget = parseBudget(readFileSync(BUDGET_FILE, "utf8"));
@@ -341,6 +360,11 @@ function merge(): void {
   judgeAll(measurements, budget);
 }
 
+/**
+ * 選んだ画面を測り、割った台なら結果を書き出し、割らなければ予算と照らす。
+ *
+ * @throws `E2E_BASE_URL` が無いとき、分割の指定が読めないとき、計測に失敗したとき
+ */
 async function measureAll(): Promise<void> {
   const baseUrl = process.env["E2E_BASE_URL"];
 
@@ -350,15 +374,12 @@ async function measureAll(): Promise<void> {
 
   const budget = parseBudget(readFileSync(BUDGET_FILE, "utf8"));
 
-  // 絞りは撮影側と同じ入口を使う（`E2E_ONLY`）。1 枚を見たいだけの実行が全画面を回すと、
-  // 手元では 16 分を払うことになり、実際には誰も回さなくなる。
+  // 絞りは撮影側と同じ入口を使う（`E2E_ONLY`）。
   const selected = selectScreens(
     resolveScreens(listScreenRoutes(readFileSync(SCREEN_MANIFEST_FILE, "utf8")), SCREENS),
     process.env["E2E_ONLY"],
   );
 
-  // 分割の指定が無ければ 1 台。手元の `make lighthouse` だけがこちらを通る。
-  //
   // **空文字列も「指定なし」として受けます。** make は既定値を空で `export` するので、手元の
   // 実行では未定義ではなく空が届きます。`undefined` だけを見ると、割らない経路が誰も通れません。
   const spec = process.env["LIGHTHOUSE_SHARD"] || undefined;
@@ -393,8 +414,6 @@ async function measureAll(): Promise<void> {
 
   // 呼ばれ方で決める。台数では決めない —— 1 台に割った実行も束ねる側を持っており、そちらが
   // 判定するのに、ここで台数を見て書き出しを飛ばすと束ねる側は何も見つけられない。
-  //
-  // 判定するのは束ねる側（`merge`）1 箇所で、台は判定しない。
   if (spec !== undefined) {
     writeFileSync(join(OUTPUT_DIR, shardFileName(shard)), JSON.stringify(measurements));
     console.error(
@@ -407,19 +426,33 @@ async function measureAll(): Promise<void> {
   judgeAll(measurements, budget);
 }
 
-/** 記録した値。まだ無ければ `null` —— 判定できないことは「変わっていない」ではない。 */
+/**
+ * 記録した値を読む。
+ *
+ * @param file - 記録した値のファイル
+ * @returns 記録した値。まだ無ければ `null` —— 判定できないことは「変わっていない」ではない
+ */
 function recordedInputsOf(file: string): string | null {
   return existsSync(file) ? readFileSync(file, "utf8") : null;
 }
 
-/** いまの木が持つ、数値を決める入力のハッシュ。 */
+/**
+ * いまの木が持つ、数値を決める入力のハッシュを求める。
+ *
+ * @returns 入力のハッシュ
+ */
 function currentInputsHash(): string {
   return measureInputsHash(process.cwd(), collectMeasureInputs(process.cwd()));
 }
 
-// `async` にするのは、副命令が同期に throw するため。素の関数だと `main()` が Promise を
-// 返す前に例外が抜け、末尾の `catch` が付く前に Node が生のスタックを出す。読む側に届くのは
-// 「何が足りないか」の 1 行であるべきで、tsx の変換経路を含んだ呼び出し履歴ではない。
+/**
+ * 副命令を振り分けて実行する。
+ *
+ * @remarks
+ * `async` にするのは、副命令が同期に throw するため。素の関数だと `main()` が Promise を
+ * 返す前に例外が抜け、末尾の `catch` が付く前に Node が生のスタックを出す。読む側に届くのは
+ * 「何が足りないか」の 1 行であるべきで、tsx の変換経路を含んだ呼び出し履歴ではない。
+ */
 async function main(): Promise<void> {
   const [command, baseRef] = process.argv.slice(2);
 

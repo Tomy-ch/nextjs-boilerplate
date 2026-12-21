@@ -49,7 +49,7 @@ describe("AdminUserListPageContent", () => {
     ).toBeInTheDocument();
   });
 
-  it("絞り込みの欄は、取得を待たずに描かれる", () => {
+  it("初回の描画で絞り込み欄を表示する", () => {
     renderContent({ scope: "active" });
 
     expect(screen.getByRole("combobox", { name: "状態" })).toBeInTheDocument();

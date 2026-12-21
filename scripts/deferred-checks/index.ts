@@ -14,6 +14,7 @@ import { decideNudge, renderNudge } from "./nudge.js";
 
 const USAGE = "usage: deferred-checks nudge <base ref> <line> <body file>";
 
+/** 副命令と引数を読み、nudge へ渡す。 */
 function main(): void {
   const [command, baseRef, line, bodyFile] = process.argv.slice(2);
 
@@ -31,6 +32,11 @@ function main(): void {
  * @remarks
  * `...` ではなく 2 コミットを比較します。merge base は共有した履歴を要し、浅い checkout は
  * それを持ちません。差は「分岐後に base 側で入った変更も数える」ことで、知らせる側へ倒れます。
+ *
+ * @param baseRef - 差分を取る base の ref
+ * @param alertAt - 量で知らせる線（変更行数）
+ * @param bodyFile - コメント本文を書き出すファイル
+ * @throws 差分を取れないとき、`GITHUB_OUTPUT` が無いとき
  */
 function nudge(baseRef: string, alertAt: number, bodyFile: string): void {
   const numstat = spawnSync("git", numstatArgs([baseRef, "HEAD"]), { encoding: "utf8" });
@@ -58,6 +64,11 @@ function nudge(baseRef: string, alertAt: number, bodyFile: string): void {
   console.error(comment === undefined ? "🔎 言うことなし" : `🔎 ${comment.title}`);
 }
 
+/**
+ * 理由を出して終了コード 1 で終わる。
+ *
+ * @param message - 標準エラーへ出す理由
+ */
 function fail(message: string): never {
   console.error(message);
   process.exit(1);

@@ -30,9 +30,14 @@ const ALLOWED_SINKS: readonly string[] = ["/dev/stdout", "/dev/stderr", "/dev/nu
  * 引数で渡された道を、触ってよい場所の内側に限る。
  *
  * @remarks
- * ここは CI の recipe からも手元からも呼ばれ、**引数をそのまま `fs` へ渡していた**。呼ぶ側を
- * 間違えれば作業ツリーの外を読み書きできてしまうので、入口で閉じる。区切りまで見るので、
+ * ここは CI の recipe からも手元からも呼ばれる。引数をそのまま `fs` へ渡すと、呼ぶ側を
+ * 間違えれば作業ツリーの外を読み書きできるので、入口で閉じる。区切りまで見るので、
  * `/tmp` の隣（`/tmpfoo`）は内側にならない。
+ *
+ * @param candidate - 引数で渡された道
+ * @param sinks - ファイルでなくても許す書き出し先
+ * @returns 解決した道
+ * @throws 触ってよい場所の外を指すとき
  */
 function resolveInside(candidate: string, sinks: readonly string[] = []): string {
   const resolved = path.resolve(candidate);

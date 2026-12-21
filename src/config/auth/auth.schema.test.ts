@@ -34,7 +34,7 @@ describe("authModeValidator", () => {
 
   // ----- 異常系 -----
   it("宣言に無い開始先を拒否する", () => {
-    expect(authModeValidator().safeParse("cognito").success).toBe(false);
+    expect(authModeValidator().safeParse("unsupported").success).toBe(false);
   });
 });
 

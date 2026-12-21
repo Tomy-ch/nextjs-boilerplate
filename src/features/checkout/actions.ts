@@ -95,8 +95,7 @@ function purchaseFailureState(error: unknown): PlaceOrderFormState {
  * カートから購入した明細を取り除く。取り除けなくても投げない。
  *
  * @remarks
- * **購入はこの時点で成立しています。** 後始末が通らなかったことを理由に完了を見せないと、
- * 利用者には購入できなかったように映ります。
+ * 購入は成立済みで、後始末の失敗は完了の表示を妨げません（[機能要件](../../../docs/spec/route/shop/checkout/page.function.md#after-it-succeeds)）。
  *
  * 買った明細だけを取り除きます。カートを丸ごと空にすると、買えなくて今回の購入から外れた明細まで
  * 消え、利用者が選び直す手掛かりを失います。
@@ -117,8 +116,8 @@ async function removeOrderedLines(lines: readonly PurchaseOrderLine[]): Promise<
  * 値が変わった明細を、今の価格で承知したものとして置き直す。
  *
  * @remarks
- * 設定（絶対値）を送ると、提示済みの価格が今の価格へ置き直されます。次の取得では値の変わった
- * 事情が消え、小計にも含まれます。**利用者が確認の上で選んだときだけ**呼びます。
+ * 設定（絶対値）を送ると、提示済みの価格が今の価格へ置き直されます
+ * （[機能要件](../../../docs/spec/route/shop/checkout/page.function.md#line-items-included-in-the-purchase)）。**利用者が確認の上で選んだときだけ**呼びます。
  *
  * @param lines - 承知した明細（新しい数量を含む）。
  */
@@ -136,9 +135,8 @@ async function acceptPriceChanges(lines: readonly PurchaseOrderLine[]): Promise<
  * **冪等キーは送信に載った値をそのまま接続先へ渡します。** 鍵を作り、いつ新しくするかは画面が
  * 決めます。
  *
- * **クーポンを理由に拒まれたら、候補を取り直してから返します。** 候補は取得した瞬間から古くなり、
- * 拒まれた理由（失効・使用済み・値引きが 0 になった等）はどれも、取り直した候補にそのクーポンが
- * 並ばないことで画面に現れます。
+ * **クーポンを理由に拒まれたら、候補を取り直してから返します。** 拒まれたクーポンは取り直した候補に
+ * 並びません（[機能要件](../../../docs/spec/route/shop/checkout/page.function.md#submitting-the-order)）。
  *
  * **送るのは積み増しではなく置き換えです。** 確定した後の確認画面はもう見せる内容を持たず、
  * 被せた overlay の中から確定したときは、その overlay が積んだ 1 件が戻り先として残ります。

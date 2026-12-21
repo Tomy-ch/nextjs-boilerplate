@@ -33,7 +33,7 @@
 
 ## 責務境界
 
-SSR first の選定では `△` に当たります。デフォルトは `Input` / `Textarea` と `Label` / `Field` を Server Component として組み立てる構成であり、記号や操作を**入力欄の枠の内側**へ収める必要が確定した場合にこの component を選びます。`InputGroupAddon` は押された位置から枠内の control へ focus を委譲するため hydration が必要で、Server Component からは直接 render できません。addon に置く内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
+SSR first の選定では `△` に当たります。デフォルトは `Input` / `Textarea` と `Label` / `Field` を Server Component として組み立てる構成であり、記号や操作を**入力欄の枠の内側**へ収める必要が確定した場合にこの component を選びます。`InputGroupAddon` は押された位置から枠内の control へ focus を委譲するため hydration が必要な client island です。addon に置く内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として渡します。
 
 値の state、検証、送信、エラー文言は持ちません。`aria-invalid` を受け取って外枠の表示を変えるだけで、invalid かどうかの判断は feature が行います。
 
@@ -41,7 +41,7 @@ SSR first の選定では `△` に当たります。デフォルトは `Input` 
 
 **枠内の control は自分の focus 表示を持ちません。** focus 表示は `outline` で描かれるため、`InputGroupInput` / `InputGroupTextarea` は `outline` 側で打ち消します。`ring` を打ち消しても消えず、外枠の輪と二重になります。
 
-外枠は focus・invalid・disabled の三つを control の状態から導出します。枠線は control の `disabled` に反応して控えめな色へ落ちるため、呼び出し元の追加指定は要りません。addon も同時に減光したい場合だけ、外枠へ `disabled` を渡します。減光の見た目を作る `data-disabled` と、枠ごと操作できないことを支援技術へ伝える `aria-disabled` の両方が付きます。
+外枠は focus・invalid・disabled の三つを control の状態から導出します。枠線は control の `disabled` に反応して控えめな色へ落ちるため、呼び出し元の追加指定は要りません。addon も同時に減光したい場合だけ、外枠へ `disabled` を渡します。減光の見た目を作る `data-disabled` と、無効状態を支援技術へ伝える `aria-disabled` の両方が付きます。実際に操作を無効にするには、内側の control にも `disabled` を渡します。
 
 `InputGroupInput` の枠は入力内容では伸縮しません。focus と invalid の ring はどちらも影として描かれ、枠線は太さを変えずに色だけが変わるため、状態が変わっても周囲のレイアウトは動きません。invalid でレイアウトが動くのは、feature がエラー文言を追加したときだけで、伸びる量は文言そのものの高さです。
 

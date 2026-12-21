@@ -46,7 +46,7 @@ describe("HomeView", () => {
     expect(screen.getByRole("heading", { name: "売れ筋ランキング" })).toBeVisible();
   });
 
-  it("画像のある帯・行の帯の順に並べる", () => {
+  it("新着商品の見出しを売れ筋ランキングより先に置く", () => {
     renderView();
 
     const headings = screen.getAllByRole("heading").map((heading) => heading.textContent);

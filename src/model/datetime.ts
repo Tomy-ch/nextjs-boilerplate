@@ -39,13 +39,6 @@ function formatterOf(locale: string, style: StyleName): Intl.DateTimeFormat {
 /**
  * 日時を locale に沿った文字列にする。
  *
- * @remarks
- * `Intl.DateTimeFormat` の生成は locale と粒度の組ごとに 1 度だけ行い、以降は使い回します。
- * 生成には locale データの解決が伴うため、描画ごとに作ると件数に比例して積み上がります。
- *
- * タイムゾーンは {@link DEFAULT_TIME_ZONE} に固定します。ランタイムに任せると、サーバで描画した
- * 文字列とブラウザで描画した文字列が実行場所ぶんずれます。
- *
  * @param value - 表示する日時
  * @param locale - 用いる locale。省略時は {@link DEFAULT_LOCALE}
  * @returns 日時の表示用文字列
@@ -87,9 +80,8 @@ const monthNameFormatters = new Map<string, Intl.DateTimeFormat>();
  * 暦の月を、locale に沿った短い月名にする。
  *
  * @remarks
- * 瞬時ではなく暦の月を受け取るので、タイムゾーンを通しません。月の初日を指す `Date` は作られた
- * 場所の現地時刻で 0 時を指しており、{@link DEFAULT_TIME_ZONE} で読み直すと、それより東の
- * 現地時刻では前の月に落ちます。
+ * 月初の基準時刻を UTC で作り、月名も UTC で取得します。生成時と表示時のタイムゾーンが
+ * 違うと、同じ時刻が前月の日付として表示されるためです。
  *
  * @param monthIndex - 0 始まりの月（1 月が 0）
  * @param locale - 用いる locale。省略時は {@link DEFAULT_LOCALE}

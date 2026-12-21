@@ -20,7 +20,7 @@ describe("StockProjection", () => {
     expect(screen.getByText("78")).toBeInTheDocument();
   });
 
-  it("量が読めないうちは、打鍵ごとに動く数を出さない", () => {
+  it("増減数が無いときは在庫見込みを表示しない", () => {
     const { container } = render(
       <StockProjection current={128} direction={STOCK_DIRECTION.REPLENISH} quantity={null} />,
     );

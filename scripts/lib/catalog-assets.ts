@@ -78,6 +78,8 @@ const INTENTIONALLY_UNRESOLVED: ReadonlySet<string> = new Set([
  * 読み取れなければ例外にします。根が分からないまま走らせると「違反なし」を報告します。
  *
  * @param source - `.storybook/main.ts` の中身
+ * @returns 配信の根（リポジトリ相対）
+ * @throws `staticDirs` の宣言が見つからないか、空のとき
  */
 export function parseStaticDirs(source: string): string[] {
   const declaration = /staticDirs:\s*\[([^\]]*)\]/.exec(source)?.[1];
@@ -105,6 +107,7 @@ export function parseStaticDirs(source: string): string[] {
  * `~catalog/lib/sample-asset` が公開する名前を import します。
  *
  * @param file - リポジトリ相対のファイルパス
+ * @returns story かカタログ自身の module なら true
  */
 export function isCatalogOnly(file: string): boolean {
   return file.startsWith(".storybook/") || /\.stories\.tsx?$/.test(file);
@@ -124,6 +127,7 @@ export function isCatalogOnly(file: string): boolean {
  * @param content - そのファイルの中身
  * @param root - 配信の根を解決する起点（リポジトリルート）
  * @param catalogRoots - カタログが配信する根（リポジトリ相対）
+ * @returns 解決しなかった参照。無ければ空
  */
 export function findUnresolvedAssets(
   file: string,
@@ -160,7 +164,12 @@ const REASON_MESSAGE: Record<AssetFailure, string> = {
   "source-path": "`/src/...` は dev サーバでしか解決しません。資材を配信の根へ置いてください",
 };
 
-/** 見つかったものを、そのまま直せる形の文言にする。 */
+/**
+ * 見つかったものを、そのまま直せる形の文言にする。
+ *
+ * @param unresolved - {@link findUnresolvedAssets} の結果
+ * @returns 1 件 1 行の文言
+ */
 export function formatUnresolvedAssets(unresolved: readonly UnresolvedAsset[]): string {
   return unresolved
     .map(({ file, line, url, reason }) => `${file}:${line}: ${url} — ${REASON_MESSAGE[reason]}`)

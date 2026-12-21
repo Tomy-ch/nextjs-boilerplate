@@ -17,17 +17,17 @@ describe("baseCookieOptions", () => {
     expect(baseCookieOptions().httpOnly).toBe(true);
   });
 
-  it("IdP からのリダイレクトで送出される制限にする", () => {
+  it("SameSite に lax を指定する", () => {
     expect(baseCookieOptions().sameSite).toBe("lax");
   });
 
-  it("https で配信されていれば secure を付ける", () => {
+  it("コールバック URL が HTTPS なら Secure を付ける", () => {
     redirectUri.value = "https://app.example.test/api/auth/callback";
 
     expect(baseCookieOptions().secure).toBe(true);
   });
 
-  it("http で配信されていれば secure を付けない", () => {
+  it("コールバック URL が HTTP なら Secure を付けない", () => {
     expect(baseCookieOptions().secure).toBe(false);
   });
 });

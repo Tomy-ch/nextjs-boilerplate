@@ -121,7 +121,7 @@ describe("usePullGesture", () => {
   });
 
   // ----- 正常系 -----
-  it("touch を持つ環境では受け付け、ブラウザ既定の引き下げを止める", () => {
+  it("touch を持つ環境で有効になり、overscrollBehaviorY を contain にする", () => {
     stubMatchMedia(true);
 
     render(<Probe onRelease={vi.fn()} />);
@@ -197,7 +197,7 @@ describe("usePullGesture", () => {
     expect(screen.getByText("0px")).toBeVisible();
   });
 
-  it("観測をやめたらブラウザ既定の引き下げを戻す", () => {
+  it("unmount で overscrollBehaviorY を元に戻す", () => {
     stubMatchMedia(true);
     const view = render(<Probe onRelease={vi.fn()} />);
 

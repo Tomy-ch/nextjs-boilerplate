@@ -80,7 +80,7 @@ describe("CartRemovalNotice", () => {
     expect(screen.getByRole("button", { name: "ワイヤレスイヤホン をカートに戻す" })).toBeVisible();
   });
 
-  it("読み上げへ割り込まずに知らせる", () => {
+  it("取り除いたことを status として公開する", () => {
     render(<CartRemovalNotice removed={EARPHONE} />);
 
     expect(screen.getByRole("status")).toBeVisible();

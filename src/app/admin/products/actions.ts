@@ -110,8 +110,7 @@ export async function uploadProductImageAction(
  * 商品を作る。
  *
  * @remarks
- * 成立したら一覧へ送ります。作った直後に同じ空のフォームへ留まると、続けて押したときに同じ
- * 商品をもう 1 件作れてしまいます。
+ * 成立したら一覧へ送ります（`docs/spec/route/admin/products/new/page.function.md#on-success-go-to-the-list`）。
  *
  * @param _previous - 直前の action state（本体では参照しない）。
  * @param formData - 新規作成フォームの送信内容。
@@ -132,8 +131,6 @@ export async function createProductAction(
   const parsed = parseProductDraftForm(formData);
 
   if (!parsed.ok) {
-    // 項目ごとの誤りがあるときは全体の文言を出さない。要約が同じことを言うため、同じ指摘が
-    // 2 か所に並ぶ。
     return failedActionState({ formError: null, fieldErrors: parsed.fieldErrors });
   }
 
@@ -207,11 +204,8 @@ export async function updateProductAction(
  * 在庫を動かす。
  *
  * @remarks
- * 送るのは増減量だけです。他の項目を一緒に受け取らないのは、在庫と他の項目で更新の仕方が違い
- * （加算と書き戻し）、1 つの送信に混ぜると片方の作法に引きずられるためです。
- *
- * 成立したら一覧へ送ります。連続して補充するときは一覧を経由します。同じ画面に留まると、
- * 押し直しがそのまま二重の加算になり、しかも成立した後なので取り消す手段がありません。
+ * 送るのは増減量だけです。成立したら一覧へ送ります
+ * （`docs/spec/route/admin/products/[id]/stock/page.function.md#on-success-go-to-the-list`）。
  *
  * @param _previous - 直前の action state（本体では参照しない）。
  * @param formData - 在庫の増減を指定する送信内容。
@@ -240,7 +234,6 @@ export async function adjustProductStockAction(
   } catch (error) {
     if (isUnauthenticated(error)) redirect(loginPath(ADMIN_PRODUCT_LIST_PATH));
 
-    // 範囲外は入力の誤りなので、量の欄のそばへ返す。欄が 1 つなので先頭の要約は出さない。
     if (findAppError(error)?.kind === ErrorKind.VALIDATION) {
       return failedActionState({
         formError: null,
@@ -259,11 +252,9 @@ export async function adjustProductStockAction(
  * 商品を廃番にし、代替クーポンを発行する。
  *
  * @remarks
- * **成立しても画面を移りません。** 実行の応答の件数は契約に取り直す口が無く、移った先では出せ
- * ないためです。代わりにこの画面を取り直させ、廃番になった姿で描き直します。
- *
- * **進行中の購入が残って拒まれたときも取り直させます。** 見積もりの後に購入が入ったということで、
- * 取り直せば最新の見積もりと残っている購入が並びます。文言はこの画面でしか言えないものを当てます。
+ * 成立しても画面を移らず、この画面を取り直させます
+ * （`docs/spec/route/admin/products/[id]/discontinue/page.function.md#submission`）。進行中の購入が
+ * 残って拒まれたとき（`409`）も取り直させ、専用の文言を当てます。
  *
  * @param _previous - 直前の action state（本体では参照しない）。
  * @param formData - 廃番の指示の送信内容。

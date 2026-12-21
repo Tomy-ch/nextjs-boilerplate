@@ -1,8 +1,7 @@
 import { expect, test } from "../lib/test";
 
 /**
- * 別 origin からの要求の前捌き（`docs/rules.md#authorization`の「状態を変える要求の送信元を
- * 検証する」）。
+ * 別 origin からの要求の前捌き（`docs/rules.md#authorization`）。
  *
  * @remarks
  * 開く側は、宣言した origin の文書から fetch して確かめます。宣言（`HTTP_ALLOWED_ORIGINS`）と文書を
@@ -24,7 +23,7 @@ const ALLOWED_ORIGIN = process.env["E2E_ALLOWED_ORIGIN"] ?? "http://host.docker.
  *
  * @remarks
  * CORS を開くのは接頭辞（`/api/`）で決まるので、口の中身は問いません。**題材に依らない**口を
- * 指します（[README](../README.md)）。
+ * 指します（[README](../README.md#specs-that-check-a-mechanism-point-at-a-screen-with-no-fetch-independent-of-the-sample)）。
  */
 const READ_PATH = "/api/health";
 

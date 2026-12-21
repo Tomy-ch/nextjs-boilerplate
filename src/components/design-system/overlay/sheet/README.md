@@ -31,7 +31,7 @@ To gather content in the center of the screen and draw attention to it, use `Dia
 
 ## Responsibility Boundaries
 
-In the SSR-first selection it is rated `△`. The default is ordinary links and buttons with content assembled on the server; choose this client island when overlay open/close, focus management, Escape or animation become necessary. It needs hydration for the open state and the focus trap, and cannot be rendered directly from a Server Component. When the content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
+In the SSR-first selection it is rated `△`. The default is ordinary links and buttons with content assembled on the server; choose this client island when overlay open/close, focus management, Escape or animation become necessary. It needs hydration for the open state and the focus trap. When the content itself needs no client runtime, pass elements assembled in a Server Component as `children`.
 
 While open it holds one history entry, and **the back action closes only itself** ([0028](../../../../../docs/adr/0028-ui-component-interaction-seam.md)). It pushes only a history entry for the same URL; the URL itself does not change.
 

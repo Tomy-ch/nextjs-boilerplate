@@ -114,8 +114,8 @@ None. The top page has no operations.
 - **The caveat that this is a sample comes first.** Since realistic product and company names are listed, leaving it out
   lets them be mistaken for real transactions. It conveys three things — that this is a sample, that the listed items do not exist, and that
   purchase and payment do not work — and is placed before the heading without waiting for any fetch
-- **The entry point to the terms of use sits in the same caveat.** Since browsing counts as consent, the user must
-  reach what they consent to first, and a position reachable only by scrolling down to the footer does not achieve that
+- **The entry point to the terms of use sits in the same caveat.** The notice describes how the sample treats browsing,
+  and the link opens the terms before users reach the product sections
 - **Column layout is decided by container queries** ([`docs/rules.md`](../../../docs/rules.md#layout))
 
 ## Related ADRs

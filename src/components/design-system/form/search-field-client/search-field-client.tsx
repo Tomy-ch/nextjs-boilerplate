@@ -43,7 +43,10 @@ export type SearchFieldClientProps = {
    * 検索語が確定したときに呼ばれる。
    *
    * 引数は現在の検索語で、消去された場合は空文字列になる。いつ確定と見なすかは `commit` が
-   * 決める。URL の更新、取得、遷移はここで呼び出し元が行う。
+   * 決める。URL の更新、取得、遷移はここで呼び出し元が行う。初回 render では呼ばれない。
+   *
+   * `commit` が `typing` のとき、参照が変わるたびに待ち時間が測り直されるため、`useCallback`
+   * などで安定した関数を渡す。
    */
   onSearch: (value: string) => void;
   /**
@@ -107,26 +110,13 @@ export type SearchFieldClientProps = {
  * キーワード検索の入力を保持する client island。
  *
  * @remarks
- * 入力の保持を browser 側で行うため hydration が必要で、Server Component からは直接 render
- * できない。JavaScript が無くても送信できる形が要る場合は `SearchFieldNative` を選ぶ。
- *
- * **いつ確定するかは `commit` が決める。** 既定は打鍵が止まった時点で、検索語だけで絞り込みが
- * 完結し結果がその場に見えている画面向け。ほかの条件と一緒にまとめて確定する画面は `submit` を
- * 選び、送信の操作でだけ通知させる。
+ * 入力の保持を browser 側で行うため hydration が必要な client island である。JavaScript が無くても
+ * 送信できる形が要る場合は `SearchFieldNative` を選ぶ。
  *
  * 検索の実行、結果の取得、URL の組み立ては持たない。確定したら `onSearch` を呼ぶだけで、router の
- * 操作も行わない。この分担は `Pagination` と同じで、`components` は URL を解釈しない。呼び出し元は
- * 受け取った検索語を `searchParams` へ載せ、結果は Server Component で描画する。結果まで client 側で
- * 取得すると、共有・履歴・戻る操作が URL と一致しなくなる。
+ * 操作も行わない。
  *
- * `commit` が `typing` のとき、`onSearch` は入力が止まってから呼ばれる。参照が変わるたびに待ち時間が
- * 測り直されるため、呼び出し元は `useCallback` などで安定した関数を渡す。
- *
- * `value` を渡すと制御 component として動く。ほかの条件と同じ場所に検索語を持つ画面では、消去や
- * 一括解除で外から値が変わるため、内部に持つと画面の条件と入力欄が食い違う。
- *
- * HTML の `search` 要素で囲むため、支援技術の landmark 一覧から到達できる。同じ画面に検索欄を
- * 複数置く場合は、`aria-label` で landmark を区別する。
+ * HTML の `search` 要素で囲むため、支援技術の landmark 一覧から到達できる。
  *
  * @example
  * ```tsx
@@ -144,7 +134,6 @@ export type SearchFieldClientProps = {
  * />
  * ```
  *
- * @param props - 表示用 props。native 属性は透過しない。
  * @see Storybook `Form/SearchFieldClient`
  */
 export function SearchFieldClient({

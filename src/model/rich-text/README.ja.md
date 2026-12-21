@@ -6,15 +6,14 @@
 
 未検査の HTML 文字列を、表示してよい範囲だけに絞ったツリーへ変換する sanitize port です。
 
-表示側が受け取れる値の構築経路を `SanitizedRichText.from()` だけに絞ることで、sanitize を通っていない HTML が UI へ到達しえない状態を型で保証します。
+`SanitizedRichText.from()` は入力をパースしてサニタイズし、値を構築します。レンダリング側はこの値を受け取り、ツリーを読み取り専用として扱います。
 
 ## 公開 API
 
 - `SanitizedRichText` / `SanitizedRichText.from()` — HTML 文字列を parse・sanitize した Value Object。`root` に検査済みの hast root ノードを持つ
 - `RICH_TEXT_SANITIZE_SCHEMA` — allowlist から導出した sanitize schema
-- `RICH_TEXT_TAG_NAMES` / `RICH_TEXT_BLOCK_TAG_NAMES` / `RICH_TEXT_INLINE_TAG_NAMES` — 通すタグの集合
+- `RICH_TEXT_TAG_NAMES` — 許可するタグの集合
 - `RICH_TEXT_LINK_PROTOCOLS` — `href` に通すプロトコル
-- `RICH_TEXT_STRIPPED_TAG_NAMES` — 内容ごと取り除くタグ
 - `toRichTextRoot()` — hast のノードを root ノードへ揃える正規化
 
 ## allowlist

@@ -49,7 +49,7 @@ describe("Alert", () => {
 });
 
 describe("AlertTitle", () => {
-  it("見出しとして slot を持つ要素を描画する", () => {
+  it("タイトルの文言を専用の slot に表示する", () => {
     render(<AlertTitle>確認が必要です</AlertTitle>);
 
     expect(screen.getByText("確認が必要です")).toHaveAttribute("data-slot", "alert-title");

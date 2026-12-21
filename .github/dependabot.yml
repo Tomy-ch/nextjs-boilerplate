@@ -1,11 +1,7 @@
 # 依存更新。
 #
-# cooldown は、版が公開されてから更新 PR を出すまでの待機日数。窓の長さの導き方は検疫の規約が
-# 持つ（0110 1.1）。セキュリティ更新はこれを飛ばして即時 PR になる —— Dependabot 自身の挙動で、
-# ここで設定するものではない。
-#
-# docker エコシステムは持たない（監査対象の Dockerfile が無い）。mise.toml の pin も対象外で、
-# 同じ検疫は tools-upgrade スキルの min_age_days が手作業側に適用する。
+# cooldown は、版の公開から更新 PR を出すまでの待機日数。待機日数の方針と、mise.toml の
+# pin を更新するときの扱いは docs/adr/0054-security-operations.md を参照。
 version: 2
 updates:
   # ---- npm ----
@@ -31,8 +27,8 @@ updates:
 
   # ---- GitHub Actions ----
   #
-  # 版の SSOT は uses: の末尾コメント tag で、SHA は .github/actions-pin.toml が持つ
-  #。Dependabot が tag を上げた PR には make actions-pin-resolve /
+  # uses: の末尾コメントに tag を、.github/actions-pin.toml に SHA を記録する。
+  # Dependabot が tag を上げた PR には make actions-pin-resolve /
   # actions-pin-apply を掛けてから取り込む。actions-pin job が固定の不一致で落ちる。
   - package-ecosystem: "github-actions"
     directory: "/"

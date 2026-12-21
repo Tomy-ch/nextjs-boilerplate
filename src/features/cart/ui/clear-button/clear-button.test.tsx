@@ -47,7 +47,7 @@ describe("CartClearButton", () => {
     expect(within(dialog).getByText(/入れ直す/)).toBeVisible();
   });
 
-  it("実行を submit にして、押した時点で dialog を閉じない", async () => {
+  it("確認の実行ボタンは submit として描画する", async () => {
     const user = userEvent.setup();
 
     render(<CartClearButton />);

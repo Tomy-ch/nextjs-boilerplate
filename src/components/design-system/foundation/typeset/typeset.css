@@ -17,7 +17,6 @@
   line-height: var(--typeset-leading);
 }
 
-/* ドキュメント用の既定 preset。用途に応じて追加・上書きできる。 */
 .typeset-docs {
   --typeset-size: 15px;
   --typeset-leading: 1.75;
@@ -31,7 +30,7 @@
   }
 }
 
-/* `not-typeset` を付けた subtree は、子孫を含めて組版対象から外す。 */
+/* 組版を適用する範囲から外す指定は README.md を参照。 */
 .typeset
 :where(
   h1,

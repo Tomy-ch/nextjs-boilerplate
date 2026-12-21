@@ -38,15 +38,12 @@ export type UnsavedChangesGuardProps = {
  * より上にあり、画面の内側から包めません。申告する画面と器のあいだに props の経路が無いのは
  * page と layout が別の木だからで、その 1 段だけを context が繋ぎます。
  *
- * **横断 client 状態の store には上げません。** 使うのがこの feature の画面だけである以上、
- * 受入基準（複数 feature の参照）を満たしません。2 つ目の feature が申告するようになった時点で
- * 昇格させます。
- *
  * 永続化しません。リロードすれば書きかけは失われており、申告だけが残ると出る理由の無い確認が
  * 出ます。
  *
  * アプリ内の移動とリロード / タブを閉じるは別の経路なので、2 つの部品を併せて使います。
- * browser の戻る / 進むはどちらでも塞げません（`NavigationGuard` の README）。
+ * 同じドキュメント内でのブラウザーの戻る / 進むは、両方のガードの対象外です
+ * （[`NavigationGuard` の README](../../../../components/app-starter/navigation-guard/README.md)）。
  *
  * @param props - 見張る範囲
  */

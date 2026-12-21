@@ -42,7 +42,7 @@ describe("parseConsentState", () => {
     expect(parseConsentState(older)).toEqual({ status: "unset" });
   });
 
-  it("版を持たない綴りも読まない。文面を尋ねる前の形である", () => {
+  it("同意の文面の版を含まない値は未選択として扱う", () => {
     expect(parseConsentState(CONSENT_CHOICE.granted)).toEqual({ status: "unset" });
   });
 

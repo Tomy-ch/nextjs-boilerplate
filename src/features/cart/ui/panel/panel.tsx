@@ -14,7 +14,7 @@ import { usePendingRemovals } from "../../removal-memory";
  *
  * @remarks
  * 静的に import すると、明細の操作一式（数量・削除・全消しの確認）がどの画面の最初の読み込みにも
- * 乗ります。領域が閉じている画面や空のカートでは 1 度も描かれないため、開いたときに読みます。
+ * 乗ります。領域が開き、明細か取り消し可能な削除があるときに中身を描きます。
  */
 const CartContents = dynamic(() =>
   import("../contents/contents").then((module) => module.CartContents),
@@ -30,22 +30,8 @@ export type CartPanelProps = {
  * カートの中身を本文の脇に常設する領域。
  *
  * @remarks
- * カートが空の間は枠ごと描画しません。中身の無い枠が常に場所を取ると、本文の幅がカートの有無で
- * 変わらないぶん、空白だけが残ります。
- *
- * **`lg` 未満では出しません**（タブレットを含む。`docs/rules.md#layout`の
- * 「脇に常設する領域は `lg` 以上でだけ出す」）。本文の下へ積むと内側のスクロールが外側の
- * スクロールを奪い、本文へ戻れなくなるため、`lg` 未満は本文へ被せる `CartHeaderAction` が
- * 受け持ちます。
- *
- * 出し分けを CSS で行うのは、本文の幅がカートの有無で変わるためです（hydration を待つと幅が動きます）。
- *
- * **取り消しを抱えているあいだは、空でも枠を残します。** 最後の 1 件を取り除いた直後に枠ごと消すと、
- * 戻す手段が同時に消えます。
- *
- * **開いているかどうかは幅によらず store の要求に従います。** 脇に常設できる幅でも、この領域は本文の
- * 幅をその分だけ持っていきます。閉じられないと、一度カートへ入れた利用者は一覧を狭いまま読み続ける
- * ことになります。閉じた後は header の入口から開き直せます。
+ * `lg` 未満では出さず、本文へ被せる `CartHeaderAction` が受け持ちます。出し分けは CSS、開閉は
+ * store の要求に従います。約束は [spec](../../../../../docs/spec/route/shop/layout.screen.md#sidebar-lg-and-up)。
  *
  * @see Storybook `Features/Cart/Panel`
  */

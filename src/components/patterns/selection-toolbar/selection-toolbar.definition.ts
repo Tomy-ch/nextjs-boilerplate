@@ -25,12 +25,7 @@ export const SELECTION_TOOLBAR_POSITION: Readonly<{
 export type SelectionToolbarPosition =
   (typeof SELECTION_TOOLBAR_POSITION)[keyof typeof SELECTION_TOOLBAR_POSITION];
 
-/**
- * 選択があるときだけ付ける見た目。
- *
- * 位置ごとの見た目は [`ActionBar`](../action-bar/action-bar.definition.ts) が単独で宣言する。同じ
- * 見た目を 2 か所で綴ると、重なり順や safe area の余白が片方だけ直る。
- */
+/** 選択があるときだけ付ける見た目。{@link ACTION_BAR_POSITION_CLASS} の同名の位置と同じ値を使う。 */
 export const SELECTION_TOOLBAR_POSITION_CLASS: Record<SelectionToolbarPosition, string> = {
   [SELECTION_TOOLBAR_POSITION.INLINE]: ACTION_BAR_POSITION_CLASS[ACTION_BAR_POSITION.INLINE],
   [SELECTION_TOOLBAR_POSITION.STICKY]: ACTION_BAR_POSITION_CLASS[ACTION_BAR_POSITION.STICKY],

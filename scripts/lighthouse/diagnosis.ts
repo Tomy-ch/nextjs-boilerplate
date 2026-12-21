@@ -33,6 +33,13 @@ type Lhr = {
   configSettings?: { screenEmulation?: { height?: number } };
 };
 
+/**
+ * 監査 1 つの明細を取り出す。
+ *
+ * @param lhr - Lighthouse の結果
+ * @param audit - 監査の名前
+ * @returns 明細の並び。監査か明細が無ければ空
+ */
 function itemsOf(lhr: Lhr, audit: string): unknown[] {
   return lhr.audits?.[audit]?.details?.items ?? [];
 }
@@ -41,10 +48,12 @@ function itemsOf(lhr: Lhr, audit: string): unknown[] {
  * 押し下げられた距離を、寄与した CLS から逆算する。
  *
  * @remarks
- * CLS は「動いた範囲が viewport に占める割合 × 動いた距離が viewport の高さに占める割合」なので、
- * 確定後の位置と高さが分かれば動く前の位置を解ける。**確定後に viewport の外にある要素**
- * （押し下げられて視界から出たもの）だけを解く —— これが待機表示と実物の高さのずれの形である。
- * それ以外は解かずに `undefined` を返す。
+ * 要素が下へ押されて表示領域から出た場合を対象に、画面幅を占める要素が垂直に動いたと仮定して
+ * 移動前の位置を推定する。報告されたスコアに近い候補がある場合だけ返す。
+ *
+ * @param element - 動いた要素
+ * @param viewportHeight - viewport の高さ
+ * @returns 動く前の位置と動いた距離。解けなければ `undefined`
  */
 export function estimateShift(
   element: ShiftedElement,
@@ -72,7 +81,13 @@ export function estimateShift(
   return bestGap <= element.score * 0.01 ? best : undefined;
 }
 
-/** LHR から見立てを引く。 */
+/**
+ * LHR から見立てを引く。
+ *
+ * @param screen - 画面の名前
+ * @param lhr - Lighthouse の結果
+ * @returns 1 画面ぶんの見立て
+ */
 export function readDiagnosis(screen: string, lhr: Lhr): Diagnosis {
   const shifted = itemsOf(lhr, "layout-shifts").flatMap((raw) => {
     const item = raw as { score?: number; node?: { selector?: string; boundingRect?: unknown } };
@@ -114,7 +129,12 @@ export function readDiagnosis(screen: string, lhr: Lhr): Diagnosis {
 /** 上位いくつまで script を挙げるか。 */
 const BOOTUP_LIMIT = 3;
 
-/** 見立てを人が読む形にする。 */
+/**
+ * 見立てを人が読む形にする。
+ *
+ * @param diagnosis - 1 画面ぶんの見立て
+ * @returns 表示用の複数行の文字列
+ */
 export function formatDiagnosis(diagnosis: Diagnosis): string {
   const lines = [`📄 ${diagnosis.screen}`];
 

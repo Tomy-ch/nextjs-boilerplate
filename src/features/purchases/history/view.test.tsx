@@ -24,7 +24,7 @@ describe("PurchaseHistoryView", () => {
     expect(screen.getByText("一覧本体")).toBeVisible();
   });
 
-  it("絞り込みを 2 つ置き、どちらも同じ期間を映す", () => {
+  it("絞り込みフォームと、現在の期間を示すボタンを置く", () => {
     renderView({ kind: "recent", days: 7 });
 
     expect(screen.getByRole("form", { name: "購入履歴の絞り込み" })).toBeInTheDocument();

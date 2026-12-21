@@ -30,11 +30,10 @@ export type AdminProductFilterControlProps = {
  * overlay の中の 2 か所に出る**ためです。
  *
  * **複数を同時に効かせられます。** 候補は overlay の中の checkbox で、何も選ばれていない状態が
- * 「すべて」です。「すべて」を候補として置くと、それと具体的な値を同時に選べる形になります。
+ * 「すべて」です（{@link AdminProductFilterOption}）。
  *
- * `MultiSelectClient` は hydration を要します。native の `select` では複数選択の操作が
- * 実用に耐えず、候補ごとの入り切りを見せられません
- * （`components/design-system/form/multi-select-client`）。
+ * 候補ごとの選択状態をチェックボックスで示すため、`MultiSelectClient` を使います。
+ * 選び方の基準は `src/components/design-system/form/multi-select-client/README.md` が持ちます。
  *
  * @see Storybook `Features/Admin/Products/List/FilterControl`
  */

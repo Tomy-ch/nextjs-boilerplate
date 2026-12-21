@@ -25,19 +25,19 @@ Displays trends and breakdowns of aggregated values with per-series color and sh
 
 ## Responsibility Boundaries
 
-recharts needs the actual DOM dimensions to render, so it is a client island that needs hydration. It cannot be rendered directly from a Server Component.
+recharts needs the actual DOM dimensions to render, so it is a client island that needs hydration.
 
 It does not own fetching, aggregating or sorting data. The caller passes an array already shaped for rendering. It does not own axis ticks or formats either, so pass dates and amounts as values formatted through the formatters in `model/`.
 
 Each key of `config` matches a series name in the data. Colors are distributed beneath it as `--color-<key>` CSS variables, so on the recharts side they are referenced as `var(--color-<key>)`.
 
-`ChartStyle` writes out a stylesheet with `dangerouslySetInnerHTML`. There is no other way to distribute series colors beneath it as CSS variables, and it assumes the colors in `config` are constants written by developers. **Do not pass user input or API responses as colors.**
+`ChartStyle` uses `dangerouslySetInnerHTML` to render the scoped stylesheet for the series colors and themes. **Use developer-defined values for the chart ID, series keys, and colors.**
 
 ### Do not make the chart the only means of conveying information
 
 A chart conveys information through shape and color, so some users cannot read it from that alone. Always place alongside it a number table or summary that reaches the same content. The `WithDataTable` story is that composition.
 
-`ChartTooltipContent` appears only while the pointer is over it, so touch environments and keyboard users cannot reach it. Do not put information that can be read only in the tooltip.
+Provide any values in `ChartTooltipContent` in the accompanying table or summary as well, so readers can get them without opening the tooltip.
 
 ## When Not to Use It
 

@@ -26,7 +26,7 @@ Shows a searchable list that narrows candidates by the typed words and lets the 
 
 ## Responsibility Boundaries
 
-In the SSR-first selection, filtering by input and keyboard operation are its essence, so it is a client island. It needs hydration and cannot be rendered directly from a Server Component. When the candidates themselves need no client runtime, pass elements assembled in a Server Component as `children`.
+In the SSR-first selection, filtering by input and keyboard operation are its essence, so it is a client island. It needs hydration. When the candidates themselves need no client runtime, pass elements assembled in a Server Component as `children`.
 
 It owns no fetching of candidates, their order, or navigation and execution on selection. The caller handles all of them in `onSelect`. `CommandDialog` holds no open state either; the caller controls it with `open` / `onOpenChange`. When building a path that opens it with a keyboard shortcut, the key input subscription also lives on the feature side.
 

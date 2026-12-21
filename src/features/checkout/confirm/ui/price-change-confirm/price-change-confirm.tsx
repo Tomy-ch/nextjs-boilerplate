@@ -39,8 +39,8 @@ const FIX_CART_LABEL = "カートを修正する";
  * **カートへ入れたときと違う金額で請求されることを、確定してから知らせるわけにいきません。**
  * 確かめの中の「はい」だけが承知の合図を載せ、それが無い送信は Server Action の側でも止まります。
  *
- * **鍵も送信の状態も画面が 1 つだけ持ちます**（`../place-order-state`）。確かめは閉じると木ごと
- * 外れるため、ここで持つと開き直すたびに取り直しになります。
+ * 鍵も送信の状態も `../place-order-state` が 1 つだけ持ちます。確かめは閉じると木ごと外れるため、
+ * ここでは持ちません。
  *
  * 確かめは `AlertDialogAction` ではなく form の submit で行います。`AlertDialogAction` は押した
  * 時点で dialog を閉じるため、送信中の表示も失敗の文言も利用者の見ていない場所に出ます。
@@ -50,8 +50,6 @@ const FIX_CART_LABEL = "カートを修正する";
  *
  * カートへ移る導線は置き換えで移ります。被せている間の履歴 1 件は現在地の複製で、戻り先として
  * 残すと戻る操作が 1 回空回りします。
- *
- * @param props - {@link PriceChangeConfirmProps}。
  */
 export function PriceChangeConfirm({ orderable, changedNames }: PriceChangeConfirmProps) {
   const { formAction, idempotencyKey, couponId } = usePlaceOrderState();

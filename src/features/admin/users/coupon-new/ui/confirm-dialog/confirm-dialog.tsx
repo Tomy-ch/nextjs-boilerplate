@@ -53,8 +53,7 @@ function IssueSubmit() {
  * 発行の確認。受給者を名指しし、発行が取り消せないことを述べてから送る。
  *
  * @remarks
- * 発行はこの中の form からだけ送ります。確認の合図を載せるのはこの form だけなので、確認を
- * 経ない送信は受け取る側で拒まれます。
+ * 発行の form に確認済みの値を載せます。受け取る側はこの値が欠けている送信を拒みます。
  *
  * @param props - {@link IssueConfirmDialogProps} を参照。
  * @see Storybook `Features/Admin/Users/CouponNew/ConfirmDialog`

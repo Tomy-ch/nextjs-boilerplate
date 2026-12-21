@@ -1,5 +1,5 @@
-## GHコマンド関連
-.PHONY: gh-login ## ghコマンドでログインを行います
+## GitHub へのログイン
+.PHONY: gh-login ## ブラウザーで GitHub にログインする
 
 gh-login:
 	gh auth login --hostname github.com --web

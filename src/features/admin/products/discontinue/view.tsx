@@ -36,8 +36,8 @@ import { DiscontinueResult } from "./ui/result/result";
  * 商品が廃番に対してどこに立っているか。
  *
  * @remarks
- * 廃番の商品には見積もりを取りません。もう一度実行しても何も起きないためで、見積もりが無いことと
- * 廃番であることは同じ 1 つの事実です。
+ * 廃番の商品には見積もりを取りません。見積もりが無いことと廃番であることは同じ 1 つの事実です。
+ * 理由は機能要件（`docs/spec/route/admin/products/[id]/discontinue/page.function.md#fetching`）。
  */
 export type DiscontinueStanding =
   | { readonly kind: "discontinued"; readonly discontinuedAt: Date }

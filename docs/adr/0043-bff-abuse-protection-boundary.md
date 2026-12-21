@@ -32,7 +32,7 @@ Each Route Handler performing **body size limits, content-type validation and in
 The telemetry relay the core bundles (`/api/telemetry`) is its reference shape:
 
 - A request whose content-type does not claim JSON is rejected with **415**
-- A body exceeding the largest report the contract allows (about 15.7 KB) is rejected with **413**. **Reject first by the declared length, and reject a request without a declaration by the measured size after reading** — trusting only the declaration lets a request that does not state its length pass straight through
+- A body exceeding the byte limit declared in [the browser telemetry adapter](../../src/adapters/server/telemetry/browser-telemetry.ts) is rejected with **413**. **Reject first by the declared length, and reject a request without a declaration by the measured size after reading** — trusting only the declaration lets a request that does not state its length pass straight through
 - Rate limiting and global blocking are the edge / WAF's responsibility as in §1, and are not placed in this Route Handler
 
 ### 3. Scope of the line

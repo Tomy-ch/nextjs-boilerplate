@@ -30,10 +30,9 @@ export type PeriodFilterDraft = {
    * 組み立てた期間を、いま居る履歴を差し替えて反映する。
    *
    * @remarks
-   * **overlay の中の確定はこちらを使います。** 背面を塞ぐ overlay は開いた時点で履歴を 1 つ
-   * 積んでおり（`use-overlay-history.ts`）、そのうえで積むと、戻る操作が 1 度は同じ URL へ
-   * 落ちて何も起きない回になります。差し替えれば、overlay が積んだ 1 件が結果の 1 件へ
-   * 置き換わり、戻る操作は期間を絞る前の一覧へ 1 度で戻ります。
+   * **overlay の中の確定はこちらを使う。** overlay が開いた時点で積んだ履歴を差し替えるので、
+   * 戻る操作が 1 度で絞る前の一覧へ戻る
+   * （[画面要件](../../../../docs/spec/route/shop/purchases/page.screen.md#responsive-layout)）。
    */
   readonly applyInPlace: () => void;
   /**
@@ -60,12 +59,7 @@ export type PurchaseFilterDraftProviderProps = {
  * 組み立て中の期間を持ち、画面で 1 つに保つ。
  *
  * @remarks
- * **入力欄は幅によって 2 か所に現れます。** 広い幅では帯の中に、脇の領域を持てない幅では overlay の
- * 中にあり、どちらも CSS の段で出し分けます。下書きをそれぞれが持つと、幅が変わった時点で入力の
- * 途中が捨てられます。
- *
- * **選んだ時点では反映しません。** 期間の指定は開始日と終了日の 2 つが揃って初めて条件になるため、
- * 途中で反映すると、片方だけを入れた瞬間に契約が受け取れない要求になります。
+ * 入力欄が帯と overlay の 2 か所に現れるため、下書きを画面で 1 つに保つ。
  *
  * 反映を `useTransition` で包むのは、取得が終わるまで前の一覧を残すためです。包まないと押した
  * 瞬間に一覧が待機表示へ落ち、続けて絞り込む操作の足場が消えます。
@@ -74,8 +68,6 @@ export type PurchaseFilterDraftProviderProps = {
  * 結果が 0 件のときの「全期間で見る」は入力欄を通らないため、揃えないと画面の一覧と入力欄が
  * 違うものを指します。
  * 揃える判断を描画の中で行うのは、描画のあとで直すと一度古い姿が出てしまうためです。
- *
- * @param props - いま一覧に効いている期間と、下書きを読む側を含む部分木
  */
 export function PurchaseFilterDraftProvider({
   period,

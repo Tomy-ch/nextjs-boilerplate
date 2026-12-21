@@ -52,13 +52,13 @@ describe("issuesSearchUrl", () => {
     );
   });
 
-  it("PR 番号が無ければ branch の解析を問う", () => {
+  it("PR 番号を省くと pullRequest パラメータを載せない", () => {
     expect(issuesSearchUrl(SERVER, "example_project", undefined, 1)).toBe(
       "https://sonarcloud.io/api/issues/search?componentKeys=example_project&resolved=false&ps=500&p=1",
     );
   });
 
-  it("PR 番号が空文字列でも branch の解析を問う", () => {
+  it("PR 番号が空文字列でも pullRequest パラメータを載せない", () => {
     expect(issuesSearchUrl(SERVER, "example_project", "", 1)).toBe(
       "https://sonarcloud.io/api/issues/search?componentKeys=example_project&resolved=false&ps=500&p=1",
     );

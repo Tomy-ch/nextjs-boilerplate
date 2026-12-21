@@ -12,8 +12,8 @@ import { AdminScreenError } from "@/features/admin/ui/error-state/error-state";
  * `/admin` の直下へ置きます。ここが無いと配下の取得の失敗が `global-error` まで抜け、
  * 脇の導線も header も失われた素の画面になります。
  *
- * 文言はここで組み立てません。production では Server Component から投げられたエラーの本文が
- * 伏せられ、境界には `digest` しか渡らないためです。分類ごとの文言は `errors` が持ちます。
+ * 利用者向けの文言と問い合わせ番号の扱いは [README](../README.md#conventions-for-failure-and-absence-surfaces)
+ * を参照してください。
  */
 export default function AdminError({
   error,

@@ -67,7 +67,7 @@ describe("ProductFilterSidebar", () => {
     expect(screen.getByLabelText("ウェアラブル")).toBeChecked();
   });
 
-  it("反映を待っている間も入力欄を押せる", async () => {
+  it("候補を選んだ後も別の候補を選べる状態にする", async () => {
     renderSidebar();
 
     await userEvent.click(screen.getByLabelText("オーディオ"));

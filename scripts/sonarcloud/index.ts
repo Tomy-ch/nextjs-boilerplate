@@ -41,11 +41,12 @@ const POLL_ATTEMPTS = 61;
 const POLL_INTERVAL_MS = 10_000;
 const MS_PER_MINUTE = 60_000;
 
-/** 待ちの上限（分）。文言に書く数字を宣言から導き、片方だけが古びないようにする。 */
+/** 問い合わせ間の待機時間の合計（分）。個々の通信にかかる時間は含まない。 */
 const POLL_LIMIT_MINUTES = ((POLL_ATTEMPTS - 1) * POLL_INTERVAL_MS) / MS_PER_MINUTE;
 
 const NETWORK_TIMEOUT_MS = 30_000;
 
+/** 第 1 引数の副命令へ振り分ける。知らない副命令なら使い方を出して止める。 */
 async function main(): Promise<void> {
   const command = process.argv[2];
 
@@ -110,7 +111,10 @@ async function waitForAnalysis(): Promise<void> {
 /**
  * 決着が付くまで問い合わせを繰り返す。
  *
+ * @param url - entry を問う URL
+ * @param token - SonarCloud の token
  * @param remaining - 残りの問い合わせ回数。尽きたら `pending` のまま返す
+ * @returns 最後の問い合わせの結果
  */
 async function poll(url: string, token: string, remaining: number): Promise<PollOutcome> {
   const outcome = nextPollOutcome(readCeTask(await getJson(url, token)));
@@ -180,7 +184,13 @@ function summarize(): void {
   writeOutput([`count=${countResults(sarif)}`]);
 }
 
-/** JSON として読んだ応答。 */
+/**
+ * JSON として読んだ応答。
+ *
+ * @param url - 問い合わせ先
+ * @param token - SonarCloud の token
+ * @returns 解釈した応答
+ */
 async function getJson(url: string, token: string): Promise<unknown> {
   return JSON.parse(await getText(url, token));
 }
@@ -194,6 +204,11 @@ async function getJson(url: string, token: string): Promise<unknown> {
  *
  * **注記ではなく例外で落とします。** 本文は外から届いたもので、注記として流すと改行の先に
  * 偽の 1 行を足せます（{@link errorMessage} が均す）。
+ *
+ * @param url - 問い合わせ先
+ * @param token - SonarCloud の token
+ * @returns 応答の本文
+ * @throws 2xx 以外が返ったとき、または通信が失敗・時間切れしたとき
  */
 async function getText(url: string, token: string): Promise<string> {
   const response = await fetch(url, {
@@ -209,13 +224,24 @@ async function getText(url: string, token: string): Promise<string> {
   return body;
 }
 
+/**
+ * 指定の時間だけ待つ。
+ *
+ * @param ms - 待つ時間（ミリ秒）
+ */
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
 }
 
-/** この副命令が要る環境変数。無ければ、呼ばれ方そのものが違う。 */
+/**
+ * この副命令が要る環境変数。無ければ、呼ばれ方そのものが違う。
+ *
+ * @param name - 環境変数の名前
+ * @returns 値
+ * @throws 未設定か空のとき
+ */
 function required(name: string): string {
   const value = process.env[name];
 
@@ -226,7 +252,12 @@ function required(name: string): string {
   return value;
 }
 
-/** GitHub Actions の出力へ書く。 */
+/**
+ * GitHub Actions の出力へ書く。
+ *
+ * @param lines - `key=value` の行
+ * @throws `GITHUB_OUTPUT` が無いとき
+ */
 function writeOutput(lines: readonly string[]): void {
   const file = process.env["GITHUB_OUTPUT"];
 
@@ -244,6 +275,8 @@ function writeOutput(lines: readonly string[]): void {
  * `::error::` で出すのは、ここから渡す文言が**走査の結果ではなく走査が成立しなかったこと**を
  * 指すためです。job のログを開かなくても、実行の一覧に理由が出ます。渡すのはこの入口自身が
  * 綴った定型の文言だけです（外から届いた本文を注記へ混ぜない理由は {@link getText}）。
+ *
+ * @param message - この入口が綴った定型の文言
  */
 function fail(message: string): never {
   console.log(`::error::${message}`);

@@ -14,8 +14,6 @@ import { MESSAGE_ALIGN, type MessageAlign } from "./message.definition";
  * この component 自身は role を持たない。会話や通知の一覧であることを支援技術へ伝える必要が
  * ある場合は、呼び出し元が `role` とアクセシブルな名前を与える。
  *
- * @param props - native `div` 属性。
- *
  * @see Storybook `Display/Message`
  */
 function MessageGroup({ className, ...props }: ComponentProps<"div">) {
@@ -36,8 +34,7 @@ function MessageGroup({ className, ...props }: ComponentProps<"div">) {
  * hydration を必要としない。送信・受信・既読といった状態の判定、日時の整形、本文の
  * sanitize はいずれも持たない。整形済みの内容を子として受け取る。
  *
- * `align` は avatar と本文の左右を入れ替えるだけの視覚的な区別であり、意味論を持たない。
- * 支援技術は向きを読み上げないため、誰の発言かは `MessageHeader` のテキストとして必ず示す。
+ * `align` はアバターと本文の配置を変える。誰の発言かは `MessageHeader` のテキストで示す。
  *
  * 吹き出しの面は持たない。本文の背景や角丸が必要な場合は `MessageContent` の子として
  * 呼び出し元が組む。
@@ -52,16 +49,20 @@ function MessageGroup({ className, ...props }: ComponentProps<"div">) {
  * </Message>
  * ```
  *
- * @param props - native `div` 属性と、以下の表示用 props。
- * @param props.align - avatar と本文を寄せる向き。{@link MESSAGE_ALIGN} のいずれか。
- *
  * @see Storybook `Display/Message`
  */
 function Message({
   className,
   align = MESSAGE_ALIGN.START,
   ...props
-}: ComponentProps<"div"> & { align?: MessageAlign }) {
+}: ComponentProps<"div"> & {
+  /**
+   * avatar と本文を寄せる向き。{@link MESSAGE_ALIGN} のいずれか。
+   *
+   * @defaultValue `MESSAGE_ALIGN.START`
+   */
+  align?: MessageAlign;
+}) {
   return (
     <div
       className={cn(
@@ -88,8 +89,6 @@ function Message({
  *
  * `MessageFooter` を持つメッセージでは、本文の高さに合わせて上へずらす。
  *
- * @param props - native `div` 属性。
- *
  * @see Storybook `Display/Message`
  */
 function MessageAvatar({ className, ...props }: ComponentProps<"div">) {
@@ -115,8 +114,6 @@ function MessageAvatar({ className, ...props }: ComponentProps<"div">) {
  * 本文そのものの組版は持たないため、段落や強調は呼び出し元が組む。sanitize 済みの
  * Markdown / HTML を表示する場合は `Typeset` を併用する。
  *
- * @param props - native `div` 属性。
- *
  * @see Storybook `Display/Message`
  */
 function MessageContent({ className, ...props }: ComponentProps<"div">) {
@@ -136,10 +133,8 @@ function MessageContent({ className, ...props }: ComponentProps<"div">) {
  * 本文の前に置く、送信者名や時刻などの補助情報。
  *
  * @remarks
- * 誰の発言かを支援技術へ伝える唯一の経路であるため、`align` で向きを分けるメッセージには
- * 送信者が分かる文言を置く。日時は整形済みの文字列として受け取る。
- *
- * @param props - native `div` 属性。
+ * `align` で向きを分けるメッセージには、送信者が分かる文言を置く。
+ * 日時は整形済みの文字列として受け取る。
  *
  * @see Storybook `Display/Message`
  */
@@ -163,8 +158,6 @@ function MessageHeader({ className, ...props }: ComponentProps<"div">) {
  * `align` に追従して左右へ寄る。操作を置く場合、その実行内容と結果の通知は呼び出し元が持つ。
  * 送信中や失敗のように利用者の対応が要る状態は、この位置の文言だけに頼らず feature 側で
  * `Alert` などの通知と組み合わせる。
- *
- * @param props - native `div` 属性。
  *
  * @see Storybook `Display/Message`
  */

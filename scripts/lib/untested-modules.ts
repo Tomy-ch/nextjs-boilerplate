@@ -48,10 +48,10 @@ export const ENTRYPOINT_PATTERNS = [
  * 判断ではありません。生成物の正しさは契約からの再生成が一致するか(drift ゲート)と、
  * `mocks/contract-conformance.test.ts` の全ハンドラ検査が担保します。
  *
- * 並ぶのは題材の契約から生成したものだけなので、サンプルを破棄すると空になります。テンプレートから
- * 自分の契約を生成した先をここへ並べます。
+ * 自分の契約から生成した先をここへ並べます。
  */
 // sample:replace-begin
+// 並ぶのは題材の契約から生成したものだけで、サンプルを破棄すると空になる。
 export const GENERATED_MODULES = ["src/adapters/gen/**", "mocks/api/**"] as const;
 // sample:replace-with
 // = export const GENERATED_MODULES = [] as const;

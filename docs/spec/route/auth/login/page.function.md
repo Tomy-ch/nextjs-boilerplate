@@ -5,10 +5,8 @@
 Where authentication starts. **This screen does not verify credentials.** Only the backend can verify them; what this repository can
 hold is the relay ([0045](../../../../adr/0045-auth-frontend-seam.md)).
 
-> **The current implementation also delegates credential entry to the authentication provider's screen.** This is the borrowed-screen
-> path that the same ADR allows only for federation, taken because the default Resolver has that shape. The same ADR's goal is
-> **for `/login` to own the input surface**; this document describes the state before that. Even once input fields arrive, not
-> verifying, and the promises below on what is received, indexing and the boundary, do not change.
+This specification covers the default Resolver's provider-hosted flow. The user enters credentials on the
+authentication provider's screen. [ADR 0045](../../../../adr/0045-auth-frontend-seam.md) defines ownership of credential entry and verification.
 
 ## Actor and Ownership
 
@@ -39,6 +37,10 @@ way to make it show arbitrary text.
 
 **Only the validated return destination is carried around.** Placing the received value as is would let the site's own links send
 users to an external URL (open redirect). Validation is done once, at the entry point.
+
+**The screen does not serve a static shell (`instant = false`).** What is visible — the notice for why the user was sent back, and
+the submission carrying the return destination — is decided entirely by `searchParams`. Splitting it would leave only the card heading in
+the shell and increase the number of swaps with the waiting display.
 
 ## Starting Authentication
 

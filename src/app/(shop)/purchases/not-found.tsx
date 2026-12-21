@@ -9,10 +9,8 @@ import { PURCHASE_HISTORY_PATH } from "@/features/purchases/facade/paths/paths";
  * 購入履歴の not-found 境界。
  *
  * @remarks
- * 表示だけを持ちます。文言は分類ごとに `errors` が持つため、ここで組み立てません。
- *
- * 詳細で購入が見つからなかったときもここが受けます。他人の購入と存在しない購入は契約が
- * 区別しないため、この画面も区別しません。
+ * 詳細で購入が見つからなかったときもここが受けます。他人の購入と存在しない購入は区別しません
+ * （同層の README の "Conventions for Failure and Absence Surfaces"）。
  */
 export default function PurchaseHistoryNotFound() {
   return (

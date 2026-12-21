@@ -13,13 +13,13 @@ import { isTest } from "./test-file";
  * ため、層の中で完結するマークアップは境界検査を素通りする。
  *
  * **見るのは host 要素だけである。** 禁じられているのは「UI マークアップ」であって JSX ではない。
- * `capabilities` が Provider を export することも、それを shell が mount することも許されており、
- * React 19 では Provider も JSX である。
+ * Provider は React 19 では JSX だが host 要素ではないので通る。
  *
  * テストは対象外にする。hook を回すのに wrapper を描くことがあり、それは層の担う UI ではない。
  *
  * 報告はファイルにつき 1 件に留める。指摘は要素ではなく置き場に対するものである。
  */
+
 const UI_LAYERS: readonly string[] = UI_KERNELS;
 
 /**
@@ -27,6 +27,10 @@ const UI_LAYERS: readonly string[] = UI_KERNELS;
  *
  * 起点からの相対で見る。`docs-viewer/src/` のようにワークスペースの中にも `src/` があり、
  * ファイル名のどこかで `src/` に一致させると、そちらの直下も層として数えてしまう。
+ *
+ * @param filename - lint 対象のファイル
+ * @param cwd - リポジトリの根
+ * @returns `src/<層>/` 直下なら層名
  */
 function layerOf(filename: string, cwd: string): string | undefined {
   return /^src\/([^/]+)\//.exec(relative(cwd, filename).replaceAll("\\", "/"))?.[1];
@@ -55,7 +59,6 @@ const noMarkupOutsideUiLayers: Rule.RuleModule = {
 
     return {
       JSXOpeningElement(node) {
-        // JSX の慣習どおり、小文字始まりを host 要素、それ以外を component として扱う。
         if (reported || node.name.type !== "JSXIdentifier" || !/^[a-z]/.test(node.name.name)) {
           return;
         }

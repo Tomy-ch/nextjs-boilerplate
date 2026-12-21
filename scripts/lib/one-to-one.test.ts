@@ -18,7 +18,7 @@ const callableOf =
   (name: string): boolean =>
     names.includes(name);
 
-/** `checkFile` の入力を、既定値付きで組み立てる。 */
+/** `ExportedSymbol` を、既定値付きで組み立てる。 */
 const symbol = (name: string, testable = true, line = 1): ExportedSymbol => ({
   name,
   line,
@@ -385,7 +385,7 @@ describe("checkFile", () => {
 
 describe("formatViolations", () => {
   // ----- 正常系 -----
-  it("ファイル・行・種別・本文を 1 行にまとめ、行ごとに整列して返す", () => {
+  it("違反 1 件を 1 行にまとめ、ファイル名の順で返す", () => {
     const violations: Violation[] = [
       { kind: "missing-describe", file: "b.ts", line: 2, message: "後" },
       { kind: "unknown-describe", file: "a.test.ts", line: 1, message: "先" },
@@ -396,7 +396,7 @@ describe("formatViolations", () => {
     );
   });
 
-  it("同じ行が並んでも順序を壊さない", () => {
+  it("同じ内容の違反が複数あっても行を省かない", () => {
     const same: Violation = { kind: "missing-describe", file: "a.ts", line: 1, message: "同" };
 
     expect(formatViolations([same, same]).split("\n")).toHaveLength(2);

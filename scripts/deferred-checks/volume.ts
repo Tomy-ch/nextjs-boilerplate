@@ -16,8 +16,8 @@ import { movesResult } from "./subject";
  * `tokens/` は配色と寸法、`.storybook/` は story の写り方、`e2e/` と `vrt/` は検査そのものの実装。
  *
  * **和集合ではありません** —— [`recommend.ts`](recommend.ts) が名指しする入力には `next.config.ts`
- * のようにここへ入らないものもあります。ここが答えるのは「名指しできないほど広い差分か」で、
- * 設定ファイル 1 本の変更が 400 行の線を越えることはないためです。
+ * のようにここへ入らないものもあります。この集計は、名指しに使う構造条件と別に、対象領域で
+ * どれだけの行が変わったかを確認します。
  *
  * `mocks/` が入るのは、`e2e` と `lighthouse` が実アプリを mock モード（`APP_ENV=ci`）で起動し、
  * 応答がそのまま画面の中身になるためです。**story はここを通りません** —— カタログが自分で答える
@@ -32,12 +32,22 @@ const COUNTED_PREFIXES: readonly string[] = [
   "vrt/",
 ] as const;
 
-/** 量に数えるパスか。 */
+/**
+ * 量に数えるパスか。
+ *
+ * @param path - 変更されたファイル
+ * @returns 数える対象なら true
+ */
 export function isCounted(path: string): boolean {
   return COUNTED_PREFIXES.some((prefix) => path.startsWith(prefix)) && movesResult(path);
 }
 
-/** 数える対象の変更行数を合計する。 */
+/**
+ * 数える対象の変更行数を合計する。
+ *
+ * @param changes - 変更されたファイルと、その変更行数
+ * @returns 数える対象の変更行数の合計
+ */
 export function countChangedLines(changes: readonly Change[]): number {
   return changes
     .filter((change) => isCounted(change.path))

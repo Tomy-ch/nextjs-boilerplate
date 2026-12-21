@@ -7,7 +7,6 @@ import { findBrokenDocLinks, formatBrokenDocLinks } from "./doc-links";
 
 let root: string;
 
-/** `<root>/<relativePath>` へ親ごとファイルを置く。 */
 function place(relativePath: string, content = ""): void {
   const target = join(root, relativePath);
   mkdirSync(join(target, ".."), { recursive: true });
@@ -80,7 +79,6 @@ describe("findBrokenDocLinks", () => {
   });
 
   it("`.md` で終わるディレクトリは、アンカーを見ない", () => {
-    // 名前だけでは中身が読めるかは決まらない。開いて確かめる経路がここを通る。
     mkdirSync(join(root, "docs/dir.md"), { recursive: true });
 
     expect(findBrokenDocLinks("src/x.md", "[木](../docs/dir.md#無い)", root)).toEqual([]);
@@ -189,7 +187,6 @@ describe("findBrokenDocLinks", () => {
   });
 
   it("閉じないコードフェンスの後ろも見る", () => {
-    // 閉じないフェンスを「そこから先ぜんぶコード」と読むと、残りが丸ごと無検査になる。
     const href = `..${"/docs/nope.md"}`;
     const source = ["```md", `[a](${href})`].join("\n");
 

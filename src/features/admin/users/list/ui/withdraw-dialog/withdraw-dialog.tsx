@@ -30,16 +30,8 @@ export type UserWithdrawDialogProps = {
  * 退会させる前の確認。
  *
  * @remarks
- * **不可逆なので確認を挟みます。**押し間違いが取り返せない操作で、`AlertDialog` は閉じる操作を
- * 明示的に選ばせます（背景を押しても閉じません）。
- *
- * 本文が何を書くか（戻せないこと / 後始末が同時には終わらないこと）は
- * [画面要件](../../../../../../../docs/spec/route/admin/users/page.screen.md#confirming-account-closure)。
- *
- * 送信は dialog の中の form が担い、結果は外側が受けます。成立すれば dialog は閉じ、そこに
- * 出した結果ごと消えるためです。
- *
- * @param props - {@link UserWithdrawDialogProps} を参照。
+ * このダイアログは確認だけを担います。結果は、閉じた後も読めるように
+ * 外側の [`WithdrawFeedback`](../withdraw-feedback/withdraw-feedback.tsx) が表示します。
  */
 export function UserWithdrawDialog({ formAction, onDismiss, target }: UserWithdrawDialogProps) {
   // 開くのは行の操作が選ばれたときだけで、この面は trigger を持たない。したがって開閉の合図が
@@ -55,8 +47,8 @@ export function UserWithdrawDialog({ formAction, onDismiss, target }: UserWithdr
           <AlertDialogHeader>
             <AlertDialogTitle>{target?.name} を退会させますか？</AlertDialogTitle>
             <AlertDialogDescription>
-              退会させると元に戻せません。進行中の購入の取消と在庫の戻しは後から順に進むため、
-              退会した直後の一覧には反映されていないことがあります。
+              退会させると元に戻せません。進行中の購入が残っている場合は退会できません。
+              退会が成立しても、関連データの処理や一覧への反映には時間がかかることがあります。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

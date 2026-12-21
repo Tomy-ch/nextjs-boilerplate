@@ -19,10 +19,9 @@ and holding it in client state would make none of them work.
 | Start date | Only for `range`. A calendar date |
 | End date | Only for `range`. A calendar date. This day is included |
 
-**Use the contract's key names, and do not rename them on the sending side.**
+**The URL uses the screen's `period`, `from` and `to` keys.** The screen converts them into the API's instant bounds.
 
-**Do not carry dates for anything other than `range`.** The contract declares that it ignores them, but if they are not sent, the suspicion that "a value
-that should have been ignored took effect" never arises in the first place.
+**Carry dates in the URL only for `range`.** The Today and This month links carry only the period kind.
 
 ## Validating Conditions
 
@@ -36,25 +35,20 @@ would have the user read numbers for a period different from the one they meant 
 
 ## The screen checks whether the period is valid
 
-The contract returns 400 both for **a `range` missing a date** and for **a `range` with start and end reversed**. But both
-have the same URL shape as **the state of being about to pick dates**. So as not to make them a shape that is rejected after a round trip, the screen
-checks before sending ([0034](../../../../adr/0034-form-input-validation.md)).
+The screen checks custom dates before requesting the summary ([0034](../../../../adr/0034-form-input-validation.md)).
+The API accepts either instant bound as optional and returns 400 if the upper bound is at or before the lower bound.
 
 | State | Handling |
 | --- | --- |
 | The dates are not both present | Do not request the summary. Prompt to pick both |
 | The end date is before the start date | Do not request the summary. Prompt to pick again |
 
-**Compare dates as strings.** The `YYYY-MM-DD` the contract receives has fixed digits, so lexical order is
-calendar order as is. Converting to `Date` would compare values whose calendar dates have shifted by the browser's time difference.
+**Compare the selected dates as strings.** The screen receives fixed-width `YYYY-MM-DD` dates, whose lexical order is calendar order.
 
-## The target calendar dates are a copy
+## The target calendar dates come from the selection
 
-**The backend decides the boundaries, and they are not in the response.** To show on screen which days are being looked at,
-the only way is to follow the same rules on this side too. Being a copy, it drifts silently if the backend's settings change.
-
-The summary itself shows the backend's values as they are; **what drifts here is only the accompanying text**. The permanent
-fix is for the contract to return the resolved period.
+The frontend derives the displayed inclusive calendar dates and the requested half-open interval from the same selection, clock value and time zone.
+The backend returns the aggregate values for the requested interval.
 
 **The current time is read by the layer that interprets the URL.** A component that reads the real clock on every render would make the baseline images depend on the time
 they were captured.

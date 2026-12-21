@@ -15,19 +15,7 @@ export type NewArrivalsProps = {
 /** 折り返し前に見える位置として扱う件数。段が最も多いときの 1 行分に合わせる。 */
 const LEADING_COUNT = 4;
 
-/**
- * 段の数を viewport ではなく器の幅で決める、新着商品の節。
- *
- * @remarks
- * トップは脇に何も置きませんが、同じ節を脇のある画面へ移したときに viewport 基準だと詰まって
- * 見える帯ができます（`docs/rules.md#layout`の「部品の中身は
- * 帯で分岐させずコンテナクエリで書く」）。
- *
- * 一覧への導線を節の見出しの隣に置いています。ここに並ぶのは先頭の数件だけで、続きがあることを
- * 示さないと、これが全部だと読めてしまいます。
- *
- * @param props - 描画する新着商品の一覧。
- */
+/** 段の数を viewport ではなく器の幅で決める、新着商品の節。 */
 export const NewArrivals = withPartSpan(
   "features/home/ui/new-arrivals/new-arrivals",
   ({ items }: NewArrivalsProps) => {

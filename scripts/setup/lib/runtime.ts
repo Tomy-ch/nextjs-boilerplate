@@ -12,6 +12,12 @@ export type CommonOptions = {
   rest: string[];
 };
 
+/**
+ * 全ての setup スクリプトが共通で受ける旗（`--dry-run` / `--help`）を読み分ける。
+ *
+ * @param argv - コマンドライン引数（`process.argv` の 3 番目以降）
+ * @returns 読み分けた旗と、旗として解釈しなかった残りの引数（`rest`）
+ */
 export function parseCommonFlags(argv: string[]): CommonOptions {
   const options: CommonOptions = {
     dryRun: false,
@@ -36,6 +42,12 @@ export function parseCommonFlags(argv: string[]): CommonOptions {
   return options;
 }
 
+/**
+ * エラーを標準エラーへ出し、使い方の出力後に終了コード 1 でプロセスを終える。
+ *
+ * @param error - 利用者へ見せるエラー
+ * @param printUsage - 使い方を出力する関数
+ */
 export function exitWithUsage(error: Error, printUsage: () => void): never {
   console.error(`エラー: ${error.message}`);
   console.error("");

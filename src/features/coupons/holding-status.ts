@@ -15,11 +15,9 @@ export const HOLDING_STATUS_NAME: Readonly<Record<HoldingStatus, string>> = {
  * 保有クーポンの状態を、ある時刻に照らして決める。
  *
  * @remarks
- * 契約は状態を返さず、3 つの時刻を判定のたびに現在時刻と突き合わせるよう求めています。境界は
- * 契約のとおり、失効は `expiresAt` ちょうどから、利用開始は `usableFrom` ちょうどからです。
- *
- * **複数が同時に成り立つときは、もう変わらない状態を先に言います。** 使用済みは取り消せず、
- * 失効は時間が経っても戻りません。利用開始前は時間が経てば解けます。
+ * 契約は状態を返さず、3 つの時刻を現在時刻と突き合わせるよう求める。失効は `expiresAt` ちょうど、
+ * 利用開始は `usableFrom` ちょうどから。複数が成り立つときは、もう変わらない状態を先に言う
+ * （used → expired → notStarted）。
  *
  * @param coupon - 判定する保有クーポン
  * @param now - 照らす時刻

@@ -7,8 +7,8 @@
 npm レジストリから解決されるものすべてを扱う: `package.json` の依存、Dependabot の PR、あるいは
 `npm:` バックエンドの `mise` の pin。
 
-**`npm` はインストールされておらず、使ってはならない** —— ADR 0001 は pnpm を採用し、npm を禁じている。
-レジストリへの問い合わせは `pnpm view` で行い、tarball は `curl` で取ってくる。**候補を `pnpm add`、
+レジストリへの問い合わせは [ADR 0001](../../../../docs/adr/0001-package-manager.ja.md) に従って `pnpm view` で行い、
+tarball は `curl` で取得する。**候補を `pnpm add`、
 `pnpm install`、`pnpm dlx` しない**: インストールスクリプトこそが攻撃である。
 
 作業はセッションの scratchpad で行い、決して作業ツリーでは行わない。
@@ -35,7 +35,8 @@ attestation は tarball をワークフローの実行とソースのコミッ�
 tarball と一致する実在のコミットへ解決されない限り、軸は `?` である。そして、その一致を確かめることに
 なるのは、代わりに軸 D である。
 
-**attestation は、成果物が公開後にすり替えられていないことを証明する。公開そのものが無害だったことは証明しない。**
+attestation が候補成果物のダイジェストを対象にし、公開したワークフローを識別できることを確かめる。
+想定外の挙動は、ソースと成果物の差分を確認して別途評価する。
 
 ## 軸 D —— 差分
 
@@ -50,9 +51,9 @@ diff -ru "$SCRATCH/baseline/package" "$SCRATCH/candidate/package" | less
 差分は読む。流し読みしない。侵害のシグネチャを名前で検索する:
 
 ```bash
-grep -rnE 'preinstall|postinstall|child_process|eval\(|new Function|atob\(' "$SCRATCH/candidate/package"
-grep -rnE 'process\.env|NPM_TOKEN|GITHUB_TOKEN|\.npmrc|id_rsa' "$SCRATCH/candidate/package"
-grep -rnE 'https?://[0-9]{1,3}\.[0-9]{1,3}\.' "$SCRATCH/candidate/package"
+rg -n 'preinstall|postinstall|child_process|eval\(|new Function|atob\(' "$SCRATCH/candidate/package"
+rg -n 'process\.env|NPM_TOKEN|GITHUB_TOKEN|\.npmrc|id_rsa' "$SCRATCH/candidate/package"
+rg -n 'https?://[0-9]{1,3}\.[0-9]{1,3}\.' "$SCRATCH/candidate/package"
 ```
 
 **対応するソースの変更無しに変わったビルド出力は、ここで手に入る最もシグナルの強い発見である** ——

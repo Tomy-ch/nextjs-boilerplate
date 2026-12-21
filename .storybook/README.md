@@ -46,12 +46,8 @@ below), so the decisions placed in them are written here.
 
 ### `main.ts`
 
-- **Outbound usage reporting and update checks are turned off** (`core.disableTelemetry` / `disableWhatsNewNotifications`).
-  The catalog build is the most frequently run target in CI (vrt / a11y / storybook-build / docs
-  deployment), and with the defaults it would reach outward every time. The sender would not be this
-  repository's user but the CI of whoever received it as a template, and neither the values sent nor the
-  destination are something the side that created it from the template chose
-  ([0005](../docs/adr/0005-standards-and-non-lockin.md), which keeps outbound sending off by default)
+- **Usage reporting and update notifications are disabled** (`core.disableTelemetry` / `disableWhatsNewNotifications`).
+  An adopting repository decides whether to enable them under [ADR 0005](../docs/adr/0005-standards-and-non-lockin.md).
 - **The interception service worker is copied from the dependency into `public/` when the configuration is
   loaded.** Why the start command does not do it is in [0029](../docs/adr/0029-ui-catalog-storybook.md).
   The copied file is not tracked ([`public/README.md`](public/README.md))
@@ -76,8 +72,8 @@ below), so the decisions placed in them are written here.
   ([0013](../docs/adr/0013-layout-shell-mount.md)). If each story wrapped itself, a story that forgot to
   wrap would render Storybook's error screen instead of the component, and that could be approved as a
   baseline image
-- **Story exceptions are caught by `lib/story-error-boundary`** (the decision is in that component's doc).
-  The decorator gives the story's `id` as `key` and rebuilds on every story change. Carrying it over would
+- **`lib/story-error-boundary` displays exceptions that reach the story's React error boundary.**
+  The decorator uses the story's `id` as `key` and creates a fresh boundary on every story change. Carrying it over would
   make even a fixed story look broken. The boundary's screen does not reach `pageerror`, so capture and
   a11y fail on `data-story-error`
   ([`vrt/README.md`](../vrt/README.md#a-broken-story-does-not-pass-as-unchanged))
@@ -121,7 +117,7 @@ decision, and **configuration and stories call that decision instead of copying 
 | --- | --- |
 | `sample-asset` | **The only place** that publishes the spelling of the assets the catalog serves. Stories read URLs from nowhere else, so renaming an asset leaves one place to fix. It writes root-absolute paths so that assets copied to the serving root are referenced regardless of where the story sits |
 | `pending-action` | A submission target that never resolves. **Used only by stories that capture the submitting state.** `useFormStatus` collapses when the submission completes, so with a target that returns immediately it is over before capture. The default replacement remains a resolved success ([0029](../docs/adr/0029-ui-catalog-storybook.md)); holding is limited to stories whose subject is the submitting state itself |
-| `story-error-boundary` | Shows an exception thrown while rendering or interacting with a story as a single panel in place. It is not there to silence anything but to replace the red stack-trace screen with an explanation, and **it keeps what happened** (text, `data-story-error`, console). It is also where a Server Action that fails loading `config` in the server-less catalog is caught |
+| `story-error-boundary` | Shows exceptions that reach the story's React error boundary in a panel in place. It displays the message, sets `data-story-error`, and logs the exception to the console |
 | `unhandled-request` | Whether a request that was not intercepted counts as a warning. **Only `/api/*` is reported** — warning on the catalog's own assets and document fetches too would bury the real oversights every time it is opened |
 | `contrast` | The contrast ratio of two colors (the WCAG definition). **It is not a pass/fail value.** a11y pass/fail is owned by axe; this outputs a number so whoever reviews the palette can read the difference from the background. It reads only the numeric sequence of `rgb()`, and returns `null` as "could not read" for `color-mix()` and named colors |
 

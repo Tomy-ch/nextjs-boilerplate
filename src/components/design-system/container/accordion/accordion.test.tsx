@@ -47,7 +47,7 @@ describe("Accordion", () => {
     expect(document.querySelectorAll("details[open]")).toHaveLength(2);
   });
 
-  it("hover 時も背景色と文字色のコントラストを保つ", () => {
+  it("hover 時の背景色と文字色を指定する class を持つ", () => {
     render(<ExampleAccordion />);
 
     expect(screen.getByText("補足情報")).toHaveClass(

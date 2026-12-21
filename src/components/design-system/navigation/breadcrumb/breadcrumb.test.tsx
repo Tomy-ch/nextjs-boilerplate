@@ -221,7 +221,7 @@ describe("BreadcrumbPage", () => {
 });
 
 describe("BreadcrumbSeparator", () => {
-  it("区切りを支援技術から隠して描画する", () => {
+  it("区切りの slot を持つ要素を描画する", () => {
     const { container } = render(<BreadcrumbSeparator />);
     const separator = container.querySelector('[data-slot="breadcrumb-separator"]');
 

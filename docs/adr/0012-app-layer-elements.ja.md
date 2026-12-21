@@ -45,7 +45,7 @@ Pages Router(`pages/` / `pages/api`)は採用しない。裏取り: 公式 doc `
 | `app/route-handler` | **全部** | —— | |
 | `app/server-action` | 一部 | `config` | 禁じているのは `server config` の直読だが、`actions.ts` が読むのは `NEXT_PUBLIC` の公開定数である。**レイヤーの粒度でその 2 つを分けられない** |
 | `app/metadata` | 一部 | `adapters`（5 ファイルすべて） | 要素はファイル名の集合であり、その中の `sitemap.ts` だけを分ける粒度が無い |
-| `app/route-segment` | **無し** | レイヤーの許可すべて | 要素として宣言していない。`page.dev.tsx` が `server config` を直読する形が実在する |
+| `app/route-segment` | **無し** | レイヤーの許可すべて | 要素として宣言していない。サーバー設定の直読はレビューで確認する |
 
 **強制の届かない部分は、この表が指針として述べているだけである。**緑は「この表のとおりである」を
 意味しない（[0076](0076-inspection-declaration-discipline.ja.md)）。

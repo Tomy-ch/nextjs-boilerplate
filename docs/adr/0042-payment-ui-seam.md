@@ -1,6 +1,6 @@
 # Payment UI Seam (Mount Seam and PCI Boundary)
 
-With payments (Stripe Elements / PayPal / Adyen, etc.) declared **not bundled in the core (exclusion)**, this ADR makes explicit, separately, the **frontend-territory mount seam** that a payment integration rides on when adopted (the SDK's DOM mount point + the client_secret handoff endpoint) and the **PCI boundary seam of another domain (backend / PSP)** (the frontend never holds raw card data = equivalent to PCI SAQ-A).
+With payments (Stripe Elements / PayPal / Adyen, etc.) declared **not bundled in the core (exclusion)**, this ADR makes explicit, separately, the **frontend-territory mount seam** that a payment integration rides on when adopted (the SDK's DOM mount point + the client_secret handoff endpoint) and the **PCI boundary seam of another domain (backend / PSP)** (the frontend leaves raw card data with the payment provider).
 
 ## Status
 
@@ -27,14 +27,17 @@ The payment SDK (Stripe Elements / PayPal Buttons / Adyen Drop-in, etc.) is **no
 
 ### 2. Another domain (backend / PSP) = cut at the PCI boundary seam
 
-Payment processing, amount finalization, idempotency and the **PCI-DSS compliance scope** are the responsibility of the backend / PSP. The frontend stays in a configuration that **never touches raw card data** (the SDK isolates card data in an iframe / redirect, and frontend JS does not hold the card number or CVC = equivalent to PCI SAQ-A). Creating a PaymentIntent and the like is the backend's job; the frontend only receives the client_secret / token (the receiving endpoint is `adapters/server`).
+The backend and payment service provider own payment processing, amount finalization, and idempotency. The provider's iframe
+or redirected payment page handles the card number and CVC. The backend creates the payment session, and the frontend
+receives the client secret or token through `adapters/server`. The merchant assesses SAQ eligibility for the complete
+deployment against the [PCI SSC eligibility criteria](https://www.pcisecuritystandards.org/faqs/1215/).
 
-- **Vendor-independent justification ([0005](0005-standards-and-non-lockin.md))**: the structure of "isolating card data from frontend JS" is a standard defined by the PCI SSC (SAQ-A / iframe isolation) and does not depend on any particular PSP (Stripe / PayPal / Adyen) ("the frontend does not hold raw card data" remains valid with the PSP removed). What this repository fixes is only the shape of the mount seam; the PSP and implementation details depend on the use case (same shape as authentication being out of scope in [0036](0036-backend-role-separation.md)).
+- **Vendor-independent justification ([0005](0005-standards-and-non-lockin.md))**: A payment page hosted by a validated provider can keep card data outside the application's JavaScript. This separation applies across providers. What this repository fixes is only the shape of the mount seam; the PSP and implementation details depend on the use case (same shape as authentication being out of scope in [0036](0036-backend-role-separation.md)).
 
 ## Prohibitions
 
 - ❌ Bundling a payment SDK in this repository / building a particular PSP into the core's assumptions (mount seam only; SDK and PSP depend on the use case) (Enforcement: none — a decision not to adopt. A payment SDK and PSP would appear in the `package.json` diff as an added dependency, and not bundling them is itself the state)
-- ❌ A configuration where frontend JS holds or sends raw card data (card number / CVC) (breaks the SDK's iframe / redirect isolation = equivalent to PCI SAQ-A) (Enforcement: Prose — **partly mechanizable**. Placing card number / CVC input fields (`autocomplete="cc-number"` / `cc-csc`) on a screen could be detected in JSX, but no rule exists. Whether a value is card data is decided by meaning, not by the shape of the field)
+- ❌ A configuration where frontend JS holds or sends raw card data (card number / CVC) (breaks the separation from the provider's payment page) (Enforcement: Prose — **partly mechanizable**. Placing card number / CVC input fields (`autocomplete="cc-number"` / `cc-csc`) on a screen could be detected in JSX, but no rule exists. Whether a value is card data is decided by meaning, not by the shape of the field)
 - ❌ Loading the payment SDK's external script outside the consent / CSP gate ([0061](0061-cookie-consent.md) / [0055](0055-csp-security-headers.md))
 
 ## Notes
@@ -49,5 +52,5 @@ Payment processing, amount finalization, idempotency and the **PCI-DSS complianc
 - [0037-bff-api-integration.md](0037-bff-api-integration.md) — fetch wrapper (JSON assumption) / resilience of `adapters` (the foundation of the client_secret receiving endpoint)
 - [0061-cookie-consent.md](0061-cookie-consent.md) — consent gate (the loading condition for the payment SDK's external script)
 - [0055-csp-security-headers.md](0055-csp-security-headers.md) — CSP / `Cross-Origin-Embedder-Policy` / `Permissions-Policy` (what is opened when adopting an SDK that inserts an iframe)
-- [0005-standards-and-non-lockin.md](0005-standards-and-non-lockin.md) — standards conformance + vendor-independent justification (the foundation for justifying PCI SAQ-A)
+- [0005-standards-and-non-lockin.md](0005-standards-and-non-lockin.md) — standards conformance + vendor-independent justification (the basis for the provider-independent boundary)
 - [0011-adapters-server-client-split.md](0011-adapters-server-client-split.md) — the server / client split of `adapters` (receiving the client_secret / token = server side)

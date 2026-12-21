@@ -64,7 +64,7 @@ describe("reportWebVital", () => {
     await expect(sentBody(beacon)).resolves.toContain("web-vital");
   });
 
-  it("beacon を受け付けない実行では、離脱後も送る取得へ落とす", () => {
+  it("beacon をキューに載せられなければ keepalive 付きの fetch を使う", () => {
     stubBeacon(false);
     const fetchImpl = vi.fn<typeof fetch>(async () => new Response(null, { status: 204 }));
     vi.stubGlobal("fetch", fetchImpl);

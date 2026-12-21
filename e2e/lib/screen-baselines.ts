@@ -23,6 +23,10 @@ export const SCREEN_BASELINE_TAG = "@screen-baselines";
  * @remarks
  * 区画の並びは spec が `toHaveScreenshot` へ渡すもの（帯 / 画面の名前）と一致していなければ
  * なりません。食い違うと全数が孤児として上がります。
+ *
+ * @param screens - 撮影対象の画面
+ * @param bands - 撮る帯
+ * @returns 置き場に在るべき基準画像の相対パス（`帯/画面名.拡張子`）。昇順
  */
 export function expectedScreenBaselines(
   screens: readonly Screen[],

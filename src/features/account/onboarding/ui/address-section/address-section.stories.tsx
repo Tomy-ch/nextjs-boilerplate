@@ -39,7 +39,7 @@ type Story = StoryObj<typeof meta>;
 /** 登録が無いので、この段のどの項目も空で開く。 */
 export const Empty: Story = {};
 
-/** 認証の側から届いた住所が入っている状態。 */
+/** 値が入った状態。登録は空で開くため、入力済みのときの並びと長さを見る。 */
 export const Prefilled: Story = {
   render: () => <LiveAddressSection profile={PROFILE} />,
 };

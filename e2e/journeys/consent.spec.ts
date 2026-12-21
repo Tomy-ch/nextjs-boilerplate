@@ -12,9 +12,8 @@ import { MEASUREMENT_ID_COOKIE_NAME } from "@/model/consent";
  * 尋ねる面を出す画面。
  *
  * @remarks
- * 尋ねる面は root layout が置くので、どの画面でも出ます。ログインを選ぶのは 2 つの理由です ——
- * **題材に依らない**画面であること（[README](../README.md)）と、**バックエンドから何も取らない**
- * こと（モックの応答に依る画面を指すと、同意の検査がその取得と一緒に落ちます）。
+ * 尋ねる面は root layout が置くので、どの画面でも出ます。ログインを選ぶのは、**題材に依らず、
+ * バックエンドから何も取らない**画面だからです（[README](../README.md#specs-that-check-a-mechanism-point-at-a-screen-with-no-fetch-independent-of-the-sample)）。
  */
 const ENTRY_PATH = "/login";
 

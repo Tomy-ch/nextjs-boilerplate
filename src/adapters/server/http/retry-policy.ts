@@ -34,10 +34,8 @@ export function isRetryableMethod(method: string, idempotent: boolean): boolean 
  * 応答が再試行に値するかを返す。
  *
  * @remarks
- * 再試行してよいのは、同じ要求をもう一度送れば結果が変わりうる失敗だけです。4xx は
- * 要求そのものが誤っているため、送り直しても同じ結果になります（429 は例外で、
- * 時間を空ければ通る）。応答が無い場合（通信断・タイムアウト）は届いていない可能性が
- * あるため対象に含めます。
+ * 応答が無い失敗、`429`、`5xx` を再試行の候補にします。再送できるメソッドかどうかは
+ * {@link isRetryableMethod} で判定します。
  *
  * @returns 再試行に値するか
  */
@@ -77,7 +75,7 @@ export function backoffDelayMs(attempt: number, random: () => number): number {
  *
  * @param header - ヘッダの値。無い場合は null
  * @param now - 現在時刻のミリ秒。HTTP-date 形式の解釈に使う
- * @returns 待ち時間（ミリ秒）。指示が無い・解釈できないときは null
+ * @returns 待ち時間（ミリ秒）。指示が無い・解釈できないとき（負の秒数を含む）は null
  */
 export function retryAfterDelayMs(header: string | null, now: number): number | null {
   if (header === null) {

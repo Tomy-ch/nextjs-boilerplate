@@ -150,7 +150,7 @@ describe("UploadPreview", () => {
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:preview");
   });
 
-  it("URL を渡した場合は生成も破棄もしない", () => {
+  it("URL を渡した場合は object URL を生成せずそのまま使う", () => {
     createObjectURL.mockClear();
     render(<UploadPreview items={[{ id: "1", name: "cover.png", preview: "/cover.png" }]} />);
 
@@ -164,7 +164,7 @@ describe("UploadPreview", () => {
     expect(screen.queryByRole("presentation")).not.toBeInTheDocument();
   });
 
-  it("state は見た目だけを変え、支援技術へは description で伝える", () => {
+  it("エラー状態のファイル名と description を表示する", () => {
     render(
       <UploadPreview
         items={[
@@ -202,7 +202,7 @@ describe("UploadPreview", () => {
     expect(screen.getByText("再送信しています")).toBeInTheDocument();
   });
 
-  it("送信が終われば再試行へ戻る", () => {
+  it("送信中からエラーへ変わると再試行を表示する", () => {
     const { rerender } = render(
       <UploadPreview
         items={[{ id: "1", name: "cover.png", state: ATTACHMENT_STATE.UPLOADING }]}
@@ -223,7 +223,7 @@ describe("UploadPreview", () => {
     expect(document.querySelector("[data-slot='spinner']")).not.toBeInTheDocument();
   });
 
-  it("spinner は装飾として置き、読み上げは description が担う", () => {
+  it("送信中の spinner に aria-hidden を付ける", () => {
     render(
       <UploadPreview
         items={[

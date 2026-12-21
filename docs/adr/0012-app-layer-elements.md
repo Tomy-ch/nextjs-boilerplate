@@ -41,7 +41,7 @@ the `app` layer's permission minus it. How far enforcement reaches differs row b
 | `app/route-handler` | **All** | —— | |
 | `app/server-action` | Partial | `config` | What is prohibited is reading `server config` directly, but what `actions.ts` reads is the `NEXT_PUBLIC` public constants. **The two cannot be separated at the granularity of layers** |
 | `app/metadata` | Partial | `adapters` (all 5 files) | The element is a set of file names, and there is no granularity to separate just `sitemap.ts` within it |
-| `app/route-segment` | **None** | All of the layer's permissions | Not declared as an element. A shape in which `page.dev.tsx` reads `server config` directly really exists |
+| `app/route-segment` | **None** | All of the layer's permissions | Not declared as an element. The restriction on direct reads of server config is enforced through review |
 
 **Where enforcement does not reach, this table only states guidance.** Green does not mean "it is as this table says"
 ([0076](0076-inspection-declaration-discipline.md)).

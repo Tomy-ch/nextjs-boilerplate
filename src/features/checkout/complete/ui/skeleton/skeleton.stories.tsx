@@ -18,5 +18,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 既定。 */
+/** 枠だけを出した購入完了の待機表示。 */
 export const Default: Story = {};

@@ -41,7 +41,7 @@
 browser は検証しません。必須であることの表示は `Field`、実際の強制は Server Action や server 側の
 検証で行います。
 
-hydration が必要で、Server Component からは直接 render できません。
+hydration が必要な client island です。
 
 ### 選ぶ基準
 

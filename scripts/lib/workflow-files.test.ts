@@ -16,7 +16,6 @@ import {
 
 let root: string;
 
-/** `<root>/.github/workflows/<name>` を置く。 */
 function placeWorkflow(name: string, body = ""): void {
   const dir = join(root, WORKFLOW_DIR);
   mkdirSync(dir, { recursive: true });

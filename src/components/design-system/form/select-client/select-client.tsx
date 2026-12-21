@@ -17,7 +17,7 @@ export type SelectClientProps = React.ComponentProps<typeof SelectPrimitive.Root
  * 優先し、native control では満たせない選択操作が必要な箇所だけに限定する。`SelectContent` は
  * Portal で表示されるため、browser JavaScript と hydration を必要とする。
  *
- * 選択された値を native form として送る場合は `name` を渡す。開閉と選択の状態は `value` /
+ * 選択された値を native form として送る場合は `name` を渡す。選択の状態は `value` /
  * `defaultValue` で制御 / 非制御を選ぶ。
  *
  * @example
@@ -38,7 +38,6 @@ export type SelectClientProps = React.ComponentProps<typeof SelectPrimitive.Root
  * </SelectClient>
  * ```
  *
- * @param props - 選択状態と `name` を含む Root の props。
  * @see Storybook `Form/SelectClient`
  */
 function SelectClient({ ...props }: SelectClientProps) {
@@ -52,7 +51,6 @@ function SelectClient({ ...props }: SelectClientProps) {
  * 区分の名前は `SelectLabel` を子に置いて示す。`SelectLabel` だけでは支援技術へ区分として
  * 伝わらないため、両者は対で使う。
  *
- * @param props - Radix `Select.Group` の props。
  * @see Storybook `Form/SelectClient`
  */
 function SelectGroup({ ...props }: React.ComponentProps<typeof SelectPrimitive.Group>) {
@@ -66,7 +64,6 @@ function SelectGroup({ ...props }: React.ComponentProps<typeof SelectPrimitive.G
  * 何も選ばれていない間は `placeholder` を表示する。`placeholder` は候補ではないため、
  * 未選択を許さない項目でも「選択してください」の意味以上を持たせない。
  *
- * @param props - Radix `Select.Value` の props。
  * @see Storybook `Form/SelectClient`
  */
 function SelectValue({ ...props }: React.ComponentProps<typeof SelectPrimitive.Value>) {
@@ -80,7 +77,6 @@ function SelectValue({ ...props }: React.ComponentProps<typeof SelectPrimitive.V
  * 視覚的なラベルを持たないため、`Label` と結び付けるか `aria-label` でアクセシブルな名前を
  * 与える。入力内容が不正であることを示す場合は `aria-invalid` を渡す。
  *
- * @param props - Radix `Select.Trigger` の props と `size`。
  * @see Storybook `Form/SelectClient`
  */
 function SelectTrigger({
@@ -124,10 +120,8 @@ function SelectTrigger({
  *
  * 一覧が表示領域に収まらない場合は、上下端に送りの操作部が現れる。
  *
- * @param props - Radix `Select.Content` の props。
- * @param props.position - 配置方式。`popper` は trigger の近傍へ、`item-aligned` は選択中の項目が
- *   trigger に重なる位置へ寄せる。
- * @param props.align - trigger に対する寄せ方向。
+ * `position` は `popper`（既定）なら trigger の近傍へ、`item-aligned` なら選択中の項目が trigger に
+ * 重なる位置へ寄せる。`align` は trigger に対する寄せ方向（既定は `center`）。
  * @see Storybook `Form/SelectClient`
  */
 function SelectContent({
@@ -173,7 +167,6 @@ function SelectContent({
  * @remarks
  * `SelectGroup` の子として置く。単独で置いても区分として扱われず、候補一覧の中の飾りになる。
  *
- * @param props - Radix `Select.Label` の props。
  * @see Storybook `Form/SelectClient`
  */
 function SelectLabel({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Label>) {
@@ -195,7 +188,6 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
  *
  * 表示する文言が候補のアクセシブルな名前になる。
  *
- * @param props - Radix `Select.Item` の props。
  * @see Storybook `Form/SelectClient`
  */
 function SelectItem({
@@ -232,7 +224,6 @@ function SelectItem({
  * 見た目だけの区切りであり、区分としての意味は持たない。名前を伴う区分が要る場合は
  * `SelectGroup` と `SelectLabel` を使う。
  *
- * @param props - Radix `Select.Separator` の props。
  * @see Storybook `Form/SelectClient`
  */
 function SelectSeparator({
@@ -254,7 +245,6 @@ function SelectSeparator({
  * @remarks
  * `SelectContent` が自動で配置するため、呼び出し元が置く必要はない。
  *
- * @param props - Radix `Select.ScrollUpButton` の props。
  * @see Storybook `Form/SelectClient`
  */
 function SelectScrollUpButton({
@@ -278,7 +268,6 @@ function SelectScrollUpButton({
  * @remarks
  * `SelectContent` が自動で配置するため、呼び出し元が置く必要はない。
  *
- * @param props - Radix `Select.ScrollDownButton` の props。
  * @see Storybook `Form/SelectClient`
  */
 function SelectScrollDownButton({

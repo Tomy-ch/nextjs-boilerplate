@@ -7,9 +7,7 @@
 @import "../components/design-system/foundation/scroll-fade/scroll-fade.css";
 
 /*
- * dark: を semantic token と同じ 2 経路で発火させる。既定は OS の設定で、
- * `data-theme` を置いた場合はそちらを優先する。tokens.css の :root と条件を揃えないと、
- * 面の色だけが切り替わり dark: 付きの class が追従しない状態になる。
+ * `dark:` と semantic token が同時に切り替わるよう、`tokens.css` の `:root` と条件を揃える。
  */
 @custom-variant dark {
   @media screen and (prefers-color-scheme: dark) {
@@ -32,8 +30,7 @@ body {
 }
 
 /*
- * 系統ごとの本文書体を部分木へ効かせる。`font-family` は継承する値であり、`body` で解決した
- * 書体がそのまま下りてくるため、変数を差し替えただけでは追従しない。
+ * 各 `data-surface` の変数で本文書体を解決し、系統の切り替えに追従させる。
  */
 [data-surface] {
   font-family: var(--semantic-font-sans);

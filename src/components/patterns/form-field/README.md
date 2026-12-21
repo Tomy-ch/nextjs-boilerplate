@@ -34,9 +34,9 @@ but it builds `aria-invalid` / `aria-describedby` / `aria-required` / `id` and p
 `data-invalid`.
 
 **The caller is not made to build them.** If it were, a screen could use just the outer frame without passing the attributes through.
-`aria-invalid` is kept as `false` rather than dropped even with no error because, if the attribute disappeared entirely,
-assistive technology could not distinguish it from "never validated". What to give is decided in one place,
-`fieldControlAttributes()`.
+`fieldControlAttributes()` sets `aria-invalid` to `true` when an error message is present and to `false` otherwise.
+The [WAI-ARIA specification](https://www.w3.org/TR/wai-aria-1.2/#aria-invalid) also defines `false` as the default when
+the attribute is absent.
 
 **It does not generate the `id`s of the error and the note either** — they are derived from `controlId`. The suffix spelling is owned by
 [`design-system/form/field`](../../design-system/form/field/field.definition.ts)

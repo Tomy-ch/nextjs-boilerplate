@@ -230,6 +230,23 @@ git grep -niE "$(pnpm exec tsx -e 'import {DANGLING_PATTERN} from "./scripts/set
 | `make scripts-test-cached` | pre-commit |
 | `make scripts-test` | pre-push / CI（`scripts-check`）。カバレッジ 100% を課す |
 
+<!-- sample:begin -->
+## 同梱サンプルの性能計測
+
+以下は同梱サンプルの実測値です。しきい値の決め方は [ADR 0052](../docs/adr/0052-performance-budget.ja.md) に、
+CI が使う値は [`performance-budget.yaml`](../performance-budget.yaml) にあります。
+
+- 23 画面を 3 回ずつ直列で計測すると約 16 分かかりました。
+- 模擬回線の往復時間を 150 ms としたとき、レイアウトとクライアントコードが少ない画面では LCP が 2.16 秒でした。
+- 10 実行で、TBT は `not-found` では 11〜50 ms、重い画面では 60〜179 ms でした。各画面の値は同じ実行で
+  揃って 3〜4.5 倍に振れました。4 リリースで 3 画面が別々の実行で 200 ms を超え、別の実行ではそれぞれのピークの半分未満でした。
+- クライアントアイランドが最も多い画面では、3 実行の TBT の中央値が 92 / 179 / 234 ms、個々の試行は 89〜252 ms でした。
+- テスト環境では `MEDIA_ORIGIN` が未設定のため、その配信元から取得する資材は計測に含まれません。
+- CPU を絞って操作を繰り返した比較では、同じビルドの計測値が +12%〜+63% 振れました。
+  変更を入れたビルドとの差の −9%〜−11% はその振れの範囲内でした。
+
+<!-- sample:end -->
+
 ## 関連する ADR
 
 ここに居る道具が自分の運用で従う決定と、ゲートが `src/` に代わって強制している決定。

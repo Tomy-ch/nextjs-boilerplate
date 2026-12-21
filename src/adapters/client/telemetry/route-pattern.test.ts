@@ -19,9 +19,9 @@ describe("toRoutePattern", () => {
   });
 
   it("catch-all の値をまとめて 1 つの名前へ戻す", () => {
-    expect(toRoutePattern("/docs/adr/0082/body", { slug: ["adr", "0082", "body"] })).toBe(
-      "/docs/[...slug]",
-    );
+    expect(
+      toRoutePattern("/docs/guides/install/body", { slug: ["guides", "install", "body"] }),
+    ).toBe("/docs/[...slug]");
   });
 
   it("符号化されたパスでも名前へ戻す", () => {

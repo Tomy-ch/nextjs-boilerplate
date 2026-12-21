@@ -100,7 +100,7 @@ Which tags are required and which are written only when applicable — `@param` 
 | --- | --- |
 | First line | This component's responsibility. Write what it takes on, not a paraphrase of its name |
 | `@remarks` | Constraints a caller misuses it without knowing: the SSR / client-island boundary, required a11y attributes, and responsibilities this component does **not** own |
-| `@param props` | Required (the rule is in rules.md). This layer adds only whether native attributes are passed through |
+| `@param props` | Only when the parameter is a named `props`; a destructured parameter has no frame on the implementation side, and its meaning sits on the `<Component>Props` members (rules.md). Where it is written, this layer adds only whether native attributes are passed through |
 | `@see` | The Storybook title. Write it in the form ``@see Storybook `Action/Button` `` |
 
 `<Component>Props` itself carries a `{@link}` to its component, and a constant for a value set enumerates when to use each value.
@@ -125,6 +125,7 @@ There are two ways to draw a ring around an element: CSS `outline` and `box-shad
 - There are two reasons not to use `ring` for focus: **in forced-colors mode the UA forces `box-shadow` to `none`**, so the focus ring disappears entirely; and **the `ring-offset` gap is not transparent but a band painted with `ring-offset-color`**, which shows on any surface whose color does not match it
 - **Do not put `outline-none` on the same element.** In Tailwind v4, `outline-none` sets `--tw-outline-style: none` on the element, which cancels the `outline-style: var(--tw-outline-style)` that `focus-visible:outline-2` emits, so no focus ring is rendered at all. If you only want to suppress the default outline, the `focus-visible` side alone is enough
 - Menu items that show focus with a fill (items in `dropdown-menu`, `context-menu`, `command`, `select-client`) are the exception and use the combination of `outline-hidden` and `focus:bg-accent`
+- **A container that only receives focus programmatically (`tabIndex={-1}`, such as the region focus is moved to after its content changes) draws no ring (`outline-hidden`).** The content change that follows the operation is itself visible, so a ring adds no information, and for a pointer user it shows a frame unrelated to where they pressed. The destination is conveyed by the element's accessible name. This applies only to elements a user cannot reach with Tab
 
 ### Font Weight
 

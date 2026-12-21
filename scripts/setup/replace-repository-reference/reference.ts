@@ -7,11 +7,23 @@ export type ReferenceReplacement = {
   occurrences: number;
 };
 
+/**
+ * 正規表現の特殊記号を無害化する。
+ *
+ * @param value - 文字どおりに照合したい文字列
+ * @returns 正規表現へ埋め込める形
+ */
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// String.replace の置換文字列では $ が後方参照などの特殊記号になるため無害化する
+/**
+ * 置換文字列の `$` を無害化する。`String.replace` の置換文字列では `$` が後方参照などの
+ * 特殊記号になる。
+ *
+ * @param value - 文字どおりに差し込みたい文字列
+ * @returns 置換文字列へ渡せる形
+ */
 function escapeReplacement(value: string): string {
   return value.replace(/\$/g, "$$$$");
 }
@@ -20,7 +32,13 @@ function escapeReplacement(value: string): string {
 const NAME_TAIL_BOUNDARY = "(?![A-Za-z0-9_-])";
 const NAME_HEAD_BOUNDARY = "(?<![A-Za-z0-9._-])";
 
-// <owner>/<現プロジェクト名> 形式のリポジトリ参照。owner 部分もテンプレートから作った側へ差し替える
+/**
+ * `<owner>/<現プロジェクト名>` 形式のリポジトリ参照に当たる正規表現を組む。owner 部分も
+ * テンプレートから作った側へ差し替える対象に含める。
+ *
+ * @param currentName - 現在のプロジェクト名
+ * @returns スラッグ全体に当たる正規表現（`g`）
+ */
 function buildSlugPattern(currentName: string): RegExp {
   return new RegExp(
     `${NAME_HEAD_BOUNDARY}[A-Za-z0-9._-]+/${escapeRegExp(currentName)}${NAME_TAIL_BOUNDARY}`,
@@ -28,7 +46,12 @@ function buildSlugPattern(currentName: string): RegExp {
   );
 }
 
-// 単独で現れるプロジェクト名。package.json の name もここで置換される
+/**
+ * 単独で現れるプロジェクト名に当たる正規表現を組む。`package.json` の `name` もこれで置換される。
+ *
+ * @param currentName - 現在のプロジェクト名
+ * @returns 名前に当たる正規表現（`g`）
+ */
 function buildNamePattern(currentName: string): RegExp {
   return new RegExp(`${NAME_HEAD_BOUNDARY}${escapeRegExp(currentName)}${NAME_TAIL_BOUNDARY}`, "g");
 }
@@ -43,6 +66,8 @@ function buildNamePattern(currentName: string): RegExp {
  * @param content - 対象ファイルの本文
  * @param currentName - 現在のプロジェクト名（`package.json` の `name`）
  * @param repository - `<owner>/<repo>` 形式の書き換え先
+ * @returns 書き換えた本文と箇所の数
+ * @throws `repository` が `/` を含まないとき
  */
 export function applyRepositoryReference(
   content: string,

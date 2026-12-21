@@ -21,11 +21,7 @@ export type AdminUserResultsProps = {
  * 条件に一致する 1 ページぶんの利用者。
  *
  * @remarks
- * **範囲やページを変えたときに取り直す範囲がここです。** 絞り込みの欄は外側にあり、取り直しの
- * 待機表示に巻き込まれません。
- *
- * ページ数は全件数から導きます。契約が返すのは位置と全件数で、何ページあるかは返しません
- * （[`toPageCount`](../../../../model/pagination.ts)）。
+ * 取り直す範囲の区切りは [`AdminUserListPageContent`](./page-content.tsx) が持ちます。
  *
  * @param props - いま見ている場所・1 ページの件数・退会の送信先
  */

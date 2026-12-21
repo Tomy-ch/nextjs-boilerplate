@@ -28,9 +28,8 @@ result, and holding the conditions in client state would make none of them hold.
 **Conditions that allow multiple values are expressed by repeating the same key.** Joining with a delimiter would make the values impossible to split
 as soon as a value containing the delimiter appeared.
 
-**A category is identified by the master's code, not by UUID.** The contract accepts codes for filtering, and
-the endpoint that takes UUIDs only remains as deprecated. Sending both at once gives 400, so the endpoint this screen
-uses is limited to the code side.
+**The product list filters categories by the master's codes.** It sends `categoryCodes`. The contract returns 400 if
+`categoryCodes` and the deprecated `categoryId` are both sent.
 
 **Values equal to the default are not put in the URL.** A URL that states the sort default explicitly and one that omits it would be stacked in history
 as different things.
@@ -130,8 +129,8 @@ just before display.
 
 ## Inquiries
 
-An entry point for inquiring is shown on out-of-stock products. **There is no receiving endpoint yet, and pressing it sends no inquiry.**
-Only the entry point's position has been settled in advance.
+Out-of-stock products link to the [inquiry screen](../mypage/inquiry/page.function.md#entry-point).
+The inquiry screen handles submission. The link carries no product identifier.
 
 ## Failure Semantics
 

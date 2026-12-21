@@ -17,7 +17,7 @@ describe("LoginPage", () => {
     );
   });
 
-  it("検索エンジンに拾わせない", () => {
+  it("metadata でインデックス無効を指定する", () => {
     expect(metadata.robots).toMatchObject({ index: false });
   });
 

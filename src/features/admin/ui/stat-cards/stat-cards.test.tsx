@@ -53,7 +53,7 @@ describe("StatCards", () => {
     expect(within(screen.getByRole("region", { name: "集計" })).getByText("売上")).toBeVisible();
   });
 
-  it("列に収まらない値でも、全桁が読み上げに残る", () => {
+  it("桁の多い金額を省略せず表示する", () => {
     render(
       <StatCards
         cards={[

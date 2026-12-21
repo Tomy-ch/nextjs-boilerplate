@@ -64,7 +64,7 @@ function withProvider(children: ReactNode) {
 }
 
 describe("CartRemovalNoticeProvider", () => {
-  it("取り除いた明細を、消える前に居た場所へ残す", async () => {
+  it("取り除きを知らせた時点の表示順を保存する", async () => {
     const user = userEvent.setup();
 
     withProvider(

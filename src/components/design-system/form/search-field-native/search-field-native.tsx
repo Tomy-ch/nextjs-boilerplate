@@ -41,8 +41,7 @@ export type SearchFieldNativeProps = Omit<
    * GET の form は送信時に URL の query をすべて捨てるため、並び順や絞り込みを保ちたい場合は
    * ここへ渡す。ページ番号のように検索し直すと意味を失う query は、渡さないことで初期化する。
    *
-   * 同じキーが複数の値を取る query は、値を並びで渡す。query 文字列は 1 つのキーに 1 つの値と
-   * 決まっていないため、map で表すと表せない条件が出る。
+   * 同じキーが複数の値を取る query は、値を並びで渡す。
    */
   hiddenParams?: Readonly<Record<string, string | readonly string[]>>;
   /**
@@ -62,11 +61,11 @@ export type SearchFieldNativeProps = Omit<
  * 反映したい場合だけ `SearchFieldClient` を選ぶ。
  *
  * 検索の実行、結果の取得、URL の組み立ては持たない。送信先は `action`、引き継ぐ query は
- * `hiddenParams` として呼び出し元が渡す。この分担は `Pagination` と同じで、`components` は
- * URL を解釈しない。
+ * `hiddenParams` として呼び出し元が渡す。
  *
  * HTML の `search` 要素で囲むため、支援技術の landmark 一覧から到達できる。同じ画面に検索欄を
- * 複数置く場合は、`aria-label` で landmark を区別する。
+ * 複数置く場合に `aria-label` を渡すと、内側の `form` の名前になる（`search` landmark の名前には
+ * ならない）。
  *
  * @example
  * ```tsx
@@ -78,7 +77,6 @@ export type SearchFieldNativeProps = Omit<
  * />
  * ```
  *
- * @param props - native `form` 属性と、上記の表示用 props。`method` と `role` は固定のため渡せない。
  * @see Storybook `Form/SearchFieldNative`
  */
 export function SearchFieldNative({

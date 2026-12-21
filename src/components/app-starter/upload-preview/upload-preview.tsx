@@ -23,8 +23,6 @@ type ItemHandler = (id: string) => void;
 
 /**
  * 1 件ぶんの表示。表示用 URL の生涯と、操作の束ねをここで持つ。
- *
- * @param props - 表示する 1 件と、件ごとの操作および前後端かどうか。
  */
 function UploadPreviewRow({
   item,
@@ -62,8 +60,6 @@ function UploadPreviewRow({
   useEffect(() => {
     if (preview === undefined || typeof preview === "string") return;
     const url = URL.createObjectURL(preview);
-    // object URL は解放が要る資源で、破棄と対になるのは commit だけである。描画中に作ると、
-    // 捨てられた描画のぶんが破棄されずに残る。
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 資源の生成を伴う同期のため
     setObjectUrl(url);
     return () => {
@@ -74,14 +70,12 @@ function UploadPreviewRow({
 
   const inFlight =
     item.state === ATTACHMENT_STATE.UPLOADING || item.state === ATTACHMENT_STATE.PROCESSING;
-  // 再試行は失敗した件にだけ出す。成功した件へ出すと、押しても何も起きない操作が並ぶ。
   const failed = item.state === ATTACHMENT_STATE.ERROR;
   const previewUrl = typeof preview === "string" ? preview : objectUrl;
   const media =
     previewUrl === undefined ? null : (
       <AttachmentMedia>
-        {/* 表示用の URL は object URL にもなり、寸法も配信元も事前に判らないため next/image は使えない。 */}
-        {/* biome-ignore lint/performance/noImgElement: 選択直後のファイルは object URL でしか描画できない。 */}
+        {/* biome-ignore lint/performance/noImgElement: 選択直後の File は、この行で生成・破棄する object URL で表示する。 */}
         <img alt="" className="size-full object-cover" src={previewUrl} />
       </AttachmentMedia>
     );
@@ -183,14 +177,18 @@ function UploadPreviewRow({
  * 渡さなかった操作の button は描画しない。`pending` の間はすべての操作を止めるが、一覧の表示は
  * 残す。送信中に何を送っているのかが判らなくなるためである。
  *
- * `state` が `uploading` / `processing` の間は、再試行の button を spinner へ差し替える。押した
- * 場所で進行が見え、同じ操作を二度押せなくなる。**spinner が出るのは `state` によってであり、
+ * 再試行の button は `state` が `error` の件にだけ出る。
+ *
+ * `state` が `uploading` / `processing` の間は再試行の button を出さず、代わりに spinner を出す。
+ * 押した場所で進行が見え、同じ操作を二度押せなくなる。**spinner が出るのは `state` によってであり、
  * button が押されたことによってではない。** 再送信がいつ終わるかを知っているのは呼び出し元
  * だけなので、押下を起点にすると終われない。呼び出し元は再試行を受けたら `state` を
  * `uploading` にし、結果が出たら `done` か `error` へ移す。
  *
  * `state` は見た目を変えるだけで支援技術へ伝わらない。進行中や失敗は `description` の文言でも
  * 示す。spinner も装飾として置くため、読み上げは `description` が担う。
+ *
+ * native `ul` 属性（`children` を除く）は `ul` へそのまま渡る。
  *
  * @example
  * ```tsx
@@ -199,9 +197,6 @@ function UploadPreviewRow({
  *   onRemove={remove}
  * />
  * ```
- *
- * @param props - native `ul` 属性（`children` を除く）と、表示する選択中のファイルおよび
- *   件ごとの操作。
  *
  * @see Storybook `Display/UploadPreview`
  */

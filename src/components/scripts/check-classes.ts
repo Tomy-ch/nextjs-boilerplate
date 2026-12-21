@@ -11,8 +11,7 @@ const componentsDirectoryPath = resolve(repositoryRoot, "src/components");
  * CSS を持たないことが分かっている class。
  *
  * @remarks
- * 出力が無いことと、書いてはいけないことは別である。ここに挙げるのは**意図して CSS を持たない
- * class** で、検出結果から外すだけで実装からは消さない。消すと生成物が持っていた情報が失われる。
+ * 意図して CSS を持たない class。検出結果から外すだけで、実装からは消さない。
  */
 const KNOWN_WITHOUT_CSS: ReadonlySet<string> = new Set([
   // 子孫の variant から参照されるだけの目印。それ自体は宣言を持たない
@@ -130,10 +129,9 @@ function balancedSlice(source: string, start: number, open: string, close: strin
 }
 
 /**
- * 先頭は utility の頭文字か、任意 variant の `[`、子孫を指す `*`。加えて `2xl:` のように
- * 数字で始まる breakpoint も通す。数字始まりを一律に落とすと、その class は候補に上がらない
- * まま検査を素通りし、ガードが黙って効かなくなる。ただし通すのは `:` を伴う variant 形だけで、
- * `2xl` 単体は utility ではないため落とす（コード中の数値リテラルも同じ判定で落ちる）。
+ * class 候補として通す語の形。先頭は utility の頭文字・任意 variant の `[`・子孫を指す `*`。
+ * `2xl:` のような数字始まりの variant も {@link DIGIT_LED_VARIANT_TOKEN} で通す（落とすと検査を
+ * 素通りする）が、`2xl` 単体や数値リテラルは落とす。
  */
 const UTILITY_TOKEN = /^[a-z[*][\w:./[\]()&>*+~=%!#'-]*$/;
 const DIGIT_LED_VARIANT_TOKEN = /^\d+[a-z]+:[\w:./[\]()&>*+~=%!#'-]*$/;
@@ -142,10 +140,9 @@ const DIGIT_LED_VARIANT_TOKEN = /^\d+[a-z]+:[\w:./[\]()&>*+~=%!#'-]*$/;
  * ソース中の class 候補を取り出す。
  *
  * @remarks
- * ファイル中の文字列リテラルをすべて拾うと、`data-slot` の値・`role`・`aria-*` の属性名まで
- * 候補に入る。class が書かれる位置は `className` 属性か、`cn()` / `cva()` の引数に限られるため、
- * その内側の文字列リテラルだけを見る。判定は生成された CSS との照合で確定させるので、
- * ここでは class としてありえない形だけを落とす。
+ * class が書かれる位置は `className` 属性か `cn()` / `cva()` の引数に限られるため、その内側の
+ * 文字列リテラルだけを見る。判定は生成された CSS との照合で確定させるので、ここでは class として
+ * ありえない形だけを落とす。
  *
  * @param source - component の実装ファイルの中身。
  * @returns class として照合する候補。
@@ -179,9 +176,6 @@ function classTokensIn(value: string): string[] {
 /**
  * class が書かれうる範囲（`className={…}` と `cn(…)` / `cva(…)` の引数）。
  *
- * @remarks
- * 書かれた順に返す。どの anchor から来たかで並びが変わると、差分が読みにくくなる。
- *
  * @param source - component の実装ファイルの中身。
  * @returns class が書かれうる範囲。書かれた順。
  */
@@ -208,7 +202,6 @@ function classRegionsIn(source: string): string[] {
  * @returns class として読む文字列リテラルの中身。引用符は含まない。
  */
 function classLiteralsIn(region: string): string[] {
-  // cva の `defaultVariants` が指すのは variant の名前であって class ではない
   const variantNameSpans = [...region.matchAll(/defaultVariants:\s*\{[^}]*\}/g)].map(
     (match) => [match.index, match.index + match[0].length] as const,
   );
@@ -228,7 +221,6 @@ function classLiteralsIn(region: string): string[] {
     // （`[&_svg:not([class*='size-'])]`）は literal の内側なので、この判定には掛からない
     if (/\[[^[\]"'\n]*$/.test(before) && /^\s*\]/.test(after)) continue;
 
-    // 両端の引用符を落とす
     literals.push(match[0].slice(1, -1));
   }
 
@@ -236,7 +228,7 @@ function classLiteralsIn(region: string): string[] {
 }
 
 /**
- * `src/components` 配下の `.tsx` を集める。story と test は実装ではないため対象にしない。
+ * `src/components` 配下の `.tsx` を集め、`*.stories.tsx` と `*.test.tsx` を除く。
  *
  * @param directory - 走査を始めるディレクトリ。
  * @returns 見つかった実装ファイルのパス。

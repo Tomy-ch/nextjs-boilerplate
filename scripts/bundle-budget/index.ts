@@ -35,11 +35,24 @@ import { renderReport } from "./report";
 
 const BUDGET_FILE = "performance-budget.yaml";
 
+/**
+ * JSON ファイルを読む。
+ *
+ * @typeParam T - 期待する形
+ * @param path - 読むファイル
+ * @returns 解釈した値。ファイルが無ければ `undefined`
+ */
 function readJson<T>(path: string): T | undefined {
   return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as T) : undefined;
 }
 
-/** `__RSC_MANIFEST` を副作用なく取り出す。 */
+/**
+ * ビルドが出力した manifest を別の実行コンテキストで評価し、`__RSC_MANIFEST` を読み出す。
+ *
+ * @param path - `_client-reference-manifest.js` のパス
+ * @param pagePath - 取り出す route の内部 page パス
+ * @returns その route の manifest。ファイルが無いか route を持たなければ `undefined`
+ */
 function readRscManifest(path: string, pagePath: string): RscManifest | undefined {
   if (!existsSync(path)) {
     return undefined;
@@ -61,6 +74,13 @@ type Survey = {
   readonly deferredChunkCount: number;
 };
 
+/**
+ * 1 つの build 成果物を route ごとに測る。
+ *
+ * @param dir - 成果物ディレクトリ（`.next`）
+ * @returns route ごとの計測と、共有 chunk の総量、遅延として引けた chunk の数
+ * @throws `app-path-routes-manifest.json` が無いとき
+ */
 function measure(dir: string): Survey {
   const routes = readJson<Record<string, string>>(`${dir}/app-path-routes-manifest.json`);
 
@@ -77,6 +97,7 @@ function measure(dir: string): Survey {
 
   // 中身を読むのは chunk 1 つにつき 1 度だけ。遅延の閉包は route をまたいで同じ chunk を辿る。
   const contents = new Map<string, string | null>();
+  /** chunk の中身を 1 度だけ読む。無ければ `null`。 */
   const read = (chunk: string): string | null => {
     const cached = contents.get(chunk);
 
@@ -109,11 +130,13 @@ function measure(dir: string): Survey {
   const byRoute = unionByRoute(perEntry);
   const shared = sharedChunks(byRoute);
 
+  /** chunk 1 つの gzip 後の byte 数。無ければ 0。 */
   const gzip = (chunk: string): number => {
     const path = `${dir}/${chunk}`;
 
     return existsSync(path) ? gzipSync(readFileSync(path)).length : 0;
   };
+  /** chunk の並びの gzip 後の合計。 */
   const sum = (chunks: readonly string[]): number =>
     chunks.reduce((total, chunk) => total + gzip(chunk), 0);
 
@@ -130,6 +153,7 @@ function measure(dir: string): Survey {
   };
 }
 
+/** 計測を予算と照らし、表を出して終了コードを決める。 */
 function main(): void {
   const [current = ".next", base] = process.argv.slice(2);
   const mode = growthModeFor(process.env["GITHUB_BASE_REF"]);
@@ -149,9 +173,7 @@ function main(): void {
 
   const previous = base === undefined ? undefined : measure(base);
 
-  // 遅延の抽出は Turbopack の出力形式へ依存する（`deferred.ts`）。形が変われば 0 件へ落ち、
-  // 「遅延なし」として静かに緑になる。base で引けていたものが引けなくなったことは、その形が
-  // 変わった合図でしかないので、量の判定より先にここで落とす。
+  // base で引けていた遅延が 0 件になったら、量の判定より先に落とす（理由は `deferred.ts`）。
   if (
     previous !== undefined &&
     previous.deferredChunkCount > 0 &&

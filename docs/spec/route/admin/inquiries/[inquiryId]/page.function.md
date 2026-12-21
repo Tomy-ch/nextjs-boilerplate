@@ -13,8 +13,8 @@ The **server decides** the sender type. A reply that enters through this endpoin
 A single source: `GET /v1/inquiries/{inquiryId}/messages`. Its shape and the meaning of its start position are the same as the
 customer-side history. A nonexistent inquiry returns `404`.
 
-The dynamic segment is settled as an identifier before it reaches the fetch. A request whose shape does not match the contract is
-returned by the fetch as `not-found`.
+The route validates the identifier from the dynamic segment before fetching. The not-found boundary handles a
+`404` returned for an identifier that passes validation.
 
 ## Subscription
 

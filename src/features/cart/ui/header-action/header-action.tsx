@@ -20,11 +20,7 @@ const CartHeaderDrawer = dynamic(() =>
   import("../header-drawer/header-drawer").then((module) => module.CartHeaderDrawer),
 );
 
-/**
- * 脇に常設できない幅。タブレットを含む
- * （`docs/rules.md#layout` の
- * "An area permanently placed beside the body (sidebar, rail) appears only at `lg` and above"）。
- */
+/** 脇に常設できない幅。タブレットを含む（`docs/rules.md#layout`）。 */
 const NARROW = mediaBelow("lg");
 
 /** `CartHeaderAction` の props。 */
@@ -40,9 +36,6 @@ export type CartHeaderActionProps = {
  * **姿が 2 つあります。** 脇に常設できる幅では脇の領域を開け閉めする切り替えになり、それ未満では
  * 本文へ被せる drawer になります。中身も操作も別物なので、部品も分けてあります。ここが持つのは
  * どちらを出すかだけです。
- *
- * 要求の意味は幅で変わりません。広い幅では脇の領域が出るか消えるか、狭い幅では drawer が開くか
- * 閉じるかになるだけで、どちらも「中身を見たい」という同じ 1 つの要求です。
  *
  * 出し分けを CSS ではなく media query の購読で行うのは、drawer が focus trap を持つためです。
  * CSS で隠しても DOM は残るため、広い幅でも focus が閉じ込められます。

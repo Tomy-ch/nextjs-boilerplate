@@ -4,7 +4,7 @@ import * as z from "zod/mini";
  * stream 内の位置。
  *
  * @remarks
- * **10 進の文字列として持ちます。** 契約が許す桁数は JavaScript の整数が正確に表せる範囲を
+ * **10 進の文字列として持ちます。** 許可する 19 桁は JavaScript の整数が正確に表せる範囲を
  * 超えるため、数値へ直すと大きい位置で隣の値と区別が付かなくなります。比較は
  * {@link isAfterCursor} が `BigInt` で行います。
  */
@@ -17,14 +17,14 @@ export type StreamCursor = z.infer<typeof streamCursorSchema>;
 export const STREAM_ORIGIN: StreamCursor = "0";
 
 /**
- * 履歴の応答が返した位置を、購読の開始位置として確定させる。
+ * 数値で受け取った購読の位置を、stream の文字列表現へ変換する。
  *
  * @remarks
- * 契約は履歴の側の位置を整数で返し、stream の側を文字列で扱います。両方が同じ位置を指すため、
- * 綴りの違いはこの 1 か所で吸収します。
+ * 呼び出し元は、JavaScript の数値で正確に表せる整数を渡します。
  *
- * @param value - 履歴の応答が返した位置（整数）
+ * @param value - 購読の位置（整数）
  * @returns stream の側で扱う文字列表現の位置
+ * @throws 負の値・小数・19 桁を超える値など、スキーマが許す位置の形に合わないとき
  */
 export function toStreamCursor(value: number): StreamCursor {
   return streamCursorSchema.parse(String(value));

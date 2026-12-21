@@ -38,7 +38,7 @@ To merely switch between already fetched content without putting it in the URL, 
 
 In the SSR-first selection it is `◎`. The URL holds the selected view, so no client runtime is needed and the initial render is settled on the server side.
 
-**It does not use `role="tab"`.** The ARIA tab pattern assumes "switching panels on the client side"; applying it to links that navigate creates a mismatch where assistive technology is told something switched while the page actually changes. This is a set of links, and it conveys the current location with `nav` and `aria-current="page"`. This difference is the essential difference from `TabsClient`.
+Navigation links are exposed through `nav`, with `aria-current="page"` marking the current view. Use `TabsClient` for a tab list whose controls each activate an associated panel. [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/).
 
 `href` is required, and the caller builds the destination URL. It has no responsibility for carrying over the current `searchParams`, so to switch while keeping filters and sort order, pass a URL that includes the existing query. The caller also determines which view is current and passes it as `isActive`.
 

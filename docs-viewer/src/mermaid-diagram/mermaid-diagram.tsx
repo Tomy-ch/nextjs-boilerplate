@@ -13,17 +13,14 @@ export type MermaidDiagramProps = {
  * mermaid は browser を必要とします。図の実寸をテキストの計測から決めるため、DOM を模した環境では
  * 描けません（`mermaid.parse` は通っても `mermaid.render` は落ちます）。
  *
- * **読み込みは図が現れたときだけ行います。** mermaid は大きく、図を含まない文書のほうが多いため、
- * 静的な import にすると portal の初期表示がその分だけ重くなります。
+ * 図を描画するときに Mermaid を読み込み、portal の初期表示に図のライブラリを含めずに済む構成にします。
  *
- * 出力の SVG は sanitize を通りません。通す必要が無いためです。sanitize は「取得した Markdown を
- * 濾す」ためのもので、ここへ渡しているのはその濾過を通ったコードブロックの文字列です。図は
- * その文字列から手元で組まれ、外から来た HTML はどこにも現れません。
+ * サニタイズ済みの Markdown ツリーからコードブロックの文字列を受け取り、Mermaid の
+ * `securityLevel: "strict"` で図にします。
  *
  * 配色は面に合わせます。
  *
- * 描けなかった場合は原文がそのまま残ります。図の構文は `mermaid-lint` が CI で検証しているため
- * ここへ壊れた図は届きませんが、届いたときに何も見えなくなるよりは読める形で残します。
+ * CI の `mermaid-lint` が構文を検証します。ブラウザーでの描画に失敗したときは原文を表示します。
  */
 export function MermaidDiagram({ source }: MermaidDiagramProps) {
   const container = useRef<HTMLDivElement>(null);

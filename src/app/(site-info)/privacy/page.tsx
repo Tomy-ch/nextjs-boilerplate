@@ -18,7 +18,7 @@ export const metadata: Metadata = {
  * プライバシーポリシー。
  *
  * @remarks
- * 保護の対象にしません。情報の保存先は、入力する前に読めなければ意味を持ちません。
+ * 保護の対象にしません（`docs/spec/route/site-info/privacy/page.function.md#authorization`）。
  */
 export default function PrivacyPage() {
   return (

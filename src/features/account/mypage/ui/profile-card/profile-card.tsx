@@ -30,7 +30,7 @@ import { PROFILE_EDIT_PATH } from "../../../facade/paths/paths";
  * その区切りごと落とします。空の要素を残すと区切り記号だけが並びます。
  *
  * @param profile - 住所を組む元のプロフィール
- * @returns 郵便番号から番地までを 1 行にした文字列
+ * @returns 郵便番号と、建物名があれば建物名までを連ねた文字列
  */
 function formatAddress(profile: UserProfile): string {
   const lines = [profile.prefecture, profile.city, profile.street, profile.building ?? ""];
@@ -43,14 +43,11 @@ function formatAddress(profile: UserProfile): string {
  *
  * @remarks
  * 導線を画面の下端にまとめると、何を変えに行くのかが操作の位置から読み取れなくなります。
- *
- * @param props - 表示するプロフィール。
  */
 export const ProfileCard = withPartSpan(
   "features/account/mypage/ui/profile-card/profile-card",
   ({ profile }: { readonly profile: UserProfile }) => {
-    // メールアドレスは契約が長さの上限を置いていないので、1 行に収まる前提を置けない
-    // （下の KeyValueValue に break-all を当てている）。
+    // 長いメールアドレスも、狭い画面でカードの幅を超えないよう折り返す。
     return (
       <Card>
         <CardHeader>

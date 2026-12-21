@@ -22,7 +22,7 @@ found is conveyed by the not-found screen and `noindex`.
 ## metadata
 
 The title is the product name, the summary is the first 160 characters of the product description with markup removed, and the canonical URL is its own path
-(`/products/[id]`). The summary is omitted when there is no description.
+(`/products/[id]`). The summary is omitted when there is no description or no text remains after sanitization.
 
 **A product that is not found declares `noindex`.** The status cannot convey it (above), so this is the only way to tell search engines
 "it does not exist."

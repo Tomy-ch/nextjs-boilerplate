@@ -13,20 +13,17 @@ import {
 } from "../lib/screens";
 import { expect, test } from "../lib/test";
 
-/**
- * 画面 1 枚ぶんに axe を掛ける。
- *
- * @remarks
- * landmark・`main`・h1 と、配信される document は story 単位の検査（`vrt/a11y.spec.ts`）では
- * 成立せず、ここでだけ見られます（[README](../README.md#screen-level-a11y-runs-axe-twice)）。前者 3 つを
- * 持つのは [`SCREEN_ONLY_RULES`](../lib/a11y-rules.ts) で、適合目標のタグでは走らないため
- * **axe を 2 度に分けて掛けます**。
- *
- * 開く画面は撮影と同じ一覧（[screens](../lib/screens.ts)）から採ります。
- *
- * **回すエンジンは 1 つです。** 見ているのは DOM の構造で、描画エンジンでは変わりません。
- * どのエンジンで回すかは `playwright.e2e.config.ts` が決めます。
- */
+// 画面 1 枚ぶんに axe を掛ける。
+//
+// landmark・`main`・h1 と、配信される document は story 単位の検査（`vrt/a11y.spec.ts`）では
+// 成立せず、ここでだけ見られる（[README](../README.md#screen-level-a11y-runs-axe-twice)）。
+// `region` / `landmark-one-main` / `page-has-heading-one` の 3 ルールを持つのは
+// [`SCREEN_ONLY_RULES`](../lib/a11y-rules.ts) で、適合目標のタグでは走らないため **axe を 2 度に
+// 分けて掛ける**。
+//
+// 開く画面は撮影と同じ一覧（[screens](../lib/screens.ts)）から採る。
+//
+// 画面のアクセシビリティ検査に使うエンジンは `playwright.e2e.config.ts` が 1 つに絞る。
 
 const screens = selectScreens(
   resolveScreens(listScreenRoutes(readFileSync(SCREEN_MANIFEST_FILE, "utf8")), SCREENS),

@@ -25,14 +25,9 @@ export type ProductSortSelectProps = {
  * 一覧の並び替え。
  *
  * @remarks
- * 幅によらず選んだ時点で反映します。単一選択なので、選ぶことが確定することと同じであり、
- * 別に確定の操作を置くと同じ意味の操作が 2 つ並びます。絞り込みが overlay の中でまとめて確定
- * するのとは、この点で扱いが違います。
+ * 幅によらず選んだ時点で反映します（[画面要件](../../../../../../docs/spec/route/shop/products/page.screen.md#responsive-layout)）。
  *
- * `select` を使うのは、狭い幅で OS の選択 UI に乗るためです。選択肢が増えても画面を覆わず、
- * 支援技術からも既知の操作として扱えます。
- *
- * @param props - 選べる並び順と、いま効いている条件。
+ * `select` を使い、小さい画面でも端末の標準の選択 UI を利用できるようにします。
  */
 export function ProductSortSelect({ options, selection }: ProductSortSelectProps) {
   const router = useRouter();

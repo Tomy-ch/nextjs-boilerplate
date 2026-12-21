@@ -7,7 +7,7 @@ import { axe } from "vitest-axe";
 import { PurchaseHistorySkeleton } from "./skeleton";
 
 describe("PurchaseHistorySkeleton", () => {
-  it("実際に並ぶ行と同じ数の枠を出す", () => {
+  it("初期の待機表示に 5 行の枠を出す", () => {
     render(<PurchaseHistorySkeleton />);
 
     expect(screen.getAllByRole("listitem", { hidden: true })).toHaveLength(5);

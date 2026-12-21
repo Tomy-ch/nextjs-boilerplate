@@ -210,6 +210,7 @@ export type CommandShape = {
  * （[README](../README.md)）。
  *
  * @param settings - `.claude/settings.json` を読んだもの
+ * @returns 文字列の宣言だけの並び。形が合わなければ空
  */
 export function extractDenyEntries(settings: unknown): readonly string[] {
   const entries = (settings as { permissions?: { deny?: unknown } })?.permissions?.deny;
@@ -227,6 +228,7 @@ export function extractDenyEntries(settings: unknown): readonly string[] {
  * ここが黙って空を返し続ける壊れ方を検査で殺しておきます。
  *
  * @param raw - フックが標準入力へ渡してきた JSON
+ * @returns コマンド行。取り出せなければ空文字
  */
 export function readCommandLine(raw: string): string {
   let payload: unknown;
@@ -272,14 +274,15 @@ export type Literal = {
  *
  * @remarks
  * `Bash(...)` 以外（`Edit(...)` など）は Bash の判定に関係しないので落とします。
+ *
+ * @param denyEntries - `permissions.deny` の宣言
+ * @returns 重複を除き、先頭部分の順に並べた照合の単位
  */
 export function deriveLiterals(denyEntries: readonly string[]): readonly Literal[] {
   const PREFIX = "Bash(";
   const seen = new Map<string, Literal>();
 
   for (const entry of denyEntries) {
-    // 綴りを取るのに添字を使わない。`matched[1] ?? ""` の右側は到達しない分岐で、
-    // 「起きないこと」を検査で示せないまま母数に残る。
     if (!entry.startsWith(PREFIX) || !entry.endsWith(")")) continue;
 
     const body = entry.slice(PREFIX.length, -1);
@@ -315,6 +318,9 @@ export function deriveLiterals(denyEntries: readonly string[]): readonly Literal
  * flag を綴りのまま照合すると、順番と束ね方の数だけ宣言が要ります（`rm -rf` と `rm -fr` を別々に
  * 書く形）。短 flag を文字の集合として見れば 1 つの宣言で済みますが、**大文字小文字は区別します** ——
  * `git branch` の `-d` と `-D` のように、同じ語で危険度の違う操作が在るためです。
+ *
+ * @param text - 割るコマンド行
+ * @returns 先頭の語と、短 flag の集合と長 flag の並び
  */
 export function parseShape(text: string): CommandShape {
   const head: string[] = [];
@@ -335,11 +341,14 @@ export function parseShape(text: string): CommandShape {
 }
 
 /**
- * 包みを剥がす。重なっていても中身へ届くよう、変わらなくなるまで繰り返す。
+ * 包みを剥がす。重なっていても中身へ届くよう、変わらなくなるまで繰り返す（最大 8 回）。
  *
  * @remarks
  * 危ないのは包み自身ではなく包まれた側なので、包みを丸ごと塞ぐと使える用途まで巻き添えになり
  * （`rtk run pnpm build`）、剥がさないと迂回路になります（`rtk run rm -rf /`）。
+ *
+ * @param segment - 区切りで割った 1 区間
+ * @returns 剥がし終えた綴り。上限に達したときは、そこまで剥がした綴り
  */
 export function unwrap(segment: string): string {
   return unwrapStages(segment).unwrapped;
@@ -384,6 +393,9 @@ function unwrapStages(segment: string): {
  * @remarks
  * このリポジトリはコマンド行で文書を書くので（heredoc の中の散文、`echo` の引数）、引用の中まで
  * 見ると文書に危険なコマンド名を書いた瞬間に誤って止まります。
+ *
+ * @param commandLine - コマンド行
+ * @returns 引用と heredoc の本体を空白へ置き換えた行
  */
 export function stripQuoted(commandLine: string): string {
   return stripQuotes(stripHeredoc(commandLine));
@@ -395,6 +407,9 @@ export function stripQuoted(commandLine: string): string {
  * @remarks
  * 本体は改行をまたぐので、**区切りで割る前に**落とします。割ったあとでは `\n` が既に境界に
  * なっていて、散文の 1 行 1 行がコマンド行として現れます。
+ *
+ * @param commandLine - コマンド行
+ * @returns heredoc の本体を空白へ置き換えた行
  */
 function stripHeredoc(commandLine: string): string {
   return commandLine.replace(HEREDOC_BODY, " ");
@@ -406,6 +421,9 @@ function stripHeredoc(commandLine: string): string {
  * @remarks
  * **包みを剥がしたあとの 1 区間に対して掛けます。** `sh -c "..."` の引用は散文ではなくコマンド行
  * そのものなので、剥がす前に掛けると中身ごと消えます。
+ *
+ * @param segment - 包みを剥がしたあとの 1 区間
+ * @returns 引用の中身を空白へ置き換えた区間
  */
 function stripQuotes(segment: string): string {
   return segment.replace(/'[^']*'/g, " ").replace(/"(?:[^"\\]|\\.)*"/g, " ");
@@ -587,7 +605,13 @@ function remoteCommandLines(segment: string): readonly string[] {
 /** 包みを剥がすたびに中身がまたコマンド行になるので、その深さの上限。 */
 const NEST_LIMIT = 4;
 
-/** 剥がし切れなかったときに返す綴り。塞いだ操作の名前ではないので、報告でそれと分かる形にする。 */
+/**
+ * 剥がし切れなかったときに返す綴り。塞いだ操作の名前ではないので、報告でそれと分かる形にする。
+ *
+ * @remarks
+ * 空へ倒すと「塞ぐ対象が無い」と読め、深く包むだけでガードを抜けられるため、判定できないことを
+ * 綴りとして返す。
+ */
 export const UNDECIDABLE = "(包みが深すぎて判定できません)";
 
 /**
@@ -630,7 +654,13 @@ function splitSegments(line: string, depth: number): readonly string[] | undefin
   return out;
 }
 
-/** 断片が、この順で残りの中に全部現れるか。断片が無ければ真。 */
+/**
+ * 断片が、この順で残りの中に全部現れるか。
+ *
+ * @param rest - 先頭部分より後ろの綴り
+ * @param fragments - 求める断片
+ * @returns 全部この順に現れれば true。断片が無ければ true
+ */
 function containsInOrder(rest: string, fragments: readonly string[]): boolean {
   let cursor = 0;
   for (const fragment of fragments) {
@@ -641,12 +671,23 @@ function containsInOrder(rest: string, fragments: readonly string[]): boolean {
   return true;
 }
 
-/** 綴りの直後が、語の切れ目になっているか。`>` / `<` は前に空白が要らないので含める。 */
+/**
+ * 綴りの直後が、語の切れ目になっているか。`>` / `<` は前に空白が要らないので含める。
+ *
+ * @param rest - 先頭部分より後ろの綴り
+ * @returns 空か、区切りで始まるなら true
+ */
 function endsAtBoundary(rest: string): boolean {
   return rest === "" || /^[\s;&|)<>]/.test(rest);
 }
 
-/** 求める flag が、この区間の flag に揃っているか。 */
+/**
+ * 求める flag が、この区間の flag に揃っているか。
+ *
+ * @param want - 宣言から取った形
+ * @param got - 区間から取った形
+ * @returns 短 flag がすべて含まれ、長 flag がすべて前方一致で在れば true
+ */
 function flagsSatisfied(want: CommandShape, got: CommandShape): boolean {
   const shortOk = [...want.shortFlags].every((character) => got.shortFlags.has(character));
   const longOk = want.longFlags.every((wanted) =>
@@ -655,7 +696,15 @@ function flagsSatisfied(want: CommandShape, got: CommandShape): boolean {
   return shortOk && longOk;
 }
 
-/** 1 区間が 1 つの宣言に当たるか。 */
+/**
+ * 1 区間が 1 つの宣言に当たるか。
+ *
+ * @param segment - 区切りで割った 1 区間
+ * @param got - 区間から取った形
+ * @param literal - 照合する宣言
+ * @param want - 宣言から取った形
+ * @returns 当たれば true
+ */
 function hits(segment: string, got: CommandShape, literal: Literal, want: CommandShape): boolean {
   if (!segment.startsWith(want.head)) return false;
 
@@ -669,10 +718,16 @@ function hits(segment: string, got: CommandShape, literal: Literal, want: Comman
 }
 
 /**
- * コマンド行が、塞がれた綴りをコマンド位置に持つか。当たった綴りを返す（無ければ `undefined`）。
+ * コマンド行が、塞がれた綴りをコマンド位置に持つか。
  *
  * @remarks
  * 直後が行末か区切りであることを求めるので、`make tag-patch-dry` は `make tag-patch` で止まりません。
+ * 包みの入れ子が {@link NEST_LIMIT} を超えると判定せずに {@link UNDECIDABLE} を返すので、
+ * 呼び出し側はこれを拒否として扱います。
+ *
+ * @param commandLine - 判定するコマンド行
+ * @param literals - 照合する宣言
+ * @returns 当たった綴り。入れ子が深すぎれば {@link UNDECIDABLE}。当たらなければ undefined
  */
 export function judge(commandLine: string, literals: readonly Literal[]): string | undefined {
   const shapes = literals.map((literal) => ({ literal, want: parseShape(literal.head) }));

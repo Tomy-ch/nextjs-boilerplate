@@ -95,7 +95,7 @@ export const ShippedOnly: Story = {
   globals: { viewport: { value: "desktop", isRotated: false } },
 };
 
-/** どちらも無い状態。契約はこれを失敗ではなく空の並びで返す。 */
+/** どちらも無い状態。 */
 export const Empty: Story = {
   args: { groups: [], shipped: [] },
   globals: { viewport: { value: "desktop", isRotated: false } },

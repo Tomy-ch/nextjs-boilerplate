@@ -12,7 +12,7 @@ screen is being built, replace this whole document with that screen's requiremen
 
 ## What Not to Write
 
-**No navigation paths.** This scaffold has no screen to lead to, so placing one would make an action with nothing behind it.
+Keep the initial page focused on the site name and description. Add navigation when defining the purpose and destinations of the actual home page.
 
 ## Layout Shell
 

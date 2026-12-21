@@ -23,7 +23,7 @@ Lets the user grab and move the boundary between adjacent display regions to dec
 
 **Not used when resizing a single element is enough.** That works with CSS `resize` and `overflow` alone, needing neither client runtime nor an external package. This component is needed when **several panes share a total**.
 
-In the SSR-first selection it falls under `○`. It is a client island that needs hydration to hold the allocation and operate the boundary, and it cannot be rendered directly from a Server Component. Pane content can be passed as `children` while remaining Server Components.
+In the SSR-first selection it falls under `○`. It is a client island that needs hydration to hold the allocation and operate the boundary. Pane content can be passed as `children` while remaining Server Components.
 
 **It does not save the allocation.** When a return visit needs to restore the previous allocation, the caller saves the value received through `onLayoutChange` and passes it as `defaultLayout`. Choosing where to save is not this component's responsibility.
 

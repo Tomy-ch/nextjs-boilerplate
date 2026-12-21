@@ -66,7 +66,7 @@ describe("FormField", () => {
     expect(container.querySelector("[data-slot=field-description]")).toBeNull();
   });
 
-  it("誤りを渡すと支援技術が読み上げる位置へ出す", () => {
+  it("誤りを渡すと alert として公開する", () => {
     renderField({ message: "姓を入力してください。" });
 
     expect(screen.getByRole("alert")).toHaveTextContent("姓を入力してください。");

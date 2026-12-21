@@ -41,11 +41,8 @@ export type ProductFilterFieldsProps = {
  * （価格の位置・分類の並び・在庫の有無）で、それがどのキーに載るかは知りません。分けておくと、
  * 契約のクエリ名が変わっても入力欄は動きません。
  *
- * 価格を先頭に置きます。予算は商品を探す前から決まっていることが多く、分類を跨いで効きます。
- * 在庫状況を最後に置くのは、これが結果を絞るための条件というより、出てきた結果から買えないものを
- * 外す条件だからです。
- *
- * @param props - 選べる分類、その上限、組み立て中の条件、変更の通知。
+ * 並びは [画面要件](../../../../../../docs/spec/route/shop/products/page.screen.md#order-of-the-filters)
+ * に従います。
  */
 export function ProductFilterFields({
   categories,

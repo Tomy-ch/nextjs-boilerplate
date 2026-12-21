@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/design-system/status/alert/alert";
 
-/** Server Action の結果を利用者向けに表示する SSR first feedback。 */
+/** {@link FormFeedback} の props。 */
 export type FormFeedbackProps = {
   /** 表示する要約。 */
   title: string;
@@ -28,8 +28,6 @@ export type FormFeedbackProps = {
  * 持たない。feature が意味の通る文言へ変換して渡す。`variant` は結果の種類を表し、文言と面の色は
  * 呼び出し元が対応させる。field 単位の誤りには `FieldError`、一時的な通知には `Toaster`、複数項目
  * の検証結果一覧には `FormValidationSummary` を使う。
- *
- * @param props - 表示する要約と、次の行動。
  *
  * @see Storybook `Feedback/FormFeedback`
  */

@@ -48,16 +48,32 @@ export type ActionFile = {
   expectedSteps: number;
 };
 
-// 検査対象の composite action 定義ファイル。指摘をルート相対で出すため、絶対パスで
-// 集めたものを相対へ直して返す。
+/**
+ * 検査対象の composite action 定義ファイルを列挙する。
+ *
+ * @remarks
+ * 指摘をルート相対で出すため、絶対パスで集めたものを相対へ直して返す。
+ *
+ * @param root - リポジトリルート
+ * @returns ルート相対のパス。辞書順
+ */
 export function targetFiles(root: string): string[] {
   const files: string[] = [];
   collectActionDefinitions(path.join(root, COMPOSITE_ACTION_DIR), files);
   return files.map((file) => path.relative(root, file)).sort();
 }
 
-// action 定義から run ステップを抽出する。composite でない action（`using: node24` 等）と
-// run を持たないステップは対象外。
+/**
+ * action 定義から run ステップを抽出する。
+ *
+ * @remarks
+ * composite でない action（`using: node24` 等）と run を持たないステップは対象外。
+ *
+ * @param file - ルート相対のパス
+ * @param source - 定義ファイルの中身
+ * @returns 抽出したステップと、パーサ自身が数えた run ステップ数
+ * @throws YAML として読めないとき、composite action の `runs.steps` がリストでないとき、ステップが要件を欠くとき
+ */
 export function parseActionFile(file: string, source: string): ActionFile {
   const lineCounter = new LineCounter();
   const doc = parseDocument(source, { lineCounter });
@@ -89,6 +105,14 @@ export function parseActionFile(file: string, source: string): ActionFile {
   };
 }
 
+/**
+ * パーサ自身の JS 変換で run ステップ数を数える。
+ *
+ * @param file - ルート相対のパス
+ * @param doc - 読み込んだ文書
+ * @returns `runs.steps` のうち `run` が文字列のステップの数
+ * @throws alias などを解決できないとき
+ */
 function countRunSteps(file: string, doc: Document): number {
   let js: unknown;
   try {
@@ -101,10 +125,27 @@ function countRunSteps(file: string, doc: Document): number {
   return steps.filter((step) => typeof (step as { run?: unknown } | null)?.run === "string").length;
 }
 
+/**
+ * 抽出できたステップか判定する。
+ *
+ * @param step - 抽出結果
+ * @returns null でなければ true
+ */
 function isStep(step: CompositeStep | null): step is CompositeStep {
   return step !== null;
 }
 
+/**
+ * ステップ 1 件から run の本文と位置を取り出す。
+ *
+ * @param doc - 読み込んだ文書
+ * @param lineCounter - 行と列を求めるためのカウンタ
+ * @param file - ルート相対のパス
+ * @param source - 定義ファイルの中身
+ * @param item - ステップのノード
+ * @returns run ステップ。run を持たなければ null
+ * @throws run が文字列でないとき、ブロック折り畳みで書かれているとき、shell の指定が無いとき
+ */
 function stepOf(
   doc: Document,
   lineCounter: LineCounter,
@@ -145,6 +186,15 @@ function stepOf(
   };
 }
 
+/**
+ * shellcheck の列に足すと action.yaml の列になる幅を求める。
+ *
+ * @param run - run の値のスカラー
+ * @param source - 定義ファイルの中身
+ * @param firstLine - 本文の開始行（1 始まり）
+ * @param col - スカラーの範囲の先頭の列
+ * @returns 加算する幅
+ */
 function columnBase(run: Scalar, source: string, firstLine: number, col: number): number {
   // ブロックスカラーの本文はインデントを剥がした形で得られるため、剥がされた幅を足し戻す。
   if (run.type === Scalar.BLOCK_LITERAL) return blockIndentWidth(source, firstLine);
@@ -153,8 +203,17 @@ function columnBase(run: Scalar, source: string, firstLine: number, col: number)
   return col - 1;
 }
 
-// ブロックスカラーのインデント幅は最初の非空行が決める（YAML の規則）。本文が空行で
-// 始まる場合にその行の幅 0 を採ると、そのステップの全指摘の列がずれる。
+/**
+ * ブロックスカラーのインデント幅を求める。
+ *
+ * @remarks
+ * 幅は最初の非空行が決める（YAML の規則）。本文が空行で始まる場合にその行の幅 0 を採ると、
+ * そのステップの全指摘の列がずれる。
+ *
+ * @param source - 定義ファイルの中身
+ * @param firstLine - 本文の開始行（1 始まり）
+ * @returns 最初の非空行の先頭の空白の幅。非空行が無ければ 0
+ */
 function blockIndentWidth(source: string, firstLine: number): number {
   for (const line of source.split("\n").slice(firstLine - 1)) {
     if (line.trim() === "") continue;
@@ -163,8 +222,17 @@ function blockIndentWidth(source: string, firstLine: number): number {
   return 0;
 }
 
-// マッピングからキーの値を取り出す。alias は解決し、キーが直接無ければマージキー
-// （`<<`）の参照先を辿る。`get` は alias もマージキーも解決しないため手で行う。
+/**
+ * マッピングからキーの値を取り出す。
+ *
+ * @remarks
+ * alias は解決し、キーが直接無ければマージキー（`<<`）の参照先を辿る。
+ *
+ * @param doc - 読み込んだ文書
+ * @param node - マッピングのノード
+ * @param key - 取り出すキー
+ * @returns 値のノード。無ければ null
+ */
 function mapValue(doc: Document, node: unknown, key: string): Node | null {
   const map = resolveAlias(doc, node);
   /* istanbul ignore next -- 呼び出し元が渡すのはマッピングか、解決できない値のどちらか。
@@ -180,7 +248,17 @@ function mapValue(doc: Document, node: unknown, key: string): Node | null {
   return mergeValue(doc, merged, key);
 }
 
-// マージキーの参照先は単一のマッピングでも、優先順に並べたシーケンスでもよい。
+/**
+ * マージキーの参照先からキーの値を取り出す。
+ *
+ * @remarks
+ * 参照先は単一のマッピングでも、優先順に並べたシーケンスでもよい。
+ *
+ * @param doc - 読み込んだ文書
+ * @param merged - マージキーの値
+ * @param key - 取り出すキー
+ * @returns 最初に見つかった値のノード。無ければ null
+ */
 function mergeValue(doc: Document, merged: unknown, key: string): Node | null {
   const base = resolveAlias(doc, merged);
   if (!base) return null;
@@ -192,8 +270,17 @@ function mergeValue(doc: Document, merged: unknown, key: string): Node | null {
   return null;
 }
 
-// alias を参照先のノードへ置き換える。参照先の無い alias は YAML として不正だが、
-// パーサは errors に載せず未解決を返すため、ここで落とす。
+/**
+ * alias を参照先のノードへ置き換える。
+ *
+ * @remarks
+ * 参照先の無い alias は YAML として不正だが、パーサは errors に載せず未解決を返すため、ここで落とす。
+ *
+ * @param doc - 読み込んだ文書
+ * @param node - 置き換えるノード
+ * @returns スカラー・マッピング・シーケンスのノード。それ以外なら null
+ * @throws 参照先の無い alias があるとき
+ */
 function resolveAlias(doc: Document, node: unknown): Node | null {
   let current = node;
   while (isAlias(current)) {
@@ -206,6 +293,13 @@ function resolveAlias(doc: Document, node: unknown): Node | null {
   return isScalar(current) || isMap(current) || isSeq(current) ? current : null;
 }
 
+/**
+ * ノードの先頭の行と列を求める。
+ *
+ * @param lineCounter - 行と列を求めるためのカウンタ
+ * @param node - 位置を問うノード
+ * @returns 1 始まりの行と列。範囲を持たないノードは 0 行目
+ */
 function position(lineCounter: LineCounter, node: Node): { line: number; col: number } {
   /* istanbul ignore next -- 位置を問うのは定義ファイルから読んだノードだけで、必ず range を持つ。
      範囲を持たない合成ノードが混ざったときに 0 行目を指して黙らないよう残す。 */

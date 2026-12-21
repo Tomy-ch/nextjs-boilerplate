@@ -55,7 +55,6 @@ const surfaces: Surface[] = [
   },
 ];
 
-/** 読み込むパスに応じて token SSOT を返す。 */
 const fileOf = (path: string) => {
   if (path.endsWith("primitives.json")) return primitives;
 
@@ -64,7 +63,6 @@ const fileOf = (path: string) => {
   return tokensOf[key as keyof typeof tokensOf];
 };
 
-/** 読み込むパスに応じて、SSOT と一致する生成物または SSOT そのものを返す。 */
 const generatedOf = (path: string): string => {
   if (path.endsWith(".css")) {
     return generateTokensCss(primitives, surfaces);
@@ -76,7 +74,6 @@ const generatedOf = (path: string): string => {
   return JSON.stringify(fileOf(path));
 };
 
-/** `tokens/themes` の走査に、系統 2 つと配色 2 つを返す。系統は既定でない側を先に返す。 */
 const listSurfaces = (surfaceNames: readonly string[], schemeNames: readonly string[]) => {
   readdir.mockImplementation(async (_path: string, options?: unknown) =>
     options === undefined
@@ -88,6 +85,7 @@ const listSurfaces = (surfaceNames: readonly string[], schemeNames: readonly str
 beforeEach(() => {
   mkdir.mockResolvedValue(undefined);
   writeFile.mockResolvedValue(undefined);
+  // 走査順のままでは既定の系統と配色が先頭にならない順序を返す。
   listSurfaces(["admin", "user"], ["dark", "light"]);
   readFile.mockImplementation(async (path: string) => JSON.stringify(fileOf(path)));
 });
@@ -169,7 +167,7 @@ describe("generateTokensCss", () => {
     expect(css).toContain('@media screen {\n  :root[data-theme="dark"] {\n    color-scheme: dark;');
   });
 
-  it("既定以外の配色を screen に限定し、印刷は既定の配色にする", () => {
+  it("既定以外の配色の media query を screen に限定する", () => {
     const css = generateTokensCss(primitives, surfaces);
 
     expect(css).not.toMatch(/@media \(prefers-color-scheme/);
@@ -207,7 +205,7 @@ describe("generateTokensCss", () => {
     for (const block of schemeBlocks) expect(block).toMatch(/^\s*color-scheme:/m);
   });
 
-  it("既定の系統を先に出し、あとに来る系統が同じ木で勝つようにする", () => {
+  it(":root の既定の系統を admin のセレクターより前に出す", () => {
     const css = generateTokensCss(primitives, surfaces);
 
     expect(css.indexOf(":root {")).toBeLessThan(css.indexOf('[data-surface="admin"]'));
@@ -240,7 +238,7 @@ describe("generateTokensCss", () => {
 
 describe("generateOrCheckTokens", () => {
   // ----- 正常系 -----
-  it("生成では出力先を作ってから CSS と breakpoint を書き出す", async () => {
+  it("生成では出力先を 3 つ作り、CSS と定数 2 種類を書き出す", async () => {
     await generateOrCheckTokens(false);
 
     expect(mkdir).toHaveBeenCalledTimes(3);
@@ -279,7 +277,7 @@ describe("generateOrCheckTokens", () => {
 
     await generateOrCheckTokens(false);
 
-    // 読んだのは primitives と配色 2 枚だけ。resolve するかどうかでは、混入を読んでいても判らない
+    // 余分なファイルを読み捨てても生成は成功するため、読み取り回数も確かめる。
     expect(readFile.mock.calls.map((call) => String(call[0]))).toHaveLength(3);
     expect(String(writeFile.mock.calls[0]?.[1])).not.toContain("README");
   });

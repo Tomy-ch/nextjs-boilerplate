@@ -13,10 +13,7 @@ export type WalletPageContentProps = {
  * 保有クーポンを取得して、器へ渡す。
  *
  * @remarks
- * 取得の失敗は握りつぶさずに投げ、route の境界に任せます。一覧はこの画面の本体で、欠けたまま
- * 受け取り欄だけを出しても、受け取った結果を確かめる場所がありません。
- *
- * @param props - 受け取る内容。個々の意味は {@link WalletPageContentProps} の各メンバーが持つ。
+ * 取得の失敗は握りつぶさずに投げ、route の境界に任せる（仕様 How Failure Looks）。
  */
 export const WalletPageContent = withScreenSpan(
   "features/coupons/wallet/page-content",

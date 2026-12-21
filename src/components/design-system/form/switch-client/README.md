@@ -20,7 +20,7 @@ Use it for settings whose toggled result is reflected on the spot, for operation
 
 Whether hydration is needed is the dividing line. If form submission and the initial render are enough, use the SSR-first [`SwitchNative`](../switch-native/README.md). Choose this component only once a requirement that needs browser state is settled.
 
-The other difference is screen reading. In this component Radix sets `role="switch"` and `aria-checked` in step with the state, so assistive technology hears it as "on / off". `SwitchNative` is an uncontrolled native input, so it cannot keep `aria-checked` in sync and is read out as a checkbox. If conveying it to assistive technology as a switch is a requirement, choose this component.
+Radix exposes this component with `role="switch"` and keeps `aria-checked` in sync with its state. `SwitchNative` uses the native checkbox role and checked state.
 
 ## Toggle vs This Component
 
@@ -40,10 +40,10 @@ If it is saved and still there the next time it is opened, use `Switch`; if it o
 
 It does not own how the toggled result is saved or how it reverts on failure. The caller handles them through `checked` / `onCheckedChange`. It has no label either, so associate what the setting is with `Label` or similar.
 
-It cannot be rendered directly from a Server Component. Radix sets `role="switch"`.
+Radix sets `role="switch"`.
 
 The vendor is currently Radix, but the public API contains no vendor name.
 
 ## Storybook and Tests
 
-Storybook checks immediate reflection of the toggled result, disabled, display sizes and keeping several switches in sync. The tests check that it is read out as a `switch`, that interaction is handled as state and the result reflected, disabled, that the `size` data attribute has the same default as `SwitchNative`, and the automated a11y check.
+Storybook checks immediate reflection of the toggled result, disabled, display sizes and keeping several switches in sync. The tests check that it exposes the `switch` role, that interaction is handled as state and the result reflected, disabled, that the `size` data attribute has the same default as `SwitchNative`, and the automated a11y check.

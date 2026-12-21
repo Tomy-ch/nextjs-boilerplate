@@ -35,6 +35,10 @@ export type LabelDiff = {
  *
  * name の重複も拒否します。重複はそのまま同じ名前を二度作りにいくことになり、2 件目が
  * GitHub 側で弾かれるところまで進んでからでないと気づけないためです。
+ *
+ * @param source - 宣言ファイルの中身
+ * @returns 宣言されたラベル
+ * @throws JSON として読めないとき、宣言が形に合わないとき、name が重複するとき
  */
 export function parseLabelSpecs(source: string): LabelSpec[] {
   const parsed: unknown = JSON.parse(source);
@@ -55,13 +59,14 @@ export function parseLabelSpecs(source: string): LabelSpec[] {
 /**
  * 宣言のうち作るものと、すでに在るものを分ける。
  *
- * @param existing リポジトリに実在するラベル名の全数
- * @param desired 宣言されたラベル
- *
  * @remarks
  * **実在する側は宣言と照らして作り直しません。** 色や説明の差までは見ず、名前の有無だけで
  * 分けます。作り直しは人が付けたラベルの説明を宣言側の値で黙って上書きすることになり、
  * この道具が担うのは初期化であって同期ではないためです。
+ *
+ * @param existing - リポジトリに実在するラベル名の全数
+ * @param desired - 宣言されたラベル
+ * @returns 作るものと、すでに在るものの名前
  */
 export function diffLabels(existing: readonly string[], desired: readonly LabelSpec[]): LabelDiff {
   const present = new Set(existing);

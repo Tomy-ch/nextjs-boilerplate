@@ -105,7 +105,7 @@ afterAll(() => server.close());
 
 describe("PortalApp", () => {
   // ----- 並べる項目があるとき -----
-  it("題と副題を見出しとして示す", () => {
+  it("題を第 1 レベルの見出しにし、副題を表示する", () => {
     render(<PortalApp docs={docs} />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Documentation" })).toBeInTheDocument();
@@ -248,7 +248,7 @@ describe("PortalApp", () => {
     );
   });
 
-  it("文書を開くと題を先に示し、取得のあいだは取得中であることを出す", async () => {
+  it("本文の応答を待つ間は dialog に取得中と表示する", async () => {
     // 応答を返さないままにする。返してしまうと、面が出た時点で本文が入っていることがあり、
     // 取得中の姿を捉えられるかどうかが取得の速さ次第になる。
     server.use(http.get("*/guides/0001.md", () => delay("infinite")));
@@ -270,7 +270,7 @@ describe("PortalApp", () => {
     expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
   });
 
-  it("面を閉じると開いていた文書を捨てる", async () => {
+  it("閉じるボタンで dialog を取り除く", async () => {
     server.use(http.get("*/guides/0001.md", () => HttpResponse.text("本文")));
 
     render(<PortalApp docs={docs} />);

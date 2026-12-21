@@ -73,7 +73,7 @@ describe("doc-router の対応表", () => {
     expect(nearest.map((route) => `${ROUTES_PATH}:${route.line}`)).toEqual([]);
   });
 
-  it("同じ glob を 2 度宣言しない", () => {
+  it("同じ glob と文書の組を 2 度宣言しない", () => {
     const seen = new Map<string, number>();
     const duplicated: string[] = [];
 

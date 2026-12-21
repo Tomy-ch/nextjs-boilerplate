@@ -6,7 +6,7 @@
 
 ## 用途
 
-未保存のまま画面を離れようとしたときに、browser 標準の確認を出します。
+未保存のまま画面を離れようとしたときに、ブラウザへ標準の確認ダイアログを要求します。
 
 ## 役割と公開 component
 
@@ -18,17 +18,19 @@
 
 編集途中の form がある画面に置き、未保存のあいだ `when` を `true` にします。
 
-## 抑止できる経路
+## 確認を要求できる遷移
 
-| 経路 | 抑止 |
+| 経路 | 確認 |
 | --- | --- |
-| リロード | ✅ |
-| タブ / window を閉じる | ✅ |
-| 外部サイトへの遷移 | ✅ |
+| リロード | 要求する |
+| タブ / window を閉じる | 要求する |
+| 外部サイトへの遷移 | 要求する |
 | アプリ内の `Link` 遷移 | ❌ [`NavigationGuard`](../navigation-guard/README.ja.md) が扱う |
-| browser の戻る / 進む | ❌ どちらでも塞げない |
+| アプリ内の browser の戻る / 進む（同一 document 内の履歴移動） | ❌ どちらでも塞げない |
 
-App Router は client 側の遷移を止める API を持たないため、`Link` による遷移では `beforeunload` が発火しません。戻る / 進むは history の操作であり、`beforeunload` の対象外です。
+ダイアログの表示には事前にページを操作している必要があります。一部のモバイルでの終了操作ではイベントが発火しません。[MDN の使用上の注意](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event#usage_notes)を参照してください。
+
+`beforeunload` が対象にするのは文書のアンロードです。アプリ内の `Link` 遷移は同じ文書内で行われます。アプリ内の戻る / 進むは同一 document 内の履歴移動であり、`beforeunload` の対象外です。
 
 ## 責務境界
 

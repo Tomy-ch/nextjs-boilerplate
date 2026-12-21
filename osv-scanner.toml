@@ -1,4 +1,4 @@
-# OSV の抑止宣言（docs/adr/0054-security-operations.md 3.4）。
+# OSV の抑止宣言。検査の入口は .makefiles/README.md の `make osv-scan-release` を参照。
 #
 # 抑止は脆弱性 ID 1 件単位に限る。ルールやスキャナの一括無効化は禁止 —— 範囲を絞らない抑止は、
 # 同じ検知を踏む新規の依存まで素通りさせる。

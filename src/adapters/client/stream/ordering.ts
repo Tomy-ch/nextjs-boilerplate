@@ -24,7 +24,7 @@ type AdmitResult = (typeof ADMIT_RESULT)[keyof typeof ADMIT_RESULT];
  *
  * @remarks
  * **「穴が埋まるまで待つ」ことはしません。** 歯抜けは正常なので、待ち続ける条件が成立しません。
- * この窓があるのは、同時に届いたものの順序を直すためだけです。
+ * この窓は、次の取り出しまでに届いた event の順序を揃えます。
  */
 export type OrderingWindow = {
   /** event を窓へ入れる。 */

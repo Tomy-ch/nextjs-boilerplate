@@ -1,6 +1,6 @@
 // 数値を決める入力を 1 つのハッシュに畳む。
 //
-// 前に予算を通った時点の値と突き合わせ、一致していれば測っても同じ数にしかならない。
+// 予算を通ったときの入力と照合し、この一覧の内容が同じなら前回の検査結果を再利用する。
 // 畳み方そのものは `scripts/lib/input-hash.ts` が持つ。
 //
 // **絵を決める入力（`scripts/vrt/render-hash.ts`）とは別の集合である。** あちらが数える
@@ -45,7 +45,12 @@ const MEASURE_INPUTS = [
   "pnpm-lock.yaml",
 ] as const;
 
-/** 入力から外すもの。 */
+/**
+ * 数値を決める入力として数えるか。
+ *
+ * @param relative - リポジトリルート相対のパス
+ * @returns 数えるなら true。散文・story・テストは false
+ */
 function isInput(relative: string): boolean {
   // 散文。直しても数は動かない。
   if (relative.endsWith(".md")) return false;
@@ -55,12 +60,23 @@ function isInput(relative: string): boolean {
   return !/\.test\.tsx?$/.test(relative);
 }
 
-/** 数値を決める入力に当たるファイルをリポジトリルート相対で列挙する。 */
+/**
+ * 数値を決める入力に当たるファイルをリポジトリルート相対で列挙する。
+ *
+ * @param root - リポジトリルート
+ * @returns 入力に当たるファイルの相対パス
+ */
 export function collectMeasureInputs(root: string): string[] {
   return collectInputs(root, MEASURE_INPUTS, isInput);
 }
 
-/** 列挙したファイルのパスと中身から 1 つのハッシュを作る。 */
+/**
+ * 列挙したファイルのパスと中身から 1 つのハッシュを作る。
+ *
+ * @param root - リポジトリルート
+ * @param files - {@link collectMeasureInputs} が列挙したファイル
+ * @returns 入力のハッシュ
+ */
 export function measureInputsHash(root: string, files: readonly string[]): string {
   return inputsHash(root, files);
 }

@@ -1,8 +1,7 @@
 // ブラウザが報告する異常の判定。何を異常と数えるかだけを持ち、購読そのものは
 // [test.ts](test.ts) が張る。
 //
-// React は hydration の不一致を console の error として報告するため、console を見ていない限り
-// 検出手段が無い。
+// console の監視は、React がページ例外を投げずに報告する hydration の不一致も拾うために使う。
 
 /** ブラウザが報告した異常 1 件。 */
 export type BrowserProblem = {
@@ -41,8 +40,7 @@ export type CspViolation = {
  * `errorText` しかないためです。**綴りを取りこぼしたときに出るのは偽陽性（赤くなる）であって、
  * 見逃し（緑のまま）ではありません。**沈黙に倒れない向きなので、ここは文言に頼れます。
  *
- * 一覧は回す描画エンジン（[browsers](browsers.ts)）に閉じます。増えるのはエンジンを足したとき
- * だけで、際限なく伸びる除外表にはなりません。
+ * 今の一覧はテストが使う描画エンジン（[browsers](browsers.ts)）の打ち切り通知に対応します。
  */
 const CANCELLED: ReadonlySet<string> = new Set([
   // Chromium
@@ -56,7 +54,12 @@ const CANCELLED: ReadonlySet<string> = new Set([
 /** 応答を異常として数える下限のステータス。4xx を含めない理由は [README](../README.md#what-counts-as-an-anomaly)。 */
 const SERVER_ERROR_STATUS = 500;
 
-/** 打ち切りではない通信失敗か。 */
+/**
+ * 打ち切りではない通信失敗か。
+ *
+ * @param errorText - Playwright の `request.failure()?.errorText`。失敗していなければ undefined
+ * @returns 打ち切りを除く通信失敗なら true
+ */
 export function isTransportFailure(errorText: string | undefined): boolean {
   return errorText !== undefined && !CANCELLED.has(errorText);
 }
@@ -77,12 +80,18 @@ export function isTransportFailure(errorText: string | undefined): boolean {
  *
  * @param type - console のメソッド名（Playwright の `ConsoleMessage.type()`）
  * @param argumentCount - console へ渡された引数の数
+ * @returns 異常として数えるなら true
  */
 export function isReportableConsoleError(type: string, argumentCount: number): boolean {
   return type === "error" && argumentCount > 0;
 }
 
-/** 応答を異常として数えるか。 */
+/**
+ * 応答を異常として数えるか。
+ *
+ * @param status - 応答の HTTP ステータス
+ * @returns 500 以上なら true
+ */
 export function isServerError(status: number): boolean {
   return status >= SERVER_ERROR_STATUS;
 }
@@ -92,6 +101,9 @@ export function isServerError(status: number): boolean {
  *
  * @remarks
  * 出所が採れないときは場所を省きます。空の括弧を出すと、採れなかったのか空だったのかが読めません。
+ *
+ * @param violation - ブラウザが報告した CSP 違反
+ * @returns 失敗メッセージへ載せる 1 行
  */
 export function formatCspViolation(violation: CspViolation): string {
   const location =
@@ -106,6 +118,9 @@ export function formatCspViolation(violation: CspViolation): string {
  * @remarks
  * 経路（console / 例外 / 通信）を頭に出すのは、同じ症状でも直す場所が違うためです。hydration の
  * 不一致は console に出て、描画中に投げた例外は例外として出ます。
+ *
+ * @param problems - 集めた異常
+ * @returns 経路付きの行を改行で連ねた文字列。0 件なら空文字
  */
 export function formatProblems(problems: readonly BrowserProblem[]): string {
   return problems.map((problem) => `[${problem.kind}] ${problem.detail}`).join("\n");

@@ -108,7 +108,7 @@ describe("AdminProductCreateView", () => {
     expect(container.querySelector('select[name="statusId"]')).not.toBeInTheDocument();
   });
 
-  it("通り過ぎた段の入力は、隠れたあとも送信に残す", async () => {
+  it("通過した段の入力欄は次の段に進んでも DOM に残る", async () => {
     const { container } = renderView();
 
     await fillBasics();
@@ -126,7 +126,7 @@ describe("AdminProductCreateView", () => {
     expect(screen.getByRole("textbox", { name: "商品説明" })).toBeVisible();
   });
 
-  it("本文の変更を値へ入れ、直前の結果を下げる", async () => {
+  it("編集欄の HTML を送信用の description 欄へ反映する", async () => {
     renderView(() => Promise.resolve(failedActionState<void>({ formError: "登録できません。" })));
 
     await fillBasics();
@@ -181,7 +181,6 @@ describe("AdminProductCreateView", () => {
     const input = screen.getByLabelText("商品名");
 
     expect(input).not.toHaveAttribute("required");
-    // 支援技術へは必須であることを伝える。止めるのはブラウザではなく画面。
     expect(input).toHaveAttribute("aria-required", "true");
   });
 

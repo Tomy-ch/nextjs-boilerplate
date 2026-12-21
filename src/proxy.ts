@@ -46,12 +46,9 @@ const OPEN_PATHS: ReadonlySet<string> = new Set([MAINTENANCE_PATH, "/api/health"
  * 止めているあいだも描いてよい method。
  *
  * @remarks
- * **差し替えは描く先を変えるだけで、要求そのものは後段へ流れます。** method も body も
- * `Next-Action` ヘッダもそのままなので、止まっていることを要求側へ言うのは差し替えの仕事では
- * ありません。ここで読み取り以外を断るのは、**止めるという約束を自分の境界で言い切るため**です。
- *
- * 差し替えた要求で Server Action がどう扱われるかを、framework は約束していません。**どう扱われる
- * かに依存すると、それが変わった日に黙って開きます。**
+ * **差し替えは描く先を変えるだけで、要求そのものは後段へ流れます。** 読み取り以外をここで断るのは、
+ * 差し替えた要求での Server Action の扱いを framework が約束していないためです。**扱いに依存すると、
+ * それが変わった日に黙って開きます。**（`docs/spec/route/maintenance/page.function.md`）
  */
 const OPEN_METHODS: ReadonlySet<string> = new Set(["GET", "HEAD"]);
 
@@ -89,8 +86,7 @@ const FALLBACK_PATH = "/";
  * @remarks
  * **停止の判定を先に置きます。** 止めているあいだに認可を先に見ると、未認証の要求だけがログイン
  * へ送られ、止まっていることが経路によって見えたり見えなかったりします。止めるのは全ルートに
- * 対する一つの判断なので、経路ごとの判定より前に済ませます。差し替えるのは応答の中身だけで、
- * URL は動かしません —— 復帰後に同じ URL をもう一度開けば元の画面へ戻ります。
+ * 対する一つの判断なので、経路ごとの判定より前に済ませます。
  *
  * **読み取りの応答は 200 です**（{@link STOPPED_STATUS}）。画面へ 503 を返したい配備では、配信面
  * （CDN / ロードバランサ）が前に立ちます。
@@ -138,7 +134,7 @@ export async function proxy(request: NextRequest): Promise<Response> {
   );
 
   // 許していない origin からの書き込みは、handler へ届く前に止める
-  // （`docs/rules.md#authorization` の "Verify the origin of state-changing requests"）。
+  // （`docs/rules.md#authorization`）。
   // 読むだけの要求は止めない —— CORS ヘッダを付けないので、ブラウザ側で応答を読めない。
   if (verdict.kind === "untrusted" && isStateChanging(request.method)) {
     return new NextResponse(null, { status: 403 });
@@ -166,8 +162,7 @@ export async function proxy(request: NextRequest): Promise<Response> {
  * **cookie を書き換えた応答は共有キャッシュへ載せません。** 資格情報を載せた要求への応答だけを
  * 外すと、**匿名で同意済みの訪問者へ計測 id を配る応答**が漏れます。固めて配れる画面は
  * `s-maxage` を伴うため、その応答を保存した CDN は以後の訪問者全員へ同じ id を配ります
- * （`docs/rules.md#data-classification` の "Do not write `Cache-Control` for principal-bound
- * responses per screen or per Route Handler"）。
+ * （`docs/rules.md#data-classification`）。
  *
  * @param request - 受信した要求
  * @param response - 差し替え後の応答
@@ -192,8 +187,6 @@ function finalize(request: NextRequest, response: NextResponse, url: URL): NextR
  * 持ちます。ここに書くのは、この関数でしか読めない実装上の判断だけです。
  *
  * `httpOnly` を付けません。読むのはブラウザ側で動く計測であり、サーバは配るだけだからです。
- * ゲートの先に何も繋いでいない状態では読み手が居ませんが、読めない形で配ると、繋いだ時点で
- * 発行の口ごと作り直すことになります。
  *
  * 採番はここで行います。**同意を確かめてからでなければ呼べない**という制約が、判定と採番を
  * 同じ関数に置いて初めて読み取れる形になります。値そのものは推測されて困るものではなく、同じ

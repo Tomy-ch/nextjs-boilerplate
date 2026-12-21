@@ -36,7 +36,12 @@ export type Observation = {
 const BLOCK_START = "```yaml closed-loop";
 const FENCE = "```";
 
-/** 道具の呼び出し回数の合計。 */
+/**
+ * 道具の呼び出し回数の合計。
+ *
+ * @param counts - 記録から数えた値
+ * @returns 道具ごとの回数の和
+ */
 function totalToolCalls(counts: TranscriptCounts): number {
   return Object.values(counts.tools).reduce((sum, count) => sum + count, 0);
 }
@@ -44,7 +49,9 @@ function totalToolCalls(counts: TranscriptCounts): number {
 /**
  * 窓と、その時間帯の記録から観測を作る。
  *
+ * @param window - 窓の打刻
  * @param counts - 窓の時間帯に絞った数。記録を読めなかったときは `undefined`
+ * @returns 窓の観測。記録から数える項目は counts が無ければ持たない
  */
 export function toObservation(
   window: WindowMarks,
@@ -76,6 +83,9 @@ export function toObservation(
  * @remarks
  * `undefined` の項目は書きません。**空欄が「観測できなかった」を表し、`0` と区別されます。**
  * 依存を増やさないよう、値が数と文字列に限られることを前提に手で組み立てます。
+ *
+ * @param observation - 窓の観測
+ * @returns `yaml closed-loop` で囲った区画
  */
 export function renderObservation(observation: Observation): string {
   const lines = [BLOCK_START, `windowId: ${observation.windowId}`];
@@ -112,7 +122,12 @@ export function renderObservation(observation: Observation): string {
   return lines.join("\n");
 }
 
-/** 数として読める行の値。読めなければ undefined。 */
+/**
+ * 数として読める行の値。
+ *
+ * @param raw - 行の値の部分
+ * @returns 整数として読めた値。無いか読めなければ undefined
+ */
 function numberOf(raw: string | undefined): number | undefined {
   if (raw === undefined) {
     return undefined;
@@ -128,8 +143,9 @@ function numberOf(raw: string | undefined): number | undefined {
  *
  * @remarks
  * 段は 3 行で 1 つになるので、読んだ行だけでは「まだ途中」か「揃った」かが決まりません。
- * 呼び出し側が組み立てを持つと、行の読み取りと段の完成判定が同じ入れ子に混ざります。
  *
+ * @param phase - 読みかけの段
+ * @param line - 区画の 1 行
  * @returns 段の行でなければ `null`。`done` は揃った段、揃っていなければ `null`
  */
 function readPhaseLine(
@@ -156,6 +172,9 @@ function readPhaseLine(
  * @remarks
  * 切り出しと読み取りを分けています。1 つの関数が「どこからどこまでか」と「各行が何か」を
  * 同時に決めると、片方だけを直したい人が両方を読むことになります。
+ *
+ * @param block - 区画の内側の行
+ * @returns スカラの鍵と値、および揃った段の区間
  */
 function readBlock(block: readonly string[]): {
   readonly scalars: Map<string, string>;
@@ -205,6 +224,9 @@ function readBlock(block: readonly string[]): {
  *
  * 自前で読むのは、依存を 1 つ増やさないためです。書く側と読む側が同じファイルに居るので、
  * 形が変わればここも一緒に変わります。
+ *
+ * @param body - issue の本文
+ * @returns 読み戻した観測。区画が無いか窓 ID が読めなければ undefined
  */
 export function parseObservation(body: string): Observation | undefined {
   const lines = body.split("\n");
@@ -235,7 +257,13 @@ export function parseObservation(body: string): Observation | undefined {
   };
 }
 
-/** 値が在るときだけ鍵を作る。無い鍵と `undefined` の鍵を同じにする。 */
+/**
+ * 値が在るときだけ鍵を作る。無い鍵と `undefined` の鍵を同じにする。
+ *
+ * @param key - 鍵の名前
+ * @param value - 値
+ * @returns 値が在れば 1 つの鍵を持つ object、無ければ空の object
+ */
 function defined(key: string, value: number | undefined): Record<string, number> {
   return value === undefined ? {} : { [key]: value };
 }

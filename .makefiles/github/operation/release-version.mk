@@ -1,7 +1,5 @@
 ## package.json の版をリリースブランチ名へ合わせるコマンド
-# 版の出所はリリースブランチ名（= タグから数えた次の版）1 つで、package.json はそこから導かれる
-# 側に置く。焼き込みは release-branch.mk がブランチを切る手順の中で走らせ、ここは手直しと
-# CI の突合の口。何を書くか・何を落とすかは scripts/package-version が持つ（テスト付き）。
+# 版の出所と各コマンドの用途は .makefiles/README.md を参照。
 
 .PHONY: version-stamp ## ブランチ名(REF=release/vX.Y.Z)から package.json の version を書き換えます
 .PHONY: version-stamp-commit ## 同じ焼き込みを、変わったときだけコミットまで行います(リリース手順用)
@@ -9,9 +7,7 @@
 
 REF ?=
 
-# ブランチ名は recipe 行へ展開せず、環境変数として渡す。make の変数はシェルへ渡る前にテキスト
-# 置換されるため、`"` や `;` を含むブランチ名（git は許す）でクォートが破れ、任意のコマンドが走る。
-# REF 未指定のときの取り回し（GITHUB_REF_NAME → 手元の現在ブランチ）はスクリプトが持つ。
+# REF はレシピへ展開せず環境変数で渡す。理由は .makefiles/README.md を参照。
 PACKAGE_VERSION_REF := $(strip $(REF))
 export PACKAGE_VERSION_REF
 

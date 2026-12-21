@@ -34,7 +34,7 @@ export const FILLED_OWN_VALUES: CampaignOwnValues = {
   minPurchaseAmount: "50",
 };
 
-/** 打ち終えた値引き。15% 引きで、1 回 20 ドルまで。 */
+/** 打ち終えた値引き。 */
 export const FILLED_DISCOUNT_VALUES: CouponDiscountValues = {
   kind: "rate",
   value: "15",

@@ -33,9 +33,7 @@ export function contentType(file: string): string {
  * null を返す。
  *
  * @remarks
- * 上位ディレクトリの指定は URL の正規化が畳むため、`..` はここへ届く時点で配信ディレクトリ内へ
- * 収まっています。それでも解決結果が配信ディレクトリの下にあることを確かめるのは、この関数が
- * 受け取る文字列の出所を URL の解析結果だけに縛らないためです。
+ * 配信範囲は URL の表記から判断せず、デコードして絶対パスへ解決した結果で判定します。
  */
 export function resolveFilePath(root: string, url: string | undefined): string | null {
   if (url === undefined) return null;

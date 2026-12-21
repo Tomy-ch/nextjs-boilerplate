@@ -35,7 +35,7 @@ Presents an operation that can be performed from the keyboard as a pair of "what
 
 `KeyboardShortcutList` and `KeyboardShortcut` are Server Components that need no hydration. Only the choice of notation needs information about the viewing environment, so `KeyboardShortcutKeys` is split out as a client island.
 
-**Until hydration, it renders the non-Apple notation.** In an Apple environment it switches from `Ctrl` to `⌘` after hydration. The server cannot tell the viewing environment, so one of the two has to be shown first. Rendering the majority notation and then switching was judged to cause less misreading than showing an unreadable neutral notation (such as `Mod`). Pass `platform` to fix the notation.
+**With `platform` omitted, it renders the non-Apple notation until hydration.** In an Apple environment it switches from `Ctrl` to `⌘` after hydration. The server cannot tell the viewing environment, so one of the two has to be shown first. Rendering the majority notation and then switching was judged to cause less misreading than showing an unreadable neutral notation (such as `Mod`). Pass `platform` to fix the notation.
 
 Letter case is not its concern. Pass `K` in lowercase and it is shown in lowercase.
 

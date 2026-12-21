@@ -45,7 +45,7 @@ export const Closed: Story = {
   globals: { viewport: { value: "mobile2", isRotated: false } },
 };
 
-/** 絞り込んでいる状態。効いている条件の数が操作に付く。 */
+/** 絞り込んでいる状態。効いている期間が開く操作の文言に出る。 */
 export const Filtered: Story = {
   args: { period: { kind: "recent", days: 30 } },
   globals: { viewport: { value: "mobile2", isRotated: false } },

@@ -26,7 +26,7 @@ describe("ImportSummary", () => {
     expect(screen.getByText("118 件は取り込み済みです。")).toBeInTheDocument();
   });
 
-  it("目を離していても届くよう status として伝える", () => {
+  it("取り込み結果を status として公開する", () => {
     render(<ImportSummary failed={0} succeeded={1} total={1} />);
 
     expect(screen.getByRole("status")).toBeInTheDocument();

@@ -158,7 +158,7 @@ describe("SelectionToolbar", () => {
     expect(toolbar?.className).toContain("bg-background");
   });
 
-  it("scroll 領域へ貼り付けるときも不透明な背景で重ねる", () => {
+  it("scroll 領域へ貼り付ける指定では sticky の class を付ける", () => {
     const { container } = render(
       <SelectionToolbar position={SELECTION_TOOLBAR_POSITION.STICKY} selectedCount={3} />,
     );
@@ -168,7 +168,7 @@ describe("SelectionToolbar", () => {
     );
   });
 
-  it("選択が無ければ位置に関わらず重ならない", () => {
+  it("選択が無ければ固定指定でも fixed の class を付けない", () => {
     const { container } = render(
       <SelectionToolbar position={SELECTION_TOOLBAR_POSITION.FIXED} selectedCount={0} />,
     );

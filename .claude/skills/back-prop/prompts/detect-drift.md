@@ -40,9 +40,9 @@ The README states something the code no longer does.
 | A named file or symbol moved or vanished | The README points at something that no longer exists |
 | Frontmatter contradicts the tree | `imports-allowed` omits a package this layer actually imports |
 
-**Frontmatter findings outrank prose findings.** The frontmatter is what `architecture.ts` and the
-ESLint boundary rules read; prose is what a human reads. When they disagree with each other, that is
-itself a finding.
+**Frontmatter findings outrank prose findings.** The architecture check compares generated
+`imports-allowed` with the matrix in `architecture.ts`, which also supplies the ESLint boundary rules.
+Report disagreements between the generated fields, the prose, and their governing sources.
 
 **Report the code as the drift and the README as the governing side**, unless the README is
 demonstrably describing something that never existed. Which one is wrong is the human's call; your

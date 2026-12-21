@@ -24,8 +24,8 @@ Each contract gets its own subtree. Contracts move their versions independently,
 ## Usage Boundaries
 
 - **Responses are validated with the zod schemas here, and the enforcement point is the fetch wrapper in `adapters/server`**
-  ([0037](../../../docs/adr/0037-bff-api-integration.md)). Backend responses have no server-side
-  runtime validation, so the front end's generated validation is the last line of defence against contract breaches
+  ([0037](../../../docs/adr/0037-bff-api-integration.md)). The generated schemas let the frontend check
+  whether the response it received conforms to the contract
 - **Do not pass wire types to inner layers** ([0007](../../../docs/adr/0007-adopted-architecture.md), the design principle that keeps external types out of inner layers).
   What `model` and features touch is the type after `adapters` has converted it. OpenAPI's constraints are a wire contract,
   not domain rules

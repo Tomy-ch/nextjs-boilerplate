@@ -30,11 +30,23 @@ export const NO_ISSUES_MESSAGE =
 export const REEVALUATION_NOTE =
   "効いたかを決めるのはここではない。保持 / 簡素化 / 撤回は人が決める";
 
+/**
+ * epoch を報告に出す日付にする。
+ *
+ * @param epoch - 時刻（epoch 秒）
+ * @returns `YYYY-MM-DD`
+ */
 function asDate(epoch: number): string {
   return toDay(epoch);
 }
 
-/** 束ねた結果を、点の高い順に並べる。 */
+/**
+ * 束ねた結果を、点の高い順に並べる。
+ *
+ * @param clusters - 点の高い順の束
+ * @param issues - 改善案を引く issue
+ * @returns 報告の行
+ */
 function clusterLines(
   clusters: readonly Cluster[],
   issues: readonly FeedbackIssue[],
@@ -67,7 +79,12 @@ function clusterLines(
   return lines;
 }
 
-/** 測り直しの結果を並べる。 */
+/**
+ * 測り直しの結果を並べる。
+ *
+ * @param reevaluated - 着地した改善ごとの測り直し
+ * @returns 報告の行
+ */
 function reevaluationLines(reevaluated: readonly Reevaluation[]): readonly string[] {
   const lines = ["", `測り直し（着地から ${REEVALUATION_DAYS} 日後に判定する）`];
 
@@ -85,7 +102,12 @@ function reevaluationLines(reevaluated: readonly Reevaluation[]): readonly strin
   return lines;
 }
 
-/** 窓ごとの実測を並べる。 */
+/**
+ * 窓ごとの実測を並べる。
+ *
+ * @param issues - 期間内の所見
+ * @returns 報告の行
+ */
 function perWindowLines(issues: readonly FeedbackIssue[]): readonly string[] {
   return [
     "",

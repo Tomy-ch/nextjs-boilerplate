@@ -22,7 +22,7 @@ Not used when the conditions are loose and returning the Server Action's validat
 
 ## Responsibility Boundaries
 
-In the SSR-first selection, the native base is `Field` + `Input type="file"` + Server Action. This component is a client island that takes on only what that base cannot express: **validation before sending, displaying the selection, and suppression and progress while sending**. Hydration is needed to hold the selection, so it cannot be rendered directly from a Server Component.
+In the SSR-first selection, the native base is `Field` + `Input type="file"` + Server Action. This component is a client island that takes on only what that base cannot express: **validation before sending, displaying the selection, and suppression and progress while sending**. Hydration is needed to hold the selection.
 
 **It owns no submission path.** This component does not know where or how what was chosen is sent. Whether it is sending (`pending`), progress (`progress`), and handling identifiers after completion are all passed in and out by the caller through props and callbacks. It can be used without waiting for the path to be decided.
 
@@ -30,9 +30,9 @@ In the SSR-first selection, the native base is `Field` + `Input type="file"` + S
 
 **It owns no size formatting.** It displays only the names of accepted files. Copy such as "up to 2 MB" is built by the caller.
 
-**Drop is an accelerator, not the only path.** Dragging is available only in environments with a pointer, and works with neither touch nor keyboard. The whole region is the `label` of the `input`, so pressing anywhere opens the selection dialog, and the `input` itself can be reached with Tab and opened with Enter. This meets the alternative to dragging movements that WCAG 2.5.7 (Dragging Movements) requires.
+**The file picker is available without dragging.** The whole region is the label for the native file input. Users can open the picker by activating the region or by tabbing to the input and activating it from the keyboard.
 
-Dropped files are written back into the `input`'s `files`, so they are included in a native form submission as is. Without `multiple`, only the first of several dropped files is accepted.
+Accepted files from a drop are written into `input.files` for native form submission. Without `multiple`, only the first of several dropped files is accepted.
 
 The region's copy is also added to the `input`'s accessible name. Combined with `Field`'s `FieldLabel`, the names chain together, so keep `prompt` and `triggerLabel` short.
 
@@ -46,4 +46,4 @@ The region's copy is also added to the `input`'s accessible name. Combined with 
 
 Storybook checks the default form, multiple selection, validation before sending and the error display, sending (with / without progress), the non-operable state, and replaced copy.
 
-Tests check that it is exposed as a `type="file"` control, that the whole region is the `label` of the `input`, that it generates its own `id` when none is passed, that dropped files go through the same validation and are written back into the `input`'s `files`, that only the first one is accepted without `multiple`, the highlight while dragging and that moving within the region does not clear it, that drops are not accepted while sending, that the names of accepted files are listed and passed to `onSelect`, that formats not matching `accept` and sizes exceeding `maxSize` are passed to `onReject` with reasons, that `accept` matches by extension, wildcard and exact match, the handling of empty separators and whitespace-only values in `accept`, that `onReject` is not called when nothing is rejected, cancelling the selection, that the caller's `onChange` is called too, that it cannot be operated with `pending` and `disabled`, that named progress is displayed only when `progress` is passed, and automated a11y checks.
+Tests check that it is exposed as a `type="file"` control, that the whole region is the `label` of the `input`, that it generates its own `id` when none is passed, that dropped files go through the same validation and are written back into the `input`'s `files`, that only the first one is accepted without `multiple`, the highlight while dragging and that moving within the region does not clear it, that drops are not accepted while sending, that the names of accepted files are listed and passed to `onSelect`, that formats not matching `accept` and sizes exceeding `maxSize` are passed to `onReject` with reasons, that `accept` matches by extension, wildcard and exact match, the handling of empty separators and whitespace-only values in `accept`, that `onReject` is not called when nothing is rejected, a change event with no files, that the caller's `onChange` is called too, that it cannot be operated with `pending` and `disabled`, that named progress is displayed only when `progress` is passed, and automated a11y checks.

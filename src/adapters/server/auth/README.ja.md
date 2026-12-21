@@ -42,7 +42,7 @@
 
 `session.ts` が復元する記録には Access Token と ID Token が入ります。復元した時点で
 [taint](../taint/taint.ts) に登録するので、記録をそのまま Client Component へ渡すとレンダリングが落ちます。
-署名鍵（`AUTH_SESSION_SECRET`）は読む側である `resolver.ts` が登録します —— `config` は
+暗号化の鍵を導出する秘密値（`AUTH_SESSION_SECRET`）は読む側である `resolver.ts` が登録します —— `config` は
 `imports-allowed: []` で react を持ち込めないためです（[0017](../../../../docs/adr/0017-environment-variable-management.ja.md)）。
 
 内側のレイヤーへ渡してよいのは `verifySession()` が返す身元だけ、という約束が主で、登録はそこを抜けた

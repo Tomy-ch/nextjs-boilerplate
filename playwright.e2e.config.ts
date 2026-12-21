@@ -14,8 +14,7 @@ import { loadEnvironment } from "./src/config/load-environment";
  * ためです。
  *
  * 実行は story 単位の撮影と同じ Playwright 公式イメージのコンテナ内で行います（`make e2e`）。
- * 基準画像を撮る以上フォントのラスタライズを固定する必要があり、加えて 3 つの描画エンジンを
- * 揃った版で持っているのがこのイメージだけだからです。
+ * 基準画像の比較で使うフォントのラスタライズ環境と、3 つの描画エンジンの版を揃えるためです。
  */
 
 if (process.platform !== "linux") {
@@ -93,8 +92,8 @@ export default defineConfig({
     // 根拠は e2e/lib/browsers.ts にある。
     ...ENGINES.map((engine) => ({
       name: engine,
-      // 画面単位の a11y は DOM の構造を見るので、エンジンでは変わらない。実行時に飛ばすと
-      // **飛ばす回数だけブラウザの器が立つ**ので、収集の段で外す。
+      // 画面単位の a11y は先頭のエンジンで実行する。ほかのエンジンは収集時に外し、
+      // 実行時のスキップのためにブラウザーを起動することを避ける。
       // 停止中の検証は開く相手の状態が違い、索引させる側の公開面は開く相手の build が違うので、
       // こちらの起動では成立しない（`playwright.maintenance.config.ts` / `playwright.metadata.config.ts`）。
       testIgnore:

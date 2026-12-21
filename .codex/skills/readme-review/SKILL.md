@@ -5,7 +5,7 @@ description: "Evaluate a README against the repository's documentation criteria.
 
 # Readme Review
 
-1. Read the whole canonical README, its referenced code and comparable portal entries.
+1. Read the whole canonical README, its referenced code and the comparable canonical documents indexed by the portal manifest.
 2. Give one point for each substantive boundary, design intent, convention, mechanism, structure index, operation and substantial prose.
 3. Flag component-only reference, stub, index-only and command-only documents (minus two each).
 4. Manual-worthy needs three positive points, no negative trigger and all required feature sections; one or two positives without negatives are borderline.

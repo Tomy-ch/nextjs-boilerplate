@@ -7,11 +7,8 @@ import { InquiryThreadView } from "./view";
  * 取得と組み立て。
  *
  * @remarks
- * **1 ページだけ取ります。** 古いやり取りを遡る導線はまだ置いておらず、取れる範囲を超える
- * 問い合わせは上端で切れます。
- *
- * この取得が返す位置が、そのまま購読の開始位置になります。取り直しのたびに新しい位置が届くので、
- * 購読と正本のあいだに隙間ができません。
+ * **1 ページだけ取り**、応答が返す位置をそのまま購読の開始位置にします
+ * （[機能要件](../../../../docs/spec/route/shop/mypage/inquiry/page.function.md)）。
  */
 export const InquiryThreadPageContent = withScreenSpan(
   "features/inquiry/thread/page-content",

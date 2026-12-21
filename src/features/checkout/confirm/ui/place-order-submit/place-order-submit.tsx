@@ -25,16 +25,13 @@ const PENDING_LABEL = "注文を確定しています";
  * 購入を確定する送信部。
  *
  * @remarks
- * 待っているかは画面が 1 つだけ持つ送信の状態から採ります（`../place-order-state`）。`useFormStatus`
- * は自分の属する `form` しか見ないため、同じ集計を 2 か所へ描くこの画面では待ち方が姿ごとに割れます。
+ * 待っているかは `../place-order-state` から採ります（`useFormStatus` を使わない理由もそこにあります）。
  *
  * 送信中の見せ方と、そのあいだ押せなくすることは `Button` が持ちます。ここが渡すのは、待って
  * いることを支援技術へ伝える文言だけです。
  *
  * この画面では鍵が同じなので二度押しても購入は増えませんが、**それを理由に押せるまま残しません**
  * （押せなくする理由は `Button` の `pending`）。
- *
- * @param props - {@link PlaceOrderSubmitProps}。
  */
 export function PlaceOrderSubmit({ label, orderable, fullWidth = false }: PlaceOrderSubmitProps) {
   const { isPending } = usePlaceOrderState();
@@ -56,8 +53,7 @@ export function PlaceOrderSubmit({ label, orderable, fullWidth = false }: PlaceO
  * 確定が通らなかったことを、その操作の隣に出す。
  *
  * @remarks
- * 成立したときは何も出しません。成立したら完了画面へ送るため、成功した状態がこの画面に現れる
- * ことがありません。
+ * 成立したときは何も出しません。
  */
 export function PlaceOrderError() {
   const { formError } = usePlaceOrderState();

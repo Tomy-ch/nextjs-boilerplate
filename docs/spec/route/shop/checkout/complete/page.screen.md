@@ -30,8 +30,7 @@ the purchase detail ([`../../purchases/[code]/page.screen.md`](<../../purchases/
 discount was applied. Which coupon produced it is left to the detail — the user has just chosen it, and this screen's job
 is to say the order went through.
 
-**The purchase identifier is not shown.** What the user can bring to an inquiry is the order number; the value used for fetching is not
-put on the screen.
+The receipt shows the purchase code as the order number so the user can refer to it in an inquiry.
 
 ## Placement
 

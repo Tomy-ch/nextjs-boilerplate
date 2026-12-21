@@ -24,7 +24,7 @@
 
 hydration の要否が分かれ目です。form 送信と初期表示だけで足りるなら SSR first の [`SwitchNative`](../switch-native/README.ja.md) を使います。このコンポーネントを選ぶのは、browser state が必要な要件が確定した場合に限ります。
 
-もう一つの違いは読み上げです。このコンポーネントは Radix が `role="switch"` と `aria-checked` を状態と対応させて付与するため、支援技術へ「入り / 切り」として伝わります。`SwitchNative` は uncontrolled な native input なので `aria-checked` を同期できず、checkbox として読み上げられます。支援技術へ switch として伝えることが要件なら、このコンポーネントを選びます。
+Radix はこのコンポーネントに `role="switch"` を付け、状態に合わせて `aria-checked` を更新します。`SwitchNative` はネイティブの checkbox の role と checked 状態を使います。
 
 ## Toggle との使い分け
 
@@ -44,10 +44,10 @@ hydration の要否が分かれ目です。form 送信と初期表示だけで�
 
 切り替えの結果をどう保存するか、失敗時にどう戻すかは持ちません。`checked` / `onCheckedChange` を通じて呼び出し元が扱います。ラベルも持たないため、何の設定かは `Label` などで関連付けます。
 
-Server Component からは直接 render できません。`role="switch"` は Radix が付与します。
+`role="switch"` は Radix が付与します。
 
 vendor は現在 Radix ですが、公開 API に vendor 名は含めません。
 
 ## Storybook とテスト
 
-Storybook は切り替え結果の即時反映、disabled、表示サイズ、複数 switch の同期を確認します。テストは `switch` として読み上げられること、操作が state として扱われ結果が反映されること、disabled、`size` の data 属性が `SwitchNative` と同じデフォルト値になること、a11y 自動検査を確認します。
+Storybook は切り替え結果の即時反映、disabled、表示サイズ、複数 switch の同期を確認します。テストは `switch` role として公開されること、操作が state として扱われ結果が反映されること、disabled、`size` の data 属性が `SwitchNative` と同じデフォルト値になること、a11y 自動検査を確認します。

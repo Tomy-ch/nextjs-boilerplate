@@ -21,7 +21,7 @@ It aims at three things (the three pillars of its philosophy).
 ### Scope of Bundled Libraries
 
 - **General-purpose, everyday libraries** (UI components / form state / global state / display formatting / observability, etc.) are **bundled as necessities**. The breakdown of what is adopted is held by each ADR's body
-- **Libraries used locally** (i18n / rich text / DnD / payments / analytics / PWA, etc.) are **not bundled; only a seam is kept**. These are dependencies whose need splits from project to project; carrying them by default makes the side that does not use them do the work of removing them. With a seam in place, the side that needs one can add it without designing the boundary itself
+- **Libraries used locally** (such as i18n or payment integrations) are **not bundled; only a seam is kept**. These are dependencies whose need splits from project to project; carrying them by default makes the side that does not use them do the work of removing them. With a seam in place, the side that needs one can add it without designing the boundary itself
 
 ### Meaning of Out-of-Scope
 
@@ -101,7 +101,7 @@ and the names are words the documents use to point at those two groups.
 
 | Name | `APP_ENV` | What it is for |
 | --- | --- | --- |
-| **stand-alone** | `local` / `ci` | Every screen works without signing up for anything. Bringing up compose provides the IdP, image delivery and the API, so someone with no accounts on external services can try it the same day |
+| **stand-alone** | `local` / `ci` | Local development and automated checks can use the mock API and development authentication. For live integration, run the services owned by the backend project |
 | **cloud** | `dev` / `stg` / `prd` | Point the connection targets in `env/.env.<environment>` at your own IdP / CDN / API. Go through the same path production does |
 
 The place of each environment:

@@ -17,12 +17,8 @@ const NON_CLIENT_TAGS = [
   // sample:end
 ];
 
-// pattern を持つ項目の値の作り方。
-//
-// orval は pattern を見つけると `faker.helpers.fromRegExp(パターン)` を出すが、この API は
-// `\d` のような短縮クラスもアンカーも解釈せず、パターンの文字列をほぼそのまま返す
-// (`^\d+(\.\d+)?$` → `^\dd(\.\d)?$`)。結果としてモックが、同じ契約から生成した zod 検証を
-// 通らない。
+// pattern を持つ項目の値の作り方。orval の `faker.helpers.fromRegExp` は `\d` もアンカーも
+// 解釈せず、モックが zod 検証を通らないため、ここで値を与える。
 //
 // sample:replace-begin
 // 契約に pattern を持つ項目が増えたときの取りこぼしは、全ハンドラの応答を対応する zod で
@@ -46,10 +42,8 @@ const PATTERNED_MOCK_PROPERTIES = {
   // 先頭の + は任意で、以降は 10〜15 桁の数字。
   "/^phone$/": () => "09012345678",
   "/^postalCode$/": () => "100-0001",
-  // 住所は pattern を持たないが、faker の既定は 10〜100 文字のランダム英字を返す。実在しない
-  // 地名では、選択部品の幅も住所 1 行の折り返しも実物と違う姿で確かめることになる。
-  // `prefectureName` も同じ選択部品へ入る。郵便番号の補完が返す県名が一覧に無い綴りだと、
-  // 部品は選べない値として扱い、利用者が触っていないのに検証エラーが出る。
+  // 住所は pattern を持たないが、faker の既定（ランダム英字）だと選択部品の幅が実物と違う。
+  // `prefectureName` も同じ部品へ入り、一覧に無い綴りだと触っていないのに検証エラーが出る。
   "/^(prefecture|prefectureName)$/": () => "神奈川県",
   "/^city$/": () => "横浜市西区",
   // sample:replace-with
@@ -71,8 +65,7 @@ const PATTERNED_MOCK_PROPERTIES = {
  * （`src/features/admin/products/list/status-tone.ts`）ので、生成器の既定（32bit の乱数）では
  * どの商品も既定色になり、色の出し分けを一度も確かめられません。
  *
- * 契約は値域を宣言していないため、生成器には本物を出す手がかりがありません。ここに書いた値が
- * 実データと一致していることの保証はこの宣言だけで、**出所はバックエンドではありません**。
+ * 契約は値域を宣言していないため、この値は生成器から出せません（`mocks/README.md#value-ranges-the-contract-cannot-express-are-named-in-configuration`）。
  */
 const PRODUCT_STATUSES = [
   { id: "0195f0c2-1000-7000-9000-000000000001", code: 1, name: "在庫あり" },
@@ -111,9 +104,8 @@ const PRODUCT_CATEGORIES = [
  * （`src/features/purchases/detail/available-transitions.ts`）もこの値で決まるので、生成器の既定
  * （乱数）ではどの購入も既定へ倒れ、操作が 1 つも出ません。
  *
- * 契約は値域を宣言していないため、生成器には本物を出す手がかりがありません。ここに書いた値が
- * アプリ側の転記（`src/model/purchase/purchase-status.ts`）と一致していることは
- * `mocks/contract-conformance.test.ts` が見ます。
+ * 契約は値域を宣言していないため、この値は生成器から出せません（`mocks/README.md#value-ranges-the-contract-cannot-express-are-named-in-configuration`）。アプリ側の転記
+ * （`src/model/purchase/purchase-status.ts`）との一致は `mocks/contract-conformance.test.ts` が見ます。
  */
 const PURCHASE_STATUSES = [
   { code: 1, name: "未処理" },
@@ -142,9 +134,7 @@ const PURCHASE_STATUSES = [
  * 連番ではありません。**間引いても選択部品の幅は変わりません** —— 47 件の最長は 4 文字で、
  * 残す中の神奈川県が同じ 4 文字だからです。
  *
- * 契約は件数もコード体系も宣言していないため、生成器には本物を出す手がかりがありません。
- * ここに書いた値が実データと一致していることの保証はこの宣言だけで、**出所はバックエンドでは
- * ありません**。
+ * 契約は件数もコード体系も宣言していないため、この値は生成器から出せません（`mocks/README.md#value-ranges-the-contract-cannot-express-are-named-in-configuration`）。
  */
 const PREFECTURES = [
   { code: 1, name: "北海道" },
@@ -280,25 +270,17 @@ const NUMBER_RANGE_MOCK_PROPERTIES = {
   // sample:end
 };
 
-// 取得物と生成物の置き場。**綴りの `api` は `openapi/sources.yaml` の `name` と揃える**
-// （同じ綴りが `scripts/openapi/gen-api-plan.ts` の `GEN_API_OUTPUTS` にも入る）。ここだけ
-// 動かしても型検査も lint も通り、`make api-gen-check` が「生成物がありません」という別の顔で
-// 落ちる —— そこが指す `make api-gen` を何度回しても直らない。
+// 綴りの `api` は `openapi/sources.yaml` の `name` と揃える（`scripts/openapi/gen-api-plan.ts` の
+// `GEN_API_OUTPUTS` も同じ）。片方だけ動かすと `make api-gen-check` が別の顔で落ちる。
 const apiInput = {
   target: "./openapi/api.gen.yaml",
   filters: { mode: "exclude" as const, tags: NON_CLIENT_TAGS },
 };
 
 export default defineConfig({
-  // wire 型は src/adapters/gen/ に、HTTP client は mocks/ に置く。orval は client の出力先
-  // (target) を必須とする一方、outbound の resilience は adapters の手書き wrapper が所有する
-  // ため、生成された client は使わない。
-  // 本番が参照する場所へ置くと「どちらで呼ぶのか」が生成物の側から曖昧になる。
-  // 孤児の始末は orval の clean ではなく `make api-gen` が持つ。あちらは生成の直前に置き場を
-  // まるごと消すので、mode や target の置き方に依らず「契約に無いものは残らない」が成り立つ。
-  // project ごとの clean だと、単一ファイルへ出す zod 側には付けられない —— その target の
-  // ディレクトリが契約ごとの共有階層 (`src/adapters/gen/<契約名>/`) で、同階層の model/ ごと
-  // 消してしまうためである。置き場の都合が出力の形を縛らないよう、責任を 1 段外へ出してある。
+  // wire 型は src/adapters/gen/ へ、使わない HTTP client は mocks/ へ置く
+  // （`mocks/README.md#why-an-unused-client-lives-here`）。孤児の始末は orval の clean ではなく
+  // `make api-gen` が持つ。zod の target は契約ごとの共有階層なので、project ごとの clean は付けられない。
   api: {
     input: apiInput,
     output: {

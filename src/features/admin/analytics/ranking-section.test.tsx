@@ -41,13 +41,13 @@ describe("AnalyticsRankingSection", () => {
     });
   });
 
-  it("表として一覧できる件数に留める", async () => {
+  it("取得件数の上限を 10 件以下にする", async () => {
     render(await AnalyticsRankingSection({ now: NOW }));
 
     expect(getProductRanking.mock.calls[0]?.[0]?.limit).toBeLessThanOrEqual(10);
   });
 
-  it("契約の並びをそのまま順位にする", async () => {
+  it("取得した 2 行に 1 位と 2 位を表示する", async () => {
     render(await AnalyticsRankingSection({ now: NOW }));
 
     const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);

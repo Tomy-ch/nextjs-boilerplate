@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# full-verify: リポジトリ全体の構成と全実装コードの妥当性を headless 検証し md 出力する。
-# read-only。コードを変更しない。出力は tmp/reviews/ 配下の md のみ（シェルリダイレクトで書く）。
+# full-verify: リポジトリ全体の構造と実装を headless で検証する。
+# 検証は読み取り専用。報告・進行記録・構造情報の出力先は既定で tmp/reviews/。
 #
 # 設計の要点:
 #   - 冪等・再開可能: 状態は tmp/reviews/mod_<id>.md の「有無/中身」だけで表現。state ファイルや cron は作らない。
 #   - 原子的書き込み: <out>.tmp に書き、成功時のみ mv。中断しても半端な md を残さない。
 #   - タイムアウト: 各 claude -p を timeout <分>m で囲む（headless は組み込みタイムアウトが無い）。
-#   - 上限ハンドリング: rc=99（usage/rate limit 検出）のときだけ 5h sleep して 1 回再送。なお上限なら停止。
+#   - 上限検知時: 直列では待機後に 1 回再試行。並列ユニットの実行中は新しい投入を止める。
 #
 # 使い方:
 #   bash run.sh [--granularity module|file] [--module-depth N] [--parallel N]
@@ -24,7 +24,7 @@ TIMEOUT_MIN="30"        # 1 呼び出しタイムアウト（分）
 SRC=""                  # 解析起点。常にリポジトリルート（後段で設定）
 MAX_TURNS="120"         # claude -p の上限ターン（暴走抑止）。内部固定
 LIMIT_WAIT=18000        # 5h。サブスクのローリング窓を丸ごと抜ける長さ
-# 上限検知パターン（stdout/stderr 両方を対象に grep する）。文言は claude の出力に追従して拡張。
+# 検出に使う文言は Claude CLI の出力に合わせる。
 LIMIT_RE='usage limit|rate limit|rate-limit|too many requests|429|overloaded|quota exceeded|limit reached|usage cap|reached your limit'
 # サーキットブレーカ: 「即失敗（=API即拒否）」が連続したら、上限の見逃し等とみなし停止する。
 CB_FAST_SECS=20         # この秒数未満で失敗したら「即失敗」とみなす（正常な検証は分単位）
@@ -71,8 +71,7 @@ if [ -n "$OUT_OVERRIDE" ]; then
 else
   OUT="$REPO_ROOT/tmp/reviews"
 fi
-# claude -p は cwd=REPO_ROOT で動くため、プロンプトに渡すパスは REPO_ROOT 相対にする
-# （リポジトリ外を --out 指定した場合のみ絶対パス）。--out を使っても前提文脈が正しい出力先を指す。
+# プロンプト内の出力先は、検証を起動するリポジトリルートから参照できる形に揃える。
 case "$OUT" in "$REPO_ROOT"/*) OUTREL="${OUT#"$REPO_ROOT"/}" ;; *) OUTREL="$OUT" ;; esac
 STRUCT="$OUT/_structure"
 SKILL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -112,7 +111,6 @@ list_files() {
 
 list_files > "$STRUCT/files.txt"
 
-# 拡張子トップ集計
 awk -F. 'NF>1 {print tolower($NF)}' "$STRUCT/files.txt" \
   | sort | uniq -c | sort -rn | head -25 > "$STRUCT/ext_dist.txt"
 
@@ -130,8 +128,7 @@ detect_lang_from_ext() {
     *) echo unknown ;;
   esac
 }
-# 主要言語: 拡張子分布の中で「最初に既知のコード言語へ写る拡張子」を採る（常に自動検出）。
-# md/yaml/json/txt 等の非コード拡張子が最頻でも、それでは言語を決めない。
+# Markdown などの非コードファイルが最も多いリポジトリでも、コードの拡張子から主要言語を選ぶ。
 PRIMARY_EXT=""
 LANG="unknown"
 while read -r _cnt _ext; do
@@ -269,7 +266,7 @@ is_test_file() { # $1=path
   case "$1" in *_test.go|*.test.*|*.spec.*|*_test.py|*_spec.rb|*Test.java|*Tests.kt) return 0 ;; esac
   return 1
 }
-# 常に除外する生成物ディレクトリ（doc ポータル/各種ビルド出力）と無価値ファイル
+# 生成するビルド・カバレッジ出力は検証対象から外す。
 GEN_DIRS=( .next out coverage )
 is_generated_path() { # $1=path（REPO_ROOT 相対 or 絶対）
   local rel="${1#"$REPO_ROOT"/}" d
@@ -279,7 +276,7 @@ is_generated_path() { # $1=path（REPO_ROOT 相対 or 絶対）
   case "$1" in *.gen.*|*next-env.d.ts|*.sql.go|*_mock.go|*openapi.gen.yaml|*openapi.gen.yml) return 0 ;; esac
   return 1
 }
-is_junk_file() { # レビュー価値の無いメタ/ロック/バイナリ
+is_junk_file() { # 検証対象外の管理ファイルとバイナリ
   # 後続は先行に含まれるが、対象を名指しで残して読めるようにしている
   # shellcheck disable=SC2221,SC2222
   case "$(basename "$1")" in
@@ -291,7 +288,6 @@ is_junk_file() { # レビュー価値の無いメタ/ロック/バイナリ
   esac
   return 1
 }
-# csv → 拡張子集合判定
 ext_of() { local b="${1##*/}"; case "$b" in *.*) echo "${b##*.}" ;; *) echo "" ;; esac; }
 in_csv() { case ",$1," in *,"$2",*) return 0 ;; esac; return 1; }
 
@@ -340,7 +336,6 @@ enumerate_files() {
     fi
   done < <( "${findcmd[@]}" 2>/dev/null | sort -u )
 
-  # プロダクション先、テスト後
   MODULES+=( "${prod[@]}" )
   [ "${#tests[@]}" -gt 0 ] && MODULES+=( "${tests[@]}" )
 }
@@ -354,7 +349,7 @@ else
   [ "${#MODULES[@]}" -gt 0 ] || MODULES=("$SRC")
 fi
 
-# ユニット一覧を記録（id とパスの対応）。id はファイル/ディレクトリ共通の安全名。
+# 進行記録と結果のファイル名で同じ ID を使えるよう、ユニットのパスとの対応を保存する。
 : > "$STRUCT/modules.txt"
 mod_id() { # $1=path(file or dir) -> 安全な id
   local rel="${1#"$REPO_ROOT"/}"; rel="${rel#"$SRC"/}"
@@ -467,7 +462,7 @@ gen_deps > "$STRUCT/deps.txt" 2>/dev/null
 } > "$STRUCT/meta.txt"
 log "構造表現を生成: $STRUCT"
 
-# --- 進行状況 md（人間向けチェックリスト。mod md の有無から都度導出。原子的書き込み）-----
+# --- 進行状況 ----------------------------------------------------------------
 write_progress() {
   local tmp="$PROGRESS_DOC.tmp" total=0 done=0 id path md status rows arch idx
   rows=""
@@ -605,7 +600,6 @@ attempt_module() { # $1=prompt $2=out $3=label
   return 99
 }
 
-# プロンプト合成: テンプレートのプレースホルダを置換
 render() { # $1=template_file ; 環境変数で渡した置換を適用
   local tpl; tpl="$(cat "$1")"
   tpl="${tpl//\{\{SRC\}\}/${SRC#"$REPO_ROOT"/}}"
@@ -652,7 +646,7 @@ write_progress
 # Pass 2: モジュール単位の実装検証 → tmp/reviews/mod_<id>.md
 # =============================================================================
 
-# 1 モジュールを処理（並列ワーカーからも呼ばれる）
+# 直列実行と並列ワーカーでユニットの再開条件を共有する。
 process_module() { # $1=dir
   local dir="$1"
   local id path md
@@ -660,13 +654,11 @@ process_module() { # $1=dir
   path="${dir#"$REPO_ROOT"/}"
   md="$OUT/mod_${id}.md"
 
-  # 再開: 中身のある mod は飛ばす
   if [ -s "$md" ]; then
     log "skip(再開): mod_${id}"
     return 0
   fi
 
-  # 並列時: 既に上限停止していれば新規投入しない
   [ -f "$STOP_FLAG" ] && { log "stop-flag 検知, skip: mod_${id}"; return 99; }
 
   R_MODULE_ID="$id" R_MODULE_PATH="$path"
@@ -699,10 +691,7 @@ log "Pass2 実装検証を開始（${#MODULES[@]} ユニット, 粒度=${GRANULA
 cb_reset   # 前回の即失敗カウントを掃除
 
 if [ "$PARALLEL" -gt 1 ]; then
-  # --- キャッシュ温機（warm-up）---
-  # 並列同時起動だと共有プレフィックス（システム+テンプレ）のプロンプトキャッシュが
-  # 書き込み前に各ワーカーで読めず全員フルプライスになる。先頭の未完1件を単独実行して
-  # キャッシュを温めてから fan out する（公式の回避策: 1本投げ→完了→残りを並列）。
+  # 共有するプロンプトのキャッシュを準備するため、先頭の未完了ユニットを単独で実行する。
   warmup_dir=""
   for d in "${MODULES[@]}"; do
     id="$(mod_id "$d")"
@@ -718,9 +707,7 @@ if [ "$PARALLEL" -gt 1 ]; then
     fi
   fi
 
-  # xargs -P で並列。各ワーカーは process_module を呼ぶ。
-  # 上限検知/CB で STOP_FLAG が立つと以降のワーカーは即 skip するためキューが速やかに枯れる。
-  # 進行状況は per-unit 更新だと競合するため、開始時(既出)と終了時のみ更新する。
+  # 並列ワーカーによる進行記録の競合を避けるため、各ユニットでは更新しない。
   export -f process_module run_one mod_id render log have cb_on_fail cb_reset
   export OUT STRUCT REPO_ROOT SRC PROMPTS EFFORT READONLY_TOOLS TIMEOUT_MIN MAX_TURNS \
          BASIS STOP_FLAG PARALLEL LIMIT_WAIT ARCH_DOC \
@@ -761,8 +748,7 @@ if [ "$incomplete" -gt 0 ]; then
   exit 0
 fi
 
-# 鮮度判定: _index.md が存在し、かつそれより新しい mod_*.md が無ければスキップ。
-# （実装のみ先に集約 → 後でテストを追加実行した場合、新しい mod が出来るので再集約される）
+# 後から検証対象を追加した場合も、新しいユニット結果があれば集約し直す。
 if [ -s "$INDEX_DOC" ] && [ -z "$(find "$OUT" -maxdepth 1 -name 'mod_*.md' -newer "$INDEX_DOC" -print -quit 2>/dev/null)" ]; then
   log "Pass3 スキップ（_index.md は最新。より新しい mod_*.md なし）"
   log "完了。成果物: tmp/reviews/"
@@ -770,8 +756,7 @@ if [ -s "$INDEX_DOC" ] && [ -z "$(find "$OUT" -maxdepth 1 -name 'mod_*.md' -newe
 fi
 
 log "Pass3 集約を実行（_index.md を再生成）"
-# mod md は最大数百件あり得る。パスを列挙せず、エージェントに Glob で走査させ、
-# 内容が「問題なし」のみのファイルは無視させる。
+# 結果のパスをプロンプトに列挙せず、集約時に出力先から取得する。
 AGG_PROMPT="$(cat <<EOF
 あなたはリポジトリ全体レビューの集約担当。read-only。新たな検証はせず、既存の md を統合する。
 ${OUTREL}/_index.md の本文だけを出力せよ。

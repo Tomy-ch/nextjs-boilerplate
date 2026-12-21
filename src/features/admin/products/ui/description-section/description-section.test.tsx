@@ -43,7 +43,7 @@ describe("ProductDescriptionSection", () => {
     expect(await screen.findByRole("textbox", { name: "商品説明" })).toHaveTextContent("保存済み");
   });
 
-  it("書いた内容を送信へ載せる。編集面は form の値を持たないため", () => {
+  it("本文を送信用の description 欄へ渡す", () => {
     const { container } = render(
       <ProductDescriptionSection
         active={true}

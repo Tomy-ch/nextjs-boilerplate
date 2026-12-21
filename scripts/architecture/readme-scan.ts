@@ -39,6 +39,9 @@ export type Declared = ReadmeSource & {
  * 判断をここへ切り出しているのは、**遣り取りをせずに答えを出せるから**です
  * （`scripts/lib/untested-modules.ts` の `ENTRYPOINT_PATTERNS`）。`readdirSync` を呼ぶ walk 自体は
  * 遣り取りなので入口に残ります。
+ *
+ * @param entry - 走査で見つけた 1 件
+ * @returns 潜る・集める・飛ばすのいずれか
  */
 export function scanAction(entry: ScanEntry): "recurse" | "collect" | "skip" {
   if (entry.isSymbolicLink) {
@@ -52,7 +55,12 @@ export function scanAction(entry: ScanEntry): "recurse" | "collect" | "skip" {
   return entry.name === "README.md" ? "collect" : "skip";
 }
 
-/** README を持つディレクトリ。リポジトリルート相対で、区切りは `/`。 */
+/**
+ * README を持つディレクトリ。リポジトリルート相対で、区切りは `/`。
+ *
+ * @param readmePath - README のパス
+ * @returns 親ディレクトリのパス
+ */
 function directoryOf(readmePath: string): string {
   return readmePath.split("/").slice(0, -1).join("/");
 }
@@ -67,6 +75,9 @@ function directoryOf(readmePath: string): string {
  *
  * 置き場の誤りは宣言の中身を見る前に決まります。先に全件を振り分ける理由は
  * {@link decideOutcome} が持ちます。
+ *
+ * @param sources - 読み集めた README
+ * @returns 宣言を読めたものと、置き場の誤りや読めなかった理由
  */
 export function classifyReadmes(sources: readonly ReadmeSource[]): {
   declared: Declared[];
@@ -105,7 +116,12 @@ export function classifyReadmes(sources: readonly ReadmeSource[]): {
   return { declared, failures };
 }
 
-/** 宣言が要素の依存とずれている箇所。空配列なら一致している。 */
+/**
+ * 宣言が要素の依存とずれている箇所。空配列なら一致している。
+ *
+ * @param declared - 宣言を読めた README
+ * @returns パスを添えた差分の説明
+ */
 export function formatDrift(declared: readonly Declared[]): string[] {
   return declared.flatMap(({ path, site, source, declaration }) =>
     findBoundaryDrift(site.dependencies, source, declaration).map(
@@ -120,6 +136,9 @@ export function formatDrift(declared: readonly Declared[]): string[] {
  * @remarks
  * **書き込みそのものは持ちません。** 組む側と書く側を分けている理由は {@link decideOutcome} が
  * 持ちます。
+ *
+ * @param declared - 宣言を読めた README
+ * @returns 書き戻すパスと本文
  */
 export function planImportsAllowedWrites(
   declared: readonly Declared[],
@@ -147,6 +166,11 @@ export type Outcome =
  *
  * 判定をここへ置く理由は {@link scanAction} と同じです。入口に残るのは `readdirSync` /
  * `writeFileSync` と、終了コードだけになります。
+ *
+ * @param sources - 読み集めた README
+ * @param missingKernelReadmes - README を欠くカーネル
+ * @param mode - 検査だけか、書き戻すか
+ * @returns 出すもの（失敗・差分・書き込み・合格）
  */
 export function decideOutcome(
   sources: readonly ReadmeSource[],

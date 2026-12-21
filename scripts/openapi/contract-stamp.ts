@@ -24,6 +24,10 @@ export const CONTRACT_HEADER = [
  * @remarks
  * 16 進以外を拒否します。スタンプは版の同一性の根拠であり、取得経路が壊れて空文字列や
  * エラーメッセージが流れ込んだときに、それらしい版として通ってしまうのを防ぎます。
+ *
+ * @param sha - blob SHA
+ * @returns 先頭 7 桁
+ * @throws 16 進 7〜40 桁の形でないとき
  */
 export function toShortSha(sha: string): string {
   if (!BLOB_SHA_PATTERN.test(sha)) {
@@ -38,6 +42,10 @@ export function toShortSha(sha: string): string {
  *
  * @remarks
  * 文書の解析結果ではないノード（プログラムで組み立てたノード）は位置を持たないため拒否します。
+ *
+ * @param node - 解析済みのスカラー
+ * @returns 元テキスト上の開始と終了の位置
+ * @throws 位置を持たないノードのとき
  */
 export function scalarRange(node: Scalar): [number, number] {
   if (node.range == null) {
@@ -60,6 +68,11 @@ export function scalarRange(node: Scalar): [number, number] {
  *
  * 既存の build metadata（`+` 以降）は捨てて付け直します。再取得のたびに版が伸び続けると、
  * 版そのものが取得回数の記録に化けるためです。
+ *
+ * @param spec - 取得した契約の本文
+ * @param sha - 取り込んだ blob SHA
+ * @returns `info.version` に short SHA を付けた本文
+ * @throws SHA の形が不正なとき、`info.version` が無い・空・スタンプできない書き方のとき
  */
 export function stampContractVersion(spec: string, sha: string): string {
   const shortSha = toShortSha(sha);
@@ -86,7 +99,14 @@ export function stampContractVersion(spec: string, sha: string): string {
   return `${spec.slice(0, start)}${quote}${base}+${shortSha}${quote}${spec.slice(end)}`;
 }
 
-/** 取得物として書き出す本文。ヘッダとスタンプの両方を持つ。 */
+/**
+ * 取得物として書き出す本文を組み立てる。ヘッダとスタンプの両方を持つ。
+ *
+ * @param spec - 取得した契約の本文
+ * @param sha - 取り込んだ blob SHA
+ * @returns 書き出す本文
+ * @throws スタンプできないとき（{@link stampContractVersion} を参照）
+ */
 export function buildContractArtifact(spec: string, sha: string): string {
   return `${CONTRACT_HEADER}${stampContractVersion(spec, sha)}`;
 }

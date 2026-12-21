@@ -39,7 +39,7 @@ describe("Collapsible", () => {
     expect(screen.getByText("詳細").closest("details")).toHaveAttribute("open");
   });
 
-  it("hover 時も背景色と文字色のコントラストを保つ", () => {
+  it("hover 時の背景色と文字色を指定する class を持つ", () => {
     render(<ExampleCollapsible />);
 
     expect(screen.getByText("補足を表示")).toHaveClass(

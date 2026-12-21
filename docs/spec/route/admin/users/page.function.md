@@ -41,9 +41,9 @@ contract refuses a closed recipient.
 
 **A confirmation is inserted.** A mistaken press cannot be undone.
 
-**The cleanup does not finish at the same time.** Even after the closure succeeds, cancelling that person's in-progress purchases and
-returning their stock proceed later, in order. **The screen does not treat these as finished** — showing only 「退会しました」 (account
-closed) makes someone looking at the list read that the stock has already been returned too.
+**An in-progress purchase prevents account closure.** `DeleteUsersDetail` returns `409` and the account remains open.
+After a successful closure, the backend processes related data from the account-closure event. The success notice
+warns that processing and list updates can take time.
 
 **The list is not made to refetch.** The cleanup continues under eventual consistency, so refetching right afterward would only show
 "a list not yet reflecting it". The latest list is seen when the user reloads.
@@ -51,10 +51,10 @@ closed) makes someone looking at the list read that the stock has already been r
 **Users whose accounts are already closed are not offered the closure action.** There is no point closing them again, and the contract
 would reject it if offered.
 
-## A separate endpoint from closing one's own account
+## Session handling
 
-**Closure on this screen targets someone else.** Closing one's own account tears down the operating side's session; this one must
-not tear it down.
+The administrator and the account holder use the same `DeleteUsersDetail` operation. The administrator's session
+continues. Closing one's own account ends that account holder's session.
 
 ## Failures
 

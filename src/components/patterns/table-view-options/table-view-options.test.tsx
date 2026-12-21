@@ -16,7 +16,6 @@ import {
 } from "./table-view-options.definition";
 
 beforeAll(() => {
-  // Radix の menu は位置計算に使う API を jsdom が持たないため、実装を変えずにここで補う。
   Element.prototype.scrollIntoView = vi.fn();
   globalThis.ResizeObserver ??= class {
     observe() {}

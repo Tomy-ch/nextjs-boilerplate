@@ -32,22 +32,29 @@ export type SubmissionKey = {
  * 送信 1 回ぶんの冪等キーを持ち、応答が送信を確定させたら作り直す。
  *
  * @remarks
- * **鍵は mount のときに作って持ち続け、`state` が変わったときだけ見直します。** server が作って
- * props で渡した鍵は client の router cache が持つ画面の写しに残り、成立して別の画面へ移った後に
- * 「戻る」で戻ると、送り終えた鍵のまま island が作り直されます。
- *
- * 作り直すかと、結果が定まっていないかは、同じ `state` と同じ `conflict` から
- * `model/idempotency-key.ts` が決めます。2 つを別々に呼ぶと、競合の意味を片方にだけ渡す食い違いを
- * 書けてしまいます。
+ * 鍵はこの hook を呼ぶ画面が mount したときに作ります。フォームでの持ち方は [README](./README.md#operations) を参照。
  *
  * @param state - 直近の送信が返した結果
- * @param options - 送信先が競合を何に充てているか
  * @returns 次の送信に載せる鍵と、直前の送信の結果が定まっていないか
  *
  * @example
  * ```tsx
- * const [state, formAction] = useActionState(sendAction, idleActionState());
- * const { idempotencyKey, outcomeOpen } = useSubmissionKey(state, { conflict: "in-progress" });
+ * import { useSubmissionKey } from "@/components/use-submission-key";
+ * import type { ActionState } from "@/model/action-state";
+ * import { IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
+ *
+ * function SubmissionFields({ state }: { state: ActionState<unknown> }) {
+ *   const { idempotencyKey, outcomeOpen } = useSubmissionKey(state, { conflict: "in-progress" });
+ *   return (
+ *     <>
+ *       <input name={IDEMPOTENCY_KEY_FIELD} type="hidden" value={idempotencyKey} />
+ *       <label>
+ *         メモ
+ *         <textarea name="note" readOnly={outcomeOpen} />
+ *       </label>
+ *     </>
+ *   );
+ * }
  * ```
  */
 export function useSubmissionKey(

@@ -59,6 +59,8 @@ feature の内側を落とされます（宣言は `architecture.ts` の `APP_EL
 | --- | --- |
 | `products/` | 一覧の増分取得を中継する BFF |
 | `addresses/` | 郵便番号からの住所補完を中継する BFF。入力中の画面が叩く |
+| `purchases/` | 購入履歴の続きの取得を中継する |
+| `inquiries/` | 利用者の問い合わせと管理側の更新フィードの購読チケットの発行を中継する |
 <!-- sample:end -->
 
 ## 関連する ADR

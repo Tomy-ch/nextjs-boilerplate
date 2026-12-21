@@ -40,7 +40,7 @@ describe("SliderNative", () => {
     expect(slider).toHaveAttribute("step", "5");
   });
 
-  it("操作すると値が変わる", () => {
+  it("change イベントで値が変わる", () => {
     render(<SliderNative aria-label="上限価格" defaultValue={40} />);
 
     const slider = screen.getByRole("slider");
@@ -52,7 +52,7 @@ describe("SliderNative", () => {
     expect(slider).toHaveValue("70");
   });
 
-  it("form の name と value を native 属性として持つ", () => {
+  it("form の送信に使う name 属性を持つ", () => {
     render(<LabelledSliderFixture />);
 
     expect(screen.getByRole("slider")).toHaveAttribute("name", "priceMax");

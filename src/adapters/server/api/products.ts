@@ -46,14 +46,7 @@ import { resolveMediaUrl } from "../media/media-url";
 
 type WireProductQuery = z.infer<typeof GetProductsQueryParams>;
 
-/**
- * 契約が受け付ける並び順。
- *
- * @remarks
- * 値そのものは契約の enum です。`satisfies` で生成スキーマの型に照らしてあるため、契約から
- * 値が消えたり綴りが変わったりすると、この宣言が型エラーになります。手で書き写した一覧は
- * 契約を再生成しても黙って古いままになるので、照合を型に持たせています。
- */
+/** 契約が受け付ける並び順。 */
 export const PRODUCT_SORT = {
   /** 公開日時の降順。契約の既定値。 */
   NEWEST: "-publishedAt",
@@ -73,14 +66,7 @@ type ProductSort = (typeof PRODUCT_SORT)[keyof typeof PRODUCT_SORT];
  */
 export const PRODUCT_CATEGORY_LIMIT: number = getProductsQueryCategoryCodesMax;
 
-/**
- * この面が受け付ける取得条件のスキーマ。
- *
- * @remarks
- * 分類と状態は後継の `categoryCodes` / `statusCodes` だけを受けます。契約は非推奨の
- * `categoryId` / `statusId` も残していますが、後継と同時に送ると 400 になる関係にあり、
- * 片方だけを窓口にしないと URL の書き方次第で取得そのものが落ちます。
- */
+/** この面が受け付ける取得条件のスキーマ。 */
 const ProductQueryParams = GetProductsQueryParams.omit({ categoryId: true, statusId: true });
 
 /** 商品一覧の取得条件。契約のクエリから、非推奨の `categoryId` / `statusId` を除いたもの。 */
@@ -101,22 +87,9 @@ export type ProductQuery = {
   /** 最高在庫数。 */
   maxQuantity?: number;
   sort?: ProductSort;
-  /**
-   * 未公開の商品も母集団に含めるか。省略すると公開済みだけ。
-   *
-   * @remarks
-   * **含める指定は管理の役割を持つ主体しか通りません。** 母集団を変えると並び順の第 1 キーも
-   * 登録日時へ変わるため、ページ送りの鍵は同じ指定の中でだけ使えます。指定をまたいで持ち越した
-   * 鍵は契約が 400 で返します。
-   */
+  /** 未公開の商品も母集団に含めるか。省略すると公開済みだけ。 */
   includeUnpublished?: boolean;
-  /**
-   * 廃番かどうかで絞る。`true` で廃番だけ、`false` で廃番でないものだけ。省略すると絞らない。
-   *
-   * @remarks
-   * 廃番の商品は非公開になるため、意味を持つのは {@link ProductQuery.includeUnpublished} と
-   * 組んだときだけです。公開済みだけの母集団に `true` を指定すると常に空になります。
-   */
+  /** 廃番かどうかで絞る。`true` で廃番だけ、`false` で廃番でないものだけ。省略すると絞らない。 */
   discontinued?: boolean;
 };
 
@@ -129,42 +102,17 @@ export type ProductQuery = {
  */
 export type RawProductQuery = Readonly<Record<string, string | readonly string[]>>;
 
-/**
- * 契約が整数で宣言しているキー。
- *
- * @remarks
- * URL の値は常に文字列なので、そのまま渡すと整数の宣言に当たって落ちます。
- */
+/** 契約が整数で宣言しているキー。 */
 const INTEGER_KEYS: ReadonlySet<string> = new Set(["first", "minQuantity", "maxQuantity"]);
 
-/**
- * 契約が整数の並びで宣言しているキー。
- *
- * @remarks
- * 1 つだけ選ばれた条件は URL に 1 回しか現れず、素の値としては単一の文字列で届きます。
- * 並びへ揃えないと、1 つ選んだときだけ契約の宣言に当たって落ちます。
- *
- * 契約はこれらを重複の無い並びとして宣言しています。同じ値が 2 度届くのは URL を直接編集した
- * ときで、指している条件は 1 度のときと同じです。畳んでから照らさないと、意味の同じ条件が
- * 契約を外れた要求として backend まで届きます。
- */
+/** 契約が整数の並びで宣言しているキー。 */
 const INTEGER_ARRAY_KEYS: ReadonlySet<string> = new Set(["categoryCodes", "statusCodes"]);
 
-/**
- * 契約が真偽値で宣言しているキー。
- *
- * @remarks
- * URL の値は常に文字列なので、そのまま渡すと真偽値の宣言に当たって落ちます。
- */
+/** 契約が真偽値で宣言しているキー。 */
 const BOOLEAN_KEYS: ReadonlySet<string> = new Set(["includeUnpublished", "discontinued"]);
 
 /**
  * 契約が受け付ける綴りだけを真偽値へ直す。
- *
- * @remarks
- * **読めない綴りは文字列のまま返します。** 真偽値へ寄せると、`includeUnpublished=yes` のような
- * 打ち間違いが黙って「含めない」に倒れ、絞り込んだつもりの母集団が変わったことを利用者が
- * 知る手段がなくなります。文字列のまま契約へ落とせば、読めなかったキーとして返ります。
  *
  * @param value - URL から届いた素の値
  * @returns 読めれば真偽値、読めなければ元の文字列
@@ -226,15 +174,8 @@ export type ProductQueryParseResult =
  * URL の検索条件を、契約に照らして取得条件へ写す。
  *
  * @remarks
- * 検証をこの境界に置くのは、条件の許容範囲を決めているのが契約だからです。画面側に写すと、
- * 契約を再生成しても検証だけが古い範囲のまま残り、通ると思った値が backend で 400 になります。
- *
- * 範囲外の値を捨てて既定へ戻すことはしません。URL は利用者が直接編集できる入力であり、黙って
- * 捨てると絞り込んだつもりの一覧が絞り込まれずに出ます。写せなかったことだけを返し、どう表示
- * するかは画面側が決めます。
- *
- * 未指定のキーは契約の既定値で埋まります。件数と並び順の既定を画面ごとに決め直すと、URL を
- * 省略したときの結果が画面によって変わります。
+ * 未指定のキーは契約の既定値で埋まる。URL の値の強制変換は
+ * [adapters](../../README.md#checking-url-conditions-against-the-contract)。
  *
  * @param raw - URL 由来の検索条件
  * @returns 照らせれば取得条件、読めなければ外れたキーの一覧
@@ -257,10 +198,6 @@ type WireProduct = WireProductPage["products"][number];
 
 /**
  * 一致する対象を決める条件だけを、クエリ文字列の形へ写す。
- *
- * @remarks
- * 一覧と件数がどちらもこの一式を送ります。取り出す位置（`after` / `first`）と並び順は件数に
- * 効かないため含めません。片方だけに条件を足すと、出ている件数と一覧の中身が食い違います。
  *
  * @param query - 商品一覧の取得条件
  * @returns 一致する対象を決める条件だけを載せたクエリ文字列
@@ -390,9 +327,6 @@ export async function getProductListPage(
  * cursor ページネーションは総数を持たないため、一覧の応答からは取り出せません。
  * 総数はこの取得口だけが返します。
  *
- * 一覧と同じ条件を受け取ります。条件を渡さない口にすると、絞り込んだ後も絞り込む前の数が出て、
- * 一覧に並んでいる件数と食い違います。
- *
  * @param query - 商品一覧の取得条件
  * @defaultValue query = {}
  * @returns 条件に一致する商品の総数
@@ -412,7 +346,7 @@ export const getProductCount = cache(async (query: ProductQuery = {}): Promise<n
 export type ProductRankingQuery = {
   /** 集計対象の区間。省略すると全期間。 */
   readonly window?: TimeWindow;
-  /** 取得する上位の件数。 */
+  /** 取得する上位の件数。省略すると契約の既定（上位 10 件）。 */
   readonly limit?: number;
 };
 
@@ -421,18 +355,7 @@ export type ProductRankingQuery = {
  *
  * @remarks
  * **数量の軸です。** 契約は数量順と金額順を別の口に分けており、こちらが返すのは販売数量の降順
- * です。金額順が要る画面が現れたときは、この口を切り替えるのではなく口をもう 1 つ足します。
- * どちらを見ているかが呼び出し側から読み取れなくなるためです。
- *
- * キャッシュを指定していません。ランキングは購入が発生するたびに変わる集計値であり、
- * 無効化の引き金になるのは商品の更新ではなく購入です。商品のタグへ相乗りさせると、
- * 商品を触らない限り古い集計が残り続けます。
- *
- * 件数と期間を既定へ寄せず呼び出し側から受けるのは、画面ごとに要る件数が違うためです。
- * 省略時は契約の既定値（全期間・上位 10 件）が効きます。
- *
- * 認証を要しない公開の口です。契約がこの operation に資格情報を求めないため、ログイン中でも
- * 主体を名乗らずに送ります。
+ * です。
  *
  * @returns 売れ筋ランキング
  */
@@ -464,8 +387,7 @@ export const getProductRanking = cache(
  * 商品 1 件を取得する。
  *
  * @remarks
- * 一覧と同じ経路を通すため、生 status の分類と応答の検証は fetch wrapper が済ませています。
- * 存在しない ID は wrapper が `not-found` へ正規化するため、ここでは分岐を持ちません。
+ * 存在しない ID は wrapper が `not-found` へ正規化するため、ここでは分岐を持たない。
  *
  * @param id - 対象の商品
  * @returns 商品 1 件
@@ -488,8 +410,8 @@ export const getProduct = cache(async (id: ProductId): Promise<Product> => {
  * 商品は {@link getProduct} では not-found になります。管理の画面が扱うのはその両方なので、
  * 含める指定を添えて読みます。
  *
- * {@link getProduct} と別の口にしているのは、`cache()` が引数の同一性でまとめるためです。
- * 指定を引数で切り替えると、同じ描画の中の本文と breadcrumb の取得が 1 回にまとまりません。
+ * {@link getProduct} と別の口にしているのは、`cache()` が引数の同一性でまとめるため。指定を
+ * 引数にすると、同じ描画内の取得が 1 回にまとまらない。
  *
  * @param id - 対象の商品
  * @returns 商品 1 件
@@ -529,11 +451,8 @@ export async function getProductDiscontinueImpact(
  * 商品を廃番にし、代替クーポンを発行する。
  *
  * @remarks
- * **取り消せません。** 非公開化とクーポンの発行は契約の側で 1 つの処理として成立します。
- * 同じ鍵の再送は初回の結果へ畳まれ、クーポンが二重に発行されることはありません。
- *
- * 進行中の購入が残っている商品は wrapper が `conflict` へ正規化します。版を添えないので、
- * この口の `conflict` が版の食い違いを指すことはありません。
+ * **取り消せません。** 進行中の購入が残る商品は wrapper が `conflict` へ正規化する。版を添えない
+ * ので、この口の `conflict` が版の食い違いを指すことはない。
  *
  * @param id - 対象の商品
  * @param conditions - 発行する代替クーポンの条件
@@ -592,7 +511,7 @@ function toWirePublishedAt(publishedAt: Date | null): string | null {
  * 受け口が multipart しか持たないため、この経路を通します。**再送しません** —— 同じ本文を
  * 二度送れば別のキーで二重に保存され、片方が誰からも参照されないまま残ります。
  *
- * 返るのはキーだけで、表示 URL はここでは組みません。組み立てに要る配信元は表示側の関心です。
+ * 返るのはオブジェクトキーだけで、表示 URL への解決は {@link resolveMediaUrl} が持つ。
  *
  * @param image - アップロードする画像
  * @returns 保存されたオブジェクトキー
@@ -683,9 +602,6 @@ export async function updateProduct(id: ProductId, edit: ProductEdit): Promise<P
  * @remarks
  * 送るのは**増減量であって、更新後の在庫数ではありません**。契約が相対値を受け取るため、読んだ
  * 時点から送るまでの間に売れた分・別の主体が補充した分は打ち消されず、合成されます。
- *
- * 版を添えません。相対更新は並行しても失われないため、競合を検出して拒む必要がそもそも
- * ありません（{@link updateProduct} との違いはここです）。
  *
  * **再送しません。** 同じ増減量を二度送れば二度加算されます。自然キーを持たない加算であり、
  * 応答が返らなかったときに成立したかどうかは、取り直して確かめる以外にありません。

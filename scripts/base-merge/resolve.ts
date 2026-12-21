@@ -14,8 +14,7 @@ const DRY_RUN_FLAG = "--dry-run";
  * 引数の使い方を示す 1 行。
  *
  * @remarks
- * `--base` は hotfix ラインが絡むときに人が渡すためにあります。ブランチ名から推測すると、
- * 推測が最も高くつく瞬間に推測することになります。
+ * `--base` は hotfix ラインが絡むときに人が渡す（[README](README.md#the-prs-baserefname-is-the-strongest-source-of-the-base)）。
  */
 export const USAGE_MESSAGE = "使い方: base-merge [--base=<ref>] [--dry-run]";
 
@@ -38,6 +37,9 @@ export const DIRTY_TREE_MESSAGE =
  *
  * @remarks
  * 黙って捨てると、指定したつもりのベースが無視されたまま別のラインを取り込みます。
+ *
+ * @param argv - コマンドライン引数
+ * @returns 案内の 1 行。すべて解釈できれば null
  */
 export function invalidArguments(argv: readonly string[]): string | null {
   const unknown = argv.filter((arg) => !arg.startsWith(BASE_FLAG) && arg !== DRY_RUN_FLAG);
@@ -53,6 +55,9 @@ export function invalidArguments(argv: readonly string[]): string | null {
  * ここで弾くと「上書きしたつもり」が使い方の誤りとして返ります。
  * 値が空(`--base=`)のものは指定と数えません —— 空のベースでマージすると
  * `origin/` を取り込もうとして、遠回りな失敗になります。
+ *
+ * @param argv - コマンドライン引数
+ * @returns 明示されたベース。無ければ null
  */
 export function baseOverride(argv: readonly string[]): string | null {
   const values = argv
@@ -63,7 +68,12 @@ export function baseOverride(argv: readonly string[]): string | null {
   return values.at(-1) ?? null;
 }
 
-/** `--dry-run` が渡されたか。 */
+/**
+ * `--dry-run` が渡されたか。
+ *
+ * @param argv - コマンドライン引数
+ * @returns 渡されていれば true
+ */
 export function isDryRun(argv: readonly string[]): boolean {
   return argv.includes(DRY_RUN_FLAG);
 }
@@ -72,6 +82,7 @@ export function isDryRun(argv: readonly string[]): boolean {
  * いま立っているブランチが取り込み先にできないなら、その理由の 1 行を返す。できるなら null。
  *
  * @param branch - `git rev-parse --abbrev-ref HEAD` の出力
+ * @returns 拒む理由の 1 行。取り込み先にできれば null
  */
 export function refuseProtectedBranch(branch: string): string | null {
   const name = branch.trim();
@@ -85,8 +96,11 @@ export function refuseProtectedBranch(branch: string): string | null {
  * `git status --porcelain` の出力が「マージしてよい状態」かを見る。汚れていれば理由の 1 行。
  *
  * @remarks
- * 混ざると、どちらが衝突由来かを後から見分けられません。理由は
+ * 未コミットの変更とマージが混ざると、どちらが衝突由来かを後から見分けられません。理由は
  * [README](README.md#two-states-it-refuses)。
+ *
+ * @param statusOutput - `git status --porcelain` の出力
+ * @returns 汚れていれば理由の 1 行。きれいなら null
  */
 export function refuseDirtyTree(statusOutput: string): string | null {
   return statusOutput.trim() === "" ? null : DIRTY_TREE_MESSAGE;
@@ -98,6 +112,9 @@ export function refuseDirtyTree(statusOutput: string): string | null {
  * @remarks
  * 空行を落とすだけで、分類はしません。どのクラスに属するかは呼び出す側(`resolve-merge`)の
  * 判断で、ここが持つと分類表が 2 か所に住みます。
+ *
+ * @param diffOutput - `git diff --name-only --diff-filter=U` の出力
+ * @returns 未解決のパス
  */
 export function conflictedPaths(diffOutput: string): readonly string[] {
   return diffOutput

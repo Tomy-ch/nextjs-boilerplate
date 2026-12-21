@@ -85,6 +85,12 @@ const NO_REASON = "(理由の記録なし)";
 // biome-ignore lint/suspicious/noControlCharactersInRegex: 落とす対象そのものが制御文字である。
 const ANSI = /\u001B\[[0-9;]*m/g;
 
+/**
+ * 色の制御列を落とす。
+ *
+ * @param text - 実行系が吐いた文字列
+ * @returns SGR のエスケープを除いた文字列
+ */
 function decolour(text: string): string {
   return text.replace(ANSI, "");
 }
@@ -105,6 +111,10 @@ const BLOCK_BUDGET = 8_000;
  * **落としたことと落とした量を本文に残します。** 黙って切ると、読み手には短い失敗と区別が付きません
  * （[README](../README.md)）。全文は artifact のレポートに
  * あります。
+ *
+ * @param text - 切る対象
+ * @param limit - 載せる文字数の上限
+ * @returns 上限以内ならそのまま、超えれば先頭と落とした量の注記
  */
 function clamp(text: string, limit: number): string {
   if (text.length <= limit) return text;
@@ -135,6 +145,10 @@ export function codeSpan(text: string): string {
  * バッククォート 3 つの行を含みうる —— 固定長のフェンスだとそこで閉じ、残りが markdown として
  * 描かれます。本文は issue やコメントへ `authored` として渡るので、閉じ損なうと道具の出力が
  * そのまま記法になります（`scripts/lib/issue-body.ts`）。
+ *
+ * @param text - 実行系が吐いた文字列
+ * @param limit - 塊に載せる文字数の上限
+ * @returns 開きのフェンス・本文・閉じのフェンスの 3 行
  */
 export function codeBlock(text: string, limit = BLOCK_BUDGET): readonly string[] {
   const plain = clamp(decolour(text), limit);
@@ -150,6 +164,9 @@ export function codeBlock(text: string, limit = BLOCK_BUDGET): readonly string[]
  * ケース単位の失敗（`assertionResults`）に加えて、**ケースへ到達しなかったファイル**（import が落ちた、
  * suite の外で throw した）も拾います。前者だけを見ると、1 件も走らなかったファイルが「失敗 0 件」として
  * 報告されます。
+ *
+ * @param report - Vitest の JSON レポート
+ * @returns 失敗の一覧
  */
 export function collectVitestFailures(report: VitestReport): readonly Failure[] {
   const failures: Failure[] = [];
@@ -189,6 +206,10 @@ export function collectVitestFailures(report: VitestReport): readonly Failure[] 
  * **落ちたかの判定は `isFailed` に委ねます** —— `unexpected` と `flaky` の 2 つが落ちた側で、
  * spec の `ok` で見ると flaky が通ったことになります。spec の外で落ちたもの（config の読み込み
  * 失敗など）は `errors` が持つので、そちらも足します。
+ *
+ * @param specs - レポートから取り出した spec
+ * @param report - Playwright の JSON レポート
+ * @returns 失敗の一覧
  */
 export function collectPlaywrightFailures(
   specs: readonly JSONSpec[],
@@ -243,6 +264,7 @@ export function collectPlaywrightFailures(
  * 見出しになります。
  *
  * @param raw - JSON レポートの中身そのもの
+ * @returns 母数と失敗の一覧。どちらの実行系か見分けられなければ undefined
  */
 export function summarise(raw: string): Summary | undefined {
   let parsed: unknown;
@@ -305,7 +327,10 @@ const BODY_BUDGET = 40_000;
  * 上限があること自体ではありません。母数と失敗の総数は必ず先頭に出るので、載せた件数がその一部で
  * あることは本文だけで分かります。
  *
+ * @param summary - 均したレポート
+ * @param tailLog - 判定を持つ末尾のログ
  * @param budget - 本文の上限。既定は {@link BODY_BUDGET}
+ * @returns 報告の本文
  */
 export function formatReport(summary: Summary, tailLog: string, budget = BODY_BUDGET): string {
   const { total, failures } = summary;

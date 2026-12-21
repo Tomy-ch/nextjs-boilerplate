@@ -14,6 +14,7 @@ type Options = {
 
 const LICENSE_FILE = "LICENSE";
 
+/** 使い方を標準出力へ出す。 */
 function printUsage(): void {
   console.log(`使用方法:
   tsx scripts/setup/replace-license-copyright --holder <name> [--year <yyyy>] [--dry-run]
@@ -24,6 +25,13 @@ function printUsage(): void {
 `);
 }
 
+/**
+ * 引数を読み、著作権者と年を取り出す。年の既定は今年。
+ *
+ * @param argv - コマンドライン引数
+ * @returns 解釈した指定
+ * @throws 値の無い指定、不明な引数、`--holder` の欠落、4 桁でない年のとき
+ */
 function parseArgs(argv: string[]): Options {
   const options: Options = {
     ...parseCommonFlags(argv),
@@ -70,6 +78,7 @@ function parseArgs(argv: string[]): Options {
   return options;
 }
 
+/** 引数を読み、LICENSE の著作権表示を書き換える。 */
 function main(): void {
   let options: Options;
 

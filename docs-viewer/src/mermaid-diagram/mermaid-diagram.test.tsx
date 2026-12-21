@@ -15,7 +15,6 @@ vi.mock("mermaid", () => ({
 
 const SOURCE = "flowchart TD\n  A[入力] --> B[出力]";
 
-/** 器を返す。原文は改行を含むため、文字列ではなく slot で引く。 */
 function renderDiagram(): HTMLElement {
   const { container } = render(<MermaidDiagram source={SOURCE} />);
   const diagram = container.querySelector<HTMLElement>('[data-slot="mermaid-diagram"]');

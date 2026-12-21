@@ -12,8 +12,7 @@ export function toErrorId(controlId: string): string {
  * 入力の補足に与える `id`。入力欄の `aria-describedby` が指す。
  *
  * @remarks
- * 補足は**見えているだけでは足りません**。`aria-describedby` から指さないと、支援技術には
- * 項目名と入力欄しか届かず、単位や制約を読み上げから知る手段がなくなります。
+ * 補足は `aria-describedby` から指さないと支援技術へ届かない（`FieldDescription` を参照）。
  *
  * @param controlId - 入力欄の `id`。
  * @returns 補足へ与える `id`。

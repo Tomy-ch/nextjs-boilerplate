@@ -53,7 +53,6 @@ describe("renderModes", () => {
 
   // ----- 異常系 -----
   it("知らない綴りをブロッキング側へ倒す", () => {
-    // 通す側へ倒すと、Next.js が値を増やした日にゲートが黙る。
     expect(renderModes({ routes: { "/x": { compute: "未知" } } }).get("/x")).toBe("blocking");
     expect(renderModes({ routes: { "/y": {} } }).get("/y")).toBe("blocking");
   });

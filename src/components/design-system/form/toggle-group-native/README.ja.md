@@ -43,11 +43,11 @@ SSR first の選定では `○` に当たります。項目が native の radio 
 
 ### 隠した input の扱い
 
-項目は `label` を表示要素にし、その中の input を `sr-only` で視覚的にだけ隠しています。`display: none` や `aria-hidden` では支援技術からも keyboard からも到達できなくなるため使いません。focus は input が受け取り、見た目は `label` が `has-[:checked]` / `has-[:focus-visible]` で追従します。
+項目は `label` を表示要素にし、その中の input を `sr-only` で視覚的にだけ隠しています。この形で、支援技術やキーボードから入力欄を操作できます。focus は input が受け取り、見た目は `label` が `has-[:checked]` / `has-[:focus-visible]` で追従します。
 
 選択中の面と大きさは `toggleVariants` を共有しているため `Toggle` と揃います。隣接する項目は境界を重ね、角丸は両端だけに付けてひと続きの segmented control に見せます。
 
-`RadioGroupNative` とは意味論が同じで見た目だけが違います。ドット付きの縦並びなら `RadioGroupNative`、押下面の横並びならこちらを使います。
+排他選択では、`RadioGroupNative` と同じネイティブの radio の意味論を使います。ドット付きの縦並びなら `RadioGroupNative`、押下面の横並びならこちらを使います。
 
 ## Storybook とテスト
 

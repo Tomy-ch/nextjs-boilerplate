@@ -3,8 +3,7 @@ import { z } from "zod";
 /**
  * カード 1 枚分の項目。
  *
- * `lang` の `all` は言語を問わず常に表示する項目を表し、言語フィルタの対象外になる
- * （生成物 HTML や外部リンクのように翻訳の対になる相方を持たないもの）。
+ * 項目言語の扱いは [README](../../README.md#filtering-by-display-language) を参照。
  */
 const portalItemSchema = z.object({
   name: z.string(),
@@ -56,8 +55,12 @@ export type DocsJson = z.infer<typeof docsJsonSchema>;
 /**
  * 生成物 `docs.json` を検証して読み取る。
  *
- * 生成側と閲覧側が同じリポジトリで動くため、形の不一致は配信事故であって利用者の
- * 入力エラーではない。回復を試みず例外にする。
+ * @remarks
+ * 配信時の検証と失敗の扱いは [README](../../README.md#startup-and-how-failures-are-shown) を参照。
+ *
+ * @param input - 読み込んだ `docs.json` の内容。
+ * @returns スキーマに適合した文書一覧。参照リンクが省略されている場合は空配列で補います。
+ * @throws 入力がスキーマに適合しない場合。
  */
 export function parseDocsJson(input: unknown): DocsJson {
   return docsJsonSchema.parse(input);

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { findExclusionDrift, ownerDirectory, UNOWNED } from "./coverage-exclusion";
 
-/** ディレクトリ → README 本文の対応から、reader と走査結果を組む。 */
 function treeOf(readmes: Record<string, string>): {
   read: (directory: string) => string | null;
   directories: string[];
@@ -13,7 +12,6 @@ function treeOf(readmes: Record<string, string>): {
   };
 }
 
-/** frontmatter に除外を記録した README を組む。 */
 function recording(...patterns: string[]): string {
   const list = patterns.map((pattern) => `  - "${pattern}"\n`).join("");
 
@@ -35,8 +33,6 @@ describe("ownerDirectory", () => {
   });
 
   it("ワイルドカードより前だけを見る", () => {
-    // `**` の先は選ぶ範囲であって所在ではない。`src/app` が所有者で、`page.tsx` が実際に置かれた
-    // 深さの README は所有者にならない。
     const { read } = treeOf({ "src/app": "# app", "src/app/admin": "# admin" });
 
     expect(ownerDirectory("src/app/**/page.tsx", read)).toBe("src/app");
@@ -92,8 +88,6 @@ describe("findExclusionDrift", () => {
   });
 
   it("1 つの README で記録漏れと撤去漏れが同時に起きていれば両方を挙げる", () => {
-    // missing と extra は同じ README の上で独立に起きる。片方の算出がもう片方を握り潰しても、
-    // どちらか一方だけを見るケースは通ってしまう。
     const { read, directories } = treeOf({ "src/app": recording("src/app/gone.ts") });
 
     expect(findExclusionDrift(["src/app/fonts.ts"], read, directories)).toEqual([
@@ -120,7 +114,6 @@ describe("findExclusionDrift", () => {
   });
 
   it("記録の行はあるが並びとして読めないものを、記録が無いものとして扱う", () => {
-    // 書いたつもりで何も記録できていない状態。素通しすると、書いた側だけが記録済みだと思う。
     const { read, directories } = treeOf({
       "src/app": "---\ncoverage-exclusions:\n---\n\n# app\n",
     });
@@ -131,8 +124,6 @@ describe("findExclusionDrift", () => {
   });
 
   it("除外を 1 つも持たなくなったディレクトリの記録も挙げる", () => {
-    // 所有者は最も近い README（`src/app`）で、`src` は除外を 1 つも持たない。それでも記録が
-    // 残っていれば、README は在りもしない穴を告げ続ける。
     const { read, directories } = treeOf({ "src/app": "# app", src: recording("src/old.ts") });
 
     expect(findExclusionDrift(["src/app/fonts.ts"], read, directories)).toEqual([
@@ -142,8 +133,6 @@ describe("findExclusionDrift", () => {
   });
 
   it("宣言がどこからも指していない README の記録も挙げる", () => {
-    // 宣言の側から遡ると到達できない位置に記録が残った状態。除外が 1 つ残らず撤去された
-    // ディレクトリがこれになり、走査を受け取らないと永久に黙る。
     const { read, directories } = treeOf({
       "src/app": recording("src/app/fonts.ts"),
       vrt: recording("vrt/lib/settle.ts"),

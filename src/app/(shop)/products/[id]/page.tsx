@@ -26,13 +26,7 @@ export async function generateMetadata({
  * 商品の中身。
  *
  * @remarks
- * **取得と判定を解くのはここです。** 器の側で待つと、待っている間は殻すら配れません。
- * 器は promise のまま渡し、穴の内側で解きます。
- *
- * **存在しない ID でも 200 が返ります。** 見つからないことは画面と `noindex` が伝え、その理由は
- * {@link generateMetadata} が呼ぶ `detail/metadata.ts` が持ちます。
- *
- * @param params - route の動的セグメント。商品 ID を運ぶ。
+ * 商品が見つからないときの表示は `detail/page-content.tsx` が、metadata は `detail/metadata.ts` が決めます。
  */
 async function ProductDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

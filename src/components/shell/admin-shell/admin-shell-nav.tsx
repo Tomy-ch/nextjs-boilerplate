@@ -29,11 +29,8 @@ export type AdminShellNavProps = {
  * 印は行き先が今いる場所と**完全に一致するとき**だけ付けます。前方一致にすると、`/admin/reports`
  * の下に `/admin/reports/new` を足した時点で一覧と作成の両方に印が付きます。
  *
- * **まとまりは畳めます。** 見出しは遷移ではなく開閉の操作で、`details` / `summary` が持つ native の
- * 開閉に乗ります。開閉のためだけに client の状態を持つと、最初の描画で全部開いた姿が一度出ます。
- * 見出しに遷移は持たせません（理由は `AdminShellNavGroup` の型 doc）。
- *
- * @param props - 受け取る内容。個々の意味は {@link AdminShellNavProps} の各メンバーが持つ。
+ * まとまりは初期表示で開き、開閉は `details` / `summary` に委ねます。見出しの役割は
+ * `AdminShellNavGroup` の型ドキュメントに記載しています。
  *
  * @see Storybook `Layout/AdminShell`
  */

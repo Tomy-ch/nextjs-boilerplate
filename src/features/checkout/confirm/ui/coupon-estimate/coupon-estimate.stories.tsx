@@ -7,8 +7,6 @@ import { CouponChoice, CouponChoices } from "../coupon-choices/coupon-choices";
 import { PlaceOrderStateProvider } from "../place-order-state/place-order-state";
 import { CouponEstimate } from "./coupon-estimate";
 
-/** 画面が組み立てた鍵の代わり。カタログでは確定を実行しないため、値そのものに意味はない。 */
-
 function firstCouponName(): string {
   const coupon = CART_COUPONS[0];
   if (coupon === undefined) throw new Error("クーポンの候補が無い");
@@ -32,7 +30,7 @@ const meta = {
     },
   },
   decorators: [
-    // 選択は送信状態の器が持つ。選ぶ欄を並べ、選んだクーポンの見込みを出せるようにする。
+    // 選ぶ欄を並べ、選んだクーポンの見込みを出せるようにする。
     (Story) => (
       <PlaceOrderStateProvider coupons={CART_COUPONS}>
         <div className="flex max-w-md flex-col gap-4">

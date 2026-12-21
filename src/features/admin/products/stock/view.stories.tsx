@@ -183,12 +183,7 @@ export const Deducting: Story = {
   },
 };
 
-/**
- * 在庫より多く差し引こうとした状態。
- *
- * 見込みは負のまま出し、送信は止めない。止める根拠が読み込んだ時点の在庫しか無く、拒むかどうかを
- * 決めるのは契約の側だから。
- */
+/** 在庫より多く差し引こうとした状態。見込みは負のまま出し、送信は止めない。 */
 export const NegativeProjection: Story = {
   globals: { viewport: { value: "desktop", isRotated: false } },
   play: async ({ canvasElement }) => {

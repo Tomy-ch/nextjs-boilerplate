@@ -21,8 +21,8 @@ export type UploadPreviewItem = {
   /**
    * 画像として見せる元。
    *
-   * `File` を渡すと、表示用の URL の生成と破棄を {@link UploadPreviewItem} を描画する側が
-   * 引き受ける。送信済みで URL が判っている場合は文字列を渡す。省略すると画像を出さない。
+   * `File` を渡すと、表示用の URL の生成と破棄を `UploadPreview` が引き受ける。
+   * 送信済みで URL が判っている場合は文字列を渡す。省略すると画像を出さない。
    */
   preview?: File | string;
 };

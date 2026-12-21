@@ -86,11 +86,11 @@ When using rhf, the wiring is as follows.
 | Tier | What it judges | Location | Style | Where it reaches |
 | --- | --- | --- | --- | --- |
 | **Display validation** | Required, length, format. Carries human-facing messages | `src/model/<domain>/*-schema.ts` | `zod/mini` | **Both** the browser (resolver) and the Server Action (the parser) |
-| **Contract validation** | Whether requests and responses have the contract's shape | `src/adapters/gen/api/endpoints.zod.ts`. Enforced in [`adapters/server/http/request.ts`](../../src/adapters/server/http/request.ts) | `zod` | Server only. Only the classification returns to the screen |
+| **Contract validation** | Whether requests and responses have the contract's shape | `src/adapters/gen/<contract>/endpoints.zod.ts`. Enforced in [`adapters/server/http/request.ts`](../../src/adapters/server/http/request.ts) | `zod` | Server only. Only the classification returns to the screen |
 
 **What is authoritative is the display validation re-run on the Server Action side.** The browser-side judgment exists to answer immediately, and the sender can replace it. The same schema runs on both sides to keep the judgment and the messages in one place, not because the browser side is trusted.
 
-**When using a contract-derived limit in the browser, import the constant, not the generated schema.** `src/adapters/gen/api/limits.ts` copies only the constants from the generated artifacts that do not reference zod, and the client imports only this. Importing the schema itself ships the generated artifacts for every endpoint to the browser ([ADR 0038](../adr/0038-api-type-generation.md)).
+**When using a contract-derived limit in the browser, import the constant, not the generated schema.** `src/adapters/gen/<contract>/limits.ts` copies only the constants from the generated artifacts that do not reference zod, and the client imports only this. Importing the schema itself ships the generated artifacts for every endpoint to the browser ([ADR 0038](../adr/0038-api-type-generation.md)).
 
 **A rejection where the connection target names a field is mapped into the same shape as display validation.** The `details` the contract returns hold only field names and no reason, so the message can only be written in the form 「〈項目名〉は受け付けられませんでした」 ("〈field name〉 was not accepted"). Names that do not correspond to an input field on this screen are discarded — using them as keys creates a "there is a field error" state whose message appears nowhere. The destination of the mapping is `fieldErrors` in `ActionState`, so the screen can show it the same way without knowing whether it was rejected before sending or by the connection target.
 
@@ -195,7 +195,7 @@ The kernel side (remains even after the sample is removed):
 | The idempotency key | [`src/model/idempotency-key.ts`](../../src/model/idempotency-key.ts) |
 | Display validation schemas | `src/model/<domain>/*-schema.ts` (`zod/mini`) |
 | Where contract validation is enforced | [`src/adapters/server/http/request.ts`](../../src/adapters/server/http/request.ts) |
-| Contract-derived constants | `src/adapters/gen/api/limits.ts` |
+| Contract-derived constants | `src/adapters/gen/<contract>/limits.ts` |
 | Normalizing partial updates | [`src/adapters/server/http/patch-payload.ts`](../../src/adapters/server/http/patch-payload.ts) |
 | Error classification | [`src/errors/error-kind.ts`](../../src/errors/error-kind.ts) |
 | A field's outer frame / attributes | [`src/components/patterns/form-field/`](../../src/components/patterns/form-field/README.md) / [`src/components/design-system/form/field/`](../../src/components/design-system/form/field/README.md) |

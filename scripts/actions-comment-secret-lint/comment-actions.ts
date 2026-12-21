@@ -11,22 +11,41 @@ import { collectUses } from "./uses.js";
 export const UPSERT_ACTION_DIR = `${COMPOSITE_ACTION_DIR}/upsert-pr-comment`;
 
 export type CommentActions = {
-  // upsert-pr-comment へ（他のローカル action を経由してでも）到達するローカル action の
-  // ディレクトリ。リポジトリルートからの相対パス。
+  /**
+   * upsert-pr-comment へ（他のローカル action を経由してでも）到達するローカル action の
+   * ディレクトリ。リポジトリルートからの相対パス。
+   */
   dirs: Set<string>;
-  // upsert-pr-comment の定義ファイルが実在するか。action ごと削除した場合と、
-  // 参照の同定が壊れて 0 件になった場合を区別するために要る。
+  /**
+   * upsert-pr-comment の定義ファイルが実在するか。action ごと削除した場合と、参照の同定が
+   * 壊れて 0 件になった場合を区別するために要る。
+   */
   defined: boolean;
 };
 
-// ローカル action の `uses:` をディレクトリの相対パスへ正規化する。リモート action
-// (`owner/repo@ref`) と docker action (`docker://...`) はローカル参照ではないため対象外。
+/**
+ * ローカル action の `uses:` をディレクトリの相対パスへ正規化する。
+ *
+ * @remarks
+ * リモート action (`owner/repo@ref`) と docker action (`docker://...`) はローカル参照ではない
+ * ため対象外。
+ *
+ * @param uses - `uses:` の値
+ * @returns ローカル action のディレクトリ。ローカル参照でなければ null
+ */
 export function localActionDir(uses: string): string | null {
   const value = uses.trim();
   if (!value.startsWith("./")) return null;
   return path.posix.normalize(value.replace(/\/+$/, ""));
 }
 
+/**
+ * upsert-pr-comment へ到達するローカル action を、参照を辿って集める。
+ *
+ * @param root - リポジトリのルート
+ * @param readFile - 絶対パスからファイルの内容を読む関数
+ * @returns 到達するローカル action のディレクトリと、upsert-pr-comment が実在するか
+ */
 export function collectCommentActions(
   root: string,
   readFile: (absolute: string) => string,
@@ -67,7 +86,15 @@ export function collectCommentActions(
   return { dirs, defined: references.has(UPSERT_ACTION_DIR) };
 }
 
-// `uses:` の値は POSIX 区切りで書かれるため、比較対象のパスも区切りを揃える。
+/**
+ * パスの区切りを POSIX へ揃える。
+ *
+ * @remarks
+ * `uses:` の値は POSIX 区切りで書かれるため、比較対象のパスも区切りを揃える。
+ *
+ * @param relative - OS の区切りで書かれた相対パス
+ * @returns `/` 区切りのパス
+ */
 function toPosix(relative: string): string {
   return relative.split(path.sep).join("/");
 }

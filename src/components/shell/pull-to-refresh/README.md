@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Refetches the current route by pulling down from the top edge of the screen. It works only in environments with touch.
+Refetches the current route by pulling down from the top edge of the screen. It is enabled when the browser reports a coarse primary pointer.
 
 ## Role and Public Components
 
@@ -21,10 +21,10 @@ It does not know what is refetched. `router.refresh()` only has the server re-re
 ## Design
 
 - **The browser's default pull-to-refresh is stopped only while this component is present.** Writing `overscroll-behavior` in static CSS would remove the default even on pages without this component, leaving a state where pulling does nothing
-- **`router.refresh()` is not a browser reload.** Client state is kept, so open inputs and temporary selections are not lost
+- **`router.refresh()` preserves state in unaffected Client Components.** A Client Component whose key changes is remounted
 - **Deciding progress is delegated to `useTransition`.** `router.refresh()` does not report completion, so collapsing it on a self-chosen timer would drift from the actual fetch
-- **It cannot be pulled while a modal is open.** The check looks at both of the two ways a modal declares itself — the surface setting `aria-modal`, and the background being closed off with `aria-hidden` / `inert`. Both are ARIA vocabulary, not markers of a specific overlay library. Either one alone does not work. Radix, used by the bundled overlays, adopts only the latter and does not emit `aria-modal`. Whether the background is closed off is checked starting from `main`. Tracing up from the touched element would mistake an `aria-hidden` on a decorative icon for a modal
-- **In environments without touch it renders nothing.** Showing only the indicator where there is no means to pull would not lead to any action. The server makes the same decision, so the layout does not shift before and after hydration
+- **A pull started while a modal is open is ignored.** The check looks at both of the two ways a modal declares itself — the surface setting `aria-modal`, and the background being closed off with `aria-hidden` / `inert`. Both are ARIA vocabulary, not markers of a specific overlay library. Either one alone does not work. Radix, used by the bundled overlays, adopts only the latter and does not emit `aria-modal`. Whether the background is closed off is checked starting from `main`. Tracing up from the touched element would mistake an `aria-hidden` on a decorative icon for a modal
+- **The initial render has no indicator.** After hydration the browser checks `(pointer: coarse)` to decide whether to listen for touch gestures. The indicator is positioned outside the document flow, so this does not shift the layout
 
 ## Cautions
 

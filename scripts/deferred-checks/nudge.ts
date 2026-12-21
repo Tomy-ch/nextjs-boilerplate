@@ -41,6 +41,8 @@ export type Comment = {
  * @remarks
  * **構造が先。**名指しできたなら、そのラベルだけを勧めます。行数は名指しできなかったときの
  * 予備で、根拠のある数を置けない以上そちらを主にはできません（[`volume.ts`](volume.ts)）。
+ *
+ * @returns 名指し・量・何も言わないのいずれか
  */
 export function decideNudge(
   changes: readonly Change[],
@@ -59,7 +61,12 @@ export function decideNudge(
   return { kind: "volume", changedLines, checks: remaining };
 }
 
-/** 言うことがなければ何も組まない。 */
+/**
+ * コメントを組む。言うことがなければ何も組まない。
+ *
+ * @param nudge - 何を言うかの判定
+ * @returns 題と本文。言うことがなければ undefined
+ */
 export function renderNudge(nudge: Nudge): Comment | undefined {
   if (nudge.kind === "quiet") return undefined;
 
@@ -68,12 +75,16 @@ export function renderNudge(nudge: Nudge): Comment | undefined {
 
 /** 何が回るかの説明。どちらのコメントも最後にこれを置く。 */
 const NOT_A_GATE = [
-  "**これはゲートではありません。** どれも付けずに merge できます。全数は保護ブランチへの",
-  "merge と日次で回り、`develop` / `staging` / `production` を base とする PR では 3 つとも",
-  "必ず回ります（起動条件は `.github/workflows/README.md` の「Deferred Checks」）。",
+  "**ラベルは任意です。** 保護ブランチへの push や日次実行も検査の起動対象です。",
+  "検査の実行条件は `.github/workflows/README.md` の「Deferred Checks」を参照してください。",
 ].join("\n");
 
-/** 名指しできたとき。 */
+/**
+ * 名指しできたときのコメント。
+ *
+ * @param checks - 勧めるラベルと、その理由
+ * @returns 題と本文
+ */
 function renderRecommend(checks: readonly Recommendation[]): Comment {
   return {
     title: "## 🔎 この PR で回しておくことを勧める検査",
@@ -94,7 +105,11 @@ function renderRecommend(checks: readonly Recommendation[]): Comment {
   };
 }
 
-/** 名指しできず、行数だけが越えたとき。 */
+/**
+ * 名指しできず、行数だけが越えたときのコメント。
+ *
+ * @returns 題と本文
+ */
 function renderVolume({
   changedLines,
   checks,

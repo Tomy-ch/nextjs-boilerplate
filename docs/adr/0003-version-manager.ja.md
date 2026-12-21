@@ -29,7 +29,7 @@ Accepted
 
 ### 2. ベンダーロック耐性 — 仕様書として読めるファイル
 
-`mise.toml` は TOML の素朴な宣言ファイルであり、mise の機能を使わなくても「Node.js 24.14.1 / pnpm 10.33.0 を入れろ」という仕様としてそのまま読める。
+[`mise.toml`](../../mise.toml) は TOML の宣言ファイルなので、mise を起動せずに Node.js や pnpm の固定バージョンを確認できる。
 
 仮に将来 mise が衰退・廃止されても以下が成立する。
 
@@ -72,14 +72,6 @@ mise の現状シェアは asdf / nodenv / nvm / volta 等と拮抗しており�
 mise への依存は **配送層の host と CI の `setup-mise`** に閉じている。SSOT / 契約 / その他の配送ルートには mise コマンドを撒かない。
 
 ## SSOT としての mise.toml
-
-```toml
-[tools]
-"core:node" = "24.14.1"
-"aqua:pnpm/pnpm" = "10.33.0"
-"aqua:rhysd/actionlint" = "1.7.12"
-"aqua:gitleaks/gitleaks" = "8.30.1"
-```
 
 - バージョンはパッチまで明示する（再現性のため）
 - **backend (`core:` / `aqua:` 等) を全エントリで明示する**。mise のレジストリは 1 つの短縮名に複数 backend を対応させており、どれがデフォルトかはレジストリ側の都合で変わりうる。短縮名で書くと、その差し替えが**取得元の変更として現れず、バージョンも lockfile も動かないまま別の配布物が入る**。明示すれば SSOT が「何を・どこから取るか」まで宣言したことになる

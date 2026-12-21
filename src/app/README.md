@@ -244,6 +244,30 @@ the sending surface live by [0018](../../docs/adr/0018-policy-state-supply.md) /
 - **The cross-cutting notification Provider is placed outside the single element that wraps the screen body**
   ([`docs/spec/route/layout.function.md`](../../docs/spec/route/layout.function.md#screens-are-wrapped-in-one-layout-shell-with-cross-cutting-notifications-outside-it))
 
+### Import Limits per Element
+
+`architecture.ts` declares this layer by file name (`APP_ELEMENTS`), not as one layer. Folded into one layer,
+the allowance would be the union of every element's, and a `route.ts` reaching for UI parts or cross-cutting
+state would pass — the thin-proxy principle would remain prose. Each element narrows the layer's allowance
+with `forbidden`:
+
+- **`app-route-handler` drops UI parts, cross-cutting state, `config`, `observability` and the inside of
+  features.** It is the only HTTP entry and holds only relaying to the backend and assembling the response.
+  It reaches a feature only through `facade/` — what it needs is the route identifier the owning feature
+  publishes there, and opening the slice's inside would be a path for business logic to sink into this layer.
+  Exposing a handler's body thinly from a neighbouring module (a reference inside `app`) stays possible
+- **`app-server-action` drops UI parts, cross-cutting state and `observability`.** Anyone who knows an action
+  id can call it from any route, so it is the public entry that asserts the principal. A mutation entry is not
+  where a span is raised; mounting instrumentation belongs to route segments
+- **`app-metadata` holds no UI parts or cross-cutting state** — it draws one image or one document, not a
+  screen. It reads `config` (the origin seen from outside, whether indexing is allowed) and `model` (the
+  protected paths). **"Only `sitemap.ts` reaches `adapters/server` and features' `facade/`" is a guideline**:
+  the element is a set of file names with no granularity to single one out, so all five pass
+
+`route-segment` is not declared as an element and is checked at `app` granularity. The limits on its
+`observability` and `config` are about how they are used, not what is imported, so *Audit Criteria* carries
+them.
+
 ## What to Change When Adopting
 
 **The site's identity is held in one place, `site.ts`.** The initialization command rewrites the repository's identifiers,
@@ -258,6 +282,10 @@ site keeps presenting itself under this repository's name.**
 | Typefaces | Japanese uses the OS-bundled gothic; headings and monospace use the bundled Latin typefaces | Both `fonts.ts` and [`tokens/README.md`](../../tokens/README.md#what-to-change-when-adopting). Do not apply a named typeface that has Latin characters only to strings containing Japanese — only the Japanese falls to the next typeface, and the typeface changes within a single word. If adding a Japanese web font with `next/font`, re-measure the cost — every numbered-slice `@font-face` lands as render-blocking CSS |
 
 The externally visible origin and whether to index are environment variables, held by [`env/README.md`](../../env/README.md#what-to-change-when-adopting). `site.ts` holds only the environment-independent identity.
+
+Set `POLICY_HREF` in [`consent.tsx`](consent.tsx) to the deployment's privacy policy before publishing the app.
+When the value is unset, the consent banner omits the link.
+The bundled sample uses the `/privacy` page in `(site-info)`, which is removed with the sample. <!-- sample:line -->
 
 To replace the tag manager loaded behind the consent gate with another, change both `analytics.tsx` and the delivery headers'
 allowed origins ([`src/config/README.md`](../config/README.md#what-to-change-when-adopting)).

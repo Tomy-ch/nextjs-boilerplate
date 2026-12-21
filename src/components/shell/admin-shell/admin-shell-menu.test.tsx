@@ -39,7 +39,7 @@ describe("AdminShellMenu", () => {
   });
 
   // ----- 開いたとき -----
-  it("脇に常設する一覧と同じ導線を出す", async () => {
+  it("開いたメニューにレポート一覧のリンクを出す", async () => {
     renderMenu();
 
     await userEvent.click(trigger());

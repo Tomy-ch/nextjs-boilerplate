@@ -37,8 +37,9 @@ last and set apart. An irreversible action is not laid out bare on the list. Iss
 
 ## Confirming Account Closure
 
-**Show a confirmation that blocks the background.** Put the target's name in the heading, and **write in the body that it cannot be
-undone and that the cleanup does not finish at the same time**.
+**Show a confirmation that blocks the background.** Put the target's name in the heading. Explain that closure
+is irreversible, that an in-progress purchase prevents closure, and that related data can take time to update after
+closure succeeds.
 
 **When the result comes back, close it regardless of success or failure.** The confirmation is a surface that asks "really press?",
 not one that reports results. Keeping it open only on rejection would separate the reason shown above the list behind the background,
@@ -47,8 +48,8 @@ another row's confirmation was opened meanwhile, that one stays open.
 
 ## Results stay above the list
 
-**Both success and failure appear above the table.** The confirmation closes, so they cannot stay inside it, and a row whose closure
-succeeded also disappears from the list if filtering by 「有効」.
+**Both success and failure appear above the table.** The confirmation closes, so the result is shown outside it. The table
+keeps the loaded rows until the user reloads. After the reload reflects the closure, the 「有効」 filter excludes that account.
 
 **The failure message includes the target's name.** Which row the result is for remains clear even after the row disappears.
 

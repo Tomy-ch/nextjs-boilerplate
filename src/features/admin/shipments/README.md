@@ -18,7 +18,7 @@ shipped together (`/admin/shipments`).
 
 - How groups are divided and ordered (the contract decides)
 - Checking the role (held by the app layer, which is the receiving endpoint of the submission)
-- One purchase's detail (held by the screen for the purchaser; the management side has no surface for viewing one)
+- Displaying a purchase’s full detail (the purchaser’s detail screen owns it)
 
 ## Routes and Contracts
 
@@ -105,9 +105,8 @@ to that point appears not in the return value but in the refetched list.
 - **The bulk operation just lines the orders up in the same submission.** The contract ships one purchase at a
   time and has no endpoint for bulk instructions. Expressing the bulk unit as a different submission shape
   would give the receiving side two forms to handle
-- **A partially succeeded submission is not made a failure.** Bulking a group can be refused midway. Folding it
-  into a single success or failure hides what went through, so both the count that went through and the count
-  that did not are reported
+- **Conflicts are counted and the remaining purchases are still attempted.** If the group completes with at least one
+  shipment, the action reports how many shipped and how many were skipped due to conflicts. Other errors stop the submission
 - **If even one goes through, the list is refetched.** A shipped order no longer awaits shipment, so leaving it
   would keep an operation listed that always conflicts when pressed. The same holds when stopped midway:
   reporting why it stopped and reflecting the shipments that succeeded up to then are separate matters

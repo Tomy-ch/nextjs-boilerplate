@@ -11,7 +11,7 @@ import { ProfileEditSkeleton } from "./skeleton";
 const FIELD_COUNT = Object.keys(profileSchema.shape).length;
 
 describe("ProfileEditSkeleton", () => {
-  it("入力規則が持つ項目数だけ枠を出す", () => {
+  it("入力規則の各項目について枠を 2 つ出す", () => {
     const { container } = render(<ProfileEditSkeleton />);
 
     expect(container.querySelectorAll("[data-slot=skeleton]")).toHaveLength(FIELD_COUNT * 2);

@@ -32,7 +32,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 既定の 4 枚。3 枚目だけが一覧へ送れるので、そこにだけ矢印が付く。 */
+/** 既定の 4 枚。4 枚目（登録済みの商品）だけが一覧へ送れるので、そこにだけ矢印が付く。 */
 export const Default: Story = {
   globals: { viewport: { value: "desktop", isRotated: false } },
 };

@@ -16,6 +16,10 @@ import path from "node:path";
  * @remarks
  * パースせず生文字列で照合します。宣言の置き場（キー名）が CLI 側のスキーマ変更で動いても、
  * 判定が引きずられないようにするためです。
+ *
+ * @param settingsPath - `settings.json` のパス
+ * @param needle - 探す名前
+ * @returns 引用符で囲んだ名前を含めば true。読めなければ false
  */
 export function settingsDeclares(settingsPath: string, needle: string): boolean {
   try {
@@ -29,8 +33,13 @@ export function settingsDeclares(settingsPath: string, needle: string): boolean 
  * plugin 本体がディスク上に解決できたか。
  *
  * @remarks
- * marketplace のディレクトリ名は CLI が決めるため、
- * `~/.claude/plugins/marketplaces/*&#47;plugins/<name>` を走査して探します。
+ * marketplace のディレクトリ名は CLI が決めるため、各 marketplace の
+ * `~/.claude/plugins/marketplaces/<marketplace>/plugins/<name>` を走査して探します。
+ *
+ * @param plugin - plugin の名前
+ * @param home - ホームディレクトリ
+ * @defaultValue `os.homedir()`
+ * @returns 見つかった plugin のパス。無ければ undefined
  */
 export function resolvedPluginPath(
   plugin: string,

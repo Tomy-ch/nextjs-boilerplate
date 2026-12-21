@@ -27,8 +27,8 @@ export type ResilienceProfile = {
  * 既定の resilience 設定。
  *
  * @remarks
- * `maxAttempts` は 3 とします。全体時間の上限が per-attempt の 3 倍を少し超える値であり、
- * それ以上の試行は overall に阻まれて実行されないためです。
+ * 初回を含めて最大 3 回試行します。1 回あたりの上限は 3 秒で、再試行までの待機も含めた
+ * 試行の上限は全体で 10 秒です。
  */
 export const DEFAULT_PROFILE: ResilienceProfile = {
   perAttemptTimeoutMs: 3_000,

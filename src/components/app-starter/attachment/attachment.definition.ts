@@ -35,7 +35,9 @@ export const ATTACHMENT_ORIENTATION: Readonly<{
   HORIZONTAL: "horizontal";
   VERTICAL: "vertical";
 }> = {
+  /** アイコン・名前・操作を横に並べる。既定。 */
   HORIZONTAL: HORIZONTAL_ATTACHMENT_ORIENTATION,
+  /** 縮小表示を上に、名前を下に置き、操作を右上へ重ねる。 */
   VERTICAL: VERTICAL_ATTACHMENT_ORIENTATION,
 };
 
@@ -51,10 +53,15 @@ export const ATTACHMENT_STATE: Readonly<{
   ERROR: "error";
   DONE: "done";
 }> = {
+  /** 内容がまだ確定していない。枠線を破線にする。 */
   IDLE: IDLE_ATTACHMENT_STATE,
+  /** 送信中。止まっていないことを示すため、枠全体に帯が流れる。 */
   UPLOADING: UPLOADING_ATTACHMENT_STATE,
+  /** 送信後の変換などの処理中。枠全体に帯が流れる。 */
   PROCESSING: PROCESSING_ATTACHMENT_STATE,
+  /** 失敗。枠線と媒体の枠を失敗色にする。 */
   ERROR: ERROR_ATTACHMENT_STATE,
+  /** 通常の枠。既定。 */
   DONE: DONE_ATTACHMENT_STATE,
 };
 
@@ -67,7 +74,9 @@ export const ATTACHMENT_MEDIA_VARIANT: Readonly<{
   ICON: "icon";
   IMAGE: "image";
 }> = {
+  /** 種類を示すアイコンを置く。 */
   ICON: ICON_ATTACHMENT_MEDIA_VARIANT,
+  /** 縮小表示を置く。 */
   IMAGE: IMAGE_ATTACHMENT_MEDIA_VARIANT,
 };
 

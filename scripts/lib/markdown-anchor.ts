@@ -35,6 +35,9 @@ const EXPLICIT_ANCHOR = /(?<=<a\s[^<>]*\bid=")[^"]+/gi;
  *
  * インラインの装飾（コードスパン・強調・リンク）は、GitHub が描画してから slug 化するのに
  * 合わせて先に外します。
+ *
+ * @param heading - 見出しの本文（`#` を除いた部分）
+ * @returns GitHub が付けるのと同じアンカー
  */
 export function toAnchor(heading: string): string {
   return withoutTags(heading.trim())
@@ -52,6 +55,9 @@ export function toAnchor(heading: string): string {
  *
  * コードフェンスの中の `#` は見出しではありません。外さないと、例示した見出しがアンカーとして
  * 数えられ、実在しない節への参照が通ります。明示の錨も同じ理由でフェンスの外だけを見ます。
+ *
+ * @param markdown - 文書の本文
+ * @returns 文書が持つアンカーの集合（小文字）
  */
 export function collectAnchors(markdown: string): Set<string> {
   const anchors = new Set<string>();
@@ -91,11 +97,21 @@ export function collectAnchors(markdown: string): Set<string> {
  * `#` の後ろは URL エンコードされていることがあります。**解けない文字列は解こうとせず、その
  * ままの綴りで見ます。** 解けないことを例外で伝えると、リンク 1 本の書き損じで走査そのものが
  * 止まり、同じ実行の他の指摘が一つも出なくなります。
+ *
+ * @param markdown - 指し先の文書の本文
+ * @param fragment - リンクの `#` より後ろ
+ * @returns アンカーを持てば true
  */
 export function hasAnchor(markdown: string, fragment: string): boolean {
   return collectAnchors(markdown).has(decodeFragment(fragment).toLowerCase());
 }
 
+/**
+ * 断片の URL エンコードを解く。解けなければ受け取った綴りのまま返す。
+ *
+ * @param fragment - リンクの `#` より後ろ
+ * @returns 解いた断片
+ */
 function decodeFragment(fragment: string): string {
   try {
     return decodeURIComponent(fragment);
@@ -111,6 +127,9 @@ function decodeFragment(fragment: string): string {
  * 1 度で終えません。`<<em>>` のように入れ子・壊れた形で書かれると、1 度剥がした跡がもう一度
  * タグの形になります。残ると `em` のような綴りがアンカーへ紛れ込み、GitHub の付ける値と
  * 食い違います。
+ *
+ * @param heading - 見出しの本文
+ * @returns タグの記法を落とした本文
  */
 function withoutTags(heading: string): string {
   let current = heading;

@@ -36,10 +36,10 @@ describe("toTestSessionRecord", () => {
       subject: "user-1",
       role: SESSION_ROLE.user,
       expiresInSeconds: 3600,
-      accessToken: "real-access-token",
+      accessToken: "provided-access-token",
     });
 
-    expect(record).toMatchObject({ accessToken: "real-access-token" });
+    expect(record).toMatchObject({ accessToken: "provided-access-token" });
   });
 
   it("subject を辿れる形でトークンを組む", () => {

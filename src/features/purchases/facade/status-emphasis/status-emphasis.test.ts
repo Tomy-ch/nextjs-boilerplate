@@ -19,7 +19,7 @@ describe("toStatusEmphasis", () => {
     expect(toStatusEmphasis(PURCHASE_STATUS.CANCELED)).toBe(BADGE_VARIANT.DESTRUCTIVE);
   });
 
-  it("まだ動いている状態には色を付けない", () => {
+  it("進行中の状態は secondary で示す", () => {
     expect(toStatusEmphasis(PURCHASE_STATUS.SHIPPED)).toBe(BADGE_VARIANT.SECONDARY);
     expect(toStatusEmphasis(PURCHASE_STATUS.PAID)).toBe(BADGE_VARIANT.SECONDARY);
   });

@@ -231,7 +231,7 @@ describe("buildDocsJson", () => {
     expect(docs.title).toBe("Documentation");
   });
 
-  it("section を役割で subgroup へ分ける", () => {
+  it("manifest の指定で項目を振り分け、未指定の項目を Other に入れる", () => {
     const { docs } = buildDocsJson(
       {
         meta: {

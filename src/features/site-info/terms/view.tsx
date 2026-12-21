@@ -5,15 +5,7 @@ import { AlertTriangleIcon } from "@/components/icon";
 import { withScreenSpan } from "@/observability/render-span";
 import { ABOUT_PATH, PRIVACY_PATH } from "../facade/paths/paths";
 
-/**
- * 禁止事項からではなく、閲覧そのもののリスクから書き起こす利用規約。
- *
- * @remarks
- * このサイトの主なリスクは利用者が何かをするかどうかとは無関係に存在するため、行為の禁止事項から
- * 始める体裁では伝わりません。
- *
- * 免責はここに集めます。「このサイトについて」と 2 か所に置くと、片方だけ直した状態を作れます。
- */
+/** 公開サンプルで入力する情報の注意事項と、サービスの利用条件を表示する。 */
 export const TermsView = withScreenSpan("features/site-info/terms/view", () => {
   return (
     <div className="flex max-w-3xl flex-col gap-8 text-sm leading-relaxed">

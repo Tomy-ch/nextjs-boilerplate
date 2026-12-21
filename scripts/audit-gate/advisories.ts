@@ -1,18 +1,6 @@
 import { z } from "zod";
 
-/**
- * `pnpm audit --json` の出力を読み、ゲートの判定に落とす。
- *
- * @remarks
- * 閾値は **severity と修正可能性の 2 つ**で定めています。go の govulncheck が持つ到達可能性の
- * フィルタは `pnpm audit` に無く、osv-scanner の call analysis も JS/TS に対応していないため、
- * この 2 つが現行ツールで引ける最も細い線です。
- *
- * 修正版の無いものは blocking から外します。可視化は続けます —— 落とさないことと見せないことは
- * 別です。外す理由は `scripts/README.md` が挙げる関連 ADR（監査の閾値）が持ちます。
- *
- * `osv-scanner.toml` で抑止した ID も blocking から外します（`suppressions.ts`）。
- */
+// `pnpm audit --json` の出力を読み、ゲートの判定に落とす。
 
 /** `pnpm audit --json` の 1 件。判定に使う欄だけを受け取る。 */
 const rawAdvisorySchema = z.object({
@@ -65,7 +53,7 @@ export type Advisory = {
 };
 
 /**
- * 出力を読む。
+ * `pnpm audit --json` の出力を読む。
  *
  * @param text - `pnpm audit --json` の標準出力。
  * @returns module 名の昇順に並べた検出。
@@ -100,6 +88,16 @@ export function isSuppressed(advisory: Advisory, suppressed: ReadonlySet<string>
 
 /**
  * その検出がマージを止めるか。
+ *
+ * @remarks
+ * 閾値は **severity と修正可能性の 2 つ**で定めています。go の govulncheck が持つ到達可能性の
+ * フィルタは `pnpm audit` に無く、osv-scanner の call analysis も JS/TS に対応していないため、
+ * この 2 つが現行ツールで引ける最も細い線です。
+ *
+ * 修正版の無いものは blocking から外します。可視化は続けます —— 落とさないことと見せないことは
+ * 別です。外す理由は `scripts/README.md` が挙げる関連 ADR（監査の閾値）が持ちます。
+ *
+ * `osv-scanner.toml` で抑止した ID も blocking から外します（`suppressions.ts`）。
  *
  * @param advisory - 検出。
  * @param suppressed - いま効いている抑止の ID。

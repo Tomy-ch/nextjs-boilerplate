@@ -57,7 +57,7 @@ export type SavedViewsProps = {
   /**
    * いま適用している条件の `id`。
    *
-   * `null` は「保存した条件をどれも当てていない」を表し、名前の変更と削除は選べなくなる。
+   * `views` に一致する項目があるときだけ、名前の変更と削除を選べる。
    *
    * @defaultValue null
    */
@@ -82,15 +82,13 @@ export type SavedViewsProps = {
  * 保存した一覧条件を選び直し、名前を変え、消す client island。
  *
  * @remarks
- * menu と dialog の開閉を browser 側で行うため hydration が必要で、Server Component からは
- * 直接 render できない。
+ * menu と dialog の開閉を browser 側で行うため hydration が必要。
  *
  * 条件の中身を持たない。この component が扱うのは `id` と名前だけで、絞り込み・並べ替えの値、
  * 保存先、URL との同期は呼び出し元が所有する。`onCreate` へ渡すのも名前だけであり、いまの条件を
  * どう束ねて保存するかはこの component の外で決まる。
  *
- * 名前の変更と削除は**選択中の 1 件**が対象になる。`currentViewId` が `null` の間は両方とも
- * 選べない。削除は取り消せないため `AlertDialog` の確認を挟む。
+ * 名前の変更と削除は**選択中の 1 件**が対象になる。項目が一覧に無い間は両方とも選べない。削除は取り消せないため `AlertDialog` の確認を挟む。
  *
  * 名前は前後の空白を落として渡す。空白だけの名前は保存できない。
  *
@@ -120,8 +118,6 @@ export type SavedViewsProps = {
  *   );
  * }
  * ```
- *
- * @param props - 選べる条件と、選択・保存・改名・削除の受け取り方。
  *
  * @see Storybook `Container/SavedViews`
  */
@@ -157,8 +153,12 @@ export function SavedViews({
   /** 削除の確認を開く。 */
   const openDelete = useCallback(() => setDialog(SAVED_VIEWS_DIALOG.DELETE), []);
 
-  // 開くのは menu の項目だけなので、開閉の要求は必ず「閉じる」を意味する。
-  /** 開いている dialog を閉じる。 */
+  /**
+   * 開いている dialog を閉じる。
+   *
+   * @remarks
+   * 開く経路は menu の項目だけなので、`onOpenChange` の要求は常に「閉じる」を意味する。
+   */
   const closeDialog = useCallback(() => setDialog(null), []);
 
   /**

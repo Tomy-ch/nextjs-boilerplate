@@ -39,11 +39,7 @@ const PENDING_TONE: Readonly<Record<"incomplete" | "reversed", string>> = {
  * **前後が逆（`reversed`）なのは入力の拒否です。** 送った値がそのまま受け取れないことなので、
  * 誤りの色で出します。
  *
- * **どちらも読み上げの役は持ちません。** この 2 つは文書の初期表示にしか現れず、動的に差し込ま
- * れる場面がありません。live region は内容の変化を伝える機構なので、最初から画面にある文言に
- * 付けると前置きが増えるだけになります（`Alert` の契約も同じ理由で常設の文言を除いています）。
- *
- * @param props - {@link AnalyticsSummarySectionProps} を参照。
+ * 期間を確定するための案内は、集計結果を置く場所に段落として表示します。
  */
 export async function AnalyticsSummarySection({ request }: AnalyticsSummarySectionProps) {
   if (request.status !== "ready") {

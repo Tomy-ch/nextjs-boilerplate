@@ -17,7 +17,11 @@ export type NotificationTriggerProps = Omit<ComponentProps<typeof Button>, "asCh
    * @defaultValue 0
    */
   unreadCount?: number;
-  /** 操作の名前の基。既定は「通知」。 */
+  /**
+   * 操作の名前の基。
+   *
+   * @defaultValue "通知"
+   */
   label?: string;
 };
 
@@ -32,7 +36,7 @@ export type NotificationTriggerProps = Omit<ComponentProps<typeof Button>, "asCh
  *
  * `Popover` や `Sheet` の trigger へ `asChild` で渡す。開いた先の器はこの部品が持たない。
  *
- * @param props - `Button` の props（`asChild` を除く）と、未読の件数。
+ * `variant` の既定は `ghost`。
  *
  * @see Storybook `Status/NotificationCenter`
  */
@@ -76,14 +80,12 @@ export type NotificationPanelProps = ComponentProps<"div"> & {
  * 未読の件数と、すべて既読にする操作をまとめる領域。
  *
  * @remarks
- * 件数は開いている間だけ `aria-live` で伝える。既読にした結果が一覧の見た目にしか出ないと、画面を
+ * パネル内の件数に `aria-live="polite"` を指定する。既読にした結果が一覧の見た目にしか出ないと、画面を
  * 見ていない利用者には何件残ったか分からない。
  *
- * すべて既読にする操作は、押せなくなる直前に focus を一覧へ移す（`focusNotificationList`）。
+ * すべて既読にする操作では、コールバックを呼ぶ前に、一覧があればそこへ focus を移す。
  *
  * 既読の記録、配信、通知種別の意味は持たない。件数と操作を呼び出し元が渡す。
- *
- * @param props - native `div` 属性と、未読の件数および既読にする操作。
  *
  * @see Storybook `Status/NotificationCenter`
  */
@@ -149,7 +151,7 @@ export type NotificationListProps = ComponentProps<"ul"> & {
 };
 
 /**
- * 通知を新しい順に並べる一覧。
+ * 通知を並べる一覧。並び順は呼び出し元が決める。
  *
  * @remarks
  * 件数が増えるため高さを抑え、内側だけを scroll させる。開いた面がページごと伸びると、通知を読む
@@ -159,8 +161,6 @@ export type NotificationListProps = ComponentProps<"ul"> & {
  * 同時に、すべて既読にしたあとの focus の受け皿にもなる。輪は `focus-visible` のときだけ描く。
  * pointer で操作したあとに focus を移す場合は、押した場所と無関係な枠が現れることになるためで、
  * 行き先は要素の名前が伝える。
- *
- * @param props - native `ul` 属性と、一覧の名前。
  *
  * @see Storybook `Status/NotificationCenter`
  */
@@ -213,8 +213,6 @@ export type NotificationItemProps = Omit<ComponentProps<"li">, "size"> & {
  * 詳細への遷移は持たない。`ListItemLink` を内容として渡すか、内容の中へ link を置く。遷移先を
  * 決めるのは呼び出し元である。
  *
- * @param props - native `li` 属性（`size` を除く）と、未読かどうか。
- *
  * @see Storybook `Status/NotificationCenter`
  */
 export function NotificationItem({
@@ -261,8 +259,6 @@ export type NotificationEmptyProps = {
  * @remarks
  * 一覧ごと消さずに、無いことを示す。空白のままだと、読み込みに失敗したのか本当に無いのかが
  * 区別できない。
- *
- * @param props - 通知が無いことを示す見出しと説明。
  *
  * @see Storybook `Status/NotificationCenter`
  */

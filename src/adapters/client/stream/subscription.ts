@@ -26,7 +26,7 @@ export type StreamState =
   | { readonly kind: "reconnecting" }
   | { readonly kind: "stopped"; readonly reason: StreamStopReason };
 
-/** 購読を打ち切った理由。いずれも張り直しても同じ経路を辿るもの。 */
+/** 自動で張り直さずに購読を打ち切った理由。 */
 export const STREAM_STOP_REASON = {
   /** session が切れた。入り直しが要る。 */
   unauthenticated: "unauthenticated",
@@ -65,8 +65,7 @@ type StreamSource = {
  * 購読が外から受け取る道具。
  *
  * @remarks
- * 時刻・乱数・待機・接続を引数で受け取ります。内部で直接掴むと、張り直しの間隔や打ち切りの
- * 分岐を確かめるのに実時間の経過と実際の接続が要ります。
+ * 時刻・乱数・待機・接続・可視性を差し替えられる口です。既定はブラウザのものです（{@link openStream} の `deps`）。
  */
 export type StreamDeps = {
   readonly requestConnection: (path: string) => Promise<StreamConnection>;
@@ -350,7 +349,7 @@ export function openStream<T>(options: OpenStreamOptions<T>): StreamSubscription
     emit({ kind: "stopped", reason });
   }
 
-  /** 窓を閉じて検証を通った event だけを呼び出し側へ渡す。1 件でも溜まっていれば、以降は自分が流した位置から張り直す。 */
+  /** 窓を閉じて検証を通った event だけを呼び出し側へ渡す。1 件でも窓から取り出したら、以降は窓が保持する位置から張り直す。 */
   function flush(): void {
     const drained = window.drain();
     const events: T[] = [];

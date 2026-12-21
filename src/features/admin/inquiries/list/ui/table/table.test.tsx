@@ -56,7 +56,7 @@ describe("AdminInquiryTable", () => {
     }
   });
 
-  it("本文を出さない", () => {
+  it("本文の列見出しを出さない", () => {
     render(<AdminInquiryTable items={ADMIN_INQUIRY_ROWS} />);
 
     expect(screen.queryByText("本文")).not.toBeInTheDocument();

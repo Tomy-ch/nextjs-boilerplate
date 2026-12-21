@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useOnVisible } from "./use-on-visible";
 
-/** 直近に作られた observer と、そこへ渡された引数。 */
 let observed: Element[] = [];
 let disconnected = 0;
 let options: IntersectionObserverInit | undefined;
@@ -35,7 +34,6 @@ beforeEach(() => {
   );
 });
 
-/** 何もしない処理。描画のたびに作り直さないよう、外へ出す。 */
 const noop = () => undefined;
 
 function Subject({ onVisible, enabled }: { onVisible: () => void; enabled?: boolean }) {
@@ -44,7 +42,6 @@ function Subject({ onVisible, enabled }: { onVisible: () => void; enabled?: bool
   return <div data-testid="sentinel" ref={ref} />;
 }
 
-/** 既定のまま使う呼び出し元。余白も有効・無効の指定も渡さない。 */
 function BareSubject({ onVisible }: { onVisible: () => void }) {
   const ref = useOnVisible(onVisible);
 

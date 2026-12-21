@@ -34,6 +34,10 @@ type StoryIndex = {
  * @remarks
  * 目録が空、あるいは entries を持たない形だった場合は例外を投げます。0 件へ縮退させると、
  * 撮影対象が 1 つも無い状態が「差分なし」として緑で通ります。
+ *
+ * @param json - `storybook-static/index.json` の内容
+ * @returns 撮影対象の story。id 昇順
+ * @throws entries が無い、または story が 1 件も無いとき
  */
 export function parseStoryIndex(json: string): Story[] {
   const index = JSON.parse(json) as StoryIndex;
@@ -63,6 +67,11 @@ export function parseStoryIndex(json: string): Story[] {
  * @remarks
  * どの story にも当たらない宣言があれば例外を投げます。story を消したり改名したりしたあとに
  * 宣言だけが残ると、外した理由が実体を失ったまま宣言として居座ります。
+ *
+ * @param stories - 撮影対象の story
+ * @param excluded - 外す story の宣言
+ * @returns 宣言された story を除いたもの
+ * @throws どの story にも当たらない宣言があるとき、または全件が外れて空になるとき
  */
 export function excludeDeclared(stories: Story[], excluded: readonly ExcludedStory[]): Story[] {
   const known = new Set(stories.map((story) => story.id));
@@ -81,8 +90,15 @@ export function excludeDeclared(stories: Story[], excluded: readonly ExcludedSto
   return kept;
 }
 
-// 目録には docs ページも同じ entries に並ぶ。撮るのは story だけで、docs は story の再掲と
-// 自動生成の表からなるため、退行はいずれ story 側に出る。
+/**
+ * 目録の項目が撮影対象の story か。
+ *
+ * @remarks
+ * 目録には docs ページも同じ entries に並びます。この撮影は、コンポーネントを描く story の差分を対象にするため、目録の docs ページを飛ばします。
+ *
+ * @param entry - 目録の 1 項目
+ * @returns story で、かつ id / title / name が文字列なら true
+ */
 function isStory(
   entry: IndexEntry,
 ): entry is IndexEntry & { id: string; title: string; name: string } {
@@ -99,6 +115,9 @@ function isStory(
  *
  * @remarks
  * 基準画像を系統ごとに分ける理由は [README](../README.md#baseline-images-live-in-a-separate-repository)。
+ *
+ * @param title - story の見出し（`/` 区切り）
+ * @returns 先頭区画を小文字・ハイフン連結にした名前
  */
 export function storyGroup(title: string): string {
   const separator = title.indexOf("/");
@@ -129,6 +148,10 @@ const A11Y_MANUAL = "a11y.manual:!true";
  * `.storybook/preview.tsx` の decorator が受け取るため、OS の設定ではなく URL で決まります。
  *
  * 併せて {@link A11Y_MANUAL} で addon の自動検査を止めます。
+ *
+ * @param id - story の id
+ * @param theme - 配色テーマ
+ * @returns `iframe.html` への相対 URL
  */
 export function storyURL(id: string, theme: string): string {
   const params = new URLSearchParams({
@@ -140,9 +163,19 @@ export function storyURL(id: string, theme: string): string {
   return `/iframe.html?${params.toString()}`;
 }
 
-// 撮影対象を絞る。`VRT_ONLY` は基準画像を撮り直すときに、直前に落ちた story だけへ限るための
-// 入口で、指定が無ければ全数を撮る。空振り（該当 0 件）は落とす — 綴りを誤った指定が
-// 「差分なし」として緑で通ると、承認したはずの画像が更新されないまま残る。
+/**
+ * 撮影対象を絞る。
+ *
+ * @remarks
+ * `VRT_ONLY` は基準画像を撮り直すとき、直前に落ちた story だけへ限るための入口です。空振り
+ * （該当 0 件）は落とします。綴りを誤った指定が「差分なし」として緑で通ると、承認したはずの画像が
+ * 更新されないまま残るためです。
+ *
+ * @param stories - 撮影対象
+ * @param only - story id をカンマで並べたもの。空なら絞らない
+ * @returns 絞った撮影対象。`only` が空なら全件
+ * @throws `only` に該当する story が 1 件も無いとき
+ */
 export function selectStories(stories: Story[], only: string | undefined): Story[] {
   if (!only) return stories;
   const wanted = new Set(only.split(",").map((id) => id.trim()));

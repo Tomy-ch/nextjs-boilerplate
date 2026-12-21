@@ -66,7 +66,7 @@ When there are several notifications, by default they are stacked and collapsed,
 
 Notifications overlap arbitrary page content, so the surface is opaque. `Alert`'s `warning` / `destructive` are 10% colors meant for use in context, and as they are, the content below would show through. `Toaster` lays a `bg-background` base and layers that color on top. `Alert` itself looks correct in context, so it is not changed.
 
-Only notifications whose `variant` is `destructive` interrupt the screen reader as `role="alert"`; the others wait their turn as `role="status"` without disturbing what is being read. If even success reports interrupted, assistive-technology users would have what they are reading cut off every time.
+The `destructive` variant uses `role="alert"` to request an immediate announcement. The other variants use `role="status"` to request a polite announcement. The timing of actual announcements depends on the assistive technology.
 
 The notification region is a named landmark, and focus can be moved to it with `hotkey` (default `Alt` + `T`). Notifications disappear within seconds, so for users without a pointer this is the means to reach them. `hotkey.code` refers to a physical key, so the key in the same position works even when the keyboard layout changes. **This hotkey only moves focus to the notification region; it is not an app-wide shortcut mechanism.** A mechanism assigning keys to arbitrary actions is decided separately.
 
@@ -76,7 +76,7 @@ The `duration` progress is not ordinary processing progress but the time remaini
 
 The auto-close timer does not advance **while hovered, while focus is inside the region, while the notification is being grabbed, or while the tab is in the background**. Hover and focus signal an intent to read, and disappearing in the middle of that would betray the interaction. While the tab is in the background nobody is looking, and on returning the notification would be gone, leaving no way to learn the result.
 
-When always expanded with `expand`, the timer is not stopped, because being expanded and being read are different things.
+The `expand` setting changes the layout. The same timer pause conditions apply when notifications are always expanded.
 
 ## Storybook and Tests
 

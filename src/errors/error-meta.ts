@@ -145,6 +145,10 @@ export function withErrorMeta(error: Error | undefined, meta: ErrorMeta): Error 
 /**
  * cause chain を保ったまま、公開可能な詳細識別子だけをエラーへ付与します。
  *
+ * @remarks
+ * 内側に付けたメタ情報の code / message / requestId は引き継がれません。外側のメタ情報が解決に
+ * 使われるため、詳細識別子を足すときも同じ 1 か所で組み立てます。
+ *
  * @param error - 詳細識別子を付与する元エラー
  * @param details - 付与する詳細識別子
  * @returns 詳細識別子を付与したエラー

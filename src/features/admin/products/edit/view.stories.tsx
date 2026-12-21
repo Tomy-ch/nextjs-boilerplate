@@ -153,12 +153,7 @@ export const DefaultMobile: Story = {
   globals: { viewport: { value: "mobile2", isRotated: false } },
 };
 
-/**
- * 送信が弾かれた状態。誤りのある観点へ自動で移る。
- *
- * 観点を切り替える器は進む前に止める仕組みを持たないため、移らないと「画面のどこも赤くないのに
- * 送信だけ通らない」状態になる。
- */
+/** 送信が弾かれた状態。誤りのある観点へ自動で移る。 */
 export const Rejected: Story = {
   args: {
     updateAction: rejecting({ statusId: ["状態を選んでください。"] }),

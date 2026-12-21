@@ -16,7 +16,7 @@ import { AnalyticsView } from "./view";
 
 /** `AdminAnalyticsPageContent` の props。 */
 export type AdminAnalyticsPageContentProps = {
-  /** 暦日を区切る基準の瞬間。実時計を読む場所は `app` が持つ。 */
+  /** 暦日を区切る基準の瞬間。 */
   now: Date;
   /** URL の検索条件。 */
   searchParams: RawSearchParams;
@@ -35,14 +35,12 @@ export type AdminAnalyticsPageContentProps = {
  * 連結すると、値に区切り文字が現れた時点で別の期間が同じ鍵になります。
  *
  * URL の条件は `parsePeriodSelection` へ通し、独自の変換を持ちません。読めない期間は集計の区画
- * だけを {@link InvalidQueryFeedback} が引き受け、選択肢・対象の暦日・売れ筋は残します。
+ * だけを {@link InvalidQueryFeedback} が引き受け、選択肢と売れ筋は残します。暦日の添え書きは
+ * 「決まっていない」表示になります。
  *
- * **いまの時刻は受け取ります。** どの暦日を見ているかの表示にも、区分を区間へ解くのにも要り、
- * 1 つの値を両方へ配ります。別々に読むと、境目の時刻に添え書きと集計の対象がずれます。実時計を
- * 読む場所を `app` に置くのは、既定の「今日」が要求のクエリへ入るためです。ここで読むと、
- * その画面の基準画像は撮った暦日のあいだしか一致しません（`config/clock`）。
- *
- * @param props - {@link AdminAnalyticsPageContentProps} を参照。
+ * **いまの時刻は受け取ります。** 暦日の表示と、区分を区間へ解くのに同じ 1 つの値を配るためで、
+ * 別々に読むと境目の時刻に添え書きと集計の対象がずれます。実時計を読む場所は `app` です
+ * （`config/clock`）。
  */
 export const AdminAnalyticsPageContent = withScreenSpan(
   "features/admin/analytics/page-content",

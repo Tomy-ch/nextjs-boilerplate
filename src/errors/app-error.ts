@@ -12,8 +12,8 @@ export class AppError extends Error {
   /**
    * 分類と元エラーからアプリケーションエラーを構築します。
    *
-   * @param kind エラー分類
-   * @param options 原因エラーを保持するための Error options
+   * @param kind - エラー分類
+   * @param options - 原因エラーを保持するための Error options
    */
   constructor(kind: ErrorKind, options?: ErrorOptions) {
     super(kind, options);
@@ -25,8 +25,8 @@ export class AppError extends Error {
 /**
  * 元エラーを保ったまま、分類済みのアプリケーションエラーを生成します。
  *
- * @param kind エラー分類
- * @param options 原因エラーを保持するための Error options
+ * @param kind - エラー分類
+ * @param options - 原因エラーを保持するための Error options
  * @returns 生成した {@link AppError}
  */
 export function createAppError(kind: ErrorKind, options?: ErrorOptions): AppError {

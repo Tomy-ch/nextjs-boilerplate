@@ -209,7 +209,6 @@ describe("InquiryConversation", () => {
     await send("在庫はいつ戻りますか。");
 
     try {
-      // 送信欄の中身ではなく、やり取りの器へ載っていることを見る。
       expect(
         within(screen.getByLabelText("サポートとのやり取り")).getByText("在庫はいつ戻りますか。"),
       ).toBeVisible();

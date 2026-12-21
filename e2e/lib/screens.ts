@@ -104,17 +104,16 @@ export type ScreenDeclaration =
  * 外してよいのは**開く手段が無い**画面だけです。「まだ書けていない」は理由になりません。
  */
 export const SCREENS: readonly ScreenDeclaration[] = [
-  // 入口はどのサイトにもあるので、題材を破棄しても残る（`src/app/sitemap.ts` / `src/proxy.ts` の
-  // 戻り先 / `src/app/not-found.tsx` の導線がいずれもここを指す）。破棄後は最小の画面が置き直され、
-  // route は同じまま中身だけが入れ替わる（`scripts/setup/remove-sample/sample-manifest.ts`）。
+  // サンプルの有無にかかわらず残る入口（`e2e/README.md`）。
   { route: "/", name: "home", path: "/" },
   // sample:begin
   { route: "/products", name: "products", path: "/products" },
   {
     route: "/products/[id]",
     name: "product-detail",
-    // モックは同じ URL へ同じ応答を返すため（`mocks/stable-responses.ts`）、ID を固定すれば
-    // 中身も固定される。存在する ID である必要はない — 契約駆動のモックはどの ID にも応える。
+    // 動的区間の ID は固定する（以下の宣言も同じ）。モックは同じ URL へ同じ応答を返すため
+    // （`mocks/stable-responses.ts`）、ID を固定すれば中身も固定される。存在する ID である必要は
+    // ない — 契約駆動のモックはどの ID にも応える。
     path: "/products/0195f0c2-0000-7000-8000-000000000001",
   },
   { route: "/cart", name: "cart", path: "/cart" },
@@ -122,7 +121,7 @@ export const SCREENS: readonly ScreenDeclaration[] = [
   {
     route: "/checkout/complete",
     name: "checkout-complete",
-    // 完了は成立した購入 1 件を指して開く。ID を固定する理由は `/products/[id]` と同じ。
+    // 完了は成立した購入 1 件を指して開く。
     path: "/checkout/complete?purchase=0195f0c2-0000-7000-9000-000000000001",
     signedIn: "user",
   },
@@ -130,7 +129,6 @@ export const SCREENS: readonly ScreenDeclaration[] = [
   {
     route: "/purchases/[code]",
     name: "purchase-detail",
-    // `/products/[id]` と同じ理由で ID を固定する。
     path: "/purchases/0195f0c2-0000-7000-9000-000000000001",
     signedIn: "user",
   },
@@ -166,22 +164,20 @@ export const SCREENS: readonly ScreenDeclaration[] = [
   {
     route: "/admin/products/[id]/edit",
     name: "admin-product-edit",
-    // `/products/[id]` と同じ理由で ID を固定する。
     path: "/admin/products/0195f0c2-0000-7000-9000-000000000001/edit",
     signedIn: "admin",
   },
   {
     route: "/admin/products/[id]/stock",
     name: "admin-product-stock",
-    // `/products/[id]` と同じ理由で ID を固定する。
     path: "/admin/products/0195f0c2-0000-7000-9000-000000000001/stock",
     signedIn: "admin",
   },
   {
     route: "/admin/products/[id]/discontinue",
     name: "admin-product-discontinue",
-    // `/products/[id]` と同じ理由で ID を固定する。廃番でなく進行中の購入も無い応答に当たる
-    // ID を選び、実行の入口がある姿を撮る（廃番済みと進行中の購入が残る姿は story が持つ）。
+    // 廃番でなく進行中の購入も無い応答に当たる ID を選び、実行の入口がある姿を撮る（廃番済みと
+    // 進行中の購入が残る姿は story が持つ）。
     path: "/admin/products/0195f0c2-0000-7000-8000-000000000001/discontinue",
     signedIn: "admin",
   },
@@ -252,6 +248,10 @@ export const SCREENS: readonly ScreenDeclaration[] = [
  *
  * 1 件も取れなければ例外を投げます。0 件へ縮退させると、画面を 1 つも開かない実行が「異常なし」
  * として緑で通ります。
+ *
+ * @param json - `SCREEN_MANIFEST_FILE` の内容
+ * @returns 画面を持つ route。昇順
+ * @throws 画面が 1 件も無いとき
  */
 export function listScreenRoutes(json: string): string[] {
   const manifest = JSON.parse(json) as Record<string, unknown>;
@@ -276,6 +276,11 @@ export function listScreenRoutes(json: string): string[] {
  *
  * 実体の無い宣言も落とします。消した・改名した画面を指す宣言が残ると、外した理由が実体を
  * 失ったまま居座ります。
+ *
+ * @param routes - build が出した画面の route
+ * @param declarations - route ごとの宣言
+ * @returns 開く画面（`skip` の宣言は含まない）
+ * @throws 宣言の無い route・実体の無い宣言・採れない形の名前があるとき
  */
 export function resolveScreens(
   routes: readonly string[],
@@ -332,6 +337,8 @@ export function resolveScreens(
  *
  * @param screens - 絞る前の撮影対象
  * @param only - 画面の名前をカンマで並べたもの。空なら絞らない
+ * @returns 絞った撮影対象。`only` が空なら全件
+ * @throws `only` に該当する画面が 1 件も無いとき
  */
 export function selectScreens(screens: readonly Screen[], only: string | undefined): Screen[] {
   if (!only) return [...screens];

@@ -69,6 +69,12 @@ type WorkingSection = {
 
 type WorkingItem = DocItem & { guideId: string };
 
+/**
+ * ファイル名やディレクトリ名から表示用の題を作る。
+ *
+ * @param value - 元の名前
+ * @returns 拡張子を落とし、区切りを空白にして語頭を大文字にした題
+ */
 export function autoTitle(value: string): string {
   return value
     .replace(/\.md$/, "")
@@ -77,6 +83,12 @@ export function autoTitle(value: string): string {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
+/**
+ * URL に使える slug へ変える。
+ *
+ * @param value - 元の文字列
+ * @returns 小文字の英数字とハイフンだけの文字列
+ */
 export function slugify(value: string): string {
   return value
     .toLowerCase()
@@ -84,11 +96,22 @@ export function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-/** 経路の末尾要素。`split().pop()` と違い、常に文字列になる。 */
+/**
+ * 経路の末尾要素。`split().pop()` と違い、常に文字列になる。
+ *
+ * @param filePath - `/` 区切りの経路
+ * @returns 最後の `/` より後ろ
+ */
 function basename(filePath: string): string {
   return filePath.slice(filePath.lastIndexOf("/") + 1);
 }
 
+/**
+ * 複製先の名前から言語を決める。
+ *
+ * @param destination - 複製先の経路
+ * @returns ミラーなら `ja`、それ以外は `en`
+ */
 function langOf(destination: string): "en" | "ja" {
   return isMirror(destination) ? "ja" : "en";
 }
@@ -97,6 +120,9 @@ function langOf(destination: string): "en" | "ja" {
  * 1 つのディレクトリの Markdown 一覧を、canonical（英語）と兄弟のミラー（`*.ja.md`）へ分ける。
  *
  * ミラーは canonical と同じディレクトリに置くので、言語は置き場ではなく接尾辞で決まる。
+ *
+ * @param files - ディレクトリ直下のファイル名
+ * @returns `.md` だけを言語ごとに分けた並び
  */
 export function splitByLanguage(files: readonly string[]): {
   enFiles: string[];
@@ -115,6 +141,9 @@ export function splitByLanguage(files: readonly string[]): {
  *
  * `.ja.md` は 2 段、それ以外の拡張子は 1 段だけ落とす。EN と JA の対を同じ識別子へ寄せつつ、
  * `foo.html.md` と `foo.html` を別物として扱うため。
+ *
+ * @param filePath - 項目の経路
+ * @returns 拡張子を落とした末尾要素
  */
 export function guideIdOf(filePath: string): string {
   const base = basename(filePath);
@@ -134,10 +163,23 @@ export function guideIdOf(filePath: string): string {
   return base;
 }
 
+/**
+ * section を id ごとに 1 つだけ作り、項目と警告を溜める入れ物を作る。
+ *
+ * @param sectionTitles - manifest が指定した section の題
+ * @returns section の取得・項目の追加と、溜めた section と警告
+ */
 function createSectionStore(sectionTitles: Record<string, string>) {
   const sections = new Map<string, WorkingSection>();
   const warnings: string[] = [];
 
+  /**
+   * id の section を返す。無ければ作る。
+   *
+   * @param id - section id
+   * @param fallbackTitle - manifest に題が無いときの題
+   * @returns その id の section
+   */
   function ensure(id: string, fallbackTitle: string): WorkingSection {
     const existing = sections.get(id);
 
@@ -157,6 +199,13 @@ function createSectionStore(sectionTitles: Record<string, string>) {
     return created;
   }
 
+  /**
+   * section へ項目を足す。同じ経路が既にあれば飛ばして警告を残す。
+   *
+   * @param section - 足す先
+   * @param item - 足す項目
+   * @param guideId - subgroup へ割り当てるための識別子
+   */
   function add(section: WorkingSection, item: DocItem, guideId: string): void {
     if (section.seenPaths.has(item.path)) {
       warnings.push(`重複した項目を飛ばしました: section="${section.id}" path="${item.path}"`);
@@ -182,6 +231,11 @@ const LANG_ORDER: Record<DocItem["lang"], number> = { en: 0, ja: 1, all: 2 };
  *
  * 警告は投げずに返します。manifest の記述漏れは配信を止めるほどではない一方、黙って
  * 消えると気付けないためです。
+ *
+ * @param manifest - 読み込んだ manifest の値
+ * @param discovered - `docs/` の走査結果
+ * @returns `docs.json` の中身と、記述漏れの警告
+ * @throws manifest が形に合わないとき
  */
 export function buildDocsJson(manifest: unknown, discovered: DiscoveredDocs) {
   const parsed = portalManifestSchema.parse(manifest);
@@ -338,9 +392,15 @@ export function buildDocsJson(manifest: unknown, discovered: DiscoveredDocs) {
     }
   }
 
-  // guideId は subgroup へ割り当てるための内部の鍵であり、ビューアーは使わない。
+  /** 出力する項目の形へ戻す。guideId は subgroup へ割り当てるための内部の鍵で、ビューアーは使わない。 */
   const toOutputItem = ({ guideId: _guideId, ...item }: WorkingItem): DocItem => item;
 
+  /**
+   * 出力する section の形へ組む。subgroup があれば添える。
+   *
+   * @param section - 組み立て中の section
+   * @returns `docs.json` に載せる section
+   */
   const toOutputSection = (section: WorkingSection) => {
     const subgroups = subgroupsBySection.get(section.id);
 

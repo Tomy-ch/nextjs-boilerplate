@@ -98,9 +98,7 @@ function toolbarStopIndex(
   buttons: readonly HTMLButtonElement[],
   active: EventTarget | undefined,
 ): number {
-  // focus が乗った要素はボタンとは限らない（toolbar 自身が来る回がある）ので、型で絞ってから
-  // 引きます。絞れなければ -1 のまま先頭へ倒れ、絞れなかったことと「並びに居ない」ことが
-  // 同じ結果になります。
+  // focus が乗った要素は toolbar 自身などボタン以外のこともあるため、型で絞る。
   return Math.max(0, active instanceof HTMLButtonElement ? buttons.indexOf(active) : -1);
 }
 
@@ -155,8 +153,6 @@ function readLinkHref(editor: Editor): string {
  * `aria-keyshortcuts` は付けていません。値が `Control+B` と `Meta+B` のどちらになるかは動かして
  * いる環境で決まり、その判定は {@link KeyboardShortcutKeys} が既に持っています。ここで二つ目の
  * 判定を持つと、表示と読み上げが食い違いうる状態を自分で作ることになります。
- *
- * @param props - 操作の名前とキー、案内を添える対象のボタン。
  */
 function RichTextEditorHint({
   label,
@@ -185,8 +181,6 @@ function RichTextEditorHint({
 
 /**
  * 適用状態を押下状態として示す toolbar のボタンです。
- *
- * @param props - 表す操作と、操作対象の editor
  */
 function RichTextEditorToggle({
   action,
@@ -219,8 +213,6 @@ function RichTextEditorToggle({
 
 /**
  * 実行できるかどうかだけを示す toolbar のボタンです。
- *
- * @param props - 表す操作と、操作対象の editor
  */
 function RichTextEditorCommand({
   action,
@@ -257,12 +249,16 @@ function RichTextEditorCommand({
 
 /**
  * toolbar・link 入力・編集面をまとめる、editor が用意できてからの本体です。
- *
- * @param props - 編集面の見た目と、操作対象の editor
- * @param props.className - 外枠へ追加する class
- * @param props.editor - 操作対象の editor
  */
-function RichTextEditorFrame({ className, editor }: { className?: string; editor: Editor }) {
+function RichTextEditorFrame({
+  className,
+  editor,
+}: {
+  /** 外枠へ追加する class。 */
+  className?: string;
+  /** 操作対象の editor。 */
+  editor: Editor;
+}) {
   const linkInputId = useId();
   const linkErrorId = useId();
   const [isLinkFormOpen, setIsLinkFormOpen] = useState(false);
@@ -496,7 +492,8 @@ export type RichTextEditorProps = {
   /**
    * 内容が変わるたびに、現在の内容を HTML 文字列として受け取る。
    *
-   * 保存・送信・検証は呼び出し元が行う。表示前の扱いは {@link RichTextEditor} が持つ。
+   * 保存・送信・検証は呼び出し元が行う。表示するときは必ず `SanitizedRichText.from` を通す
+   * （{@link RichTextEditor} を参照）。
    */
   onChange: (html: string) => void;
   /**
@@ -514,7 +511,7 @@ export type RichTextEditorProps = {
    */
   id?: string;
   /**
-   * `true` の間は読み取り専用になり、toolbar からの操作も効かなくなる。
+   * `true` の間は読み取り専用になり、書式の操作が効かなくなる（プレビューの切り替えは効く）。
    *
    * @defaultValue `false`
    */
@@ -527,8 +524,7 @@ export type RichTextEditorProps = {
  * 書式付きの本文を書くための client island。
  *
  * @remarks
- * ProseMirror の編集面を browser 側で組み立てるため hydration が必要で、Server Component からは
- * 直接 render できない。
+ * ProseMirror の編集面を browser 側で組み立てるため hydration が必要である。
  *
  * 扱う値は HTML 文字列だけで、`defaultValue` も `onChange` の引数も文字列である。表示側の
  * `RichTextContent` が受け取る `SanitizedRichText` は受け取らず、返しもしない。編集へ戻すのは
@@ -547,8 +543,6 @@ export type RichTextEditorProps = {
  *
  * リンクは toolbar の「リンク」から入力するほか、URL を入力または貼り付けると自動でリンクになる。
  * `http` / `https` / `mailto` とアプリ内のパスだけを受け付ける。
- *
- * `label` は必ず与える（{@link RichTextEditorProps.label}）。
  *
  * @example
  * ```tsx
@@ -580,7 +574,6 @@ export type RichTextEditorProps = {
  * <RichTextContent className="typeset-docs" content={SanitizedRichText.from(html)} />
  * ```
  *
- * @param props - 編集面の名前・初期値・変更の受け取り方。
  * @see Storybook `Rich Text/RichTextEditor`
  */
 export function RichTextEditor({
@@ -604,8 +597,7 @@ export function RichTextEditor({
       },
     },
     extensions: EDITOR_EXTENSIONS,
-    // これを外すと戻り値が `Editor | null` から `Editor` へ変わり、下の番人が死枝になる。
-    // 初回の描画を遅らせるのは、server の描画と食い違わせないためである。
+    // サーバーとブラウザーの初回描画を揃えるため、editor の生成は mount 後まで待つ。
     immediatelyRender: false,
     onUpdate: ({ editor: updated }) => onChange(updated.getHTML()),
   });

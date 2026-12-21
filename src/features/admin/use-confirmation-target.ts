@@ -50,9 +50,7 @@ export function useConfirmationTarget<T>(
     if (state.status !== "idle" && target !== null && answers(target)) setTarget(null);
   }
 
-  /** 相手を渡して確認を開く。 */
   const confirm = useCallback((next: T) => setTarget(() => next), []);
-  /** 何も送らずに確認を閉じる。 */
   const dismiss = useCallback(() => setTarget(null), []);
 
   return { target, confirm, dismiss };

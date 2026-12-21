@@ -10,8 +10,8 @@
  * 生成物の置き場。`orval.config.ts` の target / schemas と 1 対 1 で対応する。
  *
  * @remarks
- * **手書きを含めてはいけません。** `src/adapters/gen/README.md` と `mocks/` 直下は人が書いた
- * ものなので、消してよいのは契約ごとの部分木だけです。
+ * **手書きの README やモックの実行コードを含めてはいけません。** 退避・削除は契約名ごとの
+ * 生成物の部分木に限ります（`openapi/README.md`）。
  *
  * **末尾の `api` は契約の名前で、`openapi/sources.yaml` の `name` と揃えます。** 同じ綴りが
  * `orval.config.ts` にも入っており、**片方だけ動かしても型検査も lint も通ってしまいます**。
@@ -57,9 +57,10 @@ export type GenApiIo = {
 /**
  * 退避する生成物を選ぶ。
  *
- * @param outputs 生成物の置き場の全数
- * @param backupRoot 退避先の根
- * @param exists その位置に何か在るか
+ * @param outputs - 生成物の置き場の全数
+ * @param backupRoot - 退避先の根
+ * @param exists - その位置に何か在るか
+ * @returns 退避する移動。在る置き場だけを含む
  *
  * @remarks
  * **退避先は生成物の相対位置をそのまま写します。** 置き場どうしは名前が衝突しうる
@@ -79,8 +80,9 @@ export function planStash(
 /**
  * 生成に失敗したときの復旧手順を組み立てる。
  *
- * @param outputs 生成物の置き場の全数
- * @param stashed 実際に退避した移動
+ * @param outputs - 生成物の置き場の全数
+ * @param stashed - 実際に退避した移動
+ * @returns 消す位置と書き戻す移動
  *
  * @remarks
  * **消すのは置き場の全数で、書き戻すのは退避したものだけです。** 生成は途中まで進んでいる
@@ -100,6 +102,7 @@ export function planRestore(
 /**
  * 生成物を退避してから作り直し、失敗したら書き戻す。
  *
+ * @param io - 作業ツリーと子プロセスへの遣り取り
  * @returns 生成できたか。呼び出し側はこれを終了コードへ変える
  *
  * @remarks

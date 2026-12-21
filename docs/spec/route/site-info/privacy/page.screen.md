@@ -6,14 +6,9 @@ A screen that explains where the information you enter is kept.
 
 ## Do not use the usual format
 
-**Where data is stored changes three ways depending on how the site is running.** With stock wording, users
-cannot tell which case applies to them.
+Explain storage by startup mode so users can identify which case applies to them.
 
-| How it is running | Where data is stored |
-| --- | --- |
-| You cloned it yourself and connected it to the Go side | Your own local database. Nothing is sent outside |
-| You cloned it yourself and left it on mocks | **Stored nowhere**. Responses are assembled on the spot by a mock generated from the contract |
-| The public sample site | **A database for the sample**. Encryption, access restriction and retention-period management are not provided |
+The [site information README](../../../../../src/features/site-info/README.md#privacy-copy-for-the-bundled-sample) holds the bundled sample's copy. <!-- sample:line -->
 
 ## Put the warning asking for fake names first
 
@@ -22,7 +17,7 @@ asking users to enter values that do not exist for their name, address, phone nu
 
 ## Everything Else
 
-State that no tracking (analytics, advertising) is done, and that nothing is provided to third parties.
+Describe tracking and third-party disclosure in the terms that apply to the site being documented.
 
 ## Related
 

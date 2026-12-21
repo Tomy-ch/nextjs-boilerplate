@@ -27,6 +27,7 @@ export type Change = {
  * 次に足された 3 つ目の呼び出しだけが忘れる形で戻ってきます。
  *
  * @param range - 比較する範囲。`["origin/main...HEAD"]` や `["origin/main", "HEAD"]`
+ * @returns `git` に渡す引数の並び
  */
 export function numstatArgs(range: readonly string[]): string[] {
   return ["-c", "core.quotePath=false", "diff", "--numstat", "--no-renames", ...range];
@@ -43,6 +44,9 @@ export function numstatArgs(range: readonly string[]): string[] {
  * 分解できず、拾えば壊れた形のまま下流の合計へ混ざるためです。
  *
  * 渡す出力は {@link numstatArgs} で取ったものであること。引用符を解く処理はここに**ありません**。
+ *
+ * @param text - `git diff --numstat` の出力
+ * @returns 変更されたパスと行数
  */
 export function parseNumstat(text: string): Change[] {
   return text

@@ -15,13 +15,11 @@ export type ClaimCouponFormResult =
  * 受け取りの内容を、契約が受け付ける形へ解く。
  *
  * @remarks
- * **コードは書き換えずに渡します。** 前後の空白と大文字・小文字の違いは契約側が無視します。
- * 空白だけの入力を空として止めるのは、送っても必ず弾かれるものを往復させないためです。
- *
- * 長さと形式は確かめません。契約が宣言しておらず、受け取れない理由は区別されずに返るためです。
+ * コードは書き換えずに渡す。空白だけの入力は空として止め、長さと形式は確かめない（仕様 Submission）。
  *
  * @param formData - 受け取り欄から届いたフォームの内容。
- * @returns 解いた結果。成功ならコードと冪等キー、失敗ならコードの項目エラー（解けない送信は `null`）。
+ * @returns 解いた結果。成功ならコードと冪等キー。失敗なら、読めない送信は `reason: "unreadable"`、
+ * コード欄の誤りは `reason: "field"` と `codeError`。
  */
 export function parseClaimCouponForm(formData: FormData): ClaimCouponFormResult {
   const code = z.string().safeParse(formData.get(CLAIM_CODE_FIELD));

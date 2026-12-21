@@ -8,9 +8,8 @@ import type { SampleRestoration } from "./sample-manifest.js";
  * 宣言されたパスがリポジトリの内側を指していることを確かめる。
  *
  * @remarks
- * manifest の書き間違いは**消してはいけないものを消す**方向に効きます。`..` を含む相対パス、
- * 絶対パス、リポジトリルート自身のいずれも、解決するとルートの外か全体を指します。削除は
- * 取り消せないため、実行前にここで落とします。
+ * 削除の前に、絶対パスと空文字列を拒否します。`..` を含む相対パスは、解決先がルートの
+ * 内側なら使用できます。解決先がルート自身かその外側なら拒否します。
  *
  * @param relativePath - manifest が宣言したリポジトリルート相対のパス
  * @param rootDir - リポジトリルートの絶対パス
@@ -45,6 +44,7 @@ export function assertWithinRoot(relativePath: string, rootDir: string): void {
  * @param relativePath - リポジトリルート相対のパス（`/` 区切り）
  * @param excludedPrefixes - 外す相対パス接頭辞
  * @param literalFiles - マーカーをデータ・散文として持つファイル
+ * @returns 走査の対象なら true
  */
 export function isScanTarget(
   relativePath: string,
@@ -66,6 +66,7 @@ export function isScanTarget(
  *
  * @param relativePath - リポジトリルート相対のパス
  * @param binaryExtensions - マーカーを持てない拡張子（小文字・ドット始まり）
+ * @returns マーカーを書ける形式なら true
  */
 export function canHoldMarker(relativePath: string, binaryExtensions: readonly string[]): boolean {
   const lowered = relativePath.toLowerCase();
@@ -79,7 +80,13 @@ export type SampleStep =
   | { kind: "restore"; from: string; to: string }
   | { kind: "delete"; relativePath: string };
 
-/** パスが削除対象そのものか、その配下にあるか。 */
+/**
+ * パスが削除対象そのものか、その配下にあるか。
+ *
+ * @param relativePath - 判定するリポジトリルート相対のパス
+ * @param samplePaths - まるごと消すパス
+ * @returns いずれかの削除対象に含まれるなら true
+ */
 function isCoveredBy(relativePath: string, samplePaths: readonly string[]): boolean {
   return samplePaths.some(
     (target) => relativePath === target || relativePath.startsWith(`${target}${path.posix.sep}`),
@@ -102,6 +109,7 @@ function isCoveredBy(relativePath: string, samplePaths: readonly string[]): bool
  * @param samplePaths - まるごと消すパス
  * @param restorations - 破棄後に置き直すファイル
  * @param rootDir - リポジトリルートの絶対パス
+ * @returns マーカー除去・置き直し・削除の順に並べた手順
  * @throws 宣言がリポジトリの外を指す場合。
  */
 export function buildSteps(
@@ -139,6 +147,7 @@ export function buildSteps(
  *
  * @param restorations - 破棄後に置き直すファイル
  * @param samplePaths - まるごと消すパス
+ * @returns 成立しない宣言ごとの報告文
  */
 export function findMisplacedRestorations(
   restorations: readonly SampleRestoration[],
@@ -165,6 +174,7 @@ export function findMisplacedRestorations(
  *
  * @param restorations - 破棄後に置き直すファイル
  * @param pathExists - リポジトリルート相対のパスに実体があるか
+ * @returns 既に使われている置き直し先ごとの報告文
  */
 export function findOccupiedRestorations(
   restorations: readonly SampleRestoration[],
@@ -183,6 +193,7 @@ export function findOccupiedRestorations(
  * いない」対象になります。宣言としての重複であり、消し漏れの見落としを招くので報告します。
  *
  * @param samplePaths - まるごと消すパス
+ * @returns 他の対象に含まれる宣言ごとの報告文
  */
 export function findRedundantPaths(samplePaths: readonly string[]): string[] {
   return samplePaths

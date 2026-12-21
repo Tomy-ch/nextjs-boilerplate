@@ -17,10 +17,8 @@ export type CartSummaryDockProps = {
  * 集計を画面の下から出す器。
  *
  * @remarks
- * **脇に領域を置けない幅だけで使います**（`lg` 未満。`docs/rules.md#layout`の
- * 「脇に常設する領域は `lg` 以上でだけ出す」と「常に届く操作は `lg` 未満で画面下端に固定する」）。
- * 広い幅では本文の脇に貼り付くため、この器は要りません。出し分けを CSS で行うのは、hydration を
- * 待つと画面の下に器が現れて内容が動くためです。
+ * **脇に領域を置けない幅だけで使います**（`lg` 未満。`docs/rules.md#layout`）。出し分けは CSS で
+ * 行います（[spec](../../../../../docs/spec/route/shop/cart/page.screen.md#responsive-layout)）。
  *
  * **つまみと中身は一緒に動きます。** 動かすのを中身だけにすると、隠れているあいだつまみが中身の
  * 高さぶん浮いて、画面の途中に取り残されます。隠れた状態で画面の下端に残るのがつまみの高さぶんだけに
@@ -43,12 +41,7 @@ export function CartSummaryDock({ children }: CartSummaryDockProps) {
       )}
     >
       <CartDockHandle onToggle={toggle} shown={shown} />
-      <div
-        className="w-full border-t bg-background p-4"
-        // 隠れているあいだは送りの対象から外す。画面の外に出ているだけの操作へ focus が入ると、
-        // 見えない場所で入力を受けることになる。
-        inert={!shown}
-      >
+      <div className="w-full border-t bg-background p-4" inert={!shown}>
         {children}
       </div>
     </div>

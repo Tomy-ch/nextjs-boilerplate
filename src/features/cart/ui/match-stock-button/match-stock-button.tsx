@@ -21,8 +21,6 @@ export type CartMatchStockButtonProps = {
 
 /**
  * 送信部。`useFormStatus` は form の子でしか状態を読めないため切り出している。
- *
- * @param props - 表示に要る、いま買える数と対象の名前。
  */
 function MatchSubmit({ availableQuantity, label }: { availableQuantity: number; label: string }) {
   const { pending } = useFormStatus();
@@ -46,14 +44,8 @@ function MatchSubmit({ availableQuantity, label }: { availableQuantity: number; 
  * 数量を、いま買える数まで下げる操作。
  *
  * @remarks
- * **在庫が足りない明細にだけ出します。** 足りているうちは押しても結果が変わらず、在庫が 1 つも
- * 無い明細では合わせる先がありません（そちらで取れる行動は取り除くことです）。
- *
- * 数量を 1 つずつ減らす操作と別に置くのは、**利用者が知りたいのが「いくつなら買えるか」だから**
- * です。事情として届いた数がそのまま操作の値になるので、何回押すかを数えずに済みます。
- *
- * 送る数量はボタン自身が持ちます。設定（絶対値）を送る契約なので、押した時点の在庫がそのまま
- * 送る値になります。
+ * 送る数量はボタン自身が持ちます（設定の契約）。出す条件と理由は
+ * [spec](../../../../../docs/spec/route/shop/cart/page.screen.md#how-conditions-are-shown)。
  *
  * @see Storybook `Features/Cart/MatchStockButton`
  */

@@ -95,7 +95,7 @@ describe("useProductForm", () => {
     expect(result.current.dismissed).toBe(false);
   });
 
-  it("入力を直したら直前の結果を下げる", () => {
+  it("結果を閉じる操作で非表示の状態になる", () => {
     const { result } = renderForm();
 
     act(() => result.current.dismiss());

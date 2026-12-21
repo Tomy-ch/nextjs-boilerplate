@@ -9,15 +9,14 @@ import { cn } from "@/components/cn";
  * trigger の近傍に補足内容や補助操作を開く、client island の popover root。
  *
  * @remarks
- * 位置計算・外側クリック・Escape・focus 管理を browser 側で行うため hydration が必要で、
- * Server Component からは直接 render できない。内容自体に client runtime が要らない場合は、
- * Server Component で組み立てた要素を `children` として渡す。
+ * 位置計算・外側クリック・Escape・focus 管理を browser 側で行うため hydration が必要である。
+ * 内容自体に client runtime が要らない場合は、Server Component で組み立てた要素を `children` として
+ * 渡す。
  *
  * 補足情報が操作や判断に不可欠な場合は popover だけに置かない。開かなければ到達できない
  * ため、常時表示または明示的な導線を feature 側にも用意する。
  *
- * @param props - Radix `Popover.Root` の props。`open` / `defaultOpen` / `onOpenChange` で
- *   開閉を制御でき、省略時は trigger の操作だけで開閉する。
+ * `open` / `defaultOpen` / `onOpenChange` で開閉を制御でき、省略時は trigger の操作だけで開閉する。
  *
  * @see Storybook `Overlay/Popover`
  */
@@ -30,15 +29,13 @@ function Popover({ ...props }: ComponentProps<typeof PopoverPrimitive.Root>) {
  *
  * @remarks
  * 既定では `button` を render する。`Button` や link を trigger にする場合は `asChild` を
- * 指定して単一の子要素へ合成する。開閉状態は `aria-expanded` として自動的に反映され、開いている
- * 間だけ `aria-haspopup="dialog"` と `aria-controls` で内容と関連付けられる。
+ * 指定して単一の子要素へ合成する。開閉状態は `aria-expanded` として自動的に反映される。
+ * `aria-haspopup="dialog"` は常に付き、開いている間だけ `aria-controls` で内容と関連付けられる。
  *
  * この組み合わせは axe の `aria-valid-attr-value` を「要手動確認」に倒す。axe は
  * `aria-haspopup` があると参照先 ID の実在を確認せず一律で要確認にするため、Storybook の a11y
  * panel には incomplete として並ぶ。violation ではなく、実際に ID が内容を指すことは test で
  * 確認済みなので、この項目を理由に属性を外さない。
- *
- * @param props - Radix `Popover.Trigger` の props。
  *
  * @see Storybook `Overlay/Popover`
  */
@@ -55,14 +52,13 @@ function PopoverTrigger({ ...props }: ComponentProps<typeof PopoverPrimitive.Tri
  * 用途が判別できず、a11y 自動検査にも違反する。`PopoverDescription` を添える場合は、その
  * `id` を `aria-describedby` から参照して名前と説明を関連付ける。
  *
- * 背景は `bg-background`、境界は `border-border` を使う。ページ内容の上へ重ねるため、
- * 面が透明だと背後の文字と重なって可読性と contrast が失われる。
+ * 面は不透明に保つ。ページ内容の上へ重ねるため、透明だと背後の文字と重なって可読性と contrast を
+ * 失う。
  *
  * 表示位置は `side` / `align` / `sideOffset` で調整する。viewport に収まらない場合は Radix が
  * 自動で反転・調整するため、feature 側で座標を計算しない。
  *
- * @param props - Radix `Popover.Content` の props。`className` は既定の見た目へ追加・上書き
- *   できる。
+ * `className` は既定の見た目へ追加・上書きできる。
  *
  * @see Storybook `Overlay/Popover`
  */
@@ -95,8 +91,6 @@ function PopoverContent({
  * trigger 自体を基準にする通常の用途では指定しない。入力欄の右端の icon button で開き、
  * 入力欄全体に幅を合わせる場合のように、開く操作と位置基準が異なるときだけ使う。
  *
- * @param props - Radix `Popover.Anchor` の props。
- *
  * @see Storybook `Overlay/Popover`
  */
 function PopoverAnchor({ ...props }: ComponentProps<typeof PopoverPrimitive.Anchor>) {
@@ -105,8 +99,6 @@ function PopoverAnchor({ ...props }: ComponentProps<typeof PopoverPrimitive.Anch
 
 /**
  * popover の見出しと説明をまとめる領域。
- *
- * @param props - native `div` 属性。
  *
  * @see Storybook `Overlay/Popover`
  */
@@ -128,8 +120,6 @@ function PopoverHeader({ className, ...props }: ComponentProps<"div">) {
  * 与え、`PopoverContent` の `aria-labelledby` から参照する。文書構造上の見出しが必要な場合は
  * 呼び出し元で heading 要素を子として渡す。
  *
- * @param props - native `div` 属性。
- *
  * @see Storybook `Overlay/Popover`
  */
 function PopoverTitle({ className, ...props }: ComponentProps<"div">) {
@@ -142,8 +132,6 @@ function PopoverTitle({ className, ...props }: ComponentProps<"div">) {
  * @remarks
  * `PopoverContent` の説明として使う場合は `id` を与え、`PopoverContent` の
  * `aria-describedby` から参照する。
- *
- * @param props - native `p` 属性。
  *
  * @see Storybook `Overlay/Popover`
  */

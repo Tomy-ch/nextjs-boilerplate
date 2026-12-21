@@ -2,12 +2,11 @@ import { expect, test } from "../lib/test";
 import { loadBands, loadBreakpoints, VIEWPORT_HEIGHT } from "../lib/viewports";
 
 /**
- * 帯ごとの出し分け（`docs/rules.md#layout` の
- * "An area permanently placed beside the body (sidebar, rail) appears only at `lg` and above"）。
+ * 帯ごとの出し分け（`docs/rules.md#layout`）。
  *
  * @remarks
- * 規約が決めているのは「本文の脇に常設する領域は `lg` 以上でだけ出す」ことです。幅は design token
- * が持ち、帯は [viewports](../lib/viewports.ts) がそこから組み立てます。ここに数値はありません。
+ * 幅は design token が持ち、帯は [viewports](../lib/viewports.ts) がそこから組み立てます。ここに
+ * 数値はありません。
  *
  * 見た目の比較（`../visual/`）と別に持つ理由は [README](../README.md#per-band-variation)。
  */

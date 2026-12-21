@@ -22,7 +22,7 @@ export type IssuedResultProps = {
  * 発行が成立したことの報せ。確認が閉じても残る場所に出す。
  *
  * @remarks
- * 契約に発行を読み戻す口が無いため、報せは読み込み直すと消えます。そのことも本文で述べます。
+ * 報せは画面を読み込み直すと消え、そのことを本文で述べます。
  *
  * @param props - {@link IssuedResultProps} を参照。
  * @see Storybook `Features/Admin/Users/CouponNew/IssuedResult`

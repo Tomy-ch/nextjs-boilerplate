@@ -26,13 +26,13 @@ Used to have the user review files chosen with `FileUpload` before sending. Choo
 
 ## Responsibility Boundaries
 
-**It does not hold the list itself.** `items` is the caller's state, and reflecting the results of cancelling or retrying is also the caller's. It does not own the submission path, storage, or business meaning (this is why it can be used without waiting for ADR 0041's path decision).
+**It does not hold the list itself.** `items` is the caller's state, and reflecting the results of cancelling or retrying is also the caller's. The caller also owns the submission path, storage and business meaning.
 
 When a `File` is passed as `preview`, **this component takes on creating and revoking the display URL**. Without revocation, unreleased references pile up every time the selection is redone, so the owner is fixed in one place. This is also why it is a client island. When the file has already been sent and its URL is known, pass a string; it then neither creates nor revokes anything.
 
 Only rows given a `preview` have a thumbnail. **It does not decide an icon from the file type.** The mapping between type and icon varies by use, so if needed the caller passes an image as `preview`, or drops down to `Attachment` and chooses `AttachmentMedia`'s `variant`.
 
-Images are rendered with a plain `img`, not `next/image`. For an object URL neither the dimensions nor the origin are known in advance, so `next/image` optimization cannot work.
+Images are rendered with a plain `img`, not `next/image`. This allows previews to display browser-local object URLs directly, without sending the file to the image optimizer.
 
 **The order belongs to the caller.** When a reorder action is passed, it returns the target id. The caller that owns `items` does the actual swapping; this component goes only as far as making the button that moves an end item further unpressable. Where the order itself has no meaning, do not pass it, and no button appears.
 
@@ -40,7 +40,7 @@ Buttons for actions not passed are not rendered. While `pending`, every action i
 
 The accessible name of each action includes the target file name. Buttons of the same shape are repeated for every item, so the name alone must tell which item the action is for.
 
-While `state` is `uploading` / `processing`, **the retry button is replaced with a spinner**. Progress is visible where the user pressed, and the same action cannot be pressed twice.
+The retry button appears only on items whose `state` is `error`. While `state` is `uploading` / `processing`, **no retry button is shown and a spinner appears instead**. Progress is visible where the user pressed, and the same action cannot be pressed twice.
 
 **The spinner appears because of `state`, not because the button was pressed.** Only the caller knows when the resend finishes, and if it started from the press this component could never finish. On receiving a retry, the caller sets `state` to `uploading`, and when the result is in, moves it to `done` or `error`.
 

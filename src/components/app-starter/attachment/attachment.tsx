@@ -89,8 +89,6 @@ export type AttachmentProps = ComponentProps<"div"> & {
  * </Attachment>
  * ```
  *
- * @param props - native `div` 属性と、表示用の props。
- *
  * @see Storybook `Display/Attachment`
  */
 export function Attachment({
@@ -145,8 +143,6 @@ export type AttachmentMediaProps = ComponentProps<"div"> & {
  * `icon` はアイコンを、`image` は縮小表示を置く。いずれも装飾であり、何のファイルかは
  * `AttachmentTitle` のテキストが伝える。画像を置く場合も同じ理由で `alt` は空にできる。
  *
- * @param props - native `div` 属性と、表示用の props。
- *
  * @see Storybook `Display/Attachment`
  */
 export function AttachmentMedia({
@@ -166,8 +162,6 @@ export function AttachmentMedia({
 
 /**
  * 名前と補足を縦に並べる領域。
- *
- * @param props - native `div` 属性。
  *
  * @see Storybook `Display/Attachment`
  */
@@ -191,8 +185,6 @@ export function AttachmentContent({ className, ...props }: ComponentProps<"div">
  * 枠に収まらない場合は末尾を省略する。省略された名前だけでは判別できないため、全体を示す
  * 必要がある場合は呼び出し元が `title` 属性などを添える。
  *
- * @param props - native `span` 属性。
- *
  * @see Storybook `Display/Attachment`
  */
 export function AttachmentTitle({ className, ...props }: ComponentProps<"span">) {
@@ -210,8 +202,6 @@ export function AttachmentTitle({ className, ...props }: ComponentProps<"span">)
  *
  * @remarks
  * 進行中や失敗であることはここのテキストで示す（{@link Attachment} の `state` は見た目にしか出ない）。
- *
- * @param props - native `span` 属性。
  *
  * @see Storybook `Display/Attachment`
  */
@@ -235,8 +225,6 @@ export function AttachmentDescription({ className, ...props }: ComponentProps<"s
  * @remarks
  * `vertical` では枠の右上へ重ねて置く。
  *
- * @param props - native `div` 属性。
- *
  * @see Storybook `Display/Attachment`
  */
 export function AttachmentActions({ className, ...props }: ComponentProps<"div">) {
@@ -258,8 +246,6 @@ export function AttachmentActions({ className, ...props }: ComponentProps<"div">
  * @remarks
  * アイコンだけを置く場合が多いため、**アクセシブルな名前は呼び出し元が必ず与える**。名前だけで
  * どの添付に対する操作かが判るよう、添付の名前も名前に含める。
- *
- * @param props - {@link Button} の props。
  *
  * @see Storybook `Display/Attachment`
  */
@@ -299,8 +285,6 @@ export type AttachmentTriggerProps = ComponentProps<"button"> & {
  * それぞれ押せる。
  *
  * **アクセシブルな名前は呼び出し元が必ず与える**。面だけでは何をする操作か判らない。
- *
- * @param props - native `button` 属性と、表示用の props。
  *
  * @see Storybook `Display/Attachment`
  */
@@ -343,8 +327,6 @@ export type AttachmentGroupProps = ComponentProps<"section"> & {
  *
  * focus できる領域には名前が要り、名前は role を伴わないと公開されないため `role="group"` を
  * 当てる。landmark にはしない。添付のまとまりは画面の骨格ではない。
- *
- * @param props - native `section` 属性と `label`。
  *
  * @see Storybook `Display/Attachment`
  */

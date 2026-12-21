@@ -43,7 +43,7 @@ describe("Message", () => {
     expect(screen.getByTestId("message")).toHaveAttribute("data-align", MESSAGE_ALIGN.END);
   });
 
-  it("送信者と本文を、向きに依存しない読み上げ順のテキストとして残す", () => {
+  it("end 向きでも送信者、本文の順にテキストを残す", () => {
     render(
       <Message align={MESSAGE_ALIGN.END} data-testid="message">
         <MessageAvatar>自</MessageAvatar>
@@ -76,7 +76,7 @@ describe("Message", () => {
     expect(screen.getByTestId("footer")).toHaveAttribute("data-slot", "message-footer");
   });
 
-  it("avatar と各領域は role を持たず、支援技術には内容だけを渡す", () => {
+  it("avatar と各領域に明示的な role を追加しない", () => {
     const { container } = render(
       <Message>
         <MessageAvatar>佐</MessageAvatar>

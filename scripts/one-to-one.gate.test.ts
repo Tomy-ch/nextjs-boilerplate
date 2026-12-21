@@ -20,7 +20,6 @@ import { EXCLUDED_FROM_CHECKS, SUBJECTLESS_TESTS } from "./lib/untested-modules"
  *
  * @remarks
  * 検査の中身は `lib/one-to-one.ts` が持ち、ここはツリーの走査と型解決だけを担う。
- * ゲートを `scripts/` へ置くのは、これがアプリの振る舞いではなく開発機構の検査だから。
  *
  * 走査は production ファイルとテストファイルの**両側**から行う。ソース側から歩くだけだと、
  * 対応するソースを持たないテストファイルに入口が無く、そこに置かれたものは一度も検査に

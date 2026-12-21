@@ -39,7 +39,7 @@
 
 `KeyboardShortcutList` と `KeyboardShortcut` は hydration を必要としない Server Component です。表記の出し分けにだけ閲覧環境の情報が要るため、`KeyboardShortcutKeys` を client island として分けています。
 
-**hydration までは Apple 以外の表記でレンダリングします。** Apple 環境では hydration 後に `Ctrl` から `⌘` へ切り替わります。閲覧環境は server では判らないため、どちらかを最初に出すしかありません。読めない中立表記（`Mod` など）を出すより、多数派の表記でレンダリングしてから切り替えるほうが誤読が少ないと判断しています。表記を固定したい場合は `platform` を渡します。
+**`platform` を省略すると、hydration までは Apple 以外の表記でレンダリングします。** Apple 環境では hydration 後に `Ctrl` から `⌘` へ切り替わります。閲覧環境は server では判らないため、どちらかを最初に出すしかありません。読めない中立表記（`Mod` など）を出すより、多数派の表記でレンダリングしてから切り替えるほうが誤読が少ないと判断しています。表記を固定したい場合は `platform` を渡します。
 
 大文字・小文字の見せ方は持ちません。`K` を小文字で渡せば小文字のまま出ます。
 

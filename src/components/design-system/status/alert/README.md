@@ -14,7 +14,7 @@ Communicates a caution, a failure, or the next action the user should take, with
 
 ## Use Cases
 
-Use it for information that must be conveyed immediately within the screen: why something could not be saved, a request to check the input, a supplement to a processing result.
+Use it for important notices that appear as the user works, such as a failure that needs immediate attention. Screen readers generally announce a dynamically displayed alert. Put information present on initial load in the page’s reading order so it is available without a live announcement. [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/patterns/alert/).
 
 ## Responsibility Boundaries
 

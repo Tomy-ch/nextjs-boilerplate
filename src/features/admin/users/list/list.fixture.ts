@@ -1,7 +1,7 @@
 import { toUserId } from "@/model/user/user";
 import type { AdminUserRow } from "./row";
 
-/** 契約が許す姓名の最大長（`src/adapters/gen/api/endpoints.zod.ts`）。 */
+/** 契約が許す名字・名前それぞれの最大長（`openapi/api.gen.yaml`）。 */
 const MAX_NAME_LENGTH = 100;
 
 /**

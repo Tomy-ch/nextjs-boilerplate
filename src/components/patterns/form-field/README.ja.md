@@ -38,9 +38,9 @@
 切り替えまでです。
 
 **呼び出し元に組ませません。** 組ませると、外枠だけを使って属性を通さない画面が書けてしまいます。
-誤りが無いときも `aria-invalid` を落とさず `false` で置くのは、属性ごと
-消すと支援技術にとって「一度も検証していない」と区別が付かないためです。何を与えるかは
-`fieldControlAttributes()` が 1 か所で決めます。
+`fieldControlAttributes()` は、誤りの文言があるときに `aria-invalid` を `true` にし、それ以外は
+`false` にします。[WAI-ARIA の仕様](https://www.w3.org/TR/wai-aria-1.2/#aria-invalid)でも、属性を
+省いた場合の既定値は `false` です。
 
 **誤りと補足の `id` も生成しません**——`controlId` から導きます。接尾の綴りは
 [`design-system/form/field`](../../design-system/form/field/field.definition.ts) が持ちます

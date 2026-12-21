@@ -28,7 +28,7 @@ Accepted
 | `catalog.md` | コンポーネントのインベントリ。レイヤー・見出し・用途・そのコンポーネントが**持たないもの**・story 名 | 最初に渡す 1 枚。デザインシステム全体を 1 ファイルで読める |
 | `tokens.css` | 生成済みの semantic token | 色・余白・書体。自前の変数体系を持つツールはこちらを読む |
 
-registry の形式を採るのは、コンポーネントを取り込むときに使っている形式をそのまま逆向きに出すためである([0027](0027-ui-component-policy.ja.md))。インベントリの用途と責務境界は各コンポーネントの README から、story 名は Storybook の index から引く。README がコンポーネントの説明の正であり([0027](0027-ui-component-policy.ja.md))、Storybook がコンポーネントの唯一の在庫リストである([0029](0029-ui-catalog-storybook.ja.md))ため、インベントリのために別の説明を書かない。token は [0026](0026-styling-system.ja.md) の生成物をそのまま載せる。
+registry の形式を採るのは、コンポーネントを取り込むときに使っている形式をそのまま逆向きに出すためである([0027](0027-ui-component-policy.ja.md))。書き出すコンポーネントは shadcn のマニフェストから選ぶ。用途と責務境界は各コンポーネントの README から([0027](0027-ui-component-policy.ja.md))、story 名は Storybook の index から引く([0029](0029-ui-catalog-storybook.ja.md))。token は [0026](0026-styling-system.ja.md) の生成物をそのまま載せる。
 
 **送り先ごとに違う部分は、すべてエージェントの skill が持つ**([0073](0073-claude-skills-operations.ja.md))。ファイルを読む assistant には bundle をそのまま渡し、editor の中でしか design content を作れないツールには、そのツールを操作できるエージェントへ bundle を正として渡す —— どちらの経路を採るかも、その手順も、skill の側にある。skill は repo の恒久部分に触れずに差し替えられる位置にあり、vendor の形をしたものはそこへ閉じ込める。
 
@@ -69,6 +69,6 @@ bundle に**レンダリングした HTML も screenshot も入らない**。sto
 - [0005-standards-and-non-lockin.md](0005-standards-and-non-lockin.ja.md) — 依存の向き(repo → ツールの一方向)と、ツール固有の手順を恒久文書へ書かない原則。本 ADR はその決定本体
 - [0025-styling-strategy.md](0025-styling-strategy.ja.md) / [0026-styling-system.md](0026-styling-system.ja.md) — token の器と体系。`tokens.css` の出所と、同期方式をここでは定めない位置づけ
 - [0027-ui-component-policy.md](0027-ui-component-policy.ja.md) — shadcn registry の形式と、コンポーネントのレイヤー・置き場・説明の正が README にあること
-- [0029-ui-catalog-storybook.md](0029-ui-catalog-storybook.ja.md) — Storybook がコンポーネントの唯一の在庫リストであること(インベントリの story 名の出所)
+- [0029-ui-catalog-storybook.md](0029-ui-catalog-storybook.ja.md) — インベントリの story 名の出所
 - [0073-claude-skills-operations.md](0073-claude-skills-operations.ja.md) — 送り先ごとの配送手順を持つ skill の置き場
 - [0075-browser-observation-tooling.md](0075-browser-observation-tooling.ja.md) — bundle が運べない「見る」手段

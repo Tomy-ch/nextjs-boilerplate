@@ -70,6 +70,12 @@ const ELEMENT_DECLARATION_SOURCE = "architecture.ts";
 /** frontmatter で層を宣言するキー。 */
 const DECLARATION_KEY = "test-requirement";
 
+/**
+ * テストの層の綴りか。
+ *
+ * @param value - 調べる値
+ * @returns 層の綴りなら true
+ */
 function isTestLayer(value: unknown): value is TestLayer {
   return TEST_LAYERS.some((layer) => layer === value);
 }
@@ -81,6 +87,8 @@ function isTestLayer(value: unknown): value is TestLayer {
  * 1 つのディレクトリが複数の層を抱えるときは並びで宣言する。負う責務が割れているのに 1 つしか
  * 書けないと、書かなかった側の観点を誰も負わなくなる。
  *
+ * @param source - README の本文
+ * @param origin - 報告に出す README のパス
  * @returns 宣言が無ければ null。宣言があっても層として読めなければ空の並び
  */
 function parseTestRequirement(source: string, origin: string): readonly TestLayer[] | null {

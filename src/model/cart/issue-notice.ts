@@ -51,14 +51,14 @@ export function cartIssueNotice(
 }
 
 /**
- * その明細が今買えるか。
+ * その明細が小計の対象か。
  *
  * @remarks
- * 事情が 1 つも立っていないことと同じです。小計の合算対象もこの条件であり、判定はバックエンドが
- * 済ませています。
+ * バックエンドの小計には、再評価で事情が付かなかった明細だけが含まれます。
+ * 値動きだけの明細も小計の対象外ですが、購入を妨げる事情の判定は {@link hasBlockingIssue} が行います。
  *
  * @param line - 判定対象の明細
- * @returns 買えるか
+ * @returns 再評価で事情が付かなかったか
  */
 export function isPurchasable(line: CartLine): boolean {
   return line.issues.length === 0;

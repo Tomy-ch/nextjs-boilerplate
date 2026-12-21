@@ -59,7 +59,12 @@ export type RetakeOutcomeInput = {
   readonly reportedScreens: string;
 };
 
-/** カンマ区切りを、空を落として配列に読む。 */
+/**
+ * カンマ区切りを、空を落として配列に読む。
+ *
+ * @param value - カンマ区切りの値
+ * @returns 空でない要素の並び
+ */
 function toList(value: string): string[] {
   return value.split(",").filter((item) => item !== "");
 }
@@ -131,6 +136,9 @@ function composeImageTable(input: RetakeOutcomeInput): string[] {
  * @remarks
  * story と画面で入口が違うので、動いた側のぶんだけ並べます。空の一覧を渡されたコマンドは
  * `make *-review` が断るため、片方だけが動いた撮り直しで空のコマンドを出しません。
+ *
+ * @param input - 撮り直しの結果と、手元で開く節に差し込む値
+ * @returns markdown の行の並び
  */
 function composeReviewSection(input: RetakeOutcomeInput): string[] {
   const commands = [

@@ -31,8 +31,6 @@ The Radix version uses the older `padding-bottom` ratio lock, and the following 
 1. **It ignores the constraint inside a parent with a fixed height.** Putting 16:9 into a parent 120px tall makes the child 225px, breaking through the parent. CSS `aspect-ratio` computes the width back when the height is fixed, so this breakdown does not happen
 2. **It requires `"use client"`.** That brings hydration into a display that CSS can complete on its own, against the SSR-first selection policy
 
-There is no condition under which the upstream version is better.
-
 `ratio` in the public API matches upstream, so users coming from shadcn/ui can use it as is.
 
 ## Storybook and Tests

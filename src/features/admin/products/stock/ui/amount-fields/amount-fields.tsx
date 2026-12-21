@@ -37,12 +37,11 @@ export type StockAmountFieldsProps = {
  * この値を知らずに済みます。向きと量を 1 つの部品にまとめてあるのは、見込みがその両方から
  * 決まるためです。
  *
- * **native の radio で組みます。**選択肢は 2 つで固定され、独自の keyboard 操作も client state も
- * 要りません。符号を人に書かせず向きで受ける理由は
+ * **native の radio で組みます。**選択肢は 2 つで固定され、独自の keyboard 操作は要りません。
+ * 符号を人に書かせず向きで受ける理由は
  * [`STOCK_DIRECTION`](../../stock-direction.ts)。
  *
- * 量として読めるかは [`toStockQuantity`](../../stock-quantity.ts) が決めます。送信を読む側と同じ
- * 規則なので、見込みが出ているのに弾かれる、が起きません。
+ * 量として読めるかは [`toStockQuantity`](../../stock-quantity.ts) が決めます。
  *
  * @param props - 起点の在庫数と、量欄に出す誤りの文言。
  *
@@ -59,7 +58,6 @@ export function StockAmountFields({ current, message }: StockAmountFieldsProps) 
    * @param event - radio の change event。
    */
   const changeDirection = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    // DOM から返るのは素の文字列。選択肢は 2 つしかないので、差し引きかどうかだけを見る。
     setDirection(
       event.target.value === STOCK_DIRECTION.DEDUCT
         ? STOCK_DIRECTION.DEDUCT

@@ -18,7 +18,6 @@ import { AlertTriangleIcon, CircleXIcon } from "@/components/icon";
  * {@link ApiErrorAlert} と {@link ApiErrorDialog} が表示できる形へ正規化した API 失敗。
  *
  * @remarks
- * status code の分類、raw response からの変換、再試行の可否判定は `errors/` と feature が行う。
  * この型は表示に必要な値だけを運び、利用者へ見せられない情報は含めない。
  */
 export type ApiError = {
@@ -50,11 +49,7 @@ function getTitle(kind: ApiError["kind"]) {
   return "処理に失敗しました";
 }
 
-/**
- * 失敗の発生場所に対応するアイコン。
- *
- * @param props - 表示用 props。
- */
+/** 失敗の発生場所に対応するアイコン。 */
 function ErrorIcon({ kind }: { kind: ApiError["kind"] }) {
   return kind === "client" || kind === "stale" ? (
     <AlertTriangleIcon aria-hidden="true" />
@@ -83,7 +78,9 @@ function retryLabel(kind: ApiError["kind"], pending: boolean): string {
 /**
  * client-side API failure を文脈内へ表示する Alert。
  *
- * @param props - 表示する失敗と、再試行の導線。
+ * @remarks
+ * 再試行といったブラウザ側の操作を扱う Client Component。Server Component からは `error` を
+ * シリアライズ可能な値として渡し、`onRetry` は client 側の shell で接続する。
  *
  * @see Storybook `Feedback/ApiErrorFeedback`
  */
@@ -130,7 +127,9 @@ export function ApiErrorAlert({
 /**
  * 操作継続を止める client-side API failure dialog。
  *
- * @param props - 表示する失敗と、dialog の開閉および再試行の導線。
+ * @remarks
+ * 開閉・再試行といったブラウザ側の操作を扱う Client Component。Server Component からは `error` を
+ * シリアライズ可能な値として渡し、`onRetry` と `onOpenChange` は client 側の shell で接続する。
  *
  * @see Storybook `Feedback/ApiErrorFeedback`
  */

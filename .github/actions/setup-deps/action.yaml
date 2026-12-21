@@ -1,11 +1,8 @@
 name: Setup dependencies
 description: Resolve the pnpm store, restore its cache, and install exactly what the lockfile pins.
 
-# Every job that runs anything written in this repository needs the same three steps in the same
-# order, and they were written out at each of them. Three copies of one step is where a change
-# lands in two places and not the third — the store path and the cache key have to agree, and a
-# job that resolved the path but restored a differently-keyed cache installs from the registry
-# while reporting a hit.
+# Resolve the store before restoring its cache, then install against the lockfile. Keeping
+# the path and cache key in this action gives callers the same cache behavior.
 #
 # `setup-mise` stays separate: it supplies the toolchain and its callers ask for different tools.
 # This action assumes `pnpm` is already on `PATH`, so it runs after that one.

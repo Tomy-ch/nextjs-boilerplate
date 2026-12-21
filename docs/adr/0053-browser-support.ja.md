@@ -18,7 +18,7 @@ Accepted
 
 ### 1. 基準 = Next.js のデフォルト browserslist を追認
 
-- サポート対象は **Next.js がデフォルトで用いる browserslist を追認**する(モダンブラウザー。Next.js 16 のトランスパイル / polyfill デフォルトに従う)。本リポジトリで独自の広い後方互換ターゲットを持たない
+- サポート対象は **Next.js がデフォルトで用いる browserslist を追認**する（使用する Next.js バージョンのトランスパイルと polyfill のデフォルトに従う）。本リポジトリで独自の広い後方互換ターゲットを持たない
 - 要件に応じて `browserslist`(または Next.js 設定)を上書きするのは妨げない
 
 ### 2. polyfill 方針

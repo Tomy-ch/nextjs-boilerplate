@@ -78,8 +78,7 @@ export async function GET(request: Request): Promise<Response> {
     await storeSession(record);
     await takeOverGuestState(); // sample:line
 
-    // 復帰先は認可要求の時点で検証済みだが、cookie を経由して戻ってきた値なのでもう一度通す。
-    // 検証を入口の 1 回に頼ると、cookie を差し替えられる経路が見つかった時点で外部へ飛ばせる。
+    // 認可要求時に検証した復帰先も、cookie から読み戻した後に再検証する。
     return Response.redirect(new URL(toSafeReturnUrl(transaction.returnUrl), request.url), 302);
   } catch (cause) {
     // 画面へは理由を出さないが、記録には残す。残さないと、IdP 側の設定違いで全員が入れない

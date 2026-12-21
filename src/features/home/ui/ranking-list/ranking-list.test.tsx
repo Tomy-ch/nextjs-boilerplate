@@ -51,7 +51,7 @@ describe("RankingList", () => {
     expect(screen.getByText("$19.99")).toBeVisible();
   });
 
-  it("商品名だけを詳細への導線にする", () => {
+  it("商品名を商品詳細へのリンクにする", () => {
     render(<RankingList entries={ENTRIES} />);
 
     expect(screen.getByRole("link", { name: "ワイヤレスイヤホン" })).toHaveAttribute(

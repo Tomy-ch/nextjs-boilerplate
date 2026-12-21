@@ -17,8 +17,18 @@ import { cn } from "@/components/cn";
  * Server Component として使える。hydration は不要で、`PageHeaderActions` に client island を
  * 置く場合もその部品だけが境界を持つ。
  *
+ * native `header` 属性をそのまま渡す。`className` は既定の見た目へ追加・上書きできる。
+ *
  * @example
  * ```tsx
+ * import { Button } from "@/components/design-system/action/button/button";
+ * import {
+ *   PageHeader,
+ *   PageHeaderActions,
+ *   PageHeaderDescription,
+ *   PageHeaderTitle,
+ * } from "@/components/shell/page-header/page-header";
+ *
  * <PageHeader>
  *   <PageHeaderTitle>メンバー一覧</PageHeaderTitle>
  *   <PageHeaderDescription>参加中のメンバーを確認します。</PageHeaderDescription>
@@ -27,8 +37,6 @@ import { cn } from "@/components/cn";
  *   </PageHeaderActions>
  * </PageHeader>
  * ```
- *
- * @param props - native `header` 属性。`className` は既定の見た目へ追加・上書きできる。
  *
  * @see Storybook `Layout/PageHeader`
  */
@@ -49,7 +57,7 @@ export function PageHeader({ className, ...props }: ComponentProps<"header">) {
  * `h1` として描画する。ページに 1 つだけ置く。見出し階層の起点になるため、装飾目的で
  * 使わない。
  *
- * @param props - native `h1` 属性。`className` は既定の見た目へ追加・上書きできる。
+ * native `h1` 属性をそのまま渡す。`className` は既定の見た目へ追加・上書きできる。
  *
  * @see Storybook `Layout/PageHeader`
  */
@@ -72,7 +80,7 @@ export function PageHeaderTitle({ className, ...props }: ComponentProps<"h1">) {
  * @remarks
  * そのページで何ができるかを短く述べる。操作の手順や注意書きは本文へ置く。
  *
- * @param props - native `p` 属性。`className` は既定の見た目へ追加・上書きできる。
+ * native `p` 属性をそのまま渡す。`className` は既定の見た目へ追加・上書きできる。
  *
  * @see Storybook `Layout/PageHeader`
  */
@@ -95,7 +103,7 @@ export function PageHeaderDescription({ className, ...props }: ComponentProps<"p
  * 狭い画面ではタイトルの下へ回り込む。操作が増えるほど回り込んだときの縦の占有が増えるため、
  * 数は絞り、副次的なものは `DropdownMenu` へまとめる。
  *
- * @param props - native `div` 属性。`className` は既定の見た目へ追加・上書きできる。
+ * native `div` 属性をそのまま渡す。`className` は既定の見た目へ追加・上書きできる。
  *
  * @see Storybook `Layout/PageHeader`
  */

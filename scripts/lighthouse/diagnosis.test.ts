@@ -74,7 +74,7 @@ describe("readDiagnosis", () => {
     expect(diagnosis.viewportHeight).toBe(VIEWPORT_HEIGHT);
   });
 
-  it("起動時の script を、解析と実行に分けて拾う", () => {
+  it("起動時の script ごとに計測の合計時間と実行時間を拾う", () => {
     const diagnosis = readDiagnosis(
       "reports",
       lhrOf({

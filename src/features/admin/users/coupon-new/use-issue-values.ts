@@ -24,9 +24,6 @@ const readIssue: CouponFormRead<IssueOwnField> = (own, discount, scope) =>
 /**
  * 発行の画面で打たれている値と、欄ごとの誤りを持つ。
  *
- * @remarks
- * 判定は送る前と受け取った後で同じものを通ります。
- *
  * @returns 値と、それを変える操作
  */
 export function useIssueValues(): IssueFormValues {

@@ -19,6 +19,13 @@ import { imageAgeDays, resolveDigest } from "./resolve.js";
 const USAGE = "usage: images-pin <resolve|apply|check> [--min-age-days=N]";
 const MIN_AGE_PATTERN = /^--min-age-days=(\d+)$/;
 
+/**
+ * 参照を digest へ解決し、検疫を通したものをロックファイルへ書き出す。
+ *
+ * @param root - リポジトリのルート
+ * @param minAgeDays - 検疫の窓（日数）
+ * @throws 解決や公開日の取得に失敗したとき
+ */
 async function runResolve(root: string, minAgeDays: number): Promise<void> {
   const refs = collectRefs(targetFiles(root));
   const existing = readLockOrEmpty(path.join(root, LOCK_FILE));
@@ -59,6 +66,12 @@ async function runResolve(root: string, minAgeDays: number): Promise<void> {
   }
 }
 
+/**
+ * ロックファイルに従って参照を固定するか、固定済みかを検査する。
+ *
+ * @param root - リポジトリのルート
+ * @param dryRun - 真なら書き換えずに検査だけを行う
+ */
 function runApplyOrCheck(root: string, dryRun: boolean): void {
   const lockPath = path.join(root, LOCK_FILE);
   let lock: Map<string, string>;
@@ -107,8 +120,17 @@ function runApplyOrCheck(root: string, dryRun: boolean): void {
   console.log(`✅ ${report.updated.length} ファイルを固定しました`);
 }
 
-// 失敗したキーを例外に添える。どの参照で落ちたかが分からないと、tag の綴り誤りとネットワーク
-// 断を切り分けられない。
+/**
+ * 失敗したキーを例外に添えて実行する。
+ *
+ * @remarks
+ * どの参照で落ちたかが分からないと、tag の綴り誤りとネットワーク断を切り分けられない。
+ *
+ * @param key - 処理中の参照キー
+ * @param run - 実行する処理
+ * @returns 処理の結果
+ * @throws 処理が失敗したとき（メッセージの先頭にキーを付ける）
+ */
 async function withKey<T>(key: string, run: () => Promise<T>): Promise<T> {
   try {
     return await run();
@@ -117,6 +139,12 @@ async function withKey<T>(key: string, run: () => Promise<T>): Promise<T> {
   }
 }
 
+/**
+ * `--min-age-days=N` を読む。
+ *
+ * @param args - サブコマンドより後ろの引数
+ * @returns 検疫の窓（日数）。指定が無ければ 0
+ */
 function parseMinAgeDays(args: string[]): number {
   let days = 0;
   for (const arg of args) {
@@ -128,19 +156,36 @@ function parseMinAgeDays(args: string[]): number {
   return days;
 }
 
+/**
+ * 失敗の文言を標準エラーへ出す。
+ *
+ * @param message - 出す文言
+ */
 function printError(message: string): void {
   console.error(`❌ ${message}`);
 }
 
+/**
+ * 失敗の文言を出して終了する。
+ *
+ * @param message - 出す文言
+ */
 function fail(message: string): never {
   printError(message);
   process.exit(1);
 }
 
+/**
+ * 投げられた値から表示用の文言を取り出す。
+ *
+ * @param e - 投げられた値
+ * @returns 前後の空白を落とした文言
+ */
 function errorMessage(e: unknown): string {
   return (e instanceof Error && e.message ? e.message : String(e)).trim();
 }
 
+/** サブコマンドを振り分けて実行する。 */
 async function main(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
   const root = process.cwd();

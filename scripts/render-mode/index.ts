@@ -21,8 +21,8 @@ import {
  * 突合しない route。
  *
  * @remarks
- * framework が持つ route で、アプリの判断ではありません。どちらもバックエンドから何も取らずに
- * 描けるため、Next.js は常に固めます。`favicon.ico` はそもそも画面ではありません。
+ * Next.js のエラー処理用の経路と `favicon.ico` は、アプリが画面ごとに決める描画モードの
+ * 宣言と突き合わせる対象に含めません。
  */
 const EXEMPT = ["/_not-found", "/_global-error", "/favicon.ico"];
 
@@ -35,6 +35,9 @@ const EXEMPT = ["/_not-found", "/_global-error", "/favicon.ico"];
  *
  * 内部の page パス（`/(site-info)/settings/page`）は route group と並行 slot を綴りに含むので、そのまま
  * 辿れば実ファイルの位置になります。
+ *
+ * @param pagePath - 内部の page パス
+ * @returns 根の layout から page までのファイル位置
  */
 function coveringSources(pagePath: string): string[] {
   const segments = pagePath.split("/").filter((segment) => segment !== "");
@@ -54,13 +57,19 @@ function coveringSources(pagePath: string): string[] {
   return sources;
 }
 
-/** 読める範囲の segment を読み、1 つでもブロッキングを許していれば true。 */
+/**
+ * 読める範囲の segment を読み、ブロッキングを許す宣言があるか判定する。
+ *
+ * @param pagePaths - 1 つの route を組む内部の page パス
+ * @returns 1 つでもブロッキングを許していれば true
+ */
 function declaresBlocking(pagePaths: readonly string[]): boolean {
   return pagePaths
     .flatMap((pagePath) => coveringSources(pagePath))
     .some((source) => existsSync(source) && allowsBlocking(readFileSync(source, "utf8")));
 }
 
+/** build の成果物を読み、描画モードの宣言と実態を突き合わせて報告する。 */
 function main(): void {
   const [dir = ".next"] = process.argv.slice(2);
   const routesFile = `${dir}/app-path-routes-manifest.json`;

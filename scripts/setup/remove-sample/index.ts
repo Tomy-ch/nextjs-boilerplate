@@ -36,6 +36,7 @@ import {
 /** 検証ツールが読む、削除した対象の記録。 */
 const SNAPSHOT_PATH = "tmp/sample-removal.json";
 
+/** 使い方を標準出力へ出す。 */
 function printUsage(): void {
   console.log(
     [
@@ -52,12 +53,13 @@ function printUsage(): void {
 /**
  * 1 ファイルからマーカーで囲まれた行を落とす。
  *
+ * @param relativePath - リポジトリルート相対のパス
+ * @param dryRun - 真なら書き換えない
  * @returns 報告に出す 1 行。マーカーを持てないファイルと、落ちる行が無かったファイルは `null`。
  */
 function stripStep(relativePath: string, dryRun: boolean): string | null {
   const content = readUtf8File(toAbsolutePath(relativePath));
 
-  // UTF-8 として往復できないファイル（画像など）はマーカーを持てない。
   if (content === null) {
     return null;
   }
@@ -78,7 +80,11 @@ function stripStep(relativePath: string, dryRun: boolean): string | null {
 /**
  * 雛形の中身を、破棄後に残す場所へ書き出す。
  *
+ * @param from - 雛形のパス（リポジトリルート相対）
+ * @param to - 書き出し先のパス（リポジトリルート相対）
+ * @param dryRun - 真なら書き出さない
  * @returns 報告に出す 1 行。
+ * @throws 雛形を読めないとき
  */
 function restoreStep(from: string, to: string, dryRun: boolean): string {
   const content = readUtf8File(toAbsolutePath(from));
@@ -163,14 +169,26 @@ function rewriteMarkerBaseline(): void {
   });
 }
 
-/** 手順の種類ごとに、対象を 1 行ずつ出す。 */
+/**
+ * 手順の種類ごとに、対象を 1 行ずつ出す。
+ *
+ * @param label - 行頭に付ける手順の名前
+ * @param entries - 出す対象
+ */
 function printEach(label: string, entries: readonly string[]): void {
   for (const entry of entries) {
     console.log(`- ${label} ${entry}`);
   }
 }
 
-/** 何をしたかを人へ出す。 */
+/**
+ * 何をしたかを人へ出す。
+ *
+ * @param dryRun - 真ならドライランとして出す
+ * @param stripped - マーカーを除去したファイル
+ * @param restored - 置き直した先
+ * @param deleted - 削除した対象
+ */
 function report(
   dryRun: boolean,
   stripped: readonly string[],
@@ -187,6 +205,11 @@ function report(
   printEach("削除", deleted);
 }
 
+/**
+ * 宣言を確かめてから、マーカーの除去・置き直し・削除を行い、記録とベースラインを書き直す。
+ *
+ * @param dryRun - 真なら書き換えず、対象だけを表示する
+ */
 function run(dryRun: boolean): void {
   assertDeclarations();
 
@@ -238,6 +261,7 @@ function run(dryRun: boolean): void {
   }
 }
 
+/** 引数を読み、使い方の表示か破棄へ振り分ける。 */
 /* istanbul ignore next -- CLI entry。起動経路は make setup-remove-sample と purge-verify が実地で通す。 */
 function main(): void {
   const options = parseCommonFlags(process.argv.slice(2));

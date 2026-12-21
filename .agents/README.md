@@ -10,16 +10,13 @@ that removing a record touches the configuration along with it.
 
 | Path | Contents |
 | --- | --- |
-| `purity-sweep/` | The purity-sweep ledger and its lookup hook. See below <!-- boilerplate-only:line --> |
 | `closed-loop/` | Marks for development windows. See below |
 | `doc-router/` | Names the document that governs the path about to be edited. See below |
 | `private/` | Machine-local index (untracked). A regenerable cache; losing it costs nothing. What goes here follows how [0080](../docs/adr/0080-agent-environment-loop.md) allocates where state lives (only a regenerable cache is kept machine-local) |
 
 ## Common Conventions for the Mechanisms Here
 
-`purity-sweep/` / `closed-loop/` / `doc-router/` are all **shell scripts called from an assistant's
-hook**. That the three share one shape is no coincidence: they follow the conventions below,
-and a fourth one takes the same shape.
+Assistant hooks call the shell scripts in `closed-loop/` and `doc-router/`.
 
 - **Write them in shell and put the main body in `scripts/`.** Being called from a hook, they must always answer immediately and run before
   dependencies are installed, so they fall under the exception in [0078](../docs/adr/0078-script-structure.md) that keeps
@@ -59,63 +56,6 @@ and a fourth one takes the same shape.
   `mv`'d within the same directory.
 - **Each file states its own schema and how to add to it in its header.** It is not repeated here — a reader who needs the schema
   already has that file open, and writing it twice drifts.
-
-<!-- boilerplate-only:begin -->
-## `purity-sweep/`
-
-Remembers **which files have passed the purity sweep (checking purity as a boilerplate, distilling design judgments, routing them back to their owning documents)**.
-The `PreToolUse` hook in `.claude/settings.json` looks it up just before an edit and, for a file not yet swept,
-returns where the procedure is. **It does not block** — refusing edits to unswept files would make a one-line fix
-always drag along a purification of the whole file, which could not be declined mid-work.
-
-**What looks it up is the `PreToolUse` in `.claude/settings.json`.** The lookup can read the payload in both the Claude Code and
-Codex shapes, but it sits in `.agents/` not because several assistants look it up, but for the reason above
-— not mixing records into configuration.
-
-| File | Role |
-| --- | --- |
-| `purity-swept.toml` | The ledger. Swept (`[swept]`) and stopped (`[pending]`; the value is **the condition under which it can be removed**) |
-| `purity-swept.sh` | The lookup. See below |
-| `purity-sweep.prompt` | The procedure. Read when the verdict returns "a purity sweep is needed" |
-
-```sh
-.agents/purity-sweep/purity-swept.sh <path>...   # パスごとの判定
-.agents/purity-sweep/purity-swept.sh --stat      # 走査対象 / 記帳済み / 保留 / 残量
-.agents/purity-sweep/purity-swept.sh --remaining # 未記帳のパスを並べる
-.agents/purity-sweep/purity-swept.sh --pending   # 止まっているものを、消せる条件付きで並べる
-.agents/purity-sweep/purity-swept.sh --stale     # 台帳に在るが走査対象ではない鍵を並べる
-```
-
-The hook only acts on files that are touched, so **the entry point for work that goes through everything is `--remaining`**.
-
-The scan targets are the tracked files minus those that hold no contents of their own. **The declaration of generated artifacts is
-held by `linguist-generated` in `.gitattributes`, and the lookup reads it there** — placing a copy on the verdict side
-would silently go stale the day a generator is added. The other exclusions (lock files, assets, release records,
-submodules, scratch) are declared by `purity-swept.sh`. The individual reason is
-answered by `purity-swept.sh <path>`.
-
-**The count reconciliation (scan targets = recorded + pending + remaining) counts only keys that exist among the scan targets.** Counting the ledger's
-raw lines would pull in misspellings, paths no longer tracked, and paths that later became generated artifacts, and the reconciliation would
-break. Such keys appear in `--stale`. `--stat` prints pending items **by their contents every time**, not as a count —
-with only a count, rows nobody can retire pile up and the number merely goes up by one, while the removal conditions go unread.
-
-**This mechanism has a lifetime.** When `--remaining` and `--pending` are both empty, the question it answered
-closes. At that point, as the intended end state rather than abandonment, the following three are deleted together.
-
-1. This directory (`.agents/purity-sweep/`)
-2. The `PreToolUse` hook definition in `.claude/settings.json`
-3. The `Purity Sweep` section of `AGENTS.md`
-
-**Before deleting, move the check this mechanism was standing in for.** Of the three purity questions,
-"do not write into a surviving document a premise that expires before that document" ([`docs/rules.md`](../docs/rules.md#comments))
-currently has **this pass as its only enforcement**. The moment it is deleted, only review stops the inflow.
-It is in a form that can be mechanized, so **place the check in the same change as the removal.**
-
-The ledger is **the result of sweeps**, so an entry added by hand claims "a sweep that never actually happened".
-The next reader silently inherits that claim, and the file is never looked at again. Hand-editing is appropriate only
-to repair a broken line left by a failed run.
-
-<!-- boilerplate-only:end -->
 
 ## `closed-loop/`
 

@@ -12,9 +12,8 @@ const TOKENS_FILE = "tokens/primitives.json";
  * `rem` を px へ直すときの根の font-size。
  *
  * @remarks
- * CSS の初期値であり、`html` の `font-size` を上書きしていない限りこの値になります
- * （`src/app/globals.css`）。上書きすると Tailwind のブレークポイントも一緒に動くため、
- * 上書きする側がここも動かすことになります。
+ * テスト用ブラウザーの既定フォントサイズを 16 px として換算します。
+ * 画面幅のメディアクエリはページの `html` に指定した `font-size` によって変わりません。
  */
 const ROOT_FONT_SIZE_PX = 16;
 
@@ -32,6 +31,10 @@ export type Band = {
  * @remarks
  * 受け付けるのは `rem` と `px` だけです。ブレークポイントに他の単位が現れたら、それは viewport の
  * 幅として比較できる値ではないので落とします。
+ *
+ * @param value - token の `dimension`（`rem` または `px`）
+ * @returns 幅としての px 値
+ * @throws 単位が `rem` / `px` でない、または数値として読めないとき
  */
 export function toPixels(value: string): number {
   const match = /^(-?\d+(?:\.\d+)?)(rem|px)$/.exec(value);
@@ -54,6 +57,10 @@ type TokenTree = { breakpoint?: unknown };
  * @remarks
  * 宣言が無い、あるいは空だった場合は例外を投げます。0 件へ縮退させると、帯を 1 つも持たない
  * 実行が「差分なし」として緑で通ります。
+ *
+ * @param json - `tokens/primitives.json` の内容
+ * @returns ブレークポイント名と px 幅の対応
+ * @throws `breakpoint` が無い、値が 1 つも無い、または値が {@link toPixels} で読めないとき
  */
 export function parseBreakpoints(json: string): ReadonlyMap<string, number> {
   const breakpoint = (JSON.parse(json) as TokenTree).breakpoint;
@@ -90,8 +97,12 @@ const BAND_EDGES = ["md", "lg"] as const;
  * その帯の指定が初めて効く幅であり、崩れるならまずそこで崩れます。PC で常設する脇の領域が
  * 最も本文を圧迫するのも `lg` ちょうどです。
  *
- * モバイルだけは下端を token が持ちません（対応する下限が用途依存だからです）。代わりに上端（`md - 1`）を撮ります。この帯は幅が広いほど余白が伸びるため、崩れると
- * すれば上端です。
+ * モバイルだけは下端を token が持ちません（対応する下限が用途依存だからです）。代わりに上端
+ * （`md - 1`）を撮ります。この帯は幅が広いほど余白が伸びるため、崩れるとすれば上端です。
+ *
+ * @param breakpoints - ブレークポイント名と px 幅の対応（`md` / `lg` が要る）
+ * @returns mobile / tablet / desktop の 3 帯
+ * @throws `md` / `lg` が欠けているとき
  */
 export function responsiveBands(breakpoints: ReadonlyMap<string, number>): readonly Band[] {
   const missing = BAND_EDGES.filter((edge) => !breakpoints.has(edge));
@@ -119,12 +130,25 @@ export function responsiveBands(breakpoints: ReadonlyMap<string, number>): reado
  */
 export const VIEWPORT_HEIGHT = 720;
 
-/** design token の宣言を読む。 */
+/**
+ * design token の宣言を読む。
+ *
+ * @remarks
+ * 相対パスで読むので、実行時の cwd がリポジトリ根であることが前提です。
+ *
+ * @returns ブレークポイント名と px 幅の対応
+ * @throws ファイルを読めない、または {@link parseBreakpoints} が拒む内容のとき
+ */
 export function loadBreakpoints(): ReadonlyMap<string, number> {
   return parseBreakpoints(readFileSync(TOKENS_FILE, "utf8"));
 }
 
-/** design token を読んで帯を組み立てる。 */
+/**
+ * design token を読んで帯を組み立てる。
+ *
+ * @returns {@link responsiveBands} の結果
+ * @throws {@link loadBreakpoints} または {@link responsiveBands} が投げるとき
+ */
 export function loadBands(): readonly Band[] {
   return responsiveBands(loadBreakpoints());
 }

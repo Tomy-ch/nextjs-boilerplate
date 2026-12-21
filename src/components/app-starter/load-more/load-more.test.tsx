@@ -22,14 +22,14 @@ describe("LoadMore", () => {
     expect(screen.queryByTestId("placeholder")).not.toBeInTheDocument();
   });
 
-  it("続きがあるあいだは、操作も進行も出さずに目印だけを置く", () => {
+  it("待機中はボタンも進行状況も出さない", () => {
     render(<LoadMore state={{ status: "idle" }} />);
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
-  it("取得している最中は進行を読み上げへ伝える", () => {
+  it("取得中は読み込み状況を status として表示する", () => {
     render(<LoadMore state={{ status: "loading" }} />);
 
     expect(screen.getByRole("status", { name: "続きを読み込んでいます" })).toBeInTheDocument();

@@ -60,7 +60,7 @@ try {
 }
 ```
 
-- **The cause of a failure goes in `cause` as a string.** Putting an `Error` as is becomes `{}` in the OTLP sink (the reason is in [Observability](../../docs/design/observability.md#putting-an-error-or-a-date-straight-into-a-field-leaves-it-empty), "Putting an `Error` or a `Date` straight into a field leaves it empty"). Items that have a name in the official semconv (`exception.type` / `exception.message` / `exception.stacktrace` / `http.route`) use that name.
+- **The cause of a failure goes in `cause` as a string.** Putting an `Error` as is drops the field in the OTLP sink (the reason is in [Observability](../../docs/design/observability.md#putting-an-error-or-a-date-straight-into-a-field-drops-it), "Putting an `Error` or a `Date` straight into a field drops it"). Items that have a name in the official semconv (`exception.type` / `exception.message` / `exception.stacktrace` / `http.route`) use that name.
 - **Choose the level along the line [0046](../../docs/adr/0046-error-handling.md) draws, and record the same failure only once, at the boundary.**
 - **Keep fields flat.** Only top-level field names are redacted; names inside nested objects are not checked. The sink, on the other hand, sends nested values recursively. Names that carry secrets go at the top level.
 - **Do not use `console.*`.** Biome's `noConsole` checks this ([0002](../../docs/adr/0002-formatter-linter.md)).

@@ -8,7 +8,7 @@ import type { ProfileField } from "@/model/user/profile-schema";
  * 成功値を持たないのは、送った内容が画面の入力欄にそのまま残っているためです。返しても同じ
  * ものが 2 か所に出るだけで、登録のほうは成立した時点で別の画面へ移ります。
  *
- * 項目エラーの鍵が同じなのは、両者が同じ 9 項目を同じスキーマで検証するからです
+ * 項目エラーの鍵が同じなのは、両者が同じスキーマで入力項目を検証するからです
  * （`model/user/profile-schema.ts`）。
  */
 export type ProfileFormState = ActionState<void, ProfileField>;

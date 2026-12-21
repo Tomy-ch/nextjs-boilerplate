@@ -1,8 +1,8 @@
-## リリースタグの設定とリリースノートの設定コマンド
+## リリースタグと GitHub Release の作成
 
-.PHONY: tag-patch ## リリースタグ(vX.Y.Z+1)を作成
-.PHONY: tag-minor ## リリースタグ(vX.Y+1.0)を作成
-.PHONY: tag-major ## リリースタグ(vX+1.0.0)を作成
+.PHONY: tag-patch ## パッチ版のタグと GitHub Release を作成する
+.PHONY: tag-minor ## マイナー版のタグと GitHub Release を作成する
+.PHONY: tag-major ## メジャー版のタグと GitHub Release を作成する
 
 tag-patch:
 	@pnpm exec tsx scripts/release tag patch

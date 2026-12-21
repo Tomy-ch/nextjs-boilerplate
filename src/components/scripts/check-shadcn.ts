@@ -14,13 +14,13 @@ const COMPONENTS_ROOT = "src/components";
 /**
  * component ディレクトリの目印。
  *
- * 実装ファイルの拡張子では判定できない。CSS 基盤は `.tsx` を持たず、`patterns/table` の配下は入れ子になり、
- * 同じディレクトリに実装・test・story が並ぶ。「component ごとに README を co-locate する」は
- * `components/README.md` が定める規約なので、これを唯一の目印にする。
+ * @remarks
+ * `components/README.md` の「README を co-locate する」規約を唯一の目印にし、実装ファイルの有無では
+ * 判定しない。
  */
 const COMPONENT_MARKER = "README.md";
 
-/** component ではないディレクトリ。台帳の対象にしない。 */
+/** README.md を持つが component ではないディレクトリ。台帳の対象にしない。 */
 const EXCLUDED_DIRECTORIES: ReadonlySet<string> = new Set([`${COMPONENTS_ROOT}/scripts`]);
 const UPSTREAM_API_URL = "https://api.github.com";
 const UPSTREAM_RAW_URL = "https://raw.githubusercontent.com";
@@ -37,7 +37,7 @@ const registrySourceSchema = z.object({
  * `components/README.md` の component 目録で、その component が載る見出し。
  *
  * @remarks
- * `design-system` 以外の層は目的で割らないため `as` だけが見出しを持つ。
+ * `design-system` 以外の層では、見出しはディレクトリ構造に現れず manifest の `as` だけが持つ。
  */
 export const CATALOG_HEADING = {
   ACTION: "action",
@@ -86,8 +86,7 @@ export const componentLayerSchema = z.enum([
  * 層と目的から、component ディレクトリのリポジトリ相対パスを組み立てる。
  *
  * @remarks
- * `design-system` だけが目的別の中間ディレクトリを持つ。他の層は {@link COMPONENT_LAYER} の
- * とおり目的で割らないため、直下へ並べる。
+ * `design-system` だけが目的別の中間ディレクトリを持つ。他の層は目的で割らないため、直下へ並べる。
  *
  * @param layer - component を置く層。
  * @param as - component 目録で載る見出し。
@@ -134,7 +133,7 @@ export const CATALOG_HEADING_TITLE: Readonly<Record<CatalogHeading, string>> = {
  * 取り出せなかったことを `undefined` で表し、呼び出し元が欠落として報告する。
  *
  * @param source - story ファイルの中身。
- * @returns `title` の先頭セグメント。取り出せなければ `undefined`。
+ * @returns `title` の先頭セグメント。`title` が無いか `見出し/…` の形でなければ `undefined`。
  */
 export function storyHeadingOf(source: string): string | undefined {
   return /title:\s*"([^"/]+)\//.exec(source)?.[1];
@@ -219,6 +218,7 @@ export type CheckResult = {
  * @param fetchUpstreamJson - 上流の JSON を取得する手段。
  * @param manifestSource - 台帳の YAML の中身。
  * @returns 確認した件数と、対象外・動いたもの・確認できなかったものの内訳。
+ * @throws 台帳が schema に合わないとき。
  */
 export async function checkUpstreamDrift(
   fetchUpstreamJson: (url: string) => Promise<unknown>,
@@ -301,11 +301,9 @@ export function packageOf(specifier: string): string {
  * 実装ファイルの中身から、参照している外部 package を取り出す。
  *
  * @remarks
- * 相対 import と `@/` の内部 import は外部依存ではない。react / react-dom は全 component が
- * 前提にする実行環境なので数えない。test と story は component の依存ではないため、呼び出し元が
- * 対象から外す。数えるのは `import … from` と `export … from` の宣言だけで、コメントや文字列の
- * 中の綴りは数えない —— doc comment の `@example` は呼び出し側の import を含み、文字列は `/*` を
- * 含みうるので、字面で拾うと宣言でないものまで数える。
+ * 相対 import と `@/` の内部 import、react / react-dom は数えない。test と story は component の
+ * 依存ではないため、呼び出し元が対象から外す。数えるのは `import … from` / `export … from` の
+ * 宣言だけで、コメントや文字列中の綴りは数えない。
  *
  * @param sources - 実装ファイルの中身
  * @returns 参照している外部 package の名前。重複なく並べ替えたもの
@@ -354,8 +352,8 @@ function moduleSpecifiersOf(source: string): string[] {
  * 上流ファイルのパスから registry item 名を取り出す。
  *
  * @remarks
- * 上流は 1 item = 1 ファイルで、ファイル名がそのまま item 名である。`registryItem` の宣言が
- * この対応から外れていないかを確かめるために使う。
+ * 上流ファイルのパスから拡張子を除いた basename。`registryItem` の宣言がこの対応から外れて
+ * いないかの検査に使う。
  *
  * @param upstreamPath - 上流でのファイルの位置。
  * @returns registry item 名。
@@ -369,11 +367,10 @@ export function registryItemOf(upstreamPath: string): string {
  *
  * @remarks
  * 役割ディレクトリを列挙せず、{@link COMPONENT_MARKER} を持つディレクトリをすべて component
- * として扱う（components/README.md「Placement and Naming」）。そのため、入れ子になっていても層を移しても
- * 記録漏れとして現れる。
+ * として扱う（components/README.md「Placement and Naming」）。
  *
  * @param filePaths - `src/components` 配下のファイルのリポジトリ相対パス。
- * @returns component ディレクトリの一覧と、渡されたファイルの集合。
+ * @returns component ディレクトリの一覧（`components` 直下と除外ディレクトリは含まない）と、渡されたファイルの集合。
  */
 export function collectComponentLayout(filePaths: readonly string[]): {
   directories: readonly string[];
@@ -391,9 +388,7 @@ export function collectComponentLayout(filePaths: readonly string[]): {
 /**
  * 台帳としての整合性を確認する。ネットワークを使わない。
  *
- * 上流と名前が違う component があるため、対応付けを名前の一致で推測しない。各エントリが宣言する
- * `directory` と、実際に存在するディレクトリを突き合わせる。宣言があることで、実体を移動・改名
- * したときに記録漏れと取り残されたエントリの両方が検出できる。
+ * 各エントリが宣言する `directory` と実在するディレクトリを突き合わせる（名前の一致では対応付けない）。
  *
  * @param componentDirectories - 実際に存在する component ディレクトリ。
  * @param existingFiles - 実際に存在するファイルのリポジトリ相対パス。
@@ -401,6 +396,7 @@ export function collectComponentLayout(filePaths: readonly string[]): {
  * @param vendorImports - component ディレクトリごとの、実際に参照している外部 package。省略時は空で、package の突き合わせを行わない。
  * @param storyHeadings - component ディレクトリごとの、story の title の先頭セグメント。省略時は空で、title の突き合わせを行わない。
  * @returns 見つかった食い違い。無ければ空。
+ * @throws 台帳が schema に合わないとき。
  */
 export function verifyManifestIntegrity(
   componentDirectories: readonly string[],
@@ -410,7 +406,6 @@ export function verifyManifestIntegrity(
   storyHeadings: ReadonlyMap<string, string | undefined> = new Map(),
 ): string[] {
   const manifest = componentManifestSchema.parse(parse(manifestSource));
-  // 実体を持たない `not-adopted` は、ディレクトリとも story とも突き合わせる相手がいない。
   const entries = Object.entries(manifest.components).filter(
     (entry): entry is [string, z.infer<typeof presentComponentEntrySchema>] =>
       entry[1].kind !== "not-adopted",
@@ -504,8 +499,8 @@ export function verifyManifestIntegrity(
 /**
  * 確認結果に対応する終了コードを返す。
  *
- * 上流が動いた場合も失敗として扱う。定期実行から見たときに、追従の判断が必要になったことが
- * 赤で見えるようにするためであり、`make actions-pin-check` が pin のずれで落ちるのと同じ扱いである。
+ * 上流が動いた場合も失敗として扱う。定期実行から見て、追従の判断が必要になったことが赤で見える
+ * ようにするため。
  *
  * @param result - 追従判断のために確認した結果。
  * @returns 終了コード。
@@ -567,6 +562,7 @@ export function formatCheckResult(result: CheckResult): string {
  *
  * @param url - 取得先。GitHub API の URL なら `gh api` の endpoint へ畳む。
  * @returns 応答本体を JSON として読んだもの。
+ * @throws `gh` の実行に失敗したとき、または応答が JSON として読めないとき。
  */
 export async function fetchJson(url: string): Promise<unknown> {
   const endpoint = url.startsWith(`${UPSTREAM_API_URL}/`)

@@ -16,7 +16,7 @@ export type BandResolution = {
   readonly reason: string;
 };
 
-/** ここを超えたら飽和と見なす。CPU 1 つあたり実行待ちが 1 つ以上ある状態。 */
+/** 1 分間の負荷平均を論理 CPU 数で割った値がこのしきい値以上なら、飽和と見なす。 */
 const SATURATED_UTILIZATION = 1;
 
 /** ここを超えたら働いていると見なす。 */
@@ -25,9 +25,8 @@ const BUSY_UTILIZATION = 0.5;
 /**
  * 実測の使用率と作業ツリーの数から帯を決める。
  *
- * @param worktrees 作業ツリーの数。1 未満は 1 として扱う。
- * @param cpus 論理 CPU 数。1 未満は 1 として扱う。
- * @param loadAverage 直近 1 分の load average。負値は 0 として扱う。
+ * @param input - 作業ツリーの数（1 未満は 1）・論理 CPU 数（1 未満は 1）・直近 1 分の load average（負値は 0）
+ * @returns 帯と、1 窓あたりの CPU 数と、帯を決めた根拠
  */
 export function resolveBand(input: {
   worktrees: number;

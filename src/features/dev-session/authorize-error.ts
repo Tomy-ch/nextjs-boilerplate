@@ -7,8 +7,7 @@ export const AUTHORIZE_ERROR_PARAM = "error";
  * 認可を成立させられなかった理由。
  *
  * @remarks
- * 分類だけを載せます。実在の IdP も認可 endpoint からは `error` の分類しか戻しません
- * （項目ごとの理由を戻すのは、自分の画面へ留まる送信のほうです）。
+ * 分類だけを載せます（[機能要件](../../../docs/spec/route/dev/session/page.function.md)）。
  */
 export const AUTHORIZE_ERROR = {
   /** 発行の指定が妥当でなかった。 */

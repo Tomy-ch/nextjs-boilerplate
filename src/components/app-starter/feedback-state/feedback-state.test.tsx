@@ -19,7 +19,7 @@ describe("FeedbackState", () => {
     expect(screen.getByRole("status")).toHaveTextContent("表示する項目がありません");
   });
 
-  it("失敗は alert として割り込みで伝える", () => {
+  it("失敗の文言を alert に出す", () => {
     render(<FeedbackState kind={FEEDBACK_STATE_KIND.ERROR} title="読み込みに失敗しました" />);
 
     expect(screen.getByRole("alert")).toHaveTextContent("読み込みに失敗しました");

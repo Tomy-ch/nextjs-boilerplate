@@ -147,11 +147,24 @@ function jobScope() {
   };
 }
 
+/**
+ * 行頭の字下げを取り出す。
+ *
+ * @param line - 1 行
+ * @returns 行頭の空白
+ */
 function indentOf(line: string): string {
   return line.slice(0, line.length - line.trimStart().length);
 }
 
-/** 書き換えてよい形か。`with:` と `egress-policy:` がこの順で続くことだけを見る。 */
+/**
+ * 書き換えてよい形か。`with:` と `egress-policy:` がこの順で続くことだけを見る。
+ *
+ * @param lines - ファイルの全行
+ * @param at - `uses:` の行の位置
+ * @param indent - その字下げ
+ * @returns 想定した形なら `true`
+ */
 function isExpectedShape(lines: readonly string[], at: number, indent: string): boolean {
   return (
     lines[at + 1] === `${indent}with:` &&
@@ -190,7 +203,12 @@ export type EgressReport = {
   readonly missing: string[];
 };
 
-/** `.github/workflows` の定義ファイル名（拡張子を除く）を並べる。 */
+/**
+ * `.github/workflows` の定義ファイル名（拡張子を除く）を並べる。
+ *
+ * @param root - リポジトリの根
+ * @returns `.yaml` の定義の名前。名前順
+ */
 export function workflowNames(root: string): string[] {
   return readdirSync(join(root, WORKFLOW_DIR))
     .filter((entry) => entry.endsWith(".yaml"))
@@ -201,7 +219,11 @@ export function workflowNames(root: string): string[] {
 /**
  * 全 workflow を宣言と突き合わせる。
  *
+ * @param root - リポジトリの根
+ * @param declaration - 許可する宛先の宣言
  * @param dryRun - `true` なら書かずに差分だけを報告する
+ * @returns 走査の結果
+ * @throws workflow を読めない、または書けないとき
  */
 export function runEgress(root: string, declaration: Declaration, dryRun: boolean): EgressReport {
   const drifted: string[] = [];

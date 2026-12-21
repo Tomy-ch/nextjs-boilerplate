@@ -45,9 +45,8 @@ export function reportWebVital(measurement: WebVitalMeasurement, route: string):
  * ブラウザで捕捉されなかった例外を中継へ送る。
  *
  * @remarks
- * 送るのは分類・文言・stack だけで、いずれも契約の長さへ切り詰めます。**上流から来た文言を
- * 精査はしません** —— 表現層が始末できるのは自分が組み立てた値で、他所が投げた文言の中身を
- * 網羅的に無害化することはできません。長さだけを保証し、送る項目を増やさないことで抑えます。
+ * 送るのは分類・文言・stack だけで、いずれも契約の長さへ切り詰めます。**文言の中身は精査しません**
+ * （長さだけを保証し、送る項目を増やさない）。
  *
  * @param error - `window` が報告した投げられた値。`Error` とは限らない
  * @param route - 例外が起きた画面の route の型
@@ -77,9 +76,9 @@ export function reportClientError(
  * 報告を中継へ渡す。
  *
  * @remarks
- * **`sendBeacon` を先に試します。** Web Vitals の多くは画面を離れる直前に確定するため、通常の
- * 取得では遷移で打ち切られます。`sendBeacon` は離脱後もブラウザが送り切ります。使えない実行では
- * `keepalive` を付けた取得へ落とします。
+ * **`sendBeacon` を先に試します。** ページを離れるときにも送信できるようにし、キューに入った
+ * 時点で呼び出しを終えます。ブラウザが受け付けない場合は `keepalive` を付けた `fetch` を試します。
+ * 到達の確認は行いません（[Beacon 仕様](https://www.w3.org/TR/beacon/#sendbeacon-method)）。
  *
  * 失敗は握り潰します。記録できないことで、記録の対象になった操作まで失敗させないためです。
  *

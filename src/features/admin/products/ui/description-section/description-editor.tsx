@@ -10,11 +10,9 @@ import { useLatched } from "@/components/use-latched";
  *
  * @remarks
  * 静的に import すると、editor 一式（ProseMirror と拡張）が商品フォーム 2 画面の**最初の読み込み**
- * に乗ります。同梱サンプルの実測で gzip 約 190 KB、この 2 画面で最も大きな一塊です。量は
- * `bundle-budget` の「遅延 JS」の列に出ます。
+ * に乗ります。量は `bundle-budget` の「遅延 JS」の列に出ます。
  *
- * **`ssr: false` で読みます。** 編集面は開いた時点の内容からしか組み立てられず、server で描いても
- * hydration でもう一度読むことになるため、初期の描画から外しても失うものがありません。
+ * サーバーでは編集面の枠を描きます。編集に使う本体は `ssr: false` でブラウザー側から読み込みます。
  */
 const RichTextEditorLazy = dynamic(
   () =>
@@ -62,8 +60,7 @@ export function ProductDescriptionEditor({ active, ...props }: ProductDescriptio
  * 編集面が読み込まれるまでの枠。
  *
  * @remarks
- * 出来上がりと同じ高さで置きます。toolbar の段（`size-8` のボタン + `p-1`）と本文の下限
- * （`min-h-40`）を写しており、届いた瞬間に下の要素が動きません。
+ * toolbar の高さと本文の最小高（`min-h-40`）を目安に、編集面が届く前から場所を確保します。
  */
 function ProductDescriptionEditorPlaceholder() {
   return (

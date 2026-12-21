@@ -9,8 +9,8 @@ import { ProductListError } from "@/features/products/list/ui/error-state/error-
  * 商品詳細の error 境界。
  *
  * @remarks
- * 文言はここで組み立てません。production では Server Component から投げられたエラーの本文が
- * 伏せられ、境界には `digest` しか渡らないためです。分類ごとの文言は `errors` が持ちます。
+ * 置く理由と、文言をここで組み立てない理由は、同層の README の
+ * "Conventions for Failure and Absence Surfaces" が持ちます。
  */
 export default function ProductDetailError({
   error,

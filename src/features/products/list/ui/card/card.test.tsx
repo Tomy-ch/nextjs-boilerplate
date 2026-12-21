@@ -86,7 +86,7 @@ describe("ProductCard", () => {
     expect(screen.getByRole("img", { name: "画像なし" })).toBeVisible();
   });
 
-  it("先頭に並ぶ商品の画像は後回しにしない", () => {
+  it("preload 指定の画像には loading 属性を付けない", () => {
     render(
       <ProductCard
         imagePriority={MEDIA_IMAGE_PRIORITY.PRELOAD}
@@ -97,7 +97,7 @@ describe("ProductCard", () => {
     expect(screen.getByRole("img", { name: "スタンドライト" })).not.toHaveAttribute("loading");
   });
 
-  it("先頭でない商品の画像は見えてから読み込む", () => {
+  it("既定では画像の loading 属性を lazy にする", () => {
     render(<ProductCard item={{ ...ITEM, imageUrl: "/products/1.png" }} />);
 
     expect(screen.getByRole("img", { name: "スタンドライト" })).toHaveAttribute("loading", "lazy");

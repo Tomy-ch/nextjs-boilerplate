@@ -116,7 +116,7 @@ describe("PullToRefresh", () => {
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
-  it("touch を持たない環境では何も描かない", () => {
+  it("主要なポインターが粗くない環境では何も描かない", () => {
     const { container } = render(<PullToRefresh />);
 
     expect(container).toBeEmptyDOMElement();

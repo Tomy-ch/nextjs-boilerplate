@@ -24,7 +24,7 @@
 
 ## 責務境界
 
-SSR first の選定では `◎` の例外に当たります。デフォルトは `SliderNative` であり、catalog が client island の条件として挙げる**複数 thumb**または複雑な値同期が必要な場合にこちらを選びます。hydration が必要で、Server Component からは直接 render できません。値の保持と確定、`searchParams` への反映、送信は呼び出し元が持ちます。
+SSR first の選定では `◎` の例外に当たります。デフォルトは `SliderNative` であり、catalog が client island の条件として挙げる**複数 thumb**または複雑な値同期が必要な場合にこちらを選びます。hydration が必要です。値の保持と確定、`searchParams` への反映、送信は呼び出し元が持ちます。
 
 `value` を渡すと制御 component、`defaultValue` を渡すと非制御 component として動きます。いずれも省略した場合は `min` を初期値とする thumb を一つ置きます。thumb の数は値の数と一致します。
 

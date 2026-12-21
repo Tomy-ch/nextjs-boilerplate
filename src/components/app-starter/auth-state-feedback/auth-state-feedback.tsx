@@ -29,11 +29,7 @@ export type AuthStateFeedbackProps = {
   children?: ReactNode;
 };
 
-/**
- * 状態に対応するアイコン。
- *
- * @param props - 表示用 props。
- */
+/** 状態に対応するアイコン。 */
 function StateIcon({ state }: { state: AuthState }) {
   if (state === AUTH_STATE.FORBIDDEN) return <LockIcon aria-hidden="true" />;
   if (state === AUTH_STATE.NOT_FOUND) return <SearchOffIcon aria-hidden="true" />;
@@ -45,13 +41,6 @@ function StateIcon({ state }: { state: AuthState }) {
  * 認証・認可の状態と、そこから抜け出すための導線を表示する SSR first component。
  *
  * @remarks
- * 401 / 403 / 404 は再試行しても結果が変わらないため、`ApiErrorAlert` の再試行導線とは分けている。
- * 通信や処理そのものの失敗は `ApiErrorAlert` が扱い、この部品は「利用者が別の行動を取る必要が
- * ある状態」だけを扱う。
- *
- * 404 をここへ含めるのは、権限の無い資源の存在を伏せるために 403 ではなく 404 を返す運用が
- * あるためである。利用者から見た次の行動は 403 と同じく「戻る」になる。
- *
  * session の検証、権限の判定、status code の分類は持たない。`adapters/server` が正規化した結果を
  * feature が {@link AuthState} へ対応させて渡す。
  *
@@ -61,8 +50,6 @@ function StateIcon({ state }: { state: AuthState }) {
  *   <AuthSignInAction href={signInHref} />
  * </AuthStateFeedback>
  * ```
- *
- * @param props - 表示する状態と、そこから抜け出す導線。
  *
  * @see Storybook `Feedback/AuthStateFeedback`
  */
@@ -105,8 +92,6 @@ export type AuthSignInActionProps = {
  *
  * `href` の組み立てと `returnUrl` の検証は呼び出し元が持つ。復帰先を外部 URL にできないよう、
  * 同一 origin の相対パスに限定するのは feature / adapter の責務である。
- *
- * @param props - サインインの遷移先と、操作の文言。
  *
  * @see Storybook `Feedback/AuthStateFeedback`
  */

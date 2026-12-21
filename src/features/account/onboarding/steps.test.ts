@@ -68,11 +68,11 @@ describe("isStepComplete", () => {
   });
 
   // ----- 異常系 -----
-  it("触れていない項目は欠けているものとして扱う", () => {
+  it("必須の項目が渡されなければ終えられないと判定する", () => {
     expect(isStepComplete({}, BASICS_FIELDS)).toBe(false);
   });
 
-  it("空欄を残した段は終えられないと判定する", () => {
+  it("必須の住所項目が空欄なら終えられないと判定する", () => {
     expect(isStepComplete({ ...FILLED, city: "" }, ADDRESS_FIELDS)).toBe(false);
   });
 

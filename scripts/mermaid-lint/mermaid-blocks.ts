@@ -16,6 +16,9 @@ const FENCE_PATTERN = /^(\s*)(`{3,}|~{3,})\s*mermaid\s*$/;
  * @remarks
  * 閉じは「フェンス文字だけの行」に限ります。行末まで見ないと、内側に現れる ```mermaid を
  * 閉じと取り違えて、以降のブロックがまとめて 1 つに化けます。
+ *
+ * @param content - Markdown の本文
+ * @returns mermaid フェンスの開始行と中身。開いたまま終わるものは末尾までを中身にする
  */
 export function extractMermaidBlocks(content: string): MermaidBlock[] {
   const lines = content.split("\n");
@@ -56,6 +59,9 @@ export function extractMermaidBlocks(content: string): MermaidBlock[] {
  * @remarks
  * mermaid 図の文法問題と依存の欠落は、利用者が取る対処が違います。区別できないと
  * 「図を直す」方向で時間を使わせます。
+ *
+ * @param error - 投げられた値
+ * @returns モジュールを解決できなかった失敗なら true
  */
 export function isDependencyMissing(error: unknown): boolean {
   if (error === null || error === undefined) {

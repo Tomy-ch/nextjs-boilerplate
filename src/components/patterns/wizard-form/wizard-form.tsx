@@ -34,22 +34,10 @@ export type WizardStep = {
   nextLabel?: string;
 };
 
-/**
- * 段階の並び。1 件以上を型で要求する。
- *
- * 段階が 0 件の wizard は表示するものが無く、先頭要素を読んだ時点で壊れるため、渡せない
- * 状態にしておく。
- */
+/** 段階の並び。1 件以上を要求する。 */
 export type WizardSteps = readonly [WizardStep, ...WizardStep[]];
 
-/**
- * 到達済みの段階へ移る操作。
- *
- * @remarks
- * 段階ごとに切り出すのは、行き先を閉じ込めた handler を段階の数だけ作らないためです。
- *
- * @param props - 移る先の段階と、選ばれたことを受け取る callback。
- */
+/** 到達済みの段階へ移る操作。 */
 function WizardStepLink({
   disabled,
   index,
@@ -122,21 +110,11 @@ export type WizardFormProps = {
  * **まだ到達していない段階は組み立てず、到達した段階は DOM へ残して現在以外を `hidden` で隠す**
  * （理由は `StepPanel`）。
  *
- * **一度でも到達した段階へは進捗から直接行ける。** 順に辿り直させる理由が無く、確認の段から
- * 1 か所だけ直しに行く動きが最短で済む。まだ到達していない段階は押せない。規則は `canGoTo` が
- * 1 か所で持つ。
+ * 一度でも到達した段階へは進捗から直接行ける。今の段階を終えられない（`blocked`）あいだは先へ
+ * 行けず、`locked` のあいだはどちらへも動けない。前へ戻る側は `blocked` では止めない。
  *
- * 印（通過済みかどうか）と押せるかどうかは別の条件で決まる。**到達しただけで通過はしていない
- * 段階**があるためで、そこへは行けるが印は付かない。逆に、済ませた段階へ戻ったときは現在地に
- * なっても印を残す（理由は `stepState`）。
- *
- * **今の段階を終えられないあいだは、先へは進捗からも行けない。** 「次へ」だけを止めても、
- * 進捗から飛べては同じことになる。前へ戻る側は止めない。`locked` のあいだは、どちらへも動けない。
- *
- * 段階が変わったら、その段階の領域へ focus を移す。移さないと操作した button に focus が残り、
- * keyboard と読み上げの利用者には何が変わったのか伝わらない。最初の表示では移さない。
- *
- * 進捗の表示は `Stepper` を合成し、**横に並べる**。段階の並びと現在位置の意味論はそちらが持つ。
+ * 段階が変わったら、その段階の領域へ focus を移す（最初の表示では移さない）。進捗の表示は
+ * `Stepper` を横に並べて合成する。
  *
  * @example
  * ```tsx
@@ -149,8 +127,6 @@ export type WizardFormProps = {
  *   submit={<Button type="submit">申請する</Button>}
  * />
  * ```
- *
- * @param props - 入力全体の名前、段階の定義、最後に置く操作、前後へ動く操作の文言、および今の段階から離れられなくするか。
  *
  * @see Storybook `Form/WizardForm`
  */
@@ -183,7 +159,6 @@ export function WizardForm({
   const movedRef = useRef(false);
   const currentPanelId = `${panelId}-${current.id}`;
 
-  // 段階が変わったときだけ focus を移す。最初の表示で移すと、開いた直後に読み上げが飛ぶ。
   useEffect(() => {
     if (!movedRef.current) return;
 
@@ -224,9 +199,8 @@ export function WizardForm({
     [current.blocked, currentIndex, furthestIndex, locked],
   );
 
-  // 規則は `canGoTo` が 1 か所で持ち、進捗はそれを消費して押せるかを決める。ここで再び
-  // 検査しないのは、押せない段の操作が DOM に無い以上その枝へ到達できず、通らない分岐が残る
-  // ためである。規則を足すときは `canGoTo` を直せば描画と挙動の両方が追随する。
+  // 規則は `canGoTo` が 1 か所で持ち、進捗はそれを消費して押せるかを決める。ここで再検査しない
+  // のは、押せない段は disabled か操作自体が無く、この関数へ届かないため。
   const goTo = useCallback((index: number) => {
     movedRef.current = true;
     setProgress((moved) => ({ ...moved, currentIndex: index }));
@@ -289,10 +263,10 @@ export function WizardForm({
           <Fragment key="submit">{submit}</Fragment>
         ) : (
           <Button
+            disabled={locked || current.blocked}
             // 最後の段階の操作とは別の key を与える。同じ位置の button として reconcile されると React が
             // DOM 要素を使い回し、押した瞬間に type が button から submit へ書き換わる。click の既定動作は
             // handler の後に走るため、進んだうえで form まで送信されてしまう。
-            disabled={locked || current.blocked}
             key="next"
             onClick={goNext}
             type="button"
@@ -327,20 +301,15 @@ function stepState(index: number, currentIndex: number, furthestIndex: number) {
 /**
  * 段階 1 つぶんの領域。
  *
+ * @remarks
  * 中身は到達するまで組み立てず、到達した段階は現在地を離れても DOM へ残して `hidden` で隠す。
- * unmount すると `<form action>` で送信したときにその段の入力値が送られない。`hidden` なら値は
- * form に残ったまま、支援技術と layout からは外れる。値を保つのが目的なので、`display: none` を
+ * unmount すると `<form action>` で送信したときにその段の入力値が送られない。`display: none` を
  * class で当てるのではなく属性で隠す。
  *
- * 段階は form control の集合なので `fieldset` で表し、段階名を `legend` として与える。
- *
- * focus は移すが輪は描かない。操作した直後に中身が目に見えて変わるため、輪が足す情報が無く、
- * pointer で操作した人には押した場所と無関係な枠が現れることになる。行き先は要素の名前が伝える。
+ * focus は移すが輪は描かない（`src/components/README.md` の Focus Indicators）。
  *
  * `legend` は flex の流れから外れて描かれるため `gap` が効かない。段階名と最初の入力が詰まらない
  * よう、`legend` 自身へ下の余白を持たせる。
- *
- * @param props - 段階の名前と中身、その領域の id、いま表示している段階かどうか。
  */
 function StepPanel({
   active,

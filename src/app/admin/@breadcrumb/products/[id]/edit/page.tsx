@@ -16,6 +16,7 @@ export default function AdminProductEditBreadcrumb({
   );
 }
 
+/** 編集画面の階層を、`params` を解いてから描く。 */
 async function AdminProductEditBreadcrumbData({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 

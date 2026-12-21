@@ -30,6 +30,7 @@ import { ProductGallery } from "./ui/gallery/gallery";
 const DESCRIPTION_HEADING_ID = "product-description";
 
 type ProductDetailProps = {
+  /** 表示する商品。 */
   readonly product: Product;
   /** 表示順に並べた画像 URL。解決は feature 側の取得で済ませておく。 */
   readonly imageUrls: readonly string[];
@@ -46,24 +47,14 @@ type ProductDetailProps = {
  * 在庫が少ないかどうかの境界はバックエンドが `stockWarningThreshold` で供給します。ここが持つのは
  * 境界を跨いだ時に何を見せるかだけです。
  *
- * パンくずを置くのは、一覧・分類・トップのどこからでも入る画面で、global nav から 1 手で戻れない
- * 祖先を持つためです。示すのは辿った経路ではなくサイト構造上の階層です。
- *
- * 現在地の商品名は幅で詰めます。契約の上限は 255 文字で、そのまま置くと現在地だけで数行を占め、
- * 階層を一目で読み取るという役割が失われます。文字数で切らないのは、書記素の切れ目を跨いで
- * 壊す形にしないためと、同じ文字数でも和文と欧文で占める幅が違うためです。詰めても情報は
- * 落ちません。全文は真下の見出しにあり、読み上げには全文が渡ります。
- *
- * 紙に出すのは内容だけです。押せない操作（パンくず・画像の送り・一覧・カートへの追加・印刷そのもの）
- * は紙面の場所を取るだけなので落とします。
+ * パンくずの置き方、現在地の商品名の詰め方、紙に出す範囲は
+ * [画面要件](<../../../../docs/spec/route/shop/products/[id]/page.screen.md>) の Breadcrumbs / Printing が持ちます。
  *
  * @example
  * ```tsx
  * <ProductDetail imageUrls={["https://example.com/a.png"]} product={product} />
  * ```
  *
- * @param props.product - 表示する商品。
- * @param props.imageUrls - 表示順に並べた画像 URL。解決は feature 側の取得で済ませておく。
  * @see Storybook `Page/Products/Detail`
  */
 export const ProductDetail = withScreenSpan(

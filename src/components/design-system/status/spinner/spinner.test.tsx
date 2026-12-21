@@ -26,7 +26,7 @@ describe("Spinner", () => {
     expect(status).not.toHaveAttribute("aria-hidden");
   });
 
-  it("reduced motion では回転を停止する", () => {
+  it("reduced motion 用に回転を止めるクラスを持つ", () => {
     const { container } = render(<Spinner />);
 
     expect(container.querySelector("[data-slot='spinner']")).toHaveClass(

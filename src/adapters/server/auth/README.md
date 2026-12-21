@@ -44,7 +44,7 @@ does not go outside itself (what `startAuthorization` returns is a surface on th
 
 The record `session.ts` restores contains the Access Token and the ID Token. It is registered with
 [taint](../taint/taint.ts) at the moment of restoration, so passing the record as is to a Client Component makes rendering fail.
-The signing key (`AUTH_SESSION_SECRET`) is registered by `resolver.ts`, the side that reads it — `config` has
+The secret used to derive the encryption key (`AUTH_SESSION_SECRET`) is registered by `resolver.ts`, the side that reads it — `config` has
 `imports-allowed: []` and cannot bring in react ([0017](../../../../docs/adr/0017-environment-variable-management.md)).
 
 The primary safeguard is the promise that only the identity `verifySession()` returns may be passed to inner layers; registration is an aid that
