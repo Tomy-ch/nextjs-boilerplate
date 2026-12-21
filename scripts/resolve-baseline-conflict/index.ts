@@ -229,7 +229,7 @@ function resolvePullRequest(
   const addLabel = !current.labels.some(({ name }) => name === E2E_LABEL);
   const labelsPath = `repos/${repository}/issues/${pr.number}/labels`;
   const labelOptions: ExecFileSyncOptions = {
-    env: { ...process.env, GH_TOKEN: process.env.LABEL_TOKEN },
+    env: { ...process.env, GH_TOKEN: process.env["LABEL_TOKEN"] },
     stdio: ["ignore", "ignore", "inherit"],
   };
   if (addLabel) {
