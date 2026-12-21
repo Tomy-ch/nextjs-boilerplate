@@ -13,7 +13,12 @@ import { stableHandlers } from "./stable-responses";
  *
  * 手書きしない理由は [README](README.md) が持ちます。
  */
-export const handlers = stableHandlers(generated, REFERENCE_PATCHES);
+export const handlers = stableHandlers(
+  generated,
+  new Map(REFERENCE_PATCHES).set("getGetUsersMeRegistrationStatusResponseMock", () =>
+    generated.getGetUsersMeRegistrationStatusResponseMock({ status: "registered" }),
+  ),
+);
 // sample:replace-with
 // = /**
 // =  * 契約から生成した MSW ハンドラ一式。

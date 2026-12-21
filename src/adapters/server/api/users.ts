@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 import type { z } from "zod";
 
-import { findAppError } from "@/errors/app-error";
+import { createAppError } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
 import { getLogger, reportQuietly } from "@/logging/logging.server";
 import type { OffsetPage } from "@/model/pagination";
@@ -15,6 +15,7 @@ import {
   DeleteUsersDetailResponse,
   GetUsersDetailResponse,
   GetUsersMePurchasesSummaryResponse,
+  GetUsersMeRegistrationStatusResponse,
   GetUsersMeResponse,
   GetUsersQueryParams,
   GetUsersResponse,
@@ -83,31 +84,6 @@ export async function getMyProfile(): Promise<UserProfile> {
 }
 
 /**
- * 自分のプロフィールを、まだ登録していない場合を含めて取得する。
- *
- * @remarks
- * 認証を通っても、この系に利用者の記録が無い状態があります（登録前）。契約はそれを `404` で
- * 表すため、**「まだ登録していない」を例外として扱いません**。呼び出し側は登録へ促す判断を
- * するのであって、失敗を報告するのではないからです。
- *
- * `404` 以外はそのまま投げます。取得できない理由が登録前かどうかを、ここで一緒くたにすると
- * 通信障害まで「未登録」に見えます。
- *
- * @returns 未登録なら null
- */
-export async function findMyProfile(): Promise<UserProfile | null> {
-  try {
-    return await getMyProfile();
-  } catch (error) {
-    if (findAppError(error)?.kind === ErrorKind.NOT_FOUND) {
-      return null;
-    }
-
-    throw error;
-  }
-}
-
-/**
  * いま操作している主体が、利用者として登録済みかを調べる。
  *
  * @remarks
@@ -115,17 +91,23 @@ export async function findMyProfile(): Promise<UserProfile | null> {
  * 持ち、身元とトークンは外の層へ出しません。画面側が要るのは「入れるか、どちらの理由で入れないか」
  * だけなので、それだけを返します。
  *
- * 未認証を先に判定します。身元が無いまま `/v1/users/me` を叩いても `401` が返るだけで、
- * 往復が 1 つ増えます。
- *
- * @returns 未認証 / 未登録 / 登録済みのいずれか
+ * @returns 通常のセッションを維持できる登録済みの主体か、再認証が必要な主体か
  */
 export async function findRegistration(): Promise<RegistrationStatus> {
   if ((await verifySession()) === null) {
     return "unauthenticated";
   }
 
-  return (await findMyProfile()) === null ? "unregistered" : "registered";
+  const { status } = await getUserScopedClient().request({
+    path: "/v1/users/me/registration-status",
+    schema: GetUsersMeRegistrationStatusResponse,
+  });
+
+  if (status === "unavailable") {
+    throw createAppError(ErrorKind.PERMISSION_DENIED);
+  }
+
+  return status === "registered" ? "registered" : "unauthenticated";
 }
 
 /**
