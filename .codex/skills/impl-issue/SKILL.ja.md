@@ -12,5 +12,5 @@
 6. 画面は $new-feature、スキルは $manage-skill に渡す。
 7. AGENTS.md の停止条件と計画外パスで停止する。
 8. 計画と結果を照合し、$settle-comments の後で $impl-review と $test-review を個別に提示する。
-9. 到達点に応じて $commit と $submit-pr を使う。Issue コメントの投稿やベースライン公開は、宛先と内容を示して当該の外部操作を承認された後に行う。
-10. マージ直前にベース・必須検査・権限を確認し、完了後に mergedAt を記録する。
+9. 到達点に応じて $commit と $submit-pr を使う。$submit-pr に起点 Issue の URL、完了条件、どの条件を満たしたかを示す根拠を渡す。Issue コメントの投稿やベースライン公開は、宛先と内容を示して当該の外部操作を承認された後に行う。
+10. マージ直前にベース・必須検査・権限を確認する。PR が Issue の完了条件を満たす場合は、マージ前に $submit-pr の手順で Development の紐付けを確認する。マージ後に mergedAt を記録する。

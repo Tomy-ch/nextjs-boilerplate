@@ -503,26 +503,13 @@ opened. Only `merge` reaches the end of it.
 
 Open the PR first via `submit-pr`, so CI starts while the rest of this step runs.
 
-### Link the PR to its issue — as soon as the PR is open
+### Pass issue completion evidence to the PR workflow
 
-**Register the PR in the issue's Development, by hand, every run that opens one** — under scope `pr`
-as much as under `merge`. This repository's PRs target a release branch, and GitHub ignores closing
-keywords on a PR whose base is not the default branch: no link is created, whatever the body says.
-Without the link, a reader of the issue cannot find the work from it.
-
-It is part of opening the PR, so the confirmation `submit-pr` took for the PR covers it — provided the
-only issue linked is the one this run was handed (ADR
-[0073](../../../docs/adr/0073-claude-skills-operations.md)).
-
-No API or `gh` command creates the link; the PR's **Development** sidebar does. Drive it through the
-browser automation tool, then verify it deterministically rather than from what the page showed:
-
-```bash
-gh pr view <pr> --json closingIssuesReferences --jq '.[].number'   # must print <n>
-```
-
-When the browser cannot be driven, the link is not skipped: name it as an outstanding item in the
-closing report, with the PR and the issue, so the user makes it.
+Pass `submit-pr` the originating issue URL, its acceptance conditions, and the evidence showing
+which conditions are complete. `submit-pr` owns the formal Development link and its verification.
+If acceptance checks remain pending when the PR opens, report that the link is pending under
+scope `pr`. Under scope `merge`, return to the link step when the conditions are met and verify the
+link before merging.
 
 ### Harvest — before the merge, after CI is green
 
@@ -580,6 +567,9 @@ gh pr checks <n>
 「base の変更が自分の変更を意味的に壊せるか」, not whether the files overlap. `resolve-merge` owns the
 merge itself and every conflicted path.
 
+If the PR fulfills the originating issue, confirm its Development link using `submit-pr`'s
+verification before merging.
+
 Then merge:
 
 ```sh
@@ -598,11 +588,14 @@ Stamp it — a merge performed here is observed by nobody else until the loop go
 instead: what was built, where it stopped, and what the ending left undone — the harvest above and
 the runtime verification most of all.
 
-Close the issue **manually** — auto-closing keywords do not fire when the PR targets a release branch
-rather than the default branch:
+Post the handover and check the issue's state after merging. If it remains open, close it manually
+within the approved close-out scope:
 
 ```bash
-gh issue comment <n> --body-file <handover> && gh issue close <n>
+gh issue comment <n> --body-file <handover>
+gh issue view <n> --json state --jq .state
+# If the state is OPEN and closure is authorized:
+gh issue close <n>
 ```
 
 The handover comment covers, per the completion criteria: **どの条件をどう満たしたか / 指示と違えた
@@ -685,8 +678,8 @@ case.
 - [ ] No stop outside the five listed places.
 - [ ] Plan reconciled against the actual diff.
 - [ ] Gates left to CI, and said so in the PR.
-- [ ] The PR registered in the issue's Development and confirmed through `closingIssuesReferences` —
-      or handed to the user as an outstanding item.
+- [ ] Passed the originating issue and completion evidence to `submit-pr`. For a PR that fulfills the
+      issue, verified the Development link before merging or reported it as pending under scope `pr`.
 - [ ] `settle-comments` run as the last step of implementing, before any review.
 - [ ] The two review skills each estimated and put to the user; the approved ones run with their
       answers passed through, and that choice passed to `submit-pr`.
