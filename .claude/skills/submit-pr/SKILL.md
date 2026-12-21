@@ -102,7 +102,9 @@ Handle the outcomes:
 
 Now apply the early exits that depend on the post-merge commit count:
 
-- "update" path with 0 unpushed commits → tell the user there is nothing to push and stop. Print the existing PR URL.
+- "update" path with 0 unpushed commits → print the existing PR URL and stop unless the PR
+  fulfills its originating issue and the Development link is missing. For that link-only operation,
+  use the confirmation in Step 6, then go directly to the link procedure in Step 8.
 - "create" path with 0 unpushed commits but the remote branch exists → continue (we will create a PR for whatever is already on the remote).
 
 ## Step 3. Pre-push Local Review Gate (confirm)
@@ -175,7 +177,10 @@ Fill each template section in Japanese:
 - **変更内容**: Bullet list grouped by area (API / DB / 内部ロジック / テスト / ドキュメント など). Reference changed files and commit titles. Group meaningfully — do not paste a raw file list. A merge commit produced by Step 2 is not a change of this PR; do not list it.
 - **動作確認方法**: Concrete verification steps. Adapt to what actually changed: `pnpm dev` plus the screens to open for UI changes, `pnpm build` when the change can break the production build, `pnpm lint:ci` / `pnpm typecheck` for the rest.
 
-If the branch name encodes an issue number, append `closes #N` at the bottom of the body (or fold it into 概要 if natural).
+Use `Refs #N` for an issue mentioned in the body. For a PR that fulfills its originating issue,
+establish completion from the issue's acceptance conditions and verification results. Use the exact
+issue URL as input to the Development link in Step 8. A branch name or a body reference establishes
+neither completion nor a Development link.
 
 ## Step 6. Confirm with the User
 
@@ -184,6 +189,9 @@ Local review was already decided at Step 3 — do not ask again here.
 **Never pre-answered.** This confirmation (both paths, the label question included) and the push it gates are taken at the moment of the action, whatever an invoking skill passes — a push is a commercial action, and the update path's wording is required by `AGENTS.md` ([0073](../../../docs/adr/0073-claude-skills-operations.md)).
 
 Display the resolved title, base branch, push command, and full body. If Step 2 merged anything, say so, so the user knows the push includes a merge commit.
+For either path, show the exact issue URL and the proposed Development link in the same confirmation
+when the PR fulfills that issue. Disclose any automatic closure that merging into the default branch
+would cause.
 
 ### Create path
 
@@ -215,6 +223,12 @@ Display the unpushed commit list and diff summary. Then ask with the wording req
 
 - Question: 「変更はローカルにコミット済みです。これらの変更をプルリクエストにプッシュしますか？」
 - Options: 「push する」 / 「キャンセル」
+
+### Link-only path for an existing PR
+
+When no push is needed, show the PR URL, originating issue URL, and any automatic closure that
+merging into the default branch would cause. Ask the user to confirm linking those two. Once
+confirmed, continue at Step 8's link procedure.
 
 ## Step 7. Push
 
@@ -268,6 +282,20 @@ gh pr edit <number> [--title "<new-title>"] [--body "$(cat <<'EOF'
 EOF
 )"]
 ```
+
+### Link a PR that fulfills its originating issue
+
+After creating or updating the PR, use its GitHub **Development** sidebar to link the approved
+originating issue if it is not already linked. Verify the exact issue URL with:
+
+```sh
+gh pr view <pr> --json closingIssuesReferences --jq '.closingIssuesReferences[].url'
+```
+
+If a PR opens while acceptance checks are pending, return to this step once the conditions are met
+and before merging. When only the link is pending on an existing PR, apply Step 6's confirmation to
+the link and skip the push if there are no new commits. If the link cannot be created or verified,
+report it as pending with both URLs.
 
 ## Step 9. Report
 
@@ -346,6 +374,7 @@ Before reporting completion, confirm:
 - [ ] Step 3 asked whether to run the two local reviews before the push, with their estimated return (and cancelled with guidance when a review was chosen) — or took the user's same-run answer an invoking skill passed verbatim
 - [ ] User confirmation was obtained before the push (mandatory for update path per `CLAUDE.md`)
 - [ ] For a diff that can change how a story renders, asked whether to attach `baseline-retake`, saying it is not an approval
+- [ ] For a PR that fulfills its originating issue, the Development link was verified or reported as pending
 - [ ] PR URL was reported to the user
 - [ ] (Required) After creating or updating the PR, asked whether to run a review, scaled by change type
 - [ ] No `--force` was used

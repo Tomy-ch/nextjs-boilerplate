@@ -13,5 +13,5 @@ description: "Implement a GitHub issue through the selected commit, PR or merge 
 6. Route screen work to $new-feature and skill edits to $manage-skill.
 7. Stop at AGENTS.md trip wires and at unplanned paths.
 8. Reconcile the implementation against the plan, run $settle-comments and offer $impl-review and $test-review separately.
-9. Use $commit and $submit-pr only up to the chosen milestone. Show the exact destination and content before any issue comment or baseline publication and obtain approval for that external write.
-10. At merge scope verify the PR base, required checks and authority immediately before merging, then record mergedAt.
+9. Use $commit and $submit-pr only up to the chosen milestone. Pass $submit-pr the originating issue URL, its acceptance conditions and the evidence showing which conditions are complete. Show the exact destination and content before any issue comment or baseline publication and obtain approval for that external write.
+10. At merge scope verify the PR base, required checks and authority immediately before merging. If the PR fulfills the issue, use the verification in $submit-pr to confirm its Development link before merging. Record mergedAt after the merge.
