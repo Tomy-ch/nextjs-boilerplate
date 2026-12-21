@@ -157,6 +157,24 @@ export function DevSessionForm({
   const [issuesToken, setIssuesToken] = useState(connectsLiveApi);
   const errors = state.status === "error" ? state.fieldErrors : undefined;
   const feedback = toFeedback(state, authorization);
+  // sample:replace-begin
+  const registrationOptions = connectsLiveApi ? null : (
+    <RadioGroupNative>
+      <legend className="mb-3 font-emphasis text-sm">登録状態</legend>
+      <label>
+        <input type="radio" name="registration" value="" defaultChecked /> 登録済み
+      </label>
+      <label>
+        <input type="radio" name="registration" value="eligible" /> 未登録
+      </label>
+      <label>
+        <input type="radio" name="registration" value="unavailable" /> 利用不可
+      </label>
+    </RadioGroupNative>
+  );
+  // sample:replace-with
+  // = const registrationOptions = null;
+  // sample:replace-end
   /**
    * API 接続モードの切り替えから、トークンを取りに行くかの状態を更新する。
    *
@@ -202,22 +220,7 @@ export function DevSessionForm({
         ))}
       </RadioGroupNative>
 
-      {/* sample:begin */}
-      {connectsLiveApi ? null : (
-        <RadioGroupNative>
-          <legend className="mb-3 font-emphasis text-sm">登録状態</legend>
-          <label>
-            <input type="radio" name="registration" value="" defaultChecked /> 登録済み
-          </label>
-          <label>
-            <input type="radio" name="registration" value="eligible" /> 未登録
-          </label>
-          <label>
-            <input type="radio" name="registration" value="unavailable" /> 利用不可
-          </label>
-        </RadioGroupNative>
-      )}
-      {/* sample:end */}
+      {registrationOptions}
 
       <FormField
         controlId={expiresId}

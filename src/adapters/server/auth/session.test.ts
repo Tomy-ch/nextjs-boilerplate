@@ -4,6 +4,7 @@ import {
   activateRegistrationSession,
   clearSession,
   getAccessToken,
+  getAuthRedirectOrigin,
   getRegistrationAccessToken,
   signOut,
   storeSession,
@@ -13,6 +14,7 @@ import {
   verifySession,
 } from "./session";
 
+// sample:begin
 import {
   advanceSessionBinding,
   beginBrowserAttempt,
@@ -20,7 +22,9 @@ import {
   resetBrowserAttempt,
 } from "./sign-in-attempt";
 
-const localSignIn = vi.hoisted(() => vi.fn());
+// sample:end
+
+const localSignIn = vi.hoisted(() => vi.fn()); // sample:line
 
 const cookieStore = vi.hoisted(() => ({
   get: vi.fn(),
@@ -42,7 +46,7 @@ vi.mock("./resolver", () => ({ getSessionResolver: () => resolver }));
 vi.mock("@/config/auth/auth.server", () => ({
   getAuthConfig: () => ({
     redirectUri: "http://localhost:3000/api/auth/callback",
-    localSignIn: localSignIn(),
+    localSignIn: localSignIn(), // sample:line
   }),
 }));
 
@@ -62,7 +66,7 @@ const transaction = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  localSignIn.mockReset();
+  localSignIn.mockReset(); // sample:line
   cookieStore.get.mockReset().mockReturnValue(undefined);
   cookieStore.delete.mockReset();
   resolver.restore.mockResolvedValue(null);
@@ -108,6 +112,13 @@ describe("verifySession", () => {
   });
 });
 
+describe("getAuthRedirectOrigin", () => {
+  // ----- 正常系 -----
+  it("設定した callback URL から公開オリジンだけを返す", () => {
+    expect(getAuthRedirectOrigin()).toBe("http://localhost:3000");
+  });
+});
+
 describe("getAccessToken", () => {
   // ----- 正常系 -----
   it("復元した Bearer を返す", async () => {
@@ -121,6 +132,34 @@ describe("getAccessToken", () => {
   it("未認証なら null にする", async () => {
     expect(await getAccessToken()).toBeNull();
   });
+
+  // sample:begin
+  it("有効な世代でも別ブラウザに紐付く Cookie からは Bearer を取り出さない", async () => {
+    localSignIn.mockReturnValue({});
+    const browser = createBrowserAttempt();
+    if (browser === null) throw new Error("ブラウザ参照を発行できませんでした");
+    const binding = beginBrowserAttempt(browser, "running");
+    if (binding === null) throw new Error("試行を開始できませんでした");
+    expect(advanceSessionBinding(binding, "running", "active")).toBe(true);
+    resolver.restore.mockResolvedValue({ ...record, binding });
+    cookieStore.get.mockReturnValue({ value: browser });
+
+    expect(await getAccessToken()).toBe(record.accessToken);
+
+    cookieStore.get.mockReturnValue({ value: "different-browser" });
+    expect(await getAccessToken()).toBeNull();
+
+    cookieStore.get.mockReturnValue({ value: browser });
+    expect(resetBrowserAttempt(browser, binding.generation)).toBe(true);
+    const replacement = beginBrowserAttempt(browser, "running");
+    if (replacement === null) throw new Error("新しい試行を開始できませんでした");
+    expect(advanceSessionBinding(replacement, "running", "active")).toBe(true);
+    expect(await getAccessToken()).toBeNull();
+
+    resolver.restore.mockResolvedValue({ ...record, binding: replacement });
+    expect(await getAccessToken()).toBe(record.accessToken);
+  });
+  // sample:end
 });
 
 describe("storeSession", () => {
@@ -297,6 +336,35 @@ describe("verifyRegistrationSession", () => {
     );
   });
 
+  it("参照が存在しない旧形式の登録用セッションは継続に使えない", async () => {
+    resolver.restore.mockResolvedValue({ ...record, session: pending });
+
+    await expect(verifyRegistrationSession()).resolves.toBeNull();
+    await expect(activateRegistrationSession("attempt-1", SESSION_ROLE.user)).resolves.toBeNull();
+    expect(cookieStore.set).not.toHaveBeenCalled();
+  });
+
+  it("別の登録用セッションで参照を更新し、通常セッションを発行する場合は参照を削除する", async () => {
+    await storeSession({ ...record, session: { ...pending, registration: "eligible" } });
+    await storeSession({
+      ...record,
+      session: { ...pending, registration: "eligible", userId: "user-2" },
+    });
+
+    expect(cookieStore.set.mock.calls[0]?.[0]).toBe("auth_registration");
+    expect(cookieStore.set.mock.calls[2]?.[0]).toBe("auth_registration");
+    expect(cookieStore.set.mock.calls[2]?.[1]).not.toBe(cookieStore.set.mock.calls[0]?.[1]);
+
+    cookieStore.set.mockClear();
+    await storeSession(record);
+    expect(cookieStore.delete).toHaveBeenCalledWith("auth_registration");
+    expect(cookieStore.set).toHaveBeenCalledExactlyOnceWith(
+      "auth_session",
+      "active-cookie",
+      expect.objectContaining({ httpOnly: true }),
+    );
+  });
+
   it("登録用セッションを発行するとき、封緘した記録とブラウザに同じ参照を置く", async () => {
     await storeSession({ ...record, session: { ...pending, registration: "eligible" } });
 
@@ -354,27 +422,5 @@ describe("clearSession", () => {
     await clearSession();
 
     expect(cookieStore.delete.mock.calls).toEqual([["auth_session"], ["auth_registration"]]);
-  });
-});
-
-describe("local owned session binding", () => {
-  it("有効な世代でも別ブラウザに紐付く Cookie からは Bearer を取り出さない", async () => {
-    localSignIn.mockReturnValue({});
-    const browser = createBrowserAttempt();
-    if (browser === null) throw new Error("ブラウザ参照を発行できませんでした");
-    const binding = beginBrowserAttempt(browser, "running");
-    if (binding === null) throw new Error("試行を開始できませんでした");
-    expect(advanceSessionBinding(binding, "running", "active")).toBe(true);
-    resolver.restore.mockResolvedValue({ ...record, binding });
-    cookieStore.get.mockReturnValue({ value: browser });
-
-    expect(await getAccessToken()).toBe(record.accessToken);
-
-    cookieStore.get.mockReturnValue({ value: "different-browser" });
-    expect(await getAccessToken()).toBeNull();
-
-    cookieStore.get.mockReturnValue({ value: browser });
-    expect(resetBrowserAttempt(browser, binding.generation)).toBe(true);
-    expect(await getAccessToken()).toBeNull();
   });
 });

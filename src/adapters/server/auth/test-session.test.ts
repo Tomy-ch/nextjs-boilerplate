@@ -1,22 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_ROLE } from "@/model/session";
 
-import { SESSION_COOKIE_NAME } from "./session-cookie";
 import { discardTestSession, issueTestSession } from "./test-session";
 
-const { cookies, storeSession } = vi.hoisted(() => ({
-  cookies: vi.fn(),
+const { clearSession, storeSession } = vi.hoisted(() => ({
+  clearSession: vi.fn(),
   storeSession: vi.fn(),
 }));
 
-vi.mock("./session", () => ({ storeSession, ownedSignInEnabled: () => false }));
-vi.mock("next/headers", () => ({ cookies }));
-
-const deleteCookie = vi.fn();
+vi.mock("./session", () => ({ clearSession, storeSession, ownedSignInEnabled: () => false }));
 
 beforeEach(() => {
   vi.clearAllMocks();
-  cookies.mockResolvedValue({ delete: deleteCookie });
 });
 
 describe("issueTestSession", () => {
@@ -37,10 +32,10 @@ describe("issueTestSession", () => {
 
 describe("discardTestSession", () => {
   // ----- 正常系 -----
-  it("session の cookie を消す", async () => {
+  it("通常の session と同じ破棄処理で登録継続用の参照も破棄する", async () => {
     await discardTestSession();
 
-    expect(deleteCookie).toHaveBeenCalledWith(SESSION_COOKIE_NAME);
+    expect(clearSession).toHaveBeenCalledOnce();
   });
 
   it("session の書き込みを呼ばない", async () => {

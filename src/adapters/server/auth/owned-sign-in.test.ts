@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SignInRejection } from "../http/sign-in-client";
 import { relayOwnedSignIn } from "./owned-sign-in";
-import { createBrowserAttempt, readBrowserAttempt, resetBrowserAttempt } from "./sign-in-attempt";
+import {
+  beginBrowserAttempt,
+  createBrowserAttempt,
+  readBrowserAttempt,
+  resetBrowserAttempt,
+} from "./sign-in-attempt";
 
 const mocks = vi.hoisted(() => ({
   readBrowserCookie: vi.fn(),
@@ -91,7 +96,8 @@ describe("relayOwnedSignIn", () => {
 
   it("ログアウトにより無効になった試行の認証結果を破棄する", async () => {
     mocks.startSignIn.mockImplementation(async () => {
-      resetBrowserAttempt(browser);
+      expect(resetBrowserAttempt(browser)).toBe(true);
+      expect(beginBrowserAttempt(browser, "running")).not.toBeNull();
       return authenticated();
     });
 

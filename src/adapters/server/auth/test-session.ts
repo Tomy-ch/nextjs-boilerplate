@@ -1,15 +1,13 @@
 import "server-only";
 
-import { cookies } from "next/headers";
-
 import {
   browserAttemptContext,
+  clearSession,
   discardBrowserSession,
   ownedSignInEnabled,
   storeBoundSession,
   storeSession,
 } from "./session";
-import { SESSION_COOKIE_NAME } from "./session-cookie";
 import type { SessionBinding } from "./sign-in-attempt";
 import { type TestSessionSpec, toDevelopmentSessionRecord } from "./test-session-record";
 
@@ -58,5 +56,5 @@ export async function discardTestSession(): Promise<void> {
     await discardBrowserSession(context?.generation);
     return;
   }
-  (await cookies()).delete(SESSION_COOKIE_NAME);
+  await clearSession();
 }
