@@ -38,7 +38,7 @@ There are four reasons to list something, and **anything for which you cannot sa
 
 | Band | Criterion | Examples |
 | --- | --- | --- |
-| Destroys | Irreversible × can happen through a typo × has no legitimate use | `rm -rf` / `git reset --hard` / `gh api *DELETE*` |
+| Destroys | Irreversible × can happen through a typo × has no legitimate use | `rm -rf` / `git reset --hard` |
 | Rewrites | Rebuilds history or refs | `git rebase` / `git filter-branch` / `git push --force` |
 | Distorts observation | Makes a gate's verdict be reported with omissions ([0076](../docs/adr/0076-inspection-declaration-discipline.md)) | `rtk log` / `rtk read` |
 | Connects outward | Contents leave the machine, or it amounts to installation or granting trust | `agent-browser --cdp` / `pnpm dlx` / `mise trust` |
@@ -71,7 +71,7 @@ what is looked at is what actually runs, including the inside of that script.
 
 - **Operations that only change things outside the working tree.** Creating a tag, cutting a release, changing repository settings
   — [0073](../docs/adr/0073-claude-skills-operations.md) limits what stays in `deny` to "operations that lose committed
-  work with no means of recovery" and `gh api` `DELETE` / ref operations, and puts every other outward
+  work with no means of recovery" and keeps `gh api` ref operations in `deny` to protect Git history. It puts other outward
   write behind **one confirmation before running**. Being outward is not a reason by itself
 - **Operations git itself refuses.** `git branch -d` is refused by git if unmerged. Blocking it twice would remove the means of safe
   deletion instead (only the forcing `-D` is blocked)
@@ -83,8 +83,9 @@ what is looked at is what actually runs, including the inside of that script.
 
 ## What Goes in `allow` and `ask`
 
-`allow` means only "the machine does not stop it", and is no basis for skipping confirmation ([0073](../docs/adr/0073-claude-skills-operations.md)
-places the governance of outward actions in the skill's own confirmation step, not in permissions). The table lists the general categories. One named exception, `gh pr merge`, lets the agent execute a merge the user has authorized without a second tool prompt.
+`allow` permits execution at the tool layer. Follow the skill's confirmation procedure for outward actions ([0073](../docs/adr/0073-claude-skills-operations.md)). The table lists the general categories. One named exception, `gh pr merge`, lets the agent execute a merge the user has authorized without a second tool prompt.
+
+The GitHub commands in `ask` include `gh api`, deletion commands, repository archiving, and workflow disabling. Before requesting approval, state the target and impact. For an API call, include the REST method or GraphQL operation. For deletion, explain whether the target can be restored.
 
 | Kind | Criterion | Examples |
 | --- | --- | --- |

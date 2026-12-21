@@ -42,7 +42,7 @@ Codex 固有の設定とスキルの正本は [`.codex/README.md`](../.codex/REA
 
 | 帯 | 基準 | 例 |
 | --- | --- | --- |
-| 壊す | 取り消せない × 打ち間違いで起こりうる × 正当な用途が無い | `rm -rf` / `git reset --hard` / `gh api *DELETE*` |
+| 壊す | 取り消せない × 打ち間違いで起こりうる × 正当な用途が無い | `rm -rf` / `git reset --hard` |
 | 書き換える | 履歴や参照を作り直す | `git rebase` / `git filter-branch` / `git push --force` |
 | 観測を歪める | ゲートの判定を欠落つきで報告させる（[0076](../docs/adr/0076-inspection-declaration-discipline.ja.md)） | `rtk log` / `rtk read` |
 | 外部と繋ぐ | 中身がマシンの外へ出る、または導入・信頼付与になる | `agent-browser --cdp` / `pnpm dlx` / `mise trust` |
@@ -75,7 +75,7 @@ Codex 固有の設定とスキルの正本は [`.codex/README.md`](../.codex/REA
 
 - **作業ツリーの外を変えるだけの操作。** タグを打つ、リリースを切る、リポジトリの設定を変える
   —— [0073](../docs/adr/0073-claude-skills-operations.ja.md) は `deny` に残すものを「コミット済みの
-  作業を失い、取り戻す手段が無い操作」と `gh api` の `DELETE` / ref 操作に限り、それ以外の外向き
+  作業を失い、取り戻す手段が無い操作」とし、Git の履歴を保護するため `gh api` の ref 操作も `deny` に置く。それ以外の外向き
   書き込みは**実行前の 1 度の確認**へ置いている。外向きであることは、それ自体では理由にならない
 - **git 自身が断る操作。** `git branch -d` は未マージなら git が拒否する。二重に止めると、安全な
   削除の手段のほうが無くなる（force の `-D` だけを止める）
@@ -87,8 +87,9 @@ Codex 固有の設定とスキルの正本は [`.codex/README.md`](../.codex/REA
 
 ## `allow` と `ask` へ何を載せるか
 
-`allow` は「機械が止めない」だけを意味し、確認を省く根拠にはならない（[0073](../docs/adr/0073-claude-skills-operations.ja.md)
-は外向き操作の統制を permissions ではなくスキル自身の確認ステップに置いている）。一般に許可する操作は次の表に従う。個別の例外として、利用者が承認した PR のマージは `gh pr merge` で実行でき、ツール側の再確認を省く。
+`allow` はツール層での実行を許可する。外向き操作にはスキルの確認手順に従う（[0073](../docs/adr/0073-claude-skills-operations.ja.md)）。一般に許可する操作は次の表に従う。個別の例外として、利用者が承認した PR のマージは `gh pr merge` で実行でき、ツール側の再確認を省く。
+
+`ask` の対象には、直接の `gh api`、GitHub 上の削除、リポジトリのアーカイブ、ワークフローの無効化が含まれる。承認を求める前に対象と影響を示す。API 呼び出しでは REST メソッドまたは GraphQL の操作を示し、削除の場合は復元の可否も説明する。
 
 | 種 | 基準 | 例 |
 | --- | --- | --- |
