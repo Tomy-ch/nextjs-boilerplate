@@ -48,7 +48,13 @@
 
 **2 つの型を分けている。** `Session`（`userId` / `role` / `expiresAt`）は内側のレイヤーへ渡してよい身元で、`SessionRecord` はそれに Access Token と ID Token を足したものである。`verifySession()` が返すのは前者だけで、後者は `adapters/server/auth` の外へ出ない。`readSessionRecord` は復元した記録を taint に登録するので、記録そのものを Client Component へ渡すとレンダリングが落ちる —— ただし参照でしか追えないため、項目を抜き出したコピーには及ばない。約束が主で、taint は補助である。
 
-**federation は以下の 2 つの Cookie を使います。** オプションのローカル経路で使うブラウザとの紐付けは、[所有ログインと federation](#所有ログインと-federation)を参照してください。
+**federation は以下の 2 つの Cookie を使います。**
+
+<!-- sample:begin -->
+
+オプションのローカル経路で使うブラウザとの紐付けは、[所有ログインと federation](#所有ログインと-federation)を参照してください。
+
+<!-- sample:end -->
 
 | cookie | 中身 | 寿命 |
 | --- | --- | --- |
@@ -59,10 +65,18 @@
 
 **session の寿命は Access Token の寿命と同じである。** Resolver の面に `refresh` は無い —— それを使うデフォルト実装が無いためで、IdP が refresh を持つなら `restore` の内側で完結させる。失効した session は `restore` が `null` を返し、未認証と区別されない（壊れた cookie も同じ）。失効・改竄・鍵の入れ替えを呼び出し側が区別できると、その区別が攻撃者への手掛かりになる。
 
+<!-- sample:begin -->
+
 同梱の登録導線では、検証済みの Access Token で登録状態を照会します。登録済みと確認できたら、登録用 Cookie から
 資格情報を取り直して業務ロールを確定します。登録用セッションから通常 API に Bearer は渡りません。
 取得経路の境界は[登録画面の機能要件](../spec/route/auth/onboarding/page.function.ja.md) と
 [ADR 0056](../adr/0056-data-classification-cache-boundary.ja.md) を参照してください。
+
+既定の federation では、登録用セッションの発行時に同じ期限の `auth_registration` Cookie を置きます。
+ロールを確定する処理は参照を通常セッションへ引き継ぎ、参照 Cookie 自体は更新しません。DAL はセッションを使う前に一致を確認します。
+ログアウトや別のセッションを確立すると前の参照が無効になり、遅れて届いたロール確定の応答で以前のセッションが復活することを防ぎます。
+
+<!-- sample:end -->
 
 ## federation の往復
 

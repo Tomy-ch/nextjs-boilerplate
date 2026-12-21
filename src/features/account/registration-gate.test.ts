@@ -41,6 +41,13 @@ describe("requireRegisteredUser", () => {
     expect(redirect).toHaveBeenCalledWith("/onboarding?returnUrl=%2Fcheckout");
   });
 
+  it("登録済みでもロール未確定なら登録画面のログイン継続へ送る", async () => {
+    findRegistration.mockResolvedValue("ready");
+
+    await expect(requireRegisteredUser("/checkout")).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith("/onboarding?returnUrl=%2Fcheckout");
+  });
+
   it("外部の URL を戻り先に渡されても、送り先の中では自サイトへ倒す", async () => {
     findRegistration.mockResolvedValue("unregistered");
 
@@ -59,6 +66,13 @@ describe("requireUnregisteredUser", () => {
   });
 
   // ----- 異常系 -----
+  it("ロール未確定なら登録画面でログイン継続を表示できるようにする", async () => {
+    findRegistration.mockResolvedValue("ready");
+
+    await expect(requireUnregisteredUser("/checkout")).resolves.toBe("ready");
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
   it("登録済みなら戻り先へ送り返す", async () => {
     findRegistration.mockResolvedValue("registered");
 

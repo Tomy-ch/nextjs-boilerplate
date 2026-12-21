@@ -65,6 +65,7 @@ const SealedPayload = z.object({
   issuer: z.string().min(1).optional(),
   source: z.enum(["owned", "federation", "development"]).optional(),
   binding: SealedBinding.optional(),
+  registrationReference: z.string().min(1).optional(),
   exp: z.number(),
 });
 const SealedPending = SealedPayload.extend({
@@ -287,6 +288,7 @@ export function createDefaultSessionResolver(deps: DefaultSessionResolverDeps): 
         source: record.source,
         issuer: record.source === "owned" ? record.issuer : undefined,
         binding: record.binding,
+        registrationReference: record.registrationReference,
       })
         .setProtectedHeader(SEAL_HEADER)
         .setSubject(userId)
@@ -324,17 +326,35 @@ export function createDefaultSessionResolver(deps: DefaultSessionResolverDeps): 
         const { payload } = await jwtDecrypt(sealed, await deriveSealKey(deps.sessionSecret), {
           currentDate: new Date(now()),
         });
-        const { sub, exp, accessToken, idToken, issuer, source, binding, ...identity } = z
-          .union([SealedPayload, SealedPending])
-          .parse(payload);
+        const {
+          sub,
+          exp,
+          accessToken,
+          idToken,
+          issuer,
+          source,
+          binding,
+          registrationReference,
+          ...identity
+        } = z.union([SealedPayload, SealedPending]).parse(payload);
         const session = { ...identity, userId: sub, expiresAt: new Date(exp * 1000) };
-        const credentials = { session, accessToken, ...(binding === undefined ? {} : { binding }) };
+        const credentials = {
+          session,
+          accessToken,
+          ...(binding === undefined ? {} : { binding }),
+          ...(registrationReference === undefined ? {} : { registrationReference }),
+        };
         if (source === "owned") {
-          return issuer === undefined || idToken !== undefined || binding === undefined
+          return issuer === undefined ||
+            idToken !== undefined ||
+            binding === undefined ||
+            registrationReference !== undefined
             ? null
             : { ...credentials, source, issuer };
         }
-        return idToken === undefined || issuer !== undefined
+        return idToken === undefined ||
+          issuer !== undefined ||
+          (binding !== undefined && registrationReference !== undefined)
           ? null
           : { ...credentials, idToken, ...(source === undefined ? {} : { source }) };
       } catch {

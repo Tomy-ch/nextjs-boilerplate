@@ -7,10 +7,12 @@ import { getAuthConfig } from "@/config/auth/auth.server";
 import type { PendingSession, Session } from "@/model/session";
 
 import { taintObjectReference } from "../taint/taint";
+import { createRandomToken } from "./random-token";
 import { getSessionResolver } from "./resolver";
 import {
   BROWSER_ATTEMPT_COOKIE_NAME,
   baseCookieOptions,
+  REGISTRATION_COOKIE_NAME,
   SESSION_COOKIE_NAME,
   TRANSACTION_COOKIE_NAME,
   TRANSACTION_MAX_AGE_SECONDS,
@@ -63,7 +65,7 @@ async function restoreSessionRecord(): Promise<AuthorizationRecord | null> {
 }
 
 const readSessionRecord = cache(restoreSessionRecord);
-// 昇格前の照会と昇格後のカート引継ぎが同じリクエストで走る。通常側には昇格後の cookie を読ませる。
+// 昇格前の照会と昇格後のカート引継ぎが同じリクエストで走る。通常側には昇格後の cookie を読ませる。 // sample:line
 const readRegistrationSessionRecord = cache(restoreSessionRecord);
 
 /**
@@ -129,7 +131,13 @@ export async function activateRegistrationSession(attempt: string, role: Session
   if (record.binding !== undefined) {
     return (await storeBoundSession(promoted, record.binding, "pending")) ? returnUrl : null;
   }
-  await storeSession(promoted);
+  const sealed = await getSessionResolver().seal(promoted);
+  const store = await cookies();
+  if (store.get(REGISTRATION_COOKIE_NAME)?.value !== record.registrationReference) return null;
+  store.set(SESSION_COOKIE_NAME, sealed, {
+    ...baseCookieOptions(),
+    maxAge: sessionMaxAge(expiresAt),
+  });
   return returnUrl;
 }
 
@@ -143,17 +151,40 @@ export async function activateRegistrationSession(attempt: string, role: Session
  * @param record - cookie へ載せる session の記録
  */
 export async function storeSession(record: AuthorizationRecord): Promise<void> {
-  if (ownedSignInEnabled() || record.binding !== undefined || record.source === "owned") {
+  if (
+    ownedSignInEnabled() ||
+    record.binding !== undefined ||
+    record.source === "owned" ||
+    record.registrationReference !== undefined
+  ) {
     throw new Error("ブラウザの認証試行を確定できませんでした");
   }
-  const sealed = await getSessionResolver().seal(record);
-  const maxAge = Math.max(0, Math.floor((record.session.expiresAt.getTime() - Date.now()) / 1000));
-
-  (await cookies()).set(SESSION_COOKIE_NAME, sealed, { ...baseCookieOptions(), maxAge });
+  const reference = record.session.role === null ? createRandomToken() : undefined;
+  const sealed = await getSessionResolver().seal(
+    reference === undefined ? record : { ...record, registrationReference: reference },
+  );
+  const store = await cookies();
+  const options = { ...baseCookieOptions(), maxAge: sessionMaxAge(record.session.expiresAt) };
+  if (reference !== undefined) store.set(REGISTRATION_COOKIE_NAME, reference, options);
+  else if (store.get(REGISTRATION_COOKIE_NAME) !== undefined)
+    store.delete(REGISTRATION_COOKIE_NAME);
+  store.set(SESSION_COOKIE_NAME, sealed, options);
 }
 
+/**
+ * セッションと Cookie の有効期限を揃える。
+ * @param expiresAt - セッションの失効時刻
+ * @returns Cookie の残存秒数。失効済みの場合は 0
+ */
+function sessionMaxAge(expiresAt: Date): number {
+  return Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 1000));
+}
+
+/** セッションと登録継続用のブラウザ参照を破棄する。 */
 export async function clearSession(): Promise<void> {
-  (await cookies()).delete(SESSION_COOKIE_NAME);
+  const store = await cookies();
+  store.delete(SESSION_COOKIE_NAME);
+  store.delete(REGISTRATION_COOKIE_NAME);
 }
 
 /**
@@ -249,13 +280,21 @@ export function ownedSignInEnabled(): boolean {
   // sample:replace-end
 }
 /**
+ * ブラウザに公開する認証のオリジンを取得する。
+ * @returns 設定済みの認証コールバックのオリジン
+ */
+export function getAuthRedirectOrigin(): string {
+  return new URL(getAuthConfig().redirectUri).origin;
+}
+
+/**
  * 設定した認証の公開 origin と現在の要求を比較する。
  * @param request - 認証経路に入る要求
  * @param requireOrigin - 書き込みの送信元も照合するか
  * @returns 同一サイトの要求として扱える場合は true
  */
 export function matchesLocalAuthOrigin(request: Request, requireOrigin = false): boolean {
-  const origin = new URL(getAuthConfig().redirectUri).origin;
+  const origin = getAuthRedirectOrigin();
   return (
     new URL(request.url).origin === origin &&
     (!requireOrigin || request.headers.get("origin") === origin)
@@ -317,8 +356,12 @@ async function currentRecord(
 ): Promise<AuthorizationRecord | null> {
   if (record === null) return null;
   const binding = record.binding;
-  if (!ownedSignInEnabled())
-    return binding === undefined && record.source !== "owned" ? record : null;
+  if (!ownedSignInEnabled()) {
+    if (binding !== undefined || record.source === "owned") return null;
+    const reference = record.registrationReference;
+    if (reference === undefined) return record.session.role === null ? null : record;
+    return reference === (await cookies()).get(REGISTRATION_COOKIE_NAME)?.value ? record : null;
+  }
   return binding !== undefined &&
     binding.browser === (await readBrowserCookie()) &&
     currentSessionBinding(binding, record.session.role === null ? "pending" : "active")
@@ -351,7 +394,7 @@ export async function storeBoundSession(
   ) {
     return false;
   }
-  const maxAge = Math.max(0, Math.floor((expiresAt - Date.now()) / 1000));
+  const maxAge = sessionMaxAge(record.session.expiresAt);
   store.set(SESSION_COOKIE_NAME, sealed, { ...baseCookieOptions(), maxAge });
   return true;
 }
@@ -371,6 +414,7 @@ export async function discardBrowserSession(expectedGeneration?: string) {
   )
     return false;
   store.delete(SESSION_COOKIE_NAME);
+  store.delete(REGISTRATION_COOKIE_NAME);
   if (ownedSignInEnabled()) store.delete(TRANSACTION_COOKIE_NAME);
   return true;
 }

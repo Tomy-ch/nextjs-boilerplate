@@ -3,7 +3,11 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createAppError, findAppError } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
 import { SESSION_ROLE, type SessionRole } from "@/model/session";
-import { createDefaultSessionResolver } from "./default-session-resolver";
+import {
+  createDefaultSessionResolver,
+  type DefaultSessionResolverDeps,
+} from "./default-session-resolver";
+import type { AuthorizationRecord } from "./session-resolver";
 
 const issuer = "https://idp.example.test";
 const clientId = "boilerplate-client";
@@ -94,6 +98,7 @@ function createResolver(
   fetchImpl: typeof fetch,
   at: number = nowMs,
   resolveRole?: (accessToken: string) => Promise<SessionRole>,
+  resolveRegistration?: DefaultSessionResolverDeps["resolveRegistration"],
 ) {
   return createDefaultSessionResolver({
     issuer,
@@ -103,6 +108,7 @@ function createResolver(
     sessionSecret,
     maxUrlBytes: 8_000,
     resolveRole,
+    resolveRegistration,
     fetchImpl,
     now: () => at,
   });
@@ -123,11 +129,17 @@ async function startSignIn(
     returnUrl?: string;
     withIdTokenExpiry?: boolean;
     resolveRole?: (accessToken: string) => Promise<SessionRole>;
+    resolveRegistration?: DefaultSessionResolverDeps["resolveRegistration"];
   } = {},
 ) {
   const issued: IssuedToken = { value: "" };
   const fetchImpl = createIdp(issued, "expiresIn" in options ? options.expiresIn : 3600);
-  const resolver = createResolver(fetchImpl, nowMs, options.resolveRole);
+  const resolver = createResolver(
+    fetchImpl,
+    nowMs,
+    options.resolveRole,
+    options.resolveRegistration,
+  );
   const started = await resolver.startAuthorization(options.returnUrl ?? "/");
 
   issued.value = await issueIdToken(
@@ -257,6 +269,76 @@ describe("createDefaultSessionResolver", () => {
 
     expect(record.session.userId).toBe("user-1");
   });
+
+  // sample:begin
+  it.each(["eligible", "registered"] as const)(
+    "登録照会が %s ならロール付与を保留する",
+    async (status) => {
+      const resolveRole = vi.fn(async () => SESSION_ROLE.admin);
+      const resolveRegistration = vi.fn(async () => status);
+      const { complete, transaction } = await startSignIn({
+        resolveRole,
+        resolveRegistration,
+        returnUrl: "/checkout",
+      });
+
+      const record = await complete();
+
+      expect(resolveRegistration).toHaveBeenCalledWith("access-token");
+      expect(resolveRole).not.toHaveBeenCalled();
+      expect(record.session).toMatchObject({
+        role: null,
+        registration: status,
+        attempt: transaction.state,
+        returnUrl: "/checkout",
+      });
+    },
+  );
+
+  it("登録照会で利用不可の主体にはロールも登録継続も付与しない", async () => {
+    const resolveRole = vi.fn(async () => SESSION_ROLE.admin);
+    const { complete } = await startSignIn({
+      resolveRole,
+      resolveRegistration: async () => "unavailable",
+    });
+
+    await expect(kindOf(complete)).resolves.toBe(ErrorKind.PERMISSION_DENIED);
+    expect(resolveRole).not.toHaveBeenCalled();
+  });
+
+  it("既定の連携ログインの記録と登録継続用の参照を一緒に復元する", async () => {
+    const { resolver, complete } = await startSignIn();
+    const record = { ...(await complete()), registrationReference: "current-reference" };
+
+    await expect(resolver.restore(await resolver.seal(record))).resolves.toEqual(record);
+  });
+
+  it("所有ログインの登録用記録を復元し、IdP ログアウトへは送らない", async () => {
+    const fetchImpl = vi.fn<typeof fetch>();
+    const resolver = createResolver(fetchImpl);
+    const record: AuthorizationRecord = {
+      source: "owned",
+      issuer,
+      accessToken: "owned-access-token",
+      binding: { browser: "browser-reference", generation: "current-generation" },
+      session: {
+        userId: "user-1",
+        expiresAt: new Date(nowMs + 60_000),
+        role: null,
+        attempt: "registration-attempt",
+        returnUrl: "/checkout",
+        registration: "eligible",
+      },
+    };
+
+    const restored = await resolver.restore(await resolver.seal(record));
+
+    expect(restored).toEqual(record);
+    if (restored === null) throw new Error("登録用記録を復元できませんでした");
+    await expect(resolver.endSession(restored)).resolves.toBeNull();
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+  // sample:end
 
   it("封緘した cookie を復元する", async () => {
     const { resolver, complete } = await startSignIn();

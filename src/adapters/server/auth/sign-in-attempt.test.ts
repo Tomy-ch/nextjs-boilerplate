@@ -49,6 +49,32 @@ describe("sign-in-attempt", () => {
     expect(takeChallenge(id, readBrowserAttempt(id)?.formKey ?? "")?.continuation).toBe("second");
   });
 
+  it.each([
+    { name: "上流で短く指定された期限", first: 10_000, next: 15_000, expires: 15_000 },
+    { name: "最初の入力からの三分の上限", first: 240_000, next: 240_000, expires: 180_000 },
+  ])("$name で失効し、追加入力の再要求で上限を延長しない", ({ first, next, expires }) => {
+    vi.useFakeTimers();
+    try {
+      const origin = Date.now();
+      const id = browser();
+      const binding = start(id);
+
+      expect(setChallenge(binding, "first", origin + first, "/mypage")).toBe(true);
+      vi.advanceTimersByTime(5_000);
+      expect(takeChallenge(id, readBrowserAttempt(id)?.formKey ?? "")?.continuation).toBe("first");
+      expect(setChallenge(binding, "second", origin + next, "/mypage")).toBe(true);
+      const key = readBrowserAttempt(id)?.formKey ?? "";
+
+      vi.advanceTimersByTime(expires - 5_001);
+      expect(readBrowserAttempt(id)).toMatchObject({ stage: "totp", formKey: key });
+      vi.advanceTimersByTime(1);
+      expect(takeChallenge(id, key)).toBeNull();
+      expect(readBrowserAttempt(id)?.stage).toBe("idle");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("登録用から通常への昇格を一度に制限し、ログアウト後に旧世代を拒否する", () => {
     const id = browser();
     const binding = start(id);

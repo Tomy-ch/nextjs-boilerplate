@@ -202,6 +202,7 @@ export function DevSessionForm({
         ))}
       </RadioGroupNative>
 
+      {/* sample:begin */}
       {connectsLiveApi ? null : (
         <RadioGroupNative>
           <legend className="mb-3 font-emphasis text-sm">登録状態</legend>
@@ -216,6 +217,7 @@ export function DevSessionForm({
           </label>
         </RadioGroupNative>
       )}
+      {/* sample:end */}
 
       <FormField
         controlId={expiresId}

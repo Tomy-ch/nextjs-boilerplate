@@ -34,10 +34,11 @@ vi.mock("@/logging/logging.server", () => ({
   reportQuietly: (run: () => void) => run(),
 }));
 const verifyRegistrationSession = vi.hoisted(() => vi.fn());
+const getRegistrationAccessToken = vi.hoisted(() => vi.fn());
 vi.mock("../auth/session", () => ({
   browserAttemptContext: async () => null,
   getAccessToken,
-  getRegistrationAccessToken: getAccessToken,
+  getRegistrationAccessToken,
   signOut,
   verifySession,
   verifyRegistrationSession,
@@ -130,6 +131,7 @@ async function kindOf(run: () => Promise<unknown>): Promise<string | undefined> 
 beforeEach(() => {
   getAccessToken.mockReset();
   getAccessToken.mockResolvedValue("access-token");
+  getRegistrationAccessToken.mockReset().mockResolvedValue("registration-token");
   signOut.mockReset();
   signOut.mockResolvedValue(null);
   verifyRegistrationSession.mockReset().mockResolvedValue(null);
@@ -417,6 +419,24 @@ describe("findRegistration", () => {
     await expect(findRegistration()).resolves.toBe("registered");
   });
 
+  it("登録済みでもロール未確定ならログイン継続を要求する", async () => {
+    verifyRegistrationSession.mockResolvedValue({
+      userId: "subject",
+      role: null,
+      expiresAt: new Date(),
+      attempt: "registration-attempt",
+      returnUrl: "/mypage",
+      registration: "registered",
+    });
+    const requests = serveJson(REGISTRATION_STATUS_URL, { status: "registered" });
+
+    await expect(findRegistration()).resolves.toBe("ready");
+    expect(requests.map((request) => request.headers.get("authorization"))).toEqual([
+      "Bearer registration-token",
+    ]);
+    expect(verifySession).not.toHaveBeenCalled();
+  });
+
   it("通常セッションの主体が登録可能に変わった場合は再認証を求める", async () => {
     serveJson(REGISTRATION_STATUS_URL, { status: "eligible" });
 
@@ -462,12 +482,14 @@ describe("findRegistration", () => {
 
 describe("registerUser", () => {
   // ----- 正常系 -----
-  it("入力を契約の形で送る", async () => {
+  it("登録用の資格情報で入力を契約の形で送る", async () => {
+    getAccessToken.mockResolvedValue(null);
     const requests = serveWrite("post", USERS_URL, wireUser);
 
     await registerUser(profile, IDEMPOTENCY_KEY);
 
     expect(requests[0]?.method).toBe("POST");
+    expect(requests[0]?.headers.get("authorization")).toBe("Bearer registration-token");
     await expect(requests[0]?.json()).resolves.toEqual(profile);
   });
 

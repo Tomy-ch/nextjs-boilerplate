@@ -56,6 +56,7 @@ export type AuthorizationRecord = {
   readonly session: SessionIdentity;
   readonly accessToken: string;
   readonly binding?: SessionBinding;
+  readonly registrationReference?: string;
 } & (
   | { readonly source: "owned"; readonly issuer: string; readonly idToken?: never }
   | { readonly source?: "federation" | "development"; readonly idToken: string }

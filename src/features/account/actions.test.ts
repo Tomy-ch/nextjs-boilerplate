@@ -240,7 +240,7 @@ describe("registerAction", () => {
       "NEXT_REDIRECT:/onboarding",
     );
     expect(registerUser).toHaveBeenCalledOnce();
-    expect(findRegistrationForAttempt).toHaveBeenCalledTimes(2);
+    expect(findRegistrationForAttempt.mock.calls).toEqual([["test-attempt"], ["test-attempt"]]);
   });
 
   it("再送前に登録済みと確認できれば書き込まずに進む", async () => {

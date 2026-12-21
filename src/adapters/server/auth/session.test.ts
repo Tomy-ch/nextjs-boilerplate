@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SESSION_ROLE } from "@/model/session";
 import {
   activateRegistrationSession,
+  clearSession,
   getAccessToken,
   getRegistrationAccessToken,
   signOut,
@@ -11,6 +12,13 @@ import {
   verifyRegistrationSession,
   verifySession,
 } from "./session";
+
+import {
+  advanceSessionBinding,
+  beginBrowserAttempt,
+  createBrowserAttempt,
+  resetBrowserAttempt,
+} from "./sign-in-attempt";
 
 const localSignIn = vi.hoisted(() => vi.fn());
 
@@ -54,7 +62,9 @@ const transaction = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  cookieStore.get.mockReturnValue(undefined);
+  localSignIn.mockReset();
+  cookieStore.get.mockReset().mockReturnValue(undefined);
+  cookieStore.delete.mockReset();
   resolver.restore.mockResolvedValue(null);
   resolver.sealTransaction.mockResolvedValue("sealed-transaction");
   resolver.restoreTransaction.mockResolvedValue(transaction);
@@ -248,8 +258,14 @@ describe("verifyRegistrationSession", () => {
   };
 
   beforeEach(() => {
-    cookieStore.get.mockReturnValue({ value: "sealed" });
-    resolver.restore.mockResolvedValue({ ...record, session: pending });
+    cookieStore.get.mockImplementation((name: string) =>
+      name === "auth_registration" ? { value: "browser-reference" } : { value: "sealed" },
+    );
+    resolver.restore.mockResolvedValue({
+      ...record,
+      session: pending,
+      registrationReference: "browser-reference",
+    });
     resolver.seal.mockResolvedValue("active-cookie");
   });
 
@@ -272,20 +288,93 @@ describe("verifyRegistrationSession", () => {
     expect(resolver.seal).toHaveBeenCalledWith({
       ...record,
       session: { ...session, role: SESSION_ROLE.admin },
+      registrationReference: "browser-reference",
     });
-    expect(cookieStore.set).toHaveBeenCalledOnce();
+    expect(cookieStore.set).toHaveBeenCalledExactlyOnceWith(
+      "auth_session",
+      "active-cookie",
+      expect.objectContaining({ httpOnly: true, maxAge: expect.any(Number) }),
+    );
+  });
+
+  it("登録用セッションを発行するとき、封緘した記録とブラウザに同じ参照を置く", async () => {
+    await storeSession({ ...record, session: { ...pending, registration: "eligible" } });
+
+    const [cookie, reference, options] = cookieStore.set.mock.calls[0] ?? [];
+    expect(cookie).toBe("auth_registration");
+    expect(reference).toEqual(expect.any(String));
+    expect(options).toMatchObject({
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      maxAge: expect.any(Number),
+    });
+    expect(resolver.seal).toHaveBeenCalledWith(
+      expect.objectContaining({ registrationReference: reference }),
+    );
+    expect(cookieStore.set.mock.calls[1]).toEqual(["auth_session", "active-cookie", options]);
+  });
+
+  it("昇格済みの記録は現在の参照でだけ利用でき、ログアウト後は同じ記録を受理しない", async () => {
+    let reference: string | undefined = "browser-reference";
+    cookieStore.get.mockImplementation((name: string) =>
+      name === "auth_registration"
+        ? reference === undefined
+          ? undefined
+          : { value: reference }
+        : { value: "sealed" },
+    );
+    cookieStore.delete.mockImplementation((name: string) => {
+      if (name === "auth_registration") reference = undefined;
+    });
+    resolver.restore.mockResolvedValue({ ...record, registrationReference: reference });
+    resolver.endSession.mockResolvedValue(null);
+
+    await expect(getAccessToken()).resolves.toBe(record.accessToken);
+    await signOut();
+    expect(cookieStore.delete).toHaveBeenCalledWith("auth_registration");
+    await expect(getAccessToken()).resolves.toBeNull();
+    reference = "new-browser-reference";
+    await expect(verifySession()).resolves.toBeNull();
+  });
+
+  it("登録継続の封緘直後に参照が失効した場合は通常セッションを書かない", async () => {
+    resolver.seal.mockImplementationOnce(async () => {
+      cookieStore.get.mockReturnValue(undefined);
+      return "active-cookie";
+    });
+
+    await expect(activateRegistrationSession("attempt-1", SESSION_ROLE.user)).resolves.toBeNull();
+    expect(cookieStore.set).not.toHaveBeenCalled();
+  });
+});
+
+describe("clearSession", () => {
+  it("通常の認証 Cookie と登録継続用の参照を破棄する", async () => {
+    await clearSession();
+
+    expect(cookieStore.delete.mock.calls).toEqual([["auth_session"], ["auth_registration"]]);
   });
 });
 
 describe("local owned session binding", () => {
-  it("別ブラウザの Cookie から Bearer を取り出せない", async () => {
-    localSignIn.mockReturnValueOnce({});
-    cookieStore.get.mockReturnValue({ value: "other-browser" });
-    resolver.restore.mockResolvedValue({
-      ...record,
-      binding: { browser: "browser-1", generation: "previous-generation" },
-    });
+  it("有効な世代でも別ブラウザに紐付く Cookie からは Bearer を取り出さない", async () => {
+    localSignIn.mockReturnValue({});
+    const browser = createBrowserAttempt();
+    if (browser === null) throw new Error("ブラウザ参照を発行できませんでした");
+    const binding = beginBrowserAttempt(browser, "running");
+    if (binding === null) throw new Error("試行を開始できませんでした");
+    expect(advanceSessionBinding(binding, "running", "active")).toBe(true);
+    resolver.restore.mockResolvedValue({ ...record, binding });
+    cookieStore.get.mockReturnValue({ value: browser });
 
+    expect(await getAccessToken()).toBe(record.accessToken);
+
+    cookieStore.get.mockReturnValue({ value: "different-browser" });
+    expect(await getAccessToken()).toBeNull();
+
+    cookieStore.get.mockReturnValue({ value: browser });
+    expect(resetBrowserAttempt(browser, binding.generation)).toBe(true);
     expect(await getAccessToken()).toBeNull();
   });
 });

@@ -44,7 +44,13 @@ What the same asymmetry makes impossible is **verifying the session's contents i
 
 **Two types are kept apart.** `Session` (`userId` / `role` / `expiresAt`) is the identity that may be passed to inner layers, and `SessionRecord` is that plus the Access Token and ID Token. `verifySession()` returns only the former; the latter never leaves `adapters/server/auth`. `readSessionRecord` registers the restored record with taint, so passing the record itself to a Client Component makes rendering fail — but because taint can follow only references, it does not reach a copy with fields picked out of it. The promise is primary; taint is a backstop.
 
-**Federation uses these two cookies.** For the optional local flow, see the browser binding under [Owned Sign-in and Federation](#owned-sign-in-and-federation).
+**Federation uses these two cookies.**
+
+<!-- sample:begin -->
+
+For the optional local flow, see the browser binding under [Owned Sign-in and Federation](#owned-sign-in-and-federation).
+
+<!-- sample:end -->
 
 | Cookie | Contents | Lifetime |
 | --- | --- | --- |
@@ -55,10 +61,19 @@ Both have the attributes `httpOnly` / `sameSite: "lax"` / `path: "/"`, and `secu
 
 **The session's lifetime equals the Access Token's lifetime.** The Resolver surface has no `refresh` — because there is no default implementation that would use it; if the IdP has refresh, it is completed inside `restore`. For an expired session `restore` returns `null`, indistinguishable from unauthenticated (a broken cookie is the same). If the caller could tell expiry, tampering and key rotation apart, that distinction would become a clue for an attacker.
 
+<!-- sample:begin -->
+
 For the bundled registration flow, the verified access token first checks registration status. The login continuation
 resolves roles using the registration session Cookie, after the backend confirms registration. The pending session never
 supplies the regular API client with a Bearer. See [registration](../spec/route/auth/onboarding/page.function.md)
 and [ADR 0056](../adr/0056-data-classification-cache-boundary.md) for the boundary.
+
+In the default federation flow, the initial pending session sets an additional `auth_registration` Cookie with
+the same expiry. Role promotion carries its reference into the normal session and leaves the reference Cookie
+untouched. The DAL requires a match before using the session. Logging out or establishing a different session
+invalidates the previous reference, so a delayed role-promotion response cannot restore that session.
+
+<!-- sample:end -->
 
 ## The Federation Round Trip
 

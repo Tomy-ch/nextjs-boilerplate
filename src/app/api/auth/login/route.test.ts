@@ -1,14 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createBrowserAttempt, readBrowserAttempt } from "@/adapters/server/auth/sign-in-attempt";
 import { GET } from "./route";
 
 const startAuthorization = vi.hoisted(() => vi.fn());
 const storeTransaction = vi.hoisted(() => vi.fn());
+const ownedSignInEnabled = vi.hoisted(() => vi.fn());
+const prepareBrowserAttempt = vi.hoisted(() => vi.fn());
 
 vi.mock("@/adapters/server/auth/resolver", () => ({
   getSessionResolver: () => ({ startAuthorization }),
 }));
 vi.mock("@/adapters/server/auth/session", () => ({
-  ownedSignInEnabled: () => false,
+  ownedSignInEnabled,
+  prepareBrowserAttempt,
+  browserAttemptContext: async () => null,
+  matchesLocalAuthOrigin: () => true,
   storeTransaction,
 }));
 
@@ -20,7 +26,8 @@ const transaction = {
 };
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
+  ownedSignInEnabled.mockReturnValue(false);
   startAuthorization.mockResolvedValue({
     authorizationUrl: "https://idp.example.test/oidc/authorize?client_id=x",
     transaction,
@@ -36,6 +43,33 @@ describe("GET", () => {
     expect(response.headers.get("location")).toBe(
       "https://idp.example.test/oidc/authorize?client_id=x",
     );
+  });
+
+  it("現行フォームからだけ連携ログインを開始し、その世代を一時状態へ保存する", async () => {
+    ownedSignInEnabled.mockReturnValue(true);
+    const browser = createBrowserAttempt();
+    if (browser === null) throw new Error("ブラウザ参照を発行できませんでした");
+    prepareBrowserAttempt.mockResolvedValue(browser);
+    const key = readBrowserAttempt(browser)?.formKey ?? "";
+    const form = new URL("http://localhost:3000/api/auth/login");
+    form.searchParams.set("formKey", key);
+
+    const response = await GET(new Request(form));
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe(
+      "https://idp.example.test/oidc/authorize?client_id=x",
+    );
+    expect(storeTransaction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        binding: { browser, generation: readBrowserAttempt(browser)?.generation },
+      }),
+    );
+
+    const staleResponse = await GET(new Request(form));
+    expect(staleResponse.headers.get("location")).toBe("http://localhost:3000/login");
+    expect(startAuthorization).toHaveBeenCalledOnce();
+    expect(storeTransaction).toHaveBeenCalledOnce();
   });
 
   it("復帰先を認可要求へ渡す", async () => {

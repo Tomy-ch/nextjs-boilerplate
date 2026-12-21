@@ -1,9 +1,9 @@
 import "server-only";
 
-import { getApiConfig } from "@/config/api/api.server";
+import { getApiConfig } from "@/config/api/api.server"; // sample:line
 import type { SessionRole } from "@/model/session";
 
-import { createRandomToken } from "./random-token";
+import { createRandomToken } from "./random-token"; // sample:line
 import type { AuthorizationRecord, SessionRecord } from "./session-resolver";
 
 /** IdP を通さずに発行する session の指定。 */
@@ -50,10 +50,11 @@ export function toTestSessionRecord(spec: TestSessionSpec): SessionRecord {
 
 export function toDevelopmentSessionRecord(
   spec: TestSessionSpec,
-  attempt = createRandomToken(),
-  returnUrl = "/mypage",
+  attempt = createRandomToken(), // sample:line
+  returnUrl = "/mypage", // sample:line
 ): AuthorizationRecord {
   const record = toTestSessionRecord(spec);
+  // sample:replace-begin
   if (
     spec.registration === undefined ||
     spec.accessToken !== undefined ||
@@ -73,4 +74,7 @@ export function toDevelopmentSessionRecord(
       registration: "eligible",
     },
   };
+  // sample:replace-with
+  // = return record;
+  // sample:replace-end
 }

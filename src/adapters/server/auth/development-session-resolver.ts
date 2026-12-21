@@ -83,8 +83,8 @@ export function createDevelopmentSessionResolver(
 
       const record = toDevelopmentSessionRecord(
         authorization.spec,
-        state,
-        transaction.hasReturnUrl === false ? "/mypage" : transaction.returnUrl,
+        state, // sample:line
+        transaction.hasReturnUrl === false ? "/mypage" : transaction.returnUrl, // sample:line
       );
       if (record.session.role !== null || deps.resolveRegistration === undefined) {
         return record;

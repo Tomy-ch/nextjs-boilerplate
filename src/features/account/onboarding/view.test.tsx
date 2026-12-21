@@ -19,7 +19,7 @@ vi.mock("@/adapters/client/api/addresses", () => ({ fetchAddresses }));
 vi.mock("../actions", () => ({ registerAction }));
 
 import { ADDRESS_LOOKUP, PREFECTURES, PROFILE } from "../account.fixture";
-import { RETURN_URL_FIELD } from "./form-names";
+import { REGISTRATION_ATTEMPT_FIELD, RETURN_URL_FIELD } from "./form-names";
 import { OnboardingView } from "./view";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -29,7 +29,11 @@ const LOCKED_MESSAGE =
 
 function renderView() {
   return render(
-    <OnboardingView prefectures={PREFECTURES} returnUrl={toSafeReturnUrl("/mypage")} />,
+    <OnboardingView
+      attempt="test-attempt"
+      prefectures={PREFECTURES}
+      returnUrl={toSafeReturnUrl("/mypage")}
+    />,
   );
 }
 
@@ -126,7 +130,7 @@ describe("OnboardingView", () => {
     expect(formData.get("city")).toBe(PROFILE.city);
   });
 
-  it("この登録 1 回ぶんの鍵と戻り先を送信に載せる", async () => {
+  it("登録の試行と冪等キーと戻り先を送信に載せる", async () => {
     const user = userEvent.setup();
 
     renderView();
@@ -139,6 +143,7 @@ describe("OnboardingView", () => {
 
     expect(formData.get(IDEMPOTENCY_KEY_FIELD)).toMatch(UUID);
     expect(formData.get(RETURN_URL_FIELD)).toBe("/mypage");
+    expect(formData.get(REGISTRATION_ATTEMPT_FIELD)).toBe("test-attempt");
   });
 
   it("画面を取り直しても、送信に載る鍵を変えない", () => {

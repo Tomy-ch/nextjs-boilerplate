@@ -3,9 +3,9 @@ import { NextResponse } from "next/server";
 
 import { readOptimisticSession } from "@/adapters/server/auth/optimistic-session";
 import {
-  BROWSER_ATTEMPT_COOKIE_NAME,
+  BROWSER_ATTEMPT_COOKIE_NAME, // sample:line
   SESSION_COOKIE_NAME,
-} from "@/adapters/server/auth/session-cookie"; // sample:line
+} from "@/adapters/server/auth/session-cookie";
 import { getAuthConfig } from "@/config/auth/auth.server"; // sample:line
 import { getHttpConfig } from "@/config/http/http.server";
 import { getMaintenanceConfig } from "@/config/maintenance/maintenance.server";
@@ -316,13 +316,15 @@ async function authorize(request: NextRequest): Promise<NextResponse> {
     return NextResponse.redirect(login);
   }
 
-  // sample:begin
   if (session.role === null) {
+    // sample:replace-begin
     return url.pathname === "/onboarding"
       ? NextResponse.next()
       : NextResponse.redirect(new URL("/onboarding", url));
+    // sample:replace-with
+    // = return NextResponse.redirect(new URL(LOGIN_PATH, url));
+    // sample:replace-end
   }
-  // sample:end
   if (!hasAllowedRole(session, allowed)) {
     return NextResponse.redirect(new URL(FALLBACK_PATH, url));
   }

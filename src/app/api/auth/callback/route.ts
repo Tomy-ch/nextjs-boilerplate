@@ -7,12 +7,14 @@ import {
   browserAttemptContext,
   clearSession,
   discardBrowserSession,
+  getAuthRedirectOrigin, // sample:line
   ownedSignInEnabled,
   storeBoundSession,
   storeSession,
   takeTransaction,
   verifyRegistrationSession, // sample:line
 } from "@/adapters/server/auth/session";
+import { readSignInForm } from "@/adapters/server/http/form-request"; // sample:line
 import { isUnauthenticated } from "@/errors/app-error"; // sample:line
 import { getLogger, reportQuietly } from "@/logging/logging.server";
 import { toSafeReturnUrl } from "@/model/return-url";
@@ -123,13 +125,15 @@ export async function GET(request: Request): Promise<Response> {
  * フォームを開いた後にログインをやり直せるため、送信の試みと現在の cookie を照合してから本人の API を呼ぶ。
  */
 export async function POST(request: Request): Promise<Response> {
-  const url = new URL(request.url);
-  if (request.headers.get("origin") !== url.origin) {
+  const url = getAuthRedirectOrigin();
+  if (request.headers.get("origin") !== url) {
     return new Response(null, { status: 403 });
   }
 
-  const form = await request.formData().catch(() => null);
-  const attempt = form?.get("attempt");
+  const form = await readSignInForm(request);
+  if (typeof form === "number") return new Response(null, { status: form });
+  if (form.size !== 1) return new Response(null, { status: 400 });
+  const attempt = form.get("attempt");
   const generation = (await browserAttemptContext())?.generation;
   const pending = await verifyRegistrationSession();
   if (typeof attempt !== "string" || pending === null || attempt !== pending.attempt) {
