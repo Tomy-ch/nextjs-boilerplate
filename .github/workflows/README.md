@@ -17,6 +17,19 @@ The ones that exist are **CI Checks** / **Security** / **Documentation**. Deploy
 
 ## Workflow List (CI Checks)
 
+### Keep a PR up to date before merging
+
+Apply `sync-before-merge` to an open, non-draft PR from a work branch in this repository. Baseline Conflict checks the queue
+on protected base updates and every ten minutes on the default branch. Use its manual dispatch on another protected base if it
+has not advanced. It updates one PR at a time per base, in PR number order among candidates it can update. If an eligible queued
+PR already includes the current base, it waits until that PR closes or leaves the queue. Remove the label to withdraw a PR.
+If a PR has conflicts outside `baseline/images`, resolve them on its branch so the workflow can reconsider it.
+
+GitHub's branch update API handles clean merges. If the sole conflict is the baseline gitlink, the
+[baseline conflict and retake flow](../../docs/design/vrt.md) handles it. Existing required checks and human approvals still apply.
+An automated update can dismiss prior approvals under the branch rules. GitHub Auto-merge can be enabled separately for PRs that
+should merge when they satisfy those rules.
+
 ### Deferred Checks
 
 `a11y` / `e2e` / `lighthouse` **do not run their heavy steps on an ordinary PR**. Execution happens through 5 paths
