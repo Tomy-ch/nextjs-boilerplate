@@ -113,24 +113,22 @@ async function handleRegistrationFailure(
 
   const kind = findAppError(error)?.kind;
   if (
-    kind !== ErrorKind.CONFLICT &&
-    kind !== ErrorKind.UNAVAILABLE &&
-    kind !== ErrorKind.CANCELED &&
-    kind !== ErrorKind.INTERNAL
+    kind === ErrorKind.CONFLICT ||
+    kind === ErrorKind.UNAVAILABLE ||
+    kind === ErrorKind.CANCELED ||
+    kind === ErrorKind.INTERNAL
   ) {
-    return rejectedFieldsState(error) ?? actionStateFromError(error);
-  }
-
-  let registered: boolean;
-  try {
-    registered = (await findRegistrationForAttempt(attempt)) === "registered";
-  } catch (cause) {
-    if (isUnauthenticated(cause)) redirect(loginPath(returnUrl));
-    return actionStateFromError(cause);
-  }
-  if (registered) redirect(ONBOARDING_PATH);
-  if (kind === ErrorKind.CONFLICT) {
-    return failedActionState({ formError: REGISTER_CONFLICT_MESSAGE, kind });
+    let registered: boolean;
+    try {
+      registered = (await findRegistrationForAttempt(attempt)) === "registered";
+    } catch (cause) {
+      if (isUnauthenticated(cause)) redirect(loginPath(returnUrl));
+      return actionStateFromError(cause);
+    }
+    if (registered) redirect(ONBOARDING_PATH);
+    if (kind === ErrorKind.CONFLICT) {
+      return failedActionState({ formError: REGISTER_CONFLICT_MESSAGE, kind });
+    }
   }
   return rejectedFieldsState(error) ?? actionStateFromError(error);
 }
