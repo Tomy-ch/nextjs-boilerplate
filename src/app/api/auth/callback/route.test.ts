@@ -20,6 +20,8 @@ vi.mock("@/adapters/server/auth/resolver", () => ({
 }));
 vi.mock("@/adapters/server/auth/session", () => ({
   clearSession,
+  ownedSignInEnabled: () => false,
+  browserAttemptContext: async () => null,
   storeSession,
   takeTransaction,
   verifyRegistrationSession, // sample:line

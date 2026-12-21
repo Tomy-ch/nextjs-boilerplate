@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { isDevelopmentAccessAllowed } from "@/adapters/server/auth/development-access";
+import { beginDevelopmentSession, ownedSignInEnabled } from "@/adapters/server/auth/session";
 import { discardTestSession, issueTestSession } from "@/adapters/server/auth/test-session";
 import type {
   DevSessionFormState,
@@ -61,7 +62,10 @@ export async function issueDevSessionAction(
   }
 
   try {
-    await issueTestSession(await toSessionInput(parsed.input));
+    const binding = ownedSignInEnabled() ? await beginDevelopmentSession() : undefined;
+    const spec = await toSessionInput(parsed.input);
+    if (binding === undefined) await issueTestSession(spec);
+    else await issueTestSession(spec, binding);
   } catch (error) {
     return actionStateFromError(error);
   }

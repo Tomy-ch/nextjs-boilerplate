@@ -12,6 +12,8 @@ import {
   verifySession,
 } from "./session";
 
+const localSignIn = vi.hoisted(() => vi.fn());
+
 const cookieStore = vi.hoisted(() => ({
   get: vi.fn(),
   set: vi.fn(),
@@ -30,7 +32,10 @@ vi.mock("next/headers", () => ({ cookies: async () => cookieStore }));
 vi.mock("../taint/taint", () => ({ taintObjectReference }));
 vi.mock("./resolver", () => ({ getSessionResolver: () => resolver }));
 vi.mock("@/config/auth/auth.server", () => ({
-  getAuthConfig: () => ({ redirectUri: "http://localhost:3000/api/auth/callback" }),
+  getAuthConfig: () => ({
+    redirectUri: "http://localhost:3000/api/auth/callback",
+    localSignIn: localSignIn(),
+  }),
 }));
 
 const session = {
@@ -269,5 +274,18 @@ describe("verifyRegistrationSession", () => {
       session: { ...session, role: SESSION_ROLE.admin },
     });
     expect(cookieStore.set).toHaveBeenCalledOnce();
+  });
+});
+
+describe("local owned session binding", () => {
+  it("別ブラウザの Cookie から Bearer を取り出せない", async () => {
+    localSignIn.mockReturnValueOnce({});
+    cookieStore.get.mockReturnValue({ value: "other-browser" });
+    resolver.restore.mockResolvedValue({
+      ...record,
+      binding: { browser: "browser-1", generation: "previous-generation" },
+    });
+
+    expect(await getAccessToken()).toBeNull();
   });
 });

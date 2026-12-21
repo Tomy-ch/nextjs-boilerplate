@@ -27,9 +27,8 @@
 
 外枠の約束は [`auth` の layout](../../../docs/spec/route/auth/layout.screen.ja.md) が持ちます。
 
-**operationId は使いません。** この画面が呼ぶのは同一オリジンの `/api/auth/login` だけで、IdP と
-やり取りするのは Route Handler です。どの IdP を繋いでも画面が変わらないのは、契約をここへ
-持ち込んでいないためです。
+画面は同一サイトの `/api/auth/login` へ送信します。app とサーバーの adapter が認証を中継し、バックエンドの応答を
+画面の状態へ変換します。view は状態に対応する操作と案内だけを受け取ります。
 
 ## 状態とデザイン参照
 

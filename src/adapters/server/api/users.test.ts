@@ -35,6 +35,7 @@ vi.mock("@/logging/logging.server", () => ({
 }));
 const verifyRegistrationSession = vi.hoisted(() => vi.fn());
 vi.mock("../auth/session", () => ({
+  browserAttemptContext: async () => null,
   getAccessToken,
   getRegistrationAccessToken: getAccessToken,
   signOut,

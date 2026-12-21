@@ -14,6 +14,7 @@ const PREFIX = "auth";
 
 /** 封緘した session を載せる cookie の名前。 */
 export const SESSION_COOKIE_NAME = `${PREFIX}_session`;
+export const BROWSER_ATTEMPT_COOKIE_NAME = `${PREFIX}_browser`;
 
 /** 認可要求の往復で一時状態を載せる cookie の名前。 */
 export const TRANSACTION_COOKIE_NAME = `${PREFIX}_tx`;

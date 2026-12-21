@@ -40,3 +40,5 @@ describe("readOptimisticSession", () => {
     expect(await readOptimisticSession("broken")).toBeNull();
   });
 });
+
+vi.mock("@/config/auth/auth.server", () => ({ getAuthConfig: () => ({ localSignIn: null }) }));

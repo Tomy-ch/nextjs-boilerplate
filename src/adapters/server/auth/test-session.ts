@@ -2,8 +2,15 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
-import { storeSession } from "./session";
+import {
+  browserAttemptContext,
+  discardBrowserSession,
+  ownedSignInEnabled,
+  storeBoundSession,
+  storeSession,
+} from "./session";
 import { SESSION_COOKIE_NAME } from "./session-cookie";
+import type { SessionBinding } from "./sign-in-attempt";
 import { type TestSessionSpec, toDevelopmentSessionRecord } from "./test-session-record";
 
 /**
@@ -18,9 +25,23 @@ import { type TestSessionSpec, toDevelopmentSessionRecord } from "./test-session
  * session を置くため、組み立てだけを {@link toTestSessionRecord} から借ります。
  *
  * @param spec - 発行するテスト用 session の指定
+ * @param binding - 世代管理を使う場合に発行開始前に確保した試行
  */
-export async function issueTestSession(spec: TestSessionSpec): Promise<void> {
-  await storeSession(toDevelopmentSessionRecord(spec));
+export async function issueTestSession(
+  spec: TestSessionSpec,
+  binding?: SessionBinding,
+): Promise<void> {
+  const record = toDevelopmentSessionRecord(spec);
+  if (binding !== undefined) {
+    if (
+      record.source === "owned" ||
+      !(await storeBoundSession({ ...record, source: "development" }, binding, "running"))
+    ) {
+      throw new Error("開発用の認証試行が失効しました");
+    }
+  } else {
+    await storeSession(record);
+  }
 }
 
 /**
@@ -32,5 +53,10 @@ export async function issueTestSession(spec: TestSessionSpec): Promise<void> {
  * IdP 側も終わらせます）。
  */
 export async function discardTestSession(): Promise<void> {
+  if (ownedSignInEnabled()) {
+    const context = await browserAttemptContext();
+    await discardBrowserSession(context?.generation);
+    return;
+  }
   (await cookies()).delete(SESSION_COOKIE_NAME);
 }

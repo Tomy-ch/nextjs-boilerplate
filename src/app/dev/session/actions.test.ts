@@ -232,3 +232,5 @@ describe("discardDevSessionAction", () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 });
+
+vi.mock("@/config/auth/auth.server", () => ({ getAuthConfig: () => ({ localSignIn: null }) }));

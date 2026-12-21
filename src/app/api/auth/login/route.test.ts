@@ -7,7 +7,10 @@ const storeTransaction = vi.hoisted(() => vi.fn());
 vi.mock("@/adapters/server/auth/resolver", () => ({
   getSessionResolver: () => ({ startAuthorization }),
 }));
-vi.mock("@/adapters/server/auth/session", () => ({ storeTransaction }));
+vi.mock("@/adapters/server/auth/session", () => ({
+  ownedSignInEnabled: () => false,
+  storeTransaction,
+}));
 
 const transaction = {
   state: "state-value",

@@ -185,6 +185,8 @@ type BaseClientDeps = {
    * @defaultValue `(input, init) => fetch(input, init)`
    */
   fetchImpl?: typeof fetch;
+  /** 利用者側で試行を終える応答を専用接続で分類し、共有の障害判定から外す。 */
+  classifyRejectedResponse?: (response: Response) => Error | undefined;
   /**
    * 経過時間を測る時計。既定は `performance.now`。
    *
@@ -459,6 +461,7 @@ export function createHttpClient({
   bearerToken,
   profile = DEFAULT_PROFILE,
   fetchImpl = (input, init) => fetch(input, init),
+  classifyRejectedResponse,
   now = () => performance.now(),
   wallClockNow = Date.now,
   random = Math.random,
@@ -582,6 +585,12 @@ export function createHttpClient({
           return parse(spec.schema, await readBody(response), spec.path);
         }
 
+        const rejection = response === undefined ? undefined : classifyRejectedResponse?.(response);
+        if (rejection !== undefined) {
+          breaker.record(true);
+          budget.record(true);
+          throw rejection;
+        }
         breaker.record(false);
         budget.record(false);
 

@@ -1,3 +1,4 @@
+import { isAbsolute } from "node:path";
 import { z } from "zod";
 
 const httpUrl = z.url().refine(
@@ -115,7 +116,33 @@ export function authSessionSecretValidator(allowShipped: boolean) {
 /** 認可の開始先。 */
 export type AuthMode = z.infer<ReturnType<typeof authModeValidator>>;
 
+export const localSignInOriginValidator = z
+  .url()
+  .refine((value) => {
+    const url = URL.parse(value);
+    return (
+      url !== null &&
+      url.protocol === "https:" &&
+      url.hostname === "localhost" &&
+      url.port !== "" &&
+      (value === url.origin || value === `${url.origin}/`)
+    );
+  })
+  .or(z.literal(""))
+  .optional();
+
+export const localSignInFileValidator = z.string().refine(isAbsolute).or(z.literal("")).optional();
+
+export type LocalSignInConfig = {
+  readonly origin: string;
+  readonly caFile: string;
+  readonly keyFile: string;
+};
+
 export type AuthEnvironment = {
+  AUTH_LOCAL_SIGN_IN_ORIGIN?: string | undefined;
+  AUTH_LOCAL_SIGN_IN_CA_FILE?: string | undefined;
+  AUTH_LOCAL_SIGN_IN_KEY_FILE?: string | undefined;
   AUTH_MODE: AuthMode;
   AUTH_ISSUER: z.infer<ReturnType<typeof authIssuerValidator>>;
   AUTH_CLIENT_ID: z.infer<ReturnType<typeof authClientIdValidator>>;

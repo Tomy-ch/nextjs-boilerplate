@@ -45,12 +45,15 @@ const TokenResponse = z.object({
 });
 
 /** 封緘した一時状態の中身。 */
+const SealedBinding = z.object({ browser: z.string().min(1), generation: z.string().min(1) });
+
 const SealedTransaction = z.object({
   state: z.string(),
   codeVerifier: z.string(),
   nonce: z.string(),
   returnUrl: z.string(),
   hasReturnUrl: z.boolean().optional(),
+  binding: SealedBinding.optional(),
 });
 
 /** 封緘した cookie の中身。 */
@@ -58,7 +61,10 @@ const SealedPayload = z.object({
   sub: z.string(),
   role: z.enum([SESSION_ROLE.admin, SESSION_ROLE.user]),
   accessToken: z.string(),
-  idToken: z.string(),
+  idToken: z.string().min(1).optional(),
+  issuer: z.string().min(1).optional(),
+  source: z.enum(["owned", "federation", "development"]).optional(),
+  binding: SealedBinding.optional(),
   exp: z.number(),
 });
 const SealedPending = SealedPayload.extend({
@@ -278,6 +284,9 @@ export function createDefaultSessionResolver(deps: DefaultSessionResolverDeps): 
         ...session,
         accessToken: record.accessToken,
         idToken: record.idToken,
+        source: record.source,
+        issuer: record.source === "owned" ? record.issuer : undefined,
+        binding: record.binding,
       })
         .setProtectedHeader(SEAL_HEADER)
         .setSubject(userId)
@@ -315,14 +324,19 @@ export function createDefaultSessionResolver(deps: DefaultSessionResolverDeps): 
         const { payload } = await jwtDecrypt(sealed, await deriveSealKey(deps.sessionSecret), {
           currentDate: new Date(now()),
         });
-        const { sub, exp, accessToken, idToken, ...session } = z
+        const { sub, exp, accessToken, idToken, issuer, source, binding, ...identity } = z
           .union([SealedPayload, SealedPending])
           .parse(payload);
-        return {
-          session: { ...session, userId: sub, expiresAt: new Date(exp * 1000) },
-          accessToken,
-          idToken,
-        };
+        const session = { ...identity, userId: sub, expiresAt: new Date(exp * 1000) };
+        const credentials = { session, accessToken, ...(binding === undefined ? {} : { binding }) };
+        if (source === "owned") {
+          return issuer === undefined || idToken !== undefined || binding === undefined
+            ? null
+            : { ...credentials, source, issuer };
+        }
+        return idToken === undefined || issuer !== undefined
+          ? null
+          : { ...credentials, idToken, ...(source === undefined ? {} : { source }) };
       } catch {
         // 壊れた cookie・失効・鍵の入れ替えを区別せず未ログインへ倒す。呼び出し側が区別できると、
         // 「復号に失敗した」という事実そのものが攻撃者への手掛かりになる。
@@ -331,6 +345,12 @@ export function createDefaultSessionResolver(deps: DefaultSessionResolverDeps): 
     },
 
     async endSession(record: AuthorizationRecord): Promise<string | null> {
+      if (
+        record.source === "owned" ||
+        record.source === "development" ||
+        (record.source === undefined && record.idToken.startsWith("test-id-token:"))
+      )
+        return null;
       const { endSessionEndpoint } = await resolveEndpoints();
 
       if (endSessionEndpoint === null) {

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isDevelopmentAccessAllowed } from "@/adapters/server/auth/development-access";
+import { beginDevelopmentSession, ownedSignInEnabled } from "@/adapters/server/auth/session";
 import { issueTestSession } from "@/adapters/server/auth/test-session";
 import { SESSION_ROLE } from "@/model/session";
 
@@ -40,7 +41,8 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ message: "session の指定が不正です" }, { status: 400 });
   }
 
-  await issueTestSession(parsed.data);
+  if (ownedSignInEnabled()) await issueTestSession(parsed.data, await beginDevelopmentSession());
+  else await issueTestSession(parsed.data);
 
   return new Response(null, { status: 204 });
 }

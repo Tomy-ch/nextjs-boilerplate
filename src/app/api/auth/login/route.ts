@@ -1,7 +1,19 @@
+import { relayOwnedSignIn } from "@/adapters/server/auth/owned-sign-in"; // sample:line
 import { getSessionResolver } from "@/adapters/server/auth/resolver";
-import { storeTransaction } from "@/adapters/server/auth/session";
+import {
+  browserAttemptContext,
+  matchesLocalAuthOrigin,
+  ownedSignInEnabled,
+  prepareBrowserAttempt,
+  storeTransaction,
+} from "@/adapters/server/auth/session";
+import {
+  beginBrowserAttempt,
+  currentSessionBinding,
+  type SessionBinding,
+} from "@/adapters/server/auth/sign-in-attempt";
 import { unavailableLoginPath } from "@/features/auth/facade/login-notice";
-import { toSafeReturnUrl } from "@/model/return-url";
+import { toSignInReturnUrl } from "@/model/return-url";
 
 /**
  * 認可要求を組み立て、IdP へ送り出す。
@@ -17,19 +29,46 @@ import { toSafeReturnUrl } from "@/model/return-url";
  * 遷移を返す直前にも検証します（`../callback/route.ts`）。
  */
 export async function GET(request: Request): Promise<Response> {
-  const suppliedReturnUrl = new URL(request.url).searchParams.get("returnUrl");
-  const candidate = new URL(toSafeReturnUrl(suppliedReturnUrl), request.url);
-  const destination =
-    candidate.pathname === "/onboarding"
-      ? (candidate.searchParams.get("returnUrl") ?? "/mypage")
-      : suppliedReturnUrl;
-  const returnUrl = toSafeReturnUrl(destination);
+  const url = new URL(request.url);
+  const suppliedReturnUrl = url.searchParams.get("returnUrl");
+  const returnUrl = toSignInReturnUrl(suppliedReturnUrl);
+
+  const mode = ownedSignInEnabled();
+  const login = new URL("/login", request.url);
+  if (suppliedReturnUrl !== null) login.searchParams.set("returnUrl", returnUrl);
+  let binding: SessionBinding | undefined;
+  if (mode) {
+    if (
+      !matchesLocalAuthOrigin(request) ||
+      request.headers.get("sec-fetch-site") === "cross-site"
+    ) {
+      return new Response(null, { status: 403 });
+    }
+    const browser = await prepareBrowserAttempt();
+    if (url.searchParams.get("prepare") === "1" || browser === null) {
+      if (browser === null) return new Response(null, { status: 503 });
+      return Response.redirect(login, 302);
+    }
+    const state = await browserAttemptContext();
+    if (state?.stage === "pending") return Response.redirect(new URL("/onboarding", url), 302);
+    const key = url.searchParams.get("formKey");
+    if (key === null) return Response.redirect(login, 302);
+    const started = beginBrowserAttempt(browser, "federation", key);
+    if (started === null) return Response.redirect(login, 302);
+    binding = started;
+  }
 
   try {
     const { authorizationUrl, transaction } =
       await getSessionResolver().startAuthorization(returnUrl);
 
-    await storeTransaction({ ...transaction, hasReturnUrl: suppliedReturnUrl !== null });
+    if (binding !== undefined && !currentSessionBinding(binding, "federation"))
+      return Response.redirect(login, 302);
+    await storeTransaction({
+      ...transaction,
+      hasReturnUrl: suppliedReturnUrl !== null,
+      ...(binding === undefined ? {} : { binding }),
+    });
 
     return Response.redirect(authorizationUrl, 302);
   } catch {
@@ -39,3 +78,5 @@ export async function GET(request: Request): Promise<Response> {
     return Response.redirect(new URL(unavailableLoginPath(returnUrl), request.url), 302);
   }
 }
+
+export const POST = relayOwnedSignIn; // sample:line

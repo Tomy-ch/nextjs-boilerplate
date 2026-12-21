@@ -74,3 +74,5 @@ describe("POST", () => {
     expect(issueTestSession).not.toHaveBeenCalled();
   });
 });
+
+vi.mock("@/config/auth/auth.server", () => ({ getAuthConfig: () => ({ localSignIn: null }) }));

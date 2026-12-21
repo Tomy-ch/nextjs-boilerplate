@@ -23,7 +23,12 @@ import {
   PutUsersDetailResponse,
 } from "../../gen/api/endpoints.zod";
 import type { UserPutRequest, UsersPostRequest } from "../../gen/api/model";
-import { signOut, verifyRegistrationSession, verifySession } from "../auth/session";
+import {
+  browserAttemptContext,
+  signOut,
+  verifyRegistrationSession,
+  verifySession,
+} from "../auth/session";
 import { IDEMPOTENCY_KEY_HEADER } from "../http/request";
 import { getRegistrationClient, getUserScopedClient } from "../http/user-scoped-client";
 import { taintObjectReference } from "../taint/taint";
@@ -239,6 +244,7 @@ export async function updateMyProfile(profile: UserProfile): Promise<UserProfile
  * @returns 退会後に利用者を送り出す先。IdP が口を持たないとき、引けなかったとき null
  */
 export async function withdrawMe(): Promise<string | null> {
+  const generation = (await browserAttemptContext())?.generation;
   const { id } = await getMyUser();
 
   await getUserScopedClient().request({
@@ -248,7 +254,7 @@ export async function withdrawMe(): Promise<string | null> {
   });
 
   try {
-    return await signOut();
+    return generation === undefined ? await signOut() : await signOut(generation);
   } catch (cause) {
     reportQuietly(() =>
       getLogger().warn("退会後の IdP session 終了に失敗しました", { cause: String(cause) }),

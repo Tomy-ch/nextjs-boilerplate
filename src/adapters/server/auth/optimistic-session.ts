@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getAuthConfig } from "@/config/auth/auth.server";
 import type { SessionIdentity } from "@/model/session";
 
 import { getSessionResolver } from "./resolver";
@@ -27,5 +28,8 @@ export async function readOptimisticSession(
     return null;
   }
 
-  return (await getSessionResolver().restore(sealed))?.session ?? null;
+  const record = await getSessionResolver().restore(sealed);
+  if (record === null) return null;
+  const enabled = getAuthConfig().localSignIn != null;
+  return enabled === (record.binding !== undefined) ? record.session : null;
 }

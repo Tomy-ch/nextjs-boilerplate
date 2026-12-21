@@ -9,7 +9,7 @@ const { cookies, storeSession } = vi.hoisted(() => ({
   storeSession: vi.fn(),
 }));
 
-vi.mock("./session", () => ({ storeSession }));
+vi.mock("./session", () => ({ storeSession, ownedSignInEnabled: () => false }));
 vi.mock("next/headers", () => ({ cookies }));
 
 const deleteCookie = vi.fn();

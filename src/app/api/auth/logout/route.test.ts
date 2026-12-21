@@ -4,7 +4,7 @@ import { POST } from "./route";
 const { signOut } = vi.hoisted(() => ({ signOut: vi.fn() }));
 const { clearCartSession } = vi.hoisted(() => ({ clearCartSession: vi.fn() })); // sample:line
 
-vi.mock("@/adapters/server/auth/session", () => ({ signOut }));
+vi.mock("@/adapters/server/auth/session", () => ({ ownedSignInEnabled: () => false, signOut }));
 vi.mock("@/adapters/server/api/cart-session", () => ({ clearCartSession })); // sample:line
 
 function logout(): Request {

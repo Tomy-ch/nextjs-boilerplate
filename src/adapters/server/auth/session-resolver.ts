@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Session, SessionIdentity } from "@/model/session";
+import type { SessionBinding } from "./sign-in-attempt";
 
 /**
  * 認可要求の往復で持ち回る一時状態。
@@ -18,6 +19,7 @@ export type AuthorizationTransaction = {
   /** 認証後に戻す先。検証済みの相対パス。 */
   readonly returnUrl: string;
   readonly hasReturnUrl?: boolean;
+  readonly binding?: SessionBinding;
 };
 
 /** 認可要求の開始結果。 */
@@ -50,9 +52,14 @@ export type SessionRecord = {
   readonly idToken: string;
 };
 
-export type AuthorizationRecord = Omit<SessionRecord, "session"> & {
+export type AuthorizationRecord = {
   readonly session: SessionIdentity;
-};
+  readonly accessToken: string;
+  readonly binding?: SessionBinding;
+} & (
+  | { readonly source: "owned"; readonly issuer: string; readonly idToken?: never }
+  | { readonly source?: "federation" | "development"; readonly idToken: string }
+);
 
 /**
  * 認証方式の差異を閉じ込める差し替え点。

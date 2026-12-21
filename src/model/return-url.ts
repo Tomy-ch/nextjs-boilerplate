@@ -57,3 +57,22 @@ function resolveReturnUrl(candidate: unknown): string {
 
   return `${resolved.pathname}${resolved.search}${resolved.hash}`;
 }
+
+/**
+ * 認証や登録の入口を再び踏まずに、元の操作へ戻る先を確定する。
+ * @param candidate - ログイン入口が受け取った復帰先
+ * @returns 検証済みの復帰先
+ */
+export function toSignInReturnUrl(candidate: unknown): SafeReturnUrl {
+  const first = new URL(toSafeReturnUrl(candidate), PROBE_ORIGIN);
+  const destination =
+    first.pathname === "/onboarding"
+      ? toSafeReturnUrl(first.searchParams.get("returnUrl") ?? "/mypage")
+      : toSafeReturnUrl(candidate);
+  const final = new URL(destination, PROBE_ORIGIN);
+  return final.pathname === "/login" ||
+    final.pathname === "/onboarding" ||
+    final.pathname.startsWith("/api/auth/")
+    ? toSafeReturnUrl("/")
+    : destination;
+}

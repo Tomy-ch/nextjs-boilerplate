@@ -63,6 +63,10 @@ export const SAMPLE_PATHS: readonly string[] = [
   "src/stores/cart-store.test.ts",
   // 題材の契約に固有の adapter
   "src/adapters/server/api",
+  "src/adapters/server/auth/owned-sign-in.ts",
+  "src/adapters/server/http/sign-in-client.ts",
+  "src/adapters/server/http/sign-in-transport.ts",
+  "src/adapters/server/auth/service-credential.ts",
   "src/adapters/client/api",
   // 契約と生成物
   "src/adapters/gen",

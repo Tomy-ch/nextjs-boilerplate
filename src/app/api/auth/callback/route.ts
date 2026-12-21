@@ -4,7 +4,11 @@ import { fetchPendingRegistrationStatus } from "@/adapters/server/api/users"; //
 import { getSessionResolver } from "@/adapters/server/auth/resolver";
 import {
   activateRegistrationSession, // sample:line
+  browserAttemptContext,
   clearSession,
+  discardBrowserSession,
+  ownedSignInEnabled,
+  storeBoundSession,
   storeSession,
   takeTransaction,
   verifyRegistrationSession, // sample:line
@@ -66,7 +70,9 @@ export async function GET(request: Request): Promise<Response> {
   const params = new URL(request.url).searchParams;
   const code = params.get("code");
   const state = params.get("state");
-  const transaction = await takeTransaction();
+  const transaction = ownedSignInEnabled()
+    ? await takeTransaction(state ?? undefined)
+    : await takeTransaction();
 
   if (code === null || state === null || transaction === null || state !== transaction.state) {
     // 何が欠けたのかは記録に残す。認可要求から戻るまでに時間が空いて一時状態が切れた場合と、
@@ -83,10 +89,14 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   try {
-    await clearSession();
+    if (transaction.binding === undefined) await clearSession();
     const record = await getSessionResolver().completeAuthorization({ code, state, transaction });
 
-    await storeSession(record);
+    if (transaction.binding === undefined) {
+      await storeSession(record);
+    } else if (!(await storeBoundSession(record, transaction.binding, "running"))) {
+      return Response.redirect(new URL(LOGIN_PATH, request.url), 302);
+    }
     // sample:begin
     if (record.session.role === null) {
       return Response.redirect(new URL("/onboarding", request.url), 302);
@@ -120,6 +130,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const form = await request.formData().catch(() => null);
   const attempt = form?.get("attempt");
+  const generation = (await browserAttemptContext())?.generation;
   const pending = await verifyRegistrationSession();
   if (typeof attempt !== "string" || pending === null || attempt !== pending.attempt) {
     return Response.redirect(new URL(LOGIN_PATH, url), 303);
@@ -138,7 +149,8 @@ export async function POST(request: Request): Promise<Response> {
   } catch (cause) {
     reportQuietly(() => getLogger().warn("ロールを確定できませんでした", { cause: String(cause) }));
     if (isUnauthenticated(cause)) {
-      await clearSession();
+      if (generation === undefined) await clearSession();
+      else await discardBrowserSession(generation);
       const login = new URL(LOGIN_PATH, url);
       login.searchParams.set("returnUrl", toSafeReturnUrl(pending.returnUrl));
       return Response.redirect(login, 303);

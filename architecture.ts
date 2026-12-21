@@ -353,6 +353,8 @@ export const BOUNDARY_ELEMENTS: readonly BoundaryElement[] = [
  *   対象が部品だからで、実行するのは Node であってブラウザではありません
  */
 export const NODE_RUNTIME_ACCESS = [
+  "src/adapters/server/auth/service-credential.ts", // sample:line
+  "src/adapters/server/http/sign-in-transport.ts", // sample:line
   "src/config/**",
   "src/instrumentation.ts",
   "src/components/scripts/**",
@@ -383,4 +385,5 @@ export const HTTP_CLIENT_FACTORY = "src/adapters/server/http/request.ts";
 export const CONNECTION_PORTS = [
   "src/adapters/server/http/public-client.ts",
   "src/adapters/server/http/user-scoped-client.ts",
+  "src/adapters/server/http/sign-in-client.ts", // sample:line
 ] as const;
