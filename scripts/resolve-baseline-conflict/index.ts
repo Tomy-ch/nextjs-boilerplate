@@ -8,6 +8,10 @@ const MERGE_SUBJECT = "CI: 基準画像ポインターの競合を解消する";
 const SHA = /^[a-f0-9]{40}$/;
 const WORK_BRANCH = /^(?:feature|bugfix)\/[\w./-]+$/;
 const E2E_LABEL = "run-e2e";
+const SYNC_LABEL = "sync-before-merge";
+
+type MergePlan = { kind: "current" } | { kind: "clean" } | { kind: "baseline"; commit: string };
+type BranchUpdate = Exclude<MergePlan, { kind: "current" }>;
 
 type PullRequest = {
   number: number;
@@ -70,34 +74,26 @@ function onlyBaselineConflict(output: string): { tree: string; pointer: string }
 }
 
 /**
- * 基準画像ポインターだけが競合する場合に、base のポインターを持つマージコミットを作る。
- *
- * @remarks
- * オブジェクトと一時 index だけを使い、作業ツリーとブランチは更新しない。
- *
+ * PR の head へ指定の base を取り込めるか確認する。
  * @param cwd - superproject の Git コマンドを実行するディレクトリ。
  * @param head - PR の head のコミット ID。
  * @param base - 取り込む base のコミット ID。
- * @returns マージコミットの ID。自動解消できない場合は `undefined`。
+ * @param queued - ラベルで通常の base 取り込みも要求されたか。
+ * @returns 取り込み済み、通常マージ、または一時 index で作った画像競合解消コミット。対象外なら `undefined`。
  */
-export function prepareBaselineMerge(cwd: string, head: string, base: string): string | undefined {
+export function preparePullRequestMerge(
+  cwd: string,
+  head: string,
+  base: string,
+  queued: boolean,
+): MergePlan | undefined {
   if (!SHA.test(head) || !SHA.test(base)) {
     throw new Error("base と head は完全なコミット ID が必要です");
   }
 
   const ancestor = git(cwd, ["merge-base", "--all", head, base]);
   if (!SHA.test(ancestor)) return undefined;
-  if (
-    git(cwd, ["diff", "--name-only", ancestor, head, "--", ".", `:(exclude)${BASELINE}`]) === ""
-  ) {
-    return undefined;
-  }
-  if (
-    git(cwd, ["diff", "--name-only", ancestor, head, "--", ".gitmodules"]) !== "" ||
-    git(cwd, ["diff", "--name-only", ancestor, base, "--", ".gitmodules"]) !== ""
-  ) {
-    return undefined;
-  }
+  if (ancestor === base) return queued ? { kind: "current" } : undefined;
 
   const merge = spawnSync(
     "git",
@@ -113,10 +109,16 @@ export function prepareBaselineMerge(cwd: string, head: string, base: string): s
     ],
     { cwd, encoding: "utf8" },
   );
-  if (merge.status === 0) return undefined;
+  if (merge.status === 0) return queued ? { kind: "clean" } : undefined;
   if (merge.status !== 1) throw new Error("Git がマージ結果を計算できませんでした");
   const resolution = onlyBaselineConflict(merge.stdout);
   if (!resolution) return undefined;
+  if (
+    git(cwd, ["diff", "--name-only", ancestor, head, "--", ".", `:(exclude)${BASELINE}`]) === "" ||
+    git(cwd, ["diff", "--name-only", ancestor, head, "--", ".gitmodules"]) !== "" ||
+    git(cwd, ["diff", "--name-only", ancestor, base, "--", ".gitmodules"]) !== ""
+  )
+    return undefined;
 
   const temporary = mkdtempSync(join(tmpdir(), "baseline-merge-"));
   try {
@@ -128,7 +130,12 @@ export function prepareBaselineMerge(cwd: string, head: string, base: string): s
       env,
     );
     const tree = git(cwd, ["write-tree"], env);
-    return git(cwd, ["commit-tree", tree, "-p", head, "-p", base, "-m", MERGE_SUBJECT], env);
+    const commit = git(
+      cwd,
+      ["commit-tree", tree, "-p", head, "-p", base, "-m", MERGE_SUBJECT],
+      env,
+    );
+    return { kind: "baseline", commit };
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }
@@ -191,45 +198,78 @@ function fetchHead(branch: string): string {
 }
 
 /**
- * 条件を満たす PR に base のマージを反映する。
+ * PR がラベルで base の自動取り込みを要求しているか判定する。
+ * @param pr - ラベルを確認する PR。
+ * @returns 自動取り込みラベルがあれば `true`。
+ */
+function requestedSync(pr: PullRequest): boolean {
+  return pr.labels.some(({ name }) => name === SYNC_LABEL);
+}
+
+/**
+ * 更新可能な作業ブランチについて現在の head のマージを判定する。
  * @param pr - 一覧取得時点の PR。
  * @param repository - 対象の GitHub リポジトリ。
- * @param branch - base ブランチ名。
- * @param base - 競合判定の基準となる base のコミット ID。
- * @throws PR への反映中にリモートが更新された場合、または Git や GitHub API の操作が失敗した場合。
+ * @param base - マージ先のコミット ID。
+ * @returns 現在の head のマージ判定。保護、更新、対象外などで処理できない場合は `undefined`。
  */
-function resolvePullRequest(
+function inspectPullRequest(
   pr: PullRequest,
   repository: string,
-  branch: string,
   base: string,
-): void {
-  const path = `repos/${repository}/pulls/${pr.number}`;
+): MergePlan | undefined {
   const rules = api<{ type: string }[]>(
     `repos/${repository}/rules/branches/${encodeURIComponent(pr.head.ref)}`,
   );
   if (
     rules.some(({ type }) => ["pull_request", "update", "required_linear_history"].includes(type))
-  )
-    return;
-  if (fetchHead(pr.head.ref) !== pr.head.sha) return;
-  const commit = prepareBaselineMerge(process.cwd(), pr.head.sha, base);
-  if (!commit) return;
+  ) {
+    return undefined;
+  }
+  if (fetchHead(pr.head.ref) !== pr.head.sha) return undefined;
+  return preparePullRequestMerge(process.cwd(), pr.head.sha, base, requestedSync(pr));
+}
 
+/**
+ * 再確認した head に base のマージを反映する。
+ * @param pr - 一覧取得時点の PR。
+ * @param repository - 対象の GitHub リポジトリ。
+ * @param branch - base ブランチ名。
+ * @param base - 判定に使った base のコミット ID。
+ * @param update - 通常の取り込み、または画像競合を解消したコミット。
+ * @throws Git や GitHub API の操作が失敗した場合。
+ */
+function updatePullRequest(
+  pr: PullRequest,
+  repository: string,
+  branch: string,
+  base: string,
+  update: BranchUpdate,
+): void {
+  const path = `repos/${repository}/pulls/${pr.number}`;
   const current = api<PullRequest>(path);
   if (
     !eligible(current, repository, branch) ||
+    current.head.ref !== pr.head.ref ||
     current.head.sha !== pr.head.sha ||
+    requestedSync(current) !== requestedSync(pr) ||
     current.base.sha !== base ||
     remoteHead(branch) !== base ||
     remoteHead(pr.head.ref) !== pr.head.sha
   )
     return;
 
+  if (update.kind === "clean") {
+    api(`${path}/update-branch`, "--method", "PUT", "-f", `expected_head_sha=${pr.head.sha}`);
+    console.log(`PR #${pr.number}: base の取り込みを GitHub に依頼しました`);
+    return;
+  }
+  const { commit } = update;
   const addLabel = !current.labels.some(({ name }) => name === E2E_LABEL);
   const labelsPath = `repos/${repository}/issues/${pr.number}/labels`;
+  const { LABEL_TOKEN: labelToken } = process.env;
   const labelOptions: ExecFileSyncOptions = {
-    env: { ...process.env, GH_TOKEN: process.env["LABEL_TOKEN"] },
+    env: { ...process.env, GH_TOKEN: labelToken },
     stdio: ["ignore", "ignore", "inherit"],
   };
   if (addLabel) {
@@ -261,6 +301,28 @@ function resolvePullRequest(
 }
 
 /**
+ * 最新の base を含む待機 PR がなければ、取り込める待機 PR から先頭の1件を選ぶ。
+ * @param candidates - 対象 base に向かう更新候補。
+ * @param inspect - 各 PR の競合と取り込み状況を判定する関数。
+ * @returns 更新する PR と処理。既に取り込み済みの待機 PR があるか、更新可能な PR がない場合は `undefined`。
+ */
+export function selectQueuedUpdate(
+  candidates: PullRequest[],
+  inspect: (pr: PullRequest) => MergePlan | undefined,
+): { pr: PullRequest; plan: BranchUpdate } | undefined {
+  const queued = candidates
+    .filter(requestedSync)
+    .sort((first, second) => first.number - second.number);
+  let next: { pr: PullRequest; plan: BranchUpdate } | undefined;
+  for (const pr of queued) {
+    const plan = inspect(pr);
+    if (plan?.kind === "current") return undefined;
+    if (plan && !next) next = { pr, plan };
+  }
+  return next;
+}
+
+/**
  * 起動時の base を対象とする PR を順に処理し、失敗を終了コードに反映する。
  */
 function main(): void {
@@ -268,6 +330,7 @@ function main(): void {
     GITHUB_REPOSITORY: repository,
     GITHUB_REF_NAME: branch,
     GITHUB_SHA: expectedBase,
+    GITHUB_EVENT_NAME: event,
     LABEL_TOKEN: labelToken,
   } = process.env;
   if (!repository || !branch || !expectedBase || !labelToken) {
@@ -296,12 +359,49 @@ function main(): void {
       !open.some((other) => other.number !== pr.number && other.head.ref === pr.head.ref),
   );
   let failures = 0;
-  for (const pr of candidates) {
+  /**
+   * PR ごとの判定失敗を記録して残りの候補を調べられるようにする。
+   * @param pr - 判定対象の PR。
+   * @returns マージ判定。判定できない場合は `undefined`。
+   */
+  const inspect = (pr: PullRequest) => {
     try {
-      resolvePullRequest(pr, repository, branch, base);
+      const plan = inspectPullRequest(pr, repository, base);
+      if (plan?.kind === "current") {
+        console.log(
+          `PR #${pr.number}: 最新の base を取り込み済みです。処理が終わるまで次の更新を待ちます`,
+        );
+      } else if (!plan && requestedSync(pr)) {
+        console.log(`PR #${pr.number}: 自動更新の条件を満たしていないため保留します`);
+      }
+      return plan;
     } catch (error) {
       failures++;
       console.error(`PR #${pr.number}: ${error instanceof Error ? error.message : String(error)}`);
+      return undefined;
+    }
+  };
+  /**
+   * 取り込みの失敗を対象 PR とともに記録する。
+   * @param pr - 更新対象の PR。
+   * @param plan - 反映するマージ判定。
+   */
+  const update = (pr: PullRequest, plan: BranchUpdate) => {
+    try {
+      updatePullRequest(pr, repository, branch, base, plan);
+    } catch (error) {
+      failures++;
+      console.error(`PR #${pr.number}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  };
+
+  const next = selectQueuedUpdate(candidates, inspect);
+  if (next) update(next.pr, next.plan);
+
+  if (event !== "schedule") {
+    for (const pr of candidates.filter((candidate) => !requestedSync(candidate))) {
+      const plan = inspect(pr);
+      if (plan?.kind === "baseline") update(pr, plan);
     }
   }
   if (failures > 0) process.exitCode = 1;
