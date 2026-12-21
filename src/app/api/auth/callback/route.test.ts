@@ -169,6 +169,20 @@ describe("GET", () => {
     expect(completeAuthorization).not.toHaveBeenCalled();
   });
 
+  it.each(["?code=authorization-code", "?code=authorization-code&state=old-state"])(
+    "連携先から戻った際に現在の state を確認できなければ交換しない",
+    async (query) => {
+      ownedSignInEnabled.mockReturnValue(true);
+      const response = await GET(callback(query));
+
+      expect(response.headers.get("location")).toBe("http://localhost:3000/login");
+      expect(takeTransaction).toHaveBeenCalledWith(
+        new URL(callback(query).url).searchParams.get("state") ?? undefined,
+      );
+      expect(completeAuthorization).not.toHaveBeenCalled();
+    },
+  );
+
   it("交換に失敗すればログインへ戻し、理由を持ち出さない", async () => {
     completeAuthorization.mockRejectedValue(new Error("state が一致しません"));
 
@@ -354,6 +368,38 @@ describe("POST", () => {
     );
     expect(activateRegistrationSession).not.toHaveBeenCalled();
     expect(mergeGuestCart).not.toHaveBeenCalled();
+  });
+  it("異なる余分な項目があるフォームは登録状態を照会せず拒否する", async () => {
+    const response = await POST(
+      new Request("http://localhost:3000/api/auth/callback", {
+        method: "POST",
+        headers: { origin: "http://localhost:3000" },
+        body: new URLSearchParams({ attempt: "attempt-1", extra: "fixture" }),
+      }),
+    );
+    expect(response.status).toBe(400);
+    expect(verifyRegistrationSession).not.toHaveBeenCalled();
+  });
+
+  it("登録用セッションが無ければログインへ戻す", async () => {
+    verifyRegistrationSession.mockResolvedValue(null);
+
+    const response = await POST(continuation());
+
+    expect(response.headers.get("location")).toBe("http://localhost:3000/login");
+    expect(fetchPendingRegistrationStatus).not.toHaveBeenCalled();
+  });
+
+  it("世代管理なしで認証が失効したら登録セッションを破棄する", async () => {
+    fetchSessionRole.mockRejectedValue(createAppError(ErrorKind.UNAUTHENTICATED));
+
+    const response = await POST(continuation());
+
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/login?returnUrl=%2Fcheckout",
+    );
+    expect(clearSession).toHaveBeenCalledOnce();
+    expect(discardBrowserSession).not.toHaveBeenCalled();
   });
 });
 // sample:end

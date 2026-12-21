@@ -174,6 +174,11 @@ export async function registerUser(profile: UserProfile, idempotencyKey: string)
   });
 }
 
+/**
+ * 現在の登録用セッションに対応する試行の登録状態を確認する。
+ * @param attempt - フォームを開いたときに割り当てた登録試行
+ * @returns 登録可能または登録済みの状態
+ */
 export async function findRegistrationForAttempt(attempt: string) {
   const pending = await verifyRegistrationSession();
   if (pending === null || pending.attempt !== attempt) {
@@ -186,6 +191,10 @@ export async function findRegistrationForAttempt(attempt: string) {
   return status;
 }
 
+/**
+ * 登録用セッションの資格情報で本人の登録状態を照会する。
+ * @returns バックエンドが返した登録状態
+ */
 export function fetchPendingRegistrationStatus() {
   return readRegistrationStatus(getRegistrationClient());
 }

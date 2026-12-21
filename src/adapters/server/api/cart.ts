@@ -167,9 +167,7 @@ export async function removeMyCartItem(productId: ProductId): Promise<void> {
  * その識別子はどこも指さなくなります。残すと二重適用の経路になります。失敗したときは残します。
  * 指していたカートがまだ生きており、次の機会に引き継げるためです。
  *
- * 再送のための鍵は付けません。付ける利点は初回の報告を再送でも受け取れることだけで、この呼び出しは
- * 認証の往復につき 1 度しか起こしません。
- *
+ * @param attempt - 登録から継続する場合に再送を照合する試行。通常の認証の往復では省略する
  * @returns 引き継ぐ識別子を持っていなければ null
  */
 export async function mergeGuestCart(attempt?: string): Promise<CartMergeResult | null> {

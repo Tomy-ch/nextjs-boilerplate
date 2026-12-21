@@ -74,6 +74,13 @@ describe("openDevelopmentAuthorizationCode", () => {
     });
   });
 
+  it("登録可否の指定をそのまま戻す", async () => {
+    const code = await issue({ spec: { registration: "unavailable" } });
+    expect((await openDevelopmentAuthorizationCode(code, sessionSecret)).spec.registration).toBe(
+      "unavailable",
+    );
+  });
+
   it("トークンを渡していなければ、戻した指定にも載せない", async () => {
     const code = await issue();
 

@@ -33,10 +33,11 @@ vi.mock("@/logging/logging.server", () => ({
   getLogger,
   reportQuietly: (run: () => void) => run(),
 }));
+const browserAttemptContext = vi.hoisted(() => vi.fn().mockResolvedValue(null));
 const verifyRegistrationSession = vi.hoisted(() => vi.fn());
 const getRegistrationAccessToken = vi.hoisted(() => vi.fn());
 vi.mock("../auth/session", () => ({
-  browserAttemptContext: async () => null,
+  browserAttemptContext,
   getAccessToken,
   getRegistrationAccessToken,
   signOut,
@@ -46,7 +47,9 @@ vi.mock("../auth/session", () => ({
 vi.mock("../taint/taint", () => ({ taintObjectReference }));
 
 import {
+  fetchPendingRegistrationStatus,
   findRegistration,
+  findRegistrationForAttempt,
   getManagedUser,
   getManagedUserPage,
   getMyProfile,
@@ -355,6 +358,14 @@ describe("withdrawMe", () => {
     expect(withdrawals[0]?.method).toBe("DELETE");
   });
 
+  it("退会開始時の世代を指定してセッションを終了する", async () => {
+    browserAttemptContext.mockResolvedValueOnce({ generation: "current" });
+    serveJson(ME_URL, wireUser);
+    serveStatus("delete", USER_URL, 204);
+    await withdrawMe();
+    expect(signOut).toHaveBeenCalledWith("current");
+  });
+
   it("退会 API が 204 を返したら signOut を 1 回呼ぶ", async () => {
     serveJson(ME_URL, wireUser);
     serveStatus("delete", USER_URL, 204);
@@ -434,6 +445,13 @@ describe("findRegistration", () => {
     expect(requests.map((request) => request.headers.get("authorization"))).toEqual([
       "Bearer registration-token",
     ]);
+    expect(verifySession).not.toHaveBeenCalled();
+  });
+
+  it("登録待ちで登録可能なら未登録と答える", async () => {
+    verifyRegistrationSession.mockResolvedValue({ attempt: "current" });
+    serveJson(REGISTRATION_STATUS_URL, { status: "eligible" });
+    await expect(findRegistration()).resolves.toBe("unregistered");
     expect(verifySession).not.toHaveBeenCalled();
   });
 
@@ -716,5 +734,55 @@ describe("withdrawUser", () => {
     await expect(kindOf(() => withdrawUser(toUserId(USER_ID)))).resolves.toBe(
       ErrorKind.PERMISSION_DENIED,
     );
+  });
+});
+
+describe("findRegistrationForAttempt", () => {
+  it.each(["eligible", "registered"])("現在の試行には %s を返す", async (status) => {
+    verifyRegistrationSession.mockResolvedValue({ attempt: "current" });
+    const requests = serveJson(REGISTRATION_STATUS_URL, { status });
+
+    await expect(findRegistrationForAttempt("current")).resolves.toBe(status);
+    expect(requests[0]?.headers.get("authorization")).toBe("Bearer registration-token");
+  });
+
+  it.each([
+    { name: "登録セッションがない", pending: null },
+    { name: "別の試行に切り替わった", pending: { attempt: "other" } },
+  ])("$name ときは照会せず未認証として拒否する", async ({ pending }) => {
+    verifyRegistrationSession.mockResolvedValue(pending);
+    const requests = serveJson(REGISTRATION_STATUS_URL, { status: "eligible" });
+
+    await expect(kindOf(() => findRegistrationForAttempt("current"))).resolves.toBe(
+      ErrorKind.UNAUTHENTICATED,
+    );
+    expect(requests).toHaveLength(0);
+  });
+
+  it("現在の試行でも利用不可なら権限不足として拒否する", async () => {
+    verifyRegistrationSession.mockResolvedValue({ attempt: "current" });
+    serveJson(REGISTRATION_STATUS_URL, { status: "unavailable" });
+
+    await expect(kindOf(() => findRegistrationForAttempt("current"))).resolves.toBe(
+      ErrorKind.PERMISSION_DENIED,
+    );
+  });
+});
+
+describe("fetchPendingRegistrationStatus", () => {
+  it("登録用の資格情報で照会し利用不可の状態をそのまま返す", async () => {
+    const requests = serveJson(REGISTRATION_STATUS_URL, { status: "unavailable" });
+
+    await expect(fetchPendingRegistrationStatus()).resolves.toBe("unavailable");
+    expect(requests[0]?.headers.get("authorization")).toBe("Bearer registration-token");
+  });
+
+  it("登録用の資格情報がなければ通常の資格情報に切り替えず拒否する", async () => {
+    getRegistrationAccessToken.mockResolvedValue(null);
+    const requests = serveJson(REGISTRATION_STATUS_URL, { status: "eligible" });
+
+    await expect(kindOf(fetchPendingRegistrationStatus)).resolves.toBe(ErrorKind.UNAUTHENTICATED);
+    expect(requests).toHaveLength(0);
+    expect(getAccessToken).not.toHaveBeenCalled();
   });
 });

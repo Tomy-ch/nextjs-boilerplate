@@ -3,7 +3,8 @@ import { PARSED_ENVIRONMENT } from "@/config/environment.fixture";
 import { findAppError } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
 import { serveJson } from "../../../../vitest.setup.msw";
-import { fetchInitialRegistrationStatus } from "./registration-status";
+import { getRegistrationClient } from "../http/user-scoped-client";
+import { fetchInitialRegistrationStatus, readRegistrationStatus } from "./registration-status";
 
 vi.mock("@/config/environment", () => ({ getEnvironment: () => PARSED_ENVIRONMENT }));
 
@@ -25,6 +26,29 @@ describe("fetchInitialRegistrationStatus", () => {
     serveJson(URL, { status: "unknown" });
 
     await expect(fetchInitialRegistrationStatus("access-token")).rejects.toSatisfy(
+      (error: unknown) => findAppError(error)?.kind === ErrorKind.INTERNAL,
+    );
+  });
+});
+
+vi.mock("../auth/session", () => ({
+  getRegistrationAccessToken: async () => "registration-token",
+}));
+
+describe("readRegistrationStatus", () => {
+  it.each(["eligible", "registered", "unavailable"])(
+    "渡された接続で照会し %s を返す",
+    async (status) => {
+      const requests = serveJson(URL, { status });
+      await expect(readRegistrationStatus(getRegistrationClient())).resolves.toBe(status);
+      expect(requests).toHaveLength(1);
+      expect(requests[0]?.headers.get("authorization")).toBe("Bearer registration-token");
+    },
+  );
+
+  it("状態を欠く応答を拒否する", async () => {
+    serveJson(URL, {});
+    await expect(readRegistrationStatus(getRegistrationClient())).rejects.toSatisfy(
       (error: unknown) => findAppError(error)?.kind === ErrorKind.INTERNAL,
     );
   });

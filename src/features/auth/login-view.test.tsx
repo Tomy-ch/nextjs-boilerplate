@@ -132,4 +132,94 @@ describe("LoginView", () => {
       (await axe(container, { rules: { "color-contrast": { enabled: false } } })).violations,
     ).toEqual([]);
   });
+  it("所有ログインを始めるフォームには入力と検証済みの復帰先を置く", async () => {
+    const { container } = render(
+      <LoginView
+        notice={null}
+        returnUrl={toSafeReturnUrl("/checkout")}
+        owned={{ stage: "idle", formKey: "fixture-key" }}
+      />,
+    );
+
+    const button = screen.getByRole("button", { name: "ログインする" });
+    const form = button.closest("form");
+    expect(form).toHaveAttribute("method", "post");
+    expect(form).toHaveAttribute("action", "/api/auth/login");
+    expect(form?.querySelector('[name="intent"]')).toHaveValue("start");
+    expect(form?.querySelector('[name="returnUrl"]')).toHaveValue("/checkout");
+    expect(screen.getByLabelText("ログイン ID")).toBeVisible();
+    expect(screen.getByLabelText("パスワード")).toHaveAttribute("type", "password");
+    expect(screen.getByRole("button", { name: "連携先でログインする" })).toBeVisible();
+    expect(
+      (await axe(container, { rules: { "color-contrast": { enabled: false } } })).violations,
+    ).toEqual([]);
+  });
+
+  it("復帰先のない所有ログインでは送信に復帰先を含めない", () => {
+    render(<LoginView notice={null} owned={{ stage: "idle", formKey: "fixture-key" }} />);
+
+    expect(
+      screen
+        .getByRole("button", { name: "ログインする" })
+        .closest("form")
+        ?.querySelector('[name="returnUrl"]'),
+    ).toBeNull();
+  });
+
+  it("追加入力では認証コードを確認するか、最初からやり直せる", async () => {
+    const { container } = render(
+      <LoginView notice={null} owned={{ stage: "totp", formKey: "current" }} />,
+    );
+
+    const verification = screen.getByRole("button", { name: "確認する" }).closest("form");
+    expect(verification).toHaveAttribute("action", "/api/auth/login");
+    expect(verification?.querySelector('[name="intent"]')).toHaveValue("continue");
+    expect(screen.getByRole("textbox", { name: "認証コード" })).toHaveAttribute(
+      "autocomplete",
+      "one-time-code",
+    );
+    expect(
+      screen
+        .getByRole("button", { name: "最初からやり直す" })
+        .closest("form")
+        ?.querySelector('[name="intent"]'),
+    ).toHaveValue("reset");
+    expect(screen.queryByLabelText("パスワード")).not.toBeInTheDocument();
+    expect(
+      (await axe(container, { rules: { "color-contrast": { enabled: false } } })).violations,
+    ).toEqual([]);
+  });
+
+  it("準備に進むときは同じサイトに準備の操作を送る", () => {
+    render(<LoginView notice={null} needsPreparation />);
+    const form = screen.getByRole("button", { name: "ログインを始める" }).closest("form");
+    expect(form).toHaveAttribute("action", "/api/auth/login");
+    expect(form?.querySelector('[name="prepare"]')).toHaveValue("1");
+  });
+
+  it("認証の処理中には開始の入力を出し直さず、やり直せる", () => {
+    render(<LoginView notice={null} owned={{ stage: "running", formKey: "current" }} />);
+    expect(screen.getByRole("button", { name: "最初からやり直す" })).toBeVisible();
+    expect(screen.queryByLabelText("パスワード")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { stage: "pending", href: "/onboarding", returnUrl: toSafeReturnUrl("/checkout") },
+    { stage: "active", href: "/checkout", returnUrl: toSafeReturnUrl("/checkout") },
+    { stage: "active", href: "/mypage", returnUrl: undefined },
+  ] as const)(
+    "$stage で続ける操作を $href に送り、ログアウトには現行のフォーム鍵を使う",
+    ({ stage, href, returnUrl }) => {
+      render(
+        <LoginView notice={null} owned={{ stage, formKey: "current" }} returnUrl={returnUrl} />,
+      );
+      expect(screen.getByRole("button", { name: "続ける" }).closest("form")).toHaveAttribute(
+        "action",
+        href,
+      );
+      const logout = screen.getByRole("button", { name: "ログアウトする" }).closest("form");
+      expect(logout).toHaveAttribute("action", "/api/auth/logout");
+      expect(logout?.querySelector('[name="formKey"]')).toHaveValue("current");
+    },
+  );
 });

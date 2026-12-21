@@ -22,7 +22,54 @@ function start(id: string) {
   return attempt;
 }
 
-describe("sign-in-attempt", () => {
+describe("createBrowserAttempt", () => {
+  it("千件を上限に発行し、期限切れの参照を回収して再び発行できる", () => {
+    vi.useFakeTimers();
+    try {
+      vi.advanceTimersByTime(1_200_000);
+      const ids = Array.from({ length: 1000 }, browser);
+      expect(new Set(ids).size).toBe(1000);
+      expect(createBrowserAttempt()).toBeNull();
+      vi.advanceTimersByTime(600_000);
+      expect(readBrowserAttempt(browser())?.stage).toBe("idle");
+      expect(readBrowserAttempt(ids[0])).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("readBrowserAttempt", () => {
+  it("追加入力の画面に継続値を渡さない", () => {
+    const id = browser();
+    const binding = start(id);
+    setChallenge(binding, "next", Date.now() + 10_000, "/settings");
+    expect(readBrowserAttempt(id)).toStrictEqual({
+      stage: "totp",
+      formKey: expect.any(String),
+      returnUrl: "/settings",
+      retryAt: undefined,
+      generation: binding.generation,
+    });
+  });
+  it("参照がない場合は null を返す", () => {
+    expect(readBrowserAttempt(undefined)).toBeNull();
+  });
+});
+
+describe("currentSessionBinding", () => {
+  it("世代と段階の両方が一致するときだけ受理する", () => {
+    const id = browser();
+    const binding = start(id);
+    expect(currentSessionBinding(binding, "running")).toBe(true);
+    expect(currentSessionBinding(binding, "active")).toBe(false);
+    resetBrowserAttempt(id);
+    start(id);
+    expect(currentSessionBinding(binding, "running")).toBe(false);
+  });
+});
+
+describe("beginBrowserAttempt", () => {
   it("古いフォームから別のブラウザの試行を開始できない", () => {
     const first = browser();
     const second = browser();
@@ -33,6 +80,31 @@ describe("sign-in-attempt", () => {
     expect(beginBrowserAttempt(first, "running", key)).toBeNull();
   });
 
+  it("待機中は新しい試行を始めず、期限後に別の識別子で再開する", () => {
+    vi.useFakeTimers();
+    try {
+      const id = browser();
+      const first = start(id);
+      expect(resetBrowserAttempt(id, first.generation, Date.now() + 1_000)).toBe(true);
+      expect(beginBrowserAttempt(id, "running")).toBeNull();
+      vi.advanceTimersByTime(1_000);
+      expect(start(id).generation).not.toBe(first.generation);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it.each(["pending", "active"] as const)("%s のセッションが続く間は世代を変更しない", (stage) => {
+    const id = browser();
+    const binding = start(id);
+    advanceSessionBinding(binding, "running", stage);
+    expect(beginBrowserAttempt(id, "federation")).toBeNull();
+    expect(currentSessionBinding(binding, stage)).toBe(true);
+  });
+  it("参照が失効した場合は開始しない", () => {
+    expect(beginBrowserAttempt("unknown", "running")).toBeNull();
+  });
+});
+describe("takeChallenge", () => {
   it("最新の継続値を一度だけ消費し、次の入力は新しいフォームに割り当てる", () => {
     const id = browser();
     const binding = start(id);
@@ -48,7 +120,8 @@ describe("sign-in-attempt", () => {
     expect(takeChallenge(id, firstKey)).toBeNull();
     expect(takeChallenge(id, readBrowserAttempt(id)?.formKey ?? "")?.continuation).toBe("second");
   });
-
+});
+describe("setChallenge", () => {
   it.each([
     { name: "上流で短く指定された期限", first: 10_000, next: 15_000, expires: 15_000 },
     { name: "最初の入力からの三分の上限", first: 240_000, next: 240_000, expires: 180_000 },
@@ -75,6 +148,21 @@ describe("sign-in-attempt", () => {
     }
   });
 
+  it("期限が過ぎた継続値や別の段階への応答を保管しない", () => {
+    const id = browser();
+    const binding = start(id);
+    expect(setChallenge(binding, "old", Date.now())).toBe(false);
+    expect(setChallenge(binding, "invalid", Number.NaN)).toBe(false);
+    expect(currentSessionBinding(binding, "running")).toBe(true);
+    resetBrowserAttempt(id);
+    expect(setChallenge(binding, "previous", Date.now() + 10_000)).toBe(false);
+    const next = start(id);
+    advanceSessionBinding(next, "running", "pending");
+    expect(setChallenge(next, "unexpected", Date.now() + 10_000)).toBe(false);
+    expect(readBrowserAttempt(id)?.stage).toBe("pending");
+  });
+});
+describe("advanceSessionBinding", () => {
   it("登録用から通常への昇格を一度に制限し、ログアウト後に旧世代を拒否する", () => {
     const id = browser();
     const binding = start(id);
@@ -87,6 +175,30 @@ describe("sign-in-attempt", () => {
     expect(advanceSessionBinding(binding, "running", "active")).toBe(false);
   });
 
+  it("失効済みの資格情報では遷移せず、有効な場合は資格情報の期限まで認可する", () => {
+    vi.useFakeTimers();
+    try {
+      const binding = start(browser());
+      expect(advanceSessionBinding(binding, "running", "active", Date.now())).toBe(false);
+      expect(advanceSessionBinding(binding, "running", "active", Date.now() + 1000)).toBe(true);
+      vi.advanceTimersByTime(999);
+      expect(currentSessionBinding(binding, "active")).toBe(true);
+      vi.advanceTimersByTime(1);
+      expect(currentSessionBinding(binding, "active")).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+describe("resetBrowserAttempt", () => {
+  it("世代を指定しない破棄でも次に試行できる時刻は保持する", () => {
+    const id = browser();
+    const retryAt = Date.now() + 1000;
+    resetBrowserAttempt(id, undefined, retryAt);
+    expect(resetBrowserAttempt(id)).toBe(true);
+    expect(readBrowserAttempt(id)).toMatchObject({ stage: "idle", retryAt });
+    expect(resetBrowserAttempt("unknown")).toBe(false);
+  });
   it("遅れて返った前の試行の成功や破棄が、現在の試行に影響しない", () => {
     const id = browser();
     const first = start(id);
@@ -95,19 +207,5 @@ describe("sign-in-attempt", () => {
     expect(advanceSessionBinding(first, "running", "active")).toBe(false);
     expect(resetBrowserAttempt(id, first.generation)).toBe(false);
     expect(readBrowserAttempt(id)?.generation).toBe(second?.generation);
-  });
-
-  it("待機中は新しい試行を始めず、期限後に別の識別子で再開する", () => {
-    vi.useFakeTimers();
-    try {
-      const id = browser();
-      const first = start(id);
-      expect(resetBrowserAttempt(id, first.generation, Date.now() + 1_000)).toBe(true);
-      expect(beginBrowserAttempt(id, "running")).toBeNull();
-      vi.advanceTimersByTime(1_000);
-      expect(start(id).generation).not.toBe(first.generation);
-    } finally {
-      vi.useRealTimers();
-    }
   });
 });

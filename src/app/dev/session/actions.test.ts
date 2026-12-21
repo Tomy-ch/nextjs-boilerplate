@@ -26,6 +26,9 @@ const {
 
 vi.mock("next/cache", () => ({ refresh }));
 vi.mock("next/navigation", () => ({ redirect }));
+const beginDevelopmentSession = vi.hoisted(() => vi.fn());
+const ownedSignInEnabled = vi.hoisted(() => vi.fn(() => false));
+vi.mock("@/adapters/server/auth/session", () => ({ beginDevelopmentSession, ownedSignInEnabled }));
 vi.mock("@/adapters/server/auth/development-access", () => ({ isDevelopmentAccessAllowed }));
 vi.mock("@/adapters/server/auth/development-token", () => ({ issueDevelopmentAccessToken }));
 vi.mock("@/adapters/server/auth/test-session", () => ({ discardTestSession, issueTestSession }));
@@ -80,6 +83,23 @@ describe("issueDevSessionAction", () => {
         role: SESSION_ROLE.admin,
         subject: "user-jane-smith",
       }),
+    );
+  });
+
+  it("所有ログインが有効なら新しい試行に結び付けてから戻り先へ送る", async () => {
+    const binding = { browser: "browser", generation: "new-generation" };
+    ownedSignInEnabled.mockReturnValueOnce(true);
+    beginDevelopmentSession.mockResolvedValueOnce(binding);
+
+    expect(await issueAndCatch(submission({ returnUrl: "/account" }))).toBe("/account");
+    expect(beginDevelopmentSession).toHaveBeenCalledOnce();
+    expect(issueTestSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        subject: "dev-user",
+        role: SESSION_ROLE.user,
+        expiresInSeconds: 3600,
+      }),
+      binding,
     );
   });
 
@@ -232,5 +252,3 @@ describe("discardDevSessionAction", () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 });
-
-vi.mock("@/config/auth/auth.server", () => ({ getAuthConfig: () => ({ localSignIn: null }) }));

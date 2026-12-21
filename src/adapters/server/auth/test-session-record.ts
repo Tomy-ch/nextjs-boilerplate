@@ -48,6 +48,13 @@ export function toTestSessionRecord(spec: TestSessionSpec): SessionRecord {
   };
 }
 
+/**
+ * 開発用に通常セッションまたは登録を続けるセッションを組み立てる。
+ * @param spec - 発行する開発用セッションの指定
+ * @param attempt - 登録を続ける試行の識別子 // sample:line
+ * @param returnUrl - 登録を終えたときの復帰先 // sample:line
+ * @returns 保存する開発用セッションの記録
+ */
 export function toDevelopmentSessionRecord(
   spec: TestSessionSpec,
   attempt = createRandomToken(), // sample:line

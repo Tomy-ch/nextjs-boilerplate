@@ -39,6 +39,10 @@ export function getUserScopedClient(): UserScopedHttpClient {
   return client;
 }
 
+/**
+ * 登録前の資格情報を登録用 API に限って送るクライアントを返す。
+ * @returns リクエストごとに登録用 Bearer を解決するクライアント
+ */
 export function getRegistrationClient(): { request<T>(spec: RegistrationRequest<T>): Promise<T> } {
   registrationClient ??= createHttpClient({
     scope: "user-scoped",

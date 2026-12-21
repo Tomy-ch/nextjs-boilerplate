@@ -66,8 +66,11 @@ export const SAMPLE_PATHS: readonly string[] = [
   "src/adapters/server/auth/owned-sign-in.ts",
   "src/adapters/server/auth/owned-sign-in.test.ts",
   "src/adapters/server/http/sign-in-client.ts",
+  "src/adapters/server/http/sign-in-client.test.ts",
   "src/adapters/server/http/sign-in-transport.ts",
+  "src/adapters/server/http/sign-in-transport.test.ts",
   "src/adapters/server/auth/service-credential.ts",
+  "src/adapters/server/auth/service-credential.test.ts",
   "src/adapters/client/api",
   // 契約と生成物
   "src/adapters/gen",

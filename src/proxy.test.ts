@@ -11,10 +11,16 @@ import { SESSION_ROLE } from "@/model/session";
 import { proxy } from "./proxy";
 
 const readOptimisticSession = vi.hoisted(() => vi.fn());
+const localSignIn = vi.hoisted(() => vi.fn()); // sample:line
 const maintenance = vi.hoisted(() => ({ isStopped: false }));
 const allowedOrigins = vi.hoisted((): { current: readonly string[] } => ({ current: [] }));
 
 vi.mock("@/adapters/server/auth/optimistic-session", () => ({ readOptimisticSession }));
+// sample:begin
+vi.mock("@/config/auth/auth.server", () => ({
+  getAuthConfig: () => ({ localSignIn: localSignIn() }),
+}));
+// sample:end
 vi.mock("@/config/maintenance/maintenance.server", () => ({
   getMaintenanceConfig: () => maintenance,
 }));
@@ -98,10 +104,42 @@ beforeEach(() => {
   readOptimisticSession.mockResolvedValue(null);
   allowedOrigins.current = [];
   maintenance.isStopped = false;
+  localSignIn.mockReset(); // sample:line
 });
 
 describe("proxy", () => {
   // ----- 正常系 -----
+  // sample:begin
+  it.each([
+    ["/login", "http://localhost:3000/api/auth/login?prepare=1"],
+    [
+      "/login?returnUrl=%2Fcheckout",
+      "http://localhost:3000/api/auth/login?prepare=1&returnUrl=%2Fcheckout",
+    ],
+  ])("所有ログインでブラウザ識別子のない %s は準備に送る", async (path, destination) => {
+    localSignIn.mockReturnValue({});
+    const response = await proxy(request(path));
+    expect(response.headers.get("location")).toBe(destination);
+  });
+
+  it("準備済みの GET と、GET 以外のログイン要求は準備に送らない", async () => {
+    localSignIn.mockReturnValue({});
+    const get = new NextRequest("http://localhost:3000/login", {
+      headers: { cookie: "auth_browser=known" },
+    });
+    expect((await proxy(get)).headers.get("location")).toBeNull();
+    expect((await proxy(headRequest("/login"))).headers.get("location")).toBeNull();
+  });
+
+  it("登録用セッションは登録画面へ進め、他の保護画面からは登録画面へ戻す", async () => {
+    readOptimisticSession.mockResolvedValue({ ...session, role: null });
+    expect((await proxy(request("/onboarding", "pending"))).headers.get("location")).toBeNull();
+    expect((await proxy(request("/mypage", "pending"))).headers.get("location")).toBe(
+      "http://localhost:3000/onboarding",
+    );
+  });
+  // sample:end
+
   it("保護されていないパスは素通しする", async () => {
     const response = await proxy(request("/help"));
 

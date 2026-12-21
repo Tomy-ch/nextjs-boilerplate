@@ -111,6 +111,25 @@ describe("validateEnvironment", () => {
     expect(getEnvironment().AUTH_SESSION_SECRET).toBe(SHIPPED_SESSION_SECRET);
   });
 
+  function configure() {
+    vi.stubEnv("APP_ENV", "local");
+    vi.stubEnv("APP_API_MODE", "live");
+    vi.stubEnv("AUTH_REDIRECT_URI", "http://localhost:3000/api/auth/callback");
+    vi.stubEnv("AUTH_LOCAL_SIGN_IN_ORIGIN", "https://localhost:8443");
+    vi.stubEnv("AUTH_LOCAL_SIGN_IN_CA_FILE", "/tmp/fixture-ca.pem");
+    vi.stubEnv("AUTH_LOCAL_SIGN_IN_KEY_FILE", "/tmp/fixture-key.pem");
+  }
+
+  it("ローカルの実 API と3項目が揃ったときだけ専用接続を使う", async () => {
+    configure();
+    const { getAuthConfig } = await import("./auth/auth.server");
+    expect(getAuthConfig().localSignIn).toEqual({
+      origin: "https://localhost:8443",
+      caFile: "/tmp/fixture-ca.pem",
+      keyFile: "/tmp/fixture-key.pem",
+    });
+  });
+
   // ----- 異常系 -----
   it("必須の環境変数が欠落すると検証に失敗する", async () => {
     vi.stubEnv("AUTH_SESSION_SECRET", undefined);
@@ -151,27 +170,6 @@ describe("validateEnvironment", () => {
       "APP_ENV は local, ci, dev, stg, prd のいずれかを指定してください",
     );
   });
-});
-
-describe("local sign-in configuration", () => {
-  function configure() {
-    vi.stubEnv("APP_ENV", "local");
-    vi.stubEnv("APP_API_MODE", "live");
-    vi.stubEnv("AUTH_REDIRECT_URI", "http://localhost:3000/api/auth/callback");
-    vi.stubEnv("AUTH_LOCAL_SIGN_IN_ORIGIN", "https://localhost:8443");
-    vi.stubEnv("AUTH_LOCAL_SIGN_IN_CA_FILE", "/tmp/fixture-ca.pem");
-    vi.stubEnv("AUTH_LOCAL_SIGN_IN_KEY_FILE", "/tmp/fixture-key.pem");
-  }
-
-  it("ローカルの実 API と3項目が揃ったときだけ専用接続を使う", async () => {
-    configure();
-    const { getAuthConfig } = await import("./auth/auth.server");
-    expect(getAuthConfig().localSignIn).toEqual({
-      origin: "https://localhost:8443",
-      caFile: "/tmp/fixture-ca.pem",
-      keyFile: "/tmp/fixture-key.pem",
-    });
-  });
 
   it.each([
     ["APP_ENV", "prd"],
@@ -180,7 +178,12 @@ describe("local sign-in configuration", () => {
     ["AUTH_LOCAL_SIGN_IN_ORIGIN", "https://other.example:8443"],
     ["AUTH_LOCAL_SIGN_IN_ORIGIN", "https://localhost:8443/subpath"],
     ["AUTH_LOCAL_SIGN_IN_KEY_FILE", ""],
-  ])("%s の条件を満たさなければ起動しない", async (name, value) => {
+    ["AUTH_LOCAL_SIGN_IN_CA_FILE", "relative/ca.pem"],
+    ["AUTH_LOCAL_SIGN_IN_KEY_FILE", "relative/key.pem"],
+    ["AUTH_LOCAL_SIGN_IN_ORIGIN", "https://localhost"],
+    ["AUTH_LOCAL_SIGN_IN_ORIGIN", "http://localhost:8443"],
+    ["AUTH_REDIRECT_URI", "https://app.example.test/api/auth/callback"],
+  ])("%s=%s の条件を満たさなければ起動しない", async (name, value) => {
     configure();
     vi.stubEnv(name, value);
     const { validateEnvironment } = await import("./environment");

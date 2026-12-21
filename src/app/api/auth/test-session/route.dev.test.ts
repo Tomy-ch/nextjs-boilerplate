@@ -6,6 +6,9 @@ const issueTestSession = vi.hoisted(() => vi.fn());
 const isDevelopmentAccessAllowed = vi.hoisted(() => vi.fn());
 
 vi.mock("@/adapters/server/auth/test-session", () => ({ issueTestSession }));
+const beginDevelopmentSession = vi.hoisted(() => vi.fn());
+const ownedSignInEnabled = vi.hoisted(() => vi.fn(() => false));
+vi.mock("@/adapters/server/auth/session", () => ({ beginDevelopmentSession, ownedSignInEnabled }));
 vi.mock("@/adapters/server/auth/development-access", () => ({ isDevelopmentAccessAllowed }));
 
 function issue(body?: unknown): Request {
@@ -27,6 +30,21 @@ describe("POST", () => {
 
     expect(response.status).toBe(204);
     expect(issueTestSession).toHaveBeenCalled();
+  });
+
+  it("所有ログインが有効なら新しい試行に結び付けて発行する", async () => {
+    const binding = { browser: "browser", generation: "new-generation" };
+    ownedSignInEnabled.mockReturnValueOnce(true);
+    beginDevelopmentSession.mockResolvedValueOnce(binding);
+
+    const response = await POST(issue({ subject: "test-user" }));
+
+    expect(response.status).toBe(204);
+    expect(beginDevelopmentSession).toHaveBeenCalledOnce();
+    expect(issueTestSession).toHaveBeenCalledWith(
+      { subject: "test-user", role: SESSION_ROLE.user, expiresInSeconds: 3600 },
+      binding,
+    );
   });
 
   it("指定した subject と役割で発行する", async () => {
@@ -74,5 +92,3 @@ describe("POST", () => {
     expect(issueTestSession).not.toHaveBeenCalled();
   });
 });
-
-vi.mock("@/config/auth/auth.server", () => ({ getAuthConfig: () => ({ localSignIn: null }) }));

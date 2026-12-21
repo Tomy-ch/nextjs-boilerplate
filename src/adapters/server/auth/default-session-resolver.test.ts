@@ -295,6 +295,22 @@ describe("createDefaultSessionResolver", () => {
     },
   );
 
+  it("復帰先の指定がなく登録可能なら登録後の復帰先をマイページにする", async () => {
+    const { resolver, transaction } = await startSignIn({
+      resolveRegistration: async () => "eligible",
+    });
+    const record = await resolver.completeAuthorization({
+      code: "authorization-code",
+      state: transaction.state,
+      transaction: { ...transaction, hasReturnUrl: false },
+    });
+    expect(record.session).toMatchObject({
+      role: null,
+      registration: "eligible",
+      returnUrl: "/mypage",
+    });
+  });
+
   it("登録照会で利用不可の主体にはロールも登録継続も付与しない", async () => {
     const resolveRole = vi.fn(async () => SESSION_ROLE.admin);
     const { complete } = await startSignIn({
@@ -334,11 +350,33 @@ describe("createDefaultSessionResolver", () => {
     const restored = await resolver.restore(await resolver.seal(record));
 
     expect(restored).toEqual(record);
+    await expect(
+      resolver.restore(
+        await resolver.seal({ ...record, registrationReference: "legacy-reference" }),
+      ),
+    ).resolves.toBeNull();
     if (restored === null) throw new Error("登録用記録を復元できませんでした");
     await expect(resolver.endSession(restored)).resolves.toBeNull();
     expect(fetchImpl).not.toHaveBeenCalled();
   });
   // sample:end
+
+  it("連携ログインの発行元と世代を復元し、従来の登録参照との併用を拒む", async () => {
+    const resolver = createResolver(vi.fn<typeof fetch>());
+    const record: AuthorizationRecord = {
+      source: "federation",
+      accessToken: "access-token",
+      idToken: "id-token",
+      binding: { browser: "browser", generation: "generation" },
+      session: { userId: "user-1", role: SESSION_ROLE.user, expiresAt: new Date(nowMs + 60_000) },
+    };
+    await expect(resolver.restore(await resolver.seal(record))).resolves.toEqual(record);
+    await expect(
+      resolver.restore(
+        await resolver.seal({ ...record, registrationReference: "legacy-reference" }),
+      ),
+    ).resolves.toBeNull();
+  });
 
   it("封緘した cookie を復元する", async () => {
     const { resolver, complete } = await startSignIn();

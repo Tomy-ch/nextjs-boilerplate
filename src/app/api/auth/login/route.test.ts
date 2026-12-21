@@ -1,6 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createBrowserAttempt, readBrowserAttempt } from "@/adapters/server/auth/sign-in-attempt";
+import {
+  createBrowserAttempt,
+  readBrowserAttempt,
+  resetBrowserAttempt,
+} from "@/adapters/server/auth/sign-in-attempt";
 import { GET } from "./route";
+
+const browserAttemptContext = vi.hoisted(() => vi.fn());
+const matchesLocalAuthOrigin = vi.hoisted(() => vi.fn());
+
+// sample:begin
+const relayOwnedSignIn = vi.hoisted(() => vi.fn());
+vi.mock("@/adapters/server/auth/owned-sign-in", () => ({ relayOwnedSignIn }));
+// sample:end
 
 const startAuthorization = vi.hoisted(() => vi.fn());
 const storeTransaction = vi.hoisted(() => vi.fn());
@@ -13,8 +25,8 @@ vi.mock("@/adapters/server/auth/resolver", () => ({
 vi.mock("@/adapters/server/auth/session", () => ({
   ownedSignInEnabled,
   prepareBrowserAttempt,
-  browserAttemptContext: async () => null,
-  matchesLocalAuthOrigin: () => true,
+  browserAttemptContext,
+  matchesLocalAuthOrigin,
   storeTransaction,
 }));
 
@@ -27,6 +39,8 @@ const transaction = {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  browserAttemptContext.mockResolvedValue(null);
+  matchesLocalAuthOrigin.mockReturnValue(true);
   ownedSignInEnabled.mockReturnValue(false);
   startAuthorization.mockResolvedValue({
     authorizationUrl: "https://idp.example.test/oidc/authorize?client_id=x",
@@ -90,7 +104,69 @@ describe("GET", () => {
     expect(startAuthorization).toHaveBeenCalledWith("/");
   });
 
+  it.each(["prepare=1", ""])("準備後は復帰先を付けてログインへ戻す (%s)", async (query) => {
+    ownedSignInEnabled.mockReturnValue(true);
+    prepareBrowserAttempt.mockResolvedValue("browser");
+    const response = await GET(
+      new Request(`http://localhost:3000/api/auth/login?returnUrl=%2Faccount&${query}`),
+    );
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe(
+      "http://localhost:3000/login?returnUrl=%2Faccount",
+    );
+    expect(startAuthorization).not.toHaveBeenCalled();
+  });
+
+  it("登録待ちなら認可を開始せず登録画面へ送る", async () => {
+    ownedSignInEnabled.mockReturnValue(true);
+    prepareBrowserAttempt.mockResolvedValue("browser");
+    browserAttemptContext.mockResolvedValue({ stage: "pending" });
+    const response = await GET(new Request("http://localhost:3000/api/auth/login"));
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("http://localhost:3000/onboarding");
+    expect(startAuthorization).not.toHaveBeenCalled();
+  });
+
   // ----- 異常系 -----
+  it.each([
+    { origin: false, site: "same-origin" },
+    { origin: true, site: "cross-site" },
+  ])("送信元の一致が $origin でサイトが $site なら試行を準備しない", async ({ origin, site }) => {
+    ownedSignInEnabled.mockReturnValue(true);
+    matchesLocalAuthOrigin.mockReturnValue(origin);
+    const response = await GET(
+      new Request("http://localhost:3000/api/auth/login", { headers: { "sec-fetch-site": site } }),
+    );
+    expect(response.status).toBe(403);
+    expect(prepareBrowserAttempt).not.toHaveBeenCalled();
+  });
+
+  it("試行を準備できなければ 503 を返す", async () => {
+    ownedSignInEnabled.mockReturnValue(true);
+    prepareBrowserAttempt.mockResolvedValue(null);
+    const response = await GET(new Request("http://localhost:3000/api/auth/login"));
+    expect(response.status).toBe(503);
+    expect(startAuthorization).not.toHaveBeenCalled();
+  });
+
+  it("認可要求の準備中に世代が変われば一時状態を保存しない", async () => {
+    ownedSignInEnabled.mockReturnValue(true);
+    const browser = createBrowserAttempt();
+    if (browser === null) throw new Error("ブラウザ参照を発行できませんでした");
+    prepareBrowserAttempt.mockResolvedValue(browser);
+    const form = new URL("http://localhost:3000/api/auth/login");
+    form.searchParams.set("formKey", readBrowserAttempt(browser)?.formKey ?? "");
+    startAuthorization.mockImplementationOnce(async () => {
+      resetBrowserAttempt(browser);
+      return { authorizationUrl: "https://idp.example.test/oidc/authorize", transaction };
+    });
+    const response = await GET(new Request(form));
+    expect(startAuthorization).toHaveBeenCalledOnce();
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("http://localhost:3000/login");
+    expect(storeTransaction).not.toHaveBeenCalled();
+  });
+
   it("外部 URL の復帰先を落とす", async () => {
     await GET(
       new Request("http://localhost:3000/api/auth/login?returnUrl=https%3A%2F%2Fevil.example.test"),
@@ -133,3 +209,18 @@ describe("GET", () => {
     expect(location.searchParams.get("error")).toBe("unavailable");
   });
 });
+
+// sample:begin
+describe("POST", () => {
+  it("所有ログインにリクエストを一度だけ渡し応答をそのまま返す", async () => {
+    const { POST } = await import("./route");
+    const request = new Request("http://localhost:3000/api/auth/login", { method: "POST" });
+    const response = Response.redirect("http://localhost:3000/account", 303);
+    relayOwnedSignIn.mockResolvedValue(response);
+
+    await expect(POST(request)).resolves.toBe(response);
+    expect(relayOwnedSignIn).toHaveBeenCalledOnce();
+    expect(relayOwnedSignIn.mock.calls[0]?.[0]).toBe(request);
+  });
+});
+// sample:end

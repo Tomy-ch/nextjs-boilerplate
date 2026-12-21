@@ -1,4 +1,3 @@
-import { isAbsolute } from "node:path";
 import { z } from "zod";
 
 const httpUrl = z.url().refine(
@@ -131,7 +130,7 @@ export const localSignInOriginValidator = z
   .or(z.literal(""))
   .optional();
 
-export const localSignInFileValidator = z.string().refine(isAbsolute).or(z.literal("")).optional();
+export const localSignInFileValidator = z.string().startsWith("/").or(z.literal("")).optional();
 
 export type LocalSignInConfig = {
   readonly origin: string;

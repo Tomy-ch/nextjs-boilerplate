@@ -8,6 +8,11 @@ import { GetUsersMeRegistrationStatusResponse } from "../../gen/api/endpoints.zo
 import { createHttpClient } from "../http/request";
 import type { getRegistrationClient } from "../http/user-scoped-client";
 
+/**
+ * GBP の契約で本人の登録状態を照会する。
+ * @param client - 本人の登録状態を読み取れるクライアント
+ * @returns バックエンドが返した登録状態
+ */
 export async function readRegistrationStatus(client: ReturnType<typeof getRegistrationClient>) {
   const { status } = await client.request({
     path: "/v1/users/me/registration-status",
@@ -21,6 +26,8 @@ export async function readRegistrationStatus(client: ReturnType<typeof getRegist
  *
  * @remarks
  * 明示的な Bearer はこの 1 往復に限る。ロール確認は cookie から資格情報を取り直せるリクエストで行う。
+ * @param accessToken - この照会を開始した認証結果の Access Token
+ * @returns 認証した主体の登録状態
  */
 export function fetchInitialRegistrationStatus(accessToken: string) {
   return readRegistrationStatus(
