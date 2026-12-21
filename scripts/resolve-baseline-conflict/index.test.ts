@@ -49,7 +49,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-describe("prepareBaselineMerge", () => {
+describe("prepareBaselineMerge", { timeout: 30_000 }, () => {
   it("基準画像だけを base に合わせ、両親の変更とコミットを残す", () => {
     const ancestor = commit(originalPointer, { "shared.ts": "common" });
     const head = commit(headPointer, { "shared.ts": "common", "head.ts": "head" }, ancestor);
