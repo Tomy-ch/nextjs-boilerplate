@@ -64,6 +64,21 @@ make setup-repo
 3. **必須チェックを確認する** — `make setup-repo` が適用したルールセットの `required_status_checks` が、
    1 度 CI を回した後に実際の context 名と一致しているか見る（[`.github/workflows/README.md`](../../.github/workflows/README.ja.md)）
 
+### マージ前の PR 更新方法を選ぶ
+
+**Organization 所有で GitHub Merge Queue が使えるリポジトリでは、Merge Queue を推奨する。** 最新の base とキューで先行する PR を含めた
+マージ結果を GitHub が必須チェックにかけるため、PR ブランチを個別に更新する手間を減らせる。
+[GitHub の利用条件と設定手順](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue)を参照する。
+
+1. すべての必須チェックが `merge_group` で実行され、結果を報告するようにする。VRT と E2E がキューのマージ結果を比較し、
+   `baseline-approval` が画像の承認を引き続き確認することを確かめる。
+2. 対象ブランチで Merge Queue を有効にし、キューに入れた PR にすべての必須チェックが報告されることを確かめる。
+   確認できたブランチから、PR ブランチを最新にする必須条件を Merge Queue に置き換える。
+3. `sync-before-merge` を使うブランチがすべてキューに切り替わったら、
+   [ワークフロー README の手順](../../.github/workflows/README.ja.md#マージ前に-pr-へ-base-を取り込む)で代替処理を撤去する。
+
+GitHub Merge Queue が使えない場合は、最新の base を求める必須チェックの設定を維持し、必要な PR に `sync-before-merge` を使う。
+
 ## 4. 自分のリポジトリの姿にする
 
 ```bash
