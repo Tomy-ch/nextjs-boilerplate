@@ -2,7 +2,7 @@
  * 差分の構造から、この PR で回しておくべき検査を名指しする。
  *
  * @remarks
- * `a11y` / `e2e` / `lighthouse` の実行条件は各ワークフローが持ちます。そこで定めた PR の
+ * `a11y` と `lighthouse` の実行条件は各ワークフローが持ちます。そこで定めた PR の
  * 実行条件に加え、差分の内容から実行を勧めます。ここが答えるのは**その待ち方で構わないか**で、答えは
  * ラベル 1 枚です。ゲートではありません。
  *
@@ -11,7 +11,6 @@
  * 勧める」へ戻り、行数だけを見ていた頃と同じものになります。
  */
 
-import { decideTrigger as decideE2eTrigger } from "../e2e/trigger";
 import type { Change } from "../lib/numstat";
 import { matchesPathRule, type PathRule } from "../lib/path-rule";
 import { decideTrigger as decideLighthouseTrigger } from "../lighthouse/trigger";
@@ -56,29 +55,6 @@ export const CHECKS: readonly Check[] = [
       {
         globs: [".storybook/main.ts", ".storybook/preview.tsx", ".storybook/preview.css"],
         reason: "全ての story が通る器が動いています",
-      },
-    ],
-  },
-  {
-    label: "run-e2e",
-    runs: "主要ジャーニーと画面の比較",
-    duration: "約 5 分",
-    rules: [
-      {
-        globs: ["src/proxy.ts"],
-        reason: "全てのリクエストが通る proxy が動いています",
-      },
-      {
-        globs: ["next.config.ts", "src/config/security-headers/**/*.ts"],
-        reason: "全ての応答に載る配信ヘッダが動いています。CSP の違反は実ブラウザでしか出ません",
-      },
-      {
-        globs: ["e2e/journeys/**/*.spec.ts"],
-        reason: "ジャーニーの宣言そのものが動いています",
-      },
-      {
-        globs: ["mocks/**/*.ts"],
-        reason: "mock の応答が動いています。CI ではこれがそのまま画面の中身になります",
       },
     ],
   },
@@ -137,25 +113,16 @@ export function pending(labels: readonly string[]): CheckSummary[] {
  * @param labels - その PR が既に持つラベル。
  *
  * @remarks
- * 既に付いているラベルは挙げません。**検査ごとに落とします** —— 1 枚付いたことを理由に残る 2 つ
- * まで黙ると、付けた人が見なかった検査が名指しされないまま消えます。
- *
- * `lighthouse` と `e2e` は、それぞれの `trigger.ts` が構造を見て問答無用で回す差分では挙げません。
- * 既に回る PR へ「回すためのラベルを付けろ」と言うのは誤りです。
+ * 付与済みのラベルと、差分により自動実行される Lighthouse は勧めません。
  *
  * @returns 勧めるラベルと、その理由
  */
 export function recommend(changes: readonly Change[], labels: readonly string[]): Recommendation[] {
   const paths = changes.map((change) => change.path).filter(movesResult);
-  const forced = new Set(
-    [
-      decideLighthouseTrigger(changes).kind === "force" ? "run-lighthouse" : undefined,
-      decideE2eTrigger(changes).kind === "force" ? "run-e2e" : undefined,
-    ].filter((label): label is string => label !== undefined),
-  );
+  const measuresAutomatically = decideLighthouseTrigger(changes).kind === "force";
 
   return CHECKS.filter((check) => !labels.includes(check.label))
-    .filter((check) => !forced.has(check.label))
+    .filter((check) => check.label !== "run-lighthouse" || !measuresAutomatically)
     .map((check) => ({
       label: check.label,
       runs: check.runs,

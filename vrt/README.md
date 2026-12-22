@@ -127,11 +127,9 @@ both are the very report for that commit. Targets not in the report are excluded
 to keep pixels the PR comment did not show from silently entering the store. Only when orphans are reported
 does that family fall back to the full set.
 
-**"No report" means two things.** Screen comparison does not run on PRs by default, so the absence of a report does not necessarily mean "no diff";
-it can also mean "**nothing was compared at all**". Either way the screens are not retaken, but the latter makes a PR where
-only stories were retaken look complete from outside, and the screen baselines enter the release stale (failing in the full run after merge).
-**So on a commit where E2E did not run, the retake comment says so** — if the change can move
-rendering, rerun with `run-e2e` attached and re-attach `baseline-retake`, and stories and screens line up in a single push.
+**PR E2E runs automatically for relevant changes.** The retake waits while the comparison is running and keeps the label for retry.
+If no E2E run exists for the commit, the retake comment reports that screen images were left out. To retry the capture, attach
+`baseline-retake` before rerunning the PR's E2E workflow.
 
 **Neither is approval.** A retake is only an operation that "puts the pixels into a viewable form". The retaken set is
 pushed to the store, and the PR comment gets **a table listing the moved images one by one**. Each row links to the picture before the retake

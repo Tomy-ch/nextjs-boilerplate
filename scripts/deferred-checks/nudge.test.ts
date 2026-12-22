@@ -27,16 +27,16 @@ const NOT_A_GATE = [
 describe("decideNudge", () => {
   // ----- 正常系 -----
   it("構造から名指しできたら、行数を見ずに名指しを返す", () => {
-    const nudge = decideNudge([change("src/proxy.ts", 1)], [], 400);
+    const nudge = decideNudge([change("src/app/fonts.ts", 1)], [], 400);
 
     expect(nudge.kind).toBe("recommend");
     expect(nudge.kind === "recommend" && nudge.checks.map((check) => check.label)).toStrictEqual([
-      "run-e2e",
+      "run-lighthouse",
     ]);
   });
 
   it("名指しできず行数が線を越えたら、まだ付いていないラベルを並べる", () => {
-    const nudge = decideNudge([change("src/features/settings/total.ts", 500)], ["run-e2e"], 400);
+    const nudge = decideNudge([change("src/features/settings/total.ts", 500)], [], 400);
 
     expect(nudge).toStrictEqual({
       kind: "volume",
@@ -65,11 +65,11 @@ describe("decideNudge", () => {
     expect(decideNudge([change("docs/adr/README.md", 5000)], [], 400).kind).toBe("quiet");
   });
 
-  it("3 つとも既に付いていれば、行数が越えていても黙る", () => {
+  it("2 つとも既に付いていれば、行数が越えていても黙る", () => {
     expect(
       decideNudge(
         [change("src/features/settings/total.ts", 5000)],
-        ["run-a11y", "run-e2e", "run-lighthouse"],
+        ["run-a11y", "run-lighthouse"],
         400,
       ).kind,
     ).toBe("quiet");
@@ -89,11 +89,11 @@ describe("renderNudge", () => {
 
   it("理由が複数あれば 1 つの升目に区切って並べる", () => {
     const comment = renderNudge(
-      decideNudge([change("src/proxy.ts"), change("mocks/handlers.ts")], [], 400),
+      decideNudge([change("src/app/fonts.ts"), change("next.config.ts")], [], 400),
     );
 
     expect(comment?.body).toContain(
-      "全てのリクエストが通る proxy が動いています / mock の応答が動いています。CI ではこれがそのまま画面の中身になります |",
+      "全ての画面が同じ書体を読みます。書体の取得は LCP に直に効きます / 画像とバンドルの既定が動いています。全ての画面がこれを通ります |",
     );
   });
 
@@ -108,7 +108,7 @@ describe("renderNudge", () => {
   });
 
   it("名指しの表は、ゲートではないという断りで終わる", () => {
-    expect(lastBlockOf(renderNudge(decideNudge([change("src/proxy.ts")], [], 400))?.body)).toBe(
+    expect(lastBlockOf(renderNudge(decideNudge([change("src/app/fonts.ts")], [], 400))?.body)).toBe(
       NOT_A_GATE,
     );
   });

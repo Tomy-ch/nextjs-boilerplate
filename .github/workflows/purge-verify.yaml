@@ -22,10 +22,8 @@ name: Purge Verify
 #
 # ## What this job does NOT run
 #
-# The end-to-end suite. It needs a browser container plus a production build and costs
-# about four and a half minutes, which is why `e2e.yaml` defers it rather than running it
-# on every pull request; bolting it onto a job that DOES run on every pull request would
-# undo that decision. The gap it leaves is narrow and covered statically instead: a spec
+# The end-to-end suite already runs on relevant PRs in `e2e.yaml` against the application
+# before purging. The purge-specific gap is covered statically: a spec
 # points at a screen by writing its path as a string, so a screen removed by the purge
 # leaves the spec pointing at nothing and no type check sees it. `scripts/e2e-routes.gate.test.ts`
 # resolves every path literal in `e2e/**/*.spec.ts` against the routes that actually exist

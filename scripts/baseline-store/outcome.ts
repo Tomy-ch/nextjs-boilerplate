@@ -207,9 +207,8 @@ export function composeRetakeOutcome(input: RetakeOutcomeInput): string {
       [
         "⚠️ **この commit で E2E が走っていないため、画面の基準は撮り直していません。**",
         "",
-        "画面の比較は PR では既定で回らず、回っていなければ報告が空になり、撮り直す対象も空になります。" +
-          "描画が動く変更なら、**`run-e2e` ラベルを付けて E2E を回したうえで `baseline-retake` を付け直してください** —— " +
-          "1 回の push で story と画面がまとめて撮り直されます。",
+        "PR の E2E で実行結果が報告されているか確認してください。再実行が必要な場合は、" +
+          "**`baseline-retake` ラベルを付けてから E2E を再実行してください。**",
         "",
         "このまま merge すると、画面の基準が古いまま release へ入り、**merge 後の全数で落ちます**。",
       ].join("\n"),

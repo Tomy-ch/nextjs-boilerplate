@@ -2,15 +2,12 @@ name: Deferred Checks
 
 # Names, on the pull request, which of the deferred checks its diff has earned.
 #
-# `a11y`, `e2e` and `lighthouse` do not run their expensive steps on an ordinary pull request.
-# Each of them says so in its own result comment, which covers "did this check run?" — it does
-# not cover "should I have made it run?", because each job sees the diff only through its own
-# lens and none of them looks at the other two.
+# Accessibility and Lighthouse may defer their expensive steps. This workflow reads the
+# diff once for both checks and posts at most one recommendation. Each check reports
+# its own execution outcome.
 #
-# So this workflow reads the diff once, for all three, and leaves at most one comment.
-#
-# No `paths:` filter, deliberately — README.md says why. The job always starts and asks
-# `diff-scope` whether the diff can reach any of the three before anything is installed.
+# No `paths:` filter: the job starts and asks `diff-scope` whether either check is
+# relevant before installing dependencies.
 #
 # ## This is not a gate
 #
@@ -73,16 +70,12 @@ jobs:
           # a small change.
           fetch-depth: 0
 
-      # Asked without labels on purpose: a label forces one check, not three, and answering
-      # "already forced" here would silence the other two. What is left for this step is the
-      # all-or-nothing part — a promotion pull request runs everything.
+      # A promotion runs both checks. Individual labels are handled by the recommendation.
       - name: Decide whether the checks are still deferred on this pull request
         id: cadence
         uses: ./.github/actions/check-trigger
 
-      # A label is recommended only for a diff one of the three can see. All three read the built
-      # application or what renders into it, and none reads the documentation or the agent
-      # configuration, so a diff of only those earns no label.
+      # Documentation and agent configuration do not affect either rendered check.
       - name: Decide whether the diff can reach a deferred check
         id: scope
         if: steps.cadence.outputs.run != 'true'

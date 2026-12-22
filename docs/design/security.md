@@ -60,7 +60,7 @@ The declaration (`next.config.ts`), what the browser receives, and what the brow
 
 **CSP violations are not caught by the console watcher.** Lines the browser writes itself carry no arguments, and the watcher's rule of counting only "lines JavaScript wrote" excludes them. That is why `securitypolicyviolation` is received on a separate path ([`e2e/README.md`](../../e2e/README.md#what-counts-as-an-anomaly) — "What counts as an anomaly"). Loosening to `Report-Only` would pass DAST but fail `csp.spec.ts` — this is why the check that reads headers and the check that observes enforcement exist separately.
 
-A change touching `next.config.ts` or `src/config/security-headers/` makes `scripts/deferred-checks/recommend.ts` name `run-e2e`. It steers toward the real-browser check so that a header change does not feel done on unit tests alone.
+Changes to `next.config.ts` or `src/config/security-headers/` run the real-browser E2E check on the pull request.
 
 **CI runs with the tag manager's container ID empty.** So the CSP with Google's origins added, and the state in which `Cross-Origin-Embedder-Policy` is dropped, are not checked in a real browser. Only the unit tests pin the assembly ([ADR 0054](../adr/0054-security-operations.md)).
 

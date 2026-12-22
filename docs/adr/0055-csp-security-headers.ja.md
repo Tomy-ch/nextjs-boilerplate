@@ -107,7 +107,7 @@ CSP は「別ドメイン(infra / backend)の責務」ではなく **プレゼ�
 
 - **配信ヘッダーの有無・妥当性は DAST(OWASP ZAP baseline)が見る**([0054](0054-security-operations.ja.md))。読むのは成果物ではなく応答であり、`next.config.ts` が宣言したものと ブラウザーが実際に受け取るものは別の事実である。
 - **違反の検知は E2E の見張りが持つ**(`e2e/lib/test.ts`)。CSP の違反はブラウザー自身が console へ書くため通常の console の見張りには掛からず、`securitypolicyviolation` イベントで受けて数える。全 spec・3 つのレンダリングエンジンに効く。enforce されていることは、宣言に無い配信元の script を差して違反が報告されることで示す(`e2e/journeys/csp.spec.ts`)。`Report-Only` へ緩めるとヘッダーを読むだけの検査は通るが、この spec は通らない。
-- `next.config.ts` と `src/config/security-headers/` の変更は `run-e2e` を名指しする(`scripts/deferred-checks/recommend.ts`)。
+- `next.config.ts` と `src/config/security-headers/` を変更した PR では、ワークフローの差分判定で E2E を実行する（[0072](0072-ci-configuration.ja.md)）。
 
 ## 禁止事項
 

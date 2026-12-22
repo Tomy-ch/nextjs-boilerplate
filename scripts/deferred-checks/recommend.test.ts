@@ -24,12 +24,8 @@ function labelsOf(changes: readonly Change[], labels: readonly string[] = []): s
 
 describe("CHECKS", () => {
   // ----- 正常系 -----
-  it("勧めるラベルは 3 つで、宣言の順に並ぶ", () => {
-    expect(CHECKS.map((check) => check.label)).toStrictEqual([
-      "run-a11y",
-      "run-e2e",
-      "run-lighthouse",
-    ]);
+  it("勧めるラベルは 2 つで、宣言の順に並ぶ", () => {
+    expect(CHECKS.map((check) => check.label)).toStrictEqual(["run-a11y", "run-lighthouse"]);
   });
 
   it("勧めるラベルは、リポジトリが実際に作るラベルとして宣言されている", () => {
@@ -57,14 +53,6 @@ describe("recommend", () => {
     expect(labelsOf([change(".storybook/preview.tsx")])).toStrictEqual(["run-a11y"]);
   });
 
-  it("全てのリクエストが通る proxy が動けばジャーニーを勧める", () => {
-    expect(labelsOf([change("src/proxy.ts")])).toStrictEqual(["run-e2e"]);
-  });
-
-  it("mock の応答が動けばジャーニーを勧める", () => {
-    expect(labelsOf([change("mocks/api/reports.ts")])).toStrictEqual(["run-e2e"]);
-  });
-
   it("書体が動けば計測を勧める", () => {
     expect(labelsOf([change("src/app/fonts.ts")])).toStrictEqual(["run-lighthouse"]);
   });
@@ -76,27 +64,17 @@ describe("recommend", () => {
     ]);
   });
 
-  it("理由が複数当たれば、宣言の順に並べて全て挙げる", () => {
-    const [recommendation] = recommend(
-      [change("src/proxy.ts"), change("e2e/journeys/browse.spec.ts")],
-      ["run-a11y", "run-lighthouse"],
-    );
-
-    expect(recommendation?.reasons).toStrictEqual([
-      "全てのリクエストが通る proxy が動いています",
-      "ジャーニーの宣言そのものが動いています",
-    ]);
-  });
-
-  it("回るものと目安を、コメントが読める形で添える", () => {
-    expect(recommend([change("src/proxy.ts")], [])).toStrictEqual([
-      {
-        label: "run-e2e",
-        runs: "主要ジャーニーと画面の比較",
-        duration: "約 5 分",
-        reasons: ["全てのリクエストが通る proxy が動いています"],
-      },
-    ]);
+  it("同じ検査に複数の理由が当たれば宣言順に全て挙げる", () => {
+    const [recommendation] = recommend([change("src/app/fonts.ts"), change("next.config.ts")], []);
+    expect(recommendation).toStrictEqual({
+      label: "run-lighthouse",
+      runs: "全画面の Core Web Vitals",
+      duration: "約 16 分",
+      reasons: [
+        "全ての画面が同じ書体を読みます。書体の取得は LCP に直に効きます",
+        "画像とバンドルの既定が動いています。全ての画面がこれを通ります",
+      ],
+    });
   });
 
   it("story の並べ方を決める設定が動けば axe を勧める", () => {
@@ -108,29 +86,18 @@ describe("recommend", () => {
     expect(labelsOf([change(".storybook/design-token.stories.tsx")])).toStrictEqual(["run-a11y"]);
   });
 
-  it("ジャーニーの手順そのものが動けばジャーニーを勧める", () => {
-    expect(labelsOf([change("e2e/journeys/browse.spec.ts")])).toStrictEqual(["run-e2e"]);
+  it.each([
+    "src/proxy.ts",
+    "mocks/api/reports.ts",
+    "e2e/journeys/browse.spec.ts",
+    "src/app/globals.css",
+    "src/config/security-headers/security-headers.ts",
+  ])("E2E が自動で検査する %s に実行ラベルを勧めない", (path) => {
+    expect(labelsOf([change(path)])).toStrictEqual([]);
   });
 
-  it("入れ子の画面の器が動けば、ジャーニーは自分で回るのでラベルを勧めない", () => {
-    expect(labelsOf([change("src/app/(site-info)/layout.tsx")])).toStrictEqual([]);
-  });
-
-  it("全画面が読む土台の CSS が動けば、ジャーニーは自分で回るのでラベルを勧めない", () => {
-    expect(labelsOf([change("src/app/globals.css")])).toStrictEqual([]);
-    expect(
-      labelsOf([change("src/components/design-system/foundation/scrollbar/scrollbar.css")]),
-    ).toStrictEqual([]);
-  });
-
-  it("配信ヘッダと画像・バンドルの既定を兼ねる設定は、ジャーニーと計測の両方を勧める", () => {
-    expect(labelsOf([change("next.config.ts")])).toStrictEqual(["run-e2e", "run-lighthouse"]);
-  });
-
-  it("配信ヘッダの組み立てが動けばジャーニーを勧める", () => {
-    expect(labelsOf([change("src/config/security-headers/security-headers.ts")])).toStrictEqual([
-      "run-e2e",
-    ]);
+  it("配信設定の差分で計測ラベルだけを勧める", () => {
+    expect(labelsOf([change("next.config.ts")])).toStrictEqual(["run-lighthouse"]);
   });
 
   it("変更が 1 つも無ければ、どれも勧めない", () => {
@@ -153,11 +120,11 @@ describe("recommend", () => {
   it("既に付いているラベルは、その検査だけを落とす", () => {
     const changes = [
       change("src/features/settings/settings-view.stories.tsx"),
-      change("src/proxy.ts"),
+      change("src/app/fonts.ts"),
     ];
 
-    expect(labelsOf(changes)).toStrictEqual(["run-a11y", "run-e2e"]);
-    expect(labelsOf(changes, ["run-a11y"])).toStrictEqual(["run-e2e"]);
+    expect(labelsOf(changes)).toStrictEqual(["run-a11y", "run-lighthouse"]);
+    expect(labelsOf(changes, ["run-a11y"])).toStrictEqual(["run-lighthouse"]);
   });
 
   it("器が動いて両方が自分で回ると決めた差分では、どちらのラベルも勧めない", () => {
@@ -176,22 +143,18 @@ describe("recommend", () => {
 
 describe("pending", () => {
   // ----- 正常系 -----
-  it("ラベルが 1 枚も無ければ 3 つとも挙げる", () => {
-    expect(pending([]).map((check) => check.label)).toStrictEqual([
-      "run-a11y",
-      "run-e2e",
-      "run-lighthouse",
-    ]);
+  it("ラベルが 1 枚も無ければ 2 つとも挙げる", () => {
+    expect(pending([]).map((check) => check.label)).toStrictEqual(["run-a11y", "run-lighthouse"]);
   });
 
   it("回るものと目安だけを渡し、理由は持たない", () => {
-    expect(pending(["run-a11y", "run-lighthouse"])).toStrictEqual([
-      { label: "run-e2e", runs: "主要ジャーニーと画面の比較", duration: "約 5 分" },
+    expect(pending(["run-a11y"])).toStrictEqual([
+      { label: "run-lighthouse", runs: "全画面の Core Web Vitals", duration: "約 16 分" },
     ]);
   });
 
   // ----- 異常系 -----
-  it("3 つとも付いていれば 1 つも挙げない", () => {
-    expect(pending(["run-a11y", "run-e2e", "run-lighthouse"])).toStrictEqual([]);
+  it("2 つとも付いていれば 1 つも挙げない", () => {
+    expect(pending(["run-a11y", "run-lighthouse"])).toStrictEqual([]);
   });
 });
