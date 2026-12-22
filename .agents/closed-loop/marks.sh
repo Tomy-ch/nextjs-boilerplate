@@ -204,6 +204,7 @@ record_codex_source() {
 }
 
 read_codex_hook() {
+  hook_name=$1
   # シェルへ渡すのは改行を含まない 3 項目だけ。
   node -e '
     const fs = require("node:fs");
@@ -223,7 +224,7 @@ read_codex_hook() {
         ? data.transcript_path : "";
       process.stdout.write(data.session_id + "\n" + value + "\n" + file);
     } catch {}
-  ' "$1"
+  ' "${hook_name}"
 }
 
 handle_codex_hook() {

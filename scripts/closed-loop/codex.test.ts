@@ -84,6 +84,12 @@ describe("countCodexEvents", () => {
     });
   });
 
+  it("窓内に発話や中断以外のイベントしかなければ集計しない", () => {
+    const transcript = [header, line("event_msg", { type: "agent_message" })].join("\n");
+
+    expect(countCodexEvents(transcript, window)).toBeUndefined();
+  });
+
   it("記録の起点かセッションが一致しないときは集計しない", () => {
     const prompt = line("event_msg", { type: "user_message" });
 
