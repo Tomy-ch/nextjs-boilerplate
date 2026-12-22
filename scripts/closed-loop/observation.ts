@@ -24,6 +24,7 @@ type ObservedPhase = {
  */
 export type Observation = {
   readonly windowId: string;
+  readonly client?: "codex";
   readonly openedAt: number | null;
   readonly closedAt: number | null;
   readonly phases: readonly ObservedPhase[];
@@ -89,6 +90,10 @@ export function toObservation(
  */
 export function renderObservation(observation: Observation): string {
   const lines = [BLOCK_START, `windowId: ${observation.windowId}`];
+
+  if (observation.client === "codex") {
+    lines.push("client: codex");
+  }
 
   if (observation.openedAt !== null) {
     lines.push(`openedAt: ${observation.openedAt}`);
@@ -247,6 +252,7 @@ export function parseObservation(body: string): Observation | undefined {
 
   return {
     windowId,
+    ...(scalars.get("client") === "codex" ? { client: "codex" } : {}),
     openedAt: numberOf(scalars.get("openedAt")) ?? null,
     closedAt: numberOf(scalars.get("closedAt")) ?? null,
     phases,

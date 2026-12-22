@@ -4,6 +4,14 @@
 
 import { MARK_ORDER, type WindowMarks } from "./phases.js";
 
+export type ClosedLoopWindow = WindowMarks & {
+  readonly codex?: {
+    readonly sessionId: string;
+    readonly transcriptPath: string;
+    readonly root: string;
+  };
+};
+
 /** 打刻の読み手。実物の fs か、試験の作り物か。 */
 export type MarksReader = {
   /** その作業ツリーに在る窓の id。置き場が無ければ空 */
@@ -61,7 +69,7 @@ function toEpochs(raw: string): readonly number[] {
 export function collectWindows(
   roots: readonly string[],
   reader: MarksReader,
-): readonly WindowMarks[] {
+): readonly ClosedLoopWindow[] {
   return roots
     .flatMap((root) =>
       reader.listWindowIds(root).map((id) => {
@@ -81,7 +89,13 @@ export function collectWindows(
           }
         }
 
-        return { id, marks };
+        const source = reader.readMark(root, id, "codex");
+        if (source === null) return { id, marks };
+
+        const newline = source.indexOf("\n");
+        const sessionId = newline < 0 ? source : source.slice(0, newline);
+        const transcriptPath = newline < 0 ? "" : source.slice(newline + 1).trimEnd();
+        return { id, marks, codex: { sessionId, transcriptPath, root } };
       }),
     )
     .sort((a, b) => a.id.localeCompare(b.id));

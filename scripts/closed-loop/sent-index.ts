@@ -71,7 +71,10 @@ export function parseSent(raw: unknown): SentIndex {
  * @param index - 送出済みの索引
  * @returns 送るべき窓
  */
-export function unsent(windows: readonly WindowMarks[], index: SentIndex): readonly WindowMarks[] {
+export function unsent<T extends WindowMarks>(
+  windows: readonly T[],
+  index: SentIndex,
+): readonly T[] {
   const known = new Set(index.entries.map((entry) => entry.windowId));
 
   return windows.filter(

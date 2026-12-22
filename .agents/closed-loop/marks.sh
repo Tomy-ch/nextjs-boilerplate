@@ -30,6 +30,8 @@ SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 REPO_ROOT=$(CDPATH='' cd -- "${SCRIPT_DIR}/../.." && pwd)
 LOOP_DIR="${REPO_ROOT}/tmp/closed-loop"
 CURRENT_FILE="${LOOP_DIR}/current"
+session_id=""
+transcript_path=""
 
 # ループが報告する段。ここへ足すことが、書けるようにすることである。
 KNOWN_MARKS='openedAt planApprovedAt implStartedAt commitAt reviewStartedAt prOpenedAt mergedAt closedAt'
@@ -40,7 +42,7 @@ KNOWN_MARKS='openedAt planApprovedAt implStartedAt commitAt reviewStartedAt prOp
 # だから手動側は、`trigger` を持つ PreCompact で捕まえる。
 ROTATING_SOURCES='clear'
 
-# 現在の窓を指すポインタは共有の 1 ファイルなので、打刻のファイル分けによる安全はここまで及ばない。
+# 現在の窓を指すポインタは、その窓に打刻するすべての処理で共有する。
 # ローテーションは複数のコマンドに跨る read-modify-write で、2 つのプロセスが同時に行うと窓が
 # 1 つ孤児になる。
 #
@@ -49,10 +51,11 @@ ROTATING_SOURCES='clear'
 # 諦める —— ローテーションを 1 回落とすとデータが劣化するだけだが、hook が固まると作業が止まる。
 LOCK_DIR="${LOOP_DIR}/.rotate.lock"
 LOCK_HELD=0
+LOCK_ATTEMPTS=50
 
 acquire_lock() {
   attempt=0
-  while [ "${attempt}" -lt 50 ]; do
+  while [ "${attempt}" -lt "${LOCK_ATTEMPTS}" ]; do
     if mkdir "${LOCK_DIR}" 2>/dev/null; then
       LOCK_HELD=1
       return 0
@@ -110,15 +113,26 @@ open_window() {
     current_window_unsafe
     return 0
   }
+  if [ "${1:-}" = "ensure" ] &&
+    active=$(current_window_unsafe) && ! is_window_closed "${active}"; then
+    opened_id=${active}
+  else
+    opened_id=$(open_window_locked)
+  fi
+  release_lock
+  printf '%s' "${opened_id}"
+}
+
+open_window_locked() {
   close_window
   id=$(new_window_id)
   mkdir -p "${LOOP_DIR}/marks/${id}"
+  record_codex_source "${id}"
   date +%s >>"${LOOP_DIR}/marks/${id}/openedAt"
   # ポインタは最後に、一時ファイル経由で差し替える。窓の中身が揃う前にポインタだけが
   # 新窓を指す瞬間を作らないため。同一ディレクトリ内の mv は原子的に置き換わる。
   printf '%s\n' "${id}" >"${CURRENT_FILE}.tmp.$$"
   mv "${CURRENT_FILE}.tmp.$$" "${CURRENT_FILE}"
-  release_lock
   printf '%s' "${id}"
 }
 
@@ -142,7 +156,7 @@ current_window_unsafe() {
 
 current_window() {
   current_window_unsafe && return 0
-  open_window
+  open_window ensure
 }
 
 # 窓 ID を引数で受け取る。呼び出し側が 1 度だけ読んだ ID に対して判定と書き込みの両方を行える
@@ -172,6 +186,77 @@ read_field() {
   ' "$1"
 }
 
+select_codex_session() {
+  case "$1" in
+    ''|*[!a-zA-Z0-9_-]*) return 1 ;;
+  esac
+  session_id=$1
+  CURRENT_FILE="${LOOP_DIR}/current.codex.${session_id}"
+  LOCK_DIR="${LOOP_DIR}/.rotate.codex.${session_id}.lock"
+}
+
+record_codex_source() {
+  [ -n "${session_id}" ] || return 0
+  source_file="${LOOP_DIR}/marks/$1/codex"
+  [ -n "${transcript_path}" ] || [ ! -f "${source_file}" ] || return 0
+  printf '%s\n%s\n' "${session_id}" "${transcript_path}" >"${source_file}.tmp.$$"
+  mv "${source_file}.tmp.$$" "${source_file}"
+}
+
+read_codex_hook() {
+  # シェルへ渡すのは改行を含まない 3 項目だけ。
+  node -e '
+    const fs = require("node:fs");
+    const [event] = process.argv.slice(1);
+    const names = {
+      "session-start": "SessionStart",
+      "pre-compact": "PreCompact",
+      "session-end": "SessionEnd",
+    };
+    try {
+      const data = JSON.parse(fs.readFileSync(0, "utf8"));
+      if (data?.hook_event_name !== names[event] || typeof data.session_id !== "string" ||
+          !/^[a-zA-Z0-9_-]+$/.test(data.session_id)) process.exit(0);
+      const action = event === "session-start" ? data.source : data.trigger;
+      const value = typeof action === "string" && /^[a-z-]+$/.test(action) ? action : "";
+      const file = typeof data.transcript_path === "string" && /^\/[^\r\n\0]+\.jsonl$/.test(data.transcript_path)
+        ? data.transcript_path : "";
+      process.stdout.write(data.session_id + "\n" + value + "\n" + file);
+    } catch {}
+  ' "$1"
+}
+
+handle_codex_hook() {
+  command -v node >/dev/null 2>&1 || return 0
+  fields=$(read_codex_hook "$1" 2>/dev/null) || return 0
+  {
+    IFS= read -r hook_session || :
+    IFS= read -r action || :
+    IFS= read -r transcript_path || :
+  } <<EOF
+${fields}
+EOF
+  select_codex_session "${hook_session}" || return 0
+  LOCK_ATTEMPTS=8
+  mkdir -p "${LOOP_DIR}"
+  acquire_lock || return 0
+  current=$(current_window_unsafe) || current=""
+  if [ -n "${current}" ] && ! is_window_closed "${current}"; then
+    record_codex_source "${current}"
+  fi
+
+  case "$1:${action}" in
+    session-end:*) close_window ;;
+    session-start:clear|pre-compact:manual) open_window_locked >/dev/null ;;
+    session-start:*)
+      if [ -z "${current}" ] || is_window_closed "${current}"; then
+        open_window_locked >/dev/null
+      fi
+      ;;
+  esac
+  release_lock
+}
+
 # 窓が閉じた後に届いた作業は、次の窓のものであって最後の窓のものではない。セッションが終わった
 # 後に着地したコミットは、終わったものへの遅れた脚注ではなく**何かの始まり**である —— そして
 # 閉じた窓へ綴じると、その窓自身の終わりより後ろに打刻が並び、どんな区間も計算できなくなる。
@@ -185,16 +270,18 @@ stamp_mark() {
     case "${name}" in
       closedAt) return 0 ;;
       openedAt)
-        open_window >/dev/null
+        open_window ensure >/dev/null
         return 0
         ;;
-      *) id=$(open_window) ;;
+      *) id=$(open_window ensure) ;;
     esac
   fi
   dir="${LOOP_DIR}/marks/${id}"
   mkdir -p "${dir}"
   date +%s >>"${dir}/${name}"
 }
+
+select_codex_session "${CODEX_THREAD_ID:-${CODEX_SESSION_ID:-}}" || :
 
 case "${1:-}" in
   -h | --help)
@@ -220,6 +307,13 @@ case "${1:-}" in
     done
     ;;
   --hook)
+    if [ "${3:-}" = "codex" ]; then
+      handle_codex_hook "${2:-}"
+      exit 0
+    fi
+    session_id=""
+    CURRENT_FILE="${LOOP_DIR}/current"
+    LOCK_DIR="${LOOP_DIR}/.rotate.lock"
     # 標準入力のペイロードを読むどの段が失敗しても、「現在の窓を続ける」へ縮退する（縮退の向きは
     # [README](../README.md) の共通規約）。
     field=""

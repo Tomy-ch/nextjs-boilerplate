@@ -90,6 +90,19 @@ describe("renderObservation", () => {
 });
 
 describe("parseObservation", () => {
+  it("Codex の観測元を保持し、未計測の失敗数を書かない", () => {
+    const observation = {
+      ...toObservation(WINDOW, undefined),
+      client: "codex" as const,
+      toolCalls: 2,
+    };
+    const block = renderObservation(observation);
+
+    expect(block).toContain("client: codex");
+    expect(block).not.toContain("toolFailures:");
+    expect(parseObservation(block)).toEqual(observation);
+  });
+
   // ----- 正常系 -----
   it("書き出した区画を、そのまま読み戻す", () => {
     const observation = toObservation(WINDOW, COUNTS);

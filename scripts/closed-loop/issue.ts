@@ -160,11 +160,12 @@ export function renderIssueBody(
   const anomalies = toAnomalies(window);
 
   const counts = COUNTED_MARKS.map((name) => `- ${name}: ${countOf(window, name)} 回`);
+  const failures = observation.toolFailures ?? (observation.client === "codex" ? "未計測" : 0);
   const toolCounts =
     observation.toolCalls === undefined
       ? []
       : [
-          `- 道具の呼び出し: ${observation.toolCalls} 回（うち失敗 ${observation.toolFailures ?? 0}）`,
+          `- 道具の呼び出し: ${observation.toolCalls} 回（うち失敗 ${failures}）`,
           `- 中断: ${observation.interrupts ?? 0} 回`,
         ];
 
@@ -180,6 +181,9 @@ export function renderIssueBody(
     "## 回数",
     "",
     ...counts,
+    ...(observation.client === "codex" && observation.humanPrompts !== undefined
+      ? [`- 人の発話: ${observation.humanPrompts} 回`]
+      : []),
     ...toolCounts,
     "",
     "## 所見",

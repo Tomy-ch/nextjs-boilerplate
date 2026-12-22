@@ -30,6 +30,18 @@ describe("issueTitle", () => {
 });
 
 describe("renderIssueBody", () => {
+  it("Codex の発話数を表示し、未計測のツール失敗数をゼロにしない", () => {
+    const window = windowOf({ openedAt: [100], commitAt: [120], closedAt: [140] });
+    const body = renderIssueBody(
+      window,
+      { ...toObservation(window, undefined), client: "codex", humanPrompts: 3, toolCalls: 2 },
+      undefined,
+      "読解を省いた",
+    );
+
+    expect(body).toContain("人の発話: 3 回");
+    expect(body).toContain("道具の呼び出し: 2 回（うち失敗 未計測）");
+  });
   const full = windowOf({
     openedAt: [0],
     implStartedAt: [60],
@@ -119,7 +131,7 @@ describe("renderIssueBody", () => {
     expect(body).toContain("- 中断: 2 回");
   });
 
-  it("失敗と中断が観測できていなければ 0 として並べる", () => {
+  it("Claude の従来の観測形式では失敗と中断の省略を 0 として並べる", () => {
     const observation = {
       windowId: "w1-x",
       openedAt: 0,
