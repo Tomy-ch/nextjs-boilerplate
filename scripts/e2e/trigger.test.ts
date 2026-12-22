@@ -45,6 +45,27 @@ describe("decideTrigger", () => {
     });
   });
 
+  it.each([
+    "src/app/dev/session/page.dev.tsx",
+    "src/features/dev-session/view.tsx",
+    "src/features/dev-session/ui/current-session/current-session.tsx",
+    "src/features/dev-session/ui/session-form/session-form.tsx",
+  ])("開発用セッション画面の表示を変える %s は PR で比較する", (path) => {
+    expect(decideTrigger([change(path)])).toEqual({
+      kind: "force",
+      reasons: ["開発用セッション画面が動いています。PR で画面の基準画像と比較します"],
+    });
+  });
+
+  it("開発用セッション画面のテストと Storybook だけなら自動実行しない", () => {
+    expect(
+      decideTrigger([
+        change("src/features/dev-session/view.test.tsx"),
+        change("src/features/dev-session/view.stories.tsx"),
+      ]),
+    ).toEqual({ kind: "skip" });
+  });
+
   it("器が複数動いても理由は 1 つに畳む", () => {
     const trigger = decideTrigger([
       change("src/app/layout.tsx"),

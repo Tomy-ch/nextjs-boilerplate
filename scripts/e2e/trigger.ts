@@ -17,8 +17,7 @@ export type Trigger =
  * 待たずに回す理由。
  *
  * @remarks
- * 3 つとも「その差分が何を意味するか」で選んでいます。器と土台の CSS は全画面が通り、画面の宣言が
- * 動くと、まだ基準画像を持たない画面が追加されている場合があります。
+ * 起動条件の判断は [README](../../.github/workflows/README.md) の Deferred Checks が持ちます。
  */
 const FORCE_RULES: readonly PathRule[] = [
   {
@@ -34,6 +33,15 @@ const FORCE_RULES: readonly PathRule[] = [
     globs: ["e2e/lib/screens.ts"],
     reason: "画面の宣言が動いています。まだ基準画像を持たない画面があるかもしれません",
   },
+  {
+    globs: [
+      "src/app/dev/session/page.dev.tsx",
+      "src/features/dev-session/view.tsx",
+      "src/features/dev-session/ui/current-session/current-session.tsx",
+      "src/features/dev-session/ui/session-form/session-form.tsx",
+    ],
+    reason: "開発用セッション画面が動いています。PR で画面の基準画像と比較します",
+  },
 ] as const;
 
 /**
@@ -48,12 +56,8 @@ const FORCE_RULES: readonly PathRule[] = [
  * 実行が出した報告にしか乗らないため（`baseline/README.md`）、merge 後に食い違うと撮り直す相手を
  * 名指しできる PR がもう居ません。この非対称が線を決めています。
  *
- * **ここが挙げるのは、届く範囲が全画面で、しかもそれが差分の見た目から分からないものだけです。**
- * mock の応答やジャーニーの宣言も画面を動かしますが、動かしていることは書いた人に見えているので、
- * ラベルの側（[`../deferred-checks/recommend.ts`](../deferred-checks/recommend.ts)）に残します。
- * 見えているものまでここへ足すと、ほとんどの PR で回る検査になり、先送りにしている意味が消えます。
- *
- * 器を 1 行だけ直した差分は量では拾えませんが、効く範囲は全画面です。構造で見るのはそのためです。
+ * mock の応答やジャーニーの差分に検査を勧める判定は
+ * [`../deferred-checks/recommend.ts`](../deferred-checks/recommend.ts) が持ちます。
  *
  * @param changes - 変更されたファイルと、その変更行数。
  * @returns 回す理由を持つ `force`、または保護ブランチに任せる `skip`
