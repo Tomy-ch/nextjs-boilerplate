@@ -38,7 +38,7 @@
   },
   {
     "name": "run-e2e",
-    "description": "この PR で主要ジャーニーを走らせる（既定は merge 後と日次）",
+    "description": "旧 E2E 実行条件を使用するブランチで主要ジャーニーを起動する",
     "color": "1d76db"
   },
   {

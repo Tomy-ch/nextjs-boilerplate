@@ -103,7 +103,7 @@ CSP is not "another domain's (infra / backend) responsibility" but **runtime def
 
 - **The presence and validity of delivered headers are checked by DAST (OWASP ZAP baseline)** ([0054](0054-security-operations.md)). What it reads is the response, not the artifacts; what `next.config.ts` declared and what the browser actually receives are separate facts.
 - **Violation detection is held by the E2E watch** (`e2e/lib/test.ts`). The browser itself writes CSP violations to the console, so they are not caught by the ordinary console watch; they are received and counted through the `securitypolicyviolation` event. It applies to every spec and all three rendering engines. That enforcement is in effect is shown by inserting a script from an origin not in the declaration and having a violation reported (`e2e/journeys/csp.spec.ts`). Loosening to `Report-Only` passes checks that only read headers, but not this spec.
-- Changes to `next.config.ts` and `src/config/security-headers/` name `run-e2e` (`scripts/deferred-checks/recommend.ts`).
+- Changes to `next.config.ts` and `src/config/security-headers/` run PR E2E through the workflow's diff check ([0072](0072-ci-configuration.md)).
 
 ## Prohibitions
 

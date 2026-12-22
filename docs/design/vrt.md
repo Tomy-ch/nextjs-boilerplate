@@ -110,11 +110,9 @@ Splitting only the retake in two would mean retaking with two labels the range t
 report for screens. This keeps pixels that are not in a report out of the store, and it is the condition under which the picture the approver saw and the picture that enters the store
 match.
 
-**That is why "no report" needs handling.** Screen comparison does not run on PRs by default, so the absence of a report can mean either
-"there is no diff" or "**it was not compared**". The former simply means nothing to retake, but in the latter a PR
-in which only stories were retaken looks complete, and the screen baselines go into the release stale. **Since the two cannot be told
-apart, the retake names the latter in a comment** — it is a place where a machine cannot make the judgment, so the material for the judgment
-is handed to a person.
+**A missing E2E report needs context.** The E2E check runs automatically when a PR can affect the built screen or a journey.
+The retake waits while the screen comparison is running and keeps the retake label for retry. If no E2E run exists for the commit,
+the retake comment reports that the screen images were left out.
 
 **The gitlink is part of the tree.** The pointer is carried by merges just like code, so there is no
 synchronization work. A hotfix cut from `production` starts with both code and pointer in production's state,

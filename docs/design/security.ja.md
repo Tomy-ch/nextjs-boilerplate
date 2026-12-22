@@ -64,7 +64,7 @@ nonce を使う道（[ADR 0055](../adr/0055-csp-security-headers.ja.md) の seam
 
 **CSP の違反は console の見張りには掛からない。** ブラウザー自身が書く行は引数を持たず、見張りが「JavaScript が書いた行」だけを数える規則で外れる。だから `securitypolicyviolation` を別経路で受けている（[`e2e/README.md`](../../e2e/README.ja.md#何を異常と数えるか) —— 「何を異常と数えるか」）。`Report-Only` へ緩めると DAST は通るが `csp.spec.ts` が落ちる —— ヘッダーを読む検査と enforce を見る検査が別に在るのはこのためである。
 
-`next.config.ts` と `src/config/security-headers/` を触った変更は `scripts/deferred-checks/recommend.ts` が `run-e2e` を名指しする。ヘッダーの変更を単体テストだけで通した気にならないように、実ブラウザーの検査へ誘導している。
+`next.config.ts` または `src/config/security-headers/` を変更した PR では、実ブラウザーの E2E を実行する。
 
 **CI はタグマネージャーの容器 ID を空にして走る。** したがって Google の配信元を足す側の CSP と、`Cross-Origin-Embedder-Policy` が降りた状態は、実ブラウザーでは検査されていない。単体テストが組み立てを固定しているだけである（[ADR 0054](../adr/0054-security-operations.ja.md)）。
 

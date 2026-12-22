@@ -189,7 +189,7 @@ describe("composeRetakeOutcome", () => {
     expect(outcome).toContain(
       "この commit で E2E が走っていないため、画面の基準は撮り直していません",
     );
-    expect(outcome).toContain("`run-e2e`");
+    expect(outcome).toContain("`baseline-retake` ラベルを付けてから E2E を再実行");
     expect(outcome).toContain("merge 後の全数で落ちます");
   });
 

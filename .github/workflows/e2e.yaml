@@ -28,19 +28,8 @@ name: E2E
 # No `paths:` filter, deliberately — README.md says why every workflow runs on every PR. The
 # job always starts and reports its context; only the expensive steps stand down.
 #
-# ## Deferred, and what still runs anyway
-#
-# The expensive steps stand down on an ordinary pull request. The cadence, the diff shapes
-# that run it without a label, and why the line is drawn there are in README.md
-# § Deferred Checks. What is specific to this job: it is the cheapest of the three, and
-# deferring it is what lets a hydration mismatch — visible nowhere else — land on the merge
-# rather than before it.
-
 on:
   pull_request:
-    # Spelled out because naming `types` replaces the default set rather than adding to it,
-    # and `labeled` is what lets `run-e2e` start a run on a pull request already open.
-    types: [opened, synchronize, reopened, labeled]
   push:
     branches:
       - production
@@ -116,23 +105,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          # The base ref has to be resolvable for the `force` diff below; a shallow checkout
-          # leaves it a bad object and the decision would silently see no changes. **The
-          # condition is inverted on purpose** — GitHub's pseudo-ternary falls through to the
-          # `||` side whenever the value before it is falsy, and `0` is, so `0` goes after `||`.
-          fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
 
-      - name: Decide whether this event has to drive the journeys now
-        id: trigger
-        uses: ./.github/actions/check-trigger
-        with:
-          label: run-e2e
-          labels: ${{ toJSON(github.event.pull_request.labels.*.name) }}
-
-      # Asked before the toolchain, because it is the one answer that costs nothing and can
-      # settle the question on its own. The list matches the story-level jobs': the journeys
-      # walk the built application, so anything it is built from decides what they see. Why
-      # each job keeps its own copy instead of a shared default is in README.md.
       - name: Decide whether the diff can reach a journey
         id: scope
         uses: ./.github/actions/diff-scope
@@ -146,83 +119,26 @@ jobs:
             .cursor/*
             .gemini/*
 
-      # Installed before the `force` decision because that decision is TypeScript, and on a
-      # run that goes ahead these are the same steps it would have paid for anyway. The price
-      # is that a pull request that ends up standing down also pays for the toolchain before
-      # it is told so.
       - name: Setup mise and the pinned tools
-        if: steps.scope.outputs.relevant == 'true'
+        if: steps.scope.outputs.relevant != 'false'
         uses: ./.github/actions/setup-mise
         with:
           tools: core:node aqua:pnpm/pnpm
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install dependencies
-        if: steps.scope.outputs.relevant == 'true'
+        if: steps.scope.outputs.relevant != 'false'
         uses: ./.github/actions/setup-deps
 
-      # Only asked when the cadence did not already say yes, because its answer can only add
-      # a reason to run, never remove one.
-      #
-      # `continue-on-error` because failing here must not take the verdict with it. Every step
-      # below carries an implicit `success()`, so a failure would skip the stand-down note too
-      # and leave the pull request a red check with no comment at all — the one thing the note
-      # exists to prevent. `gate` reads the outcome instead and says what happened.
-      - name: Decide whether the diff itself earns a run
-        id: force
-        continue-on-error: true
-        if: >-
-          github.event_name == 'pull_request' &&
-          steps.trigger.outputs.run != 'true' &&
-          steps.scope.outputs.relevant == 'true'
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: pnpm exec tsx scripts/e2e trigger "origin/${BASE_REF}"
-
-      # One answer for every step below, so that the reason for standing down stays readable:
-      # a diff that cannot reach a journey is not the same as a diff that is waiting for the
-      # merge, and the comment tells them apart by `scope` alone.
-      - name: Note whether the journeys run
-        id: gate
-        env:
-          CADENCE: ${{ steps.trigger.outputs.run }}
-          FORCED: ${{ steps.force.outputs.kind }}
-          ASKED: ${{ steps.force.outcome }}
-          RELEVANT: ${{ steps.scope.outputs.relevant }}
-          DETAIL: ${{ steps.force.outputs.detail }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          # A decision that could not be taken is not evidence that the diff does not earn a
-          # run, so it falls open — the same reading `diff-scope` applies to a diff it cannot
-          # take. It warns rather than notices: standing down would be the cheaper mistake to
-          # miss, and a silent fall-open reads afterwards like a diff that earned its run.
-          forced="${FORCED}"
-          if [ "${ASKED}" = 'failure' ]; then
-            echo '::warning::Could not decide whether the diff earns a run; running anyway.'
-            forced=force
-          fi
-
-          if [ "${RELEVANT}" = 'true' ] && { [ "${CADENCE}" = 'true' ] || [ "${forced}" = 'force' ]; }; then
-            echo 'run=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'run=false' >> "$GITHUB_OUTPUT"
-          fi
-
-          if [ "${FORCED}" = 'force' ]; then
-            echo "::notice::Running without a label: ${DETAIL}"
-          fi
-
       - name: Fetch the baseline images
-        if: steps.gate.outputs.run == 'true'
+        if: steps.scope.outputs.relevant != 'false'
         uses: ./.github/actions/setup-baselines
         with:
           app-id: ${{ secrets.BASELINE_APP_ID }}
           private-key: ${{ secrets.BASELINE_APP_PRIVATE_KEY }}
 
       - name: Cache the Next.js build cache
-        if: steps.gate.outputs.run == 'true'
+        if: steps.scope.outputs.relevant != 'false'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ github.workspace }}/.next/cache
@@ -231,7 +147,7 @@ jobs:
 
       - name: Build the app, start it and drive it
         id: e2e
-        if: steps.gate.outputs.run == 'true'
+        if: steps.scope.outputs.relevant != 'false'
         continue-on-error: true
         shell: bash
         run: |
@@ -334,36 +250,13 @@ jobs:
       # between them (log folded into a code block, notes rendered) has to hold here too.
       - name: Note that the journeys did not run
         id: standdown
-        if: steps.gate.outputs.run != 'true'
+        if: steps.scope.outputs.relevant == 'false'
         shell: bash
-        env:
-          # Compared in the shell rather than interpolated into it. Why the two stand-down
-          # reasons stay distinguishable: README.md,
-          # "Two reasons for skipping, reported separately".
-          #
-          # `scope` alone, because standing down with a diff that CAN reach a journey means
-          # nothing asked for it: neither the label nor the diff's own structure.
-          DEFERRED: ${{ steps.scope.outputs.relevant == 'true' }}
         run: |
           mkdir -p /tmp/e2e-comment
-
-          if [ "${DEFERRED}" = "true" ]; then
-            echo 'title=## ⏭️ E2E: SKIP (deferred to the merge and the nightly pass)' >> "$GITHUB_OUTPUT"
-            echo '主要ジャーニーの走行は、保護ブランチへの merge と日次で回ります。この PR では実行していません。' > /tmp/e2e-comment/e2e.log
-            cat <<'NOTE' > /tmp/e2e-comment/e2e-notes.md
-
-          この PR で回すなら `run-e2e` ラベルを付けてください。`develop` / `staging` / `production`
-          を base とする PR では、ラベルの有無に関わらず必ず回ります。
-
-          **器（layout と、それが組む shell の部品）・全画面が読む土台の CSS・画面の宣言を動かした差分は、ラベル無しでも回ります。**
-          この PR はそのどれにも当たりませんでした。routing やジャーニーが辿るものを動かしたなら、
-          待たずに回してください —— hydration の不一致はこのジョブでしか見えません。
-          NOTE
-          else
-            echo 'title=## ⏭️ E2E: SKIP (diff cannot reach a journey)' >> "$GITHUB_OUTPUT"
-            echo 'この PR の差分はジャーニーに届かないため、実行していません。' > /tmp/e2e-comment/e2e.log
-            : > /tmp/e2e-comment/e2e-notes.md
-          fi
+          echo 'title=## ⏭️ E2E: SKIP (diff cannot reach a journey)' >> "$GITHUB_OUTPUT"
+          echo 'この PR の差分はジャーニーと画面の比較に影響しないため、実行していません。' > /tmp/e2e-comment/e2e.log
+          : > /tmp/e2e-comment/e2e-notes.md
 
       # The HTML report and the traces. Without them the only evidence of a failure is
       # the assertion text, which cannot be judged for a visual difference.
@@ -401,14 +294,9 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-      # One issue per branch, reopened rather than duplicated — README.md,
-      # "A failure outside a PR becomes an issue".
-      #
-      # This is what the deferred cadence costs, and for this job it is the cost that matters
-      # most — a hydration mismatch is visible nowhere else, so if nobody opens the run, the
-      # defect is simply not known.
+      # Outside a PR, publish failures through the branch issue so scheduled runs are visible.
       - name: Compose what the issue says
-        if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.gate.outputs.run == 'true' && steps.e2e.outputs.status != 'success' }}
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.scope.outputs.relevant != 'false' && steps.e2e.outputs.status != 'success' }}
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -450,7 +338,7 @@ jobs:
           permission-issues: write
 
       - name: Raise it where it has an owner
-        if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.gate.outputs.run == 'true' && steps.e2e.outputs.status != 'success' }}
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.scope.outputs.relevant != 'false' && steps.e2e.outputs.status != 'success' }}
         uses: ./.github/actions/upsert-issue
         with:
           github-token: ${{ steps.api-token.outputs.token || secrets.GITHUB_TOKEN }}
@@ -462,7 +350,7 @@ jobs:
       # has to be repeated here rather than left to `status`, because "no verdict" and "a bad
       # verdict" read the same to the expression below.
       - name: Fail if any of the three stages failed
-        if: always() && steps.gate.outputs.run == 'true' && steps.e2e.outputs.status != 'success'
+        if: always() && steps.scope.outputs.relevant != 'false' && steps.e2e.outputs.status != 'success'
         run: exit 1
 
   # Holds no secret beyond `GITHUB_TOKEN`, so the body it publishes cannot carry one.
