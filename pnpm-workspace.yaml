@@ -168,6 +168,13 @@ overrides:
   # css-select が引く開発用の推移的依存。GHSA-2xp8-p559-r942 / GHSA-4x64-245j-54h4 /
   # GHSA-9j36-46c5-8qff を 8.1.0 で塞ぐ。親の宣言 ^8.0.0 の内側。親が 8.1.0 以上を要求したら撤去する。
   "css-what@>=8 <8.1.0": ">=8.1.0 <9"
+  # hast-util-from-html と jsdom が引く。GHSA-wp8c-jm64-5g84 (high) は 8.1.1 で修正。
+  # 両者の宣言 ^8.0.0 の内側。両者が 8.1.1 以上を要求したら撤去する。
+  "parse5@>=8 <8.1.1": ">=8.1.1 <9"
+  # Storybook の vite-plugin-storybook-nextjs が引く開発用依存。
+  # GHSA-gvwc-5hr5-44p8 (high) / GHSA-5v8x-rm7w-m4c7 / GHSA-7pqp-3q23-mwr8 (low) は 7.5.0 で修正。
+  # 宣言 ^7.3.0 の内側。vite-plugin-storybook-nextjs が 7.5.0 以上を要求したら撤去する。
+  "probe-image-size@>=7 <7.5.0": ">=7.5.0 <8"
   # @tiptap/pm ほか prosemirror の各パッケージが引く。リッチテキストの編集面で browser 上を走る。
   # GHSA-c8x8-7fp4-3x9w (high): 攻撃者が用意した HTML を貼り付けると、編集面のある window で
   # スクリプトが走る。宣言は最も狭い @tiptap/pm でも ^1.41.9 で 1.42.3 はその内側。
