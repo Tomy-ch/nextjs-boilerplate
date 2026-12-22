@@ -184,13 +184,13 @@ Confirmation uses `AskUserQuestion` or the confirmation message defined in AGENT
 
 ### Where to govern outward actions
 
-**Governance lives in the confirmations in skill bodies, not in pattern rules in `permissions`.**
+**Skills provide the context for outward actions, and `permissions.ask` enforces a per-call prompt for the listed GitHub commands.**
 
 `permissions` are evaluated in the order `deny` → `ask` → `allow`, and [deny cannot have allowlist exceptions](https://code.claude.com/docs/en/permissions). So a shape like "`gh api` is forbidden in principle, only posting reviews is allowed" cannot be expressed, and as long as the line is drawn by command name, it is a binary choice between "block everything and kill the feature" and "open it".
 
 In addition, patterns are prefix-match globs, and the same HTTP call can be sent from `python3` or `pnpm exec tsx`. Blocking a specific command while allowing a general-purpose interpreter prevents only the straightforward path and does not hold up as governance.
 
-So what remains in `permissions.deny` is limited to **operations that lose committed work with no means of recovery**. For `gh api`, concretely, calls containing `DELETE` and ref operations (`git/refs`; a `force` update there is a force push on the API side, a path that slips past the force-push prohibition of [0069](0069-git-workflow.md)). Every other outward write is guaranteed by one confirmation before execution.
+For GitHub, `permissions.deny` retains the `git/refs` rule because a forced ref update is an API-side force push prohibited by [0069](0069-git-workflow.md). `permissions.ask` covers direct `gh api` calls, GitHub deletion commands, repository archiving, and workflow disabling. The approval request states the target and impact, including the REST method or GraphQL operation for API calls and whether a deleted resource can be restored.
 
 As a consequence, **a skill must not skip confirmation on the grounds that "the command is allowed"**. Being allowed means only "the machine does not stop it"; what stops it is human judgment.
 

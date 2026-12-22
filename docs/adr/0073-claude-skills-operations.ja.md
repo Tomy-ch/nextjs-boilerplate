@@ -188,13 +188,13 @@ Accepted
 
 ### 外向き操作の統制をどこに置くか
 
-**統制はスキル本文の確認に置き、`permissions` のパターン規則には置かない。**
+**スキルは外向き操作の判断材料を示す。`permissions.ask` は対象の GitHub コマンドに対して実行ごとに承認を求める。**
 
 `permissions` は `deny` → `ask` → `allow` の順に評価され、[deny は allowlist 例外を持てない](https://code.claude.com/docs/en/permissions)。したがって「`gh api` は原則禁止、レビュー投稿だけ許可」という形は表現できず、コマンド名で線を引く限り「全部塞いで機能を殺す」か「開ける」かの二択になる。
 
 加えてパターンは前方一致のグロブであり、同じ HTTP 呼び出しは `python3` や `pnpm exec tsx` からも送れる。汎用インタプリターを許可したまま特定コマンドを塞いでも、防げるのは素直な経路だけで、統制としては成立しない。
 
-そこで `permissions.deny` に残すのは **コミット済みの作業を失い、取り戻す手段が無い操作** に限る。`gh api` について具体的には `DELETE` を含む呼び出しと ref 操作 (`git/refs`。その `force` 更新は API 側の force push にあたり、[0069](0069-git-workflow.ja.md) の force push 禁止を素通りする経路になる)。それ以外の外向き書き込みは、実行前の 1 度の確認で担保する。
+GitHub では、ref の強制更新が [0069](0069-git-workflow.ja.md) で禁止する API 経由の force push にあたるため、`git/refs` のルールを `permissions.deny` に置く。`permissions.ask` の対象は直接の `gh api`、GitHub 上の削除コマンド、リポジトリのアーカイブ、ワークフローの無効化とする。承認を求める際は対象と影響を示す。API 呼び出しでは REST メソッドまたは GraphQL の操作を示し、削除の場合は復元の可否も説明する。
 
 この帰結として、**スキルは「コマンドが許可されているから」を理由に確認を省いてはならない**。許可は「機械が止めない」ことしか意味せず、止めるのは人間の判断である。
 
