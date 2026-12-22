@@ -189,8 +189,8 @@ read_field() {
 select_codex_session() {
   case "$1" in
     ''|*[!a-zA-Z0-9_-]*) return 1 ;;
+    *) session_id=$1 ;;
   esac
-  session_id=$1
   CURRENT_FILE="${LOOP_DIR}/current.codex.${session_id}"
   LOCK_DIR="${LOOP_DIR}/.rotate.codex.${session_id}.lock"
 }
@@ -227,8 +227,9 @@ read_codex_hook() {
 }
 
 handle_codex_hook() {
+  hook_event=$1
   command -v node >/dev/null 2>&1 || return 0
-  fields=$(read_codex_hook "$1" 2>/dev/null) || return 0
+  fields=$(read_codex_hook "${hook_event}" 2>/dev/null) || return 0
   {
     IFS= read -r hook_session || :
     IFS= read -r action || :
@@ -245,7 +246,7 @@ EOF
     record_codex_source "${current}"
   fi
 
-  case "$1:${action}" in
+  case "${hook_event}:${action}" in
     session-end:*) close_window ;;
     session-start:clear|pre-compact:manual) open_window_locked >/dev/null ;;
     session-start:*)
@@ -253,6 +254,7 @@ EOF
         open_window_locked >/dev/null
       fi
       ;;
+    *) : ;;
   esac
   release_lock
 }

@@ -332,6 +332,38 @@ function readWithModel(prompt: string, candidates: readonly Candidate[]): Summar
 }
 
 /**
+ * 観測窓に対応する Issue の送出内容を組み立てる。
+ * @param window - 送出対象の観測窓
+ * @param events - Claude Code の記録から得た出来事
+ * @returns タイトル、本文、読解できなかった理由の分類と読解結果
+ */
+function prepareIssue(window: ClosedLoopWindow, events: ReturnType<typeof parseTranscript>) {
+  const openedAt = markAt(window, "openedAt");
+  const closedAt = markAt(window, "closedAt");
+  const source = window.codex;
+  // 窓の時間帯に入る出来事だけを読む。開いた時刻が無い窓は、どこからどこまでか決まらない。
+  const inWindow =
+    openedAt === null || source !== undefined ? [] : withinWindow(events, openedAt, closedAt);
+  const codexCounts =
+    source === undefined ? undefined : readCodexCounts(source, openedAt, closedAt);
+  const hasMaterial = inWindow.length > 0 || codexCounts !== undefined;
+  const noSummary = NO_SUMMARY || source !== undefined;
+  const observation = {
+    ...toObservation(window, inWindow.length > 0 ? countEvents(inWindow) : undefined),
+    ...(source === undefined ? {} : { client: "codex" as const, ...codexCounts }),
+  };
+  let summary: Summary | undefined;
+  if (!noSummary && hasMaterial) {
+    const candidates = selectCandidates(inWindow);
+    summary = readWithModel(buildPrompt(observation, candidates), candidates);
+  }
+  const gap = readingGap(summary, hasMaterial, noSummary);
+  const title = issueTitle(window);
+  const body = renderIssueBody(window, observation, summary, gap);
+  return { title, body, gap, summary };
+}
+
+/**
  * 未送出の閉じた窓を issue として立て、索引に記録する。
  *
  * @param file - 送出済みインデックスのパス
@@ -362,28 +394,7 @@ function deliver(file: string): void {
     : [];
 
   for (const window of pending) {
-    const openedAt = markAt(window, "openedAt");
-    const closedAt = markAt(window, "closedAt");
-    const source = window.codex;
-    // 窓の時間帯に入る出来事だけを読む。開いた時刻が無い窓は、どこからどこまでか決まらない。
-    const inWindow =
-      openedAt === null || source !== undefined ? [] : withinWindow(events, openedAt, closedAt);
-    const codexCounts =
-      source === undefined ? undefined : readCodexCounts(source, openedAt, closedAt);
-    const hasMaterial = inWindow.length > 0 || codexCounts !== undefined;
-    const noSummary = NO_SUMMARY || source !== undefined;
-    const observation = {
-      ...toObservation(window, inWindow.length > 0 ? countEvents(inWindow) : undefined),
-      ...(source === undefined ? {} : { client: "codex" as const, ...codexCounts }),
-    };
-    let summary: Summary | undefined;
-    if (!noSummary && hasMaterial) {
-      const candidates = selectCandidates(inWindow);
-      summary = readWithModel(buildPrompt(observation, candidates), candidates);
-    }
-    const gap = readingGap(summary, hasMaterial, noSummary);
-    const title = issueTitle(window);
-    const body = renderIssueBody(window, observation, summary, gap);
+    const { title, body, gap, summary } = prepareIssue(window, events);
 
     if (DRY_RUN) {
       console.log(`\n--- ${title}  [${gap}]`);

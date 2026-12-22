@@ -103,6 +103,51 @@ function responseKind(payload: RolloutRecord): "call" | "success" | "failure" | 
 }
 
 /**
+ * 記録の先頭にあるメタデータで観測対象のセッションを確認する。
+ * @param header - 記録の先頭行
+ * @param window - セッション ID と作業ツリーの判定を持つ観測窓
+ * @returns セッションと作業ツリーが一致する場合は true
+ */
+function matchesSession(header: RolloutRecord | undefined, window: SessionWindow): boolean {
+  const meta = object(header?.payload);
+  return (
+    header?.type === "session_meta" &&
+    meta?.id === window.id &&
+    typeof meta.cwd === "string" &&
+    window.ownsDirectory(meta.cwd)
+  );
+}
+
+/**
+ * ログの時刻と観測窓の境界を比較する。
+ * @param timestamp - 記録に含まれる時刻
+ * @param window - エポック秒で表す観測窓
+ * @returns 開始時刻以上かつ終了時刻未満の場合は true
+ */
+function isWithinWindow(timestamp: unknown, window: SessionWindow): boolean {
+  if (typeof timestamp !== "string") return false;
+  const at = Date.parse(timestamp) / 1000;
+  return at >= window.from && at < window.to;
+}
+
+/**
+ * ログに記録された出来事を集計項目に対応させる。
+ * @param record - イベントの外側のレコード
+ * @param payload - イベントの詳細
+ * @returns 集計できる項目。集計対象外や成否不明なら undefined
+ */
+function eventKind(
+  record: RolloutRecord,
+  payload: RolloutRecord,
+): "prompt" | "interrupt" | ReturnType<typeof responseKind> {
+  if (record.type === "response_item") return responseKind(payload);
+  if (record.type !== "event_msg") return undefined;
+  if (payload.type === "user_message") return "prompt";
+  if (payload.type === "turn_aborted") return "interrupt";
+  return undefined;
+}
+
+/**
  * 窓に紐付いた Codex の記録から定量値を数える。
  * @remarks 隣り合う窓に同じ記録が入らないよう、時刻範囲の上限は含めない。
  * @param transcript - セッションのローカル記録
@@ -115,16 +160,7 @@ export function countCodexEvents(
 ): CodexCounts | undefined {
   const firstNewline = transcript.indexOf("\n");
   if (firstNewline < 0) return undefined;
-  const header = parse(transcript.slice(0, firstNewline));
-  const meta = object(header?.payload);
-  if (
-    header?.type !== "session_meta" ||
-    meta?.id !== window.id ||
-    typeof meta.cwd !== "string" ||
-    !window.ownsDirectory(meta.cwd)
-  ) {
-    return undefined;
-  }
+  if (!matchesSession(parse(transcript.slice(0, firstNewline)), window)) return undefined;
 
   let inScope = true;
   let humanPrompts = 0;
@@ -140,24 +176,27 @@ export function countCodexEvents(
     if (record.type === "turn_context" && typeof payload.cwd === "string") {
       inScope = window.ownsDirectory(payload.cwd);
     }
-    if (!inScope || typeof record.timestamp !== "string") continue;
-    const at = Date.parse(record.timestamp) / 1000;
-    if (!(at >= window.from && at < window.to)) continue;
+    if (!inScope || !isWithinWindow(record.timestamp, window)) continue;
 
-    if (record.type === "event_msg" && payload.type === "user_message") {
-      humanPrompts += 1;
-      sawEvent = true;
-    } else if (record.type === "event_msg" && payload.type === "turn_aborted") {
-      interrupts += 1;
-      sawEvent = true;
-    } else if (record.type === "response_item") {
-      const kind = responseKind(payload);
-      if (kind === "call") toolCalls += 1;
-      if (kind === "success" || kind === "failure") {
+    const kind = eventKind(record, payload);
+    switch (kind) {
+      case "prompt":
+        humanPrompts += 1;
+        break;
+      case "interrupt":
+        interrupts += 1;
+        break;
+      case "call":
+        toolCalls += 1;
+        break;
+      case "success":
+      case "failure":
         toolFailures = (toolFailures ?? 0) + Number(kind === "failure");
-      }
-      if (kind !== undefined) sawEvent = true;
+        break;
+      default:
+        continue;
     }
+    sawEvent = true;
   }
 
   if (!sawEvent) return undefined;
