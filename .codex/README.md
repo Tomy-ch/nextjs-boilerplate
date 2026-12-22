@@ -25,6 +25,12 @@ The command rules classify out-of-sandbox execution; they do not expand filesyst
 
 The scripts each validate their whole argument list. `scripts/make-ai.sh` accepts one selected, non-destructive `ai-` check or the `help`, `load-status`, and `base-branch` lookups. `scripts/git-switch-new.sh` accepts a valid feature, bugfix, or hotfix branch and optional start point. `scripts/gh-read.sh` fixes REST requests to GET and rejects sensitive paths and GraphQL mutation terms. See [`CODEX.md`](../CODEX.md) for the execution workflow.
 
+## Closed-loop feedback
+
+For local Codex sessions, review the project's lifecycle hooks with `/hooks`. Session start opens or resumes the work window and queues delivery of closed windows. Manual compaction rotates the window, and session end closes it.
+
+Use `make closed-loop-send-dry` to inspect pending observations. The [shared closed-loop mechanism](../.agents/README.md#closed-loop) sends only the Codex counts and phase timestamps and feeds them into the existing weekly workflow.
+
 ## Writing assets
 
 - Add a skill under `skills/<name>/` using a Codex-native workflow and the semantic transfer contract from `sync-ai`. Do not place skills under `.agents/`.

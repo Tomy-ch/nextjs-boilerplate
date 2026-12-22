@@ -8,6 +8,34 @@
             "type": "command",
             "command": "sh \"$(git rev-parse --show-toplevel)/.codex/hooks/load-codex-instructions.sh\"",
             "statusMessage": "Loading Codex instructions"
+          },
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel) || exit 0; test -x \"$root/.agents/closed-loop/marks.sh\" && \"$root/.agents/closed-loop/marks.sh\" --hook session-start codex || true; test -x \"$root/.agents/closed-loop/send.sh\" && \"$root/.agents/closed-loop/send.sh\" --hook || true",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "^manual$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel) || exit 0; test -x \"$root/.agents/closed-loop/marks.sh\" && \"$root/.agents/closed-loop/marks.sh\" --hook pre-compact codex || true",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel) || exit 0; test -x \"$root/.agents/closed-loop/marks.sh\" && \"$root/.agents/closed-loop/marks.sh\" --hook session-end codex || true",
+            "timeout": 3
           }
         ]
       }

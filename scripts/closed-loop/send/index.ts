@@ -10,7 +10,8 @@
 // —— このリポジトリが押している先そのものが、決定の言う issue トラッカーである
 // （[README](../../README.md)）。
 //
-// 既定では集計だけを使う。`--summary` を明示した場合は、`--dry-run` でも候補の抜粋を Claude CLI に渡す。
+// 既定では集計だけを使う。Claude Code の窓は `--summary` を明示すると、
+// `--dry-run` でも候補の抜粋を Claude CLI に渡す。
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -18,9 +19,15 @@ import path from "node:path";
 
 import { errorMessage } from "../../lib/error-message.js";
 import { type Candidate, selectCandidates } from "../candidates.js";
+import { type CodexCounts, countCodexEvents, isCodexTranscriptPath } from "../codex.js";
 import { parseTranscript, withinWindow } from "../events.js";
 import { issueTitle, renderIssueBody } from "../issue.js";
-import { collectWindows, type MarksReader, toWorktreePaths } from "../marks-store.js";
+import {
+  type ClosedLoopWindow,
+  collectWindows,
+  type MarksReader,
+  toWorktreePaths,
+} from "../marks-store.js";
 import { toObservation } from "../observation.js";
 import { markAt } from "../phases.js";
 import { issueNumberFrom, toRepoSlug } from "../remote.js";
@@ -133,8 +140,9 @@ function readIndex(file: string): SentIndex {
  * @param index - 書く索引
  */
 function writeIndex(file: string, index: SentIndex): void {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify(index, null, 2)}\n`);
+  const temporary = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(temporary, `${JSON.stringify(index, null, 2)}\n`);
+  fs.renameSync(temporary, file);
 }
 
 /**
@@ -191,6 +199,105 @@ function readTranscripts(roots: readonly string[]): readonly string[] {
 }
 
 /**
+ * Codex が管理する記録への実パスを得る。
+ * @remarks 終了時に記録がアーカイブへ移動する場合がある。別名の記録を探索せず、元のファイル名で照合する。
+ * @param source - 窓に記録した Codex の参照
+ * @returns 許可した保管先にある記録の実パス
+ */
+function codexFile(source: NonNullable<ClosedLoopWindow["codex"]>): string | undefined {
+  const { CODEX_HOME: codexHome } = process.env;
+  const home = path.resolve(codexHome || path.join(os.homedir(), ".codex"));
+  const sessions = path.join(home, "sessions");
+  const archives = path.join(home, "archived_sessions");
+  const recorded = source.transcriptPath;
+  if (![sessions, archives].some((directory) => isCodexTranscriptPath(directory, recorded))) {
+    return undefined;
+  }
+  const candidate = fs.existsSync(recorded)
+    ? recorded
+    : path.join(archives, path.basename(recorded));
+  const file = fs.realpathSync(candidate);
+  for (const directory of [sessions, archives]) {
+    if (fs.existsSync(directory) && isCodexTranscriptPath(fs.realpathSync(directory), file)) {
+      return file;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * 記録の作業ディレクトリが対象の Git 作業ツリーに属するか調べる。
+ * @param root - 作業ツリーの実パス
+ * @param cwd - 記録内の作業ディレクトリ
+ * @returns 同じ作業ツリーに属する場合は true
+ */
+function ownsCodexDirectory(root: string, cwd: string): boolean {
+  if (!path.isAbsolute(cwd)) return false;
+  try {
+    const candidate = fs.realpathSync(cwd);
+    const relative = path.relative(root, candidate);
+    if (relative === ".." || relative.startsWith(`..${path.sep}`)) return false;
+    const checkout = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+      cwd: candidate,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trimEnd();
+    return fs.realpathSync(checkout) === root;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 対象セッションの記録を読み、閉じた窓の件数を集計する。
+ * @param source - 窓と記録の対応
+ * @param from - 窓を開いた epoch 秒
+ * @param to - 窓を閉じた epoch 秒
+ * @returns 観測できた集計値
+ */
+function readCodexCounts(
+  source: NonNullable<ClosedLoopWindow["codex"]>,
+  from: number | null,
+  to: number | null,
+): CodexCounts | undefined {
+  if (from === null || to === null) return undefined;
+  try {
+    const file = codexFile(source);
+    if (file === undefined) return undefined;
+    const fd = fs.openSync(
+      file,
+      fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | fs.constants.O_NOFOLLOW,
+    );
+    try {
+      if (!fs.fstatSync(fd).isFile()) return undefined;
+      const root = fs.realpathSync(source.root);
+      const owned = new Map<string, boolean>();
+      return countCodexEvents(fs.readFileSync(fd, "utf8"), {
+        id: source.sessionId,
+        from,
+        to,
+        /**
+         * 同じディレクトリの所属判定を再利用する。
+         * @param cwd - 記録内の作業ディレクトリ
+         * @returns 対象の作業ツリーに属する場合は true
+         */
+        ownsDirectory(cwd) {
+          const known = owned.get(cwd);
+          if (known !== undefined) return known;
+          const result = ownsCodexDirectory(root, cwd);
+          owned.set(cwd, result);
+          return result;
+        },
+      });
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Claude CLI で読解する。呼べない・失敗した・時間切れなら `undefined`。
  *
  * @remarks
@@ -225,11 +332,44 @@ function readWithModel(prompt: string, candidates: readonly Candidate[]): Summar
 }
 
 /**
+ * 観測窓に対応する Issue の送出内容を組み立てる。
+ * @param window - 送出対象の観測窓
+ * @param events - Claude Code の記録から得た出来事
+ * @returns タイトル、本文、読解できなかった理由の分類と読解結果
+ */
+function prepareIssue(window: ClosedLoopWindow, events: ReturnType<typeof parseTranscript>) {
+  const openedAt = markAt(window, "openedAt");
+  const closedAt = markAt(window, "closedAt");
+  const source = window.codex;
+  // 窓の時間帯に入る出来事だけを読む。開いた時刻が無い窓は、どこからどこまでか決まらない。
+  const inWindow =
+    openedAt === null || source !== undefined ? [] : withinWindow(events, openedAt, closedAt);
+  const codexCounts =
+    source === undefined ? undefined : readCodexCounts(source, openedAt, closedAt);
+  const hasMaterial = inWindow.length > 0 || codexCounts !== undefined;
+  const noSummary = NO_SUMMARY || source !== undefined;
+  const observation = {
+    ...toObservation(window, inWindow.length > 0 ? countEvents(inWindow) : undefined),
+    ...(source === undefined ? {} : { client: "codex" as const, ...codexCounts }),
+  };
+  let summary: Summary | undefined;
+  if (!noSummary && hasMaterial) {
+    const candidates = selectCandidates(inWindow);
+    summary = readWithModel(buildPrompt(observation, candidates), candidates);
+  }
+  const gap = readingGap(summary, hasMaterial, noSummary);
+  const title = issueTitle(window);
+  const body = renderIssueBody(window, observation, summary, gap);
+  return { title, body, gap, summary };
+}
+
+/**
  * 未送出の閉じた窓を issue として立て、索引に記録する。
  *
+ * @param file - 送出済みインデックスのパス
  * @throws origin から GitHub の送出先を導けないとき
  */
-function main(): void {
+function deliver(file: string): void {
   const origin = git(["remote", "get-url", "origin"]);
   const slug = toRepoSlug(origin);
 
@@ -237,7 +377,6 @@ function main(): void {
     throw new Error(`origin から GitHub の送出先を導けませんでした: ${origin}`);
   }
 
-  const file = indexFile();
   let index = readIndex(file);
   const roots = workingTreeRoots();
   const pending = unsent(collectWindows(roots, reader), index);
@@ -250,23 +389,12 @@ function main(): void {
 
   console.log(`送出先: ${slug} / 対象: ${pending.length} 件`);
 
-  const events = parseTranscript(readTranscripts(roots));
+  const events = pending.some((window) => window.codex === undefined)
+    ? parseTranscript(readTranscripts(roots))
+    : [];
 
   for (const window of pending) {
-    const openedAt = markAt(window, "openedAt");
-    // 窓の時間帯に入る出来事だけを読む。開いた時刻が無い窓は、どこからどこまでか決まらない。
-    const inWindow =
-      openedAt === null ? [] : withinWindow(events, openedAt, markAt(window, "closedAt"));
-    const hasMaterial = inWindow.length > 0;
-    const observation = toObservation(window, hasMaterial ? countEvents(inWindow) : undefined);
-    let summary: Summary | undefined;
-    if (!NO_SUMMARY && hasMaterial) {
-      const candidates = selectCandidates(inWindow);
-      summary = readWithModel(buildPrompt(observation, candidates), candidates);
-    }
-    const gap = readingGap(summary, hasMaterial, NO_SUMMARY);
-    const title = issueTitle(window);
-    const body = renderIssueBody(window, observation, summary, gap);
+    const { title, body, gap, summary } = prepareIssue(window, events);
 
     if (DRY_RUN) {
       console.log(`\n--- ${title}  [${gap}]`);
@@ -285,6 +413,47 @@ function main(): void {
     });
     writeIndex(file, index);
     console.log(`  #${number} ${title}  [${gap}]`);
+  }
+}
+
+/**
+ * 送出済みインデックスを共有するプロセスを排他する。
+ * @param directory - インデックスと同じ場所のロックディレクトリ
+ * @returns ロックを取得できた場合は true
+ */
+function acquireSendLock(directory: string): boolean {
+  try {
+    fs.mkdirSync(directory);
+    return true;
+  } catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
+  }
+  try {
+    if (Date.now() - fs.statSync(directory).mtimeMs < 30 * 60 * 1000) return false;
+    fs.rmdirSync(directory);
+    fs.mkdirSync(directory);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 送出済みインデックスのロックを管理して送出を起動する。
+ */
+function main(): void {
+  const file = indexFile();
+  if (DRY_RUN) {
+    deliver(file);
+    return;
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const lock = `${file}.lock`;
+  if (!acquireSendLock(lock)) return;
+  try {
+    deliver(file);
+  } finally {
+    fs.rmdirSync(lock);
   }
 }
 

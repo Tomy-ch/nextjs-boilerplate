@@ -29,6 +29,12 @@ Codex CLI は、信頼済みプロジェクトの `.codex/config.toml` を読み
 
 各スクリプトは引数全体を検証する。`scripts/make-ai.sh` は選定した非破壊的な `ai-` チェックを一つ、または `help`、`load-status`、`base-branch` の参照を受け付ける。`scripts/git-switch-new.sh` は有効な feature、bugfix、hotfix ブランチ名と任意の開始点を受け付ける。`scripts/gh-read.sh` は REST リクエストを GET に固定し、機密情報に関わるパスと GraphQL の mutation を拒否する。実行手順は [`CODEX.md`](../CODEX.md) を参照する。
 
+## クローズドループ
+
+ローカルの Codex セッションでは、`/hooks` でプロジェクトのライフサイクルフックを確認する。セッション開始でウィンドウを開くか再開し、閉じたウィンドウを送出対象にする。手動圧縮でウィンドウを切り替え、セッション終了で閉じる。
+
+未送出の観測は `make closed-loop-send-dry` で確認できる。[共通のクローズドループ](../.agents/README.ja.md#closed-loop) は Codex の件数と段の打刻だけを送出し、既存の週次処理へ渡す。
+
 ## 資産を書くとき
 
 - スキルは、`sync-ai` の意味的な移植契約に従って Codex 固有のワークフローとして `skills/<name>/` に追加する。`.agents/` の下には置かない。

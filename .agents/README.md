@@ -70,7 +70,7 @@ owned by [0081](../docs/adr/0081-development-window-as-feedback-unit.md); what i
 
 **A phase boundary exists nowhere except in the workflow that crossed it.** The record keeps every exchange, but
 does not know **which phase an exchange belonged to**. So the side that crosses it does the marking — the session hook
-(`.claude/settings.json`), the git hook (`.lefthook.yaml`), and the skill itself (calling `marks.sh <name>` within the
+(`.claude/settings.json` and `.codex/hooks.json`), the git hook (`.lefthook.yaml`), and the skill itself (calling `marks.sh <name>` within the
 `SKILL.md` procedure). The reading side (`scripts/closed-loop/`) does not mark.
 
 Marks land in `tmp/closed-loop/` (untracked). **One file per name, one epoch per line, always appended** —
@@ -104,11 +104,14 @@ nobody marked would remain in the reports forever.
 
 **Re-measurement is run by a weekly Actions workflow** (`.github/workflows/closed-loop-weekly.yaml`). [0080](../docs/adr/0080-agent-environment-loop.md) treats observation through re-measurement as one cycle and re-measurement as a phase that cannot be skipped, and **a phase that relies on a human remembering is a phase that gets skipped**. Only the observations written in the issue are read, and the records never leave the local machine (the same ADR's decision to limit reading records to this repository's share). Only folding is triggered explicitly by a human from a terminal — when an unintended fold happens, an unattended run has nobody to notice it.
 
+Codex records a separate window pointer per session in the working tree. Its hooks attach the local transcript path to the window.
+The sender checks the session ID, the Git working tree, and the recorded time range before counting prompts, tool calls and observable failures, and interruptions. Only counts and phase timestamps are sent for Codex. GitHub receives no transcript content, local paths, or session IDs. A tool failure count is omitted from the observation when the transcript does not provide result status.
+
 Findings are **not kept in the repository; the issue tracker holds them** ([0080](../docs/adr/0080-agent-environment-loop.md)'s decision not to keep the authority for findings in the repository). `send.sh` hands over, at session
 start, the windows that are closed but not yet delivered — communicating from a session that is about to end would hang somewhere nobody
 is watching. A context discard closes the window and triggers `SessionStart` at the same time, so in practice
 it is sent almost immediately at every boundary. Sending runs detached in the background, and the absence of `pnpm` and an authenticated `gh` is
-not a failure: the window is carried over to the next time, unsent. Only the path that actually sends takes the lock;
+not a failure: the window is carried over to the next time, unsent. Sending takes a lock shared by all worktrees alongside the sent index;
 `--dry-run` does not touch the index, so it may be looked at even while sending. The destination is derived from the `.git` remote, and no setting
 holds a destination.
 

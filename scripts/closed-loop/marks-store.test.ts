@@ -73,6 +73,27 @@ describe("collectWindows", () => {
     expect(windows[0]?.marks).toEqual({ openedAt: [1] });
   });
 
+  it("Codex の記録の有無で作業窓のクライアントを取り違えない", () => {
+    const windows = collectWindows(
+      ["/repo"],
+      readerOf({
+        "/repo": {
+          "w1-a": { codex: "session-a\n/codex/sessions/a.jsonl\n" },
+          "w2-b": { codex: "session-b\n" },
+          "w3-c": { codex: "" },
+          "w4-d": { codex: "session-d" },
+        },
+      }),
+    );
+
+    expect(windows.map((entry) => entry.codex)).toEqual([
+      { sessionId: "session-a", transcriptPath: "/codex/sessions/a.jsonl", root: "/repo" },
+      { sessionId: "session-b", transcriptPath: "", root: "/repo" },
+      { sessionId: "", transcriptPath: "", root: "/repo" },
+      { sessionId: "session-d", transcriptPath: "", root: "/repo" },
+    ]);
+  });
+
   // ----- 異常系 -----
   it("数として読めない行を落とす", () => {
     const windows = collectWindows(
