@@ -196,6 +196,9 @@ audit:
   tools-cooldown: >-
     pin の公開日時を api.github.com / pypi.org / registry.npmjs.org から引くが、
     実行の記録がまだ無い。外す条件は、mise.toml を動かした PR の実行ログで宛先を確認すること。
+  tools-outdated-report: >-
+    上流の版一覧を取得する。初回の手動実行でキャッシュ未使用時の通信先を確認し、
+    api.github.com / pypi.org / registry.npmjs.org を含む実測結果を許可リストに反映したら外す。
 
 # sudo を残す job。**既定は残さない**（`enable-sudo: false`）—— sudo が残ると raw socket で
 # 遮断の外へ出られ、遮断の規則そのものも外せる。sudo を外すと bullfrog は docker の API も

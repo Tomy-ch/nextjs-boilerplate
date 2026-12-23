@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { type FetchJson, publishedAt, routeOf } from "./published";
+import { type FetchJson, publishedAt, releaseDates, routeOf } from "./published";
 
 /** URL ごとに応答を返す fetch。無い URL は 404。 */
 function responding(routes: Record<string, { status?: number; body?: unknown }>): FetchJson {
@@ -188,5 +188,102 @@ describe("publishedAt", () => {
     await expect(
       publishedAt({ key: "go:github.com/x/y", version: "1.0.0" }, responding({})),
     ).rejects.toThrow("go:github.com/x/y の backend は公開日時を引く経路を持ちません");
+  });
+});
+
+describe("releaseDates", () => {
+  const url = "https://api.github.com/repos/owner/tool/releases?per_page=100&page=";
+  const at = "2026-02-01T00:00:00Z";
+  const release = { tag_name: "v1.0.0", draft: false, prerelease: false, published_at: at };
+
+  it("全ページから安定版だけを拾い、同じ版のタグはゲートと同じく v 付きを優先する", async () => {
+    const fetchJson = responding({
+      [`${url}1`]: {
+        body: [
+          ...Array.from({ length: 96 }, () => ({ ...release, draft: true, published_at: null })),
+          { ...release, prerelease: true, tag_name: "v4.0.0" },
+          { ...release, tag_name: "3.0.0-rc.1" },
+          { ...release, tag_name: "2.0.0" },
+          release,
+        ],
+      },
+      [`${url}2`]: {
+        body: [
+          { ...release, tag_name: "1.0.0", published_at: "2026-01-01" },
+          { ...release, tag_name: "0.9.0" },
+        ],
+      },
+    });
+    await expect(
+      releaseDates("ubi:owner/tool[exe=tool]", "github-release", fetchJson),
+    ).resolves.toEqual(
+      new Map([
+        ["1.0.0", new Date(at)],
+        ["2.0.0", new Date(at)],
+        ["0.9.0", new Date(at)],
+      ]),
+    );
+  });
+
+  it("npm は配布中の安定版だけを time と照合する", async () => {
+    const fetchJson = responding({
+      "https://registry.npmjs.org/@org/tool": {
+        body: {
+          versions: { "1.0.0": {}, "2.0.0-beta": {} },
+          time: { created: at, modified: at, "1.0.0": at, "1.1.0": at },
+        },
+      },
+    });
+    await expect(releaseDates("npm:@org/tool", "registry", fetchJson)).resolves.toEqual(
+      new Map([["1.0.0", new Date(at)]]),
+    );
+  });
+
+  it("PyPI は撤回済みと配布物の無い版を外し、最初のアップロードを採る", async () => {
+    const file = { upload_time_iso_8601: at, yanked: false };
+    const fetchJson = responding({
+      "https://pypi.org/pypi/tool/json": {
+        body: {
+          releases: {
+            "1.0.0": [{ ...file, upload_time_iso_8601: "2026-02-02" }, file],
+            "2.0.0": [{ ...file, yanked: true }],
+            "2.1.0": [],
+            "3.0.0rc1": [file],
+          },
+        },
+      },
+    });
+    await expect(releaseDates("pipx:tool[extra]", "registry", fetchJson)).resolves.toEqual(
+      new Map([["1.0.0", new Date(at)]]),
+    );
+  });
+
+  it("次のページが取れなければ途中の結果を使わない", async () => {
+    const fetchJson = responding({
+      [`${url}1`]: { body: Array(100).fill(release) },
+      [`${url}2`]: { status: 403 },
+    });
+    await expect(releaseDates("github:owner/tool", "github-release", fetchJson)).rejects.toThrow(
+      "HTTP 403",
+    );
+  });
+
+  it("壊れた一覧を空の一覧として扱わない", async () => {
+    await expect(
+      releaseDates(
+        "aqua:owner/tool",
+        "github-release",
+        responding({ [`${url}1`]: { body: [{}] } }),
+      ),
+    ).rejects.toThrow("版一覧の形式");
+  });
+
+  it("npm で安定版の公開日時が欠けていれば失敗する", async () => {
+    const fetchJson = responding({
+      "https://registry.npmjs.org/tool": { body: { versions: { "1.0.0": {} }, time: {} } },
+    });
+    await expect(releaseDates("npm:tool", "registry", fetchJson)).rejects.toThrow(
+      "tool@1.0.0 の time",
+    );
   });
 });

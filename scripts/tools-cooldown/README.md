@@ -46,16 +46,34 @@ Therefore a `core:` pin is:
   that swallows that query's failure
 - a violation if it carries an exemption (`tools-cooldown-ignore:`). That declaration has no effect
 
-## Two Entry Points
+## Entry Points
 
 | Command | Target | When |
 | --- | --- | --- |
 | `make tools-cooldown-check` | **Only pins that moved** since `TOOLS_COOLDOWN_BASE` | PRs. CI passes the base branch |
 | `make tools-cooldown-audit` | Every pin | Weekly. Can also be run locally |
+| `make tools-cooldown-outdated` | Upstream releases for every pin subject to a window | Weekly, on manual dispatch or locally |
 
 A PR looks only at the diff because the PR's author cannot fix on the spot a pin inherited from the base.
 The inherited state is covered by the weekly inventory. What fails the inventory is a pin sitting inside the window without an exemption
 — a pin merged while the gate was red is caught here.
+
+## Upstream Report
+
+`outdated` compares stable numeric `X.Y.Z` versions, allowing a leading `v` on GitHub tags and pins.
+It reads all GitHub release pages, published npm versions and PyPI releases with a distribution that has
+not been yanked. Drafts and prereleases are skipped. A tool can appear twice when a newer release is
+still cooling down and an intermediate upgrade already clears the window. A pin's exemption never
+carries over to a candidate.
+
+The command prints Markdown. It exits 0 on a complete survey, even with upgrades, and 2 on missing
+input or unresolved pins. An empty list of pins, a failed lookup or an upstream maximum below the pin
+cannot establish that all pins are current.
+
+The workflow writes the report to the job summary and identifies its issue by the Actions bot and
+the first line `<!-- tools-outdated-report -->`. Candidates open or reopen the issue. With no candidates,
+a complete survey closes it and an incomplete one preserves its state. Only a human-approved
+`/tools-upgrade` run applies candidates from the report. The usual pin check still applies.
 
 ## Exemptions
 
@@ -80,6 +98,8 @@ pin. Writing the reason in a comment follows the same shape as `overrides` /
 
 ## Exit Codes
 
+The following codes apply to `check` and `audit`. The report has [its own exit codes](#upstream-report).
+
 | code | Meaning |
 | --- | --- |
 | 0 | Every pin subject to the window satisfies it (including exempted ones). Pins outside the window are not counted |
@@ -92,6 +112,7 @@ pin. Writing the reason in a comment follows the same shape as `overrides` /
 | --- | --- |
 | `index.ts` | Receiving arguments and environment, `git show` and HTTP, exit codes |
 | `published.ts` | Backend handling (distribution channel / outside the window / no channel) and how to read the publication time per channel |
+| `outdated.ts` | Selecting upgrades and producing the report and desired issue state |
 | `rules.ts` | Selecting the diff, reading the window declarations, judging a single pin |
 | [`../lib/mise-pins.ts`](../lib/mise-pins.ts) | Reading pins and exemptions from `mise.toml` (shared with the inventory) |
 | [`../lib/withdrawal-date.ts`](../lib/withdrawal-date.ts) | The date in a reversal condition and calendar days (shared with the inventory) |
@@ -101,6 +122,7 @@ pin. Writing the reason in a comment follows the same shape as `overrides` /
 - [`.makefiles/security/tools-cooldown.mk`](../../.makefiles/security/tools-cooldown.mk)
 - [`.github/workflows/tools-cooldown.yaml`](../../.github/workflows/tools-cooldown.yaml) — `check` on PRs,
   `audit` weekly and on manual runs
+- [`.github/workflows/tools-outdated-report.yaml`](../../.github/workflows/tools-outdated-report.yaml) runs `outdated` weekly and on manual dispatch
 
 ## Related ADRs
 
