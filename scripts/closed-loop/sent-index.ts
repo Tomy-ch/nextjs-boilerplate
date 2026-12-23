@@ -1,7 +1,6 @@
 // どの窓を送出済みかを覚える索引の判定。読み書きは入口([send/index.ts](send/index.ts))が持つ。
 //
-// 置き場は `.agents/private/`（追跡外）である —— 失っても費用は「同じ窓をもう一度立てる」
-// だけで、コミットすると別のマシンでそれが正を主張する。
+// `.agents/private/` に置く索引は再構築できる。送出済みか再確認する際は GitHub の窓 ID を使う。
 
 import { isSubstantive, markAt, type WindowMarks } from "./phases.js";
 
@@ -16,42 +15,54 @@ export type SentIndex = {
   readonly entries: readonly SentEntry[];
 };
 
-const EMPTY: SentIndex = { entries: [] };
-
 /**
- * 索引を解析する。読めない索引は空として扱う。
+ * 送出済み索引の妥当性を検証する。
  *
  * @remarks
- * 壊れた索引で落とすと、以後どの窓も送れなくなります。形の合わない項目は 1 件ずつ落とし、
- * 残りは活かします。
+ * 一部でも失われた索引を未送信の根拠にすると重複送出につながります。
  *
  * @param raw - JSON として読んだ索引
- * @returns 形の合う項目だけの索引。全体が読めなければ空
+ * @returns 妥当な索引。旧来の時刻省略は 0
+ * @throws 索引の形式または窓と Issue の対応が不正なとき
  */
 export function parseSent(raw: unknown): SentIndex {
   if (typeof raw !== "object" || raw === null) {
-    return EMPTY;
+    throw new SyntaxError("送出索引が不正です");
   }
 
   const entries = (raw as { entries?: unknown }).entries;
 
   if (!Array.isArray(entries)) {
-    return EMPTY;
+    throw new SyntaxError("送出索引が不正です");
   }
 
+  const windows = new Set<string>();
+  const issues = new Set<number>();
   return {
-    entries: entries.flatMap((entry) => {
+    entries: entries.map((entry) => {
       if (typeof entry !== "object" || entry === null) {
-        return [];
+        throw new SyntaxError("送出索引に不正な項目があります");
       }
 
       const { windowId, issue, sentAt } = entry as Record<string, unknown>;
 
-      if (typeof windowId !== "string" || typeof issue !== "number") {
-        return [];
+      if (
+        typeof windowId !== "string" ||
+        windowId === "" ||
+        windows.has(windowId) ||
+        typeof issue !== "number" ||
+        !Number.isSafeInteger(issue) ||
+        issue < 1 ||
+        issues.has(issue) ||
+        (sentAt !== undefined &&
+          (typeof sentAt !== "number" || !Number.isSafeInteger(sentAt) || sentAt < 0))
+      ) {
+        throw new SyntaxError("送出索引に不正な項目があります");
       }
 
-      return [{ windowId, issue, sentAt: typeof sentAt === "number" ? sentAt : 0 }];
+      windows.add(windowId);
+      issues.add(issue);
+      return { windowId, issue, sentAt: sentAt ?? 0 };
     }),
   };
 }
@@ -63,9 +74,7 @@ export function parseSent(raw: unknown): SentIndex {
  * 通すのは 3 つを満たす窓だけです —— **閉じている**（半分の窓は遅れた窓より悪い）、
  * **段の境界を越えている**（`isSubstantive`）、**索引に無い**。
  *
- * 索引に無いことを「送っていない」と読むのは、**送出が索引の書き込みより先**だからです。
- * 逆にすると、投稿に失敗した窓が送出済みとして残ります。この向きだと最悪でも同じ窓が
- * 二度立ち、それは題の窓 id で人が気づけます。
+ * 索引に無い窓は送出候補です。送出前には既存 Issue の窓 ID と照合します。
  *
  * @param windows - 候補の窓
  * @param index - 送出済みの索引
@@ -91,6 +100,11 @@ export function unsent<T extends WindowMarks>(
  * @returns 足した後の索引
  */
 export function withSent(index: SentIndex, entry: SentEntry): SentIndex {
+  if (
+    index.entries.some((item) => item.issue === entry.issue && item.windowId !== entry.windowId)
+  ) {
+    throw new SyntaxError("送出索引に不正な項目があります");
+  }
   return {
     entries: [...index.entries.filter((e) => e.windowId !== entry.windowId), entry],
   };
