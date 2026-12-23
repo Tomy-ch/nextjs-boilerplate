@@ -476,6 +476,36 @@ ADR は番号もセクションも決定の所在も動くが、この README �
 - [0076](../../docs/adr/0076-inspection-declaration-discipline.ja.md) — ゲートは自身が報告したとおりに報告する。語彙で分類するフィルターを通さない
 - [0080](../../docs/adr/0080-agent-environment-loop.ja.md) — 再計測の段と、ループが読んでよいもの
 
+## 任意の AI ジョブ
+
+同じリポジトリの job から [`run-ai-agent.yaml`](run-ai-agent.yaml) を呼び出します。プロンプトを受け取り、
+Claude または Codex を選び、選択先と `text` を持つ JSON を返します。実行には Claude Code または
+OpenAI 管理の Agents API を使います。この job の GitHub 権限は読み取り専用です。起動条件、送信データの準備、
+結果を公開する前の検証は呼び出し元が担当します。
+
+導入先の **Settings → Secrets and variables → Actions → Secrets → New repository secret** から、
+`ANTHROPIC_API_KEY` か `OPENAI_API_KEY` のいずれかを登録します。OpenAI のキーには Agents API の
+セッション操作と推論の権限が必要です。Actions 変数 `AI_PROVIDER` で `claude` または `codex` を指定できます。
+指定が無ければ、両方のキーがある場合は Claude を優先します。キーをどちらも登録していない場合、任意の AI ジョブは
+プロバイダと結果を空のまま返します。
+
+```yaml
+jobs:
+  ask-agent:
+    uses: ./.github/workflows/run-ai-agent.yaml
+    permissions:
+      contents: read
+    with:
+      provider: ${{ vars.AI_PROVIDER }}
+      prompt: Write a one-sentence title for this repository's maintenance notes.
+    secrets:
+      anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+      openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+```
+
+Graphify の手動セマンティック抽出も [同じプロバイダ選択](select-ai-provider.yaml) を使い、成果物は Graphify の
+ワークフローで公開します。設定は [Graphify のセットアップ手順](../../docs/get-started/setup-repository.ja.md#graphify-のセマンティック抽出を設定する任意)を参照してください。
+
 ## 通知
 
 **通知するのはスケジュール実行だけ。** PR ではどちらの出来事も既に作者へ届いている —— チェックが赤くなるか、PR コメントが所見を述べるかのどちらかである。そこで通知を足すのは、作者が今見ているものをチャットへ複製することにしかならない。週次の実行には作者が居ない。**誰も触っていないツリーに対して起きた出来事**こそ、リポジトリ側から押し出す価値がある。
@@ -493,6 +523,6 @@ detection は「何が見つかったか」を言えなければ、報告して�
 
 `SLACK_WEBHOOK_URL` が未設定なら配送を飛ばして緑のままにする。**webhook が無いことは検査の結果ではなく設定の欠落**であり、報告しようとした出来事のほうを隠してはいけない。送信先の差し替えは `notify.yaml` の後半 2 ステップと各呼び出し側の `secrets:` 行だけで済む（前半は transport 非依存）。
 
-**これがリポジトリ唯一の `workflow_call`。** 他の共有物は composite action だが、composite action は呼び出し元の job の中で動くため、webhook が「たった今スキャンした依存ツリーを展開したランナー」に載る。`workflow_call` は必ず自前のランナーを取り、このファイルはリポジトリを checkout しない。
+依存を展開するスキャン job から webhook の認証情報を分けるため、通知 job は別のランナーで実行する。リポジトリの checkout は行わない。
 
 なお `make actions-comment-secret-lint` は、この呼び出しを**呼び出し先が投稿するかどうか**で判定する（`notify.yaml` は投稿しないので、呼び出し元は投稿ジョブにならない）。リモートの reusable workflow は解決できないため、従来どおり exit 2 で落ちる。

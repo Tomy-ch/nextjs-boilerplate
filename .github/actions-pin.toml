@@ -10,6 +10,7 @@
 "actions/github-script@v9" = "3a2844b7e9c422d3c10d287c895573f7108da1b3"
 "actions/upload-artifact@v4.6.2" = "ea165f8d65b6e75b540449e92b4886f43607fa02"
 "actions/upload-pages-artifact@v5" = "fc324d3547104276b827a68afc52ff2a11cc49c9"
+"anthropics/claude-code-action@v1.0.276" = "f3b070c88125d33dbae5653df5f143101d4ea9dc"
 "bullfrogsec/bullfrog@v0.11.1" = "7dee337d4575320b6d8cbe9a56d48d2fb765963a"
 "github/codeql-action@v4.39.4" = "1bd86f2fdb4b86187fa4059f16f31a3202acc9ea"
 "k1LoW/octocov-action@v1" = "a167dc0dee441b7ffc45e1b862ab55ec0d87f278"

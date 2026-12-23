@@ -15,11 +15,7 @@ name: Notify
 # against a tree nobody touched, which is exactly the case a repository-level notification
 # is for.
 #
-# This is the repository's only `workflow_call`; everything else shared between workflows
-# is a composite action under `.github/actions/`. The difference is deliberate. A composite
-# action runs as a step inside the caller's own job, which would put the webhook on the
-# same runner that just unpacked the dependency tree it was scanning. `workflow_call`
-# always gets its own runner, and this file checks out nothing.
+# Keep the webhook credential on a separate runner from scanner jobs that unpack dependencies.
 #
 # The file is split in two on purpose:
 #
