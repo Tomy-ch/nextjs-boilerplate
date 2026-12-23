@@ -33,27 +33,16 @@ import { resolvePeriod, toEpochSec, withinPeriod } from "../period.js";
 import { issueNumberFrom, toRepoSlug } from "../remote.js";
 import { clusterIssues, type FeedbackIssue, reevaluations, waitDominated } from "../score.js";
 import { parseSections } from "../summarize.js";
+import { fetchWeeklyHistory } from "../weekly-history.js";
 import { reportWeekly } from "../weekly-report.js";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
-
-/** 期間で絞り込む前に取得する issue の上限。 */
-const ISSUE_LIMIT = 200;
 
 /** 畳み込みに許さない道具。 */
 const CONSOLIDATE_DENIED_TOOLS =
   "Read Bash Glob Grep Edit Write NotebookEdit WebFetch WebSearch Task";
 
 const CONSOLIDATE_TIMEOUT_MS = 180_000;
-
-type RawIssue = {
-  readonly number: number;
-  readonly body: string;
-  readonly createdAt: string;
-  readonly closedAt: string | null;
-  readonly stateReason: string | null;
-  readonly labels: readonly { readonly name: string }[];
-};
 
 /**
  * コマンドラインの `--<name> <値>` を読む。
@@ -98,35 +87,6 @@ function repoSlug(): string {
   }
 
   return slug;
-}
-
-/**
- * 取得上限まで所見の issue を読む。
- *
- * @remarks
- * `gh search` は REST の検索枠を消費します。`issue list` は GraphQL 側（5,000/h）
- * なので、期間の絞り込みは取得ではなく**こちらで**行います。
- *
- * @param slug - 読む先の `owner/repo`
- * @returns `feedback` ラベルの issue。上限は {@link ISSUE_LIMIT} 件
- */
-function fetchIssues(slug: string): readonly RawIssue[] {
-  return JSON.parse(
-    gh([
-      "issue",
-      "list",
-      "-R",
-      slug,
-      "--label",
-      "feedback",
-      "--state",
-      "all",
-      "--limit",
-      String(ISSUE_LIMIT),
-      "--json",
-      "number,body,createdAt,closedAt,stateReason,labels",
-    ]),
-  ) as RawIssue[];
 }
 
 /**
@@ -219,7 +179,21 @@ function applyRollup(slug: string, concerns: readonly Concern[]): void {
 function main(): void {
   const slug = repoSlug();
   const period = resolvePeriod(flag("from"), flag("to"), Math.floor(Date.now() / 1000));
-  const raw = fetchIssues(slug);
+  const history = fetchWeeklyHistory(slug, (args) =>
+    execFileSync("gh", args, {
+      cwd: REPO_ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      maxBuffer: 16 * 1024 * 1024,
+      timeout: 15_000,
+    }),
+  );
+  if (!history.complete) {
+    console.log(history.diagnostic);
+    process.exitCode = 1;
+    return;
+  }
+  const raw = history.issues;
 
   // 検討課題は期間内に投稿された所見を使う。測り直しには週初より前の着地や再発、
   // 期間末までに閉じて後日届いた窓も要るため、取得した全件を渡す。
@@ -240,7 +214,7 @@ function main(): void {
     const createdAt = toEpochSec(item.createdAt);
     const issue: FeedbackIssue = {
       number: item.number,
-      labels: item.labels.map((label) => label.name),
+      labels: item.labels.nodes.map((label) => label.name),
       observation,
       sections: parseSections(item.body),
       ...(createdAt === undefined ? {} : { createdAt }),

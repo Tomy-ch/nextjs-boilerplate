@@ -12,5 +12,5 @@
 6. 既存 PR は AGENTS.md の確認条件を守る。
 7. pre-push フックと secret scan を有効にし、機能ブランチを明示して push する。検査が失敗したら結果を伝え、原因を解決して同じフックを通す。
 8. 新規作成または既存 PR を確認し、本文変更は許可範囲で行う。
-9. 実 URL とベースを確認し、新規作成後に prOpenedAt を記録する。
+9. 実 URL とベースを確認し、新規作成後に `CLOSED_LOOP_CODEX=1 .agents/closed-loop/marks.sh prOpenedAt` を実行する。
 10. 承認済みで起点 Issue の完了条件を満たした PR は、GitHub の PR の **Development** 欄で対象 Issue に紐付ける。既に紐付いている場合はそのまま確認する。本文での参照は別扱いとする。`gh pr view <pr> --json closingIssuesReferences --jq '.closingIssuesReferences[].url'` に対象 Issue の URL があることを確認する。完了条件の確認前に PR を開いた場合は、条件を満たした時点でマージ前にこの手順へ戻る。リンクを作成または確認できない場合は、PR と Issue の URL を示して作業が残っていることを報告する。
