@@ -50,16 +50,33 @@ pin が指すバージョンの**公開日時**を配布経路から引き、今
   1 つ増えるだけになる
 - 免除（`tools-cooldown-ignore:`）を付けていれば違反。効かない宣言である
 
-## 2 つのエントリポイント
+## エントリポイント
 
 | コマンド | 対象 | いつ |
 | --- | --- | --- |
 | `make tools-cooldown-check` | `TOOLS_COOLDOWN_BASE` の時点から**動いた pin だけ** | PR。CI は base ブランチを渡す |
 | `make tools-cooldown-audit` | 全 pin | 週次。手元でも引ける |
+| `make tools-cooldown-outdated` | ウィンドウが適用される各 pin の上流リリース | 週次、手動またはローカル |
 
 PR で差分だけを見るのは、base から引き継いだ pin をその PR の作者がその場で直せないためである。
 引き継いだ状態は週次の棚卸しが見る。棚卸しで落ちるのは、免除の無いままウィンドウの内側に居る pin
 —— 門を赤のまま merge した pin はここで捕まる。
+
+## 上流の更新レポート
+
+`outdated` は数値の `X.Y.Z` 形式の安定版を比較する。GitHub のタグと pin は先頭に `v` があってもよい。
+GitHub Releases は全ページ、npm は配布中のバージョン、PyPI は撤回されていない配布物があるリリースを読む。
+ドラフトとプレリリースは除く。最新版が冷却期間中で、それより前の更新候補が既にウィンドウを満たすときは、
+同じツールを両方に載せる。固定中の pin の免除は候補に引き継がない。
+
+コマンドは Markdown を出力する。調査が完了すれば更新候補があっても終了コードは 0 で、
+入力がない場合や未確認の pin がある場合は 2 になる。pin が 0 件の場合や、取得失敗、
+上流の最新版が固定中のバージョンより古い場合には、全 pin が最新だとは判定できない。
+
+ワークフローはジョブのサマリーにレポートを書き、Actions bot が作成した先頭行が
+`<!-- tools-outdated-report -->` の issue を識別する。候補があれば issue を作成または再オープンする。
+候補がなければ調査完了時に閉じ、未確認が残れば状態を保つ。レポートの候補は人が承認した
+`/tools-upgrade` で適用し、通常の pin 検査を通す。
 
 ## 免除
 
@@ -84,6 +101,8 @@ PR で差分だけを見るのは、base から引き継いだ pin をその PR 
 
 ## 終了コード
 
+以下は `check` と `audit` の終了コードである。レポートの[終了コード](#上流の更新レポート)は別に定める。
+
 | code | 意味 |
 | --- | --- |
 | 0 | ウィンドウの対象の pin が全てウィンドウを満たす（免除つきを含む）。ウィンドウの対象外の pin は数えない |
@@ -96,6 +115,7 @@ PR で差分だけを見るのは、base から引き継いだ pin をその PR 
 | --- | --- |
 | `index.ts` | 引数と環境の受け取り、`git show` と HTTP、終了コード |
 | `published.ts` | backend の扱い（配布経路 / ウィンドウの対象外 / 経路無し）と、経路ごとの公開日時の読み方 |
+| `outdated.ts` | 更新候補の選定、レポートの作成、issue の状態の判定 |
 | `rules.ts` | 差分の選別、ウィンドウの宣言の読み取り、pin 1 件の判定 |
 | [`../lib/mise-pins.ts`](../lib/mise-pins.ts) | `mise.toml` の pin と免除の読み取り（棚卸しと共有） |
 | [`../lib/withdrawal-date.ts`](../lib/withdrawal-date.ts) | 撤回条件の日付と暦日（棚卸しと共有） |
@@ -105,6 +125,7 @@ PR で差分だけを見るのは、base から引き継いだ pin をその PR 
 - [`.makefiles/security/tools-cooldown.mk`](../../.makefiles/security/tools-cooldown.mk)
 - [`.github/workflows/tools-cooldown.yaml`](../../.github/workflows/tools-cooldown.yaml) — PR では
   `check`、週次と手動では `audit`
+- [`.github/workflows/tools-outdated-report.yaml`](../../.github/workflows/tools-outdated-report.yaml) は週次と手動で `outdated` を実行する
 
 ## 関連する ADR
 
