@@ -236,6 +236,11 @@ EOF
   case "${hook_event}:${action}" in
     session-end:*) close_window ;;
     session-start:clear|pre-compact:manual) open_window_locked >/dev/null ;;
+    session-start:startup|session-start:resume)
+      if [ -z "${current}" ] || is_window_closed "${current}"; then
+        open_window_locked >/dev/null
+      fi
+      ;;
     session-start:*)
       if [ -z "${current}" ] || { [ "${session_client}" = "codex" ] && is_window_closed "${current}"; }; then
         open_window_locked >/dev/null
