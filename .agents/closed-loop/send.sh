@@ -67,7 +67,10 @@ case "${1:-}" in
     else
       printf '%s\n' '未送出: 不明（pnpm がありません）'
       if IFS=' ' read -r epoch stage 2>/dev/null <"${LAUNCH_FAILURE}"; then
-        case "${epoch}" in '' | *[!0-9]*) exit 0 ;; esac
+        case "${epoch}" in
+          '' | *[!0-9]*) exit 0 ;;
+          *) : ;;
+        esac
         case "${stage}" in
           dependency | launch) printf '直近の起動失敗: %s / epoch %s\n' "${stage}" "${epoch}" ;;
           *) : ;;

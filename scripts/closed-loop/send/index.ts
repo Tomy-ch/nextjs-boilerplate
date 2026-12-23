@@ -22,6 +22,7 @@ import path from "node:path";
 import { type Candidate, selectCandidates } from "../candidates.js";
 import { type CodexCounts, countCodexEvents, isCodexTranscriptPath } from "../codex.js";
 import {
+  type DeliveryAction,
   type DeliveryFailure,
   deliveryAction,
   type FailureStage,
@@ -524,6 +525,95 @@ function prepareIssue(window: ClosedLoopWindow) {
   return { title, body, gap, summary };
 }
 
+type PlannedDelivery = {
+  readonly window: ClosedLoopWindow;
+  readonly action: DeliveryAction;
+};
+
+/**
+ * 送出可能な候補を表示する。GitHub との照合や送出状態の更新は行わない。
+ * @param file - 共有索引のパス
+ * @param slug - 表示する送出先
+ * @param state - 共有索引の読み取り結果
+ * @param pending - 表示する窓の候補
+ * @throws 索引が破損していて候補を確定できない場合
+ */
+function previewDelivery(
+  file: string,
+  slug: string,
+  state: IndexState,
+  pending: readonly ClosedLoopWindow[],
+): void {
+  if (state.kind === "corrupt") throw new DeliveryError("index-corrupt");
+  console.log(`送出先: ${slug} / ローカル未送出候補: ${pending.length} 件`);
+  for (const window of pending) {
+    if (hasAttempt(file, window.id)) continue;
+    const { title, body, gap } = prepareIssue(window);
+    console.log(`\n--- ${title}  [${gap}]`);
+    console.log(body);
+  }
+}
+
+/**
+ * 起票前に試行印を作り、作成済みと確認できた Issue の番号を取得する。
+ * @param file - 共有索引のパス
+ * @param slug - 送出先の GitHub リポジトリ
+ * @param window - 起票する閉じた窓
+ * @returns 作成済みの Issue 番号
+ * @throws 起票の準備に失敗したか、起票結果を確認できない場合
+ */
+function createWindowIssue(file: string, slug: string, window: ClosedLoopWindow): number {
+  const { title, body, summary } = atStage("prepare", () => prepareIssue(window));
+  startAttempt(file, window.id);
+  const created = atStage("create", () => createIssue(slug, title, body, issueLabels(summary)));
+  if (created.kind === "rejected") {
+    atStage("attempt-write", () => fs.rmSync(attemptPath(file, window.id)));
+    throw new DeliveryError("create-rejected");
+  }
+  if (created.kind !== "created") throw new DeliveryError("create");
+  return created.issue;
+}
+
+/**
+ * 照合の結果に従って送出し、保存済みの窓だけ試行印を外す。
+ * @param file - 共有索引のパス
+ * @param slug - 送出先の GitHub リポジトリ
+ * @param actions - 各窓の照合結果と送出方針
+ * @param indexToSave - 更新する索引。破損からの復元分を保存済みの場合は null
+ * @returns 保留や失敗なくすべて処理できた場合は真
+ */
+function sendPlannedWindows(
+  file: string,
+  slug: string,
+  actions: readonly PlannedDelivery[],
+  indexToSave: SentIndex | null,
+): boolean {
+  let index = indexToSave;
+  let success = true;
+  for (const { window, action } of actions) {
+    if (action.kind === "hold") {
+      console.error(`送出は確認待ちです: ${window.id}`);
+      success = false;
+      continue;
+    }
+    try {
+      const issue =
+        action.kind === "recover" ? action.issue : createWindowIssue(file, slug, window);
+      if (index !== null) {
+        const next = withSent(index, { windowId: window.id, issue, sentAt: now() });
+        writeIndex(file, next);
+        index = next;
+      }
+      atStage("attempt-write", () => fs.rmSync(attemptPath(file, window.id), { force: true }));
+      console.log(`  ${window.id} → #${issue}`);
+    } catch (error) {
+      recordFailure(file, stageOf(error));
+      success = false;
+    }
+  }
+  return success;
+}
+
 /**
  * 未送出の閉じた窓を issue として立て、索引に記録する。
  *
@@ -540,14 +630,7 @@ function deliver(file: string): boolean {
   if (pending.some(({ id }) => !isWindowId(id))) throw new DeliveryError("prepare");
 
   if (DRY_RUN) {
-    if (state.kind === "corrupt") throw new DeliveryError("index-corrupt");
-    console.log(`送出先: ${slug} / ローカル未送出候補: ${pending.length} 件`);
-    for (const window of pending) {
-      if (hasAttempt(file, window.id)) continue;
-      const { title, body, gap } = prepareIssue(window);
-      console.log(`\n--- ${title}  [${gap}]`);
-      console.log(body);
-    }
+    previewDelivery(file, slug, state, pending);
     return true;
   }
 
@@ -559,7 +642,7 @@ function deliver(file: string): boolean {
   if (state.kind === "corrupt") recordFailure(file, "index-corrupt");
   const matches = atStage("lookup", () => parseIssuePages(issuePages(slug)));
   const occupied = new Map(state.index.entries.map(({ issue, windowId }) => [issue, windowId]));
-  const actions = pending.map((window) => {
+  const actions = pending.map((window): PlannedDelivery => {
     const action = deliveryAction(
       window.id,
       matches,
@@ -567,7 +650,7 @@ function deliver(file: string): boolean {
     );
     const owner = action.kind === "recover" ? occupied.get(action.issue) : undefined;
     if (owner !== undefined && owner !== window.id) {
-      return { window, action: { kind: "hold" } as const };
+      return { window, action: { kind: "hold" } };
     }
     return { window, action };
   });
@@ -586,41 +669,7 @@ function deliver(file: string): boolean {
     writeIndex(file, index);
   }
 
-  let success = true;
-  for (const { window, action } of actions) {
-    if (action.kind === "hold") {
-      console.error(`送出は確認待ちです: ${window.id}`);
-      success = false;
-      continue;
-    }
-    try {
-      let issue = action.kind === "recover" ? action.issue : undefined;
-      if (issue === undefined) {
-        const { title, body, summary } = atStage("prepare", () => prepareIssue(window));
-        startAttempt(file, window.id);
-        const created = atStage("create", () =>
-          createIssue(slug, title, body, issueLabels(summary)),
-        );
-        if (created.kind === "rejected") {
-          atStage("attempt-write", () => fs.rmSync(attemptPath(file, window.id)));
-          throw new DeliveryError("create-rejected");
-        }
-        if (created.kind !== "created") throw new DeliveryError("create");
-        issue = created.issue;
-      }
-      if (state.kind !== "corrupt") {
-        const next = withSent(index, { windowId: window.id, issue, sentAt: now() });
-        writeIndex(file, next);
-        index = next;
-      }
-      atStage("attempt-write", () => fs.rmSync(attemptPath(file, window.id), { force: true }));
-      console.log(`  ${window.id} → #${issue}`);
-    } catch (error) {
-      recordFailure(file, stageOf(error));
-      success = false;
-    }
-  }
-  return success;
+  return sendPlannedWindows(file, slug, actions, state.kind === "corrupt" ? null : index);
 }
 
 /**
