@@ -1,7 +1,7 @@
 import { parseObservation } from "./observation.js";
 import { issueNumberFrom } from "./remote.js";
 
-export const FAILURE_STAGES = [
+const FAILURE_STAGES = [
   "dependency",
   "launch",
   "location",
