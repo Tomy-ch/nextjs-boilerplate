@@ -28,7 +28,7 @@ function claudeHooks() {
 
   async function hook(event: string, payload: object | string) {
     const result = run("sh", [script, "--hook", event], {
-      env: { PATH: [dirname(process.execPath), process.env.PATH].join(":") },
+      env: { NODE_ENV: "test", PATH: [dirname(process.execPath), process.env["PATH"]].join(":") },
     });
     result.child.stdin?.end(
       typeof payload === "string" ? payload : JSON.stringify({ session_id: "a", ...payload }),
