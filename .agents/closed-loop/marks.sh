@@ -347,6 +347,7 @@ case "${1:-}" in
             open_window ensure >/dev/null
             exit 0
             ;;
+          *) ;;
         esac
         for ending in ${ROTATING_SOURCES}; do
           [ "${value}" = "${ending}" ] && rotate=1
