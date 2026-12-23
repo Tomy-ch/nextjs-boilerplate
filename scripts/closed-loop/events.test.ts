@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { selectCandidates } from "./candidates";
 import { countUnparsable, parseLine, parseTranscript, withinWindow } from "./events";
+import { countEvents } from "./transcript";
 
 function line(entry: unknown): string {
   return JSON.stringify(entry);
@@ -501,6 +503,31 @@ describe("parseTranscript", () => {
   // ----- 異常系 -----
   it("壊れた行があっても、残りを読む", () => {
     expect(parseTranscript(["{", line({ type: "assistant", timestamp: AT })])).toHaveLength(1);
+  });
+
+  it("同じ時刻でも対象のセッションと worktree の件数・読解候補だけを残す", () => {
+    const timestamp = "2026-12-23T00:00:00Z";
+    const makeLine = (sessionId: string, cwd: string | undefined, text: string) =>
+      JSON.stringify({ type: "user", timestamp, sessionId, cwd, message: { content: text } });
+    const own = "そうじゃなくて、対象の修正だけを続けてください。";
+    const lines = [
+      makeLine("session-a", "/work/a", own),
+      makeLine("session-b", "/work/a", "そうじゃなくて、同じ worktree の別セッションです。"),
+      makeLine("session-a", "/work/b", "そうじゃなくて、別 worktree です。"),
+      makeLine("session-a", undefined, "そうじゃなくて、作業場所が欠けています。"),
+      JSON.stringify({ type: "user", timestamp, cwd: "/work/a", message: { content: "出所なし" } }),
+      "{",
+    ];
+
+    const events = parseTranscript(lines, {
+      sessionId: "session-a",
+      ownsDirectory: (cwd) => cwd === "/work/a",
+    });
+    const at = Date.parse(timestamp) / 1000;
+    const selected = withinWindow(events, at, at);
+
+    expect(countEvents(selected).humanPrompts).toBe(1);
+    expect(selectCandidates(selected).map((candidate) => candidate.text)).toEqual([own]);
   });
 });
 

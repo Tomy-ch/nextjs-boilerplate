@@ -30,7 +30,7 @@ import {
   parseFailure,
   parseIssuePages,
 } from "../delivery.js";
-import { parseTranscript, withinWindow } from "../events.js";
+import { type Event, parseTranscript, withinWindow } from "../events.js";
 import { issueTitle, renderIssueBody } from "../issue.js";
 import {
   type ClosedLoopWindow,
@@ -306,29 +306,6 @@ function createIssue(slug: string, title: string, body: string, labels: readonly
 }
 
 /**
- * 記録の全行。置き場が無ければ空。
- *
- * @param roots - 作業ツリーのパス
- * @returns 各作業ツリーの記録を連ねた行
- */
-function readTranscripts(roots: readonly string[]): readonly string[] {
-  const parent = path.join(os.homedir(), ".claude", "projects");
-
-  return roots.flatMap((root) => {
-    const dir = path.join(parent, toProjectSlug(root));
-
-    if (!fs.existsSync(dir)) {
-      return [];
-    }
-
-    return fs
-      .readdirSync(dir)
-      .filter((name) => name.endsWith(".jsonl"))
-      .flatMap((name) => fs.readFileSync(path.join(dir, name), "utf8").split("\n"));
-  });
-}
-
-/**
  * Codex が管理する記録への実パスを得る。
  * @remarks 終了時に記録がアーカイブへ移動する場合がある。別名の記録を探索せず、元のファイル名で照合する。
  * @param source - 窓に記録した Codex の参照
@@ -361,7 +338,7 @@ function codexFile(source: NonNullable<ClosedLoopWindow["codex"]>): string | und
  * @param cwd - 記録内の作業ディレクトリ
  * @returns 同じ作業ツリーに属する場合は true
  */
-function ownsCodexDirectory(root: string, cwd: string): boolean {
+function ownsDirectory(root: string, cwd: string): boolean {
   if (!path.isAbsolute(cwd)) return false;
   try {
     const candidate = fs.realpathSync(cwd);
@@ -414,7 +391,7 @@ function readCodexCounts(
         ownsDirectory(cwd) {
           const known = owned.get(cwd);
           if (known !== undefined) return known;
-          const result = ownsCodexDirectory(root, cwd);
+          const result = ownsDirectory(root, cwd);
           owned.set(cwd, result);
           return result;
         },
@@ -424,6 +401,59 @@ function readCodexCounts(
     }
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * 窓に紐づく Claude の記録から、出所を照合できた出来事を取得します。
+ *
+ * @param source - 窓に記録したセッション、作業ツリー、記録ファイル
+ * @param from - 窓を開いた時刻（epoch 秒）
+ * @param to - 窓を閉じた時刻（epoch 秒）
+ * @returns 対象の記録を読めなければ空の出来事列
+ */
+function readClaudeEvents(
+  source: NonNullable<ClosedLoopWindow["claude"]>,
+  from: number,
+  to: number,
+): readonly Event[] {
+  if (!/^[A-Za-z0-9_-]+$/.test(source.sessionId)) return [];
+
+  try {
+    const { CLAUDE_CONFIG_DIR: configDir } = process.env;
+    const projects = path.resolve(configDir || path.join(os.homedir(), ".claude"), "projects");
+    const slug = toProjectSlug(source.root);
+    const expected = path.join(projects, slug);
+    const recorded = source.transcriptPath;
+    if (path.dirname(recorded) !== expected || path.extname(recorded) !== ".jsonl") return [];
+    const project = path.join(fs.realpathSync(projects), slug);
+    const file = path.join(project, path.basename(recorded));
+    if (fs.realpathSync(recorded) !== file) return [];
+
+    const fd = fs.openSync(
+      file,
+      fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | fs.constants.O_NOFOLLOW,
+    );
+    try {
+      if (!fs.fstatSync(fd).isFile()) return [];
+      const root = fs.realpathSync(source.root);
+      const owned = new Map<string, boolean>();
+      const events = parseTranscript(fs.readFileSync(fd, "utf8").split("\n"), {
+        sessionId: source.sessionId,
+        ownsDirectory(cwd) {
+          const known = owned.get(cwd);
+          if (known !== undefined) return known;
+          const result = ownsDirectory(root, cwd);
+          owned.set(cwd, result);
+          return result;
+        },
+      });
+      return withinWindow(events, from, to);
+    } finally {
+      fs.closeSync(fd);
+    }
+  } catch {
+    return [];
   }
 }
 
@@ -467,13 +497,14 @@ function readWithModel(prompt: string, candidates: readonly Candidate[]): Summar
  * @param events - Claude Code の記録から得た出来事
  * @returns タイトル、本文、読解できなかった理由の分類と読解結果
  */
-function prepareIssue(window: ClosedLoopWindow, events: ReturnType<typeof parseTranscript>) {
+function prepareIssue(window: ClosedLoopWindow) {
   const openedAt = markAt(window, "openedAt");
   const closedAt = markAt(window, "closedAt");
   const source = window.codex;
-  // 窓の時間帯に入る出来事だけを読む。開いた時刻が無い窓は、どこからどこまでか決まらない。
   const inWindow =
-    openedAt === null || source !== undefined ? [] : withinWindow(events, openedAt, closedAt);
+    source === undefined && window.claude !== undefined && openedAt !== null && closedAt !== null
+      ? readClaudeEvents(window.claude, openedAt, closedAt)
+      : [];
   const codexCounts =
     source === undefined ? undefined : readCodexCounts(source, openedAt, closedAt);
   const hasMaterial = inWindow.length > 0 || codexCounts !== undefined;
@@ -511,10 +542,9 @@ function deliver(file: string): boolean {
   if (DRY_RUN) {
     if (state.kind === "corrupt") throw new DeliveryError("index-corrupt");
     console.log(`送出先: ${slug} / ローカル未送出候補: ${pending.length} 件`);
-    const events = readEvents(roots, pending);
     for (const window of pending) {
       if (hasAttempt(file, window.id)) continue;
-      const { title, body, gap } = prepareIssue(window, events);
+      const { title, body, gap } = prepareIssue(window);
       console.log(`\n--- ${title}  [${gap}]`);
       console.log(body);
     }
@@ -557,7 +587,6 @@ function deliver(file: string): boolean {
   }
 
   let success = true;
-  let events: ReturnType<typeof parseTranscript> | undefined;
   for (const { window, action } of actions) {
     if (action.kind === "hold") {
       console.error(`送出は確認待ちです: ${window.id}`);
@@ -567,12 +596,7 @@ function deliver(file: string): boolean {
     try {
       let issue = action.kind === "recover" ? action.issue : undefined;
       if (issue === undefined) {
-        if (window.codex === undefined) {
-          events ??= atStage("prepare", () => parseTranscript(readTranscripts(roots)));
-        }
-        const { title, body, summary } = atStage("prepare", () =>
-          prepareIssue(window, events ?? []),
-        );
+        const { title, body, summary } = atStage("prepare", () => prepareIssue(window));
         startAttempt(file, window.id);
         const created = atStage("create", () =>
           createIssue(slug, title, body, issueLabels(summary)),
@@ -619,18 +643,6 @@ function pendingWindows(roots: readonly string[], index: SentIndex): readonly Cl
       unsent(collectWindows(roots, reader), index).map((window) => [window.id, window]),
     ).values(),
   ];
-}
-
-/**
- * Claude Code の候補を表示するときだけ、作業記録を読む。
- * @param roots - 記録の対象となる作業ツリー
- * @param windows - 表示する送出候補
- * @returns Claude Code の出来事
- */
-function readEvents(roots: readonly string[], windows: readonly ClosedLoopWindow[]) {
-  return windows.some((window) => window.codex === undefined)
-    ? parseTranscript(readTranscripts(roots))
-    : [];
 }
 
 /**
