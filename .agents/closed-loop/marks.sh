@@ -339,6 +339,16 @@ case "${1:-}" in
     rotate=0
     case "${2}" in
       session-start)
+        case "${value}" in
+          startup|resume)
+            if active=$(current_window_unsafe) && ! is_window_closed "${active}"; then
+              exit 0
+            fi
+            open_window ensure >/dev/null
+            exit 0
+            ;;
+          *) ;;
+        esac
         for ending in ${ROTATING_SOURCES}; do
           [ "${value}" = "${ending}" ] && rotate=1
         done
