@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { WindowMarks } from "./phases";
-import { parseSent, unsent, withSent } from "./sent-index";
+import { parseSent, selectSendWindows, unsent, withSent } from "./sent-index";
 
 function windowOf(id: string, marks: Record<string, readonly number[]>): WindowMarks {
   return { id, marks };
@@ -11,6 +11,47 @@ function windowOf(id: string, marks: Record<string, readonly number[]>): WindowM
 function closedWindow(id: string): WindowMarks {
   return windowOf(id, { openedAt: [0], commitAt: [10], closedAt: [20] });
 }
+
+describe("selectSendWindows", () => {
+  it("段階未打刻でも失敗または中断を観測した窓を選ぶ", () => {
+    const marks = { openedAt: [0], closedAt: [20] };
+    const staged = closedWindow("staged");
+    const failed = windowOf("failed", marks);
+    const interrupted = windowOf("interrupted", marks);
+    const quiet = windowOf("quiet", marks);
+    const partial = windowOf("partial", marks);
+    const unknown = windowOf("unknown", marks);
+    const sent = windowOf("sent", marks);
+    const open = windowOf("open", { openedAt: [0], commitAt: [10] });
+    const failure = { observation: { toolFailures: 1 } };
+    const interruption = { observation: { toolFailures: 0, interrupts: 1 } };
+    const measure = vi
+      .fn<
+        (window: WindowMarks) => { observation: { toolFailures?: number; interrupts?: number } }
+      >()
+      .mockReturnValueOnce(failure)
+      .mockReturnValueOnce(interruption)
+      .mockReturnValueOnce({ observation: { toolFailures: 0, interrupts: 0 } })
+      .mockReturnValueOnce({ observation: { interrupts: 0 } })
+      .mockReturnValueOnce({ observation: {} });
+
+    expect(
+      selectSendWindows(
+        [staged, sent, failed, interrupted, quiet, partial, unknown, open],
+        { entries: [{ windowId: sent.id, issue: 8, sentAt: 30 }] },
+        measure,
+      ),
+    ).toEqual({
+      pending: [
+        { window: staged },
+        { window: failed, measured: failure },
+        { window: interrupted, measured: interruption },
+      ],
+      excluded: { sent: 1, open: 1, noStumble: 1, unmeasured: 2 },
+    });
+    expect(measure.mock.calls).toEqual([[failed], [interrupted], [quiet], [partial], [unknown]]);
+  });
+});
 
 describe("parseSent", () => {
   // ----- 正常系 -----

@@ -3,6 +3,7 @@
 // 置き場は `.agents/private/`（追跡外）である —— 失っても費用は「同じ窓をもう一度立てる」
 // だけで、コミットすると別のマシンでそれが正を主張する。
 
+import type { Observation } from "./observation.js";
 import { isSubstantive, markAt, type WindowMarks } from "./phases.js";
 
 export type SentEntry = {
@@ -75,12 +76,53 @@ export function unsent<T extends WindowMarks>(
   windows: readonly T[],
   index: SentIndex,
 ): readonly T[] {
-  const known = new Set(index.entries.map((entry) => entry.windowId));
-
-  return windows.filter(
-    (window) =>
-      markAt(window, "closedAt") !== null && isSubstantive(window) && !known.has(window.id),
+  return selectSendWindows(windows, index, () => ({ observation: {} })).pending.map(
+    ({ window }) => window,
   );
+}
+
+/**
+ * 閉じた未送出の窓を、段階打刻または窓の観測から選ぶ。
+ *
+ * @param windows - 作業窓の一覧。
+ * @param index - 送出済みの窓の索引。
+ * @param measure - 段階打刻がない窓に帰属する観測を読む。
+ * @returns 送出候補と、理由ごとの対象外件数。
+ * @remarks
+ * 段階打刻がなくても確認できた失敗・中断を拾います。両方を確認して 0 件だった場合と欠測を分けます。
+ */
+export function selectSendWindows<
+  T extends WindowMarks,
+  Measured extends { readonly observation: Pick<Observation, "toolFailures" | "interrupts"> },
+>(windows: readonly T[], index: SentIndex, measure: (window: T) => Measured) {
+  const known = new Set(index.entries.map((entry) => entry.windowId));
+  const pending: { window: T; measured?: Measured }[] = [];
+  const excluded = { sent: 0, open: 0, noStumble: 0, unmeasured: 0 };
+
+  for (const window of windows) {
+    if (known.has(window.id)) {
+      excluded.sent += 1;
+    } else if (markAt(window, "closedAt") === null) {
+      excluded.open += 1;
+    } else if (isSubstantive(window)) {
+      pending.push({ window });
+    } else {
+      const measured = measure(window);
+      const { toolFailures, interrupts } = measured.observation;
+      if (
+        (toolFailures !== undefined && toolFailures > 0) ||
+        (interrupts !== undefined && interrupts > 0)
+      ) {
+        pending.push({ window, measured });
+      } else if (toolFailures === undefined || interrupts === undefined) {
+        excluded.unmeasured += 1;
+      } else {
+        excluded.noStumble += 1;
+      }
+    }
+  }
+
+  return { pending, excluded };
 }
 
 /**

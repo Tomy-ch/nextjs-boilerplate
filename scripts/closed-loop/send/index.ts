@@ -27,7 +27,7 @@ import {
   toWorktreePaths,
 } from "../marks-store.js";
 import { issueNumberFrom, toRepoSlug } from "../remote.js";
-import { parseSent, type SentIndex, unsent, withSent } from "../sent-index.js";
+import { parseSent, selectSendWindows, type SentIndex, withSent } from "../sent-index.js";
 import { buildPrompt, issueLabels, parseSummary, readingGap, type Summary } from "../summarize.js";
 import { readWindowObservation } from "../window-observation.js";
 
@@ -208,10 +208,11 @@ function readWithModel(prompt: string, candidates: readonly Candidate[]): Summar
 /**
  * 観測窓に対応する Issue の送出内容を組み立てる。
  * @param window - 送出対象の観測窓
+ * @param measured - 候補判定で読み取った観測。未取得の場合はこの段階で読む。
  * @returns タイトル、本文、読解できなかった理由の分類と読解結果
  */
-function prepareIssue(window: ClosedLoopWindow) {
-  const { observation, claudeEvents, hasMaterial } = readWindowObservation(window);
+function prepareIssue(window: ClosedLoopWindow, measured = readWindowObservation(window)) {
+  const { observation, claudeEvents, hasMaterial } = measured;
   const noSummary = NO_SUMMARY || window.codex !== undefined;
   let summary: Summary | undefined;
   if (!noSummary && hasMaterial) {
@@ -240,18 +241,27 @@ function deliver(file: string): void {
 
   let index = readIndex(file);
   const roots = workingTreeRoots();
-  const pending = unsent(collectWindows(roots, reader), index);
+  const { pending, excluded } = selectSendWindows(
+    collectWindows(roots, reader),
+    index,
+    readWindowObservation,
+  );
+  console.log(
+    `送出対象外: 送出済み ${excluded.sent} 件 / 開いている窓 ${excluded.open} 件` +
+      ` / 段階打刻なし・失敗と中断は観測上0件 ${excluded.noStumble} 件` +
+      ` / 段階打刻なし・観測不足 ${excluded.unmeasured} 件`,
+  );
 
   if (pending.length === 0) {
-    console.log("送る窓はありません（閉じていて、段を越えていて、未送出のもの）");
+    console.log("送る窓はありません");
 
     return;
   }
 
   console.log(`送出先: ${slug} / 対象: ${pending.length} 件`);
 
-  for (const window of pending) {
-    const { title, body, gap, summary } = prepareIssue(window);
+  for (const { window, measured } of pending) {
+    const { title, body, gap, summary } = prepareIssue(window, measured);
 
     if (DRY_RUN) {
       console.log(`\n--- ${title}  [${gap}]`);
