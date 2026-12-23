@@ -31,13 +31,7 @@ import {
 import { parseObservation } from "../observation.js";
 import { resolvePeriod, toEpochSec, withinPeriod } from "../period.js";
 import { issueNumberFrom, toRepoSlug } from "../remote.js";
-import {
-  clusterIssues,
-  type FeedbackIssue,
-  labelsToKinds,
-  reevaluations,
-  waitDominated,
-} from "../score.js";
+import { clusterIssues, type FeedbackIssue, reevaluations, waitDominated } from "../score.js";
 import { parseSections } from "../summarize.js";
 import { fetchWeeklyHistory } from "../weekly-history.js";
 import { reportWeekly } from "../weekly-report.js";
@@ -220,7 +214,7 @@ function main(): void {
     const createdAt = toEpochSec(item.createdAt);
     const issue: FeedbackIssue = {
       number: item.number,
-      kinds: labelsToKinds(item.labels.nodes.map((label) => label.name)),
+      labels: item.labels.nodes.map((label) => label.name),
       observation,
       sections: parseSections(item.body),
       ...(createdAt === undefined ? {} : { createdAt }),
@@ -239,7 +233,7 @@ function main(): void {
     period,
     issues: inPeriod,
     clusters: clusterIssues(inPeriod),
-    reevaluated: reevaluations(all, period.to),
+    ...reevaluations(all, period.to),
     waiting: waitDominated(inPeriod),
     unparsed,
   })) {

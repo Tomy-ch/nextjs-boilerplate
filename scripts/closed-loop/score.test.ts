@@ -15,7 +15,6 @@ import {
   UNCLASSIFIED,
   waitDominated,
 } from "./score";
-import type { FindingKind } from "./summarize";
 
 const DAY = 86_400;
 
@@ -26,7 +25,7 @@ function observationOf(over: Partial<Observation> = {}): Observation {
 function issueOf(number: number, over: Partial<FeedbackIssue> = {}): FeedbackIssue {
   return {
     number,
-    kinds: [],
+    labels: [],
     observation: observationOf(),
     sections: {},
     ...over,
@@ -123,7 +122,7 @@ describe("mergeWaitSec", () => {
 describe("clusterKey", () => {
   // ----- 正常系 -----
   it("分類を並べ替えて鍵にする", () => {
-    expect(clusterKey(issueOf(1, { kinds: ["skill", "ci"] }))).toBe("ci+skill");
+    expect(clusterKey(issueOf(1, { labels: ["feedback/skill", "feedback/ci"] }))).toBe("ci+skill");
   });
 
   it("分類が無ければ、まとめる鍵へ落とす", () => {
@@ -135,9 +134,15 @@ describe("clusterIssues", () => {
   // ----- 正常系 -----
   it("同じ鍵をまとめ、点の高い順に並べる", () => {
     const clusters = clusterIssues([
-      issueOf(1, { kinds: ["skill"], observation: observationOf({ toolFailures: 1 }) }),
-      issueOf(2, { kinds: ["skill"], observation: observationOf({ interrupts: 3 }) }),
-      issueOf(3, { kinds: ["ci"] }),
+      issueOf(1, {
+        labels: ["feedback/skill", "improvement/prompt1"],
+        observation: observationOf({ toolFailures: 1 }),
+      }),
+      issueOf(2, {
+        labels: ["feedback/skill", "improvement/prompt1"],
+        observation: observationOf({ interrupts: 3 }),
+      }),
+      issueOf(3, { labels: ["feedback/ci"] }),
     ]);
 
     expect(clusters[0]?.key).toBe("skill");
@@ -149,12 +154,15 @@ describe("clusterIssues", () => {
   });
 
   it("重みを差し替えられる", () => {
-    const clusters = clusterIssues([issueOf(1, { kinds: ["skill"] })], {
-      frequency: 10,
-      impact: 0,
-      humanIntervention: 0,
-      recurrence: 0,
-    });
+    const clusters = clusterIssues(
+      [issueOf(1, { labels: ["feedback/skill", "improvement/prompt1"] })],
+      {
+        frequency: 10,
+        impact: 0,
+        humanIntervention: 0,
+        recurrence: 0,
+      },
+    );
 
     expect(clusters[0]?.score).toBe(10);
   });
@@ -165,7 +173,9 @@ describe("clusterIssues", () => {
   });
 
   it("観測できていない値を 0 として数える", () => {
-    const clusters = clusterIssues([issueOf(1, { kinds: ["skill"] })]);
+    const clusters = clusterIssues([
+      issueOf(1, { labels: ["feedback/skill", "improvement/prompt1"] }),
+    ]);
 
     expect(clusters[0]?.impact).toBe(0);
     expect(clusters[0]?.humanIntervention).toBe(0);
@@ -175,8 +185,8 @@ describe("clusterIssues", () => {
     // 入力の順（tooling → skill）と鍵の順（skill → tooling）を食い違わせる。揃えると、
     // 安定ソートが入力の順をそのまま返すので、鍵で決めているかどうかが出力に現れない。
     const found = clusterIssues([
-      issueOf(1, { kinds: ["tooling"] }),
-      issueOf(2, { kinds: ["skill"] }),
+      issueOf(1, { labels: ["feedback/tooling", "improvement/tool1"] }),
+      issueOf(2, { labels: ["feedback/skill", "improvement/prompt1"] }),
     ]);
 
     expect(found.map((cluster) => cluster.key)).toEqual(["skill", "tooling"]);
@@ -301,27 +311,56 @@ describe("REEVALUATION_DAYS", () => {
 });
 
 describe("reevaluations", () => {
-  const kinds: readonly FindingKind[] = ["skill"];
-  const landed = issueOf(1, { kinds, resolvedAt: 1000 * DAY, completed: true });
+  const labels = ["feedback/skill", "improvement/prompt1"];
+  const landed = issueOf(1, { labels, resolvedAt: 1000 * DAY, completed: true });
   const period = resolvePeriod("2026-09-01", "2026-09-07", 0);
   const at = period.to - 14 * DAY;
-  const change = issueOf(10, { kinds, resolvedAt: at, completed: true });
+  const change = issueOf(10, { labels, resolvedAt: at, completed: true });
+
+  function measured(issues: readonly FeedbackIssue[], end: number) {
+    return reevaluations(issues, end).reevaluated;
+  }
 
   function finding(number: number, closedAt: number | null, createdAt?: number) {
     return issueOf(number, {
-      kinds,
+      labels,
       observation: observationOf({ closedAt }),
       ...(createdAt === undefined ? {} : { createdAt }),
     });
   }
 
   // ----- 正常系 -----
+  it("分類の増減をまたいで同じ改善だけを照合し、順位は分類で束ねる", () => {
+    const key = "improvement/cache-fix";
+    const original = { ...change, labels: ["feedback/tooling", key] };
+    const added = { ...finding(11, at + 1), labels: [key, "feedback/tooling", "feedback/ci"] };
+    const removed = { ...finding(12, at + 2), labels: ["feedback/ci", key] };
+    const other = { ...finding(13, at + 3), labels: ["feedback/tooling", "improvement/cache2"] };
+    const history = [original, added, removed, other];
+    const result = reevaluations(history, period.to);
+
+    expect(result.reevaluated).toHaveLength(1);
+    expect(result.reevaluated[0]).toMatchObject({ key, landedIssue: 10, recurred: [11, 12] });
+    expect(result.unmatched).toEqual([]);
+    expect(clusterIssues(history)[0]).toMatchObject({ key: "tooling", issues: [10, 13] });
+  });
+
+  it("キーのない過去の所見は人が同じキーを付けた後に照合できる", () => {
+    const old = { ...change, labels: ["feedback/skill"] };
+    const next = finding(11, at + 1);
+    expect(reevaluations([old, next], period.to)).toEqual({
+      reevaluated: [],
+      unmatched: [{ number: 10, reason: "改善キーなし", timing: "窓終了" }],
+    });
+    expect(measured([{ ...old, labels }, next], period.to)[0]?.recurred).toEqual([11]);
+  });
+
   it("着地後に閉じた同じ鍵の窓を、再発として並べる", () => {
-    const found = reevaluations([landed, finding(2, 1001 * DAY)], 1020 * DAY);
+    const found = measured([landed, finding(2, 1001 * DAY)], 1020 * DAY);
 
     expect(found).toEqual([
       {
-        key: "skill",
+        key: "improvement/prompt1",
         landedIssue: 1,
         landedAt: 1000 * DAY,
         recurred: [2],
@@ -333,20 +372,20 @@ describe("reevaluations", () => {
   });
 
   it("着地から14日を経過した秒に判定時期を迎える", () => {
-    expect(reevaluations([change], period.to - 1)[0]?.due).toBe(false);
-    expect(reevaluations([change], period.to)[0]?.due).toBe(true);
+    expect(measured([change], period.to - 1)[0]?.due).toBe(false);
+    expect(measured([change], period.to)[0]?.due).toBe(true);
   });
 
   it("終了同秒の完了を含め、翌秒の完了で上書きしない", () => {
-    const last = issueOf(11, { kinds, resolvedAt: period.to, completed: true });
-    const future = issueOf(12, { kinds, resolvedAt: period.to + 1, completed: true });
+    const last = issueOf(11, { labels, resolvedAt: period.to, completed: true });
+    const future = issueOf(12, { labels, resolvedAt: period.to + 1, completed: true });
 
-    expect(reevaluations([change, last, future], period.to)[0]?.landedIssue).toBe(11);
-    expect(reevaluations([future], period.to)).toEqual([]);
+    expect(measured([change, last, future], period.to)[0]?.landedIssue).toBe(11);
+    expect(measured([future], period.to)).toEqual([]);
   });
 
   it("着地後から期間末までの窓を、週初より前や投稿が翌週のものも含めて数える", () => {
-    const found = reevaluations(
+    const found = measured(
       [
         change,
         finding(11, at - 1, period.from),
@@ -366,11 +405,11 @@ describe("reevaluations", () => {
   it("着地自身を再発に数えない", () => {
     const self = { ...change, observation: observationOf({ closedAt: at + 1 }) };
 
-    expect(reevaluations([self], period.to)[0]?.recurred).toEqual([]);
+    expect(measured([self], period.to)[0]?.recurred).toEqual([]);
   });
 
   it("窓の終了時刻がない所見と投稿時刻もない所見を、確定した再発と区別する", () => {
-    const found = reevaluations(
+    const found = measured(
       [
         change,
         finding(11, null, at),
@@ -390,8 +429,8 @@ describe("reevaluations", () => {
   });
 
   it("最後に閉じられたものを着地とする", () => {
-    const found = reevaluations(
-      [landed, issueOf(3, { kinds, resolvedAt: 1002 * DAY, completed: true })],
+    const found = measured(
+      [landed, issueOf(3, { labels, resolvedAt: 1002 * DAY, completed: true })],
       1020 * DAY,
     );
 
@@ -399,43 +438,83 @@ describe("reevaluations", () => {
   });
 
   // ----- 異常系 -----
+  it.each([
+    [["improvement/prompt1"], "未分類"],
+    [["feedback/unknown", "improvement/prompt1"], "未分類"],
+    [["feedback/skill"], "改善キーなし"],
+    [["feedback/skill", "improvements/prompt1", "x/improvement/prompt1"], "改善キーなし"],
+    [["feedback/skill", "improvement/"], "改善キー不正"],
+    [["feedback/skill", "improvement/a--b"], "改善キー不正"],
+    [["feedback/skill", "improvement/ABC"], "改善キー不正"],
+    [["feedback/skill", "improvement/a/extra"], "改善キー不正"],
+    [[...labels, "improvement/other"], "改善キー複数"],
+    [[...labels, "improvement/"], "改善キー複数"],
+  ] as const)("照合できないラベル %j の所見を再発にも着地にも含めない", (invalid, reason) => {
+    const next = { ...finding(11, at + 1), labels: invalid };
+    const result = reevaluations([change, next], period.to);
+    expect(result.reevaluated[0]?.recurred).toEqual([]);
+    expect(result.unmatched).toEqual([{ number: 11, reason, timing: "窓終了" }]);
+    expect(measured([{ ...change, labels: invalid }], period.to)).toEqual([]);
+  });
+
+  it("照合不能でも期間末までの窓を残し、終了欠測と期間不明を区別する", () => {
+    const history = [
+      finding(8, null),
+      finding(7, null, period.to + 1),
+      finding(6, null, period.to),
+      finding(5, period.to + 1, period.to),
+      { ...finding(4, period.to, period.to + 1), completed: true, resolvedAt: period.to + 2 },
+    ].map((issue) => ({ ...issue, labels: ["feedback/ci"] }));
+    expect(reevaluations(history, period.to).unmatched).toEqual([
+      { number: 4, reason: "改善キーなし", timing: "窓終了" },
+      { number: 6, reason: "改善キーなし", timing: "窓終了時刻なし" },
+      { number: 8, reason: "改善キーなし", timing: "期間不明" },
+    ]);
+  });
+
   it("着地が無い鍵を挙げない", () => {
-    expect(reevaluations([issueOf(1, { kinds })], 1020 * DAY)).toEqual([]);
+    expect(measured([issueOf(1, { labels })], 1020 * DAY)).toEqual([]);
   });
 
   it("畳み込みで閉じたものを着地としない", () => {
     expect(
-      reevaluations([issueOf(1, { kinds, resolvedAt: 1000 * DAY, completed: false })], 1020 * DAY),
+      measured([issueOf(1, { labels, resolvedAt: 1000 * DAY, completed: false })], 1020 * DAY),
     ).toEqual([]);
   });
 
   it("分類の無い issue を、再発の判定に使わない", () => {
-    expect(
-      reevaluations([issueOf(1, { resolvedAt: 1000 * DAY, completed: true })], 1020 * DAY),
-    ).toEqual([]);
+    expect(measured([issueOf(1, { resolvedAt: 1000 * DAY, completed: true })], 1020 * DAY)).toEqual(
+      [],
+    );
   });
 
   it("着地より前に閉じた窓を再発に数えない", () => {
-    expect(reevaluations([landed, finding(2, 999 * DAY)], 1020 * DAY)[0]?.recurred).toEqual([]);
+    expect(measured([landed, finding(2, 999 * DAY)], 1020 * DAY)[0]?.recurred).toEqual([]);
   });
 
   it("再発の番号を昇順に並べる", () => {
-    const found = reevaluations(
-      [landed, finding(9, 1002 * DAY), finding(3, 1001 * DAY)],
-      1100 * DAY,
-    );
+    const found = measured([landed, finding(9, 1002 * DAY), finding(3, 1001 * DAY)], 1100 * DAY);
 
     expect(found[0]?.recurred).toEqual([3, 9]);
   });
 
   it("再発の数が並んだら鍵の順で決める", () => {
-    const other = issueOf(2, { kinds: ["tooling"], resolvedAt: 1000 * DAY, completed: true });
-    // `clusterIssues` と同じ理由で、入力の順（tooling → skill）を鍵の順と食い違わせる。
-    const found = reevaluations(
-      [other, landed, { ...finding(6, 1001 * DAY), kinds: ["tooling"] }, finding(5, 1001 * DAY)],
+    const other = issueOf(2, {
+      labels: ["feedback/tooling", "improvement/tool1"],
+      resolvedAt: 1000 * DAY,
+      completed: true,
+    });
+    // 入力順を保つだけの実装を検出するため、改善キーの降順で渡す。
+    const found = measured(
+      [
+        other,
+        landed,
+        { ...finding(6, 1001 * DAY), labels: ["feedback/tooling", "improvement/tool1"] },
+        finding(5, 1001 * DAY),
+      ],
       1100 * DAY,
     );
 
-    expect(found.map((item) => item.key)).toEqual(["skill", "tooling"]);
+    expect(found.map((item) => item.key)).toEqual(["improvement/prompt1", "improvement/tool1"]);
   });
 });
