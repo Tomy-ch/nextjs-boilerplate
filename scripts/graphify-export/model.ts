@@ -41,7 +41,10 @@ function serialize(value: object): string {
     value,
     (key, child: unknown) => {
       const sourcePath = (key === "source_file" || key === "file") && typeof child === "string";
-      if (sourcePath && /^(?:[A-Za-z]:|[\\/])|(?:^|[\\/])\.\.(?:[\\/]|$)/.test(child)) {
+      if (
+        sourcePath &&
+        (/^(?:[A-Za-z]:|[\\/])/.test(child) || /(?:^|[\\/])\.\.(?:[\\/]|$)/.test(child))
+      ) {
         throw new Error("グラフにリポジトリ相対でないソースパスがあります");
       }
       if (typeof child === "object" && child !== null && !Array.isArray(child)) {
