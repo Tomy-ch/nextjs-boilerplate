@@ -31,6 +31,7 @@ REPO_ROOT=$(CDPATH='' cd -- "${SCRIPT_DIR}/../.." && pwd)
 LOOP_DIR="${REPO_ROOT}/tmp/closed-loop"
 CURRENT_FILE="${LOOP_DIR}/current"
 session_id=""
+session_client=""
 transcript_path=""
 
 # ループが報告する段。ここへ足すことが、書けるようにすることである。
@@ -40,7 +41,6 @@ KNOWN_MARKS='openedAt planApprovedAt implStartedAt commitAt reviewStartedAt prOp
 # 自分で打った圧縮。`startup` と `resume` は既に開いているものを続ける。**`compact` をここへ足さない**
 # —— SessionStart は自動の圧縮と手動の圧縮を区別せずに報告し、境界なのは手動のほうだけである。
 # だから手動側は、`trigger` を持つ PreCompact で捕まえる。
-ROTATING_SOURCES='clear'
 
 # 現在の窓を指すポインタは、その窓に打刻するすべての処理で共有する。
 # ローテーションは複数のコマンドに跨る read-modify-write で、2 つのプロセスが同時に行うと窓が
@@ -127,7 +127,7 @@ open_window_locked() {
   close_window
   id=$(new_window_id)
   mkdir -p "${LOOP_DIR}/marks/${id}"
-  record_codex_source "${id}"
+  record_session_source "${id}"
   date +%s >>"${LOOP_DIR}/marks/${id}/openedAt"
   # ポインタは最後に、一時ファイル経由で差し替える。窓の中身が揃う前にポインタだけが
   # 新窓を指す瞬間を作らないため。同一ディレクトリ内の mv は原子的に置き換わる。
@@ -167,43 +167,25 @@ is_window_closed() {
   [ -f "${LOOP_DIR}/marks/$1/closedAt" ]
 }
 
-# 標準入力のペイロードから、最上位の文字列の値を 1 つ取り出す。無ければ空を出す。
-read_field() {
-  node -e '
-    const [key] = process.argv.slice(1);
-    let raw = "";
-    process.stdin.on("data", (chunk) => { raw += chunk; });
-    process.stdin.on("end", () => {
-      let payload;
-      try {
-        payload = JSON.parse(raw);
-      } catch {
-        return;
-      }
-      const value = payload?.[key];
-      if (typeof value === "string") process.stdout.write(value);
-    });
-  ' "$1"
-}
-
-select_codex_session() {
+select_session() {
   case "$1" in
     ''|*[!a-zA-Z0-9_-]*) return 1 ;;
     *) session_id=$1 ;;
   esac
-  CURRENT_FILE="${LOOP_DIR}/current.codex.${session_id}"
-  LOCK_DIR="${LOOP_DIR}/.rotate.codex.${session_id}.lock"
+  session_client=$2
+  CURRENT_FILE="${LOOP_DIR}/current.${session_client}.${session_id}"
+  LOCK_DIR="${LOOP_DIR}/.rotate.${session_client}.${session_id}.lock"
 }
 
-record_codex_source() {
+record_session_source() {
   [ -n "${session_id}" ] || return 0
-  source_file="${LOOP_DIR}/marks/$1/codex"
+  source_file="${LOOP_DIR}/marks/$1/${session_client}"
   [ -n "${transcript_path}" ] || [ ! -f "${source_file}" ] || return 0
   printf '%s\n%s\n' "${session_id}" "${transcript_path}" >"${source_file}.tmp.$$"
   mv "${source_file}.tmp.$$" "${source_file}"
 }
 
-read_codex_hook() {
+read_session_hook() {
   hook_name=$1
   # シェルへ渡すのは改行を含まない 3 項目だけ。
   node -e '
@@ -227,10 +209,11 @@ read_codex_hook() {
   ' "${hook_name}"
 }
 
-handle_codex_hook() {
+handle_session_hook() {
   hook_event=$1
+  hook_client=$2
   command -v node >/dev/null 2>&1 || return 0
-  fields=$(read_codex_hook "${hook_event}" 2>/dev/null) || return 0
+  fields=$(read_session_hook "${hook_event}" 2>/dev/null) || return 0
   {
     IFS= read -r hook_session || :
     IFS= read -r action || :
@@ -238,20 +221,28 @@ handle_codex_hook() {
   } <<EOF
 ${fields}
 EOF
-  select_codex_session "${hook_session}" || return 0
+  select_session "${hook_session}" "${hook_client}" || return 0
+  if [ "${session_client}:${hook_event}" = "claude:session-start" ] && [ -n "${CLAUDE_ENV_FILE:-}" ]; then
+    printf 'export NJBP_CLAUDE_SESSION_ID=%s\n' "${session_id}" >>"${CLAUDE_ENV_FILE}" || :
+  fi
   LOCK_ATTEMPTS=8
   mkdir -p "${LOOP_DIR}"
   acquire_lock || return 0
   current=$(current_window_unsafe) || current=""
   if [ -n "${current}" ] && ! is_window_closed "${current}"; then
-    record_codex_source "${current}"
+    record_session_source "${current}"
   fi
 
   case "${hook_event}:${action}" in
     session-end:*) close_window ;;
     session-start:clear|pre-compact:manual) open_window_locked >/dev/null ;;
-    session-start:*)
+    session-start:startup|session-start:resume)
       if [ -z "${current}" ] || is_window_closed "${current}"; then
+        open_window_locked >/dev/null
+      fi
+      ;;
+    session-start:*)
+      if [ -z "${current}" ] || { [ "${session_client}" = "codex" ] && is_window_closed "${current}"; }; then
         open_window_locked >/dev/null
       fi
       ;;
@@ -284,7 +275,11 @@ stamp_mark() {
   date +%s >>"${dir}/${name}"
 }
 
-select_codex_session "${CODEX_THREAD_ID:-${CODEX_SESSION_ID:-}}" || :
+if [ -n "${NJBP_CLAUDE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-}}" ]; then
+  select_session "${NJBP_CLAUDE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-}}" claude || :
+else
+  select_session "${CODEX_THREAD_ID:-${CODEX_SESSION_ID:-}}" codex || :
+fi
 
 case "${1:-}" in
   -h | --help)
@@ -310,60 +305,10 @@ case "${1:-}" in
     done
     ;;
   --hook)
-    if [ "${3:-}" = "codex" ]; then
-      handle_codex_hook "${2:-}"
-      exit 0
-    fi
-    session_id=""
-    CURRENT_FILE="${LOOP_DIR}/current"
-    LOCK_DIR="${LOOP_DIR}/.rotate.lock"
-    # 標準入力のペイロードを読むどの段が失敗しても、「現在の窓を続ける」へ縮退する（縮退の向きは
-    # [README](../README.md) の共通規約）。
-    field=""
-    case "${2:-}" in
-      session-start) field='source' ;;
-      pre-compact) field='trigger' ;;
-      session-end)
-        close_window
-        exit 0
-        ;;
-      *) exit 0 ;;
+    case "${3:-claude}" in
+      claude|codex) handle_session_hook "${2:-}" "${3:-claude}" ;;
+      *) : ;;
     esac
-
-    value=""
-    if command -v node >/dev/null 2>&1; then
-      payload=$(cat 2>/dev/null) || payload=""
-      [ -n "${payload}" ] && value=$(printf '%s' "${payload}" | read_field "${field}" 2>/dev/null || printf '')
-    fi
-
-    rotate=0
-    case "${2}" in
-      session-start)
-        case "${value}" in
-          startup|resume)
-            if active=$(current_window_unsafe) && ! is_window_closed "${active}"; then
-              exit 0
-            fi
-            open_window ensure >/dev/null
-            exit 0
-            ;;
-          *) ;;
-        esac
-        for ending in ${ROTATING_SOURCES}; do
-          [ "${value}" = "${ending}" ] && rotate=1
-        done
-        ;;
-      pre-compact)
-        [ "${value}" = "manual" ] && rotate=1
-        ;;
-      *)
-        # 知らないフックからは窓を回さない（上の --hook の縮退と同じ向き）。
-        ;;
-    esac
-
-    if [ "${rotate}" -eq 1 ] || { [ "${2}" = "session-start" ] && [ ! -f "${CURRENT_FILE}" ]; }; then
-      open_window >/dev/null
-    fi
     exit 0
     ;;
   '')

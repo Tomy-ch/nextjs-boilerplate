@@ -4,12 +4,15 @@
 
 import { MARK_ORDER, type WindowMarks } from "./phases.js";
 
+type TranscriptSource = {
+  readonly sessionId: string;
+  readonly transcriptPath: string;
+  readonly root: string;
+};
+
 export type ClosedLoopWindow = WindowMarks & {
-  readonly codex?: {
-    readonly sessionId: string;
-    readonly transcriptPath: string;
-    readonly root: string;
-  };
+  readonly codex?: TranscriptSource;
+  readonly claude?: TranscriptSource;
 };
 
 /** 打刻の読み手。実物の fs か、試験の作り物か。 */
@@ -89,13 +92,15 @@ export function collectWindows(
           }
         }
 
-        const source = reader.readMark(root, id, "codex");
+        const codex = reader.readMark(root, id, "codex");
+        const client = codex === null ? "claude" : "codex";
+        const source = codex ?? reader.readMark(root, id, client);
         if (source === null) return { id, marks };
 
         const newline = source.indexOf("\n");
         const sessionId = newline < 0 ? source : source.slice(0, newline);
         const transcriptPath = newline < 0 ? "" : source.slice(newline + 1).trimEnd();
-        return { id, marks, codex: { sessionId, transcriptPath, root } };
+        return { id, marks, [client]: { sessionId, transcriptPath, root } };
       }),
     )
     .sort((a, b) => a.id.localeCompare(b.id));

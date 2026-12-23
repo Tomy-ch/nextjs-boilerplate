@@ -31,6 +31,8 @@ export type Event = {
  * **読む鍵だけを宣言する**ことで、増えた鍵はここを素通りします。
  */
 type Line = {
+  readonly sessionId?: unknown;
+  readonly cwd?: unknown;
   readonly type?: unknown;
   readonly timestamp?: unknown;
   readonly message?: unknown;
@@ -179,6 +181,11 @@ function fromUserLine(record: Line, at: number): readonly Event[] {
   return found;
 }
 
+type TranscriptScope = {
+  readonly sessionId: string;
+  ownsDirectory(cwd: string): boolean;
+};
+
 /**
  * 記録の 1 行から出来事を取り出す。
  *
@@ -188,9 +195,10 @@ function fromUserLine(record: Line, at: number): readonly Event[] {
  * 落とした量は `countUnparsable` が別に数えるので、黙って消えるわけではありません。
  *
  * @param line - 記録の 1 行
+ * @param scope - 窓を読むときに照合するセッションと作業ツリー
  * @returns 取り出した出来事。解釈できなければ空
  */
-export function parseLine(line: string): readonly Event[] {
+export function parseLine(line: string, scope?: TranscriptScope): readonly Event[] {
   if (line.trim() === "") {
     return [];
   }
@@ -208,6 +216,14 @@ export function parseLine(line: string): readonly Event[] {
   }
 
   const record = entry as Line;
+  if (
+    scope !== undefined &&
+    (record.sessionId !== scope.sessionId ||
+      typeof record.cwd !== "string" ||
+      !scope.ownsDirectory(record.cwd))
+  ) {
+    return [];
+  }
   const at = toEpoch(record.timestamp);
   const found: Event[] = [];
 
@@ -327,10 +343,14 @@ function textOf(record: Line): string {
  * 記録の全行から出来事を取り出す。
  *
  * @param lines - 記録の行
- * @returns 全行の出来事を行の順に連ねたもの
+ * @param scope - 窓を読むときに照合するセッションと作業ツリー
+ * @returns 条件を満たす行の出来事を記録順に連ねたもの
  */
-export function parseTranscript(lines: readonly string[]): readonly Event[] {
-  return lines.flatMap(parseLine);
+export function parseTranscript(
+  lines: readonly string[],
+  scope?: TranscriptScope,
+): readonly Event[] {
+  return lines.flatMap((line) => parseLine(line, scope));
 }
 
 /**
