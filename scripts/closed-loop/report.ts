@@ -1,6 +1,7 @@
 // 集計の結果を人が読む形にする。判定は [phases.ts](phases.ts) が持ち、ここは並べ方だけを持つ。
 
 import { humanize } from "./format.js";
+import type { Observation } from "./observation.js";
 import {
   COUNTED_MARKS,
   countOf,
@@ -12,14 +13,14 @@ import {
 import type { TranscriptCounts } from "./transcript.js";
 
 /**
- * 記録が 1 行も読めなかったときに出す行。
+ * 閉じた窓の Claude Code の出来事を確認できなかったときに出す行。
  *
  * @remarks
  * 置き場が無いことと、読めなかったことは見分けが付きません。0 を「起動なし」として出すと、
  * **読めていない機械の上で全スキルが「一度も呼ばれていない」と報告されます**。
  */
 export const NO_TRANSCRIPT_MESSAGE =
-  "セッションの記録を 1 行も読めませんでした。置き場が無いか、この機械の記録ではありません";
+  "閉じた窓に帰属する Claude Code の出来事を確認できませんでした";
 
 /**
  * 1 つの窓の報告。所見が無い窓も「所見なし」と書く。
@@ -75,14 +76,30 @@ export function reportAll(windows: readonly WindowMarks[]): readonly string[] {
   return [...header, ...windows.flatMap((window) => [...reportWindow(window), ""])];
 }
 
-/** 記録の報告に添える、数えられなかった量と宣言の突合。 */
+/**
+ * 打刻と分けて、窓内で観測できた項目を表示する。
+ *
+ * @param observation - 送信と共通の窓の観測。
+ * @param client - 出所のクライアント名、または出所が確認できない旨。
+ * @returns 件数や欠測を示す一行。
+ */
+export function reportWindowObservation(observation: Observation, client: string): string {
+  const title = `[${observation.windowId}] 記録（${client}）`;
+  if (observation.closedAt === null) return `${title}: 作業窓が開いているため集計前`;
+  return (
+    `${title}: 人の発話 ${observation.humanPrompts ?? "未計測"}` +
+    ` / 道具の呼び出し ${observation.toolCalls ?? "未計測"}` +
+    ` / 道具の失敗 ${observation.toolFailures ?? "未計測"}` +
+    ` / 中断 ${observation.interrupts ?? "未計測"}`
+  );
+}
+
+/** 記録の報告に添える、観測できた範囲と宣言の突合。 */
 export type TranscriptContext = {
-  /** 読んだ行数 */
-  readonly files: number;
-  /** 読んだ置き場の数（作業ツリー 1 つにつき 1 つ） */
-  readonly places: number;
-  /** 解釈できなかった行数 */
-  readonly unparsable: number;
+  /** 閉じた窓に帰属した Claude Code の出来事数 */
+  readonly events: number;
+  /** Claude Code の出来事を確認できた閉じた窓の数 */
+  readonly windows: number;
   /** 宣言されているスキルの名前 */
   readonly declared: readonly string[];
   /** 宣言されているが記録に現れなかったスキル */
@@ -123,25 +140,22 @@ function invocationLines(
  * 機会を待つスキルは、機会が
  * 来なかった期間について何も語りません。
  *
- * **数えられなかった行は必ず出します。**記録の形はツールが決めており版が上がれば変わるので、
- * 黙って飛ばすと「読めた範囲だけの数」が全量として読まれます。
- *
  * @param counts - 記録から数えた量
- * @param context - 数えられなかった量と宣言の突合
+ * @param context - 観測できた範囲と宣言の突合
  * @returns 報告の行
  */
 export function reportTranscript(
   counts: TranscriptCounts,
   context: TranscriptContext,
 ): readonly string[] {
-  if (context.files === 0) {
+  if (context.events === 0) {
     return ["", `⚠ ${NO_TRANSCRIPT_MESSAGE}`];
   }
 
   const invocations = invocationLines(counts, context.declared, 12);
   const lines = [
     "",
-    `記録: ${context.files} 行 / 置き場 ${context.places} 件（解釈できなかった行 ${context.unparsable}）`,
+    `Claude Code の観測対象: 出来事 ${context.events} 件 / 閉じた窓 ${context.windows} 件`,
     `人の発話 ${counts.humanPrompts} / 道具の失敗 ${counts.toolErrors} / 中断 ${counts.interruptions}`,
     "",
     "スキルの起動:",
