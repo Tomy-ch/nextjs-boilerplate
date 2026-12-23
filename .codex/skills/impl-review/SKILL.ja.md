@@ -4,7 +4,7 @@
 
 # Impl Review
 
-1. reviewStartedAt を記録し、ベース・先端・実装者を特定する。
+1. `CLOSED_LOOP_CODEX=1 .agents/closed-loop/marks.sh reviewStartedAt` を実行し、ベース・先端・実装者を特定する。
 2. 異なる利用可能な Codex モデルに正しさ・セキュリティ・構造・凝集度・実行時差異を一観点ずつ割り当てる。
 3. モデルの保証が変われば型設計も加える。
 4. CI 結果を一度取得し共有する。

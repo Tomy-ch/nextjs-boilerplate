@@ -12,11 +12,12 @@
 #   ファイルを分ける    打刻は複数のプロセスから追記される。git の hook はセッションの途中で
 #                       発火し、2 つのセッションが 1 つの checkout を共有することもある。
 #                       1 つのファイルへ追記すると書き込みが交錯する。分ければ衝突しない。
-#                       守られるのは**打刻だけ**で、現在の窓を指すポインタは共有の 1 ファイルなので
-#                       下のロックが要る。
+#                       同じ窓に打刻する処理はポインタを共有するので、窓の切り替えにはロックが要る。
 #   1 行 1 epoch        解析せずに比較でき、どの言語からも読め、取り違える timezone が無い。
 #
 # 打刻は checkout の追跡外 `tmp/` に住む（[README](../README.md)）。
+# 帰属不明の診断は unattributed.log に 1 行 1 件、epoch・打刻名・固定の理由コードを空白で区切る。
+# セッション ID、パス、環境変数の値、フックの入力は診断に含めない。
 #
 # **名前の集合は閉じている。**知らない名前は、黙ってファイルを作らずに拒む。防いでいる失敗は
 # 「打ち間違いが、誰も読まない打刻になる」こと —— なぜその段にデータが無いのかと誰かが問うまで
@@ -72,7 +73,8 @@ release_lock() {
   LOCK_HELD=0
 }
 
-trap release_lock EXIT INT TERM
+trap release_lock EXIT
+trap 'exit 0' INT TERM
 
 usage() {
   cat <<'USAGE'
@@ -227,6 +229,58 @@ read_codex_hook() {
   ' "${hook_name}"
 }
 
+read_codex_window() {
+  current=""
+  [ -e "${CURRENT_FILE}" ] || return 0
+  current=$(current_window_unsafe) || return 1
+  case "${current}" in
+    *[!a-zA-Z0-9_-]*) return 1 ;;
+    w[0-9]*-*) ;;
+    *) return 1 ;;
+  esac
+  source_file="${LOOP_DIR}/marks/${current}/codex"
+  [ -f "${source_file}" ] && IFS= read -r owner <"${source_file}" && [ "${owner}" = "${session_id}" ]
+}
+
+unattributed() {
+  case "$1" in
+    --list|--window) exit 0 ;;
+  esac
+  if mkdir -p "${LOOP_DIR}" 2>/dev/null; then
+    printf '%s %s %s\n' "$(date +%s)" "$1" "$2" >>"${LOOP_DIR}/unattributed.log" || :
+  fi
+  exit 0
+}
+
+prepare_direct() {
+  current=""
+  if [ "${CLOSED_LOOP_CODEX:-}" != 1 ]; then
+    [ -z "${NJBP_CLAUDE_SESSION_ID:-}${CLAUDE_CODE_SESSION_ID:-}" ] || return 0
+    [ -n "${CODEX_THREAD_ID+x}${CODEX_SESSION_ID+x}${CODEX_TOOL_CALL_ID:-}" ] || return 0
+  fi
+  thread=${CODEX_THREAD_ID:-}
+  session=${CODEX_SESSION_ID:-}
+  [ -n "${thread}${session}" ] || unattributed "$1" missing-id
+  if [ -n "${thread}" ] && [ -n "${session}" ] && [ "${thread}" != "${session}" ]; then
+    unattributed "$1" conflicting-ids
+  fi
+  select_codex_session "${thread:-${session}}" || unattributed "$1" invalid-id
+  if [ "$1" = --list ]; then
+    read_codex_window || exit 0
+    return 0
+  fi
+  LOCK_ATTEMPTS=8
+  mkdir -p "${LOOP_DIR}" || exit 0
+  acquire_lock || unattributed "$1" lock-timeout
+  read_codex_window || unattributed "$1" invalid-pointer
+  if [ -n "${current}" ]; then
+    [ "$1" != --window ] && is_window_closed "${current}" || return 0
+    [ "$1" != closedAt ] || exit 0
+  fi
+  current=$(open_window_locked)
+  [ "$1" != openedAt ] || exit 0
+}
+
 handle_codex_hook() {
   hook_event=$1
   command -v node >/dev/null 2>&1 || return 0
@@ -242,7 +296,7 @@ EOF
   LOCK_ATTEMPTS=8
   mkdir -p "${LOOP_DIR}"
   acquire_lock || return 0
-  current=$(current_window_unsafe) || current=""
+  read_codex_window || return 0
   if [ -n "${current}" ] && ! is_window_closed "${current}"; then
     record_codex_source "${current}"
   fi
@@ -284,8 +338,6 @@ stamp_mark() {
   date +%s >>"${dir}/${name}"
 }
 
-select_codex_session "${CODEX_THREAD_ID:-${CODEX_SESSION_ID:-}}" || :
-
 case "${1:-}" in
   -h | --help)
     usage
@@ -294,11 +346,17 @@ case "${1:-}" in
     for known in ${KNOWN_MARKS}; do printf '%s\n' "${known}"; done
     ;;
   --window)
-    current_window
-    printf '\n'
+    prepare_direct "$1"
+    printf '%s\n' "${current:-$(current_window)}"
     ;;
   --list)
-    id=$(current_window_unsafe) || exit 0
+    prepare_direct "$1"
+    if [ -n "${session_id}" ]; then
+      [ -n "${current}" ] || exit 0
+      id=${current}
+    else
+      id=$(current_window_unsafe) || exit 0
+    fi
     dir="${LOOP_DIR}/marks/${id}"
     [ -d "${dir}" ] || exit 0
     for known in ${KNOWN_MARKS}; do
@@ -362,7 +420,12 @@ case "${1:-}" in
     ;;
   *)
     if is_known "$1"; then
-      stamp_mark "$1"
+      prepare_direct "$1"
+      if [ -n "${session_id}" ]; then
+        date +%s >>"${LOOP_DIR}/marks/${current}/$1"
+      else
+        stamp_mark "$1"
+      fi
     else
       printf '知らない打刻です: %s\n' "$1" >&2
       printf '書ける名前: %s\n' "${KNOWN_MARKS}" >&2
