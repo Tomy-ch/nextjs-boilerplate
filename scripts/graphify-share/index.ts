@@ -43,9 +43,12 @@ try {
             .split("\n")
             .filter(Boolean),
         (head) => {
-          const prefix = "refs/remotes/origin/";
-          const upstream = git(["for-each-ref", "--format=%(upstream)", `refs/heads/${head}`]);
-          return upstream.startsWith(prefix) ? upstream.slice(prefix.length) : "";
+          const ref = `refs/heads/${head}`;
+          const prefix = `${ref}\trefs/remotes/origin/`;
+          const upstream = git(["for-each-ref", "--format=%(refname)%09%(upstream)", ref])
+            .split("\n")
+            .find((line) => line.startsWith(prefix));
+          return upstream?.slice(prefix.length) ?? "";
         },
       ));
   if (!branch) throw new Error("対象ブランチを確認できません");
