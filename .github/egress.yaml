@@ -68,6 +68,14 @@ workflows:
   storybook-build: *fonts
   deploy-docs: *fonts
 
+  # 固定版 Graphify の Python 配布、aqua の署名検証、手動の文書解析に使う API。
+  graphify:
+    - pypi.org
+    - files.pythonhosted.org
+    - tuf-repo-cdn.sigstore.dev
+    - api.anthropic.com
+    - api.openai.com
+
   # 撮影と axe は digest 固定した Playwright のコンテナで動く。地域ごとの配信元が回る。
   a11y: &browser
     - fonts.googleapis.com

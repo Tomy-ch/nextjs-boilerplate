@@ -473,6 +473,44 @@ Suppressions are limited to `.gitleaks.toml` / `.gitleaksignore` / `.trivyignore
 | `make ai-<target>` | Runs any target silently and saves its output to `tmp/ai-logs/<target>.txt`. | The default form when an agent calls. It is under the gitignored `tmp/` because that is independent per worktree, with no collisions across windows. On success the output is 0 bytes, the exit code is passed through, and only on failure does it point to the log to read in one line. **The harness hands over only an excerpt on failure and not the file path**, so the hole where truncated lines cannot be recovered precisely when you most want to read the failure is closed at the source of the output. It is not used for **targets whose output is the answer** (`help` / `load-status` / `lighthouse-report`) or **resident targets** (`e2e-report` / `vrt-report`) — the former just becomes unreadable, and the latter never completes, so the caller keeps waiting. |
 | `make clean-ai-logs` | Deletes the saved logs (`tmp/ai-logs`). | Logs are kept even on success. As with generators, when "it did not fail, but I want to confirm what happened", being able to read without re-running is cheaper. |
 
+### Graphify
+
+Run these from the NJBP worktree you want to index. Graphify uses the version pinned in `mise.toml`
+and runs local AST extraction over the worktree, including tests, generated API types and clients,
+generated mocks, and generated TypeScript token declarations. The pinned parser does not emit nodes
+for the OpenAPI contract, token JSON, or generated token CSS in this repository.
+Builds, hooks, and CI run independently of these commands.
+
+| Target | Result |
+| --- | --- |
+| `make graphify-update` | Refreshes `graphify-out/graph.json` from the source in the current worktree |
+| `make graphify-export` | Writes `nodes.json`, `edges.json`, and `metadata.json` under `graphify-out/` |
+| `make graphify-check` | Compares the three generated files with the current graph |
+| `make graphify-fetch` | Downloads the latest published graph for the default branch into an artifact-specific directory under `graphify-out/shared/`; set `GRAPHIFY_BRANCH` to select a publishing branch |
+
+The output directory is ignored by Git. Check `source_attributes.built_at_commit` in the metadata against
+the current HEAD before using the graph.
+
+The Graphify workflow publishes the AST graph after pushes to `production`, `release/**`, or `hotfix/**`. It uses
+the previous successful artifact to retain the document layer. To refresh document semantics in a repository
+created from this template, set either `ANTHROPIC_API_KEY` (Claude) or `OPENAI_API_KEY` (Codex) as an
+Actions secret, then dispatch Graphify on a publishing branch with `semantic` enabled. The Codex option uses Graphify's OpenAI API backend. An existing `GRAPHIFY_ANTHROPIC_API_KEY` also works for
+Claude when `ANTHROPIC_API_KEY` is unset.
+
+Set the Actions variable `AI_PROVIDER` to `claude` or `codex` to select a provider explicitly.
+When the variable is unset, CI chooses Claude if its key is configured and Codex otherwise.
+An explicit selection requires its corresponding key. A provider failure ends the semantic
+run and keeps the last published artifact available. A structural refresh needs no model key.
+
+Enabling `semantic` sends eligible material from the checked-out branch to the selected
+provider. The same `.graphifyignore` exclusions, artifact format, and fetch command apply to both
+providers. GitHub stores `graph.json` and `metadata.json` for up to 90 days. GitHub CLI access is
+required to fetch them. After the previous artifact expires, a structural run can publish a new AST
+graph. Run a semantic refresh to add the document layer again.
+
+Point Graphify queries at the `graph.json` path printed by the fetch command. Shared metadata lists the AST source
+commit and, when available, `source_attributes.semantic_built_at_commit`.
+
 ### Observing Development Windows
 
 | Command | Description | Notes |

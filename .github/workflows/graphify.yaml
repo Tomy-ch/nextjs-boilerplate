@@ -1,0 +1,195 @@
+name: Graphify
+
+on:
+  push:
+    branches:
+      - production
+      - 'release/**'
+      - 'hotfix/**'
+  workflow_dispatch:
+    inputs:
+      semantic:
+        description: Extract semantic information from published repository documents
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: graphify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  graphify:
+    if: github.ref_type == 'branch' && (github.ref_name == 'production' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Harden the runner
+        uses: bullfrogsec/bullfrog@7dee337d4575320b6d8cbe9a56d48d2fb765963a # v0.11.1
+        with:
+          egress-policy: block
+          dns-policy: allowed-domains-only
+          enable-sudo: false
+          allowed-ips: |
+            127.0.0.100
+            172.17.0.1
+          allowed-domains: |
+            github.com
+            api.github.com
+            codeload.github.com
+            release-assets.githubusercontent.com
+            *.actions.githubusercontent.com
+            *.blob.core.windows.net
+            *.githubapp.com
+            mise-versions.jdx.dev
+            nodejs.org
+            registry.npmjs.org
+            pypi.org
+            files.pythonhosted.org
+            tuf-repo-cdn.sigstore.dev
+            api.anthropic.com
+            api.openai.com
+
+      - name: Select the AI provider
+        if: github.event_name == 'workflow_dispatch' && inputs.semantic
+        id: ai-provider
+        shell: bash
+        env:
+          AI_PROVIDER: ${{ vars.AI_PROVIDER }}
+          HAS_ANTHROPIC_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.GRAPHIFY_ANTHROPIC_API_KEY != '' }}
+          HAS_OPENAI_KEY: ${{ secrets.OPENAI_API_KEY != '' }}
+        run: |
+          provider="$AI_PROVIDER"
+          if [ -z "$provider" ]; then
+            if [ "$HAS_ANTHROPIC_KEY" = true ]; then
+              provider=claude
+            elif [ "$HAS_OPENAI_KEY" = true ]; then
+              provider=codex
+            else
+              echo "::error::Configure ANTHROPIC_API_KEY or OPENAI_API_KEY for semantic extraction."
+              exit 1
+            fi
+          fi
+
+          case "$provider" in
+            claude)
+              if [ "$HAS_ANTHROPIC_KEY" != true ]; then
+                echo "::error::AI_PROVIDER=claude requires ANTHROPIC_API_KEY."
+                exit 1
+              fi
+              ;;
+            codex)
+              if [ "$HAS_OPENAI_KEY" != true ]; then
+                echo "::error::AI_PROVIDER=codex requires OPENAI_API_KEY."
+                exit 1
+              fi
+              ;;
+            *)
+              echo "::error::AI_PROVIDER must be claude or codex."
+              exit 1
+              ;;
+          esac
+          echo "provider=$provider" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout the release snapshot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup mise and pinned tools
+        uses: ./.github/actions/setup-mise
+        with:
+          tools: core:node aqua:pnpm/pnpm aqua:astral-sh/uv
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install pinned Graphify
+        run: mise install pipx:graphifyy
+
+      - name: Install dependencies
+        uses: ./.github/actions/setup-deps
+
+      - name: Restore the last shared graph
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm exec tsx scripts/graphify-share --seed
+
+      - name: Refresh the structural graph
+        if: github.event_name != 'workflow_dispatch' || !inputs.semantic
+        run: make graphify-update
+
+      - name: Prepare the selected API backend
+        if: github.event_name == 'workflow_dispatch' && inputs.semantic
+        shell: bash
+        env:
+          AI_PROVIDER: ${{ steps.ai-provider.outputs.provider }}
+        run: |
+          version="$(mise current pipx:graphifyy)"
+          cutoff="$(date -u -d '7 days ago' '+%Y-%m-%dT%H:%M:%SZ')"
+          case "$AI_PROVIDER" in
+            claude) packages=("graphifyy[anthropic]==$version" "anthropic==2.21.0") ;;
+            codex) packages=("graphifyy[openai]==$version" "openai==3.69.1" "tiktoken==0.14.0") ;;
+            *) exit 1 ;;
+          esac
+          uv venv --python 3.12 "$RUNNER_TEMP/graphify-semantic"
+          uv pip install --python "$RUNNER_TEMP/graphify-semantic/bin/python" \
+            --only-binary :all: --exclude-newer "$cutoff" "${packages[@]}"
+
+      - name: Extract document semantics
+        if: github.event_name == 'workflow_dispatch' && inputs.semantic
+        shell: bash
+        env:
+          AI_PROVIDER: ${{ steps.ai-provider.outputs.provider }}
+          ANTHROPIC_API_KEY: ${{ steps.ai-provider.outputs.provider == 'claude' && (secrets.ANTHROPIC_API_KEY || secrets.GRAPHIFY_ANTHROPIC_API_KEY) || '' }}
+          OPENAI_API_KEY: ${{ steps.ai-provider.outputs.provider == 'codex' && secrets.OPENAI_API_KEY || '' }}
+        run: |
+          case "$AI_PROVIDER" in
+            claude) backend=claude ;;
+            codex) backend=openai ;;
+            *) exit 1 ;;
+          esac
+          log="$RUNNER_TEMP/graphify-semantic.log"
+          "$RUNNER_TEMP/graphify-semantic/bin/graphify" extract . --backend "$backend" \
+            --max-workers 4 --token-budget 12000 2>&1 | tee "$log"
+          if ! awk '
+            /^\[graphify extract\] semantic extraction (failed|is incomplete):/ { incomplete = 1 }
+            /^\[graphify extract\] chunk [0-9]+\/[0-9]+ done$/ {
+              split($4, chunk, "/")
+              expected = chunk[2] + 0
+              completed += 1
+            }
+            END { exit (incomplete || completed < expected) ? 1 : 0 }
+          ' "$log"; then
+            echo "::error::Semantic extraction was incomplete. The previous shared graph is still available."
+            exit 1
+          fi
+
+      - name: Verify and export the graph
+        env:
+          GRAPHIFY_REQUIRE_SEMANTIC: ${{ github.event_name == 'workflow_dispatch' && inputs.semantic }}
+        run: |
+          make graphify-export graphify-check
+          jq --exit-status --arg sha "$GITHUB_SHA" '.source_attributes.built_at_commit == $sha' graphify-out/metadata.json >/dev/null
+          semantic_sha=""
+          if [ "$GRAPHIFY_REQUIRE_SEMANTIC" = true ]; then
+            jq --exit-status '.source_attributes.extraction_mode == "ast-and-semantic"' graphify-out/metadata.json >/dev/null
+            semantic_sha="$GITHUB_SHA"
+          elif [ -f graphify-out/seed-metadata.json ]; then
+            semantic_sha="$(jq --raw-output '.source_attributes.semantic_built_at_commit // empty' graphify-out/seed-metadata.json)"
+          fi
+          jq --arg sha "$semantic_sha" '
+            .source_attributes += {semantic_built_at_commit: (if $sha == "" then null else $sha end)}
+          ' graphify-out/metadata.json > graphify-out/shared-metadata.json
+          mv graphify-out/shared-metadata.json graphify-out/metadata.json
+
+      - name: Publish the shared graph
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: graphify
+          path: |
+            graphify-out/graph.json
+            graphify-out/metadata.json
+          if-no-files-found: error
+          retention-days: 90

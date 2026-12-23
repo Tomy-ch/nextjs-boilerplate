@@ -55,8 +55,6 @@ make setup-repo
 
 ## 3. GitHub の画面で設定する（人手）
 
-`gh` では代行できないものだけ。
-
 1. **Actions を有効にする** — 作成直後は無効になっていることがある
 2. **Dependency graph を有効にする** — Settings → Security → Dependency graph。Dependabot が依存のツリーを
    読むのに要る（[0054](../adr/0054-security-operations.ja.md)）。有効化そのものに課金は無い
@@ -78,6 +76,25 @@ make setup-repo
    [ワークフロー README の手順](../../.github/workflows/README.ja.md#マージ前に-pr-へ-base-を取り込む)で代替処理を撤去する。
 
 GitHub Merge Queue が使えない場合は、最新の base を求める必須チェックの設定を維持し、必要な PR に `sync-before-merge` を使う。
+
+### Graphify のセマンティック抽出を設定する（任意）
+
+通常の CI チェックと Graphify の構造グラフ更新は、AI のキーなしで動きます。セマンティック抽出を
+使う場合は、テンプレートから作成したリポジトリに、使うプロバイダの API キーを登録します。
+
+1. **Settings → Secrets and variables → Actions → Secrets** を開きます。
+2. **New repository secret** を選びます。**Name** に Claude なら `ANTHROPIC_API_KEY`、
+   Codex なら `OPENAI_API_KEY` を入力します。**Secret** に対応する API キーを貼り付けて、
+   **Add secret** を選びます。キーはどちらか一つで足ります。
+3. プロバイダを固定する場合は、同じ画面の **Variables** タブで **New repository variable** を選びます。
+   **Name** に `AI_PROVIDER`、**Value** に `claude` または `codex` を入力して **Add variable** を
+   選びます。未設定で両方のキーがある場合は Claude が優先されます。
+4. **Actions → Graphify → Run workflow** を開き、`production`（または `release/**`、`hotfix/**` のブランチ）を
+   選んで `semantic` を有効にします。この実行では、選んだブランチの抽出対象をプロバイダに送信します。
+
+GitHub の [リポジトリシークレットの設定手順](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets#creating-secrets-for-a-repository)と
+[リポジトリ変数の設定手順](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#creating-configuration-variables-for-a-repository)を参照してください。
+共有グラフの形式と取得手順は [Make ターゲットガイドの Graphify](../../.makefiles/README.ja.md#graphify)にあります。
 
 ## 4. 自分のリポジトリの姿にする
 

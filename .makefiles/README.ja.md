@@ -482,6 +482,42 @@ tag を省いた `uses: docker://alpine`（＝`:latest`）は検査の網に入�
 | `make ai-<target>` | 任意のターゲットを静かに実行し、出力を `tmp/ai-logs/<target>.txt` へ退避します。 | エージェントが呼ぶときのデフォルトの形です。置き場が gitignore 済みの `tmp/` 配下なのは、worktree ごとに独立し、ウィンドウを跨いだ衝突が無いためです。成功時の出力は 0 バイト、終了コードは素通し、失敗時だけ読むべきログを 1 行で指します。**ハーネスは失敗時に抜粋しか渡さずファイルのパスを渡さない**ため、最も読みたい失敗のときに限って切り落とされた行が取り戻せないという穴を、出力元で塞ぎます。**出力そのものが答えのターゲット**（`help` / `load-status` / `lighthouse-report`）と**常駐するターゲット**（`e2e-report` / `vrt-report`）には使いません —— 前者は読めなくなるだけ、後者は完了しないので呼び出し側が待ち続けます。 |
 | `make clean-ai-logs` | 退避したログ（`tmp/ai-logs`）を削除します。 | ログは成功時も残します。生成系のように「落ちてはいないが何が起きたか確かめたい」ときに実行し直さず読めるほうが安いためです。 |
 
+### Graphify
+
+解析対象の NJBP worktree で実行します。Graphify は `mise.toml` の固定版を使い、AST をローカルで
+抽出します。テスト、生成済みの API 型・クライアント・モック、デザイントークンの生成 TypeScript 型を
+抽出対象に含めます。このリポジトリでは、固定版のパーサーは OpenAPI 契約・トークン JSON・生成 CSS
+のノードを出力しません。ビルド・フック・CI はこれらのコマンドと独立して動きます。
+
+| ターゲット | 結果 |
+| --- | --- |
+| `make graphify-update` | 現在の worktree のソースから `graphify-out/graph.json` を更新します |
+| `make graphify-export` | `graphify-out/` に `nodes.json`、`edges.json`、`metadata.json` を出力します |
+| `make graphify-check` | 生成した3ファイルを現在のグラフと照合します |
+| `make graphify-fetch` | デフォルトブランチの最新共有グラフを `graphify-out/shared/` 内の成果物ごとのディレクトリに取得します。別の公開対象ブランチは `GRAPHIFY_BRANCH` で指定します |
+
+出力ディレクトリは Git の追跡対象から外れています。グラフを参照する前にメタデータの
+`source_attributes.built_at_commit` を現在の HEAD と照合します。
+
+Graphify ワークフローは `production`、`release/**`、`hotfix/**` への push 後に AST グラフを共有し、前回成功した成果物から
+文書の意味情報を引き継ぎます。テンプレートから作成したリポジトリで意味情報も更新するには、Actions Secret に
+`ANTHROPIC_API_KEY`（Claude）か `OPENAI_API_KEY`（Codex）のいずれかを登録し、公開対象ブランチで
+`semantic` を有効にして Graphify を手動実行します。Codex を選んだ場合は Graphify の OpenAI API バックエンドを
+使います。既存の `GRAPHIFY_ANTHROPIC_API_KEY` は、`ANTHROPIC_API_KEY` が未設定のときに引き続き使えます。
+
+Actions 変数 `AI_PROVIDER` に `claude` または `codex` を設定すると、使用するプロバイダを指定できます。
+未設定なら Claude のキーがあれば Claude を選び、なければ Codex を選びます。明示指定には対応するキーが必要です。
+選択先でエラーが起きた場合、今回のセマンティック更新は失敗し、前回公開した成果物は引き続き取得できます。
+構造グラフの更新にモデルのキーは不要です。
+
+`semantic` を有効にすると、チェックアウトしたブランチ内の抽出対象を選択先に送信します。
+`.graphifyignore` の除外対象、成果物の形式、取得コマンドは共通です。
+GitHub は `graph.json` と `metadata.json` を最大90日保持します。取得には GitHub CLI へのアクセスが必要です。
+前回の成果物が期限切れの場合、構造グラフのみ再生成できます。文書の意味情報を復元するには、セマンティック更新を手動で起動します。
+
+共有版へのクエリでは、取得コマンドが表示する `graph.json` のパスを指定します。共有メタデータには AST の生成元コミットと、
+セマンティック抽出を実施済みなら `source_attributes.semantic_built_at_commit` が記録されます。
+
 ### 開発のウィンドウの観測関連
 
 | コマンド | 説明 | 補足 |
