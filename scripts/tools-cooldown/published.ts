@@ -1,6 +1,9 @@
 // pin が指す版の公開日時を、backend の配布経路から引く。ネットワークへの遣り取りは注入された
 // `fetchJson` が担い、ここは URL の組み立てと応答の読み方だけを持つ。
 
+import { z } from "zod";
+import { normalizeVersion } from "../semver/bump.js";
+
 /** 窓を当てる配布経路の種別。窓はこの単位で決まる（[README](./README.md#what-it-checks)）。 */
 export type Channel = "github-release" | "registry";
 
@@ -166,15 +169,128 @@ async function pypiAt(pin: PinRef, fetchJson: FetchJson): Promise<Date> {
   }
 
   const body = response.body as { urls?: { upload_time_iso_8601?: unknown }[] };
-  const times = (body.urls ?? []).map((file) =>
-    asDate(file.upload_time_iso_8601, `${name}@${pin.version} の upload_time_iso_8601`),
+
+  return firstUpload(name, pin.version, body.urls ?? []);
+}
+
+/**
+ * PyPI の配布物のうち最初の公開日時を返す。
+ *
+ * @param name - パッケージ名
+ * @param version - 対象の版
+ * @param files - その版の配布物
+ * @returns 最初のアップロード時刻
+ * @throws 配布物が無いか日時を読めないとき
+ */
+function firstUpload(
+  name: string,
+  version: string,
+  files: readonly { upload_time_iso_8601?: unknown }[],
+): Date {
+  const times = files.map((file) =>
+    asDate(file.upload_time_iso_8601, `${name}@${version} の upload_time_iso_8601`),
   );
 
   if (times.length === 0) {
-    throw new Error(`${name}@${pin.version} に配布物がありません`);
+    throw new Error(`${name}@${version} に配布物がありません`);
   }
 
   return new Date(Math.min(...times.map((time) => time.getTime())));
+}
+
+const githubPage = z.array(
+  z.object({
+    tag_name: z.string(),
+    draft: z.boolean(),
+    prerelease: z.boolean(),
+    published_at: z.string().nullable(),
+  }),
+);
+const npmPackage = z.object({
+  versions: z.record(z.string(), z.object({})),
+  time: z.record(z.string(), z.string()),
+});
+const pythonPackage = z.object({
+  releases: z.record(
+    z.string(),
+    z.array(
+      z.object({
+        yanked: z.boolean(),
+        upload_time_iso_8601: z.string(),
+      }),
+    ),
+  ),
+});
+
+/**
+ * 上流の版一覧を検証して受け取る。
+ *
+ * @typeParam T - 検証済みの応答の型
+ * @param url - 一覧の取得先
+ * @param schema - 取得先ごとの応答形式
+ * @param fetchJson - JSON を取得する関数
+ * @returns 検証済みの一覧
+ * @throws 取得または検証に失敗したとき
+ */
+async function readList<T>(url: string, schema: z.ZodType<T>, fetchJson: FetchJson): Promise<T> {
+  const { status, body } = await fetchJson(url);
+  if (status !== 200) throw new Error(`版一覧の取得に失敗しました（HTTP ${status}）`);
+  const result = schema.safeParse(body);
+  if (!result.success) throw new Error("版一覧の形式を読めません");
+  return result.data;
+}
+
+/**
+ * 配布中の安定版とその公開日時を取得する。
+ *
+ * @param key - backend 付きのキー
+ * @param channel - このキーを {@link routeOf} で解決した配布経路
+ * @param fetchJson - JSON を取得する関数
+ * @returns 先頭の v を除いた版から公開日時への対応
+ * @throws 一覧の一部でも取得できないか、安定版の公開日時を読めないとき
+ */
+export async function releaseDates(
+  key: string,
+  channel: Channel,
+  fetchJson: FetchJson,
+): Promise<ReadonlyMap<string, Date>> {
+  const name = nameOf(key);
+  const dates = new Map<string, Date>();
+  if (channel === "github-release") {
+    for (let page = 1; ; page++) {
+      const releases = await readList(
+        `${GITHUB_API}${name}/releases?per_page=100&page=${page}`,
+        githubPage,
+        fetchJson,
+      );
+      for (const release of releases) {
+        const version = normalizeVersion(release.tag_name);
+        if (release.draft || release.prerelease || version === null) continue;
+        if (release.tag_name.startsWith("v") || !dates.has(version)) {
+          dates.set(
+            version,
+            asDate(release.published_at, `${name} の release ${release.tag_name} の published_at`),
+          );
+        }
+      }
+      if (releases.length < 100) break;
+    }
+  } else if (key.startsWith("npm:")) {
+    const { versions, time } = await readList(`${NPM_REGISTRY}${name}`, npmPackage, fetchJson);
+    for (const version of Object.keys(versions)) {
+      if (normalizeVersion(version) === version) {
+        dates.set(version, asDate(time[version], `${name}@${version} の time`));
+      }
+    }
+  } else {
+    const { releases } = await readList(`${PYPI}${name}/json`, pythonPackage, fetchJson);
+    for (const [version, files] of Object.entries(releases)) {
+      if (normalizeVersion(version) === version && files.some((file) => !file.yanked)) {
+        dates.set(version, firstUpload(name, version, files));
+      }
+    }
+  }
+  return dates;
 }
 
 /**

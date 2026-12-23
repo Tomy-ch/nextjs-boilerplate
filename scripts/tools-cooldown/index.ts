@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 
-// mise.toml の pin が供給網の冷却期間を満たすかを検査する入口。何を見て何で落ちるかは
+// mise.toml の pin の検査と更新候補の報告。判定は rules.ts と outdated.ts、使い方は
 // [README](./README.md) が持つ。
 //
 //   pnpm exec tsx scripts/tools-cooldown check --release-days N --registry-days N
 //       TOOLS_COOLDOWN_BASE の時点から動いた pin だけを見る（PR のゲート）
 //   pnpm exec tsx scripts/tools-cooldown audit --release-days N --registry-days N
 //       全 pin を見る（週次の棚卸し）
+//   pnpm exec tsx scripts/tools-cooldown outdated --release-days N --registry-days N
+//       上流の更新候補を Markdown で報告する
 //
 // base は引数ではなく環境 TOOLS_COOLDOWN_BASE から受ける。ブランチ名はシェルのメタ文字を含みうる
 // ので、呼ぶ側の make が recipe 行へ展開しない（.makefiles/README.md）。
@@ -14,16 +16,18 @@
 // 終了コード: 検査が成立しなければ 2、成立した検査に違反があれば 1。
 // 窓の対象外の pin も棚卸しに載せ、不要な免除が付いていれば違反として数える。
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { parseOptions } from "../lib/cli-options.js";
 import { errorMessage } from "../lib/error-message.js";
+import { formatOutputLines } from "../lib/github-output.js";
 import { MISE_FILE, type MisePin, pinId, readPins } from "../lib/mise-pins.js";
+import { inspectPin, outdatedReport } from "./outdated.js";
 import { type FetchJson, publishedAt, type Route, routeOf } from "./published.js";
 import { addedPins, type Judgement, judgePin, type Lookup, parseWindows } from "./rules.js";
 
-const USAGE = "usage: tools-cooldown <check|audit> --release-days N --registry-days N";
+const USAGE = "usage: tools-cooldown <check|audit|outdated> --release-days N --registry-days N";
 
 /** 検査が成立していない状態。違反（1）と分けるのは、0 件を「違反なし」へ寄せないため。 */
 const BROKEN = 2;
@@ -133,26 +137,32 @@ async function lookup({ pin, route }: Subject): Promise<Lookup | null> {
 /**
  * 同時数を絞って全件を引く。
  *
- * @param subjects - 判定する pin と、その backend の扱い
+ * @typeParam T - 調査対象の型
+ * @typeParam R - 1 件の結果の型
+ * @param subjects - 調査対象
+ * @param resolve - 1 件の取得処理
  * @returns 取得の結果（subjects と同じ順）
  */
-async function lookupAll(subjects: readonly Subject[]): Promise<(Lookup | null)[]> {
-  const results: (Lookup | null)[] = [];
+async function lookupAll<T, R>(
+  subjects: readonly T[],
+  resolve: (subject: T) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = [];
 
   for (let start = 0; start < subjects.length; start += FETCH_CONCURRENCY) {
     const batch = subjects.slice(start, start + FETCH_CONCURRENCY);
 
-    results.push(...(await Promise.all(batch.map(lookup))));
+    results.push(...(await Promise.all(batch.map(resolve))));
   }
 
   return results;
 }
 
-/** pin を選んで公開日時を引き、窓と免除を判定して報告する。 */
+/** pin の冷却期間を検査するか、上流の更新候補を報告する。 */
 async function main(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
 
-  if (command !== "check" && command !== "audit") {
+  if (command !== "check" && command !== "audit" && command !== "outdated") {
     abort(USAGE, 1);
   }
 
@@ -174,6 +184,22 @@ async function main(): Promise<void> {
       `${MISE_FILE} を読めません（リポジトリルートで実行してください）: ${errorMessage(error)}`,
       BROKEN,
     );
+  }
+
+  if (command === "outdated") {
+    const now = new Date();
+    const rows = await lookupAll(current, async (pin) => ({
+      pin,
+      result: await inspectPin(pin, windows, now, fetchJson),
+    }));
+    const report = outdatedReport(rows, windows, now);
+    console.log(report.body);
+    const output = process.env["GITHUB_OUTPUT"];
+    if (output) {
+      appendFileSync(output, formatOutputLines([`state=${report.state}`]));
+    }
+    if (report.unresolved > 0) process.exitCode = BROKEN;
+    return;
   }
 
   let targets: readonly MisePin[] = current;
@@ -206,7 +232,7 @@ async function main(): Promise<void> {
   );
 
   const subjects = targets.map((pin): Subject => ({ pin, route: routeOf(pin.key) }));
-  const lookups = await lookupAll(subjects);
+  const lookups = await lookupAll(subjects, lookup);
   const now = new Date();
 
   const judgements = subjects.map(({ pin, route }, index) =>
