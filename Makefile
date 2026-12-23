@@ -20,6 +20,7 @@ include .makefiles/github/operation/baseline-store.mk
 
 # ツール関連
 include .makefiles/tools/setup.mk
+include .makefiles/tools/dev-tools.mk
 include .makefiles/tools/commitlint.mk
 include .makefiles/tools/actions-pin.mk
 include .makefiles/tools/images-pin.mk

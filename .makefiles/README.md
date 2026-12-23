@@ -288,6 +288,10 @@ The decision is held by [`scripts/release/tag.ts`](../scripts/release/tag.ts). C
 
 ## `.makefiles/tools` Targets
 
+| Command | Description | Notes |
+| --- | --- | --- |
+| `make dev-tools-network-clean` | Removes the unused development Compose network owned by the current worktree. | The Make recipes use a separate Compose project per physical worktree. Cleanup checks the project and the ownership label before scheduling removal. Networks with attached containers or without ownership proof are retained. The next Compose run recreates the network. |
+
 ### Tool Version Management
 
 | Command | Description | Notes |
@@ -434,7 +438,7 @@ Actions SHA pins). The defenses that work for images are two: the quarantine and
 | `make lighthouse-report` | From the LHR the last run left, pulls out elements that moved, how much was pushed down, and heavy scripts. | Output goes to `tmp/lighthouse/` (untracked). **The output itself is the answer, so it is not wrapped in `make ai-<target>`.** |
 | `make vrt-review BRANCH=<branch> VRT_ONLY=<id>,<id> [RUN=<run-id>] [VRT_REVIEW_PORT=<port>]` | Lays out the stories CI failed in a Storybook started in a throwaway working tree. | The arguments are written out by the PR comment as one line to copy. **It does not move the local working tree** — it checks out `origin/<branch>` detached into `tmp/review/vrt/<branch>`. Passing `RUN` also downloads `vrt-diff` and serves it on the next port (needs `gh`). What you see here is "why it changed", not pixel equality (it renders with the host's fonts). The entry is separate from the capture side because this one does neither comparison nor retake and needs neither the container nor the store. `VRT_ONLY` / `E2E_ONLY` accept the same sets under the same names as the capture side. |
 | `make e2e-review BRANCH=<branch> E2E_ONLY=<name>,<name> [RUN=<run-id>] [E2E_REVIEW_PORT=<port>]` | Lays out the screens CI failed in an app started in a throwaway working tree. | What it starts is **the production build** (because screen baseline images are captured with it). Screens that need a role go through the development session surface with a destination attached. Listening is narrowed to loopback — because with `APP_ENV=ci` the session issuing endpoint is open. |
-| `make review-clean` | Cleans up the working trees the two above created, including their git registrations. | Working trees are not removed by Ctrl-C and pile up in `tmp/review/` holding `node_modules` and build outputs. Deleting the directory directly leaves registrations that lost their contents, and the next `git worktree add` is refused there, so clean up through this entry. |
+| `make review-clean` | Cleans up the working trees the two above created, including their git registrations. | Working trees are not removed by Ctrl-C and pile up in `tmp/review/` holding `node_modules` and build outputs. Deleting the directory directly leaves registrations that lost their contents, and the next `git worktree add` is refused there, so clean up through this entry. It attempts Compose network cleanup for each selected worktree before removing it. |
 
 ## `.makefiles/security` Targets
 

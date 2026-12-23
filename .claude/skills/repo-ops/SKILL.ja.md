@@ -6,9 +6,9 @@
 **ワークフローではなくルックアップ表**: 症状を見つけて対処を打つ。破壊的またはルートファイルに触れるステップは
 `AGENTS.md` に従い先にユーザーへ伝える。
 
-> **スコープ注記。** この runbook は意図的に薄く、実在する落とし穴だけを載せる。本リポジトリは Docker
-> ツールランナーも DB も持たないプレゼンテーションレイヤーなので([0006](../../../docs/adr/0006-no-docker.ja.md))、その種の項目は
-> ここに属さない。新たに踏んだら項目を足すこと。
+> **スコープ注記。** このリポジトリで実際に起きた問題だけを扱う。Docker は開発用ツールに使う。
+> アプリを Docker で動かす手順や DB の運用は対象外とする（[0006](../../../docs/adr/0006-no-docker.ja.md)）。
+> 新しい落とし穴に遭遇したら項目を追加する。
 
 ## Contract
 
@@ -312,6 +312,10 @@ make actions-mise-pin-lint
 使いたい worktree は使えない。`make review-clean` も同じで、見直し用のターゲットは自分のサーバーを Ctrl-C で
 止め、片付けはその worktree を消すが、手で起動したサーバーはそれらが止めるものではない。
 
+worktree を外す前に、削除対象の worktree で `make ai-dev-tools-network-clean` を実行する。
+所有者が一致し、未使用の Compose ネットワークを片付ける。`make review-clean` は外す前に
+対象の worktree ごとに同じ確認を行う。
+
 ポートを掴んでいるプロセスを見つけ、どこから・いつ起動したかを読む。
 
 ```bash
@@ -351,4 +355,4 @@ grep -rnE 'window\.(print|alert|confirm|prompt)\(' src
 - ✅ ルートファイル編集(§5 `biome.json`、§4 `package.json`)は事前にユーザー確認 ── デフォルトの
   AI 変更スコープ外。§2 の `git restore pnpm-workspace.yaml` は例外 ── 頼んでいない機械的な変更を
   作るのではなく捨てる操作だから。
-- ❌ Docker / DB の項目をここに足さない(スコープ注記)。
+- ❌ アプリを Docker で動かす手順や DB の運用は対象外とする（スコープ注記）。

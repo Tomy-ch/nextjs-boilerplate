@@ -21,6 +21,6 @@ DAST_REPORT_DIR := tmp/dast
 dast:
 	@command -v docker >/dev/null 2>&1 || { echo "❌ docker が PATH にありません。"; exit 1; }
 	@mkdir -p $(DAST_REPORT_DIR)
-	@docker compose -f docker-compose.dev-tools.yml run --rm -T zap \
+	@$(DEV_TOOLS_COMPOSE) run --rm -T zap \
 		zap-baseline.py -t "$(DAST_TARGET)" -c $(DAST_RULES) \
 		-J $(DAST_REPORT_DIR)/zap.json -r $(DAST_REPORT_DIR)/zap.html

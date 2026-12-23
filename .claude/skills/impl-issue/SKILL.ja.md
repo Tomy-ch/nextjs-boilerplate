@@ -568,7 +568,8 @@ gh issue close <n>
 **世界の状態について何かを主張する直前に、もう一度 fetch する。**リリースラインは実行の途中でも
 動きうるので、セッションの頭のスナップショットから書いた申し送りは、既に真でなくなったことを主張する。
 
-**片付けるのは worktree であって、ブランチではない。** `git worktree remove` はローカルブランチを
+**片付けるのは worktree であって、ブランチではない。** 削除を承認された worktree の中で
+先に `make ai-dev-tools-network-clean` を実行する。`git worktree remove` はローカルブランチを
 残し、それが正しい終わりの状態である。リモート側は merge 時に GitHub が消す。`git branch -d` を
 打たない。
 

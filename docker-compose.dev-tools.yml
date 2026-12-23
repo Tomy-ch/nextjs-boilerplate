@@ -51,3 +51,8 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     entrypoint: []
+
+networks:
+  default:
+    labels:
+      io.github.tomy-ch.dev-tools.worktree: "${DEV_TOOLS_WORKTREE_ID:-}"

@@ -342,6 +342,10 @@ Scale the recommended depth to what changed (if a full source review is 10):
 
 Judge the dominant nature of the diff (changed file paths / commit prefixes) to pick the default recommendation, but the user's choice always wins.
 
+## Step 11. Clean up the development network
+
+After a successful PR creation or update, make `make ai-dev-tools-network-clean` the final local action in the PR's worktree. Skip this step for a link-only operation. If the target reports a failure, report it alongside the published PR URL. The next Compose run recreates the network when needed, including during CI follow-up fixes.
+
 ## Constraints
 
 - ❌ Push to protected branches (`production` / `develop` / `staging` / `release/*` / `hotfix/*`)

@@ -15,3 +15,4 @@ description: "Implement a GitHub issue through the selected commit, PR or merge 
 8. Reconcile the implementation against the plan, run $settle-comments and offer $impl-review and $test-review separately.
 9. Use $commit and $submit-pr only up to the chosen milestone. Pass $submit-pr the originating issue URL, its acceptance conditions and the evidence showing which conditions are complete. Show the exact destination and content before any issue comment or baseline publication and obtain approval for that external write.
 10. At merge scope verify the PR base, required checks and authority immediately before merging. If the PR fulfills the issue, use the verification in $submit-pr to confirm its Development link before merging. Record mergedAt after the merge.
+11. If close-out includes authorized worktree removal, run `make ai-dev-tools-network-clean` from that worktree before removing it. Keep the local branch.
