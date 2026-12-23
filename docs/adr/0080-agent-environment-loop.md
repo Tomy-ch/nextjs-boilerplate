@@ -73,9 +73,9 @@ the issue tracker the table above refers to. Holding the destination in a separa
 and the debate over boundaries would move to that setting's value. Nothing is sent to hosts other than GitHub — a destination being
 in `.git` does not mean it is GitHub.
 
-Only windows that are **closed and have crossed at least one stage boundary** are sent. A window still open is incomplete, and a half window
-is worse than a late one. A window that was merely opened and closed is a window in which nothing happened, not a finding, and `/clear` alone
-creates a window, so letting those through would **open an empty issue for every launch**.
+A closed, unsent window qualifies for delivery when it has a stage mark or a verified tool failure or interruption that belongs
+to that window. The second condition captures a stumble before the first stage mark. An open window is still in progress,
+and a window with only opening and closing marks needs evidence from its own session before it can qualify.
 
 ## Decision 5: Reading records is limited to this repository's share
 
