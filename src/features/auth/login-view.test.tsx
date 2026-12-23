@@ -136,7 +136,7 @@ describe("LoginView", () => {
     const { container } = render(
       <LoginView
         notice={null}
-        returnUrl={toSafeReturnUrl("/checkout")}
+        returnUrl={toSafeReturnUrl("/account/settings")}
         owned={{ stage: "idle", formKey: "fixture-key" }}
       />,
     );
@@ -146,7 +146,7 @@ describe("LoginView", () => {
     expect(form).toHaveAttribute("method", "post");
     expect(form).toHaveAttribute("action", "/api/auth/login");
     expect(form?.querySelector('[name="intent"]')).toHaveValue("start");
-    expect(form?.querySelector('[name="returnUrl"]')).toHaveValue("/checkout");
+    expect(form?.querySelector('[name="returnUrl"]')).toHaveValue("/account/settings");
     expect(screen.getByLabelText("ログイン ID")).toBeVisible();
     expect(screen.getByLabelText("パスワード")).toHaveAttribute("type", "password");
     expect(screen.getByRole("button", { name: "連携先でログインする" })).toBeVisible();
@@ -204,8 +204,8 @@ describe("LoginView", () => {
   });
 
   it.each([
-    { stage: "pending", href: "/onboarding", returnUrl: toSafeReturnUrl("/checkout") },
-    { stage: "active", href: "/checkout", returnUrl: toSafeReturnUrl("/checkout") },
+    { stage: "pending", href: "/onboarding", returnUrl: toSafeReturnUrl("/account/settings") },
+    { stage: "active", href: "/account/settings", returnUrl: toSafeReturnUrl("/account/settings") },
     { stage: "active", href: "/mypage", returnUrl: undefined },
   ] as const)(
     "$stage で続ける操作を $href に送り、ログアウトには現行のフォーム鍵を使う",

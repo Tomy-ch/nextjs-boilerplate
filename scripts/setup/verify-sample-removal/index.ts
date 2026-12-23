@@ -9,6 +9,7 @@ import { ROOT_DIR } from "../lib/runtime.js";
 import {
   buildDanglingCommand,
   collectFailures,
+  DELETION_STATUS_ARGS,
   parseSnapshot,
   selfDestructTargets,
 } from "./verify.js";
@@ -47,10 +48,12 @@ function main(): void {
 
   const snapshot = parseSnapshot(fs.readFileSync(SNAPSHOT_PATH, "utf8"));
   const failures = collectFailures({
-    registeredPaths: snapshot.registeredPaths,
-    restoredPaths: snapshot.restoredPaths,
+    ...snapshot,
     pathExists: (relativePath) => fs.existsSync(path.join(ROOT_DIR, relativePath)),
-    gitStatusPorcelain: readCommand("git", ["status", "--porcelain"]),
+    gitStatusPorcelain: execFileSync("git", DELETION_STATUS_ARGS, {
+      cwd: ROOT_DIR,
+      encoding: "utf8",
+    }),
     makeHelpOutput: readCommand("make", ["help"]),
     danglingHits: readCommand("bash", ["-c", buildDanglingCommand(snapshot.danglingPattern)]),
   });

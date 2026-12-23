@@ -1,10 +1,4 @@
 // Markdown の検査を通す順の宣言。実行そのものは入口([index.ts](index.ts))が持つ。
-//
-// **チェーンを `package.json` から出してあるのは、JSON がコメントを持てないためである。**
-// 剥がしで消える段（`premise-lint`）をここへ置くと、行を差し替えマーカーで囲える。`package.json`
-// を剥がしが書き換える形は採らない —— pnpm は `package.json` の変更をロックファイルとの食い違いと
-// 見なして `ERR_PNPM_VERIFY_DEPS_BEFORE_RUN` で止まるため、剥がした直後のツリーで全コマンドが
-// 落ちる。
 
 /** 検査 1 段。 */
 export type LintStep = {

@@ -31,11 +31,12 @@ describe("parseSnapshot", () => {
   it("登録パスと語彙を取り出す", () => {
     expect(
       parseSnapshot(
-        '{"registeredPaths":["src/features/products"],"restoredPaths":["src/app/page.tsx"],"danglingPattern":"商品"}',
+        '{"registeredPaths":["src/features/products"],"preexistingDeletedPaths":["docs/upstream.md"],"restoredPaths":["src/app/page.tsx"],"danglingPattern":"商品"}',
       ),
     ).toEqual({
       registeredPaths: ["src/features/products"],
       restoredPaths: ["src/app/page.tsx"],
+      preexistingDeletedPaths: ["docs/upstream.md"],
       danglingPattern: "商品",
     });
   });
@@ -43,25 +44,41 @@ describe("parseSnapshot", () => {
   // ----- 異常系 -----
   it("登録パスが空なら落とす", () => {
     expect(() =>
-      parseSnapshot('{"registeredPaths":[],"restoredPaths":[],"danglingPattern":"商品"}'),
+      parseSnapshot(
+        '{"registeredPaths":[],"preexistingDeletedPaths":[],"restoredPaths":[],"danglingPattern":"商品"}',
+      ),
     ).toThrow("registeredPaths が空です");
   });
 
   it("登録パスが配列でなければ落とす", () => {
     expect(() =>
-      parseSnapshot('{"registeredPaths":"src","restoredPaths":[],"danglingPattern":"商品"}'),
+      parseSnapshot(
+        '{"registeredPaths":"src","preexistingDeletedPaths":[],"restoredPaths":[],"danglingPattern":"商品"}',
+      ),
     ).toThrow("registeredPaths が空です");
+  });
+
+  it.each(["null", "[1]"])("既存削除がパスの配列でなければ断る (%s)", (value) => {
+    expect(() =>
+      parseSnapshot(
+        `{"registeredPaths":["src"],"restoredPaths":[],"preexistingDeletedPaths":${value},"danglingPattern":"商品"}`,
+      ),
+    ).toThrow("preexistingDeletedPaths がパスの配列として読めません");
   });
 
   it("語彙が空なら落とす", () => {
     expect(() =>
-      parseSnapshot('{"registeredPaths":["src"],"restoredPaths":[],"danglingPattern":""}'),
+      parseSnapshot(
+        '{"registeredPaths":["src"],"preexistingDeletedPaths":[],"restoredPaths":[],"danglingPattern":""}',
+      ),
     ).toThrow("danglingPattern が空です");
   });
 
   it("語彙が文字列でなければ落とす", () => {
     expect(() =>
-      parseSnapshot('{"registeredPaths":["src"],"restoredPaths":[],"danglingPattern":1}'),
+      parseSnapshot(
+        '{"registeredPaths":["src"],"preexistingDeletedPaths":[],"restoredPaths":[],"danglingPattern":1}',
+      ),
     ).toThrow("danglingPattern が空です");
   });
 
@@ -72,8 +89,9 @@ describe("parseSnapshot", () => {
   it("restoredPaths は空でも通す", () => {
     // 置き直しが 0 件でも破棄そのものは成立するので、registeredPaths と扱いが非対称である。
     expect(
-      parseSnapshot('{"registeredPaths":["src"],"restoredPaths":[],"danglingPattern":"商品"}')
-        .restoredPaths,
+      parseSnapshot(
+        '{"registeredPaths":["src"],"preexistingDeletedPaths":[],"restoredPaths":[],"danglingPattern":"商品"}',
+      ).restoredPaths,
     ).toEqual([]);
   });
 
@@ -87,8 +105,8 @@ describe("parseSnapshot", () => {
 describe("parseDeletedPaths", () => {
   // ----- 正常系 -----
   it("削除エントリの相対パスを取り出す", () => {
-    expect(parseDeletedPaths(" D src/a.ts\nD  src/b.ts\n M src/c.ts")).toEqual([
-      "src/a.ts",
+    expect(parseDeletedPaths(" D src/日本 語.ts\0D  src/b.ts\0 M src/c.ts\0")).toEqual([
+      "src/日本 語.ts",
       "src/b.ts",
     ]);
   });
@@ -185,7 +203,8 @@ describe("collectFailures", () => {
         registeredPaths: ["src/a"],
         restoredPaths: [],
         pathExists: NOTHING_EXISTS,
-        gitStatusPorcelain: " D src/a/b.ts",
+        gitStatusPorcelain: " D docs/upstream.md\0 D src/a/b.ts\0",
+        preexistingDeletedPaths: ["docs/upstream.md"],
         makeHelpOutput: "setup-repo",
         danglingHits: "",
       }),
@@ -199,7 +218,8 @@ describe("collectFailures", () => {
       restoredPaths: ["src/app/page.tsx"],
       // 登録パスは在り（未削除）、置き直す先は無い（未配置）。1 つの述語で両方を突く。
       pathExists: (relativePath) => relativePath !== "src/app/page.tsx",
-      gitStatusPorcelain: " D src/other.ts",
+      gitStatusPorcelain: "D  docs/upstream.md\0 D docs/upstream.md.backup\0",
+      preexistingDeletedPaths: ["docs/upstream.md"],
       makeHelpOutput: "setup-remove-sample",
       danglingHits: "src/x.ts:1:商品",
     });
@@ -208,7 +228,7 @@ describe("collectFailures", () => {
     expect(failures).toEqual([
       "未削除の登録パス: src/a",
       "置き直されていないパス: src/app/page.tsx",
-      "登録外の削除を検出: src/other.ts",
+      "登録外の削除を検出: docs/upstream.md.backup",
       "make ターゲット setup-remove-sample が残っています",
       "残留サンプル参照:\nsrc/x.ts:1:商品",
     ]);

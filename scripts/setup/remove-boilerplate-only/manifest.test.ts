@@ -75,17 +75,21 @@ describe("SELF_DESTRUCT_PATHS", () => {
     expect(SELF_DESTRUCT_PATHS).toContain("scripts/setup/remove-boilerplate-only");
   });
 
-  it("剥がしを起動する CI をすべて含む", () => {
+  it("剥がし後の CI に剥がしの起動が残らない", () => {
     const workflows = listFilesRecursive(path.join(ROOT_DIR, ".github/workflows"))
       .map((filePath) => toRelativePath(filePath).split(path.sep).join("/"))
       .filter((relativePath) => relativePath.endsWith(".yaml"));
-    const runners = workflows.filter((relativePath) =>
-      readUtf8File(path.join(ROOT_DIR, relativePath))?.includes(
-        "scripts/setup/remove-boilerplate-only",
-      ),
+    const remaining = workflows.filter(
+      (relativePath) => !SELF_DESTRUCT_PATHS.includes(relativePath),
     );
-
-    expect(runners.filter((runner) => !SELF_DESTRUCT_PATHS.includes(runner))).toEqual([]);
+    const dangling = remaining.filter((relativePath) => {
+      const source = fs.readFileSync(path.join(ROOT_DIR, relativePath), "utf8");
+      const { content } = stripMarkers(source, BOILERPLATE_ONLY_MARKER);
+      return /scripts\/setup\/remove-boilerplate-only|make setup-remove-boilerplate-only/.test(
+        content,
+      );
+    });
+    expect(dangling).toEqual([]);
   });
 
   // 見るのはリテラルの言及だけで、TypeScript の import グラフは辿らない。捕まえたいのは

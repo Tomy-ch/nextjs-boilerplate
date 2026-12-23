@@ -141,7 +141,13 @@ workflows keep using it through `upload-sarif`, and references are judged by act
 does not remain. Mentions it could not catch are listed at the end, so sweep those yourself. There is no switch to toggle enabled / disabled
 — keeping means keeping, and a scanner left configured but disabled becomes something no one reads and no one maintains.
 
+<!-- sample:replace-begin -->
 ## 6. Purge the Bundled Sample
+<!-- sample:replace-with -->
+<!-- = ## 6. Configure Routes and Connection Targets -->
+<!-- sample:replace-end -->
+
+<!-- sample:begin -->
 
 ```bash
 make setup-remove-sample   # preview with DRY_RUN=1
@@ -159,8 +165,9 @@ fails both in the commit-time hook (commits touching `openapi/**`) and in CI, so
 the purge cannot be committed and pushed on its own first ([`openapi/README.md`](../../openapi/README.md)).
 
 ### What to Rewrite Yourself After the Purge
+<!-- sample:end -->
 
-After the purge, `ROUTE_POLICIES` in [`src/model/authz.ts`](../../src/model/authz.ts) is left with two entries: `/account`
+`ROUTE_POLICIES` in [`src/model/authz.ts`](../../src/model/authz.ts) is left with two entries: `/account`
 (requiring authentication only) and `/admin` (requiring a role as well). These are placeholders that show **where to declare which
 paths are protected, and how**; those screens are not bundled. Rewrite them to your own protected targets.
 What is enumerated is the protected side, not the public side (the reason is in the doc comment on `ROUTE_POLICIES`).
@@ -171,13 +178,12 @@ rejects a principal lacking a role, and no input could be built that exercises t
 Matching is by prefix, so `/` cannot be used. It would match every path, `/login` itself would become protected,
 and redirects would loop.
 
-After the purge, the connection targets in `env/.env.local` and `env/.env.ci` all become **places that do not exist**
+Set the connection targets in `env/.env.local` and `env/.env.ci` to your own destinations
 (`APP_API_BASE_URL` / `MEDIA_ORIGIN` / `AUTH_ISSUER` / `AUTH_CLIENT_ID`). For what the values mean and which are
 required, see [`env/README.md`](../../env/README.md). `MEDIA_ORIGIN` is required even while not a single image is placed:
 this value alone decides `next/image`'s allowed host and the CSP's `img-src`.
 
-**Separately from the purge, review the supplied defaults themselves.** What is listed here is only what the purge directly breaks;
-the index of the whole, including contracts, design and operational settings, is in the [root README](../../README.md#defaults-to-review-when-adopting).
+**Review the other supplied defaults**, including contracts, design and operational settings, in the [root README](../../README.md#defaults-to-review-when-adopting).
 
 ## 7. Put In Your Own Contract
 

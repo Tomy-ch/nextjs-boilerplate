@@ -146,7 +146,13 @@ actions-pin-check` と `make egress-check` はどちらも「どの workflow か
 残らない。拾い切れていない言及は最後に一覧で出すので、そこは自分で掃く。有効/無効を切り替えるスイッチ
 は無い —— 残すとは残すことであり、設定されたまま無効なスキャナーは、誰も読まず誰も保守しないものになる。
 
+<!-- sample:replace-begin -->
 ## 6. 同梱サンプルを破棄する
+<!-- sample:replace-with -->
+<!-- = ## 6. ルートと接続先を設定する -->
+<!-- sample:replace-end -->
+
+<!-- sample:begin -->
 
 ```bash
 make setup-remove-sample   # DRY_RUN=1 でプレビュー
@@ -164,8 +170,9 @@ make setup-remove-sample   # DRY_RUN=1 でプレビュー
 破棄だけを先に commit・push することはできない（[`openapi/README.md`](../../openapi/README.ja.md)）。
 
 ### 破棄後に自分で書き換えるもの
+<!-- sample:end -->
 
-[`src/model/authz.ts`](../../src/model/authz.ts) の `ROUTE_POLICIES` は、破棄すると `/account`
+[`src/model/authz.ts`](../../src/model/authz.ts) の `ROUTE_POLICIES` は `/account`
 （認証だけを求める）と `/admin`（役割まで求める）の 2 件が残る。これは**保護するパスをどこに
 何と宣言するか**を示すための置き場であり、その画面は同梱していない。自分の保護対象へ書き換える
 こと。列挙するのは保護する側で、公開側ではない（理由は `ROUTE_POLICIES` の doc コメントが持つ）。
@@ -176,13 +183,12 @@ make setup-remove-sample   # DRY_RUN=1 でプレビュー
 判定は前方一致なので、`/` は置けない。すべてのパスに一致し、`/login` 自身も保護対象になって
 リダイレクトが循環する。
 
-`env/.env.local` と `env/.env.ci` の接続先は、破棄すると**どれも実在しない置き場所**になる
+`env/.env.local` と `env/.env.ci` の接続先を自分の環境に合わせて設定する
 （`APP_API_BASE_URL` / `MEDIA_ORIGIN` / `AUTH_ISSUER` / `AUTH_CLIENT_ID`）。値の意味と、どこまでが
 必須かは [`env/README.md`](../../env/README.ja.md)。`MEDIA_ORIGIN` は画像を 1 枚も置かない間も必須で、
 `next/image` の許可 host と CSP の `img-src` をこの値だけが決める。
 
-**破棄とは別に、供給されているデフォルトそのものを見直す。** ここが挙げるのは破棄が直接壊すものだけで、
-契約・意匠・運用設定を含む全体のインデックスは [ルート README](../../README.ja.md#導入時に見直すデフォルト) にある。
+契約・意匠・運用設定など、**他の初期値も見直す**。一覧は [ルート README](../../README.ja.md#導入時に見直すデフォルト) にある。
 
 ## 7. 自分の契約を入れる
 

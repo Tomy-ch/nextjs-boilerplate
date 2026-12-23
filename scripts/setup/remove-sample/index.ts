@@ -14,6 +14,7 @@ import {
 } from "../lib/file-utils.js";
 import { stripMarkers } from "../lib/markers.js";
 import { exitWithUsage, parseCommonFlags, ROOT_DIR } from "../lib/runtime.js";
+import { DELETION_STATUS_ARGS, parseDeletedPaths } from "../verify-sample-removal/verify.js";
 import {
   buildSteps,
   canHoldMarker,
@@ -127,14 +128,19 @@ function assertDeclarations(): void {
   }
 }
 
-/** 検証ツールが読む記録を書き出す。 */
-function writeSnapshot(): void {
+/**
+ * 検証ツールが読む記録を書き出す。
+ *
+ * @param preexistingDeletedPaths - サンプル破棄の開始前に削除済みだった追跡パス
+ */
+function writeSnapshot(preexistingDeletedPaths: readonly string[]): void {
   fs.mkdirSync(toAbsolutePath("tmp"), { recursive: true });
   fs.writeFileSync(
     toAbsolutePath(SNAPSHOT_PATH),
     `${JSON.stringify(
       {
         registeredPaths: SAMPLE_PATHS,
+        preexistingDeletedPaths,
         restoredPaths: SAMPLE_RESTORATIONS.map(({ to }) => to),
         danglingPattern: DANGLING_PATTERN,
       },
@@ -213,6 +219,11 @@ function report(
 function run(dryRun: boolean): void {
   assertDeclarations();
 
+  if (!dryRun) {
+    const status = execFileSync("git", DELETION_STATUS_ARGS, { cwd: ROOT_DIR, encoding: "utf8" });
+    writeSnapshot(parseDeletedPaths(status));
+  }
+
   const scanned = listFilesRecursive(ROOT_DIR, { excludedDirectories: EXCLUDED_DIRECTORIES })
     .map((filePath) => toRelativePath(filePath).split(path.sep).join("/"))
     .filter(
@@ -246,10 +257,6 @@ function run(dryRun: boolean): void {
     if (removed !== null) {
       deleted.push(removed);
     }
-  }
-
-  if (!dryRun) {
-    writeSnapshot();
   }
 
   // 報告は引き直しより先に出す。引き直しが落ちても破棄そのものは終わっており、道具も既に
