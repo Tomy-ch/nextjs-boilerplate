@@ -8,9 +8,32 @@ set -eu
 SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 REPO_ROOT=$(CDPATH='' cd -- "${SCRIPT_DIR}/../.." && pwd)
 ENTRY="scripts/closed-loop/send"
+LAUNCH_FAILURE="${REPO_ROOT}/tmp/closed-loop/send-launch-failure"
 
 run() {
   (cd "${REPO_ROOT}" && pnpm exec tsx "${ENTRY}" "$@")
+}
+
+record_launch_failure() {
+  (
+    umask 077
+    mkdir -p "${LAUNCH_FAILURE%/*}" &&
+      printf '%s %s\n' "$(date +%s)" "$1" >"${LAUNCH_FAILURE}.$$" &&
+      mv -f "${LAUNCH_FAILURE}.$$" "${LAUNCH_FAILURE}"
+  ) || :
+}
+
+run_background() {
+  if ! command -v pnpm >/dev/null 2>&1 || ! command -v gh >/dev/null 2>&1; then
+    record_launch_failure dependency
+    return
+  fi
+  result=0
+  run --background || result=$?
+  case "${result}" in
+    0 | 10) ;;
+    *) record_launch_failure launch ;;
+  esac
 }
 
 usage() {
@@ -19,8 +42,11 @@ usage() {
   send.sh            閉じたまま未送出の窓を送る（前景。結果を出す）
   send.sh --hook     同じことを、切り離して静かに行う（SessionStart）
   send.sh --dry-run  何を送るかだけ出す。何も送らない
+  send.sh --status   未送出候補、要確認数、直近の失敗をローカルで確認する
 
-pnpm と認証済みの gh が要る。無いことは失敗ではない —— 窓は未送出のまま残り、次回が拾う。
+送出には pnpm と認証済みの gh が要る。使えない場合は窓を未送出のまま残す。
+要確認の窓は次回も GitHub と照合する。過去の投稿が成立しておらず、送信中の処理も無いことを
+人が確認できた場合に限り、共有索引の .attempts ディレクトリにある該当窓の印を解除する。
 USAGE
 }
 
@@ -29,15 +55,25 @@ case "${1:-}" in
     usage
     ;;
   --hook)
-    # 切り離す: SessionStart はネットワークを待ってはならない。失敗が見えないのは意図どおりで、
-    # 索引に載らなかった窓を次の開始が拾う。
-    command -v pnpm >/dev/null 2>&1 || exit 0
-    command -v gh >/dev/null 2>&1 || exit 0
-    (run >/dev/null 2>&1 &) || :
+    (run_background </dev/null >/dev/null 2>&1 &) || :
     exit 0
     ;;
   --dry-run)
     run --dry-run
+    ;;
+  --status)
+    if command -v pnpm >/dev/null 2>&1; then
+      run --status
+    else
+      printf '%s\n' '未送出: 不明（pnpm がありません）'
+      if IFS=' ' read -r epoch stage 2>/dev/null <"${LAUNCH_FAILURE}"; then
+        case "${epoch}" in '' | *[!0-9]*) exit 0 ;; esac
+        case "${stage}" in
+          dependency | launch) printf '直近の起動失敗: %s / epoch %s\n' "${stage}" "${epoch}" ;;
+          *) : ;;
+        esac
+      fi
+    fi
     ;;
   '')
     run
