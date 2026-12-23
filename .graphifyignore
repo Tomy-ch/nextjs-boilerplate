@@ -2,3 +2,20 @@
 
 # 日本語ミラー。正本（SKILL.md 等）の複製であり、両方を入れると同じ内容が二重にグラフへ乗る。
 *.ja.md
+
+# 文書のセマンティック抽出でメディア・添付資料を送信しない。
+*.[pP][dD][fF]
+*.[pP][nN][gG]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[gG][iI][fF]
+*.[wW][eE][bB][pP]
+*.[sS][vV][gG]
+*.[mM][pP][34]
+*.[mM][oO][vV]
+*.[wW][eE][bB][mM]
+*.[mM][kK][vV]
+*.[aA][vV][iI]
+*.[mM]4[aAvV]
+*.[wW][aA][vV]
+*.[oO][gG][gG]

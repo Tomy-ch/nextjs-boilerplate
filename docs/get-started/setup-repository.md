@@ -51,8 +51,6 @@ To deliver from a branch other than `production`, change `PAGES_DELIVERY_BRANCH`
 
 ## 3. Configure in the GitHub UI (Manual)
 
-Only what `gh` cannot do on your behalf.
-
 1. **Enable Actions** — it may be disabled right after creation
 2. **Enable the Dependency graph** — Settings → Security → Dependency graph. Dependabot needs it to read the dependency
    tree ([0054](../adr/0054-security-operations.md)). Enabling it costs nothing
@@ -74,6 +72,27 @@ result, including earlier PRs in the queue, so it can validate the latest base w
    [as described in the workflows README](../../.github/workflows/README.md#keep-a-pr-up-to-date-before-merging).
 
 For repositories without GitHub Merge Queue, keep the strict required checks and use `sync-before-merge` where it helps.
+
+### Configure Graphify semantic extraction (optional)
+
+The regular CI checks and Graphify's structural refresh run without an AI key. To enable semantic
+extraction, register an API key for either supported provider in the repository created from this
+template.
+
+1. Open **Settings → Secrets and variables → Actions → Secrets**.
+2. Select **New repository secret**. In **Name**, enter `ANTHROPIC_API_KEY` for Claude or
+   `OPENAI_API_KEY` for Codex. Paste that provider's API key into **Secret** and select
+   **Add secret**. One key is enough.
+3. To pin the provider, open **Variables** on the same page and select **New repository variable**.
+   Set **Name** to `AI_PROVIDER` and **Value** to `claude` or `codex`, then select **Add variable**.
+   Without this variable, Claude takes priority when both keys are available.
+4. Open **Actions → Graphify → Run workflow**, select `production` (or a `release/**` or `hotfix/**` branch),
+   and enable `semantic`.
+   The run sends eligible material from that branch to the selected provider.
+
+See [GitHub's instructions for repository secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets#creating-secrets-for-a-repository)
+and [repository variables](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables#creating-configuration-variables-for-a-repository).
+For the shared graph and how to fetch it, see [Graphify in the Make target guide](../../.makefiles/README.md#graphify).
 
 ## 4. Make It Your Own Repository
 
