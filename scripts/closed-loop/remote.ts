@@ -38,7 +38,16 @@ export function toRepoSlug(url: string): string | null {
     .split("/")
     .filter((segment) => segment !== "");
 
-  if (segments.length !== 2) {
+  const [owner, repo] = segments;
+  if (
+    segments.length !== 2 ||
+    owner === undefined ||
+    repo === undefined ||
+    !/^[a-zA-Z0-9-]+$/.test(owner) ||
+    !/^[a-zA-Z0-9_.-]+$/.test(repo) ||
+    repo === "." ||
+    repo === ".."
+  ) {
     return null;
   }
 
@@ -84,22 +93,21 @@ function pathOf(url: string): string | null {
 }
 
 /**
- * `gh issue create` が返した URL から issue 番号を読む。
+ * GitHub の Issue URL から番号を取り出す。
  *
- * @remarks
- * 読めなければ**例外で止めます**。投稿は成っているので、番号を落として先へ進むと
- * 「立ったが索引に無い」窓が残り、次の週次が同じ窓をもう一度立てます。止まれば人が見て、
- * 二度立っても題で気づけます。
- *
- * @param url - `gh` が標準出力へ返した issue の URL
+ * @param url - GitHub が返した Issue の URL
+ * @param slug - 照合する送出先。省略時は GitHub の Issue URL であることを確認する
  * @returns issue 番号
- * @throws 末尾が数として読めないとき
+ * @throws URL が不正か指定した送出先と一致しないとき
  */
-export function issueNumberFrom(url: string): number {
-  const number = Number.parseInt(url.slice(url.lastIndexOf("/") + 1), 10);
-
-  if (!Number.isFinite(number)) {
-    throw new TypeError(`URL から issue の番号を読めない: ${url}`);
+export function issueNumberFrom(url: string, slug?: string): number {
+  const match = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/issues\/([1-9]\d*)$/i.exec(url);
+  const number = Number(match?.[2]);
+  if (
+    !Number.isSafeInteger(number) ||
+    (slug !== undefined && match?.[1]?.toLowerCase() !== slug.toLowerCase())
+  ) {
+    throw new TypeError("URL から issue の番号を読めない");
   }
 
   return number;

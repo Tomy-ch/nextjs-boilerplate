@@ -105,6 +105,10 @@ facts and checked findings. Excerpts are not copied into public places. **This i
 that created the records, and what leaves is counted facts. So **this mechanism is passed on to copies too** —
 what changes is who reads the findings, not the boundaries themselves.
 
+Automatic delivery at session start is disabled until the operator enables it in the clone's local Git
+configuration. Its worktrees share that setting. Local reports, delivery previews and weekly reads are
+available independently of it. Explicit manual delivery is a separate operation.
+
 ## Rejected Alternatives
 
 | Option | Reason not adopted |

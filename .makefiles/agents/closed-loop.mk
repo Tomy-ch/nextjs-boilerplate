@@ -10,6 +10,7 @@ export ARGS
 .PHONY: closed-loop-report ## 打刻された開発の窓の段の区間と所見を報告する
 .PHONY: closed-loop-send ## 閉じた窓の所見を issue トラッカーへ送出する
 .PHONY: closed-loop-send-dry ## 送出する内容だけを出す（何も送らない）
+.PHONY: closed-loop-send-status ## 自動送出の設定と未送出候補を表示する
 .PHONY: closed-loop-weekly ## 期間ぶんの所見を束ね、着地した改善を測り直す
 .PHONY: closed-loop-weekly-consolidate ## 同じことをした上で、関心へ畳む（issue を作って大元を閉じる）
 
@@ -22,6 +23,9 @@ closed-loop-send:
 
 closed-loop-send-dry:
 	@pnpm exec tsx scripts/closed-loop/send --dry-run
+
+closed-loop-send-status:
+	@sh .agents/closed-loop/send.sh --status
 
 # 改善を測り直さないなら、束ねる意味そのものが無い。
 closed-loop-weekly:

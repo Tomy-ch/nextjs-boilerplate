@@ -162,7 +162,12 @@ describe("BOILERPLATE_ONLY_MARKER", () => {
     const source = fs.readFileSync(path.join(ROOT_DIR, "Makefile"), "utf8");
     const stripped = path.join(dir, "Makefile");
     fs.writeFileSync(stripped, stripMarkers(source, BOILERPLATE_ONLY_MARKER).content);
-    const targets = ["closed-loop-report", "closed-loop-send-dry", "closed-loop-weekly"];
+    const targets = [
+      "closed-loop-report",
+      "closed-loop-send-dry",
+      "closed-loop-send-status",
+      "closed-loop-weekly",
+    ];
     const output = execFileSync(
       "make",
       ["--no-print-directory", "-n", "-f", stripped, ...targets],
@@ -179,6 +184,7 @@ describe("BOILERPLATE_ONLY_MARKER", () => {
     ).toEqual([
       "pnpm exec tsx scripts/closed-loop",
       "pnpm exec tsx scripts/closed-loop/send --dry-run",
+      "sh .agents/closed-loop/send.sh --status",
       "pnpm exec tsx scripts/closed-loop/weekly $ARGS",
     ]);
   });
