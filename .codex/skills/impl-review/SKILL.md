@@ -5,7 +5,7 @@ description: "Review an implementation diff for correctness and architectural or
 
 # Impl Review
 
-1. Mark reviewStartedAt; resolve base, head and implementer.
+1. Run `CLOSED_LOOP_CODEX=1 .agents/closed-loop/marks.sh reviewStartedAt` and resolve base, head and implementer.
 2. Select a different available Codex reviewer model and pass one read-only lens for correctness, security, architecture, cohesion or runtime gaps; add type design for changed model guarantees.
 3. Give reviewers a single known CI verdict.
 4. Deduplicate claims and independently challenge each against callers and counterexamples.
