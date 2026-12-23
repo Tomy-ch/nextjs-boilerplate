@@ -8,5 +8,5 @@
 2. 保護ブランチと未完了の Git 操作では停止する。
 3. ステージ済み限定と dry-run を尊重する。
 4. 意図別に分割案と .lefthook.yaml のフックを示し、承認後に明示パスだけをステージする。
-5. commitlint の接頭辞と日本語の件名を使い、分割手順に従い git commit --no-verify で記録する。
+5. commitlint の接頭辞と日本語の件名を使い、分割手順に従い `CLOSED_LOOP_CODEX=1 git commit --no-verify` で記録する。`commitAt` は post-commit だけが打刻する。
 6. 各コミットと残差を確認し、push は $submit-pr に渡す。

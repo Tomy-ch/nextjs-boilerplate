@@ -33,7 +33,7 @@ A model is needed for only two things — **saying "what was hard" about a singl
 
 The second is **one step weaker as evidence**. Its input is already model output (the reading section), so errors can be amplified. So folding is bound by three constraints.
 
-- **Ranking and re-measurement do not depend on folding.** The grouping key is the classification label, and no classification by meaning is done. Even if folding fails, the weekly run holds
+- **Ranking and re-measurement do not depend on folding.** Ranking groups findings by classification labels. A category can cover several improvements, and a finding can gain or lose a category. Re-measurement therefore matches classified findings by a stable improvement key assigned by a person. The weekly report identifies findings it cannot match. The [operating procedure](../../.agents/README.md#closed-loop) explains how to assign the key
 - **What is folded into always carries the list of grounds.** Since it is one level more abstract than the source, being unable to trace which observation it came from makes it **a claim that cannot be verified**
 - **Folding runs only when explicitly requested.** If the side effect of opening issues and closing the sources were in the default, no one would notice when an unintended fold happened
 
