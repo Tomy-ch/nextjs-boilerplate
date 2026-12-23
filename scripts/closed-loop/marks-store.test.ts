@@ -126,10 +126,11 @@ describe("collectWindows", () => {
       codex: { sessionId: "a", transcriptPath: "/test/a.jsonl" },
       marks: first?.marks,
     });
-    expect(windows.find((w) => w.id !== first?.id)?.marks).toEqual({
-      openedAt: [expect.any(Number)],
-      prOpenedAt: [expect.any(Number)],
+    expect(windows.find((w) => w.id !== first?.id)).toMatchObject({
+      claude: { sessionId: "b", transcriptPath: "" },
+      marks: { openedAt: [expect.any(Number)], prOpenedAt: [expect.any(Number)] },
     });
+    expect(existsSync(join(repo.loop, "current"))).toBe(false);
     expect((await repo.direct("--window", codex)).stdout).toBe(`${first?.id}\n`);
     expect((await repo.direct("--list", codex)).stdout).toMatch(/^openedAt \d+\ncommitAt \d+\n$/);
   });
@@ -310,6 +311,27 @@ describe("collectWindows", () => {
       { sessionId: "session-b", transcriptPath: "", root: "/repo" },
       { sessionId: "", transcriptPath: "", root: "/repo" },
       { sessionId: "session-d", transcriptPath: "", root: "/repo" },
+    ]);
+  });
+
+  it("Claude の記録に窓ごとのセッションと worktree を付ける", () => {
+    const windows = collectWindows(
+      ["/a", "/b"],
+      readerOf({
+        "/a": {
+          "w1-a": { claude: "first\n/log/one.jsonl\n" },
+          "w1-b": { claude: "second\n/log/two.jsonl\n" },
+          "w1-old": {},
+        },
+        "/b": { "w1-c": { claude: "third\n/log/three.jsonl\n" } },
+      }),
+    );
+
+    expect(windows.map((window) => window.claude)).toEqual([
+      { sessionId: "first", transcriptPath: "/log/one.jsonl", root: "/a" },
+      { sessionId: "second", transcriptPath: "/log/two.jsonl", root: "/a" },
+      { sessionId: "third", transcriptPath: "/log/three.jsonl", root: "/b" },
+      undefined,
     ]);
   });
 

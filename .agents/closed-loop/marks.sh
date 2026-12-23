@@ -12,12 +12,11 @@
 #   ファイルを分ける    打刻は複数のプロセスから追記される。git の hook はセッションの途中で
 #                       発火し、2 つのセッションが 1 つの checkout を共有することもある。
 #                       1 つのファイルへ追記すると書き込みが交錯する。分ければ衝突しない。
-#                       同じ窓に打刻する処理はポインタを共有するので、窓の切り替えにはロックが要る。
+#                       守られるのは**打刻だけ**で、現在の窓を指すポインタは共有の 1 ファイルなので
+#                       下のロックが要る。
 #   1 行 1 epoch        解析せずに比較でき、どの言語からも読め、取り違える timezone が無い。
 #
 # 打刻は checkout の追跡外 `tmp/` に住む（[README](../README.md)）。
-# 帰属不明の診断は unattributed.log に 1 行 1 件、epoch・打刻名・固定の理由コードを空白で区切る。
-# セッション ID、パス、環境変数の値、フックの入力は診断に含めない。
 #
 # **名前の集合は閉じている。**知らない名前は、黙ってファイルを作らずに拒む。防いでいる失敗は
 # 「打ち間違いが、誰も読まない打刻になる」こと —— なぜその段にデータが無いのかと誰かが問うまで
@@ -32,6 +31,7 @@ REPO_ROOT=$(CDPATH='' cd -- "${SCRIPT_DIR}/../.." && pwd)
 LOOP_DIR="${REPO_ROOT}/tmp/closed-loop"
 CURRENT_FILE="${LOOP_DIR}/current"
 session_id=""
+session_client=""
 transcript_path=""
 
 # ループが報告する段。ここへ足すことが、書けるようにすることである。
@@ -41,7 +41,6 @@ KNOWN_MARKS='openedAt planApprovedAt implStartedAt commitAt reviewStartedAt prOp
 # 自分で打った圧縮。`startup` と `resume` は既に開いているものを続ける。**`compact` をここへ足さない**
 # —— SessionStart は自動の圧縮と手動の圧縮を区別せずに報告し、境界なのは手動のほうだけである。
 # だから手動側は、`trigger` を持つ PreCompact で捕まえる。
-ROTATING_SOURCES='clear'
 
 # 現在の窓を指すポインタは、その窓に打刻するすべての処理で共有する。
 # ローテーションは複数のコマンドに跨る read-modify-write で、2 つのプロセスが同時に行うと窓が
@@ -129,7 +128,7 @@ open_window_locked() {
   close_window
   id=$(new_window_id)
   mkdir -p "${LOOP_DIR}/marks/${id}"
-  record_codex_source "${id}"
+  record_session_source "${id}"
   date +%s >>"${LOOP_DIR}/marks/${id}/openedAt"
   # ポインタは最後に、一時ファイル経由で差し替える。窓の中身が揃う前にポインタだけが
   # 新窓を指す瞬間を作らないため。同一ディレクトリ内の mv は原子的に置き換わる。
@@ -169,43 +168,25 @@ is_window_closed() {
   [ -f "${LOOP_DIR}/marks/$1/closedAt" ]
 }
 
-# 標準入力のペイロードから、最上位の文字列の値を 1 つ取り出す。無ければ空を出す。
-read_field() {
-  node -e '
-    const [key] = process.argv.slice(1);
-    let raw = "";
-    process.stdin.on("data", (chunk) => { raw += chunk; });
-    process.stdin.on("end", () => {
-      let payload;
-      try {
-        payload = JSON.parse(raw);
-      } catch {
-        return;
-      }
-      const value = payload?.[key];
-      if (typeof value === "string") process.stdout.write(value);
-    });
-  ' "$1"
-}
-
-select_codex_session() {
+select_session() {
   case "$1" in
     ''|*[!a-zA-Z0-9_-]*) return 1 ;;
     *) session_id=$1 ;;
   esac
-  CURRENT_FILE="${LOOP_DIR}/current.codex.${session_id}"
-  LOCK_DIR="${LOOP_DIR}/.rotate.codex.${session_id}.lock"
+  session_client=$2
+  CURRENT_FILE="${LOOP_DIR}/current.${session_client}.${session_id}"
+  LOCK_DIR="${LOOP_DIR}/.rotate.${session_client}.${session_id}.lock"
 }
 
-record_codex_source() {
+record_session_source() {
   [ -n "${session_id}" ] || return 0
-  source_file="${LOOP_DIR}/marks/$1/codex"
+  source_file="${LOOP_DIR}/marks/$1/${session_client}"
   [ -n "${transcript_path}" ] || [ ! -f "${source_file}" ] || return 0
   printf '%s\n%s\n' "${session_id}" "${transcript_path}" >"${source_file}.tmp.$$"
   mv "${source_file}.tmp.$$" "${source_file}"
 }
 
-read_codex_hook() {
+read_session_hook() {
   hook_name=$1
   # シェルへ渡すのは改行を含まない 3 項目だけ。
   node -e '
@@ -259,7 +240,11 @@ prepare_direct() {
   operation=$1
   current=""
   if [ "${CLOSED_LOOP_CODEX:-}" != 1 ]; then
-    [ -z "${NJBP_CLAUDE_SESSION_ID:-}${CLAUDE_CODE_SESSION_ID:-}" ] || return 0
+    claude_session=${NJBP_CLAUDE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-}}
+    if [ -n "${claude_session}" ]; then
+      select_session "${claude_session}" claude || unattributed "${operation}" invalid-id
+      return 0
+    fi
     [ -n "${CODEX_THREAD_ID+x}${CODEX_SESSION_ID+x}${CODEX_TOOL_CALL_ID:-}" ] || return 0
   fi
   thread=${CODEX_THREAD_ID:-}
@@ -268,7 +253,7 @@ prepare_direct() {
   if [ -n "${thread}" ] && [ -n "${session}" ] && [ "${thread}" != "${session}" ]; then
     unattributed "${operation}" conflicting-ids
   fi
-  select_codex_session "${thread:-${session}}" || unattributed "${operation}" invalid-id
+  select_session "${thread:-${session}}" codex || unattributed "${operation}" invalid-id
   if [ "${operation}" = --list ]; then
     read_codex_window || exit 0
     return 0
@@ -285,10 +270,11 @@ prepare_direct() {
   [ "${operation}" != openedAt ] || exit 0
 }
 
-handle_codex_hook() {
+handle_session_hook() {
   hook_event=$1
+  hook_client=$2
   command -v node >/dev/null 2>&1 || return 0
-  fields=$(read_codex_hook "${hook_event}" 2>/dev/null) || return 0
+  fields=$(read_session_hook "${hook_event}" 2>/dev/null) || return 0
   {
     IFS= read -r hook_session || :
     IFS= read -r action || :
@@ -296,20 +282,32 @@ handle_codex_hook() {
   } <<EOF
 ${fields}
 EOF
-  select_codex_session "${hook_session}" || return 0
+  select_session "${hook_session}" "${hook_client}" || return 0
+  if [ "${session_client}:${hook_event}" = "claude:session-start" ] && [ -n "${CLAUDE_ENV_FILE:-}" ]; then
+    printf 'export NJBP_CLAUDE_SESSION_ID=%s\n' "${session_id}" >>"${CLAUDE_ENV_FILE}" || :
+  fi
   LOCK_ATTEMPTS=8
   mkdir -p "${LOOP_DIR}"
   acquire_lock || return 0
-  read_codex_window || return 0
+  if [ "${session_client}" = "codex" ]; then
+    read_codex_window || return 0
+  else
+    current=$(current_window_unsafe) || current=""
+  fi
   if [ -n "${current}" ] && ! is_window_closed "${current}"; then
-    record_codex_source "${current}"
+    record_session_source "${current}"
   fi
 
   case "${hook_event}:${action}" in
     session-end:*) close_window ;;
     session-start:clear|pre-compact:manual) open_window_locked >/dev/null ;;
-    session-start:*)
+    session-start:startup|session-start:resume)
       if [ -z "${current}" ] || is_window_closed "${current}"; then
+        open_window_locked >/dev/null
+      fi
+      ;;
+    session-start:*)
+      if [ -z "${current}" ] || { [ "${session_client}" = "codex" ] && is_window_closed "${current}"; }; then
         open_window_locked >/dev/null
       fi
       ;;
@@ -351,11 +349,12 @@ case "${1:-}" in
     ;;
   --window)
     prepare_direct "$1"
-    printf '%s\n' "${current:-$(current_window)}"
+    printf '%s' "${current:-$(current_window)}"
+    printf '\n'
     ;;
   --list)
     prepare_direct "$1"
-    if [ -n "${session_id}" ]; then
+    if [ "${session_client}" = "codex" ]; then
       [ -n "${current}" ] || exit 0
       id=${current}
     else
@@ -372,60 +371,10 @@ case "${1:-}" in
     done
     ;;
   --hook)
-    if [ "${3:-}" = "codex" ]; then
-      handle_codex_hook "${2:-}"
-      exit 0
-    fi
-    session_id=""
-    CURRENT_FILE="${LOOP_DIR}/current"
-    LOCK_DIR="${LOOP_DIR}/.rotate.lock"
-    # 標準入力のペイロードを読むどの段が失敗しても、「現在の窓を続ける」へ縮退する（縮退の向きは
-    # [README](../README.md) の共通規約）。
-    field=""
-    case "${2:-}" in
-      session-start) field='source' ;;
-      pre-compact) field='trigger' ;;
-      session-end)
-        close_window
-        exit 0
-        ;;
-      *) exit 0 ;;
+    case "${3:-claude}" in
+      claude|codex) handle_session_hook "${2:-}" "${3:-claude}" ;;
+      *) : ;;
     esac
-
-    value=""
-    if command -v node >/dev/null 2>&1; then
-      payload=$(cat 2>/dev/null) || payload=""
-      [ -n "${payload}" ] && value=$(printf '%s' "${payload}" | read_field "${field}" 2>/dev/null || printf '')
-    fi
-
-    rotate=0
-    case "${2}" in
-      session-start)
-        case "${value}" in
-          startup|resume)
-            if active=$(current_window_unsafe) && ! is_window_closed "${active}"; then
-              exit 0
-            fi
-            open_window ensure >/dev/null
-            exit 0
-            ;;
-          *) ;;
-        esac
-        for ending in ${ROTATING_SOURCES}; do
-          [ "${value}" = "${ending}" ] && rotate=1
-        done
-        ;;
-      pre-compact)
-        [ "${value}" = "manual" ] && rotate=1
-        ;;
-      *)
-        # 知らないフックからは窓を回さない（上の --hook の縮退と同じ向き）。
-        ;;
-    esac
-
-    if [ "${rotate}" -eq 1 ] || { [ "${2}" = "session-start" ] && [ ! -f "${CURRENT_FILE}" ]; }; then
-      open_window >/dev/null
-    fi
     exit 0
     ;;
   '')
@@ -435,8 +384,9 @@ case "${1:-}" in
   *)
     if is_known "$1"; then
       prepare_direct "$1"
-      if [ -n "${session_id}" ]; then
-        date +%s >>"${LOOP_DIR}/marks/${current}/$1"
+      if [ "${session_client}" = "codex" ]; then
+        mark_name=$1
+        date +%s >>"${LOOP_DIR}/marks/${current}/${mark_name}"
       else
         stamp_mark "$1"
       fi
