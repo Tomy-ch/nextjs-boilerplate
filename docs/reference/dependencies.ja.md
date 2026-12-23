@@ -100,7 +100,7 @@
 | 単体テスト | `vitest` | テストランナー（[0049](../adr/0049-testing-strategy.ja.md)） |
 | 単体テスト | `vite` | Vitest と Storybook の基盤 bundler。portal の preview |
 | 単体テスト | `@vitejs/plugin-react` | Vitest で tsx を変換する |
-| 単体テスト | `jsdom` | DOM を要するテストの環境 |
+| 単体テストとスクリプトの読み書き | `jsdom` | テストと Mermaid 構文検査（`scripts/mermaid-lint`）の DOM 環境 |
 | 単体テスト | `@testing-library/react` / `@testing-library/dom` | レンダリングとクエリ |
 | 単体テスト | `@testing-library/user-event` | ユーザー操作の再現 |
 | 単体テスト | `@testing-library/jest-dom` | DOM 向けの matcher |
@@ -116,7 +116,6 @@
 | git hooks / commit | `@commitlint/cli` / `@commitlint/types` | commit subject の規約検査（[0069](../adr/0069-git-workflow.ja.md)） |
 | スクリプトの読み書き | `yaml` | YAML 設定（manifest / budget / portal）の読み書き |
 | スクリプトの読み書き | `smol-toml` | TOML の抑止ファイルの読み込み（`scripts/suppression-expiry`。[0076](../adr/0076-inspection-declaration-discipline.ja.md)） |
-| スクリプトの読み書き | `linkedom` | mermaid の構文検査に要る DOM（`scripts/mermaid-lint`） |
 | スクリプトの読み書き | `mermaid` | Markdown 内の mermaid 図の構文検査 |
 
 ## bridge / instrumentation の例外

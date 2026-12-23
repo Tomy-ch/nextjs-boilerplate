@@ -95,7 +95,7 @@ but both are a **single** upstream (OpenTelemetry itself), not two. They are not
 | Unit tests | `vitest` | The test runner ([0049](../adr/0049-testing-strategy.md)) |
 | Unit tests | `vite` | The base bundler for Vitest and Storybook. The portal's preview |
 | Unit tests | `@vitejs/plugin-react` | Transforms tsx in Vitest |
-| Unit tests | `jsdom` | The environment for tests that need a DOM |
+| Unit tests and script I/O | `jsdom` | The DOM environment for tests and Mermaid syntax checks (`scripts/mermaid-lint`) |
 | Unit tests | `@testing-library/react` / `@testing-library/dom` | Rendering and queries |
 | Unit tests | `@testing-library/user-event` | Reproducing user interaction |
 | Unit tests | `@testing-library/jest-dom` | DOM matchers |
@@ -111,7 +111,6 @@ but both are a **single** upstream (OpenTelemetry itself), not two. They are not
 | git hooks / commit | `@commitlint/cli` / `@commitlint/types` | Convention checks on commit subjects ([0069](../adr/0069-git-workflow.md)) |
 | Script I/O | `yaml` | Reading and writing YAML configuration (manifest / budget / portal) |
 | Script I/O | `smol-toml` | Reading the TOML suppression file (`scripts/suppression-expiry`. [0076](../adr/0076-inspection-declaration-discipline.md)) |
-| Script I/O | `linkedom` | The DOM needed for mermaid syntax checks (`scripts/mermaid-lint`) |
 | Script I/O | `mermaid` | Syntax checks of mermaid diagrams in Markdown |
 
 ## Bridge / Instrumentation Exceptions
