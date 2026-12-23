@@ -243,16 +243,20 @@ read_codex_window() {
 }
 
 unattributed() {
-  case "$1" in
+  mark_name=$1
+  reason=$2
+  case "${mark_name}" in
     --list|--window) exit 0 ;;
+    *) : ;;
   esac
   if mkdir -p "${LOOP_DIR}" 2>/dev/null; then
-    printf '%s %s %s\n' "$(date +%s)" "$1" "$2" >>"${LOOP_DIR}/unattributed.log" || :
+    printf '%s %s %s\n' "$(date +%s)" "${mark_name}" "${reason}" >>"${LOOP_DIR}/unattributed.log" || :
   fi
   exit 0
 }
 
 prepare_direct() {
+  operation=$1
   current=""
   if [ "${CLOSED_LOOP_CODEX:-}" != 1 ]; then
     [ -z "${NJBP_CLAUDE_SESSION_ID:-}${CLAUDE_CODE_SESSION_ID:-}" ] || return 0
@@ -260,25 +264,25 @@ prepare_direct() {
   fi
   thread=${CODEX_THREAD_ID:-}
   session=${CODEX_SESSION_ID:-}
-  [ -n "${thread}${session}" ] || unattributed "$1" missing-id
+  [ -n "${thread}${session}" ] || unattributed "${operation}" missing-id
   if [ -n "${thread}" ] && [ -n "${session}" ] && [ "${thread}" != "${session}" ]; then
-    unattributed "$1" conflicting-ids
+    unattributed "${operation}" conflicting-ids
   fi
-  select_codex_session "${thread:-${session}}" || unattributed "$1" invalid-id
-  if [ "$1" = --list ]; then
+  select_codex_session "${thread:-${session}}" || unattributed "${operation}" invalid-id
+  if [ "${operation}" = --list ]; then
     read_codex_window || exit 0
     return 0
   fi
   LOCK_ATTEMPTS=8
   mkdir -p "${LOOP_DIR}" || exit 0
-  acquire_lock || unattributed "$1" lock-timeout
-  read_codex_window || unattributed "$1" invalid-pointer
+  acquire_lock || unattributed "${operation}" lock-timeout
+  read_codex_window || unattributed "${operation}" invalid-pointer
   if [ -n "${current}" ]; then
-    [ "$1" != --window ] && is_window_closed "${current}" || return 0
-    [ "$1" != closedAt ] || exit 0
+    [ "${operation}" != --window ] && is_window_closed "${current}" || return 0
+    [ "${operation}" != closedAt ] || exit 0
   fi
   current=$(open_window_locked)
-  [ "$1" != openedAt ] || exit 0
+  [ "${operation}" != openedAt ] || exit 0
 }
 
 handle_codex_hook() {
