@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Observation } from "./observation";
+import { resolvePeriod } from "./period";
 import {
   clusterIssues,
   clusterKey,
@@ -302,10 +303,21 @@ describe("REEVALUATION_DAYS", () => {
 describe("reevaluations", () => {
   const kinds: readonly FindingKind[] = ["skill"];
   const landed = issueOf(1, { kinds, resolvedAt: 1000 * DAY, completed: true });
+  const period = resolvePeriod("2026-09-01", "2026-09-07", 0);
+  const at = period.to - 14 * DAY;
+  const change = issueOf(10, { kinds, resolvedAt: at, completed: true });
+
+  function finding(number: number, closedAt: number | null, createdAt?: number) {
+    return issueOf(number, {
+      kinds,
+      observation: observationOf({ closedAt }),
+      ...(createdAt === undefined ? {} : { createdAt }),
+    });
+  }
 
   // ----- 正常系 -----
-  it("着地の後に立った同じ鍵の issue を、再発として並べる", () => {
-    const found = reevaluations([landed, issueOf(2, { kinds, createdAt: 1001 * DAY })], 1020 * DAY);
+  it("着地後に閉じた同じ鍵の窓を、再発として並べる", () => {
+    const found = reevaluations([landed, finding(2, 1001 * DAY)], 1020 * DAY);
 
     expect(found).toEqual([
       {
@@ -313,13 +325,68 @@ describe("reevaluations", () => {
         landedIssue: 1,
         landedAt: 1000 * DAY,
         recurred: [2],
+        missingClose: [],
+        undated: [],
         due: true,
       },
     ]);
   });
 
-  it("判定の時期が来ていなければ、その旨を返す", () => {
-    expect(reevaluations([landed], 1005 * DAY)[0]?.due).toBe(false);
+  it("着地から14日を経過した秒に判定時期を迎える", () => {
+    expect(reevaluations([change], period.to - 1)[0]?.due).toBe(false);
+    expect(reevaluations([change], period.to)[0]?.due).toBe(true);
+  });
+
+  it("終了同秒の完了を含め、翌秒の完了で上書きしない", () => {
+    const last = issueOf(11, { kinds, resolvedAt: period.to, completed: true });
+    const future = issueOf(12, { kinds, resolvedAt: period.to + 1, completed: true });
+
+    expect(reevaluations([change, last, future], period.to)[0]?.landedIssue).toBe(11);
+    expect(reevaluations([future], period.to)).toEqual([]);
+  });
+
+  it("着地後から期間末までの窓を、週初より前や投稿が翌週のものも含めて数える", () => {
+    const found = reevaluations(
+      [
+        change,
+        finding(11, at - 1, period.from),
+        finding(12, at, period.from),
+        finding(13, at + 1, at + 2),
+        finding(14, period.to, period.to + 1),
+        finding(15, period.to + 1, period.to + 2),
+        { ...finding(16, period.from, period.from), resolvedAt: period.to + 1, completed: true },
+      ],
+      period.to,
+    );
+
+    expect(found[0]?.landedIssue).toBe(10);
+    expect(found[0]?.recurred).toEqual([13, 14, 16]);
+  });
+
+  it("着地自身を再発に数えない", () => {
+    const self = { ...change, observation: observationOf({ closedAt: at + 1 }) };
+
+    expect(reevaluations([self], period.to)[0]?.recurred).toEqual([]);
+  });
+
+  it("窓の終了時刻がない所見と投稿時刻もない所見を、確定した再発と区別する", () => {
+    const found = reevaluations(
+      [
+        change,
+        finding(11, null, at),
+        finding(14, null, period.to),
+        finding(13, null, at + 1),
+        finding(15, null, period.to + 1),
+        finding(18, null),
+        finding(17, null),
+        finding(19, period.to),
+      ],
+      period.to,
+    );
+
+    expect(found[0]?.recurred).toEqual([19]);
+    expect(found[0]?.missingClose).toEqual([13, 14]);
+    expect(found[0]?.undated).toEqual([17, 18]);
   });
 
   it("最後に閉じられたものを着地とする", () => {
@@ -348,19 +415,13 @@ describe("reevaluations", () => {
     ).toEqual([]);
   });
 
-  it("着地より前に立った issue を再発に数えない", () => {
-    expect(
-      reevaluations([landed, issueOf(2, { kinds, createdAt: 999 * DAY })], 1020 * DAY)[0]?.recurred,
-    ).toEqual([]);
+  it("着地より前に閉じた窓を再発に数えない", () => {
+    expect(reevaluations([landed, finding(2, 999 * DAY)], 1020 * DAY)[0]?.recurred).toEqual([]);
   });
 
   it("再発の番号を昇順に並べる", () => {
     const found = reevaluations(
-      [
-        landed,
-        issueOf(9, { kinds, createdAt: 1002 * DAY }),
-        issueOf(3, { kinds, createdAt: 1001 * DAY }),
-      ],
+      [landed, finding(9, 1002 * DAY), finding(3, 1001 * DAY)],
       1100 * DAY,
     );
 
@@ -371,12 +432,7 @@ describe("reevaluations", () => {
     const other = issueOf(2, { kinds: ["tooling"], resolvedAt: 1000 * DAY, completed: true });
     // `clusterIssues` と同じ理由で、入力の順（tooling → skill）を鍵の順と食い違わせる。
     const found = reevaluations(
-      [
-        other,
-        landed,
-        issueOf(6, { kinds: ["tooling"], createdAt: 1001 * DAY }),
-        issueOf(5, { kinds, createdAt: 1001 * DAY }),
-      ],
+      [other, landed, { ...finding(6, 1001 * DAY), kinds: ["tooling"] }, finding(5, 1001 * DAY)],
       1100 * DAY,
     );
 

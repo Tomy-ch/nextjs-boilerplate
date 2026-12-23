@@ -2,8 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import type { Observation } from "./observation";
 import { resolvePeriod } from "./period";
-import { clusterIssues, type FeedbackIssue } from "./score";
-import { NO_ISSUES_MESSAGE, REEVALUATION_NOTE, reportWeekly } from "./weekly-report";
+import { clusterIssues, type FeedbackIssue, reevaluations } from "./score";
+import {
+  NO_ISSUES_MESSAGE,
+  REEVALUATION_NOTE,
+  reportWeekly,
+  type WeeklyInput,
+} from "./weekly-report";
 
 const PERIOD = resolvePeriod("2026-09-01", "2026-09-07", 0);
 
@@ -15,7 +20,7 @@ function issueOf(number: number, over: Partial<FeedbackIssue> = {}): FeedbackIss
   return { number, kinds: [], observation: observationOf(), sections: {}, ...over };
 }
 
-function reportOf(issues: readonly FeedbackIssue[], over: Record<string, unknown> = {}) {
+function reportOf(issues: readonly FeedbackIssue[], over: Partial<WeeklyInput> = {}) {
   return reportWeekly({
     period: PERIOD,
     issues,
@@ -61,16 +66,37 @@ describe("reportWeekly", () => {
 
   it("測り直しに、決めるのが人であることを添える", () => {
     const lines = reportOf([issueOf(1)], {
-      reevaluated: [{ key: "skill", landedIssue: 5, landedAt: 0, recurred: [6], due: true }],
+      reevaluated: [
+        {
+          key: "skill",
+          landedIssue: 5,
+          landedAt: 0,
+          recurred: [6],
+          missingClose: [7],
+          undated: [],
+          due: true,
+        },
+      ],
     });
 
     expect(lines.some((line) => line.includes("#5 を 1970-01-01 にクローズ → 再発 #6"))).toBe(true);
+    expect(lines.some((line) => line.includes("再発判定不能（窓終了時刻なし） #7"))).toBe(true);
     expect(lines).toContain(`  ${REEVALUATION_NOTE}`);
   });
 
   it("判定の時期が来ていない測り直しに、その旨を添える", () => {
     const lines = reportOf([issueOf(1)], {
-      reevaluated: [{ key: "skill", landedIssue: 5, landedAt: 0, recurred: [], due: false }],
+      reevaluated: [
+        {
+          key: "skill",
+          landedIssue: 5,
+          landedAt: 0,
+          recurred: [],
+          missingClose: [],
+          undated: [],
+          due: false,
+        },
+      ],
     });
 
     expect(lines.some((line) => line.includes("再発なし（判定はまだ早い）"))).toBe(true);
@@ -111,6 +137,53 @@ describe("reportWeekly", () => {
     ]);
   });
 
+  it("所見0件でも注意と再計測を併記し、判定時期を改善ごとに示す", () => {
+    const history = [
+      issueOf(5, { kinds: ["skill"], resolvedAt: PERIOD.to - 14 * 86_400, completed: true }),
+      issueOf(6, { kinds: ["tooling"], resolvedAt: PERIOD.to, completed: true }),
+      issueOf(7, {
+        kinds: ["skill"],
+        observation: observationOf({ closedAt: PERIOD.to }),
+        createdAt: PERIOD.to + 1,
+      }),
+      issueOf(8, {
+        kinds: ["tooling"],
+        observation: observationOf({ closedAt: null }),
+        createdAt: PERIOD.to + 1,
+      }),
+    ];
+    const lines = reportOf([], { reevaluated: reevaluations(history, PERIOD.to) });
+
+    expect(lines).toContain("所見 0 件");
+    expect(lines).toContain(`⚠ ${NO_ISSUES_MESSAGE}`);
+    expect(lines).toContain("測り直し（着地から 14 日後に判定する）");
+    expect(lines).toContain("  skill  #5 を 2026-08-24 にクローズ → 再発 #7（判定時期に到達）");
+    expect(lines).toContain(
+      "  tooling  #6 を 2026-09-07 にクローズ → 確認できた再発なし（判定はまだ早い）",
+    );
+    expect(lines).toContain(`  ${REEVALUATION_NOTE}`);
+    expect(lines).not.toContain("窓ごとの実測");
+  });
+
+  it("本文が読めない件数と時刻が欠けた番号を分け、欠測だけのときは再発なしと断定しない", () => {
+    const history = [
+      issueOf(1, { kinds: ["skill"], resolvedAt: PERIOD.from - 100, completed: true }),
+      issueOf(2, {
+        kinds: ["skill"],
+        createdAt: PERIOD.from - 1,
+        observation: observationOf({ closedAt: null }),
+      }),
+      issueOf(3, { kinds: ["skill"], observation: observationOf({ closedAt: null }) }),
+    ];
+    const lines = reportOf([], { reevaluated: reevaluations(history, PERIOD.to), unparsed: 2 });
+    const row = lines.find((line) => line.includes("#1 を"));
+
+    expect(lines[1]).toBe("所見 0 件（観測を読めず 2 件）");
+    expect(row).toContain("再発判定不能（窓終了時刻なし） #2");
+    expect(row).toContain("期間不明（窓終了・投稿時刻なし） #3");
+    expect(row).not.toContain("再発なし");
+  });
+
   it("読めなかった issue の数を出す", () => {
     expect(reportOf([issueOf(1)], { unparsed: 2 })[1]).toBe("所見 1 件（観測を読めず 2 件）");
   });
@@ -131,6 +204,7 @@ describe("reportWeekly", () => {
           frequency: 1,
           impact: 0,
           humanIntervention: 0,
+          recurrence: 1,
           isRecurring: true,
           issues: [1],
         },
@@ -140,6 +214,7 @@ describe("reportWeekly", () => {
           frequency: 1,
           impact: 0,
           humanIntervention: 0,
+          recurrence: 0,
           isRecurring: false,
           issues: [2],
         },
