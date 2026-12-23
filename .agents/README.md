@@ -102,6 +102,17 @@ the window's own end, making intervals impossible to compute. Only the two termi
 and an "open" marks by the act of opening itself. **"Look-only" paths (listing, diagnostics) do not create windows** — otherwise empty windows
 nobody marked would remain in the reports forever.
 
+**To track an improvement**, create one GitHub label such as `improvement/cache-fix` for that improvement.
+Use lowercase ASCII letters and digits, with single hyphens between words. Apply the label to the classified
+Feedback Issue you close as completed when the improvement lands, and to each finding you identify as the same problem.
+Keep at least one recognized `feedback/<kind>` label. The weekly ranking groups by those categories.
+Changing them preserves the match as long as one recognized category remains.
+
+The weekly report uses the latest completion for that key by the period end. It counts windows that closed
+after that completion through the period end, even if posted later. It lists unclassified findings and missing,
+invalid or multiple improvement labels separately by issue number. This includes older issues. Add a key only
+after verifying the match. Reruns use current labels and never infer a key from the text.
+
 **Re-measurement is run by a weekly Actions workflow** (`.github/workflows/closed-loop-weekly.yaml`). [0080](../docs/adr/0080-agent-environment-loop.md) treats observation through re-measurement as one cycle and re-measurement as a phase that cannot be skipped, and **a phase that relies on a human remembering is a phase that gets skipped**. Only the observations written in the issue are read, and the records never leave the local machine (the same ADR's decision to limit reading records to this repository's share). Only folding is triggered explicitly by a human from a terminal — when an unintended fold happens, an unattended run has nobody to notice it.
 
 Codex records a separate window pointer per session in the working tree. Its hooks attach the local transcript path to the window.

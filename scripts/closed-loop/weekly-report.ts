@@ -12,7 +12,7 @@ import {
   failureRate,
   mergeWaitSec,
   REEVALUATION_DAYS,
-  type Reevaluation,
+  type ReevaluationReport,
 } from "./score.js";
 import { IMPROVEMENT_SECTION } from "./summarize.js";
 
@@ -82,10 +82,13 @@ function clusterLines(
 /**
  * 測り直しの結果を並べる。
  *
- * @param reevaluated - 着地した改善ごとの測り直し
+ * @param report - 着地した改善ごとの測り直しと照合不能な所見
  * @returns 報告の行
  */
-function reevaluationLines(reevaluated: readonly Reevaluation[]): readonly string[] {
+function reevaluationLines(report: ReevaluationReport): readonly string[] {
+  const { reevaluated, unmatched } = report;
+  if (reevaluated.length === 0 && unmatched.length === 0) return [];
+
   const lines = ["", `測り直し（着地から ${REEVALUATION_DAYS} 日後に判定する）`];
 
   for (const item of reevaluated) {
@@ -103,6 +106,11 @@ function reevaluationLines(reevaluated: readonly Reevaluation[]): readonly strin
       `  ${item.key}  #${item.landedIssue} を ${asDate(item.landedAt)} にクローズ → ${since}` +
         (item.due ? "（判定時期に到達）" : "（判定はまだ早い）"),
     );
+  }
+
+  for (const { number, reason, timing } of unmatched) {
+    const missing = timing === "窓終了" ? "" : `、${timing}`;
+    lines.push(`  再発判定不能（${reason}${missing}） #${number}`);
   }
 
   lines.push(`  ${REEVALUATION_NOTE}`);
@@ -135,11 +143,10 @@ function perWindowLines(issues: readonly FeedbackIssue[]): readonly string[] {
 }
 
 /** 週次の報告に要る材料。 */
-export type WeeklyInput = {
+export type WeeklyInput = ReevaluationReport & {
   readonly period: Period;
   readonly issues: readonly FeedbackIssue[];
   readonly clusters: readonly Cluster[];
-  readonly reevaluated: readonly Reevaluation[];
   readonly waiting: readonly number[];
   /** 観測の区画を読めなかった issue の数 */
   readonly unparsed: number;
@@ -161,7 +168,7 @@ export function reportWeekly(input: WeeklyInput): readonly string[] {
       (input.unparsed > 0 ? `（観測を読めず ${input.unparsed} 件）` : ""),
   ];
 
-  const measured = input.reevaluated.length > 0 ? reevaluationLines(input.reevaluated) : [];
+  const measured = reevaluationLines(input);
 
   if (input.issues.length === 0) {
     return [...header, `⚠ ${NO_ISSUES_MESSAGE}`, ...measured];

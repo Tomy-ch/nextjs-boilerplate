@@ -14,7 +14,7 @@ export const UNCLASSIFIED = "unclassified";
 /** 週次が読む issue 1 件。 */
 export type FeedbackIssue = {
   readonly number: number;
-  readonly kinds: readonly FindingKind[];
+  readonly labels: readonly string[];
   readonly observation: Observation;
   readonly sections: Readonly<Record<string, string>>;
   /** 立った時刻（epoch 秒）。読めなければ undefined */
@@ -147,9 +147,9 @@ export function mergeWaitSec(observation: Observation): number | undefined {
  * @returns 分類を名前順に `+` で繋いだ鍵。分類が無ければ `UNCLASSIFIED`
  */
 export function clusterKey(issue: FeedbackIssue): string {
-  return issue.kinds.length === 0
-    ? UNCLASSIFIED
-    : [...issue.kinds].sort((a, b) => a.localeCompare(b)).join("+");
+  const kinds = labelsToKinds(issue.labels);
+
+  return kinds.length === 0 ? UNCLASSIFIED : kinds.toSorted((a, b) => a.localeCompare(b)).join("+");
 }
 
 /**
@@ -251,7 +251,7 @@ export function waitDominated(issues: readonly FeedbackIssue[]): readonly number
 export const REEVALUATION_DAYS = 14;
 
 /** 着地した改善 1 件と、その後の再発。 */
-export type Reevaluation = {
+type Reevaluation = {
   readonly key: string;
   /** 同じ鍵で期間末までに最後に完了した issue */
   readonly landedIssue: number;
@@ -296,6 +296,37 @@ function recurrenceEvidence(group: readonly FeedbackIssue[], landedIssue: number
   return { recurred, missingClose, undated };
 }
 
+type UnmatchedReason = "未分類" | "改善キーなし" | "改善キー不正" | "改善キー複数";
+
+type UnmatchedFinding = {
+  readonly number: number;
+  readonly reason: UnmatchedReason;
+  readonly timing: "窓終了" | "窓終了時刻なし" | "期間不明";
+};
+
+export type ReevaluationReport = {
+  readonly reevaluated: readonly Reevaluation[];
+  readonly unmatched: readonly UnmatchedFinding[];
+};
+
+/**
+ * 分類済みの所見から、人が指定した改善を識別する。
+ *
+ * @param issue - 現在のラベルを持つ所見
+ * @returns 改善を一意に示すラベル名、または照合できない理由
+ */
+function improvementOf(issue: FeedbackIssue): { key: string } | { reason: UnmatchedReason } {
+  if (labelsToKinds(issue.labels).length === 0) return { reason: "未分類" };
+
+  const candidates = issue.labels.filter((name) => name.startsWith("improvement/"));
+  const [key] = candidates;
+  if (key === undefined) return { reason: "改善キーなし" };
+  if (candidates.length > 1) return { reason: "改善キー複数" };
+  if (!/^improvement\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key)) return { reason: "改善キー不正" };
+
+  return { key };
+}
+
 /**
  * 着地した改善を、その後の再発と並べる。
  *
@@ -303,26 +334,36 @@ function recurrenceEvidence(group: readonly FeedbackIssue[], landedIssue: number
  * **「着地」の合図は issue が閉じられたことです**。畳み込みで閉じたものは着地ではないので、
  * `completed` を見ます。
  *
- * `UNCLASSIFIED` は除きます。**何についての所見か分かっていない以上、「同じものが再発したか」に
- * 答えられません。**
+ * 照合不能の所見には、比較の起点となる着地を決められません。期間末までに閉じた窓を
+ * 改善別の集計から分け、終了時刻が欠けた場合は投稿時刻で期間末を判定します。
  *
  * @param issues - 読む issue
  * @param periodEnd - 報告期間の終了時刻（この秒を含む）
- * @returns 着地した改善ごとの再発と測り直しの時期。再発の多い順
+ * @returns 再発の多い順の改善別結果と、番号順の照合不能な所見
  */
 export function reevaluations(
   issues: readonly FeedbackIssue[],
   periodEnd: number,
-): readonly Reevaluation[] {
+): ReevaluationReport {
   const byKey = new Map<string, FeedbackIssue[]>();
+  const unmatched: UnmatchedFinding[] = [];
 
   for (const issue of issues) {
-    const key = clusterKey(issue);
+    const match = improvementOf(issue);
+    if ("reason" in match) {
+      const closedAt = issue.observation.closedAt;
+      const at = closedAt ?? issue.createdAt;
+      if (at !== undefined && at > periodEnd) continue;
 
-    if (key === UNCLASSIFIED) {
+      unmatched.push({
+        number: issue.number,
+        reason: match.reason,
+        timing: at === undefined ? "期間不明" : closedAt === null ? "窓終了時刻なし" : "窓終了",
+      });
       continue;
     }
 
+    const { key } = match;
     byKey.set(key, [...(byKey.get(key) ?? []), issue]);
   }
 
@@ -351,5 +392,10 @@ export function reevaluations(
     });
   }
 
-  return found.sort((a, b) => b.recurred.length - a.recurred.length || a.key.localeCompare(b.key));
+  return {
+    reevaluated: found.sort(
+      (a, b) => b.recurred.length - a.recurred.length || a.key.localeCompare(b.key),
+    ),
+    unmatched: unmatched.sort((a, b) => a.number - b.number),
+  };
 }
