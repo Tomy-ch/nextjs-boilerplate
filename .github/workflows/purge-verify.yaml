@@ -13,13 +13,6 @@ name: Purge Verify
 # The checkout is disposable, so the job deliberately deletes tracked files and
 # never pushes anything back.
 #
-# A repository created from this template that has already purged no longer has the
-# tooling this job drives, because the purge manifest removes it. The job then fails on
-# a missing script, which is the intended signal: the guard step below turns that into
-# an explicit instruction instead of a puzzling "file not found". The purge does not
-# delete this workflow itself: a generated repository that later grows its own sample
-# would lose the mechanism with no trace that it ever existed.
-#
 # ## What this job does NOT run
 #
 # The end-to-end suite already runs on relevant PRs in `e2e.yaml` against the application
@@ -89,14 +82,10 @@ jobs:
 
       - name: Install dependencies
         uses: ./.github/actions/setup-deps
-      - name: Require the purge tooling to be present
-        shell: bash
-        run: |
-          if [ ! -d scripts/setup/remove-sample ]; then
-            echo "::error::The sample has already been purged, so this job has nothing to verify."
-            echo "::error::Delete .github/workflows/purge-verify.yaml — it only verifies the purge, and the purge has already run."
-            exit 1
-          fi
+      # boilerplate-only:begin
+      - name: Remove boilerplate-only material before purging
+        run: make setup-remove-boilerplate-only
+      # boilerplate-only:end
 
       # Preview first. A manifest entry pointing outside the repository, or a marker
       # block left unclosed, fails here before anything is deleted.

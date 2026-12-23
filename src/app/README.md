@@ -270,14 +270,12 @@ them.
 
 ## What to Change When Adopting
 
-**The site's identity is held in one place, `site.ts`.** The initialization command rewrites the repository's identifiers,
-but does not touch this. metadata, the OG image and the icons read the same value, so **unless it is rewritten, your
-site keeps presenting itself under this repository's name.**
+**Set the site's identity in `site.ts` before publishing.** The metadata, layout headers, OG image, and icons share these settings.
 
 | What | Default | Where to change it |
 | --- | --- | --- |
-| Site name | The same spelling as the repository name. Read by the title template, the OG image, and each layout shell's header | `SITE_NAME` in `site.ts`. **Latin spelling only** — the default typeface that draws the OG image has no Japanese glyphs, and only the image would be missing them |
-| Site description | A sentence describing this repository itself. Goes into root's `description` | `SITE_DESCRIPTION` in `site.ts` |
+| Site name | The starter site name. Read by the title template, the OG image, and each layout shell's header | `SITE_NAME` in `site.ts`. **Latin spelling only** — the default typeface that draws the OG image has no Japanese glyphs, and only the image would be missing them |
+| Site description | The starter home page description. Goes into root's `description` | `SITE_DESCRIPTION` in `site.ts` |
 | The mark drawn on the icon | One character | `SITE_MONOGRAM` in `site.ts`. The drawing side decides the frame size, so one character only |
 | Typefaces | Japanese uses the OS-bundled gothic; headings and monospace use the bundled Latin typefaces | Both `fonts.ts` and [`tokens/README.md`](../../tokens/README.md#what-to-change-when-adopting). Do not apply a named typeface that has Latin characters only to strings containing Japanese — only the Japanese falls to the next typeface, and the typeface changes within a single word. If adding a Japanese web font with `next/font`, re-measure the cost — every numbered-slice `@font-face` lands as render-blocking CSS |
 

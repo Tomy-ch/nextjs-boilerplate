@@ -63,7 +63,7 @@ describe("isDependencyMissing", () => {
 
   it("文言から依存の欠落を読み取る", () => {
     expect(isDependencyMissing(new Error("Cannot find package 'mermaid'"))).toBe(true);
-    expect(isDependencyMissing(new Error("cannot find module 'linkedom'"))).toBe(true);
+    expect(isDependencyMissing(new Error("cannot find module 'jsdom'"))).toBe(true);
   });
 
   // ----- 異常系 -----

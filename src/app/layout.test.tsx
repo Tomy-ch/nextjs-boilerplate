@@ -18,6 +18,7 @@ const site = vi.hoisted(() => ({ publicOrigin: "https://www.example.test", isInd
 vi.mock("@/config/site/site.server", () => ({ getSiteConfig: () => site }));
 
 import RootLayout, { metadata } from "./layout";
+import { SITE_DESCRIPTION, SITE_NAME } from "./site";
 
 /** 土台は module の評価時に決まるため、設定を変えたら読み直す。 */
 async function reloadMetadata() {
@@ -156,10 +157,10 @@ describe("metadata", () => {
   // ----- 正常系 -----
   it("各 route が差分だけを宣言できるよう、タイトルの雛形を置く", () => {
     expect(metadata.title).toMatchObject({
-      default: "nextjs-boilerplate",
-      template: "%s | nextjs-boilerplate",
+      default: SITE_NAME,
+      template: `%s | ${SITE_NAME}`,
     });
-    expect(metadata.description).toBeTypeOf("string");
+    expect(metadata.description).toBe(SITE_DESCRIPTION);
   });
 
   it("絶対 URL の土台に、外から見た origin を置く", () => {

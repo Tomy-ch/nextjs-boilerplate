@@ -333,9 +333,10 @@ pnpm why <pkg> -r                                 # every resolution now at or a
 - **When the moved package is on the path of `make api-gen`**, run it and keep what it writes. The
   `gen-drift` workflow fails a PR whose generated files differ from what that target produces.
 
-What CI then decides, on the PR, from the paths this skill touched: `dependency-scan.yaml` (Trivy fs
-report, and `make audit`, which fails on a fixable high or critical), `osv-scan.yaml`, and
-`dependency-review.yaml` (fails on a high or critical the PR adds). Report each as CI reported it.
+On the PR, CI runs `dependency-scan.yaml` (Trivy fs report and `make audit`, which fails on a
+fixable high or critical) and `osv-scan.yaml` for the paths this skill touched. If Dependency Review
+is enabled, its check fails on a high or critical dependency vulnerability introduced by the PR.
+Report each check that ran as CI reported it.
 A major bump's typecheck and tests are likewise CI's.
 
 Do NOT roll back on a failure; report it and let the user decide.

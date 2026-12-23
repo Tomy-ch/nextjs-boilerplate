@@ -97,7 +97,7 @@ or filter it down to a character set that cannot form markup before passing it (
 | Dead Code | `dead-code.yaml` | `dead-code` | Detects files / exports / dependencies unreachable from any entry point. `src/components/**` is declared as an entry point, being the surface consumers use, and unused items there are not questioned |
 | Smoke | `smoke.yaml` | `smoke` | Starts `next start` and checks that `/` responds |
 | Storybook Build | `storybook-build.yaml` | `storybook-build` | Checks that `build-storybook` passes. Vitest imports stories directly so it does not reach addon or builder resolution, and the `vrt` build is "the stage before comparison", so its failure reads as something else. Kept separate from delivery (`deploy-docs`) |
-| Purge Verify | `purge-verify.yaml` | `purge-verify` | In a throwaway checkout, purges the sample and checks that formatting, checks, build, and test pass on the purged tree, and that nothing is missing or excess and no dangling references remain |
+| Purge Verify | `purge-verify.yaml` | `purge-verify` | In a throwaway checkout, runs the preliminary setup step when present, purges the sample, and checks that formatting, checks, build, and test pass on the purged tree, and that nothing is missing or excess and no dangling references remain <!-- sample:line --> |
 | Strip Verify | `strip-verify.yaml` | `strip-verify` | In a throwaway checkout, strips the boilerplate-only text and checks that formatting, checks, build, and test pass on the stripped tree, and that not a single marker remains. **It includes itself among what is stripped** (`SELF_DESTRUCT_PATHS` in [`../../scripts/setup/remove-boilerplate-only/manifest.ts`](../../scripts/setup/remove-boilerplate-only/manifest.ts)). Stripping is not optional, so the creating side is left with nothing for it to verify <!-- boilerplate-only:line --> |
 | Lockfile Drift | `lockfile-drift.yaml` | `lockfile-drift` | Checks that the lockfile matches `package.json` and that install does not rewrite tracked files |
 | Package Version | `package-version.yaml` | `package-version` | Checks that `version` in `package.json` matches the version the PR's base claims. The version has one source, the release branch name (= the next version counted from the tag), and stamping happens inside the procedure in which `make branch-*` cuts the branch. A PR whose base is not a release branch returns green as unchanged |
@@ -255,11 +255,9 @@ Note that the context name is **the job name, not the workflow name**. Renaming 
 
 **Jobs that do not report a context to PRs are outside this constraint.** `notify-failure` / `notify-detection` start only on scheduled runs and carry the same name across 10 workflows — this is not duplication but **the same role carrying the same name**. Splitting the name per workflow would make the single concern of notification look like 10 different things. The `report` of `baseline-prune` / `baseline-retake` sits side by side for the same reason.
 
-<!-- boilerplate-only:replace-begin -->
-**Jobs that do not survive the creating side's initialization (`purge-verify` / `strip-verify`) are not registered either.** `strip-verify` disappears along with itself when stripping runs, and after it is gone it reports no context. `purge-verify` remains, but on a creating side that has finished the purge it is designed to stop red with "already purged, so delete this workflow", and deleting it as instructed likewise stops its reporting. `branch-protection.json` is JSON and can hold no comments, so no removal marker can be placed in it; registering them would leave every PR on an initialized creating side stuck waiting on the requirement.
-<!-- boilerplate-only:replace-with -->
-<!-- = **`purge-verify` is not registered.** After the sample is purged it is designed to stop red with "already purged, so delete this workflow", and deleting it as instructed stops its context reporting. `branch-protection.json` is JSON and can hold no comments, so no removal marker can be placed in it; registering it would leave every PR after the purge stuck waiting on the requirement. -->
-<!-- boilerplate-only:replace-end -->
+**`strip-verify` is omitted from required checks** because the workflow is removed when boilerplate-only material is stripped. <!-- boilerplate-only:line -->
+
+**`purge-verify` is omitted from required checks** because the workflow is removed with the sample. <!-- sample:line -->
 
 ## Installing mise
 
@@ -299,8 +297,8 @@ The rest exist on one side only. **Which side holds them is a deliberate placeme
 | `dead-code` | CI only | Reachability is decided after resolving the whole workspace. In a work-in-progress tree, half-written imports sound as unused, and stopping on them in a hook builds a habit of pushing through |
 | `test` | pre-push + CI | pre-commit uses the cache to favor iteration during development; before push and in CI, a full run including coverage applies the gate |
 | `scripts-check` | pre-push + CI | The same two tiers as `test`. The job is split from `test` because what lives in `scripts/` is the checking machinery itself, which, when broken, falls toward reporting "no violations". So the meaning of red is not confused between "the machinery broke" and "the app regressed" |
-| `purge-verify` | CI only | Purging is irreversible, so it is not run in hooks. It is a check that assumes a throwaway checkout; run on the local tree it would delete the sample being worked on |
-| `strip-verify` | CI only | Same as above. Run on the local tree, it strips the boilerplate-only text and deletes the stripping tool along with it <!-- boilerplate-only:line --> |
+| `purge-verify` | CI only | Purging is irreversible, so it is not run in hooks. It is a check that assumes a throwaway checkout; run on the local tree it would delete the sample being worked on <!-- sample:line --> |
+| `strip-verify` | CI only | CI uses a throwaway checkout. Run on the local tree, it strips the boilerplate-only text and deletes the stripping tool along with it <!-- boilerplate-only:line --> |
 | `lockfile-drift` | CI only | Locally, install rewriting tracked files cannot be told apart from "changes I made". CI, looking with third-party eyes, holds it |
 | commitlint | Hooks only | Checks commit subjects. Redoing only works per commit, and failing it after the PR arrives would leave rebase as the only fix |
 | secret-scan | Hooks + CI | Calls the same `make secret-scan`, but **how the scan range is decided differs**. The hook's default is "commits not on any remote", and a PR's branch is already pushed, so in CI that is 0. CI passes the range from base with `SECRET_SCAN_LOG_OPTS`. The whole history is weekly only (`make secret-scan-history`) |
@@ -366,7 +364,11 @@ It is not applied to `codeql`. A code scanning alert closes only when "a later a
 
 It is not applied to `sonarcloud`. Its quality gate is computed on SonarCloud's side from the analyses it received. **This is a check that entrusts its judgment to an external mechanism, so its run count is not reduced for our convenience.**
 
-`md-lint` / `scripts-check` / `strip-verify` / `purge-verify` are not narrowed either: their subject is the whole tree (every Markdown file and `.claude/**`, the export-to-describe gate across the repository, the tree after a strip or a purge), so no path can be declared unable to reach them.
+`md-lint` and `scripts-check` cover the whole tree, so no path can be declared unable to reach them.
+
+`strip-verify` covers the whole stripped tree. <!-- boilerplate-only:line -->
+
+`purge-verify` covers the whole purged tree. <!-- sample:line -->
 
 **The authority for the list contents is each workflow's `ignore:` block** (the workflows the table names). This table only shows which scope is excluded and does not copy paths — copying would add one more place that silently drifts from the actual contents.
 
@@ -439,7 +441,7 @@ can also only be decided by the side that holds the contract.
 | --- | --- | --- |
 | The set of required checks and the protected branch names | [`../settings/branch-protection.json`](../settings/branch-protection.json) makes the CI Checks group required and protects the release and hotfix lines | That file. Apply with `make branch-protection-apply`. The conditions for registration are [above](#required-status-check) |
 | Labels | [`../settings/labels.json`](../settings/labels.json) | That file |
-| Checks that need credentials | CodeQL / SonarQube Cloud / Dependency Review skip themselves and stay green if credentials are absent | To keep them, register the secrets; to remove them, `make setup-remove-licensed-scanners` |
+| Optional scanners | When present, they skip scans whose prerequisites are missing | See [scanner setup](../../docs/get-started/setup-repository.md) for each prerequisite and how to remove the scanners |
 | Notification destination | `SLACK_WEBHOOK_URL`. If unset, delivery is skipped and it stays green | A repository secret. To replace the transport entirely, the last 2 steps of [`notify.yaml`](notify.yaml) and the callers' `secrets:` lines ([above](#notifications)) |
 | Scheduled run times | The weekly security checks and the daily heavy checks each run at fixed times | Each workflow's `schedule:` |
 | Writing to the baseline image store | Reads a dedicated GitHub App's credentials from secrets | [`vrt/README.md`](../../vrt/README.md#what-to-change-when-adopting) |

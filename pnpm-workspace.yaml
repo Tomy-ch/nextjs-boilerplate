@@ -163,8 +163,12 @@ overrides:
   "@modelcontextprotocol/sdk@>=1.12.0 <1.32.0": ">=1.32.0 <2"
   # shadcn CLI の推移的依存。
   # GHSA-rj75-hqrm-r3gf (moderate): `.a.a.a…` のような平たいセレクタの解析がクラス数に対して二次で伸びる。
-  # shadcn の宣言は ^7.1.0 で 7.1.6 はその内側。shadcn が 7.1.6 以上を要求したら撤去する。
-  "postcss-selector-parser@>=7 <7.1.6": ">=7.1.6 <8"
+  # GHSA-67xj-gfww-g738 (moderate) は 7.1.8 で修正。shadcn の宣言 ^7.1.6 の内側。
+  # shadcn が 7.1.8 以上を要求したら撤去する。
+  "postcss-selector-parser@>=7 <7.1.8": "7.1.8"
+  # recharts、mermaid、commitlint の推移的依存。GHSA-mc5p-3gj7-h877 (high) は 1.53.1 で修正。
+  # 各親の ^1.x の範囲内。すべての親が 1.53.1 以上を要求したら撤去する。
+  "es-toolkit@>=1 <1.53.1": "1.53.1"
   # css-select が引く開発用の推移的依存。GHSA-2xp8-p559-r942 / GHSA-4x64-245j-54h4 /
   # GHSA-9j36-46c5-8qff を 8.1.0 で塞ぐ。親の宣言 ^8.0.0 の内側。親が 8.1.0 以上を要求したら撤去する。
   "css-what@>=8 <8.1.0": ">=8.1.0 <9"

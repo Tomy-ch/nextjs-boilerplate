@@ -23,6 +23,7 @@
  * （[vrt/README.md](../../../vrt/README.md)）。
  */
 export const SAMPLE_PATHS: readonly string[] = [
+  ".github/workflows/purge-verify.yaml",
   // 画面
   "src/app/(shop)",
   "src/app/(site-info)",

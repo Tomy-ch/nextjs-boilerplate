@@ -59,7 +59,7 @@ describe("toSafeReturnUrl", () => {
 
 describe("toSignInReturnUrl", () => {
   it.each([
-    ["/onboarding?returnUrl=%2Fcheckout", "/checkout"],
+    ["/onboarding?returnUrl=%2Faccount%2Fsettings", "/account/settings"],
     ["/onboarding", "/mypage"],
     ["/onboarding?returnUrl=%2Fonboarding", "/"],
     ["/api/auth/login", "/"],

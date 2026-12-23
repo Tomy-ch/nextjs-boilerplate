@@ -40,15 +40,13 @@ async function loadMermaid(): Promise<MermaidApi> {
   try {
     // import 順の都合で mermaid より先に DOM を globalThis へ載せる必要があるため require で先行ロードする。
     const require = createRequire(import.meta.url);
-    const { parseHTML } = require("linkedom");
-    const { window, document } = parseHTML(
-      "<!doctype html><html><head></head><body></body></html>",
-    );
+    const { JSDOM } = require("jsdom");
+    const { window } = new JSDOM("<!doctype html><html><head></head><body></body></html>");
     // globalThis の window / document 等は DOM lib で読み取り専用のため、
     // 代入するには構造を持たない袋として扱う必要がある。
     const global = globalThis as unknown as Record<string, unknown>;
     global["window"] = window;
-    global["document"] = document;
+    global["document"] = window.document;
     Object.defineProperty(globalThis, "navigator", { value: window.navigator, configurable: true });
     global["location"] = window.location;
     global["requestAnimationFrame"] = (fn: () => void) => setTimeout(fn, 0);
@@ -64,7 +62,7 @@ async function loadMermaid(): Promise<MermaidApi> {
     console.error("✘ mermaid-lint: セットアップエラー（mermaid 図の文法問題ではありません）");
 
     if (isDependencyMissing(error)) {
-      console.error("    原因: mermaid / linkedom を解決できません（依存が未インストール）。");
+      console.error("    原因: mermaid / jsdom を解決できません（依存が未インストール）。");
       console.error("    対処: `pnpm install` で依存を導入してから再実行してください。");
     } else {
       console.error("    原因: 依存ロード中に想定外のエラーが発生しました。");

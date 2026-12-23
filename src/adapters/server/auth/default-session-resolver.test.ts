@@ -278,7 +278,7 @@ describe("createDefaultSessionResolver", () => {
       const { complete, transaction } = await startSignIn({
         resolveRole,
         resolveRegistration,
-        returnUrl: "/checkout",
+        returnUrl: "/account/settings",
       });
 
       const record = await complete();
@@ -289,7 +289,7 @@ describe("createDefaultSessionResolver", () => {
         role: null,
         registration: status,
         attempt: transaction.state,
-        returnUrl: "/checkout",
+        returnUrl: "/account/settings",
       });
     },
   );
@@ -344,7 +344,7 @@ describe("createDefaultSessionResolver", () => {
         expiresAt: new Date(nowMs + 60_000),
         role: null,
         attempt: "registration-attempt",
-        returnUrl: "/checkout",
+        returnUrl: "/account/settings",
         registration: "eligible",
       },
     };

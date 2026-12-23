@@ -6,6 +6,14 @@
 /** サンプル破棄を起動する make ターゲット。`.mk` のマーカー除去で消えるべきもの。 */
 const SAMPLE_MAKE_TARGET = "setup-remove-sample";
 
+export const DELETION_STATUS_ARGS = [
+  "status",
+  "--porcelain=v1",
+  "-z",
+  "--no-renames",
+  "--untracked-files=no",
+];
+
 /**
  * 残留サンプル参照を洗い出す shell コマンド。ヒット無しでも非 0 で落ちないようにする。
  *
@@ -24,19 +32,21 @@ export function buildDanglingCommand(danglingPattern: string): string {
  * remove-sample が書き出したスナップショットから、削除と置き直しの登録を取り出す。
  *
  * @param json - スナップショットの中身
- * @returns 削除の登録・置き直しの登録・残留を探す語彙
+ * @returns 削除の登録・置き直しの登録・開始前の削除パス・残留を探す語彙
  * @throws JSON として読めない場合は `SyntaxError`。`registeredPaths` が配列でない・空、または
  * `danglingPattern` が文字列でない・空の場合は `Error`。`restoredPaths` が配列として読めない
- * 場合は `TypeError`。
+ * 場合、または `preexistingDeletedPaths` が文字列配列でない場合は `TypeError`。
  */
 export function parseSnapshot(json: string): {
   registeredPaths: string[];
   restoredPaths: string[];
+  preexistingDeletedPaths: string[];
   danglingPattern: string;
 } {
   const parsed = JSON.parse(json) as {
     registeredPaths?: unknown;
     restoredPaths?: unknown;
+    preexistingDeletedPaths?: unknown;
     danglingPattern?: unknown;
   };
 
@@ -50,6 +60,14 @@ export function parseSnapshot(json: string): {
     throw new TypeError("スナップショットの restoredPaths が配列として読めません");
   }
 
+  const preexistingDeletedPaths = parsed.preexistingDeletedPaths;
+  if (
+    !Array.isArray(preexistingDeletedPaths) ||
+    !preexistingDeletedPaths.every((path) => typeof path === "string")
+  ) {
+    throw new TypeError("スナップショットの preexistingDeletedPaths がパスの配列として読めません");
+  }
+
   if (typeof parsed.danglingPattern !== "string" || parsed.danglingPattern === "") {
     throw new Error("スナップショットの danglingPattern が空です");
   }
@@ -57,19 +75,20 @@ export function parseSnapshot(json: string): {
   return {
     registeredPaths: parsed.registeredPaths as string[],
     restoredPaths: parsed.restoredPaths as string[],
+    preexistingDeletedPaths,
     danglingPattern: parsed.danglingPattern,
   };
 }
 
 /**
- * `git status --porcelain` の出力から削除エントリの相対パスを取り出す。
+ * `git status --porcelain=v1 -z --no-renames --untracked-files=no` の出力から削除エントリの相対パスを取り出す。
  *
- * @param porcelain - `git status --porcelain` の出力
+ * @param porcelain - `git status --porcelain=v1 -z --no-renames --untracked-files=no` の出力
  * @returns 削除されたパス
  */
 export function parseDeletedPaths(porcelain: string): string[] {
   return porcelain
-    .split("\n")
+    .split("\0")
     .filter((line) => line.length > 3 && (line.startsWith("D") || line[1] === "D"))
     .map((line) => line.slice(3));
 }
@@ -161,6 +180,7 @@ export type VerificationInput = {
   restoredPaths: readonly string[];
   pathExists: (relativePath: string) => boolean;
   gitStatusPorcelain: string;
+  preexistingDeletedPaths: readonly string[];
   makeHelpOutput: string;
   danglingHits: string;
 };
@@ -172,12 +192,13 @@ export type VerificationInput = {
  * @returns すべての失敗メッセージ。成功なら空
  */
 export function collectFailures(input: VerificationInput): string[] {
+  const preexisting = new Set(input.preexistingDeletedPaths);
   return [
     ...findUnremovedPaths(input.registeredPaths, input.pathExists),
     ...findMissingRestorations(input.restoredPaths, input.pathExists),
     ...findUnregisteredDeletions(
       input.registeredPaths,
-      parseDeletedPaths(input.gitStatusPorcelain),
+      parseDeletedPaths(input.gitStatusPorcelain).filter((path) => !preexisting.has(path)),
     ),
     ...findLeftoverMakeTarget(input.makeHelpOutput),
     ...findDanglingReferences(input.danglingHits),

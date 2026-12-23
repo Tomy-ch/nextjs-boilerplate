@@ -62,7 +62,7 @@ workflows:
     - fonts.googleapis.com
     - fonts.gstatic.com
   bundle-budget: *fonts
-  purge-verify: *fonts
+  purge-verify: *fonts # sample:line
   smoke: *fonts
   strip-verify: *fonts
   storybook-build: *fonts

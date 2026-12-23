@@ -13,9 +13,7 @@ name: Strip Verify
 # The checkout is disposable, so the job deliberately deletes tracked files and never
 # pushes anything back.
 #
-# The strip deletes this file too — it is declared in `SELF_DESTRUCT_PATHS`. Do not
-# add the guard step `purge-verify.yaml` carries: the strip is mandatory, so every
-# repository created from this template would fail it on every PR forever.
+# The strip deletes this workflow, as declared in `SELF_DESTRUCT_PATHS`.
 #
 # No `paths:` filter, deliberately — README.md says why every workflow runs on every PR.
 
