@@ -659,17 +659,16 @@ function deliver(file: string): boolean {
     if (action.kind === "hold") ensureAttempt(file, window.id);
   }
 
-  let index = state.index;
   if (state.kind === "corrupt") {
-    for (const { window, action } of actions) {
-      if (action.kind === "recover") {
-        index = withSent(index, { windowId: window.id, issue: action.issue, sentAt: now() });
-      }
-    }
-    writeIndex(file, index);
+    const recovered = actions.reduce((index, { window, action }) => {
+      if (action.kind !== "recover") return index;
+      return withSent(index, { windowId: window.id, issue: action.issue, sentAt: now() });
+    }, state.index);
+    writeIndex(file, recovered);
+    return sendPlannedWindows(file, slug, actions, null);
   }
 
-  return sendPlannedWindows(file, slug, actions, state.kind === "corrupt" ? null : index);
+  return sendPlannedWindows(file, slug, actions, state.index);
 }
 
 /**
