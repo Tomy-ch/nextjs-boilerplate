@@ -211,6 +211,7 @@ read_session_hook() {
 
 handle_session_hook() {
   hook_event=$1
+  hook_client=$2
   command -v node >/dev/null 2>&1 || return 0
   fields=$(read_session_hook "${hook_event}" 2>/dev/null) || return 0
   {
@@ -220,7 +221,7 @@ handle_session_hook() {
   } <<EOF
 ${fields}
 EOF
-  select_session "${hook_session}" "$2" || return 0
+  select_session "${hook_session}" "${hook_client}" || return 0
   if [ "${session_client}:${hook_event}" = "claude:session-start" ] && [ -n "${CLAUDE_ENV_FILE:-}" ]; then
     printf 'export NJBP_CLAUDE_SESSION_ID=%s\n' "${session_id}" >>"${CLAUDE_ENV_FILE}" || :
   fi
@@ -301,6 +302,7 @@ case "${1:-}" in
   --hook)
     case "${3:-claude}" in
       claude|codex) handle_session_hook "${2:-}" "${3:-claude}" ;;
+      *) : ;;
     esac
     exit 0
     ;;
