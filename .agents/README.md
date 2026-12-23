@@ -104,8 +104,12 @@ nobody marked would remain in the reports forever.
 
 **Re-measurement is run by a weekly Actions workflow** (`.github/workflows/closed-loop-weekly.yaml`). [0080](../docs/adr/0080-agent-environment-loop.md) treats observation through re-measurement as one cycle and re-measurement as a phase that cannot be skipped, and **a phase that relies on a human remembering is a phase that gets skipped**. Only the observations written in the issue are read, and the records never leave the local machine (the same ADR's decision to limit reading records to this repository's share). Only folding is triggered explicitly by a human from a terminal — when an unintended fold happens, an unattended run has nobody to notice it.
 
-Codex records a separate window pointer per session in the working tree. Its hooks attach the local transcript path to the window.
-The sender checks the session ID, the Git working tree, and the recorded time range before counting prompts, tool calls and observable failures, and interruptions. Only counts and phase timestamps are sent for Codex. GitHub receives no transcript content, local paths, or session IDs. A tool failure count is omitted from the observation when the transcript does not provide result status.
+Claude Code and Codex keep a separate window pointer for each session in the worktree. Their hooks
+attach the session ID and local transcript path to the window. The sender reads the bound transcript
+and checks the session, worktree, and time range before counting events or selecting Claude Code
+review excerpts. A window with an unavailable or unverified source reports its transcript observations
+as unmeasured. Only counts and phase timestamps are sent for Codex. GitHub receives no transcript
+content, local paths, or session IDs. Codex tool failures are omitted when result status is unavailable.
 
 Findings are **not kept in the repository; the issue tracker holds them** ([0080](../docs/adr/0080-agent-environment-loop.md)'s decision not to keep the authority for findings in the repository). `send.sh` hands over, at session
 start, the windows that are closed but not yet delivered — communicating from a session that is about to end would hang somewhere nobody
