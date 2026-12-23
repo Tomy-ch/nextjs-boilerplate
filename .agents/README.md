@@ -111,6 +111,16 @@ review excerpts. A window with an unavailable or unverified source reports its t
 as unmeasured. Only counts and phase timestamps are sent for Codex. GitHub receives no transcript
 content, local paths, or session IDs. Codex tool failures are omitted when result status is unavailable.
 
+Codex skills prefix each direct mark and `git commit` with `CLOSED_LOOP_CODEX=1` so the caller is known even if the session ID is lost.
+Git passes that flag to post-commit. A direct call can also identify Codex by the presence of `CODEX_THREAD_ID` or `CODEX_SESSION_ID`,
+or a nonempty `CODEX_TOOL_CALL_ID`. Explicit Codex marking takes precedence, followed by a Claude session ID and then implicit Codex signals. With no caller information,
+Git keeps the shared window for human commits. A tool call ID cannot identify a session.
+
+The nonempty session IDs must agree. Hooks use the payload's `session_id`. Both paths check that the selected window belongs to that session
+under the same lock as rotation. If a direct Codex mark lacks a usable ID, encounters a broken pointer or times out on the lock,
+it leaves the windows alone and appends a local diagnostic to `tmp/closed-loop/unattributed.log`. Neither `--list` nor `--window` falls back
+to the shared window when attribution fails.
+
 Findings are **not kept in the repository; the issue tracker holds them** ([0080](../docs/adr/0080-agent-environment-loop.md)'s decision not to keep the authority for findings in the repository). `send.sh` hands over, at session
 start, the windows that are closed but not yet delivered — communicating from a session that is about to end would hang somewhere nobody
 is watching. A context discard closes the window and triggers `SessionStart` at the same time, so in practice
