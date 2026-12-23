@@ -1,11 +1,29 @@
 ---
 name: graphify-code
-description: Generate and validate NJBP's local AST graph and its node and edge JSON exports. Use when asked to build or refresh the code graph, get node counts, or prepare local graph artifacts for structural queries.
+description: Use NJBP's Graphify graph to locate callers, references and change impact, or generate, refresh and validate its local AST graph and JSON exports.
 ---
 
 # Graphify Code
 
-- For the shared graph, run `make ai-graphify-fetch`. Read `tmp/ai-logs/graphify-fetch.txt` for the path to pass to `--graph`. Read the source commits from the metadata beside the graph.
+## Find structural relationships
+
+For the shared graph, run `make ai-graphify-fetch`. Read `tmp/ai-logs/graphify-fetch.txt` for the path to pass to `--graph`. Read the source commits from the metadata beside the graph.
+
+Use the graph to locate callers, references and transitive impact. Run `graphify affected "<symbol>"`
+for impact, or `graphify query "<question>"` for relationships, with `--graph` pointing to the
+chosen graph. Verify the locations with `rg` and the owning documentation.
+
+- Use `rg` for exact text and claims of absence. State the paths searched for a claim of absence.
+  Graph queries can truncate results.
+- Open the canonical document when its text is needed, especially for documents absent from the
+  graph. AST-only snapshots can omit Markdown. Check the metadata for the extraction mode and
+  the document layer's recorded commit.
+- For uncommitted changes, inspect `git diff` and search the current files with `rg`. The shared
+  graph reflects a published commit. A local graph includes edits that were present during
+  extraction.
+
+## Generate and validate a local graph
+
 - Use the requested NJBP worktree. Check its HEAD and working tree before extraction.
 - Run `make ai-graphify-update` for local AST extraction with the Graphify version pinned in `mise.toml`.
 - Run `make ai-graphify-export` and `make ai-graphify-check` to generate and verify the split JSON under `graphify-out/`.

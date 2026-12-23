@@ -65,6 +65,7 @@ Before implementing any change:
    `docs/adr/README.md` for what was decided, `docs/design/README.md` for the criterion.
 3. **Verify no existing implementation already covers it.** Search the same layer first; prefer
    editing an existing file over creating one. When a new one is right, `pnpm gen` places it.
+   For structural questions, use `graphify-code` first, then verify with `rg` and the owning documentation.
 4. **Move the contract before the code it generates.** An API change edits `openapi/` and regenerates
    ([0038](docs/adr/0038-api-type-generation.md)); the generated client is never hand-edited. A screen
    change carries its spec — [`docs/rules.md#testing`](docs/rules.md#testing) says when.
@@ -328,9 +329,6 @@ the discipline is here because it binds every turn.
   under investigation. For a local graph, check `git rev-parse HEAD` and account for edits made
   after the last update.
 - **The graph is a way to reach a file, never the evidence.** Open what it points at and cite that.
-- **It is not the cheap default.** Against a targeted `grep` on small diffs it measured 0.76x–3.8x
-  worse; what pays is `affected`. `query` truncates at a token budget, so it never answers a question
-  needing exhaustiveness.
 - Its LLM-calling subcommands send content off the machine and stay opt-in.
 
 ## Git Rules
