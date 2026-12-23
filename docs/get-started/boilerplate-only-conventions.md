@@ -80,11 +80,25 @@ The upstream template repository has one maintainer, who cannot approve their ow
 
 The human maintainer of the upstream template may revise the body of an Accepted ADR in a pull
 request. Agent edit restrictions apply in the upstream repository too. Keep each decision in its
-current form and record the reason for the revision in the pull request.
+current form and record the reason for the revision in the pull request. Repositories created from
+the template receive a snapshot of the decisions in effect and can read it without tracing the
+upstream history.
 
-Assign each new ADR the next sequential ID. In the ADR index, place it alongside related decisions,
-after any decisions readers need to understand it. Resolve its references before adding it. Moving an
-entry in the index keeps its existing ID.
+For an ordinary new ADR, assign the next number after the highest assigned number. In the ADR index,
+place it alongside related decisions, after any decisions readers need to understand it. Resolve
+its references before adding it. Moving an entry in the index keeps its existing ID.
+
+When an Accepted ADR contains decisions that need to be read independently, the upstream maintainer
+may split it. Keep the original number for the first decision, assign the separated decisions
+consecutive numbers immediately after it, and place their index entries together in that order.
+Shift the later ADR numbers by the number of inserted decisions. Keep the filename slugs of shifted
+ADRs and update filenames, mirrors, index entries and all in-repository references in the same pull
+request. Keep linked ADR numbers aligned with their targets, and name or summarize the decision
+when the reader needs to identify it across versions. Use commit or release tag permalinks for
+external references to a particular snapshot, because branch URLs can change when files move.
+
+This split is the upstream exception to the numbering rule in
+[0062](../adr/0062-documentation-operations.md). Setup removes this exception with this document.
 
 ## Recount after adding a removal marker
 
