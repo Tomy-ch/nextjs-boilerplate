@@ -17,7 +17,7 @@ function observationOf(over: Partial<Observation> = {}): Observation {
 }
 
 function issueOf(number: number, over: Partial<FeedbackIssue> = {}): FeedbackIssue {
-  return { number, kinds: [], observation: observationOf(), sections: {}, ...over };
+  return { number, labels: [], observation: observationOf(), sections: {}, ...over };
 }
 
 function reportOf(issues: readonly FeedbackIssue[], over: Partial<WeeklyInput> = {}) {
@@ -26,6 +26,7 @@ function reportOf(issues: readonly FeedbackIssue[], over: Partial<WeeklyInput> =
     issues,
     clusters: clusterIssues(issues),
     reevaluated: [],
+    unmatched: [],
     waiting: [],
     unparsed: 0,
     ...over,
@@ -57,7 +58,10 @@ describe("reportWeekly", () => {
 
   it("検討課題に、順位と改善案そのものを並べる", () => {
     const lines = reportOf([
-      issueOf(1, { kinds: ["skill"], sections: { 改善案: "commit スキルへ寄せる" } }),
+      issueOf(1, {
+        labels: ["feedback/skill", "improvement/prompt1"],
+        sections: { 改善案: "commit スキルへ寄せる" },
+      }),
     ]);
 
     expect(lines.some((line) => line.includes("skill  件数1"))).toBe(true);
@@ -137,29 +141,56 @@ describe("reportWeekly", () => {
     ]);
   });
 
+  it("週内所見も着地もないときに照合不能の理由と番号を報告する", () => {
+    const history = [
+      issueOf(1, { labels: ["feedback/ci"] }),
+      issueOf(2, { observation: observationOf({ closedAt: null }), createdAt: PERIOD.from - 1 }),
+      issueOf(3, {
+        labels: ["feedback/ci", "improvement/"],
+        observation: observationOf({ closedAt: null }),
+      }),
+    ];
+    const lines = reportOf([], reevaluations(history, PERIOD.to));
+    expect(lines).toContain(`⚠ ${NO_ISSUES_MESSAGE}`);
+    expect(lines).toContain("  再発判定不能（改善キーなし） #1");
+    expect(lines).toContain("  再発判定不能（未分類、窓終了時刻なし） #2");
+    expect(lines).toContain("  再発判定不能（改善キー不正、期間不明） #3");
+    expect(lines.join("\n")).not.toContain("再発なし");
+  });
+
   it("所見0件でも注意と再計測を併記し、判定時期を改善ごとに示す", () => {
     const history = [
-      issueOf(5, { kinds: ["skill"], resolvedAt: PERIOD.to - 14 * 86_400, completed: true }),
-      issueOf(6, { kinds: ["tooling"], resolvedAt: PERIOD.to, completed: true }),
+      issueOf(5, {
+        labels: ["feedback/skill", "improvement/prompt1"],
+        resolvedAt: PERIOD.to - 14 * 86_400,
+        completed: true,
+      }),
+      issueOf(6, {
+        labels: ["feedback/tooling", "improvement/tool1"],
+        resolvedAt: PERIOD.to,
+        completed: true,
+      }),
       issueOf(7, {
-        kinds: ["skill"],
+        labels: ["feedback/skill", "improvement/prompt1"],
         observation: observationOf({ closedAt: PERIOD.to }),
         createdAt: PERIOD.to + 1,
       }),
       issueOf(8, {
-        kinds: ["tooling"],
+        labels: ["feedback/tooling", "improvement/tool1"],
         observation: observationOf({ closedAt: null }),
         createdAt: PERIOD.to + 1,
       }),
     ];
-    const lines = reportOf([], { reevaluated: reevaluations(history, PERIOD.to) });
+    const lines = reportOf([], { ...reevaluations(history, PERIOD.to) });
 
     expect(lines).toContain("所見 0 件");
     expect(lines).toContain(`⚠ ${NO_ISSUES_MESSAGE}`);
     expect(lines).toContain("測り直し（着地から 14 日後に判定する）");
-    expect(lines).toContain("  skill  #5 を 2026-08-24 にクローズ → 再発 #7（判定時期に到達）");
     expect(lines).toContain(
-      "  tooling  #6 を 2026-09-07 にクローズ → 確認できた再発なし（判定はまだ早い）",
+      "  improvement/prompt1  #5 を 2026-08-24 にクローズ → 再発 #7（判定時期に到達）",
+    );
+    expect(lines).toContain(
+      "  improvement/tool1  #6 を 2026-09-07 にクローズ → 確認できた再発なし（判定はまだ早い）",
     );
     expect(lines).toContain(`  ${REEVALUATION_NOTE}`);
     expect(lines).not.toContain("窓ごとの実測");
@@ -167,15 +198,22 @@ describe("reportWeekly", () => {
 
   it("本文が読めない件数と時刻が欠けた番号を分け、欠測だけのときは再発なしと断定しない", () => {
     const history = [
-      issueOf(1, { kinds: ["skill"], resolvedAt: PERIOD.from - 100, completed: true }),
+      issueOf(1, {
+        labels: ["feedback/skill", "improvement/prompt1"],
+        resolvedAt: PERIOD.from - 100,
+        completed: true,
+      }),
       issueOf(2, {
-        kinds: ["skill"],
+        labels: ["feedback/skill", "improvement/prompt1"],
         createdAt: PERIOD.from - 1,
         observation: observationOf({ closedAt: null }),
       }),
-      issueOf(3, { kinds: ["skill"], observation: observationOf({ closedAt: null }) }),
+      issueOf(3, {
+        labels: ["feedback/skill", "improvement/prompt1"],
+        observation: observationOf({ closedAt: null }),
+      }),
     ];
-    const lines = reportOf([], { reevaluated: reevaluations(history, PERIOD.to), unparsed: 2 });
+    const lines = reportOf([], { ...reevaluations(history, PERIOD.to), unparsed: 2 });
     const row = lines.find((line) => line.includes("#1 を"));
 
     expect(lines[1]).toBe("所見 0 件（観測を読めず 2 件）");
