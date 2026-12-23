@@ -441,7 +441,7 @@ can also only be decided by the side that holds the contract.
 | --- | --- | --- |
 | The set of required checks and the protected branch names | [`../settings/branch-protection.json`](../settings/branch-protection.json) makes the CI Checks group required and protects the release and hotfix lines | That file. Apply with `make branch-protection-apply`. The conditions for registration are [above](#required-status-check) |
 | Labels | [`../settings/labels.json`](../settings/labels.json) | That file |
-| Checks that need credentials | CodeQL / SonarQube Cloud / Dependency Review skip themselves and stay green if credentials are absent | To keep them, register the secrets; to remove them, `make setup-remove-licensed-scanners` |
+| Optional scanners | When present, they skip scans whose prerequisites are missing | See [scanner setup](../../docs/get-started/setup-repository.md) for each prerequisite and how to remove the scanners |
 | Notification destination | `SLACK_WEBHOOK_URL`. If unset, delivery is skipped and it stays green | A repository secret. To replace the transport entirely, the last 2 steps of [`notify.yaml`](notify.yaml) and the callers' `secrets:` lines ([above](#notifications)) |
 | Scheduled run times | The weekly security checks and the daily heavy checks each run at fixed times | Each workflow's `schedule:` |
 | Writing to the baseline image store | Reads a dedicated GitHub App's credentials from secrets | [`vrt/README.md`](../../vrt/README.md#what-to-change-when-adopting) |

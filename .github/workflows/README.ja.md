@@ -440,7 +440,7 @@ coverage 以外の各 job は検査結果を即 fail させず、いったん ca
 | --- | --- | --- |
 | 必須チェックの集合と保護対象のブランチ名 | [`../settings/branch-protection.json`](../settings/branch-protection.json) が CI Checks 群を必須にし、リリース線と hotfix 線を保護する | 同ファイル。`make branch-protection-apply` で適用する。登録してよい条件は[上記](#required-status-check) |
 | ラベル | [`../settings/labels.json`](../settings/labels.json) | 同ファイル |
-| 資格情報を要する検査 | CodeQL / SonarQube Cloud / Dependency Review は、無ければ自分を飛ばして緑のまま残る | 残すなら secret を登録し、撤去するなら `make setup-remove-licensed-scanners` |
+| 任意のスキャナ | 導入済みのスキャナは、前提条件を満たさない場合にスキャンをスキップする | スキャナごとの前提条件と撤去手順は [セットアップガイド](../../docs/get-started/setup-repository.ja.md) を参照 |
 | 通知の宛先 | `SLACK_WEBHOOK_URL`。未設定なら配送を飛ばして緑のまま | repository secret。transport ごと替えるなら [`notify.yaml`](notify.yaml) の後半 2 ステップと呼び出し側の `secrets:` 行（[上記](#通知)） |
 | 定期実行の時刻 | 週次のセキュリティ検査と日次の重い検査が、それぞれ固定の時刻に走る | 各ワークフローの `schedule:` |
 | ベースライン画像の置き場への書き込み | 専用の GitHub App の資格情報を secret から読む | [`vrt/README.md`](../../vrt/README.ja.md#boilerplate-導入時の変更点) |

@@ -305,10 +305,10 @@ pnpm why <pkg> -r                                 # every resolution now at or a
 - **動かしたパッケージが `make api-gen` の経路に居るなら**、それを回して書き出したものを残す。
   `gen-drift` workflow は、生成物がそのターゲットの出力と違う PR を落とす。
 
-その後 CI が、このスキルが触ったパスから PR 上で判定する: `dependency-scan.yaml`（Trivy fs の報告と、
-修正版のある high / critical で落ちる `make audit`）、`osv-scan.yaml`、`dependency-review.yaml`
-（PR が足した high / critical で落ちる）。それぞれ CI が報告したとおりに報告する。major 越えの
-typecheck とテストも同じく CI のものである。
+CI は、このスキルが触ったパスについて、PR 上で `dependency-scan.yaml`（Trivy fs の報告と、
+修正版のある high / critical で失敗する `make audit`）と `osv-scan.yaml` を実行する。
+Dependency Review が有効な場合は、PR が追加した依存関係に high / critical の脆弱性があると失敗する。
+実行された各チェックの結果を CI の報告どおりに伝える。major 更新の型検査とテストも CI が実行する。
 
 失敗しても巻き戻さない。報告して、ユーザーに決めさせる。
 
