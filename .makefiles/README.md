@@ -471,8 +471,17 @@ Suppressions are limited to `.gitleaks.toml` / `.gitleaksignore` / `.trivyignore
 
 | Command | Description | Notes |
 | --- | --- | --- |
-| `make ai-<target>` | Runs any target silently and saves its output to `tmp/ai-logs/<target>.txt`. | The default form when an agent calls. It is under the gitignored `tmp/` because that is independent per worktree, with no collisions across windows. On success the output is 0 bytes, the exit code is passed through, and only on failure does it point to the log to read in one line. **The harness hands over only an excerpt on failure and not the file path**, so the hole where truncated lines cannot be recovered precisely when you most want to read the failure is closed at the source of the output. It is not used for **targets whose output is the answer** (`help` / `load-status` / `lighthouse-report`) or **resident targets** (`e2e-report` / `vrt-report`) — the former just becomes unreadable, and the latter never completes, so the caller keeps waiting. |
-| `make clean-ai-logs` | Deletes the saved logs (`tmp/ai-logs`). | Logs are kept even on success. As with generators, when "it did not fail, but I want to confirm what happened", being able to read without re-running is cheaper. |
+| `make ai-<target>` | Runs a target and captures stdout and stderr in a log for that invocation. | Success produces no output. If the target fails, the wrapper prints the path to that invocation's complete log on one line and returns the child Make's exit code. |
+| `make clean-ai-logs` | Deletes the saved logs and the links to the most recent logs. | Run cleanup after the active invocations finish. |
+
+Logs stay under the gitignored `tmp/ai-logs/` by default, which is separate in each worktree. Each invocation gets
+its own `<target>.<random>/output.txt`, including successful runs. The fixed path `<target>.txt` links to the most
+recently published log for that target, so callers such as the Graphify skills can still read output after success.
+When invocations overlap, use the individual path printed on failure to identify that run. The directory set by
+`AI_LOG_DIR` holds both the logs and the links until `make clean-ai-logs` removes them.
+
+Use the normal form for targets whose output is the answer (`help` / `load-status` / `base-branch` /
+`lighthouse-report`) and for resident targets (`e2e-report` / `vrt-report`).
 
 ### Graphify
 
