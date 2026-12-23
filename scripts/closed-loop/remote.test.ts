@@ -31,6 +31,15 @@ describe("toRepoSlug", () => {
     expect(toRepoSlug("https://github.com/owner/repo/extra")).toBeNull();
   });
 
+  it.each([
+    "https://github.com/owner/repo%2Fextra",
+    "git@github.com:owner/..",
+    "git@github.com:owner/.",
+    "git@github.com:owner?other/repo",
+  ])("宛先の区分を曖昧にする綴り %s を拒む", (origin) => {
+    expect(toRepoSlug(origin)).toBeNull();
+  });
+
   it("URL として読めない綴りを送出先にしない", () => {
     expect(toRepoSlug("")).toBeNull();
     expect(toRepoSlug("not a url")).toBeNull();
@@ -43,9 +52,19 @@ describe("issueNumberFrom", () => {
     expect(issueNumberFrom("https://github.com/o/r/issues/581")).toBe(581);
   });
 
+  it("送出先が指定されているときは一致する Issue だけを読む", () => {
+    expect(issueNumberFrom("https://github.com/Owner/Repo/issues/12", "owner/repo")).toBe(12);
+    expect(() => issueNumberFrom("https://github.com/other/repo/issues/12", "owner/repo")).toThrow(
+      TypeError,
+    );
+  });
+
   // ----- 異常系 -----
   it("番号を読めなければ、落として先へ進まず例外で止める", () => {
     expect(() => issueNumberFrom("https://github.com/o/r/issues/")).toThrow(TypeError);
     expect(() => issueNumberFrom("まったく URL でない")).toThrow("番号を読めない");
+    expect(() => issueNumberFrom("https://github.com/o/r/issues/9007199254740993")).toThrow(
+      TypeError,
+    );
   });
 });

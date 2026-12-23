@@ -536,6 +536,12 @@ commit and, when available, `source_attributes.semantic_built_at_commit`.
 | `make closed-loop-weekly` | Aggregates the period's findings, ranks them by score, and re-measures improvements that landed. | **`.github/workflows/closed-loop-weekly.yaml` runs the same thing weekly**, so invoke it by hand when reviewing with a specified period. The default is the last 7 days. Specify the period with `ARGS="--from 2026-09-01 --to 2026-09-07"`. **It only reads; it neither creates nor closes issues.** Re-measurement is a phase that cannot be skipped ([ADR 0080](../docs/adr/0080-agent-environment-loop.md)) — the moment it is skipped, the loop degrades into an accumulator. |
 | `make closed-loop-weekly-consolidate` | Does the same, then folds unclosed findings into concerns. | **It creates issues and closes the originals it folded.** Only folding is opt-in because if a side effect were in the default, nobody would notice an unintended fold. |
 
+Weekly reporting pages through feedback issues in groups of 50, with a budget of 50 requests. The history includes
+findings posted after the selected period because a window may have closed before its issue was filed. It also
+includes older completed improvements so their later recurrences can be measured. If retrieval stops before the
+last page, the command prints the count and posting-date range it obtained, then exits with an error. The workflow
+includes that diagnostic in the job summary.
+
 ## Related ADRs
 
 The decisions the targets here follow. **Recipe comments do not point at ADRs directly; they trace this section** —
