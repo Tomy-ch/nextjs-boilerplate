@@ -121,6 +121,12 @@ The third one strips **statements that mean something only to the side distribut
 so keeping them means following rules that do not apply to you. Once stripping is done, the tool itself disappears too.
 <!-- boilerplate-only:end -->
 
+The Closed-loop read-only commands are available after setup. Use `make closed-loop-report` to inspect local
+work windows, `make closed-loop-send-dry` to preview the counted observations for delivery, and
+`make closed-loop-weekly` to read feedback issues for the selected period. The scheduled
+[Closed-loop weekly workflow](../../.github/workflows/closed-loop-weekly.yaml) uses the same weekly report.
+See the [Make command reference](../../.makefiles/README.md) for the reporting period and setup for posting feedback.
+
 ## 5. Decide Whether to Keep the Scanners That Need Credentials
 
 Three scanners require something this repository alone cannot supply.

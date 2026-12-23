@@ -1,7 +1,9 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 
 import { listFilesRecursive, readUtf8File, toRelativePath } from "../lib/file-utils";
 import { stripMarkers } from "../lib/markers";
@@ -152,6 +154,33 @@ describe("BOILERPLATE_ONLY_MARKER", () => {
   // テンプレートから作って破棄を先に走らせた側でこのテストが解決不能な import で落ちる。
   it("サンプル破棄とは別の族を指す", () => {
     expect(BOILERPLATE_ONLY_MARKER).not.toBe("sample");
+  });
+
+  it("剥がした Makefile に Closed-loop の読み取り入口が残る", () => {
+    const dir = fs.mkdtempSync(path.join(tmpdir(), "closed-loop-make-"));
+    onTestFinished(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const source = fs.readFileSync(path.join(ROOT_DIR, "Makefile"), "utf8");
+    const stripped = path.join(dir, "Makefile");
+    fs.writeFileSync(stripped, stripMarkers(source, BOILERPLATE_ONLY_MARKER).content);
+    const targets = ["closed-loop-report", "closed-loop-send-dry", "closed-loop-weekly"];
+    const output = execFileSync(
+      "make",
+      ["--no-print-directory", "-n", "-f", stripped, ...targets],
+      {
+        cwd: ROOT_DIR,
+        encoding: "utf8",
+      },
+    );
+    expect(
+      output
+        .trim()
+        .split("\n")
+        .map((line) => line.trim()),
+    ).toEqual([
+      "pnpm exec tsx scripts/closed-loop",
+      "pnpm exec tsx scripts/closed-loop/send --dry-run",
+      "pnpm exec tsx scripts/closed-loop/weekly $ARGS",
+    ]);
   });
 
   it(
