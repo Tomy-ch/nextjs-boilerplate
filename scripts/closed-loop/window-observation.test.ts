@@ -204,9 +204,7 @@ describe("readWindowObservation", () => {
       expect(readWindowObservation(window).hasMaterial).toBe(false);
     }
   });
-});
 
-describe("手元レポートと送信 dry-run", () => {
   it("同じ閉じた窓について観測件数と欠測が一致し、外部コマンドで送信しない", () => {
     const { claude, codex, root, temp } = fixture();
     writeFileSync(claude.transcriptPath, claudeLine(root));

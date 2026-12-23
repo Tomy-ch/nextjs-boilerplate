@@ -1,4 +1,5 @@
-import { execFile, execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import {
   copyFileSync,
   cpSync,
@@ -161,12 +162,16 @@ function setup() {
     if (result.error) throw result.error;
     return result;
   }
-  function hook(cwd = main) {
-    return runAsync("/bin/sh", [".agents/closed-loop/send.sh", "--hook"], {
+  async function hook(cwd = main) {
+    const child = spawn("/bin/sh", [".agents/closed-loop/send.sh", "--hook"], {
       cwd,
       env,
+      stdio: "ignore",
       timeout: 5_000,
+      killSignal: "SIGKILL",
     });
+    const [code] = await once(child, "exit");
+    expect(code).toBe(0);
   }
   function touch(name: string) {
     writeFileSync(path.join(root, name), "");
