@@ -76,6 +76,18 @@ export async function inspectPin(
 }
 
 /**
+ * 更新候補があれば、未確認のツールが残っていても通知する。
+ *
+ * @param ready - 冷却期間を満たす更新候補の件数
+ * @param unresolved - 調査できなかった件数
+ * @returns 候補があれば open、候補がなければ未確認の有無に応じて keep または closed
+ */
+function issueState(ready: number, unresolved: number) {
+  if (ready > 0) return "open";
+  return unresolved > 0 ? "keep" : "closed";
+}
+
+/**
  * 更新候補のレポートと通知先の issue の状態を決める。
  *
  * @param rows - 調査した全 pin とその結果
@@ -137,6 +149,6 @@ export function outdatedReport(
     lines.push("", `## ${title} (${items.length} 件)`);
     if (items.length > 0) lines.push("", ...items.map((item) => `- ${item}`));
   }
-  const state = ready.length > 0 ? "open" : unresolved.length > 0 ? "keep" : "closed";
+  const state = issueState(ready.length, unresolved.length);
   return { body: lines.join("\n"), state, unresolved: unresolved.length };
 }

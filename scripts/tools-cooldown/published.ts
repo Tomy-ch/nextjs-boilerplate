@@ -241,6 +241,84 @@ async function readList<T>(url: string, schema: z.ZodType<T>, fetchJson: FetchJs
 }
 
 /**
+ * GitHub Releases の全ページから安定版を集め、同じ版では v 付きのタグを優先する。
+ *
+ * @param name - 所有者を含むリポジトリ名
+ * @param fetchJson - JSON を取得する関数
+ * @returns 正規化した版ごとの公開日時
+ * @throws ページを取得できないか、応答や公開日時を読めないとき
+ */
+async function githubReleaseDates(
+  name: string,
+  fetchJson: FetchJson,
+): Promise<ReadonlyMap<string, Date>> {
+  const dates = new Map<string, Date>();
+  for (let page = 1; ; page++) {
+    const releases = await readList(
+      `${GITHUB_API}${name}/releases?per_page=100&page=${page}`,
+      githubPage,
+      fetchJson,
+    );
+    for (const release of releases) {
+      const version = normalizeVersion(release.tag_name);
+      if (release.draft || release.prerelease || version === null) continue;
+      if (release.tag_name.startsWith("v") || !dates.has(version)) {
+        dates.set(
+          version,
+          asDate(release.published_at, `${name} の release ${release.tag_name} の published_at`),
+        );
+      }
+    }
+    if (releases.length < 100) break;
+  }
+  return dates;
+}
+
+/**
+ * npm で配布中の安定版だけを公開日時の一覧と照合する。
+ *
+ * @param name - パッケージ名
+ * @param fetchJson - JSON を取得する関数
+ * @returns 安定版ごとの公開日時
+ * @throws 一覧を取得できないか、応答や公開日時を読めないとき
+ */
+async function npmReleaseDates(
+  name: string,
+  fetchJson: FetchJson,
+): Promise<ReadonlyMap<string, Date>> {
+  const dates = new Map<string, Date>();
+  const { versions, time } = await readList(`${NPM_REGISTRY}${name}`, npmPackage, fetchJson);
+  for (const version of Object.keys(versions)) {
+    if (normalizeVersion(version) === version) {
+      dates.set(version, asDate(time[version], `${name}@${version} の time`));
+    }
+  }
+  return dates;
+}
+
+/**
+ * PyPI に撤回されていない配布物が残る安定版ごとに、最初の公開日時を調べる。
+ *
+ * @param name - パッケージ名
+ * @param fetchJson - JSON を取得する関数
+ * @returns 安定版ごとの最初のアップロード時刻
+ * @throws 一覧を取得できないか、応答や公開日時を読めないとき
+ */
+async function pypiReleaseDates(
+  name: string,
+  fetchJson: FetchJson,
+): Promise<ReadonlyMap<string, Date>> {
+  const dates = new Map<string, Date>();
+  const { releases } = await readList(`${PYPI}${name}/json`, pythonPackage, fetchJson);
+  for (const [version, files] of Object.entries(releases)) {
+    if (normalizeVersion(version) === version && files.some((file) => !file.yanked)) {
+      dates.set(version, firstUpload(name, version, files));
+    }
+  }
+  return dates;
+}
+
+/**
  * 配布中の安定版とその公開日時を取得する。
  *
  * @param key - backend 付きのキー
@@ -255,42 +333,9 @@ export async function releaseDates(
   fetchJson: FetchJson,
 ): Promise<ReadonlyMap<string, Date>> {
   const name = nameOf(key);
-  const dates = new Map<string, Date>();
-  if (channel === "github-release") {
-    for (let page = 1; ; page++) {
-      const releases = await readList(
-        `${GITHUB_API}${name}/releases?per_page=100&page=${page}`,
-        githubPage,
-        fetchJson,
-      );
-      for (const release of releases) {
-        const version = normalizeVersion(release.tag_name);
-        if (release.draft || release.prerelease || version === null) continue;
-        if (release.tag_name.startsWith("v") || !dates.has(version)) {
-          dates.set(
-            version,
-            asDate(release.published_at, `${name} の release ${release.tag_name} の published_at`),
-          );
-        }
-      }
-      if (releases.length < 100) break;
-    }
-  } else if (key.startsWith("npm:")) {
-    const { versions, time } = await readList(`${NPM_REGISTRY}${name}`, npmPackage, fetchJson);
-    for (const version of Object.keys(versions)) {
-      if (normalizeVersion(version) === version) {
-        dates.set(version, asDate(time[version], `${name}@${version} の time`));
-      }
-    }
-  } else {
-    const { releases } = await readList(`${PYPI}${name}/json`, pythonPackage, fetchJson);
-    for (const [version, files] of Object.entries(releases)) {
-      if (normalizeVersion(version) === version && files.some((file) => !file.yanked)) {
-        dates.set(version, firstUpload(name, version, files));
-      }
-    }
-  }
-  return dates;
+  if (channel === "github-release") return githubReleaseDates(name, fetchJson);
+  if (key.startsWith("npm:")) return npmReleaseDates(name, fetchJson);
+  return pypiReleaseDates(name, fetchJson);
 }
 
 /**
