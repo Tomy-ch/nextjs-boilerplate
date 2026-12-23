@@ -22,8 +22,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  select-provider:
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.semantic &&
+      github.ref_type == 'branch' &&
+      (github.ref_name == 'production' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/'))
+    uses: ./.github/workflows/select-ai-provider.yaml
+    permissions: {}
+    with:
+      provider: ${{ vars.AI_PROVIDER }}
+      require-credentials: true
+    secrets:
+      anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY || secrets.GRAPHIFY_ANTHROPIC_API_KEY }}
+      openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+
   graphify:
-    if: github.ref_type == 'branch' && (github.ref_name == 'production' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/'))
+    needs: select-provider
+    if: >-
+      !cancelled() &&
+      github.ref_type == 'branch' &&
+      (github.ref_name == 'production' || startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/')) &&
+      (github.event_name != 'workflow_dispatch' || !inputs.semantic || needs.select-provider.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -52,47 +71,6 @@ jobs:
             tuf-repo-cdn.sigstore.dev
             api.anthropic.com
             api.openai.com
-
-      - name: Select the AI provider
-        if: github.event_name == 'workflow_dispatch' && inputs.semantic
-        id: ai-provider
-        shell: bash
-        env:
-          AI_PROVIDER: ${{ vars.AI_PROVIDER }}
-          HAS_ANTHROPIC_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.GRAPHIFY_ANTHROPIC_API_KEY != '' }}
-          HAS_OPENAI_KEY: ${{ secrets.OPENAI_API_KEY != '' }}
-        run: |
-          provider="$AI_PROVIDER"
-          if [ -z "$provider" ]; then
-            if [ "$HAS_ANTHROPIC_KEY" = true ]; then
-              provider=claude
-            elif [ "$HAS_OPENAI_KEY" = true ]; then
-              provider=codex
-            else
-              echo "::error::Configure ANTHROPIC_API_KEY or OPENAI_API_KEY for semantic extraction."
-              exit 1
-            fi
-          fi
-
-          case "$provider" in
-            claude)
-              if [ "$HAS_ANTHROPIC_KEY" != true ]; then
-                echo "::error::AI_PROVIDER=claude requires ANTHROPIC_API_KEY."
-                exit 1
-              fi
-              ;;
-            codex)
-              if [ "$HAS_OPENAI_KEY" != true ]; then
-                echo "::error::AI_PROVIDER=codex requires OPENAI_API_KEY."
-                exit 1
-              fi
-              ;;
-            *)
-              echo "::error::AI_PROVIDER must be claude or codex."
-              exit 1
-              ;;
-          esac
-          echo "provider=$provider" >> "$GITHUB_OUTPUT"
 
       - name: Checkout the release snapshot
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -124,7 +102,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.semantic
         shell: bash
         env:
-          AI_PROVIDER: ${{ steps.ai-provider.outputs.provider }}
+          AI_PROVIDER: ${{ needs.select-provider.outputs.provider }}
         run: |
           version="$(mise current pipx:graphifyy)"
           cutoff="$(date -u -d '7 days ago' '+%Y-%m-%dT%H:%M:%SZ')"
@@ -141,9 +119,9 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.semantic
         shell: bash
         env:
-          AI_PROVIDER: ${{ steps.ai-provider.outputs.provider }}
-          ANTHROPIC_API_KEY: ${{ steps.ai-provider.outputs.provider == 'claude' && (secrets.ANTHROPIC_API_KEY || secrets.GRAPHIFY_ANTHROPIC_API_KEY) || '' }}
-          OPENAI_API_KEY: ${{ steps.ai-provider.outputs.provider == 'codex' && secrets.OPENAI_API_KEY || '' }}
+          AI_PROVIDER: ${{ needs.select-provider.outputs.provider }}
+          ANTHROPIC_API_KEY: ${{ needs.select-provider.outputs.provider == 'claude' && (secrets.ANTHROPIC_API_KEY || secrets.GRAPHIFY_ANTHROPIC_API_KEY) || '' }}
+          OPENAI_API_KEY: ${{ needs.select-provider.outputs.provider == 'codex' && secrets.OPENAI_API_KEY || '' }}
         run: |
           case "$AI_PROVIDER" in
             claude) backend=claude ;;

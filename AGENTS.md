@@ -318,10 +318,15 @@ the discipline is here because it binds every turn.
   `scripts/command-guard` strips them and judges the wrapped command: the allow list is written at inner-command
   granularity, and a wrapper would otherwise route around it.
 
-**`graphify`** is a local AST knowledge graph of this repository (`/graphify`).
+**`graphify`** provides a local AST graph and a shared graph published by CI (`/graphify`).
 
-- **State its freshness whenever you used it.** The graph is the last `update` snapshot and is blind to
-  uncommitted work. Compare against `git rev-parse HEAD` and say so in the answer.
+- **Verify the base used for a shared graph.** [`make graphify-fetch`](.makefiles/README.md#graphify)
+  resolves the publishing branch from the current worktree or the PR base chain. Check the reported
+  branch against the task’s base. Set `GRAPHIFY_BRANCH` when the task targets a different branch or
+  when the command cannot resolve a base.
+- **State its freshness whenever you used it.** Compare the recorded source commit with the commit
+  under investigation. For a local graph, check `git rev-parse HEAD` and account for edits made
+  after the last update.
 - **The graph is a way to reach a file, never the evidence.** Open what it points at and cite that.
 - **It is not the cheap default.** Against a targeted `grep` on small diffs it measured 0.76x–3.8x
   worse; what pays is `affected`. `query` truncates at a token budget, so it never answers a question

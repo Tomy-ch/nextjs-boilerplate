@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { errorMessage } from "../lib/error-message.js";
+import { resolveGraphifyBranch } from "./resolve-branch.js";
 
 const output = "graphify-out";
 
@@ -11,10 +12,45 @@ try {
   if (args.length > 0 && !seed) throw new Error("使用できる引数は --seed のみです");
 
   const gh = (command: string[]) => execFileSync("gh", command, { encoding: "utf8" }).trim();
+  /**
+   * Git の作業ブランチ情報を取得します。
+   *
+   * @param command - Git に渡す引数
+   * @returns 前後の空白を除いた標準出力
+   * @throws Git の実行に失敗した場合
+   */
+  const git = (command: string[]) => execFileSync("git", command, { encoding: "utf8" }).trim();
   const branch = seed
     ? process.env["GITHUB_REF_NAME"]
     : (process.env["GRAPHIFY_BRANCH"] ??
-      gh(["repo", "view", "--json", "defaultBranchRef", "--jq", ".defaultBranchRef.name"]));
+      resolveGraphifyBranch(
+        git(["branch", "--show-current"]),
+        (head) =>
+          gh([
+            "pr",
+            "list",
+            "--head",
+            head,
+            "--state",
+            "open",
+            "--limit",
+            "100",
+            "--json",
+            "baseRefName,isCrossRepository",
+            "--jq",
+            ".[] | select(.isCrossRepository == false) | .baseRefName",
+          ])
+            .split("\n")
+            .filter(Boolean),
+        (head) => {
+          const ref = `refs/heads/${head}`;
+          const prefix = `${ref}\trefs/remotes/origin/`;
+          const upstream = git(["for-each-ref", "--format=%(refname)%09%(upstream)", ref])
+            .split("\n")
+            .find((line) => line.startsWith(prefix));
+          return upstream?.slice(prefix.length) ?? "";
+        },
+      ));
   if (!branch) throw new Error("対象ブランチを確認できません");
 
   const runId = gh([
@@ -50,7 +86,9 @@ try {
     console.log("公開済みのグラフが見つからないため、新規に生成します。");
   } else {
     if (!artifactId)
-      throw new Error("取得できる共有グラフがありません。Actions で再生成してください。");
+      throw new Error(
+        `${branch} に取得できる共有グラフがありません。Actions で再生成してください。`,
+      );
 
     mkdirSync(output, { recursive: true });
     const staging = mkdtempSync(join(output, ".download-"));
@@ -90,7 +128,9 @@ try {
           }
         }
       }
-      console.log(`Graphify の共有グラフを取得しました (run ${runId}, ${target}/graph.json)`);
+      console.log(
+        `Graphify の共有グラフを取得しました (${branch}, run ${runId}, ${target}/graph.json)`,
+      );
     } finally {
       rmSync(staging, { recursive: true, force: true });
     }
