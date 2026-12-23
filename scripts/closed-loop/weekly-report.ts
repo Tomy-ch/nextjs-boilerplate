@@ -89,11 +89,19 @@ function reevaluationLines(reevaluated: readonly Reevaluation[]): readonly strin
   const lines = ["", `測り直し（着地から ${REEVALUATION_DAYS} 日後に判定する）`];
 
   for (const item of reevaluated) {
-    const since = item.recurred.length === 0 ? "再発なし" : `再発 ${issueRefs(item.recurred)}`;
+    const findings: string[] = [];
+    if (item.recurred.length > 0) findings.push(`再発 ${issueRefs(item.recurred)}`);
+    if (item.missingClose.length > 0) {
+      findings.push(`再発判定不能（窓終了時刻なし） ${issueRefs(item.missingClose)}`);
+    }
+    if (item.undated.length > 0) {
+      findings.push(`期間不明（窓終了・投稿時刻なし） ${issueRefs(item.undated)}`);
+    }
+    const since = findings.length === 0 ? "確認できた再発なし" : findings.join("、");
 
     lines.push(
       `  ${item.key}  #${item.landedIssue} を ${asDate(item.landedAt)} にクローズ → ${since}` +
-        `${item.due ? "" : "（判定はまだ早い）"}`,
+        (item.due ? "（判定時期に到達）" : "（判定はまだ早い）"),
     );
   }
 
@@ -153,14 +161,16 @@ export function reportWeekly(input: WeeklyInput): readonly string[] {
       (input.unparsed > 0 ? `（観測を読めず ${input.unparsed} 件）` : ""),
   ];
 
+  const measured = input.reevaluated.length > 0 ? reevaluationLines(input.reevaluated) : [];
+
   if (input.issues.length === 0) {
-    return [...header, `⚠ ${NO_ISSUES_MESSAGE}`];
+    return [...header, `⚠ ${NO_ISSUES_MESSAGE}`, ...measured];
   }
 
   return [
     ...header,
     ...(input.clusters.length > 0 ? clusterLines(input.clusters, input.issues) : []),
-    ...(input.reevaluated.length > 0 ? reevaluationLines(input.reevaluated) : []),
+    ...measured,
     ...(input.waiting.length > 0
       ? [
           "",
