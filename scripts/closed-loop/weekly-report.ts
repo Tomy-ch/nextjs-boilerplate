@@ -91,7 +91,7 @@ function reevaluationLines(report: ReevaluationReport): readonly string[] {
 
   const lines = ["", `測り直し（着地から ${REEVALUATION_DAYS} 日後に判定する）`];
 
-  for (const item of reevaluated) {
+  const results = reevaluated.map((item) => {
     const findings: string[] = [];
     if (item.recurred.length > 0) findings.push(`再発 ${issueRefs(item.recurred)}`);
     if (item.missingClose.length > 0) {
@@ -102,20 +102,18 @@ function reevaluationLines(report: ReevaluationReport): readonly string[] {
     }
     const since = findings.length === 0 ? "確認できた再発なし" : findings.join("、");
 
-    lines.push(
+    return (
       `  ${item.key}  #${item.landedIssue} を ${asDate(item.landedAt)} にクローズ → ${since}` +
-        (item.due ? "（判定時期に到達）" : "（判定はまだ早い）"),
+      (item.due ? "（判定時期に到達）" : "（判定はまだ早い）")
     );
-  }
+  });
 
-  for (const { number, reason, timing } of unmatched) {
+  const unmatchedLines = unmatched.map(({ number, reason, timing }) => {
     const missing = timing === "窓終了" ? "" : `、${timing}`;
-    lines.push(`  再発判定不能（${reason}${missing}） #${number}`);
-  }
+    return `  再発判定不能（${reason}${missing}） #${number}`;
+  });
 
-  lines.push(`  ${REEVALUATION_NOTE}`);
-
-  return lines;
+  return [...lines, ...results, ...unmatchedLines, `  ${REEVALUATION_NOTE}`];
 }
 
 /**

@@ -350,21 +350,19 @@ export function reevaluations(
 
   for (const issue of issues) {
     const match = improvementOf(issue);
-    if ("reason" in match) {
-      const closedAt = issue.observation.closedAt;
-      const at = closedAt ?? issue.createdAt;
-      if (at !== undefined && at > periodEnd) continue;
-
-      unmatched.push({
-        number: issue.number,
-        reason: match.reason,
-        timing: at === undefined ? "期間不明" : closedAt === null ? "窓終了時刻なし" : "窓終了",
-      });
+    if ("key" in match) {
+      const { key } = match;
+      byKey.set(key, [...(byKey.get(key) ?? []), issue]);
       continue;
     }
 
-    const { key } = match;
-    byKey.set(key, [...(byKey.get(key) ?? []), issue]);
+    const closedAt = issue.observation.closedAt;
+    const at = closedAt ?? issue.createdAt;
+    if (at !== undefined && at > periodEnd) continue;
+
+    let timing: UnmatchedFinding["timing"] = closedAt === null ? "窓終了時刻なし" : "窓終了";
+    if (at === undefined) timing = "期間不明";
+    unmatched.push({ number: issue.number, reason: match.reason, timing });
   }
 
   const found: Reevaluation[] = [];
@@ -393,9 +391,9 @@ export function reevaluations(
   }
 
   return {
-    reevaluated: found.sort(
+    reevaluated: found.toSorted(
       (a, b) => b.recurred.length - a.recurred.length || a.key.localeCompare(b.key),
     ),
-    unmatched: unmatched.sort((a, b) => a.number - b.number),
+    unmatched: unmatched.toSorted((a, b) => a.number - b.number),
   };
 }
