@@ -227,8 +227,8 @@ function main(): void {
   const period = resolvePeriod(flag("from"), flag("to"), Math.floor(Date.now() / 1000));
   const raw = fetchIssues(slug);
 
-  // 期間の内と外を両方組み立てる。検討課題は期間内で並べるが、測り直しは「期間より前に着地した
-  // 改善が期間内で再発したか」を問うので、期間外が母数から落ちると答えが出せない。
+  // 検討課題は期間内に投稿された所見を使う。測り直しには週初より前の着地や再発、
+  // 期間末までに閉じて後日届いた窓も要るため、取得した全件を渡す。
   const all: FeedbackIssue[] = [];
   const inPeriod: FeedbackIssue[] = [];
   let unparsed = 0;

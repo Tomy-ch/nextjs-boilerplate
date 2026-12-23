@@ -5,6 +5,7 @@
 // 判定の時期が来たかを並べるだけである。保持・簡素化・撤回を決めるのは人である。
 
 import type { Observation } from "./observation.js";
+import { type Period, withinPeriod } from "./period.js";
 import { FINDING_KINDS, type FindingKind, KIND_LABEL_PREFIX } from "./summarize.js";
 
 /** 分類が付いていない issue をまとめる鍵。 */
@@ -252,15 +253,48 @@ export const REEVALUATION_DAYS = 14;
 /** 着地した改善 1 件と、その後の再発。 */
 export type Reevaluation = {
   readonly key: string;
-  /** 着地の合図になった issue。同じ鍵のうち最後に閉じられたもの */
+  /** 同じ鍵で期間末までに最後に完了した issue */
   readonly landedIssue: number;
   /** その issue が閉じられた epoch 秒 */
   readonly landedAt: number;
-  /** 着地の後に同じ鍵で新しく立った issue */
+  /** 着地後から期間末までに同じ鍵の窓が閉じた issue */
   readonly recurred: readonly number[];
+  /** 窓の終了時刻がなく、着地後から期間末までに投稿された issue */
+  readonly missingClose: readonly number[];
+  /** 窓の終了時刻も投稿時刻もなく、期間を特定できない issue */
+  readonly undated: readonly number[];
   /** 測り直しの時期が来ているか */
   readonly due: boolean;
 };
+
+/**
+ * 窓の終了時刻で再発を判定する。投稿が遅れることがあるため、投稿時刻は欠測の分類にだけ使う。
+ *
+ * @param group - 同じ鍵の所見
+ * @param landedIssue - 改善が着地した issue の番号
+ * @param period - 着地の翌秒から報告の終了秒まで
+ * @returns 再発と時刻の欠測を区別した issue 番号の昇順の一覧
+ */
+function recurrenceEvidence(group: readonly FeedbackIssue[], landedIssue: number, period: Period) {
+  const recurred: number[] = [];
+  const missingClose: number[] = [];
+  const undated: number[] = [];
+
+  for (const issue of group.toSorted((a, b) => a.number - b.number)) {
+    if (issue.number === landedIssue) continue;
+
+    const observedAt = issue.observation.closedAt;
+    if (observedAt !== null) {
+      if (withinPeriod(observedAt, period)) recurred.push(issue.number);
+    } else if (issue.createdAt === undefined) {
+      undated.push(issue.number);
+    } else if (withinPeriod(issue.createdAt, period)) {
+      missingClose.push(issue.number);
+    }
+  }
+
+  return { recurred, missingClose, undated };
+}
 
 /**
  * 着地した改善を、その後の再発と並べる。
@@ -273,12 +307,12 @@ export type Reevaluation = {
  * 答えられません。**
  *
  * @param issues - 読む issue
- * @param now - 基準時刻（epoch 秒）
+ * @param periodEnd - 報告期間の終了時刻（この秒を含む）
  * @returns 着地した改善ごとの再発と測り直しの時期。再発の多い順
  */
 export function reevaluations(
   issues: readonly FeedbackIssue[],
-  now: number,
+  periodEnd: number,
 ): readonly Reevaluation[] {
   const byKey = new Map<string, FeedbackIssue[]>();
 
@@ -298,7 +332,9 @@ export function reevaluations(
     const landed = group
       .filter(
         (issue): issue is FeedbackIssue & { resolvedAt: number } =>
-          issue.resolvedAt !== undefined && issue.completed === true,
+          issue.resolvedAt !== undefined &&
+          issue.resolvedAt <= periodEnd &&
+          issue.completed === true,
       )
       .sort((a, b) => b.resolvedAt - a.resolvedAt)[0];
 
@@ -310,11 +346,8 @@ export function reevaluations(
       key,
       landedIssue: landed.number,
       landedAt: landed.resolvedAt,
-      recurred: group
-        .filter((issue) => issue.createdAt !== undefined && issue.createdAt > landed.resolvedAt)
-        .map((issue) => issue.number)
-        .sort((a, b) => a - b),
-      due: now >= landed.resolvedAt + REEVALUATION_DAYS * 86_400,
+      ...recurrenceEvidence(group, landed.number, { from: landed.resolvedAt + 1, to: periodEnd }),
+      due: periodEnd >= landed.resolvedAt + REEVALUATION_DAYS * 86_400,
     });
   }
 
