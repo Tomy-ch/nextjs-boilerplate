@@ -477,6 +477,36 @@ README moves with the workflows, so the movement never reaches the definitions
 - [0076](../../docs/adr/0076-inspection-declaration-discipline.md) — report a gate as it reported itself; never through a filter that classifies by vocabulary
 - [0080](../../docs/adr/0080-agent-environment-loop.md) — the re-measurement step and what the loop may read
 
+## Optional AI Jobs
+
+Call [`run-ai-agent.yaml`](run-ai-agent.yaml) from a job in this repository. It accepts a prompt,
+selects Claude or Codex and returns the provider and a JSON result with a `text` field.
+It uses Claude Code or the OpenAI-managed Agents API. The job has read-only GitHub permissions.
+The caller owns the trigger, prepares the data to send, and verifies any result before publishing it.
+
+In the adopting repository, register either `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` under
+**Settings → Secrets and variables → Actions → Secrets → New repository secret**. The OpenAI key
+needs access to Agents API sessions and model inference. The repository variable `AI_PROVIDER`
+can select `claude` or `codex`. With no explicit preference, Claude takes priority when both keys
+are present. The optional job returns an empty provider and result when neither key is configured.
+
+```yaml
+jobs:
+  ask-agent:
+    uses: ./.github/workflows/run-ai-agent.yaml
+    permissions:
+      contents: read
+    with:
+      provider: ${{ vars.AI_PROVIDER }}
+      prompt: Write a one-sentence title for this repository's maintenance notes.
+    secrets:
+      anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+      openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+```
+
+Graphify uses [the same provider selector](select-ai-provider.yaml) for its manual semantic extraction
+and publishes the result through its own workflow. See [the Graphify setup steps](../../docs/get-started/setup-repository.md#configure-graphify-semantic-extraction-optional).
+
 ## Notifications
 
 **Only scheduled runs notify.** On a PR, both kinds of event already reach the author — either the check turns red or a PR comment states the finding. Adding a notification there would only duplicate into chat what the author is already looking at. A weekly run has no author. **Events that happen to a tree nobody touched** are what is worth pushing out from the repository side.
@@ -494,6 +524,6 @@ Unless detection can say "what was found", it cannot identify the event it repor
 
 If `SLACK_WEBHOOK_URL` is unset, delivery is skipped and it stays green. **A missing webhook is a gap in configuration, not a check result**, and must not hide the event that was to be reported. Replacing the destination takes only the last 2 steps of `notify.yaml` and each caller's `secrets:` line (the first half is transport-independent).
 
-**This is the repository's only `workflow_call`.** Other shared pieces are composite actions, but a composite action runs inside the caller's job, so the webhook would ride on "the runner that just unpacked the dependency tree it scanned". A `workflow_call` always takes its own runner, and this file does not check out the repository.
+The notification job runs on a separate runner so the webhook credential stays away from scanner jobs that unpack dependencies. It runs without checking out the repository.
 
 Note that `make actions-comment-secret-lint` judges this call by **whether the callee posts** (`notify.yaml` does not post, so the caller does not become a posting job). Remote reusable workflows cannot be resolved, so as before they fail with exit 2.

@@ -494,7 +494,12 @@ tag を省いた `uses: docker://alpine`（＝`:latest`）は検査の網に入�
 | `make graphify-update` | 現在の worktree のソースから `graphify-out/graph.json` を更新します |
 | `make graphify-export` | `graphify-out/` に `nodes.json`、`edges.json`、`metadata.json` を出力します |
 | `make graphify-check` | 生成した3ファイルを現在のグラフと照合します |
-| `make graphify-fetch` | デフォルトブランチの最新共有グラフを `graphify-out/shared/` 内の成果物ごとのディレクトリに取得します。別の公開対象ブランチは `GRAPHIFY_BRANCH` で指定します |
+| `make graphify-fetch` | 特定した公開ブランチの最新共有グラフを `graphify-out/shared/` 内の成果物ごとのディレクトリに取得します |
+
+作業する worktree で `make graphify-fetch` を実行します。`GRAPHIFY_BRANCH` を指定すると最優先で使います。
+未指定なら現在のブランチを確認し、公開対象に到達するまでオープンな PR のベースをたどります。
+オープンな PR がないブランチでは、設定済みの `origin` の追跡先が公開対象なら使います。
+コマンドは取得元のブランチを表示し、特定できない場合は `GRAPHIFY_BRANCH` の指定を求めます。
 
 出力ディレクトリは Git の追跡対象から外れています。グラフを参照する前にメタデータの
 `source_attributes.built_at_commit` を現在の HEAD と照合します。

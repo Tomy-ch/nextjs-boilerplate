@@ -486,7 +486,12 @@ Builds, hooks, and CI run independently of these commands.
 | `make graphify-update` | Refreshes `graphify-out/graph.json` from the source in the current worktree |
 | `make graphify-export` | Writes `nodes.json`, `edges.json`, and `metadata.json` under `graphify-out/` |
 | `make graphify-check` | Compares the three generated files with the current graph |
-| `make graphify-fetch` | Downloads the latest published graph for the default branch into an artifact-specific directory under `graphify-out/shared/`; set `GRAPHIFY_BRANCH` to select a publishing branch |
+| `make graphify-fetch` | Downloads the latest graph for the resolved publishing branch into an artifact-specific directory under `graphify-out/shared/` |
+
+Run `make graphify-fetch` from the task’s worktree. It uses `GRAPHIFY_BRANCH` when supplied,
+then checks the current branch and follows open PR bases until it reaches a publishing branch.
+If a branch has no open PR, its configured `origin` upstream can supply the publishing branch.
+The command reports the selected branch and asks for `GRAPHIFY_BRANCH` if it cannot resolve one.
 
 The output directory is ignored by Git. Check `source_attributes.built_at_commit` in the metadata against
 the current HEAD before using the graph.

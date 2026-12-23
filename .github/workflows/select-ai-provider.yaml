@@ -1,0 +1,92 @@
+name: Select AI Provider
+
+on:
+  workflow_call:
+    inputs:
+      provider:
+        type: string
+        default: ''
+      require-credentials:
+        type: boolean
+        default: false
+    secrets:
+      anthropic-api-key:
+        required: false
+      openai-api-key:
+        required: false
+    outputs:
+      provider:
+        value: ${{ jobs.select-provider.outputs.provider }}
+
+permissions: {}
+
+jobs:
+  select-provider:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      provider: ${{ steps.select.outputs.provider }}
+    steps:
+      - name: Harden the runner
+        uses: bullfrogsec/bullfrog@7dee337d4575320b6d8cbe9a56d48d2fb765963a # v0.11.1
+        with:
+          egress-policy: block
+          dns-policy: allowed-domains-only
+          enable-sudo: false
+          allowed-ips: |
+            127.0.0.100
+            172.17.0.1
+          allowed-domains: |
+            github.com
+            api.github.com
+            codeload.github.com
+            release-assets.githubusercontent.com
+            *.actions.githubusercontent.com
+            *.blob.core.windows.net
+            *.githubapp.com
+            mise-versions.jdx.dev
+            nodejs.org
+            registry.npmjs.org
+
+      - name: Resolve the provider
+        id: select
+        shell: bash
+        env:
+          AI_PROVIDER: ${{ inputs.provider }}
+          REQUIRE_CREDENTIALS: ${{ inputs.require-credentials }}
+          HAS_CLAUDE: ${{ secrets.anthropic-api-key != '' }}
+          HAS_CODEX: ${{ secrets.openai-api-key != '' }}
+        run: |
+          provider="$AI_PROVIDER"
+          if [ -z "$provider" ]; then
+            if [ "$HAS_CLAUDE" = true ]; then
+              provider=claude
+            elif [ "$HAS_CODEX" = true ]; then
+              provider=codex
+            elif [ "$REQUIRE_CREDENTIALS" = true ]; then
+              echo "::error::Configure ANTHROPIC_API_KEY or OPENAI_API_KEY."
+              exit 1
+            else
+              echo "::notice::The optional AI job has no provider credentials."
+              exit 0
+            fi
+          fi
+          case "$provider" in
+            claude)
+              if [ "$HAS_CLAUDE" != true ]; then
+                echo "::error::AI_PROVIDER=claude requires ANTHROPIC_API_KEY."
+                exit 1
+              fi
+              ;;
+            codex)
+              if [ "$HAS_CODEX" != true ]; then
+                echo "::error::AI_PROVIDER=codex requires OPENAI_API_KEY."
+                exit 1
+              fi
+              ;;
+            *)
+              echo "::error::AI_PROVIDER must be claude or codex."
+              exit 1
+              ;;
+          esac
+          echo "provider=$provider" >> "$GITHUB_OUTPUT"

@@ -1,7 +1,7 @@
 ## Graphify の開発用コマンド
 .PHONY: graphify-update ## AST をローカルで抽出してコードグラフを更新する
 .PHONY: graphify-export ## コードグラフからノード・エッジ・メタデータの JSON を生成する
-.PHONY: graphify-fetch ## リリースブランチの共有グラフを取得する
+.PHONY: graphify-fetch ## 作業のベースに対応する共有グラフを取得する
 .PHONY: graphify-check ## 分割 JSON がコードグラフと一致するか確認する
 
 graphify-update:
