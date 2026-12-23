@@ -94,6 +94,27 @@ describe("collectWindows", () => {
     ]);
   });
 
+  it("Claude の記録に窓ごとのセッションと worktree を付ける", () => {
+    const windows = collectWindows(
+      ["/a", "/b"],
+      readerOf({
+        "/a": {
+          "w1-a": { claude: "first\n/log/one.jsonl\n" },
+          "w1-b": { claude: "second\n/log/two.jsonl\n" },
+          "w1-old": {},
+        },
+        "/b": { "w1-c": { claude: "third\n/log/three.jsonl\n" } },
+      }),
+    );
+
+    expect(windows.map((window) => window.claude)).toEqual([
+      { sessionId: "first", transcriptPath: "/log/one.jsonl", root: "/a" },
+      { sessionId: "second", transcriptPath: "/log/two.jsonl", root: "/a" },
+      { sessionId: "third", transcriptPath: "/log/three.jsonl", root: "/b" },
+      undefined,
+    ]);
+  });
+
   // ----- 異常系 -----
   it("数として読めない行を落とす", () => {
     const windows = collectWindows(

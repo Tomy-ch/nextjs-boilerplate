@@ -163,7 +163,7 @@ export function renderIssueBody(
   const failures = observation.toolFailures ?? (observation.client === "codex" ? "未計測" : 0);
   const toolCounts =
     observation.toolCalls === undefined
-      ? []
+      ? ["- セッション記録の観測: 未計測"]
       : [
           `- 道具の呼び出し: ${observation.toolCalls} 回（うち失敗 ${failures}）`,
           `- 中断: ${observation.interrupts ?? 0} 回`,
