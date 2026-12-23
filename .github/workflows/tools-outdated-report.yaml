@@ -1,0 +1,84 @@
+name: Tools Outdated Report
+
+on:
+  schedule:
+    - cron: '15 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Harden the runner
+        uses: bullfrogsec/bullfrog@7dee337d4575320b6d8cbe9a56d48d2fb765963a # v0.11.1
+        with:
+          egress-policy: audit
+          enable-sudo: false
+          allowed-ips: |
+            127.0.0.100
+            172.17.0.1
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Setup mise and the pinned tools
+        uses: ./.github/actions/setup-mise
+        with:
+          tools: core:node aqua:pnpm/pnpm
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install dependencies
+        uses: ./.github/actions/setup-deps
+
+      - name: Survey upstream releases
+        id: survey
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          make -s tools-cooldown-outdated | tee "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the report
+        if: ${{ !cancelled() && steps.survey.outputs.state != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: ${{ steps.survey.outputs.state }}
+        run: |
+          set -euo pipefail
+          [[ -s "$RUNNER_TEMP/report.md" && "$STATE" =~ ^(open|closed|keep)$ ]] || exit 1
+          marker='<!-- tools-outdated-report -->'
+          issues="repos/$GITHUB_REPOSITORY/issues"
+          existing="$(gh api --paginate "$issues?state=all&creator=github-actions%5Bbot%5D&per_page=100" |
+            jq -sr --arg marker "$marker" '
+              [.[][] | select(.pull_request == null and .user.login == "github-actions[bot]"
+                and ((.body // "") | split("\n")[0] == $marker))] |
+              if length > 1 then error("Multiple report issues") else .[0].number // empty end')"
+
+          if [[ -z "$existing" && "$STATE" != open ]]; then
+            exit 0
+          fi
+          body="$RUNNER_TEMP/issue.md"
+          echo "$marker" > "$body"
+          cat "$RUNNER_TEMP/report.md" >> "$body"
+          printf '\n[実行ログ](%s/%s/actions/runs/%s)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$body"
+          if [[ -n "$existing" ]]; then
+            args=(-F "body=@$body")
+            if [[ "$STATE" != keep ]]; then args+=(-f "state=$STATE"); fi
+            gh api --silent -X PATCH "$issues/$existing" "${args[@]}"
+          else
+            gh api --silent -X POST "$issues" -f 'title=[mise] ツールの更新候補' -F "body=@$body"
+          fi
