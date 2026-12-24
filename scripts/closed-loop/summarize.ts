@@ -138,10 +138,12 @@ export function buildPrompt(observation: Observation, candidates: readonly Candi
     lines.push(`中断: ${observation.interrupts}`);
   }
 
-  const skills = Object.entries(observation.skills ?? {});
+  const skills = Object.entries(observation.skills ?? {})
+    .map(([name, count]) => `${name} ${count}`)
+    .join(", ");
 
-  if (skills.length > 0) {
-    lines.push(`スキルの呼び出し: ${skills.map(([name, count]) => `${name} ${count}`).join(", ")}`);
+  if (skills !== "") {
+    lines.push(`スキルの呼び出し: ${skills}`);
   }
 
   for (const phase of observation.phases) {

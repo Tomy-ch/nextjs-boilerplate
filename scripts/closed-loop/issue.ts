@@ -168,7 +168,9 @@ export function renderIssueBody(
           `- 道具の呼び出し: ${observation.toolCalls} 回（うち失敗 ${failures}）`,
           `- 中断: ${observation.interrupts ?? 0} 回`,
         ];
-  const skills = Object.entries(observation.skills ?? {});
+  const skills = Object.entries(observation.skills ?? {})
+    .map(([name, count]) => `${name} ${count} 回`)
+    .join(" / ");
 
   const lines = [
     `打刻された開発の窓 \`${window.id}\` が閉じた。`,
@@ -186,9 +188,7 @@ export function renderIssueBody(
       ? [`- 人の発話: ${observation.humanPrompts} 回`]
       : []),
     ...toolCounts,
-    ...(skills.length === 0
-      ? []
-      : [`- スキル: ${skills.map(([name, count]) => `${name} ${count} 回`).join(" / ")}`]),
+    ...(skills === "" ? [] : [`- スキル: ${skills}`]),
     "",
     "## 所見",
     "",
