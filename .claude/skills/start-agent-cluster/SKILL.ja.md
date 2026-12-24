@@ -126,7 +126,7 @@ cd <path> && pnpm install --frozen-lockfile
 
 | セクション | 中身 |
 | --- | --- |
-| 担当 | ウィンドウ、worktree、ブランチ、ポート、issue と PR、状態 |
+| 担当 | ウィンドウ、worktree、ブランチ、ポート、issue と PR、状態。見送った PR は、ウィンドウの無い行として残す: ブランチ、head、ローカルにしか無い commit |
 | 所有者の答え | Step 0 で得たクラスタ全体への答え。原文のまま |
 | 直列の資源 | 一度に 1 つのウィンドウしか変えてはならない資源を、誰が持ち、次は誰か（`/lead-agent-cluster` Step 2） |
 | 合図 | 誰がどの出来事を待ち、起きたら何を始めるか |
@@ -199,7 +199,7 @@ worktree: <パス> / branch: <名前> / 分岐元: <リリース線> / ポート
 
    PR が merge 済みで、出力が `contained` であること。そうでなければ、その worktree にはどこにも入っていない commit が
    ある。等しいことまでは求めない。CI が base を取り込んだときは、PR の head が worktree より先にある。未 merge のまま
-   引き継いだ担当では、PR が開いたままで `contained` なら足りる。PR の無いブランチでは、
+   引き継いだ PR、見送った PR、閉じた PR では、`contained` なら足りる。PR の無いブランチでは、
    `git -C <worktree> log --oneline "origin/<base>..HEAD"` が空であること。
 
    **削除が拒まれたら、理由を読む。** 「contains modified or untracked files」なら行方の分からないものがあるので、worker に

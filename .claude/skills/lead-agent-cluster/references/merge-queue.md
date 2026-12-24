@@ -14,7 +14,7 @@ Two of its values decide how the queue runs:
 | Value | When it is on |
 | --- | --- |
 | `strict_required_status_checks_policy` | Every merge puts the remaining PRs behind. Each must take the base in and pass CI again |
-| `required_approving_review_count` above 0 | A person other than the author has to approve on GitHub. The user's approval of the queue does not satisfy it, and neither the lead nor `--admin` may stand in for it |
+| `required_approving_review_count` above 0 | A person other than the author has to approve on GitHub, and the user arranges it. The user's approval of the queue does not satisfy it, and neither the lead nor `--admin` may stand in for it |
 
 ## 1. Check the report
 
@@ -36,7 +36,7 @@ gh api graphql -F owner='{owner}' -F repo='{repo}' -F pr=<PR> -f query='
 | Base | It is not the line this work was meant for |
 | Checks | A required one failed, is still running, or was never reported. An old base can lack a check added since |
 | Approval on GitHub | Not returned. When the rules ask for one and `reviewDecision` is not `APPROVED`, put it in 所有者待ち: every window uses one account, so no worker can give it |
-| Run record | The report does not say 「該当無し」, and neither the PR body nor a comment carries the calls the run made without stopping: trip wires it recorded, `derive` decisions, gates left to CI |
+| Run record | Neither the PR body nor a comment carries the calls the run made without stopping: trip wires it recorded, `derive` decisions, gates left to CI. 「該当無し」 is accepted only when the assignment did not run `/impl-issue`, which always leaves gates to CI |
 | Reviews | The report does not say which reviews ran and what became of the findings, or commits after the last review are unexplained |
 | Bot comments and threads | A finding is unanswered. Unresolved threads can block the merge |
 | Runtime verification | A request-time seam moved and the report names neither the path exercised nor the reason it could not be |
@@ -102,17 +102,20 @@ One PR at a time. Before each one:
 
    Only `same` keeps the user's approval of the queue. Anything else, an error included, means the head holds
    something nobody approved, such as a resolved conflict or regenerated output. Two base merges since the last
-   check also fail it: check them one at a time, oldest first. Otherwise return it to the worker, whose
+   check also fail it: check them one at a time, oldest first. Otherwise it leaves the queue (below) and returns to the worker, whose
    new report accounts for it, then ask for the queue again. Comparing `git patch-id` instead would miss a change
    that moved to another place with the same surrounding lines.
 
 3. **Are the checks green on that head?** Wait for them without judging from the wait itself, then read them again.
    Tie each wait to one head SHA, and start a new one when the head moves.
-4. **Is anything else in the way?** Read `reviewDecision` again, since taking the base in can dismiss an approval; a
-   missing one goes to 所有者待ち and **the queue waits there**: the PR keeps its place and its label, and the
-   user's approval of the queue stands. Merging a later one meanwhile would dismiss the new approval too. Then compare `make -s base-branch` with the PR's base: when they differ, a new
+4. **Is the approval on GitHub still there?** Taking the base in can dismiss it, so read `reviewDecision` again. A
+   missing one goes to 所有者待ち; the PR keeps its place and its label, and the user's approval of the queue
+   stands. **When the rules are strict or the label is in use, the whole queue waits there**, because merging a
+   later PR would dismiss the new approval too. Otherwise continue with those that do not depend on it. Once
+   approved, start again from step 1: the head may have moved.
+5. **Is the release line still the same?** Compare `make -s base-branch` with the PR's base. When they differ, a new
    line was cut, so stop and ask the user.
-5. **Merge that exact head**, so a push in between makes the merge fail instead of slipping in:
+6. **Merge the head step 2 last accepted**, or the approved one if it never moved, so a push in between makes the merge fail instead of slipping in:
 
    ```bash
    gh pr merge <PR> --merge --match-head-commit <SHA>
@@ -122,9 +125,9 @@ One PR at a time. Before each one:
 
 Decide from the exit code of each command. A pipe such as `check | tail` reports the exit code of `tail`.
 
-When one PR fails, take it out and continue with those that do not depend on it. A failed check or a conflict
-goes back to its worker; a branch rule goes to 所有者待ち. A missing approval is a wait, not a failure (step 4). **Remove `sync-before-merge` from
-any PR that leaves the queue**, or CI goes on pushing to a branch its worker is using. Do
+When one PR fails, it leaves the queue (below); continue with those that do not depend on it. A failed check or a
+conflict goes back to its worker; a branch rule goes to 所有者待ち. A missing approval is a wait, not a failure
+(step 4). Do
 not disable a check, bypass a rule, or merge with `--admin` to keep the queue moving.
 
 ## 4. After each merge
@@ -136,6 +139,21 @@ not disable a check, bypass a rule, or merge with `--admin` to keep the queue mo
 - Pass each 直列の資源 the PR held to the next in line, and bring the ledger up to date.
 - Tell windows whose work overlaps with the change to consider taking the base in.
   [`docs/rules.md#workflow`](../../../../docs/rules.md#workflow) owns when that is worth it.
+
+## When a PR leaves the queue
+
+Whatever the reason, withdrawn, failed, returned or shelved:
+
+- Take it out of the order, together with those that depend on it.
+- Remove `sync-before-merge` if it has it. Otherwise CI goes on pushing to that branch, and can hold back the PRs
+  behind it.
+
+A shelved PR is not coming back by itself, so also:
+
+- Pass each 直列の資源 it held to the next in line, and tell every window that was waiting for its merge.
+- Answer its worker 差し戻し（見送り）. Once the worker has said what is not pushed, turn its row in 担当 into one
+  with no window (`/start-agent-cluster` Step 2).
+- If the user wants it after all, it is a new assignment: a brief, a new report, and a new approval of the queue.
 
 ## When a new release line is cut
 

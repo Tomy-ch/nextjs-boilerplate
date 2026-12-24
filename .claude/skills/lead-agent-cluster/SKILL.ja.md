@@ -54,12 +54,12 @@ git worktree list
 | 出来事 | すること |
 | --- | --- |
 | 「merge 可」 | 照合し、列に入れるか返す（Step 4）。受領 / 差し戻し（理由）で答える |
-| 「merge 可」の取り下げ | PR を列から外し、`sync-before-merge` が付いていれば外してから、差し戻し（取り下げ）で答える。既に merge していれば、そう伝える |
+| 「merge 可」の取り下げ | [`references/merge-queue.md`](references/merge-queue.md) の *When a PR leaves the queue* を行ってから、差し戻し（取り下げ）で答える。既に merge していれば、そう伝える |
 | worker が上げた判断 | 決めるか、ユーザーの回に入れる（Step 3） |
 | ユーザーを待つウィンドウ | 所有者待ちに足す |
 | PR が merge された | [`references/merge-queue.md`](references/merge-queue.md) の *After each merge* を行う |
 | ユーザーがリリースを始めた、または新しいラインが切られた | そのラインの列を止める（同じファイルの *When a new release line is cut*） |
-| worker の手が空いた。PR が merge 済み、close 済み、見送りのどれかか、PR を持っていない | 次の担当を渡す（Step 2） |
+| worker の手が空いた。PR が merge 済みか見送りか、PR を持っていない | 次の担当を渡す（Step 2） |
 | ユーザーから全員への指示 | 原文のまま伝え、記録する。承認に当たるものは、貼る文をユーザーに渡す（Step 3） |
 
 **「いま何待ち？」には、PR の番号、持っている人、何を待っているかで答える** —— 記憶からではなく、そのターンに
@@ -75,8 +75,9 @@ GitHub から読んで。
 - **PR が merge されるまで、worker の worktree はそのブランチに留まる。** 列が base の取り込みや修正を求めることがあるから
   である。その間は、そこで何も編集しない作業を渡す: 次の issue を読む、base と比べる、計画の下書きを作る。早く実装を
   始めたいなら、ウィンドウを増やす。
-- **ユーザーが PR を当面 merge しないと決めたとき、または閉じたとき**は、他に待ちの終わりが無い。worker に差し戻し（見送り）
-  と答え、ブランチとその状態を台帳に書き、次の担当を渡す。
+- **見送りとは、ユーザーが PR を当面 merge しないと決めるか、閉じることである。** 他にその PR への待ちを終わらせるものが
+  無いので、列に入っていたかを問わず、[`references/merge-queue.md`](references/merge-queue.md) の
+  *When a PR leaves the queue* を行う。
 - **同じ領域に触れる小さい issue は束ねて** 1 つの PR にする。PR が 1 つ増えるごとに、レビュー、CI の 1 周、列の場所が
   要る。まだ判断の要る issue は束に入れない。
 - **重なる作業には順序を付ける。** 同じ行、同じ生成物、同じベースライン画像に触れざるを得ない 2 つの PR は、1 つを着地

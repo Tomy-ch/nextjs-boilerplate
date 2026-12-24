@@ -139,7 +139,7 @@ reads after a compaction, so everything agreed goes in when it is agreed.
 
 | Section | Content |
 | --- | --- |
-| 担当 | Window, worktree, branch, ports, issue and PR, state |
+| 担当 | Window, worktree, branch, ports, issue and PR, state. A shelved PR keeps a row with no window: its branch, its head, and any commit that exists only locally |
 | 所有者の答え | Each cluster-wide answer from Step 0, verbatim |
 | 直列の資源 | Who holds each resource only one window may change at a time, and who is next (`/lead-agent-cluster` Step 2) |
 | 合図 | Who waits for which event, and what they start once it happens |
@@ -218,8 +218,8 @@ the closed-loop marks. Nothing brings them back.
    ```
 
    The PR has to be merged and the output `contained`; otherwise the worktree holds commits that landed
-   nowhere. Equality is too strict: when CI took the base in, the PR's head is ahead of the worktree. For an
-   assignment handed over unmerged, `contained` with the PR still open is enough. For a branch with no PR,
+   nowhere. Equality is too strict: when CI took the base in, the PR's head is ahead of the worktree. For a
+   PR handed over, shelved or closed unmerged, `contained` is enough. For a branch with no PR,
    `git -C <worktree> log --oneline "origin/<base>..HEAD"` has to be empty.
 
    **If the removal is refused, read why.** 「contains modified or untracked files」 means something is

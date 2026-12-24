@@ -92,7 +92,9 @@ What differs because other windows are running:
 - **Taking the base in** follows `/resolve-merge`. A change you make while resolving is new, unreviewed work:
   see *The response to a review is itself unreviewed* in `AGENTS.md`.
 
-For the next assignment in the same worktree, once the current PR has merged or the lead has shelved it, cut a fresh branch without tracking the protected base:
+For the next assignment in the same worktree, once the current PR has merged, cut a fresh branch without tracking the
+protected base. On 差し戻し（見送り） the PR will not merge for now, so this branch is left behind: commit what is
+uncommitted, tell the lead which commits are not pushed, and then cut the next one the same way.
 
 ```bash
 BASE=$(make -s base-branch)
@@ -153,7 +155,7 @@ Send this to the lead. It is a claim the lead will check, so give evidence inste
 CI: 失敗 0 / 実行中 0 / skip <件数と、この変更に要らない理由>
 issue: #<番号> <完了 | 一部 | 保留>（根拠を 1 行）
 レビュー: impl-review <範囲と扱い | 所有者が不要と回答> / test-review <同じ> / 最後のレビュー後の commit <無し | 範囲と、所有者の回答>
-実行の記録: <PR に記載 | 該当無し>
+実行の記録: <PR に記載 | 該当無し（/impl-issue を使わない担当だけ）>
 実行時の確認: <確かめた経路 | 対象外の理由 | 到達できない経路>
 基準画像: <動いていない | 動いた、baseline-approve <済み | 待ち>>
 文書への回収: <書いた先 | 無し>
