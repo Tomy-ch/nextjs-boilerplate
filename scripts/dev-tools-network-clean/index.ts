@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 
 import {
+  type ComposeNetwork,
   devToolsProjectName,
   readComposeNetwork,
   removableNetworkId,
@@ -27,6 +28,69 @@ function docker(worktree: string, worktreeId: string, args: readonly string[]): 
   if (result.status !== 0) throw new Error(args.slice(0, 2).join(" "));
 
   return result.stdout.trim();
+}
+
+/**
+ * 所有と未使用を確認できたネットワークを削除し、確認できなければ残す。
+ * @param worktree - 作業ツリーの絶対パス
+ * @param candidate - 一覧で取得した完全なネットワーク ID
+ * @param expected - Compose が解決したプロジェクトとネットワーク
+ * @throws Docker の応答を読めないか、操作を完了できなかった場合
+ */
+function removeUnusedNetwork(worktree: string, candidate: string, expected: ComposeNetwork): void {
+  const { project } = expected;
+  const inspected: unknown = JSON.parse(
+    docker(worktree, project, ["network", "inspect", candidate]),
+  );
+  const network = removableNetworkId(inspected, candidate, project, expected);
+  if (network === undefined || listContainers(worktree, project, network) !== "") {
+    console.log("所有または未使用を確認できないため、開発用 Compose ネットワークを残しました。");
+    return;
+  }
+
+  docker(worktree, project, ["network", "rm", network]);
+  console.log("開発用 Compose ネットワークを片付けました。");
+}
+
+/**
+ * 停止中も含めて、ネットワークに接続しているコンテナを一覧する。
+ * @param worktree - 作業ツリーの絶対パス
+ * @param worktreeId - 作業ツリーの Compose 識別子
+ * @param network - 完全なネットワーク ID
+ * @returns 改行区切りのコンテナ ID。無ければ空文字列
+ * @throws Docker の操作を完了できなかった場合
+ */
+function listContainers(worktree: string, worktreeId: string, network: string): string {
+  return docker(worktree, worktreeId, ["ps", "--all", "--quiet", "--filter", `network=${network}`]);
+}
+
+/**
+ * 片付けに失敗したネットワークを再確認し、対処が要る場合だけ終了コードを失敗にする。
+ * @param worktree - 作業ツリーの絶対パス
+ * @param worktreeId - 作業ツリーの Compose 識別子
+ * @param candidate - 片付けに失敗した完全なネットワーク ID
+ */
+function reportFailedRemoval(worktree: string, worktreeId: string, candidate: string): void {
+  try {
+    const remaining = docker(worktree, worktreeId, [
+      "network",
+      "ls",
+      "--no-trunc",
+      "--quiet",
+      "--filter",
+      `id=${candidate}`,
+    ]);
+    if (remaining === "") return;
+
+    if (listContainers(worktree, worktreeId, candidate) !== "") {
+      console.log("使用中の開発用 Compose ネットワークを残しました。");
+      return;
+    }
+    console.error("Docker で開発用 Compose ネットワークの片付けを完了できませんでした。");
+  } catch {
+    console.error("Docker で開発用 Compose ネットワークの状態を再確認できませんでした。");
+  }
+  process.exitCode = 1;
 }
 
 /** 現在の作業ツリーの未使用な開発用 Compose ネットワークを片付ける。 */
@@ -67,58 +131,9 @@ function main(): void {
     if (!/^[0-9a-f]{64}$/.test(candidate)) continue;
 
     try {
-      const inspected: unknown = JSON.parse(
-        docker(worktree, worktreeId, ["network", "inspect", candidate]),
-      );
-      const network = removableNetworkId(inspected, candidate, worktreeId, expected);
-      if (
-        network === undefined ||
-        docker(worktree, worktreeId, [
-          "ps",
-          "--all",
-          "--quiet",
-          "--filter",
-          `network=${network}`,
-        ]) !== ""
-      ) {
-        console.log(
-          "所有または未使用を確認できないため、開発用 Compose ネットワークを残しました。",
-        );
-        continue;
-      }
-
-      docker(worktree, worktreeId, ["network", "rm", network]);
-      console.log("開発用 Compose ネットワークを片付けました。");
+      removeUnusedNetwork(worktree, candidate, expected);
     } catch {
-      try {
-        const remaining = docker(worktree, worktreeId, [
-          "network",
-          "ls",
-          "--no-trunc",
-          "--quiet",
-          "--filter",
-          `id=${candidate}`,
-        ]);
-        if (remaining === "") continue;
-
-        const containers = docker(worktree, worktreeId, [
-          "ps",
-          "--all",
-          "--quiet",
-          "--filter",
-          `network=${candidate}`,
-        ]);
-        if (containers !== "") {
-          console.log("使用中の開発用 Compose ネットワークを残しました。");
-          continue;
-        }
-      } catch {
-        console.error("Docker で開発用 Compose ネットワークの状態を再確認できませんでした。");
-        process.exitCode = 1;
-        continue;
-      }
-      console.error("Docker で開発用 Compose ネットワークの片付けを完了できませんでした。");
-      process.exitCode = 1;
+      reportFailedRemoval(worktree, worktreeId, candidate);
     }
   }
 }
