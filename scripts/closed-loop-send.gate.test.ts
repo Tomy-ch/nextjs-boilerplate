@@ -1,4 +1,4 @@
-import { execFile, execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawn, spawnSync } from "node:child_process";
 import {
   copyFileSync,
   cpSync,
@@ -110,24 +110,35 @@ function setup() {
 
   function git(...args: string[]) {
     const trace = path.join(root, "git-trace");
+    const snapshot = path.join(root, "git-ps");
     rmSync(trace, { force: true });
+    rmSync(snapshot, { force: true });
+    const watcher = spawn(
+      "/bin/sh",
+      [
+        "-c",
+        'sleep 4; { ps -eo pid,ppid,stat,wchan:32,etimes,args; for p in $(pgrep -x git); do echo "== $p"; cat /proc/$p/syscall; ls -l /proc/$p/fd; done; } > "$1" 2>&1',
+        "sh",
+        snapshot,
+      ],
+      { stdio: "ignore" },
+    );
     try {
       execFileSync("git", args, {
         cwd: main,
-        env: {
-          ...env,
-          GIT_CONFIG_COUNT: "1",
-          GIT_CONFIG_KEY_0: "core.fsync",
-          GIT_CONFIG_VALUE_0: "none",
-          GIT_TRACE2_PERF: trace,
-        },
+        env: { ...env, GIT_TRACE2_PERF: trace },
         stdio: "pipe",
         timeout: 5_000,
         killSignal: "SIGKILL",
       });
     } catch (error) {
       const log = existsSync(trace) ? readFileSync(trace, "utf8").split("\n").slice(-40) : [];
-      throw new Error(`git ${args.join(" ")} が失敗しました\n${log.join("\n")}`, { cause: error });
+      const ps = existsSync(snapshot) ? readFileSync(snapshot, "utf8") : "";
+      throw new Error(`git ${args.join(" ")} が失敗しました\n${log.join("\n")}\n${ps}`, {
+        cause: error,
+      });
+    } finally {
+      watcher.kill("SIGKILL");
     }
   }
   function copyScripts(cwd: string) {
