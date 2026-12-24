@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { parseTranscript } from "./events";
 import { NO_WINDOWS_MESSAGE, type WindowMarks } from "./phases";
-import { NO_TRANSCRIPT_MESSAGE, reportAll, reportTranscript, reportWindow } from "./report";
+import {
+  NO_TRANSCRIPT_MESSAGE,
+  reportAll,
+  reportTranscript,
+  reportWindow,
+  reportWindowObservation,
+} from "./report";
 import { countEvents, type TranscriptCounts } from "./transcript";
 
 function windowOf(id: string, marks: Record<string, readonly number[]>): WindowMarks {
@@ -69,25 +75,23 @@ describe("reportTranscript", () => {
   );
 
   // ----- 正常系 -----
-  it("読んだ量・数えられなかった量・起動を並べる", () => {
+  it("観測範囲と起動を並べる", () => {
     const lines = reportTranscript(counts, {
-      files: 10,
-      places: 3,
-      unparsable: 2,
+      events: 10,
+      windows: 3,
       declared: ["commit"],
       never: [],
     });
 
-    expect(lines).toContain("記録: 10 行 / 置き場 3 件（解釈できなかった行 2）");
+    expect(lines).toContain("Claude Code の観測対象: 出来事 10 件 / 閉じた窓 3 件");
     expect(lines).toContain("  commit: 1");
     expect(lines).toContain("一度も起動されなかったスキル: 0 本");
   });
 
   it("一度も起動されなかったスキルを名前で挙げる", () => {
     const lines = reportTranscript(counts, {
-      files: 1,
-      places: 1,
-      unparsable: 0,
+      events: 1,
+      windows: 1,
       declared: ["commit"],
       never: ["glossary", "how-to"],
     });
@@ -97,9 +101,8 @@ describe("reportTranscript", () => {
 
   it("起動が 1 件も無ければ、そう述べる", () => {
     const lines = reportTranscript(countEvents([]), {
-      files: 1,
-      places: 1,
-      unparsable: 0,
+      events: 1,
+      windows: 1,
       declared: ["commit"],
       never: [],
     });
@@ -117,9 +120,8 @@ describe("reportTranscript", () => {
       ]),
     );
     const lines = reportTranscript(withBuiltin, {
-      files: 1,
-      places: 1,
-      unparsable: 0,
+      events: 1,
+      windows: 1,
       declared: ["commit"],
       never: ["commit"],
     });
@@ -131,17 +133,18 @@ describe("reportTranscript", () => {
   it("人の発話・道具の失敗・中断を、それぞれの数で並べる", () => {
     const lines = reportTranscript(
       { ...counts, humanPrompts: 3, toolErrors: 2, interruptions: 1 },
-      { files: 1, places: 1, unparsable: 0, declared: ["commit"], never: [] },
+      { events: 1, windows: 1, declared: ["commit"], never: [] },
     );
 
     expect(lines).toContain("人の発話 3 / 道具の失敗 2 / 中断 1");
   });
 
   // ----- 異常系 -----
-  it("1 行も読めなかったことを「起動なし」へ倒さない", () => {
-    expect(
-      reportTranscript(counts, { files: 0, places: 0, unparsable: 0, declared: [], never: [] }),
-    ).toEqual(["", `⚠ ${NO_TRANSCRIPT_MESSAGE}`]);
+  it("観測した出来事がない場合にスキル未使用と判定しない", () => {
+    expect(reportTranscript(counts, { events: 0, windows: 0, declared: [], never: [] })).toEqual([
+      "",
+      `⚠ ${NO_TRANSCRIPT_MESSAGE}`,
+    ]);
   });
 
   it("起動を多い順に並べる", () => {
@@ -155,13 +158,39 @@ describe("reportTranscript", () => {
       lastAt: 10,
     };
     const lines = reportTranscript(busy, {
-      files: 1,
-      places: 1,
-      unparsable: 0,
+      events: 1,
+      windows: 1,
       declared: ["commit", "submit-pr"],
       never: [],
     });
 
     expect(lines.indexOf("  submit-pr: 5")).toBeLessThan(lines.indexOf("  commit: 1"));
+  });
+});
+
+describe("reportWindowObservation", () => {
+  const closed = { windowId: "w1", openedAt: 0, closedAt: 10, phases: [] };
+
+  it("観測済みのゼロと未計測を項目別に区別する", () => {
+    expect(
+      reportWindowObservation(
+        {
+          ...closed,
+          humanPrompts: 0,
+          toolCalls: 1,
+          interrupts: 0,
+        },
+        "Codex",
+      ),
+    ).toBe("[w1] 記録（Codex）: 人の発話 0 / 道具の呼び出し 1 / 道具の失敗 未計測 / 中断 0");
+    expect(reportWindowObservation({ ...closed, toolFailures: 0 }, "Claude Code")).toBe(
+      "[w1] 記録（Claude Code）: 人の発話 未計測 / 道具の呼び出し 未計測 / 道具の失敗 0 / 中断 未計測",
+    );
+  });
+
+  it("開いたままの窓を集計前と表示する", () => {
+    expect(reportWindowObservation({ ...closed, closedAt: null }, "出所未確認")).toBe(
+      "[w1] 記録（出所未確認）: 作業窓が開いているため集計前",
+    );
   });
 });

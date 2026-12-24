@@ -70,8 +70,8 @@ function gapNote(gap: ReadingGap): readonly string[] {
   }
 
   return [
-    "**読解なし — 材料が無かった。**この窓の時間帯のセッションの記録を読めなかったので、",
-    "読解の見込みが無い。所見が無かったのではない。",
+    "**読解なし — 材料が無かった。**この窓の時間帯のセッションの記録を読めなかったか、",
+    "モデルへ渡せる発話が無かった。所見が無かったのではない。",
   ];
 }
 
@@ -163,11 +163,14 @@ export function renderIssueBody(
   const failures = observation.toolFailures ?? (observation.client === "codex" ? "未計測" : 0);
   const toolCounts =
     observation.toolCalls === undefined
-      ? []
+      ? ["- セッション記録の観測: 未計測"]
       : [
           `- 道具の呼び出し: ${observation.toolCalls} 回（うち失敗 ${failures}）`,
           `- 中断: ${observation.interrupts ?? 0} 回`,
         ];
+  const skills = Object.entries(observation.skills ?? {})
+    .map(([name, count]) => `${name} ${count} 回`)
+    .join(" / ");
 
   const lines = [
     `打刻された開発の窓 \`${window.id}\` が閉じた。`,
@@ -185,6 +188,7 @@ export function renderIssueBody(
       ? [`- 人の発話: ${observation.humanPrompts} 回`]
       : []),
     ...toolCounts,
+    ...(skills === "" ? [] : [`- スキル: ${skills}`]),
     "",
     "## 所見",
     "",

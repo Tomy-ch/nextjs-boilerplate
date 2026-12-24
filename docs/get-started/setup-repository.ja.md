@@ -123,6 +123,27 @@ URL の形は Pages の有効化ではなく `<owner>/<repo>` が決めるため
 失効しているので、残すと自分に効かない規則に従うことになる。剥がし終えると道具自身も消える。
 <!-- boilerplate-only:end -->
 
+Closed-loop の読み取り専用コマンドは、セットアップ後も使える。ローカルの作業ウィンドウを見るには
+`make closed-loop-report`、送出されるフィードバックの本文をプレビューするには `make closed-loop-send-dry`、
+指定した期間のフィードバック issue を読むには `make closed-loop-weekly` を使う。定期実行の
+[Closed-loop 週次ワークフロー](../../.github/workflows/closed-loop-weekly.yaml)も、同じ週次レポートを使う。
+期間の指定と、フィードバックを投稿するための準備は [Make コマンドのリファレンス](../../.makefiles/README.ja.md)にある。
+
+フィードバックの自動送出はデフォルトで無効である。セッション開始時にこのクローンから
+フィードバックを投稿したい場合は、まず内容を公開してよいかを決める。issue には集計と、作業の経緯についてモデルが書いた所見が
+載り、リポジトリの issue を読める人は全員それを読める。発話の抜粋と、秘密らしき形を含むセクションは載せないが、機密を
+言い換えた文章は検出できない。抜粋そのものは手元の Claude CLI に渡る。そのうえで、`make labels-create-default` でリポジトリにフィードバック用のラベルを用意し、
+そのリポジトリに対して `gh` を認証してから、次を実行する。
+
+```sh
+git config --local closedLoop.autoSend true
+make closed-loop-send-status
+```
+
+設定はこのクローンの作業ツリーで共有される。自動送出を無効にするには
+`git config --local closedLoop.autoSend false` を実行する。ローカルのレポート、送出のプレビュー、
+週次の読み取りは引き続き使える。
+
 ## 5. 資格情報を要するスキャナーを残すかを決める
 
 3 つのスキャナーが、このリポジトリだけでは供給できないものを要求する。

@@ -50,6 +50,18 @@ describe("renderIssueBody", () => {
   });
 
   // ----- 正常系 -----
+  it("使ったスキルと回数を並べる", () => {
+    const body = renderIssueBody(
+      full,
+      { ...toObservation(full, undefined), skills: { commit: 2, "submit-pr": 1 } },
+      undefined,
+      "読解を省いた",
+    );
+
+    expect(body).toContain("- スキル: commit 2 回 / submit-pr 1 回");
+    expect(bodyOf(full)).not.toContain("- スキル:");
+  });
+
   it("機械が読み戻す区画を先頭に置く", () => {
     const body = bodyOf(full);
 
@@ -177,9 +189,10 @@ describe("renderIssueBody", () => {
     expect(bodyOf(windowOf({ openedAt: [0] }))).toContain("区間なし（打刻が 1 つ以下）");
   });
 
-  it("記録が読めなかった窓は、道具の回数の節ごと出さない", () => {
+  it("記録が読めなかった窓は欠測を示し、推定した回数を書かない", () => {
     const body = bodyOf(full);
 
+    expect(body).toContain("セッション記録の観測: 未計測");
     expect(body).not.toContain("道具の呼び出し");
     expect(body).not.toContain("- 中断:");
   });

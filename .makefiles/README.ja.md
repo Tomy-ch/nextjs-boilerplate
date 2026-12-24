@@ -533,8 +533,9 @@ GitHub は `graph.json` と `metadata.json` を最大90日保持します。取�
 | コマンド | 説明 | 補足 |
 | --- | --- | --- |
 | `make closed-loop-report` | 打刻された開発のウィンドウの、段の区間と所見を報告します。 | 読むだけで何も刻みません。打刻は `.agents/closed-loop/marks.sh` が hook とスキルから行い、置き場は追跡外の `tmp/closed-loop/` です。**決定的な集計だけでモデルを使いません**（[ADR 0080](../docs/adr/0080-agent-environment-loop.ja.md)）。ウィンドウが 0 件のときは「所見なし」ではなく 0 件であること自体を出します（[ADR 0076](../docs/adr/0076-inspection-declaration-discipline.ja.md)）。 |
-| `make closed-loop-send` | 閉じたまま届いていないウィンドウの所見を issue へ送出します。 | **先に `make labels-create-default` を 1 回通しておくこと。**`feedback` 系のラベルが実在しないと `gh issue create` が拒否し、ウィンドウは未送出のまま溜まり続けます。送出先は `.git` の remote から導き、設定項目で宛先を持ちません（[ADR 0080](../docs/adr/0080-agent-environment-loop.ja.md)）。送るのは**閉じていて、段の境界を 1 つ以上越えたウィンドウ**だけです。通常はセッション開始時に `.agents/closed-loop/send.sh` が自動で回すので、これを叩くのは取りこぼしを手で流すときです。 |
-| `make closed-loop-send-dry` | 送出する内容だけを出します。 | 何も送らず、送出済みのインデックスにも触れません。送出が走っている最中でも見られます。 |
+| `make closed-loop-send` | 閉じたまま届いていないウィンドウの所見を issue へ送出します。 | **先に `make labels-create-default` を 1 回通しておくこと。**`feedback` 系のラベルが実在しないと `gh issue create` が拒否し、ウィンドウは未送出のまま溜まり続けます。送出先は `.git` の remote から導き、設定項目で宛先を持ちません（[ADR 0080](../docs/adr/0080-agent-environment-loop.ja.md)）。対象は閉じていて未送出のウィンドウのうち、段の打刻があるか、検証済みのツール失敗または中断があるものです。除外したウィンドウは理由ごとに件数を出します。クローンで自動送出を有効にしている場合は、セッション開始時に `.agents/closed-loop/send.sh` が回すので、これを叩くのは取りこぼしを流すときです。有効にしていない場合、送出の手段はこのコマンドだけです。Claude Code のウィンドウでは、選んだ抜粋を手元の Claude CLI で読解し、抜粋ではなく所見を投稿します。 |
+| `make closed-loop-send-dry` | 送出する内容だけを出します。 | 何も投稿せず、送出済みのインデックスにも触れません。公開される本文を確かめられるよう読解は同じように行うので、抜粋は Claude CLI に渡ります。送出が走っている最中でも見られます。 |
+| `make closed-loop-send-status` | 自動送出の設定と、未送出のウィンドウの診断を表示します。 | ローカルの状態を読みます。クローンの自動送出を有効または無効にする手順は[セットアップガイド](../docs/get-started/setup-repository.ja.md#4-自分のリポジトリの姿にする)にあります。 |
 | `make closed-loop-weekly` | 期間ぶんの所見を束ね、点の高い順に並べ、着地した改善を測り直します。 | **週次で `.github/workflows/closed-loop-weekly.yaml` が同じものを回す**ので、手で叩くのは期間を指定して見直すときです。デフォルトは直近 7 日。`ARGS="--from 2026-09-01 --to 2026-09-07"` で期間を指定します。**読むだけで、issue を作りも閉じもしません。**再計測は省略できない段です（[ADR 0080](../docs/adr/0080-agent-environment-loop.ja.md)）—— 省略した時点でループは蓄積器へ退化します。 |
 | `make closed-loop-weekly-consolidate` | 同じことをした上で、未クローズの所見を関心へ畳みます。 | **issue を作り、畳んだ大元を閉じます。**畳み込みだけを明示指定にしてあるのは、副作用がデフォルトに入ると意図しない畳み込みに誰も気づかないためです。 |
 

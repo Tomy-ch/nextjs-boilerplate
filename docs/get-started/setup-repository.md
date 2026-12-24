@@ -121,6 +121,26 @@ The third one strips **statements that mean something only to the side distribut
 so keeping them means following rules that do not apply to you. Once stripping is done, the tool itself disappears too.
 <!-- boilerplate-only:end -->
 
+The Closed-loop read-only commands are available after setup. Use `make closed-loop-report` to inspect local
+work windows, `make closed-loop-send-dry` to preview the feedback body for delivery, and
+`make closed-loop-weekly` to read feedback issues for the selected period. The scheduled
+[Closed-loop weekly workflow](../../.github/workflows/closed-loop-weekly.yaml) uses the same weekly report.
+See the [Make command reference](../../.makefiles/README.md) for the reporting period and setup for posting feedback.
+
+Automatic feedback delivery is off by default. If you want this clone to post feedback when a session
+starts, first decide whether its content may be public: the issue carries counts and a model's findings about how the work went,
+and everyone who can read the repository's issues can read them. The findings leave out message excerpts and sections that look like
+secrets, but a paraphrase of something confidential is not detected. The excerpts themselves go to your Claude CLI. Then prepare the repository's feedback labels with `make labels-create-default`, authenticate `gh` for that
+repository, and run:
+
+```sh
+git config --local closedLoop.autoSend true
+make closed-loop-send-status
+```
+
+The setting is shared by worktrees of this clone. To turn off automatic delivery, run
+`git config --local closedLoop.autoSend false`. Local reports, delivery previews and weekly reads remain available.
+
 ## 5. Decide Whether to Keep the Scanners That Need Credentials
 
 Three scanners require something this repository alone cannot supply.

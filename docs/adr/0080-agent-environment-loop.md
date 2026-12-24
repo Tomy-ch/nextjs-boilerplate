@@ -33,7 +33,7 @@ A model is needed for only two things — **saying "what was hard" about a singl
 
 The second is **one step weaker as evidence**. Its input is already model output (the reading section), so errors can be amplified. So folding is bound by three constraints.
 
-- **Ranking and re-measurement do not depend on folding.** The grouping key is the classification label, and no classification by meaning is done. Even if folding fails, the weekly run holds
+- **Ranking and re-measurement do not depend on folding.** Ranking groups findings by classification labels. A category can cover several improvements, and a finding can gain or lose a category. Re-measurement therefore matches classified findings by a stable improvement key assigned by a person. The weekly report identifies findings it cannot match. The [operating procedure](../../.agents/README.md#closed-loop) explains how to assign the key
 - **What is folded into always carries the list of grounds.** Since it is one level more abstract than the source, being unable to trace which observation it came from makes it **a claim that cannot be verified**
 - **Folding runs only when explicitly requested.** If the side effect of opening issues and closing the sources were in the default, no one would notice when an unintended fold happened
 
@@ -73,9 +73,9 @@ the issue tracker the table above refers to. Holding the destination in a separa
 and the debate over boundaries would move to that setting's value. Nothing is sent to hosts other than GitHub — a destination being
 in `.git` does not mean it is GitHub.
 
-Only windows that are **closed and have crossed at least one stage boundary** are sent. A window still open is incomplete, and a half window
-is worse than a late one. A window that was merely opened and closed is a window in which nothing happened, not a finding, and `/clear` alone
-creates a window, so letting those through would **open an empty issue for every launch**.
+A closed, unsent window qualifies for delivery when it has a stage mark or a verified tool failure or interruption that belongs
+to that window. The second condition captures a stumble before the first stage mark. An open window is still in progress,
+and a window with only opening and closing marks needs evidence from its own session before it can qualify.
 
 ## Decision 5: Reading records is limited to this repository's share
 
@@ -96,14 +96,20 @@ Reading is subject to three boundaries.
   deciding the scope by prefix match would make the boundary a guess
 - **Reading happens only on the machine that created the records.** Carrying them creates **a path that takes content a person pasted into a session outside**
   ([0054](0054-security-operations.md)). CI does not read the records
-- **Automatic sending exports counted facts.** An operator may explicitly request model-assisted reading with `--summary`;
-this hands selected excerpts to the model provider even in dry-run mode. Apply the confirmation requirements of
-[0073](0073-claude-skills-operations.md) before requesting that transfer. The resulting issue body contains counted
-facts and checked findings. Excerpts are not copied into public places. **This is guaranteed by a check, not an instruction** — even when verbatim quotation is forbidden, the model lines up utterances as grounds (measured). The candidates handed over are known, so whether they appear in the body can be judged by machine, and sections that match are dropped, with **the fact of dropping written in the body** ([0076](0076-inspection-declaration-discipline.md))
+- **Sending exports counted facts and checked findings.** Without how the work went and where it got stuck, nobody can
+  improve a skill from the issue, so reading is the default for automatic and manual sending alike. For a Claude Code window
+  the selected excerpts go to the Claude CLI on the same machine — the provider that already processed that session — with
+  no tools, MCP servers or personal configuration loaded. `--no-summary` sends counted facts only, and so does a failed reading.
+  Excerpts are not copied into public places. **This is guaranteed by a check, not an instruction** — even when verbatim quotation is forbidden, the model lines up utterances as grounds (measured). The candidates handed over are known, so whether they appear in the body can be judged by machine, and sections that match are dropped, with **the fact of dropping written in the body** ([0076](0076-inspection-declaration-discipline.md))
 
 **These three boundaries do not depend on who owns the repository.** The scope is derived from the working tree, reading happens only on the machine
-that created the records, and what leaves is counted facts. So **this mechanism is passed on to copies too** —
+that created the records, and what leaves is counted facts and checked findings. So **this mechanism is passed on to copies too** —
 what changes is who reads the findings, not the boundaries themselves.
+
+Automatic delivery at session start is disabled until the operator enables it in the clone's local Git
+configuration. Its worktrees share that setting. Local reports, delivery previews and weekly reads are
+available independently of it. Explicit manual delivery is a separate operation.
+A clone whose `origin` is the template's own repository sends unless the operator disables it, because the template improves its skills from these issues. <!-- boilerplate-only:line -->
 
 ## Rejected Alternatives
 
@@ -122,7 +128,7 @@ what changes is who reads the findings, not the boundaries themselves.
 - ❌ **Placing the source of truth for findings inside the repository.** (Enforcement: none — a decision not to adopt. Not having a ledger of findings in the repository is itself the state, and a change placing one shows up in the diff as an added tracked file)
 - ❌ **Performing outward actions without human confirmation.** Opening issues and posting both follow the confirmation requirements of [0073](0073-claude-skills-operations.md)
   - **The only exception is the closed-loop send.** The agent does not choose the destination (the `.git`
-    remote decides it), what leaves is only facts counted from timestamps with no excerpts of records (Decision 5),
+    remote decides it), what leaves is only counted facts and checked findings, with no excerpts of records (Decision 5),
     and the windows sent are limited to closed ones — with all three in place, the judgment that confirmation protects is not present here.
     **If any of the three breaks, the exception is removed too.**
   - The exception is limited to the send path itself. The same mechanism sending to another destination, carrying excerpts of records, sending

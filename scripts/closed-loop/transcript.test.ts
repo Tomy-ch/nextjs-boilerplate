@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Event } from "./events";
-import { countEvents, neverInvoked, toProjectSlug } from "./transcript";
+import { countEvents, declaredCalls, neverInvoked, toProjectSlug } from "./transcript";
 
 function at(seconds: number, event: Omit<Event, "at">): Event {
   return { at: seconds, ...event };
@@ -124,5 +124,19 @@ describe("toProjectSlug", () => {
   // ----- 異常系 -----
   it("名前に使えない文字をすべて置き換える", () => {
     expect(toProjectSlug("/a b/c_d/e.f")).toBe("-a-b-c-d-e-f");
+  });
+});
+
+describe("declaredCalls", () => {
+  // ----- 正常系 -----
+  it("宣言されたスキルの回数だけを残す", () => {
+    expect(declaredCalls({ commit: 2, clear: 1, private: 3 }, new Set(["commit"]))).toEqual({
+      commit: 2,
+    });
+  });
+
+  // ----- 異常系 -----
+  it("宣言が読めなければ何も出さない", () => {
+    expect(declaredCalls({ commit: 2 }, new Set())).toEqual({});
   });
 });
