@@ -114,7 +114,13 @@ function setup() {
     try {
       execFileSync("git", args, {
         cwd: main,
-        env: { ...env, GIT_TRACE2_PERF: trace },
+        env: {
+          ...env,
+          GIT_CONFIG_COUNT: "1",
+          GIT_CONFIG_KEY_0: "core.fsync",
+          GIT_CONFIG_VALUE_0: "none",
+          GIT_TRACE2_PERF: trace,
+        },
         stdio: "pipe",
         timeout: 5_000,
         killSignal: "SIGKILL",
