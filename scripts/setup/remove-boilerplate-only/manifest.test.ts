@@ -5,6 +5,8 @@ import path from "node:path";
 
 import { describe, expect, it, onTestFinished } from "vitest";
 
+import { INTEGRATION_LABEL } from "../../closed-loop/integration";
+import { FINDING_KINDS, KIND_LABEL_PREFIX } from "../../closed-loop/summarize";
 import { listFilesRecursive, readUtf8File, toRelativePath } from "../lib/file-utils";
 import { stripMarkers } from "../lib/markers";
 import { ROOT_DIR } from "../lib/runtime";
@@ -29,6 +31,42 @@ function scanTargets(): string[] {
     .filter((relativePath) =>
       isStripTarget(relativePath, BINARY_EXTENSIONS, EXCLUDED_PATH_PREFIXES),
     );
+}
+
+/** Closed-loop の入口・起動元・ラベル・案内を、1 つの木から読み取る。 */
+function closedLoopSurface(read: (relativePath: string) => string) {
+  const labels: Array<{ name: string }> = JSON.parse(read(".github/settings/labels.json"));
+  const guide = (relativePath: string) => {
+    const text = read(relativePath);
+
+    return {
+      targets: [
+        ...new Set([...text.matchAll(/make (closed-loop-[a-z-]+)/g)].map(([, target]) => target)),
+      ].sort(),
+      enables: text.includes("git config --local closedLoop.autoSend true"),
+      disables: text.includes("git config --local closedLoop.autoSend false"),
+    };
+  };
+
+  return {
+    included: read("Makefile").includes("include .makefiles/agents/closed-loop.mk"),
+    targets: [
+      ...read(".makefiles/agents/closed-loop.mk").matchAll(/^(closed-loop-[a-z-]+):/gm),
+    ].map(([, target]) => target),
+    hooks: [".claude/settings.json", ".codex/hooks.json"].map(
+      (file) => read(file).match(/closed-loop\/send\.sh\\" --hook/g)?.length,
+    ),
+    weekly: read(".github/workflows/closed-loop-weekly.yaml").match(
+      /pnpm exec tsx scripts\/closed-loop\/weekly(?: --[a-z]+)*/g,
+    ),
+    labels: labels
+      .map(({ name }) => name)
+      .filter((name) => name.startsWith("feedback"))
+      .sort(),
+    guides: ["docs/get-started/setup-repository.md", "docs/get-started/setup-repository.ja.md"].map(
+      guide,
+    ),
+  };
 }
 
 // リポジトリ全体を走査するため、既定の 5 秒では足りない。全量を並列で回すと取り合いでさらに伸び、
@@ -154,6 +192,46 @@ describe("BOILERPLATE_ONLY_MARKER", () => {
   // テンプレートから作って破棄を先に走らせた側でこのテストが解決不能な import で落ちる。
   it("サンプル破棄とは別の族を指す", () => {
     expect(BOILERPLATE_ONLY_MARKER).not.toBe("sample");
+  });
+
+  it.each([
+    ["剥がす前", (content: string) => content],
+    ["剥がした後", (content: string) => stripMarkers(content, BOILERPLATE_ONLY_MARKER).content],
+  ])("%sの Closed-loop の入口・フック・週次ジョブ・ラベル・案内が揃っている", (_, transform) => {
+    const guide = {
+      targets: [
+        "closed-loop-report",
+        "closed-loop-send-dry",
+        "closed-loop-send-status",
+        "closed-loop-weekly",
+      ],
+      enables: true,
+      disables: true,
+    };
+
+    expect(
+      closedLoopSurface((relativePath) =>
+        transform(fs.readFileSync(path.join(ROOT_DIR, relativePath), "utf8")),
+      ),
+    ).toEqual({
+      included: true,
+      targets: [
+        "closed-loop-report",
+        "closed-loop-send",
+        "closed-loop-send-dry",
+        "closed-loop-send-status",
+        "closed-loop-weekly",
+        "closed-loop-weekly-consolidate",
+      ],
+      hooks: [1, 1],
+      weekly: ["pnpm exec tsx scripts/closed-loop/weekly"],
+      labels: [
+        "feedback",
+        INTEGRATION_LABEL,
+        ...FINDING_KINDS.map((kind) => `${KIND_LABEL_PREFIX}${kind}`),
+      ].sort(),
+      guides: [guide, guide],
+    });
   });
 
   it("剥がした Makefile に Closed-loop の読み取り入口が残る", () => {
