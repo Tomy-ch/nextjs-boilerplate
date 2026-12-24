@@ -16,7 +16,7 @@ run() {
 
 # 明示した設定が無いクローンの既定。
 auto_send_by_default() {
-  # boilerplate-only:start
+  # boilerplate-only:begin
   case "$(git -C "${REPO_ROOT}" remote get-url origin 2>/dev/null)" in
     https://github.com/Tomy-ch/nextjs-boilerplate | https://github.com/Tomy-ch/nextjs-boilerplate.git | \
       git@github.com:Tomy-ch/nextjs-boilerplate.git | ssh://git@github.com/Tomy-ch/nextjs-boilerplate.git)

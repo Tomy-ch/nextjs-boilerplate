@@ -1,7 +1,7 @@
 {
   ".agents/README.ja.md": 1,
   ".agents/README.md": 1,
-  ".agents/closed-loop/send.sh": 1,
+  ".agents/closed-loop/send.sh": 2,
   ".claude/README.ja.md": 2,
   ".claude/README.md": 2,
   ".claude/skills/commit/SKILL.ja.md": 6,
@@ -92,7 +92,7 @@
   "performance-budget.yaml": 11,
   "scripts/README.ja.md": 5,
   "scripts/README.md": 5,
-  "scripts/closed-loop-send.gate.test.ts": 1,
+  "scripts/closed-loop-send.gate.test.ts": 2,
   "scripts/e2e-routes.gate.test.ts": 2,
   "scripts/gen/plan.test.ts": 2,
   "scripts/lib/untested-modules.ts": 24,

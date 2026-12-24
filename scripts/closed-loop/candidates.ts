@@ -9,7 +9,7 @@
 // 「うまくいかなかった瞬間」の代理指標であって摩擦そのものではないので、**見落としもする**。
 // 取りこぼしを許してでも読む量を抑える、という判断である。
 //
-// どれにも当たらない窓でも、作業の進み方とスキルの使われ方は読み取れる。そこでは人の発話を上限まで渡す。
+// それだけでは作業の進み方とスキルの使われ方が分からないので、残りの枠は通常の発話で埋める。
 
 import type { Event } from "./events.js";
 
@@ -206,12 +206,12 @@ export function selectCandidates(
 }
 
 /**
- * 摩擦の兆候が無い窓から、経緯とスキルの使われ方を読むための発話を選ぶ。
+ * 経緯とスキルの使われ方を読むための発話を並べる。
  *
  * @param events - 窓に属する出来事
- * @returns 時刻順の候補。上限を超える場合はスキル呼び出しの前後を先に残す
+ * @returns スキル呼び出しの前後、それ以外の順に並べた候補
  */
-function selectContext(events: readonly Event[]): readonly Candidate[] {
+function toContext(events: readonly Event[]): readonly Candidate[] {
   const ordered = [...events].sort((a, b) => a.at - b.at);
   const prompts = readablePrompts(ordered);
   const aroundSkill = new Set<Said>();
@@ -231,24 +231,24 @@ function selectContext(events: readonly Event[]): readonly Candidate[] {
     }
   }
 
-  return [...aroundSkill, ...prompts.filter((prompt) => !aroundSkill.has(prompt))]
-    .slice(0, DEFAULT_LIMIT)
-    .sort((a, b) => a.at - b.at)
-    .map((said) => ({
-      at: said.at,
-      reason: aroundSkill.has(said) ? "スキルの前後" : "通常の発話",
-      text: excerpt(said.text, DEFAULT_EXCERPT_CHARS),
-    }));
+  return [...aroundSkill, ...prompts.filter((prompt) => !aroundSkill.has(prompt))].map((said) => ({
+    at: said.at,
+    reason: aroundSkill.has(said) ? "スキルの前後" : "通常の発話",
+    text: excerpt(said.text, DEFAULT_EXCERPT_CHARS),
+  }));
 }
 
 /**
  * 1 窓ぶんの読解の材料を選ぶ。
  *
  * @param events - 窓に属する出来事
- * @returns 摩擦の兆候がある発話。1 件も無ければ、経緯を読むための発話
+ * @returns 時刻順の候補。上限を超える場合は、摩擦の兆候・スキルの前後・通常の発話の順に残す
  */
 export function selectMaterial(events: readonly Event[]): readonly Candidate[] {
   const friction = selectCandidates(events);
+  const context = toContext(events).filter(
+    (said) => !friction.some((found) => found.at === said.at && found.text === said.text),
+  );
 
-  return friction.length > 0 ? friction : selectContext(events);
+  return [...friction, ...context].slice(0, DEFAULT_LIMIT).sort((a, b) => a.at - b.at);
 }

@@ -566,7 +566,7 @@ ${transcript}
     });
   });
 
-  // boilerplate-only:start
+  // boilerplate-only:begin
   it("テンプレートの配布元のクローンだけが既定で有効になり、明示した無効を優先する", () => {
     const fixture = setup();
     for (const [origin, expected] of [

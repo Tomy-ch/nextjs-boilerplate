@@ -113,10 +113,19 @@ describe("selectMaterial", () => {
   const skill = (at: number): Event => ({ at, kind: "command", name: "commit" });
 
   // ----- 正常系 -----
-  it("摩擦の兆候があれば、その発話だけを渡す", () => {
-    expect(selectMaterial([prompt(10, "進めて"), prompt(20, "違うよ")])).toEqual([
+  it("摩擦の兆候に経緯の発話を添え、同じ発話は 1 度だけ渡す", () => {
+    expect(selectMaterial([prompt(10, "進めて"), skill(15), prompt(20, "違うよ")])).toEqual([
+      { at: 10, reason: "スキルの前後", text: "進めて" },
       { at: 20, reason: "是正", text: "違うよ" },
     ]);
+  });
+
+  it("上限を超えたら、摩擦の兆候を最優先で残す", () => {
+    const many = Array.from({ length: 50 }, (_, index) => prompt(index + 1, "進めて"));
+    const found = selectMaterial([...many, prompt(60, "違うよ")]);
+
+    expect(found).toHaveLength(40);
+    expect(found.at(-1)).toEqual({ at: 60, reason: "是正", text: "違うよ" });
   });
 
   it("摩擦の兆候が無ければ、スキルの前後とそれ以外の発話を時刻順に渡す", () => {

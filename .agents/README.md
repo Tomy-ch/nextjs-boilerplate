@@ -143,8 +143,8 @@ holds a destination.
 Automatic delivery is on by default only in a clone whose `origin` is the template's own repository. <!-- boilerplate-only:line -->
 
 For a Claude Code window, `send.sh` passes selected excerpts of human messages to the local Claude CLI and publishes its
-findings, classification labels and the calls to skills this repository declares. It selects messages that show friction, and when there are
-none, ordinary messages, keeping those around a skill call first. Excerpts stay out of the issue: a section that repeats one, or
+findings, classification labels and the calls to skills this repository declares. It selects messages that show friction first,
+then fills the limit with ordinary messages, those around a skill call first. Excerpts stay out of the issue: a section that repeats one, or
 looks like a secret, is dropped. `--no-summary` sends the counts alone.
 
 ## `doc-router/`
