@@ -28,7 +28,6 @@ record_launch_failure() {
 }
 
 run_background() {
-  auto_send_enabled || return 0
   if ! command -v pnpm >/dev/null 2>&1 || ! command -v gh >/dev/null 2>&1; then
     record_launch_failure dependency
     return
@@ -60,7 +59,9 @@ case "${1:-}" in
     usage
     ;;
   --hook)
-    (run_background </dev/null >/dev/null 2>&1 &) || :
+    if auto_send_enabled; then
+      (run_background </dev/null >/dev/null 2>&1 &) || :
+    fi
     exit 0
     ;;
   --dry-run)
