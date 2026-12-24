@@ -81,6 +81,8 @@ What differs because other windows are running:
 
 - **Stay inside the assigned area.** When the work turns out to need a file another window is changing, tell
   the lead before editing. Two PRs rewriting the same lines cost more than the message.
+- **Leave serialized resources alone until it is your turn** (`/lead-agent-cluster` Step 2). When the work turns
+  out to need one, ask the lead before starting on it. On your turn, take the base in first.
 - **Use only the ports in the brief**, and stop what you started by the time the PR opens.
 - **Let the hooks and CI judge.** `make load-status` already accounts for the other windows' load.
 - **Taking the base in** follows `/resolve-merge`. A change you make while resolving is new, unreviewed work:
@@ -113,6 +115,8 @@ Scope `pr` ends at the open PR, but the assignment does not. In a cluster the wo
 **Every commit made here is new work that no review has seen.** Run `/settle-comments` when it touched code,
 then follow *The response to a review is itself unreviewed* in `AGENTS.md`: declare the range, and ask the
 user which review skills to run on it, with your estimate. This applies to a CI fix as much as to a harvest.
+If the base was taken in since the last review, `<last reviewed>...HEAD` also holds other people's merged work:
+declare the parts before and after that merge as separate ranges, and count the conflict resolution in the second.
 
 `/submit-pr` leaves the body of an open PR alone, so record what happened after it opened in one PR comment:
 the reviews and what became of their findings, later decisions, and that the harvest the body may list as
@@ -131,6 +135,8 @@ gh pr checks <PR>
 - For a skipped check, say whether the change needed it. A count of skips says nothing about that.
 - Read the comments bots left on the PR. A tool can report a finding there while its check passes.
 - `mergeStateStatus` can read `UNKNOWN` right after a push. Read it again later.
+- Search the PR body, your comments and the commit messages for `統括|worker[0-9]`. A hit is a cluster word that
+  leaked, unless the change is about these skills.
 
 ## Step 3. Report 「merge 可」
 
@@ -149,7 +155,12 @@ issue: #<番号> <完了 | 一部 | 保留>（根拠を 1 行）
 
 Do not send it while a line would have to say 「たぶん」. Send what is blocking instead.
 
-If the head moves afterwards, for whatever reason, the report is void: send a new one.
+**After sending it, do not push to that branch** until the lead answers 差し戻し or merge 済; 受領 does not lift
+this. The one exception is taking the base in when the lead asks for it. To change anything else, withdraw the
+report and wait for 差し戻し, because until then the PR can still be merged at the reported head. 差し戻し ends the
+freeze and nothing more: the push still needs the user's confirmation here.
+
+If the head moves for any other reason, the report is void: send a new one.
 
 **After the lead reports the merge**, post the handover comment that `/impl-issue` Step 9 describes, and
 stamp the boundary, since the merge happened in another window:
@@ -207,6 +218,8 @@ On the lead's request, for this worktree only:
    ```
 
 4. Do not remove the worktree. The lead does it from outside.
+5. **After reporting, write nothing here and start no command.** An ignored file added later disappears with the
+   worktree and nobody sees it. If you must, withdraw the report first.
 
 ## AI Modification Scope
 

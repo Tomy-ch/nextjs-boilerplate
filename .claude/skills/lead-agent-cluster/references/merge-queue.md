@@ -30,6 +30,8 @@ gh api graphql -F owner='{owner}' -F repo='{repo}' -F pr=<PR> -f query='
 
 | Look at | Return it to the worker when |
 | --- | --- |
+| Whose it is | Not returned but left out: a PR that is not in 担当, such as one from Dependabot, is not queued. Mention it to the user. The author does not tell you, since every window uses the same account |
+| Files | `gh pr diff <PR> --name-only` lists a path outside the assigned area that the PR does not explain |
 | Head | It differs from the SHA in the report |
 | Base | It is not the line this work was meant for |
 | Checks | A required one failed, is still running, or was never reported. An old base can lack a check added since |
@@ -91,6 +93,7 @@ One PR at a time. Before each one:
    `--verbatim` matters: the other modes ignore whitespace, and in YAML indentation is meaning.
 
 3. **Are the checks green on that head?** Wait for them without judging from the wait itself, then read them again.
+   Tie each wait to one head SHA, and start a new one when the head moves.
 4. **Merge that exact head**, so a push in between makes the merge fail instead of slipping in:
 
    ```bash
@@ -114,6 +117,9 @@ not disable a check, bypass a rule, or merge with `--admin` to keep the queue mo
   [`docs/rules.md#workflow`](../../../../docs/rules.md#workflow) owns when that is worth it.
 
 ## When a new release line is cut
+
+Once the user starts a release, merge nothing more into that line until they say it is done, even from an
+approved queue. A change that lands after the notes are written ships unannounced.
 
 `make base-branch` then names the new line, while open PRs still target the old one. Which of them move is the
 user's decision. For each that does, changing the base with `gh pr edit <PR> --base <line>` is not enough: the

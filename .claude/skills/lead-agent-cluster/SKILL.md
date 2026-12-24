@@ -59,10 +59,11 @@ Each turn starts from one of these, and ends with the ledger updated.
 
 | Event | Do |
 | --- | --- |
-| 「merge 可」 | Check it and queue it (Step 4) |
+| 「merge 可」 | Check it, queue it or return it (Step 4), and answer 受領 / 差し戻し（理由） |
+| A 「merge 可」 is withdrawn | Take the PR out of the queue, then answer 差し戻し（取り下げ）. If it has already merged, say so instead |
 | A decision raised by a worker | Settle it or put it in the user's round (Step 3) |
 | A window waiting on the user | Add it to 所有者待ち |
-| A PR merged | Tell the windows waiting for it, and the worker who owned it |
+| A PR merged | Answer its worker with merge 済, pass on any 直列の資源 it held, and tell the windows waiting for it |
 | A worker is free | Hand out the next assignment (Step 2) |
 | An instruction from the user to all | Pass it on verbatim, and record it. Where it is an approval, give the user the text to paste (Step 3) |
 
@@ -81,7 +82,14 @@ waiting will not remind you.
 - **Give overlapping work an order.** For two PRs that must touch the same lines, the same generated output or
   the same baseline images, land one and have the other take the base in. Baselines retaken on both sides
   have to be retaken again after the first merge.
+- **Serialize what breaks without a git conflict.** The generated, lockfile, baseline and append-only classes in
+  `/resolve-merge`'s table can merge cleanly and still be stale, or give one number to two entries. One window
+  holds each at a time: write the holder and the next in 直列の資源, and have the next take the base in before it
+  starts.
 - **Avoid stacking PRs on an unmerged one.** A fix at the bottom has to be taken in by everything above it.
+- **An assignment without an issue** names `/commit` and `/submit-pr` in the brief's 進め方, or `/manage-skill`
+  for a skill. List the paths it may touch, and have the user approve any outside `AGENTS.md`'s *AI Modification
+  Scope*.
 - **A new assignment is a new brief** in the `/start-agent-cluster` Step 3 form. If it carries an answer from
   the user, the user pastes it.
 - When a worker finds that the premise of an approved plan or decision is wrong, bring the fact and the
@@ -124,6 +132,11 @@ How to ask:
 所有者待ち. The absence delegates nothing. `/impl-issue`'s derive mode is what covers design questions an agent
 may settle alone, and the user chooses it in that window beforehand.
 
+**If they are still here when they say they are leaving**, ask one round first: what is in 所有者待ち, what the
+assignments under way will reach next, and which commands will stop on a permission prompt. Say that pushes and
+merges wait for their return, and assign work that reaches neither. While they are away, open no dialog in this
+window as long as other work remains; an unanswered one stops it.
+
 **Record who decided.** In a PR or an issue, attribute to the user only what the user decided. Write anything else
 as an implementation decision with its reason.
 
@@ -147,11 +160,11 @@ idle:
 
 ```text
 学んだことの回収: スキルと docs/ にまだ書かれていないものだけを返してください。
-1 件ごとに、事実・再現する条件・どうするか・置き場の案を 1〜3 行で。
+1 件ごとに、事実・再現する条件・どうするか・置き場の案を 1〜3 行で。確かめていないものは「未確認」と付けてください。
 日付・PR 番号・経緯は不要です。作業は止めず、区切りで返してください。無ければ「無し」。
 ```
 
-Verify each item against the tree, merge duplicates, and place it by what it is:
+Verify each item against the tree, leave out what stays unverified and say so, merge duplicates, and place it by what it is:
 
 | What it is | Goes to |
 | --- | --- |
