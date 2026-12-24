@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { WindowMarks } from "./phases";
-import { parseSent, unsent, withSent } from "./sent-index";
+import { parseSent, selectSendWindows, withSent } from "./sent-index";
 
 function windowOf(id: string, marks: Record<string, readonly number[]>): WindowMarks {
   return { id, marks };
@@ -11,6 +11,68 @@ function windowOf(id: string, marks: Record<string, readonly number[]>): WindowM
 function closedWindow(id: string): WindowMarks {
   return windowOf(id, { openedAt: [0], commitAt: [10], closedAt: [20] });
 }
+
+describe("selectSendWindows", () => {
+  it("段階未打刻でも失敗または中断を観測した窓を選ぶ", () => {
+    const marks = { openedAt: [0], closedAt: [20] };
+    const staged = closedWindow("staged");
+    const failed = windowOf("failed", marks);
+    const interrupted = windowOf("interrupted", marks);
+    const quiet = windowOf("quiet", marks);
+    const partial = windowOf("partial", marks);
+    const unknown = windowOf("unknown", marks);
+    const sent = windowOf("sent", marks);
+    const open = windowOf("open", { openedAt: [0], commitAt: [10] });
+    const failure = { observation: { toolFailures: 1 } };
+    const interruption = { observation: { toolFailures: 0, interrupts: 1 } };
+    const measure = vi
+      .fn<
+        (window: WindowMarks) => { observation: { toolFailures?: number; interrupts?: number } }
+      >()
+      .mockReturnValueOnce(failure)
+      .mockReturnValueOnce(interruption)
+      .mockReturnValueOnce({ observation: { toolFailures: 0, interrupts: 0 } })
+      .mockReturnValueOnce({ observation: { interrupts: 0 } })
+      .mockReturnValueOnce({ observation: {} });
+
+    expect(
+      selectSendWindows(
+        [staged, sent, failed, interrupted, quiet, partial, unknown, open],
+        { entries: [{ windowId: sent.id, issue: 8, sentAt: 30 }] },
+        measure,
+      ),
+    ).toEqual({
+      pending: [
+        { window: staged },
+        { window: failed, measured: failure },
+        { window: interrupted, measured: interruption },
+      ],
+      excluded: { sent: 1, open: 1, noStumble: 1, unmeasured: 2 },
+    });
+    expect(measure.mock.calls).toEqual([[failed], [interrupted], [quiet], [partial], [unknown]]);
+  });
+
+  it("試行印が残る閉じた未送出の窓は観測を読まずに選ぶ", () => {
+    const marks = { openedAt: [0], closedAt: [20] };
+    const attempted = windowOf("attempted", marks);
+    const sent = windowOf("sent", marks);
+    const open = windowOf("open", { openedAt: [0] });
+    const measure = vi.fn(() => ({ observation: {} }));
+
+    expect(
+      selectSendWindows(
+        [attempted, sent, open],
+        { entries: [{ windowId: sent.id, issue: 8, sentAt: 30 }] },
+        measure,
+        () => true,
+      ),
+    ).toEqual({
+      pending: [{ window: attempted }],
+      excluded: { sent: 1, open: 1, noStumble: 0, unmeasured: 0 },
+    });
+    expect(measure).not.toHaveBeenCalled();
+  });
+});
 
 describe("parseSent", () => {
   // ----- 正常系 -----
@@ -53,36 +115,6 @@ describe("parseSent", () => {
     },
   ])("不正または重複した項目を含む索引を拒む", (raw) => {
     expect(() => parseSent(raw)).toThrow(SyntaxError);
-  });
-});
-
-describe("unsent", () => {
-  // ----- 正常系 -----
-  it("閉じていて未送出の窓を通す", () => {
-    expect(unsent([closedWindow("w1")], parseSent({ entries: [] })).map((w) => w.id)).toEqual([
-      "w1",
-    ]);
-  });
-
-  it("索引に在る窓を通さない", () => {
-    const index = parseSent({ entries: [{ windowId: "w1", issue: 3 }] });
-
-    expect(unsent([closedWindow("w1"), closedWindow("w2")], index).map((w) => w.id)).toEqual([
-      "w2",
-    ]);
-  });
-
-  // ----- 異常系 -----
-  it("開いたままの窓を通さない", () => {
-    const open = windowOf("w1", { openedAt: [0], commitAt: [10] });
-
-    expect(unsent([open], parseSent({ entries: [] }))).toEqual([]);
-  });
-
-  it("開いて閉じただけの窓を通さない", () => {
-    const empty = windowOf("w1", { openedAt: [0], closedAt: [10] });
-
-    expect(unsent([empty], parseSent({ entries: [] }))).toEqual([]);
   });
 });
 

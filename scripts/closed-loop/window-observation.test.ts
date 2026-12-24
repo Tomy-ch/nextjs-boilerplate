@@ -205,19 +205,32 @@ describe("readWindowObservation", () => {
     }
   });
 
-  it("同じ閉じた窓について観測件数と欠測が一致し、外部コマンドで送信しない", () => {
+  it("段階前の所見も手元と乾式送信で一致し、外部コマンドで送信しない", () => {
     const { claude, codex, root, temp } = fixture();
-    writeFileSync(claude.transcriptPath, claudeLine(root));
-    writeFileSync(codex.transcriptPath, codexLines(root));
-    for (const [client, source] of [
-      ["claude", claude],
-      ["codex", codex],
-      ["legacy", undefined],
+    const interrupt = JSON.stringify({
+      type: "user",
+      sessionId: claude.sessionId,
+      cwd: root,
+      timestamp: stamp,
+      message: { content: [{ type: "text", text: "[Request interrupted by user]" }] },
+    });
+    const failure = JSON.stringify({
+      type: "response_item",
+      timestamp: stamp,
+      payload: { type: "function_call_output", is_error: true },
+    });
+    writeFileSync(claude.transcriptPath, `${claudeLine(root)}\n${interrupt}`);
+    writeFileSync(codex.transcriptPath, `${codexLines(root)}\n${failure}`);
+    for (const [name, client, source] of [
+      ["claude", "claude", claude],
+      ["codex", "codex", codex],
+      ["legacy", "", undefined],
+      ["unmeasured", "", undefined],
     ] as const) {
-      const marks = join(root, "tmp/closed-loop/marks", `w60-${client}`);
+      const marks = join(root, "tmp/closed-loop/marks", `w60-${name}`);
       mkdirSync(marks, { recursive: true });
       writeFileSync(join(marks, "openedAt"), "60\n");
-      writeFileSync(join(marks, "commitAt"), "80\n");
+      if (name === "legacy") writeFileSync(join(marks, "commitAt"), "80\n");
       writeFileSync(join(marks, "closedAt"), "120\n");
       if (source !== undefined) {
         writeFileSync(join(marks, client), `${source.sessionId}\n${source.transcriptPath}\n`);
@@ -277,6 +290,9 @@ esac
       "w60-codex",
       "w60-legacy",
     ]);
+    expect(observations[0]).toMatchObject({ interrupts: 1 });
+    expect(observations[1]).toMatchObject({ toolFailures: 1 });
+    expect(dryRun).toContain("段階打刻なし・観測不足 1 件");
     for (const observation of observations) {
       if (observation === undefined) throw new Error("観測を読み戻せません");
       const client =

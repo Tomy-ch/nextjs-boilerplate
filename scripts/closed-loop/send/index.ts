@@ -38,7 +38,7 @@ import {
   toWorktreePaths,
 } from "../marks-store.js";
 import { toRepoSlug } from "../remote.js";
-import { parseSent, type SentIndex, unsent, withSent } from "../sent-index.js";
+import { parseSent, type SentIndex, selectSendWindows, withSent } from "../sent-index.js";
 import { buildPrompt, issueLabels, parseSummary, readingGap, type Summary } from "../summarize.js";
 import { readWindowObservation } from "../window-observation.js";
 
@@ -338,11 +338,11 @@ function readWithModel(prompt: string, candidates: readonly Candidate[]): Summar
 
 /**
  * 観測窓に対応する Issue の送出内容を組み立てる。
- * @param window - 送出対象の観測窓
+ * @param candidate - 送出対象の窓と候補判定で取得済みの観測
  * @returns タイトル、本文、読解できなかった理由の分類と読解結果
  */
-function prepareIssue(window: ClosedLoopWindow) {
-  const { observation, claudeEvents, hasMaterial } = readWindowObservation(window);
+function prepareIssue({ window, measured }: SendCandidate) {
+  const { observation, claudeEvents, hasMaterial } = measured ?? readWindowObservation(window);
   const noSummary = NO_SUMMARY || window.codex !== undefined;
   let summary: Summary | undefined;
   if (!noSummary && hasMaterial) {
@@ -355,8 +355,12 @@ function prepareIssue(window: ClosedLoopWindow) {
   return { title, body, gap, summary };
 }
 
-type PlannedDelivery = {
+type SendCandidate = {
   readonly window: ClosedLoopWindow;
+  readonly measured?: ReturnType<typeof readWindowObservation>;
+};
+
+type PlannedDelivery = SendCandidate & {
   readonly action: DeliveryAction;
 };
 
@@ -372,13 +376,13 @@ function previewDelivery(
   file: string,
   slug: string,
   state: IndexState,
-  pending: readonly ClosedLoopWindow[],
+  pending: readonly SendCandidate[],
 ): void {
   if (state.kind === "corrupt") throw new DeliveryError("index-corrupt");
   console.log(`送出先: ${slug} / ローカル未送出候補: ${pending.length} 件`);
-  for (const window of pending) {
-    if (hasAttempt(file, window.id)) continue;
-    const { title, body, gap } = prepareIssue(window);
+  for (const candidate of pending) {
+    if (hasAttempt(file, candidate.window.id)) continue;
+    const { title, body, gap } = prepareIssue(candidate);
     console.log(`\n--- ${title}  [${gap}]`);
     console.log(body);
   }
@@ -388,12 +392,13 @@ function previewDelivery(
  * 起票前に試行印を作り、作成済みと確認できた Issue の番号を取得する。
  * @param file - 共有索引のパス
  * @param slug - 送出先の GitHub リポジトリ
- * @param window - 起票する閉じた窓
+ * @param candidate - 起票する閉じた窓と取得済みの観測
  * @returns 作成済みの Issue 番号
  * @throws 起票の準備に失敗したか、起票結果を確認できない場合
  */
-function createWindowIssue(file: string, slug: string, window: ClosedLoopWindow): number {
-  const { title, body, summary } = atStage("prepare", () => prepareIssue(window));
+function createWindowIssue(file: string, slug: string, candidate: SendCandidate): number {
+  const { window } = candidate;
+  const { title, body, summary } = atStage("prepare", () => prepareIssue(candidate));
   startAttempt(file, window.id);
   const created = atStage("create", () => createIssue(slug, title, body, issueLabels(summary)));
   if (created.kind === "rejected") {
@@ -420,7 +425,8 @@ function sendPlannedWindows(
 ): boolean {
   let index = indexToSave;
   let success = true;
-  for (const { window, action } of actions) {
+  for (const candidate of actions) {
+    const { window, action } = candidate;
     if (action.kind === "hold") {
       console.error(`送出は確認待ちです: ${window.id}`);
       success = false;
@@ -428,7 +434,7 @@ function sendPlannedWindows(
     }
     try {
       const issue =
-        action.kind === "recover" ? action.issue : createWindowIssue(file, slug, window);
+        action.kind === "recover" ? action.issue : createWindowIssue(file, slug, candidate);
       if (index !== null) {
         const next = withSent(index, { windowId: window.id, issue, sentAt: now() });
         writeIndex(file, next);
@@ -456,8 +462,9 @@ function deliver(file: string): boolean {
   if (slug === null) throw new DeliveryError("location");
   const state = readIndex(file);
   const roots = atStage("location", workingTreeRoots);
-  const pending = pendingWindows(roots, state.index);
-  if (pending.some(({ id }) => !isWindowId(id))) throw new DeliveryError("prepare");
+  const { pending, exclusions } = pendingWindows(file, roots, state.index);
+  if (pending.some(({ window }) => !isWindowId(window.id))) throw new DeliveryError("prepare");
+  console.log(exclusions);
 
   if (DRY_RUN) {
     previewDelivery(file, slug, state, pending);
@@ -465,14 +472,15 @@ function deliver(file: string): boolean {
   }
 
   if (pending.length === 0 && state.kind !== "corrupt") {
-    console.log("送る窓はありません（閉じていて、段を越えていて、未送出のもの）");
+    console.log("送る窓はありません");
     return true;
   }
 
   if (state.kind === "corrupt") recordFailure(file, "index-corrupt");
   const matches = atStage("lookup", () => parseIssuePages(issuePages(slug)));
   const occupied = new Map(state.index.entries.map(({ issue, windowId }) => [issue, windowId]));
-  const actions = pending.map((window): PlannedDelivery => {
+  const actions = pending.map((candidate): PlannedDelivery => {
+    const { window } = candidate;
     const action = deliveryAction(
       window.id,
       matches,
@@ -480,9 +488,9 @@ function deliver(file: string): boolean {
     );
     const owner = action.kind === "recover" ? occupied.get(action.issue) : undefined;
     if (owner !== undefined && owner !== window.id) {
-      return { window, action: { kind: "hold" } };
+      return { ...candidate, action: { kind: "hold" } };
     }
-    return { window, action };
+    return { ...candidate, action };
   });
 
   for (const { window, action } of actions) {
@@ -510,17 +518,27 @@ function now(): number {
 }
 
 /**
- * 作業ツリーをまたいでローカルの送出候補を窓 ID ごとに数える。
+ * 作業ツリーをまたいで候補を選び、窓 ID ごとにまとめる。
+ * @param file - 試行印に対応する共有索引のパス
  * @param roots - 共有索引を使う作業ツリー
  * @param index - 利用できる送出索引
- * @returns 窓 ID が重複しない送出候補
+ * @returns 送出・照合の候補と、理由ごとの対象外件数
  */
-function pendingWindows(roots: readonly string[], index: SentIndex): readonly ClosedLoopWindow[] {
-  return [
-    ...new Map(
-      unsent(collectWindows(roots, reader), index).map((window) => [window.id, window]),
-    ).values(),
-  ];
+function pendingWindows(file: string, roots: readonly string[], index: SentIndex) {
+  const { pending, excluded } = selectSendWindows(
+    collectWindows(roots, reader),
+    index,
+    readWindowObservation,
+    ({ id }) => isWindowId(id) && hasAttempt(file, id),
+  );
+  const candidates = new Map<string, SendCandidate>(
+    pending.map((candidate) => [candidate.window.id, candidate]),
+  );
+  const exclusions =
+    `送出対象外: 送出済み ${excluded.sent} 件 / 開いている窓 ${excluded.open} 件` +
+    ` / 段階打刻なし・失敗と中断は観測上0件 ${excluded.noStumble} 件` +
+    ` / 段階打刻なし・観測不足 ${excluded.unmeasured} 件`;
+  return { pending: [...candidates.values()], exclusions };
 }
 
 /**
@@ -611,11 +629,12 @@ function showStatus(file: string): void {
   console.log(`直近の送出失敗: ${failureText}`);
   try {
     const state = readIndex(file);
-    const pending = pendingWindows(roots, state.index);
+    const { pending, exclusions } = pendingWindows(file, roots, state.index);
+    console.log(exclusions);
     const holds =
       state.kind === "corrupt"
         ? pending.length
-        : pending.filter(({ id }) => hasAttempt(file, id)).length;
+        : pending.filter(({ window }) => hasAttempt(file, window.id)).length;
     if (state.kind === "corrupt") {
       console.log(`未送出: 不明（索引破損、照合が必要な候補: ${pending.length} 件）`);
     } else {

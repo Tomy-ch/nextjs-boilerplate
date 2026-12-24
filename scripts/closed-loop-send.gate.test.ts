@@ -1,4 +1,4 @@
-import { execFile, execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawn, spawnSync } from "node:child_process";
 import {
   copyFileSync,
   cpSync,
@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   utimesSync,
@@ -17,6 +18,8 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
 import { describe, expect, it, onTestFinished } from "vitest";
+
+import { toProjectSlug } from "./closed-loop/transcript";
 
 const repo = path.resolve(import.meta.dirname, "..");
 const tsx = import.meta.resolve("tsx");
@@ -106,13 +109,37 @@ function setup() {
   for (const key of gitVariables) Reflect.deleteProperty(env, key);
 
   function git(...args: string[]) {
-    execFileSync("git", args, {
-      cwd: main,
-      env,
-      stdio: "pipe",
-      timeout: 5_000,
-      killSignal: "SIGKILL",
-    });
+    const trace = path.join(root, "git-trace");
+    const snapshot = path.join(root, "git-ps");
+    rmSync(trace, { force: true });
+    rmSync(snapshot, { force: true });
+    const watcher = spawn(
+      "/bin/sh",
+      [
+        "-c",
+        'sleep 4; { ps -eo pid,ppid,stat,wchan:32,etimes,args; for p in $(pgrep -x git); do echo "== $p"; cat /proc/$p/syscall; ls -l /proc/$p/fd; done; } > "$1" 2>&1',
+        "sh",
+        snapshot,
+      ],
+      { stdio: "ignore" },
+    );
+    try {
+      execFileSync("git", args, {
+        cwd: main,
+        env: { ...env, GIT_TRACE2_PERF: trace },
+        stdio: "pipe",
+        timeout: 5_000,
+        killSignal: "SIGKILL",
+      });
+    } catch (error) {
+      const log = existsSync(trace) ? readFileSync(trace, "utf8").split("\n").slice(-40) : [];
+      const ps = existsSync(snapshot) ? readFileSync(snapshot, "utf8") : "";
+      throw new Error(`git ${args.join(" ")} が失敗しました\n${log.join("\n")}\n${ps}`, {
+        cause: error,
+      });
+    } finally {
+      watcher.kill("SIGKILL");
+    }
   }
   function copyScripts(cwd: string) {
     mkdirSync(path.join(cwd, "scripts"), { recursive: true });
@@ -249,11 +276,38 @@ describe("閉じた作業窓の送出と復旧", { timeout }, () => {
     expect(fixture.hasAttempt("w1-test")).toBe(false);
   });
 
-  it("投稿結果が不明の間は再起票を保留し、一覧への反映後に復旧する", () => {
+  it.each(["段階打刻あり", "段階打刻なし"])("%sの投稿結果が不明なら再起票せず復元する", (stage) => {
     const fixture = setup();
     fixture.mark("w1-late");
+    const root = realpathSync(fixture.main);
+    const claudeHome = path.join(root, "claude");
+    const transcript = path.join(claudeHome, "projects", toProjectSlug(root), "run.jsonl");
+    if (stage === "段階打刻なし") {
+      Object.assign(fixture.env, { CLAUDE_CONFIG_DIR: claudeHome });
+      const marks = path.join(root, "tmp/closed-loop/marks/w1-late");
+      rmSync(path.join(marks, "implStartedAt"));
+      mkdirSync(path.dirname(transcript), { recursive: true });
+      writeFileSync(
+        path.join(marks, "claude"),
+        `session-a
+${transcript}
+`,
+      );
+      writeFileSync(
+        transcript,
+        JSON.stringify({
+          type: "user",
+          sessionId: "session-a",
+          cwd: root,
+          timestamp: "1970-01-01T00:01:50Z",
+          message: { content: [{ type: "text", text: "[Request interrupted by user]" }] },
+        }),
+      );
+    }
     fixture.touch("hide-w1-late");
     expect(fixture.sender().status).toBe(1);
+    expect(fixture.hasAttempt("w1-late")).toBe(true);
+    if (stage === "段階打刻なし") rmSync(transcript);
     expect(fixture.sender().status).toBe(1);
     expect(fixture.lines("posts")).toEqual(["w1-late"]);
     expect(fixture.sender(fixture.main, "--status").stdout).toContain("要確認: 1 件");
@@ -262,6 +316,7 @@ describe("閉じた作業窓の送出と復旧", { timeout }, () => {
     );
     fixture.setRemote(remote.map((issue) => ({ ...issue, hidden: false })));
     expect(fixture.sender().status).toBe(0);
+    expect(fixture.hasAttempt("w1-late")).toBe(false);
     expect(fixture.lines("posts")).toEqual(["w1-late"]);
   });
 

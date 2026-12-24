@@ -2,6 +2,7 @@
 //
 // `.agents/private/` に置く索引は再構築できる。送出済みか再確認する際は GitHub の窓 ID を使う。
 
+import type { Observation } from "./observation.js";
 import { isSubstantive, markAt, type WindowMarks } from "./phases.js";
 
 export type SentEntry = {
@@ -68,28 +69,54 @@ export function parseSent(raw: unknown): SentIndex {
 }
 
 /**
- * まだ送っていない、送出に値する窓。
+ * 閉じた未送出の窓を、段階打刻または窓の観測から選ぶ。
  *
+ * @param windows - 作業窓の一覧。
+ * @param index - 送出済みの窓の索引。
+ * @param measure - 段階打刻がない窓に帰属する観測を読む。
+ * @param attempted - 投稿結果が未確認の試行印が残っている窓か。
+ * @returns 送出候補と、理由ごとの対象外件数。
  * @remarks
- * 通すのは 3 つを満たす窓だけです —— **閉じている**（半分の窓は遅れた窓より悪い）、
- * **段の境界を越えている**（`isSubstantive`）、**索引に無い**。
- *
- * 索引に無い窓は送出候補です。送出前には既存 Issue の窓 ID と照合します。
- *
- * @param windows - 候補の窓
- * @param index - 送出済みの索引
- * @returns 送るべき窓
+ * 段階打刻がなくても確認できた失敗・中断を拾います。両方を確認して 0 件だった場合と欠測を分けます。
+ * 試行印が残る窓は観測を読み直さずに候補へ残します。記録が消えても、投稿済みかもしれない窓の照合を続けるためです。
  */
-export function unsent<T extends WindowMarks>(
+export function selectSendWindows<
+  T extends WindowMarks,
+  Measured extends { readonly observation: Pick<Observation, "toolFailures" | "interrupts"> },
+>(
   windows: readonly T[],
   index: SentIndex,
-): readonly T[] {
+  measure: (window: T) => Measured,
+  attempted: (window: T) => boolean = () => false,
+) {
   const known = new Set(index.entries.map((entry) => entry.windowId));
+  const pending: { window: T; measured?: Measured }[] = [];
+  const excluded = { sent: 0, open: 0, noStumble: 0, unmeasured: 0 };
 
-  return windows.filter(
-    (window) =>
-      markAt(window, "closedAt") !== null && isSubstantive(window) && !known.has(window.id),
-  );
+  for (const window of windows) {
+    if (known.has(window.id)) {
+      excluded.sent += 1;
+    } else if (markAt(window, "closedAt") === null) {
+      excluded.open += 1;
+    } else if (isSubstantive(window) || attempted(window)) {
+      pending.push({ window });
+    } else {
+      const measured = measure(window);
+      const { toolFailures, interrupts } = measured.observation;
+      if (
+        (toolFailures !== undefined && toolFailures > 0) ||
+        (interrupts !== undefined && interrupts > 0)
+      ) {
+        pending.push({ window, measured });
+      } else if (toolFailures === undefined || interrupts === undefined) {
+        excluded.unmeasured += 1;
+      } else {
+        excluded.noStumble += 1;
+      }
+    }
+  }
+
+  return { pending, excluded };
 }
 
 /**
