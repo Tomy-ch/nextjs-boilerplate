@@ -38,7 +38,7 @@ import {
   toWorktreePaths,
 } from "../marks-store.js";
 import { toRepoSlug } from "../remote.js";
-import { parseSent, selectSendWindows, type SentIndex, withSent } from "../sent-index.js";
+import { parseSent, type SentIndex, selectSendWindows, withSent } from "../sent-index.js";
 import { buildPrompt, issueLabels, parseSummary, readingGap, type Summary } from "../summarize.js";
 import { readWindowObservation } from "../window-observation.js";
 
