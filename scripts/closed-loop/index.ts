@@ -11,14 +11,13 @@
 // 解釈するものではなく、この層の数は監査できる。「何が難しかったか」は別の段の仕事である。
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 
 import { errorMessage } from "../lib/error-message.js";
-import { countUnparsable, parseTranscript } from "./events.js";
 import { collectWindows, type MarksReader, toWorktreePaths } from "./marks-store.js";
-import { reportAll, reportTranscript } from "./report.js";
-import { countEvents, neverInvoked, toProjectSlug } from "./transcript.js";
+import { reportAll, reportTranscript, reportWindowObservation } from "./report.js";
+import { countEvents, neverInvoked } from "./transcript.js";
+import { readWindowObservation } from "./window-observation.js";
 
 /** 打刻の置き場（リポジトリルート相対）。 */
 const MARKS_DIR = "tmp/closed-loop/marks";
@@ -72,40 +71,6 @@ function workingTreeRoots(): readonly string[] {
 }
 
 /**
- * セッションの記録の置き場。作業ツリー 1 つにつき 1 つ。
- *
- * @remarks
- * 置き場を決めているのはツールで、リポジトリの外にあります。**範囲はこのリポジトリのぶんだけ** ——
- * ツールは 1 人の全プロジェクトぶんを同じ親の下に並べるので、`workingTreeRoots` が挙げた
- * ディレクトリより外へ出ません。
- *
- * @param roots - 作業ツリーのルート
- * @returns 実在する記録の置き場
- */
-function transcriptDirs(roots: readonly string[]): readonly string[] {
-  const parent = path.join(os.homedir(), ".claude", "projects");
-
-  return roots
-    .map((root) => path.join(parent, toProjectSlug(root)))
-    .filter((dir) => fs.existsSync(dir));
-}
-
-/**
- * 置き場にある記録の全行を読む。
- *
- * @param dirs - 記録の置き場
- * @returns `.jsonl` の全行。置き場が無ければ空
- */
-function readTranscripts(dirs: readonly string[]): readonly string[] {
-  return dirs.flatMap((dir) =>
-    fs
-      .readdirSync(dir)
-      .filter((name) => name.endsWith(".jsonl"))
-      .flatMap((name) => fs.readFileSync(path.join(dir, name), "utf8").split("\n")),
-  );
-}
-
-/**
  * 宣言されているスキルの名前。
  *
  * @returns スキルのディレクトリ名を名前順に並べたもの。置き場が無ければ空
@@ -126,21 +91,29 @@ function declaredSkills(): readonly string[] {
 
 /** 窓の段の区間と、記録の数え上げを端末へ報告する。 */
 function main(): void {
-  const roots = workingTreeRoots();
-
-  for (const line of reportAll(collectWindows(roots, reader))) {
+  const windows = collectWindows(workingTreeRoots(), reader);
+  for (const line of reportAll(windows)) {
     console.log(line);
   }
 
-  const dirs = transcriptDirs(roots);
-  const lines = readTranscripts(dirs);
-  const counts = countEvents(parseTranscript(lines));
-  const declared = declaredSkills();
+  const observed = windows.map((window) => ({ window, ...readWindowObservation(window) }));
+  for (const { window, observation } of observed) {
+    let client = "出所未確認";
+    if (window.codex) {
+      client = "Codex";
+    } else if (window.claude) {
+      client = "Claude Code";
+    }
+    console.log(reportWindowObservation(observation, client));
+  }
 
+  const events = observed.flatMap(({ claudeEvents }) => claudeEvents);
+  const counts = countEvents(events);
+  const declared = declaredSkills();
+  const observedWindows = observed.filter(({ claudeEvents }) => claudeEvents.length > 0).length;
   for (const line of reportTranscript(counts, {
-    files: lines.length,
-    places: dirs.length,
-    unparsable: countUnparsable(lines),
+    events: events.length,
+    windows: observedWindows,
     declared,
     never: neverInvoked(declared, counts),
   })) {

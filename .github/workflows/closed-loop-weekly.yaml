@@ -101,8 +101,9 @@ jobs:
           [ -n "${PERIOD_FROM}" ] && args="${args} --from ${PERIOD_FROM}"
           [ -n "${PERIOD_TO}" ] && args="${args} --to ${PERIOD_TO}"
 
+          status=0
           # shellcheck disable=SC2086 # the period flags are two optional words, not a path
-          pnpm exec tsx scripts/closed-loop/weekly ${args} > /tmp/closed-loop-weekly.txt
+          pnpm exec tsx scripts/closed-loop/weekly ${args} > /tmp/closed-loop-weekly.txt || status=$?
 
           cat /tmp/closed-loop-weekly.txt
 
@@ -115,3 +116,4 @@ jobs:
             echo
             echo '効いたかを決めるのはこの job ではない。保持 / 簡素化 / 撤回は人が決める（ADR 0080 決定 1）。'
           } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

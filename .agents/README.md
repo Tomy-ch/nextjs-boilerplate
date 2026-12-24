@@ -102,6 +102,17 @@ the window's own end, making intervals impossible to compute. Only the two termi
 and an "open" marks by the act of opening itself. **"Look-only" paths (listing, diagnostics) do not create windows** — otherwise empty windows
 nobody marked would remain in the reports forever.
 
+**To track an improvement**, create one GitHub label such as `improvement/cache-fix` for that improvement.
+Use lowercase ASCII letters and digits, with single hyphens between words. Apply the label to the classified
+Feedback Issue you close as completed when the improvement lands, and to each finding you identify as the same problem.
+Keep at least one recognized `feedback/<kind>` label. The weekly ranking groups by those categories.
+Changing them preserves the match as long as one recognized category remains.
+
+The weekly report uses the latest completion for that key by the period end. It counts windows that closed
+after that completion through the period end, even if posted later. It lists unclassified findings and missing,
+invalid or multiple improvement labels separately by issue number. This includes older issues. Add a key only
+after verifying the match. Reruns use current labels and never infer a key from the text.
+
 **Re-measurement is run by a weekly Actions workflow** (`.github/workflows/closed-loop-weekly.yaml`). [0080](../docs/adr/0080-agent-environment-loop.md) treats observation through re-measurement as one cycle and re-measurement as a phase that cannot be skipped, and **a phase that relies on a human remembering is a phase that gets skipped**. Only the observations written in the issue are read, and the records never leave the local machine (the same ADR's decision to limit reading records to this repository's share). Only folding is triggered explicitly by a human from a terminal — when an unintended fold happens, an unattended run has nobody to notice it.
 
 Claude Code and Codex keep a separate window pointer for each session in the worktree. Their hooks
@@ -110,6 +121,16 @@ and checks the session, worktree, and time range before counting events or selec
 review excerpts. A window with an unavailable or unverified source reports its transcript observations
 as unmeasured. Only counts and phase timestamps are sent for Codex. GitHub receives no transcript
 content, local paths, or session IDs. Codex tool failures are omitted when result status is unavailable.
+
+Codex skills prefix each direct mark and `git commit` with `CLOSED_LOOP_CODEX=1` so the caller is known even if the session ID is lost.
+Git passes that flag to post-commit. A direct call can also identify Codex by the presence of `CODEX_THREAD_ID` or `CODEX_SESSION_ID`,
+or a nonempty `CODEX_TOOL_CALL_ID`. Explicit Codex marking takes precedence, followed by a Claude session ID and then implicit Codex signals. With no caller information,
+Git keeps the shared window for human commits. A tool call ID cannot identify a session.
+
+The nonempty session IDs must agree. Hooks use the payload's `session_id`. Both paths check that the selected window belongs to that session
+under the same lock as rotation. If a direct Codex mark lacks a usable ID, encounters a broken pointer or times out on the lock,
+it leaves the windows alone and appends a local diagnostic to `tmp/closed-loop/unattributed.log`. Neither `--list` nor `--window` falls back
+to the shared window when attribution fails.
 
 Findings are **not kept in the repository; the issue tracker holds them** ([0080](../docs/adr/0080-agent-environment-loop.md)'s decision not to keep the authority for findings in the repository). `send.sh` hands over, at session
 start, the windows that are closed but not yet delivered — communicating from a session that is about to end would hang somewhere nobody

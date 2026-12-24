@@ -20,8 +20,8 @@ import os from "node:os";
 import path from "node:path";
 
 import { type Candidate, selectCandidates } from "../candidates.js";
-import { type CodexCounts, countCodexEvents, isCodexTranscriptPath } from "../codex.js";
 import {
+  type DeliveryAction,
   type DeliveryFailure,
   deliveryAction,
   type FailureStage,
@@ -30,7 +30,6 @@ import {
   parseFailure,
   parseIssuePages,
 } from "../delivery.js";
-import { type Event, parseTranscript, withinWindow } from "../events.js";
 import { issueTitle, renderIssueBody } from "../issue.js";
 import {
   type ClosedLoopWindow,
@@ -38,12 +37,10 @@ import {
   type MarksReader,
   toWorktreePaths,
 } from "../marks-store.js";
-import { toObservation } from "../observation.js";
-import { markAt } from "../phases.js";
 import { toRepoSlug } from "../remote.js";
-import { parseSent, type SentIndex, unsent, withSent } from "../sent-index.js";
+import { parseSent, type SentIndex, selectSendWindows, withSent } from "../sent-index.js";
 import { buildPrompt, issueLabels, parseSummary, readingGap, type Summary } from "../summarize.js";
-import { countEvents, toProjectSlug } from "../transcript.js";
+import { readWindowObservation } from "../window-observation.js";
 
 /** 打刻の置き場（作業ツリー相対）。 */
 const MARKS_DIR = "tmp/closed-loop/marks";
@@ -306,158 +303,6 @@ function createIssue(slug: string, title: string, body: string, labels: readonly
 }
 
 /**
- * Codex が管理する記録への実パスを得る。
- * @remarks 終了時に記録がアーカイブへ移動する場合がある。別名の記録を探索せず、元のファイル名で照合する。
- * @param source - 窓に記録した Codex の参照
- * @returns 許可した保管先にある記録の実パス
- */
-function codexFile(source: NonNullable<ClosedLoopWindow["codex"]>): string | undefined {
-  const { CODEX_HOME: codexHome } = process.env;
-  const home = path.resolve(codexHome || path.join(os.homedir(), ".codex"));
-  const sessions = path.join(home, "sessions");
-  const archives = path.join(home, "archived_sessions");
-  const recorded = source.transcriptPath;
-  if (![sessions, archives].some((directory) => isCodexTranscriptPath(directory, recorded))) {
-    return undefined;
-  }
-  const candidate = fs.existsSync(recorded)
-    ? recorded
-    : path.join(archives, path.basename(recorded));
-  const file = fs.realpathSync(candidate);
-  for (const directory of [sessions, archives]) {
-    if (fs.existsSync(directory) && isCodexTranscriptPath(fs.realpathSync(directory), file)) {
-      return file;
-    }
-  }
-  return undefined;
-}
-
-/**
- * 記録の作業ディレクトリが対象の Git 作業ツリーに属するか調べる。
- * @param root - 作業ツリーの実パス
- * @param cwd - 記録内の作業ディレクトリ
- * @returns 同じ作業ツリーに属する場合は true
- */
-function ownsDirectory(root: string, cwd: string): boolean {
-  if (!path.isAbsolute(cwd)) return false;
-  try {
-    const candidate = fs.realpathSync(cwd);
-    const relative = path.relative(root, candidate);
-    if (relative === ".." || relative.startsWith(`..${path.sep}`)) return false;
-    const checkout = execFileSync("git", ["rev-parse", "--show-toplevel"], {
-      cwd: candidate,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trimEnd();
-    return fs.realpathSync(checkout) === root;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * 対象セッションの記録を読み、閉じた窓の件数を集計する。
- * @param source - 窓と記録の対応
- * @param from - 窓を開いた epoch 秒
- * @param to - 窓を閉じた epoch 秒
- * @returns 観測できた集計値
- */
-function readCodexCounts(
-  source: NonNullable<ClosedLoopWindow["codex"]>,
-  from: number | null,
-  to: number | null,
-): CodexCounts | undefined {
-  if (from === null || to === null) return undefined;
-  try {
-    const file = codexFile(source);
-    if (file === undefined) return undefined;
-    const fd = fs.openSync(
-      file,
-      fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | fs.constants.O_NOFOLLOW,
-    );
-    try {
-      if (!fs.fstatSync(fd).isFile()) return undefined;
-      const root = fs.realpathSync(source.root);
-      const owned = new Map<string, boolean>();
-      return countCodexEvents(fs.readFileSync(fd, "utf8"), {
-        id: source.sessionId,
-        from,
-        to,
-        /**
-         * 同じディレクトリの所属判定を再利用する。
-         * @param cwd - 記録内の作業ディレクトリ
-         * @returns 対象の作業ツリーに属する場合は true
-         */
-        ownsDirectory(cwd) {
-          const known = owned.get(cwd);
-          if (known !== undefined) return known;
-          const result = ownsDirectory(root, cwd);
-          owned.set(cwd, result);
-          return result;
-        },
-      });
-    } finally {
-      fs.closeSync(fd);
-    }
-  } catch {
-    return undefined;
-  }
-}
-
-/**
- * 窓に紐づく Claude の記録から、出所を照合できた出来事を取得します。
- *
- * @param source - 窓に記録したセッション、作業ツリー、記録ファイル
- * @param from - 窓を開いた時刻（epoch 秒）
- * @param to - 窓を閉じた時刻（epoch 秒）
- * @returns 対象の記録を読めなければ空の出来事列
- */
-function readClaudeEvents(
-  source: NonNullable<ClosedLoopWindow["claude"]>,
-  from: number,
-  to: number,
-): readonly Event[] {
-  if (!/^[A-Za-z0-9_-]+$/.test(source.sessionId)) return [];
-
-  try {
-    const { CLAUDE_CONFIG_DIR: configDir } = process.env;
-    const projects = path.resolve(configDir || path.join(os.homedir(), ".claude"), "projects");
-    const slug = toProjectSlug(source.root);
-    const expected = path.join(projects, slug);
-    const recorded = source.transcriptPath;
-    if (path.dirname(recorded) !== expected || path.extname(recorded) !== ".jsonl") return [];
-    const project = path.join(fs.realpathSync(projects), slug);
-    const file = path.join(project, path.basename(recorded));
-    if (fs.realpathSync(recorded) !== file) return [];
-
-    const fd = fs.openSync(
-      file,
-      fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | fs.constants.O_NOFOLLOW,
-    );
-    try {
-      if (!fs.fstatSync(fd).isFile()) return [];
-      const root = fs.realpathSync(source.root);
-      const owned = new Map<string, boolean>();
-      const events = parseTranscript(fs.readFileSync(fd, "utf8").split("\n"), {
-        sessionId: source.sessionId,
-        ownsDirectory(cwd) {
-          const known = owned.get(cwd);
-          if (known !== undefined) return known;
-          const result = ownsDirectory(root, cwd);
-          owned.set(cwd, result);
-          return result;
-        },
-      });
-      return withinWindow(events, from, to);
-    } finally {
-      fs.closeSync(fd);
-    }
-  } catch {
-    return [];
-  }
-}
-
-/**
  * Claude CLI で読解する。呼べない・失敗した・時間切れなら `undefined`。
  *
  * @remarks
@@ -493,29 +338,15 @@ function readWithModel(prompt: string, candidates: readonly Candidate[]): Summar
 
 /**
  * 観測窓に対応する Issue の送出内容を組み立てる。
- * @param window - 送出対象の観測窓
- * @param events - Claude Code の記録から得た出来事
+ * @param candidate - 送出対象の窓と候補判定で取得済みの観測
  * @returns タイトル、本文、読解できなかった理由の分類と読解結果
  */
-function prepareIssue(window: ClosedLoopWindow) {
-  const openedAt = markAt(window, "openedAt");
-  const closedAt = markAt(window, "closedAt");
-  const source = window.codex;
-  const inWindow =
-    source === undefined && window.claude !== undefined && openedAt !== null && closedAt !== null
-      ? readClaudeEvents(window.claude, openedAt, closedAt)
-      : [];
-  const codexCounts =
-    source === undefined ? undefined : readCodexCounts(source, openedAt, closedAt);
-  const hasMaterial = inWindow.length > 0 || codexCounts !== undefined;
-  const noSummary = NO_SUMMARY || source !== undefined;
-  const observation = {
-    ...toObservation(window, inWindow.length > 0 ? countEvents(inWindow) : undefined),
-    ...(source === undefined ? {} : { client: "codex" as const, ...codexCounts }),
-  };
+function prepareIssue({ window, measured }: SendCandidate) {
+  const { observation, claudeEvents, hasMaterial } = measured ?? readWindowObservation(window);
+  const noSummary = NO_SUMMARY || window.codex !== undefined;
   let summary: Summary | undefined;
   if (!noSummary && hasMaterial) {
-    const candidates = selectCandidates(inWindow);
+    const candidates = selectCandidates(claudeEvents);
     summary = readWithModel(buildPrompt(observation, candidates), candidates);
   }
   const gap = readingGap(summary, hasMaterial, noSummary);
@@ -524,91 +355,87 @@ function prepareIssue(window: ClosedLoopWindow) {
   return { title, body, gap, summary };
 }
 
+type SendCandidate = {
+  readonly window: ClosedLoopWindow;
+  readonly measured?: ReturnType<typeof readWindowObservation>;
+};
+
+type PlannedDelivery = SendCandidate & {
+  readonly action: DeliveryAction;
+};
+
 /**
- * 未送出の閉じた窓を issue として立て、索引に記録する。
- *
- * @param file - 送出済みインデックスのパス
- * @returns すべての窓を処理できれば真
- * @throws 一覧や索引を安全に照合できないなど、送出全体を止めるとき
+ * 送出可能な候補を表示する。GitHub との照合や送出状態の更新は行わない。
+ * @param file - 共有索引のパス
+ * @param slug - 表示する送出先
+ * @param state - 共有索引の読み取り結果
+ * @param pending - 表示する窓の候補
+ * @throws 索引が破損していて候補を確定できない場合
  */
-function deliver(file: string): boolean {
-  const slug = atStage("location", () => toRepoSlug(git(["remote", "get-url", "origin"])));
-  if (slug === null) throw new DeliveryError("location");
-  const state = readIndex(file);
-  const roots = atStage("location", workingTreeRoots);
-  const pending = pendingWindows(roots, state.index);
-  if (pending.some(({ id }) => !isWindowId(id))) throw new DeliveryError("prepare");
-
-  if (DRY_RUN) {
-    if (state.kind === "corrupt") throw new DeliveryError("index-corrupt");
-    console.log(`送出先: ${slug} / ローカル未送出候補: ${pending.length} 件`);
-    for (const window of pending) {
-      if (hasAttempt(file, window.id)) continue;
-      const { title, body, gap } = prepareIssue(window);
-      console.log(`\n--- ${title}  [${gap}]`);
-      console.log(body);
-    }
-    return true;
+function previewDelivery(
+  file: string,
+  slug: string,
+  state: IndexState,
+  pending: readonly SendCandidate[],
+): void {
+  if (state.kind === "corrupt") throw new DeliveryError("index-corrupt");
+  console.log(`送出先: ${slug} / ローカル未送出候補: ${pending.length} 件`);
+  for (const candidate of pending) {
+    if (hasAttempt(file, candidate.window.id)) continue;
+    const { title, body, gap } = prepareIssue(candidate);
+    console.log(`\n--- ${title}  [${gap}]`);
+    console.log(body);
   }
+}
 
-  if (pending.length === 0 && state.kind !== "corrupt") {
-    console.log("送る窓はありません（閉じていて、段を越えていて、未送出のもの）");
-    return true;
+/**
+ * 起票前に試行印を作り、作成済みと確認できた Issue の番号を取得する。
+ * @param file - 共有索引のパス
+ * @param slug - 送出先の GitHub リポジトリ
+ * @param candidate - 起票する閉じた窓と取得済みの観測
+ * @returns 作成済みの Issue 番号
+ * @throws 起票の準備に失敗したか、起票結果を確認できない場合
+ */
+function createWindowIssue(file: string, slug: string, candidate: SendCandidate): number {
+  const { window } = candidate;
+  const { title, body, summary } = atStage("prepare", () => prepareIssue(candidate));
+  startAttempt(file, window.id);
+  const created = atStage("create", () => createIssue(slug, title, body, issueLabels(summary)));
+  if (created.kind === "rejected") {
+    atStage("attempt-write", () => fs.rmSync(attemptPath(file, window.id)));
+    throw new DeliveryError("create-rejected");
   }
+  if (created.kind !== "created") throw new DeliveryError("create");
+  return created.issue;
+}
 
-  if (state.kind === "corrupt") recordFailure(file, "index-corrupt");
-  const matches = atStage("lookup", () => parseIssuePages(issuePages(slug)));
-  const occupied = new Map(state.index.entries.map(({ issue, windowId }) => [issue, windowId]));
-  const actions = pending.map((window) => {
-    const action = deliveryAction(
-      window.id,
-      matches,
-      state.kind === "corrupt" || hasAttempt(file, window.id),
-    );
-    const owner = action.kind === "recover" ? occupied.get(action.issue) : undefined;
-    if (owner !== undefined && owner !== window.id) {
-      return { window, action: { kind: "hold" } as const };
-    }
-    return { window, action };
-  });
-
-  for (const { window, action } of actions) {
-    if (action.kind === "hold") ensureAttempt(file, window.id);
-  }
-
-  let index = state.index;
-  if (state.kind === "corrupt") {
-    for (const { window, action } of actions) {
-      if (action.kind === "recover") {
-        index = withSent(index, { windowId: window.id, issue: action.issue, sentAt: now() });
-      }
-    }
-    writeIndex(file, index);
-  }
-
+/**
+ * 照合の結果に従って送出し、保存済みの窓だけ試行印を外す。
+ * @param file - 共有索引のパス
+ * @param slug - 送出先の GitHub リポジトリ
+ * @param actions - 各窓の照合結果と送出方針
+ * @param indexToSave - 更新する索引。破損からの復元分を保存済みの場合は null
+ * @returns 保留や失敗なくすべて処理できた場合は真
+ */
+function sendPlannedWindows(
+  file: string,
+  slug: string,
+  actions: readonly PlannedDelivery[],
+  indexToSave: SentIndex | null,
+): boolean {
+  let index = indexToSave;
   let success = true;
-  for (const { window, action } of actions) {
+  for (const candidate of actions) {
+    const { window, action } = candidate;
     if (action.kind === "hold") {
       console.error(`送出は確認待ちです: ${window.id}`);
       success = false;
       continue;
     }
     try {
-      let issue = action.kind === "recover" ? action.issue : undefined;
-      if (issue === undefined) {
-        const { title, body, summary } = atStage("prepare", () => prepareIssue(window));
-        startAttempt(file, window.id);
-        const created = atStage("create", () =>
-          createIssue(slug, title, body, issueLabels(summary)),
-        );
-        if (created.kind === "rejected") {
-          atStage("attempt-write", () => fs.rmSync(attemptPath(file, window.id)));
-          throw new DeliveryError("create-rejected");
-        }
-        if (created.kind !== "created") throw new DeliveryError("create");
-        issue = created.issue;
-      }
-      if (state.kind !== "corrupt") {
+      const issue =
+        action.kind === "recover" ? action.issue : createWindowIssue(file, slug, candidate);
+      if (index !== null) {
         const next = withSent(index, { windowId: window.id, issue, sentAt: now() });
         writeIndex(file, next);
         index = next;
@@ -624,6 +451,65 @@ function deliver(file: string): boolean {
 }
 
 /**
+ * 未送出の閉じた窓を issue として立て、索引に記録する。
+ *
+ * @param file - 送出済みインデックスのパス
+ * @returns すべての窓を処理できれば真
+ * @throws 一覧や索引を安全に照合できないなど、送出全体を止めるとき
+ */
+function deliver(file: string): boolean {
+  const slug = atStage("location", () => toRepoSlug(git(["remote", "get-url", "origin"])));
+  if (slug === null) throw new DeliveryError("location");
+  const state = readIndex(file);
+  const roots = atStage("location", workingTreeRoots);
+  const { pending, exclusions } = pendingWindows(file, roots, state.index);
+  if (pending.some(({ window }) => !isWindowId(window.id))) throw new DeliveryError("prepare");
+  console.log(exclusions);
+
+  if (DRY_RUN) {
+    previewDelivery(file, slug, state, pending);
+    return true;
+  }
+
+  if (pending.length === 0 && state.kind !== "corrupt") {
+    console.log("送る窓はありません");
+    return true;
+  }
+
+  if (state.kind === "corrupt") recordFailure(file, "index-corrupt");
+  const matches = atStage("lookup", () => parseIssuePages(issuePages(slug)));
+  const occupied = new Map(state.index.entries.map(({ issue, windowId }) => [issue, windowId]));
+  const actions = pending.map((candidate): PlannedDelivery => {
+    const { window } = candidate;
+    const action = deliveryAction(
+      window.id,
+      matches,
+      state.kind === "corrupt" || hasAttempt(file, window.id),
+    );
+    const owner = action.kind === "recover" ? occupied.get(action.issue) : undefined;
+    if (owner !== undefined && owner !== window.id) {
+      return { ...candidate, action: { kind: "hold" } };
+    }
+    return { ...candidate, action };
+  });
+
+  for (const { window, action } of actions) {
+    if (action.kind === "hold") ensureAttempt(file, window.id);
+  }
+
+  if (state.kind === "corrupt") {
+    const recovered = actions.reduce((index, { window, action }) => {
+      if (action.kind !== "recover") return index;
+      return withSent(index, { windowId: window.id, issue: action.issue, sentAt: now() });
+    }, state.index);
+    writeIndex(file, recovered);
+    return sendPlannedWindows(file, slug, actions, null);
+  }
+
+  return sendPlannedWindows(file, slug, actions, state.index);
+}
+
+/**
  * ローカルの送出記録と同じ単位で現在時刻を得る。
  * @returns epoch 秒
  */
@@ -632,17 +518,27 @@ function now(): number {
 }
 
 /**
- * 作業ツリーをまたいでローカルの送出候補を窓 ID ごとに数える。
+ * 作業ツリーをまたいで候補を選び、窓 ID ごとにまとめる。
+ * @param file - 試行印に対応する共有索引のパス
  * @param roots - 共有索引を使う作業ツリー
  * @param index - 利用できる送出索引
- * @returns 窓 ID が重複しない送出候補
+ * @returns 送出・照合の候補と、理由ごとの対象外件数
  */
-function pendingWindows(roots: readonly string[], index: SentIndex): readonly ClosedLoopWindow[] {
-  return [
-    ...new Map(
-      unsent(collectWindows(roots, reader), index).map((window) => [window.id, window]),
-    ).values(),
-  ];
+function pendingWindows(file: string, roots: readonly string[], index: SentIndex) {
+  const { pending, excluded } = selectSendWindows(
+    collectWindows(roots, reader),
+    index,
+    readWindowObservation,
+    ({ id }) => isWindowId(id) && hasAttempt(file, id),
+  );
+  const candidates = new Map<string, SendCandidate>(
+    pending.map((candidate) => [candidate.window.id, candidate]),
+  );
+  const exclusions =
+    `送出対象外: 送出済み ${excluded.sent} 件 / 開いている窓 ${excluded.open} 件` +
+    ` / 段階打刻なし・失敗と中断は観測上0件 ${excluded.noStumble} 件` +
+    ` / 段階打刻なし・観測不足 ${excluded.unmeasured} 件`;
+  return { pending: [...candidates.values()], exclusions };
 }
 
 /**
@@ -733,11 +629,12 @@ function showStatus(file: string): void {
   console.log(`直近の送出失敗: ${failureText}`);
   try {
     const state = readIndex(file);
-    const pending = pendingWindows(roots, state.index);
+    const { pending, exclusions } = pendingWindows(file, roots, state.index);
+    console.log(exclusions);
     const holds =
       state.kind === "corrupt"
         ? pending.length
-        : pending.filter(({ id }) => hasAttempt(file, id)).length;
+        : pending.filter(({ window }) => hasAttempt(file, window.id)).length;
     if (state.kind === "corrupt") {
       console.log(`未送出: 不明（索引破損、照合が必要な候補: ${pending.length} 件）`);
     } else {

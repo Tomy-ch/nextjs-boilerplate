@@ -1,7 +1,7 @@
 import { parseObservation } from "./observation.js";
 import { issueNumberFrom } from "./remote.js";
 
-export const FAILURE_STAGES = [
+const FAILURE_STAGES = [
   "dependency",
   "launch",
   "location",
@@ -33,7 +33,7 @@ export type DeliveryAction =
   | { readonly kind: "hold" }
   | { readonly kind: "create" };
 
-const WINDOW_ID = /^w[0-9]+(?:-[a-z0-9]+)?$/;
+const WINDOW_ID = /^w\d+(?:-[a-z0-9]+)?$/;
 
 /**
  * 照合キーとファイル名に使える打刻の窓 ID か調べる。
@@ -44,65 +44,79 @@ export function isWindowId(value: string): boolean {
   return WINDOW_ID.test(value);
 }
 
+type IssueScan = {
+  readonly numbers: Map<string, Set<number>>;
+  readonly conflicts: Set<string>;
+  readonly observed: Map<number, string>;
+};
+
+/**
+ * Issue 1 件の窓 ID を照合し、番号の取り違えや矛盾を保留対象に記録する。
+ * @param row - Issues API の一覧行
+ * @param scan - ページ間で引き継ぐ照合結果
+ * @throws Issue の行を検証できない場合
+ */
+function recordIssueMatch(row: unknown, scan: IssueScan): void {
+  if (typeof row !== "object" || row === null) {
+    throw new SyntaxError("Issue 一覧の行が不正です");
+  }
+  if ("pull_request" in row) return;
+
+  const number: unknown = Reflect.get(row, "number");
+  const title: unknown = Reflect.get(row, "title");
+  const body: unknown = Reflect.get(row, "body");
+  if (
+    typeof number !== "number" ||
+    !Number.isSafeInteger(number) ||
+    number < 1 ||
+    typeof title !== "string" ||
+    (body !== null && typeof body !== "string")
+  ) {
+    throw new SyntaxError("Issue 一覧の行が不正です");
+  }
+
+  const titleId = /^\[feedback\] 開発の窓 (w\d+(?:-[a-z0-9]+)?)(?:（\d{4}-\d{2}-\d{2}）)?$/.exec(
+    title,
+  )?.[1];
+  const bodyId = typeof body === "string" ? parseObservation(body)?.windowId : undefined;
+  const { numbers, conflicts, observed } = scan;
+  if (titleId !== undefined && bodyId !== undefined && titleId !== bodyId) {
+    conflicts.add(titleId);
+    conflicts.add(bodyId);
+    return;
+  }
+
+  const id = bodyId ?? titleId;
+  if (id === undefined || !isWindowId(id)) return;
+  const previous = observed.get(number);
+  if (previous !== undefined && previous !== id) {
+    conflicts.add(previous);
+    conflicts.add(id);
+  }
+  observed.set(number, id);
+  const issues = numbers.get(id) ?? new Set<number>();
+  issues.add(number);
+  numbers.set(id, issues);
+}
+
 /**
  * GitHub の全ページ応答を、窓 ID と Issue 番号の対応へ変換する。
- * @param raw - ページ単位の GitHub Issues API 応答
+ * @param pages - ページ単位の GitHub Issues API 応答
  * @returns 完全一致する Issue 番号と、対応が矛盾する窓 ID
  * @throws 一覧の形式が不正で、未送出かどうかを判定できないとき
  */
 export function parseIssuePages(pages: Iterable<unknown>): IssueMatches {
-  const numbers = new Map<string, Set<number>>();
-  const conflicts = new Set<string>();
-  const observed = new Map<number, string>();
+  const scan: IssueScan = { numbers: new Map(), conflicts: new Set(), observed: new Map() };
   let fetched = false;
 
   for (const page of pages) {
     fetched = true;
     if (!Array.isArray(page)) throw new SyntaxError("Issue のページが不正です");
-    for (const row of page) {
-      if (typeof row !== "object" || row === null) {
-        throw new SyntaxError("Issue 一覧の行が不正です");
-      }
-      if ("pull_request" in row) continue;
-
-      const { number, title, body } = row as Record<string, unknown>;
-      if (
-        typeof number !== "number" ||
-        !Number.isSafeInteger(number) ||
-        number < 1 ||
-        typeof title !== "string" ||
-        (body !== null && typeof body !== "string")
-      ) {
-        throw new SyntaxError("Issue 一覧の行が不正です");
-      }
-
-      const titleId =
-        /^\[feedback\] 開発の窓 (w[0-9]+(?:-[a-z0-9]+)?)(?:（\d{4}-\d{2}-\d{2}）)?$/.exec(
-          title,
-        )?.[1];
-      const bodyId = typeof body === "string" ? parseObservation(body)?.windowId : undefined;
-      if (titleId !== undefined && bodyId !== undefined && titleId !== bodyId) {
-        conflicts.add(titleId);
-        conflicts.add(bodyId);
-        continue;
-      }
-
-      const id = bodyId ?? titleId;
-      if (id === undefined || !isWindowId(id)) continue;
-      const previous = observed.get(number);
-      if (previous !== undefined && previous !== id) {
-        conflicts.add(previous);
-        conflicts.add(id);
-      }
-      observed.set(number, id);
-      const issues = numbers.get(id) ?? new Set<number>();
-      issues.add(number);
-      numbers.set(id, issues);
-    }
+    for (const row of page) recordIssueMatch(row, scan);
   }
 
   if (!fetched) throw new SyntaxError("Issue 一覧が不正です");
-  return { numbers, conflicts };
+  return { numbers: scan.numbers, conflicts: scan.conflicts };
 }
 
 /**
@@ -153,7 +167,7 @@ export function parseCreateResponse(
 ):
   | { readonly kind: "created"; readonly issue: number }
   | { readonly kind: "rejected" | "unknown" } {
-  const header = /^(?:HTTP\/\d(?:\.\d)? )([0-9]{3})[^\r\n]*\r?\n(?:[^\r\n]+\r?\n)*\r?\n/.exec(
+  const header = /^(?:HTTP\/\d(?:\.\d)? )(\d{3})[^\r\n]*\r?\n(?:[^\r\n]+\r?\n)*\r?\n/.exec(
     response,
   );
   if (header === null) return { kind: "unknown" };

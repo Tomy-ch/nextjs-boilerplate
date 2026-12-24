@@ -1,4 +1,4 @@
-import { execFile, execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawn, spawnSync } from "node:child_process";
 import {
   copyFileSync,
   cpSync,
@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   utimesSync,
@@ -17,6 +18,8 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
 import { describe, expect, it, onTestFinished } from "vitest";
+
+import { toProjectSlug } from "./closed-loop/transcript";
 
 const repo = path.resolve(import.meta.dirname, "..");
 const tsx = import.meta.resolve("tsx");
@@ -88,7 +91,7 @@ function setup() {
   writeFileSync(path.join(bin, "gh"), mockGh, { mode: 0o700 });
   writeFileSync(
     path.join(bin, "pnpm"),
-    '#!/bin/sh\nshift 3\nexec "$TEST_NODE" --import "$TEST_TSX" scripts/closed-loop/send/index.ts "$@"\n',
+    '#!/bin/sh\nshift 3\nprintf "%s\\n" "$*" >>"$FIXTURE_831/launches"\nexec "$TEST_NODE" --import "$TEST_TSX" scripts/closed-loop/send/index.ts "$@"\n',
     { mode: 0o700 },
   );
   const env = {
@@ -106,7 +109,37 @@ function setup() {
   for (const key of gitVariables) Reflect.deleteProperty(env, key);
 
   function git(...args: string[]) {
-    execFileSync("git", args, { cwd: main, env, stdio: "pipe" });
+    const trace = path.join(root, "git-trace");
+    const snapshot = path.join(root, "git-ps");
+    rmSync(trace, { force: true });
+    rmSync(snapshot, { force: true });
+    const watcher = spawn(
+      "/bin/sh",
+      [
+        "-c",
+        'sleep 4; { ps -eo pid,ppid,stat,wchan:32,etimes,args; for p in $(pgrep -x git); do echo "== $p"; cat /proc/$p/syscall; ls -l /proc/$p/fd; done; } > "$1" 2>&1',
+        "sh",
+        snapshot,
+      ],
+      { stdio: "ignore" },
+    );
+    try {
+      execFileSync("git", args, {
+        cwd: main,
+        env: { ...env, GIT_TRACE2_PERF: trace },
+        stdio: "pipe",
+        timeout: 5_000,
+        killSignal: "SIGKILL",
+      });
+    } catch (error) {
+      const log = existsSync(trace) ? readFileSync(trace, "utf8").split("\n").slice(-40) : [];
+      const ps = existsSync(snapshot) ? readFileSync(snapshot, "utf8") : "";
+      throw new Error(`git ${args.join(" ")} が失敗しました\n${log.join("\n")}\n${ps}`, {
+        cause: error,
+      });
+    } finally {
+      watcher.kill("SIGKILL");
+    }
   }
   function copyScripts(cwd: string) {
     mkdirSync(path.join(cwd, "scripts"), { recursive: true });
@@ -155,18 +188,35 @@ function setup() {
         cwd,
         env,
         encoding: "utf8",
-        timeout: 25_000,
+        timeout: 5_000,
+        killSignal: "SIGKILL",
       },
     );
     if (result.error) throw result.error;
     return result;
   }
-  function shell(cwd: string, flag: "--hook" | "--status") {
-    return runAsync("/bin/sh", [".agents/closed-loop/send.sh", flag], {
+  function hook(cwd = main) {
+    const result = spawnSync("/bin/sh", [".agents/closed-loop/send.sh", "--hook"], {
       cwd,
       env,
+      stdio: "ignore",
       timeout: 5_000,
+      killSignal: "SIGKILL",
     });
+    if (result.error) throw result.error;
+    expect(result.status, "送出フックの終了コード").toBe(0);
+  }
+  function status(cwd = main) {
+    const result = spawnSync("/bin/sh", [".agents/closed-loop/send.sh", "--status"], {
+      cwd,
+      env,
+      encoding: "utf8",
+      timeout: 5_000,
+      killSignal: "SIGKILL",
+    });
+    if (result.error) throw result.error;
+    expect(result.status, "送出診断の終了コード").toBe(0);
+    return result.stdout;
   }
   function touch(name: string) {
     writeFileSync(path.join(root, name), "");
@@ -194,7 +244,8 @@ function setup() {
     addWorktree,
     mark,
     sender,
-    shell,
+    hook,
+    status,
     git,
     touch,
     lines,
@@ -209,6 +260,15 @@ async function until(check: () => boolean) {
     await delay(25);
   }
   expect(check()).toBe(true);
+}
+
+function waitForBackground(check: () => boolean, stage: string) {
+  const deadline = performance.now() + 5_000;
+  const sleeper = new Int32Array(new SharedArrayBuffer(4));
+  while (!check()) {
+    if (performance.now() >= deadline) throw new Error(`送出テストの待機期限: ${stage}`);
+    Atomics.wait(sleeper, 0, 0, 25);
+  }
 }
 
 describe("閉じた作業窓の送出と復旧", { timeout }, () => {
@@ -230,11 +290,38 @@ describe("閉じた作業窓の送出と復旧", { timeout }, () => {
     expect(fixture.hasAttempt("w1-test")).toBe(false);
   });
 
-  it("投稿結果が不明の間は再起票を保留し、一覧への反映後に復旧する", () => {
+  it.each(["段階打刻あり", "段階打刻なし"])("%sの投稿結果が不明なら再起票せず復元する", (stage) => {
     const fixture = setup();
     fixture.mark("w1-late");
+    const root = realpathSync(fixture.main);
+    const claudeHome = path.join(root, "claude");
+    const transcript = path.join(claudeHome, "projects", toProjectSlug(root), "run.jsonl");
+    if (stage === "段階打刻なし") {
+      Object.assign(fixture.env, { CLAUDE_CONFIG_DIR: claudeHome });
+      const marks = path.join(root, "tmp/closed-loop/marks/w1-late");
+      rmSync(path.join(marks, "implStartedAt"));
+      mkdirSync(path.dirname(transcript), { recursive: true });
+      writeFileSync(
+        path.join(marks, "claude"),
+        `session-a
+${transcript}
+`,
+      );
+      writeFileSync(
+        transcript,
+        JSON.stringify({
+          type: "user",
+          sessionId: "session-a",
+          cwd: root,
+          timestamp: "1970-01-01T00:01:50Z",
+          message: { content: [{ type: "text", text: "[Request interrupted by user]" }] },
+        }),
+      );
+    }
     fixture.touch("hide-w1-late");
     expect(fixture.sender().status).toBe(1);
+    expect(fixture.hasAttempt("w1-late")).toBe(true);
+    if (stage === "段階打刻なし") rmSync(transcript);
     expect(fixture.sender().status).toBe(1);
     expect(fixture.lines("posts")).toEqual(["w1-late"]);
     expect(fixture.sender(fixture.main, "--status").stdout).toContain("要確認: 1 件");
@@ -243,6 +330,7 @@ describe("閉じた作業窓の送出と復旧", { timeout }, () => {
     );
     fixture.setRemote(remote.map((issue) => ({ ...issue, hidden: false })));
     expect(fixture.sender().status).toBe(0);
+    expect(fixture.hasAttempt("w1-late")).toBe(false);
     expect(fixture.lines("posts")).toEqual(["w1-late"]);
   });
 
@@ -323,7 +411,7 @@ describe("閉じた作業窓の送出と復旧", { timeout }, () => {
     expect(fixture.lines("posts")).toEqual(["w1-rejected", "w2-success", "w1-rejected"]);
   });
 
-  it("フックは通信を待たず、別 worktree の同時起動も一つの共有ロックで排他する", async () => {
+  it("フックは通信を待たず、別 worktree の同時起動も一つの共有ロックで排他する", () => {
     const fixture = setup();
     const second = fixture.addWorktree();
     fixture.mark("w1-concurrent");
@@ -332,8 +420,8 @@ describe("閉じた作業窓の送出と復旧", { timeout }, () => {
     fixture.touch("pause-post");
     try {
       fixture.git("config", "--local", "closedLoop.autoSend", "true");
-      await fixture.shell(fixture.main, "--hook");
-      await until(() => fixture.lines("posts").length === 1);
+      fixture.hook();
+      waitForBackground(() => fixture.lines("posts").length === 1, "最初の POST");
       expect(fixture.hasAttempt("w1-concurrent")).toBe(true);
       const busy = fixture.sender(second);
       expect(busy.status).toBe(0);
@@ -341,7 +429,7 @@ describe("閉じた作業窓の送出と復旧", { timeout }, () => {
       expect(fixture.lines("posts")).toEqual(["w1-concurrent"]);
     } finally {
       fixture.touch("release-post");
-      await until(() => !existsSync(`${fixture.index}.lock`));
+      waitForBackground(() => !existsSync(`${fixture.index}.lock`), "共有ロックの解放");
     }
     expect(fixture.sender(second).status).toBe(0);
     expect(fixture.lines("posts")).toEqual(["w1-concurrent", "w2-other"]);
@@ -391,27 +479,26 @@ describe("閉じた作業窓の送出と復旧", { timeout }, () => {
     expect(fixture.lines("posts")).toEqual([]);
   });
 
-  it("有効と設定したクローンだけがフックから送出する", async () => {
+  it("有効と設定したクローンだけがフックから送出する", () => {
     const fixture = setup();
     const second = fixture.addWorktree();
     fixture.mark("w1-config", second);
     for (const value of [undefined, "false", "invalid"]) {
       if (value !== undefined) fixture.git("config", "--local", "closedLoop.autoSend", value);
-      const status = await fixture.shell(second, "--status");
-      expect(status.stdout).toContain("自動送出: 無効");
-      expect(status.stdout).toContain("未送出候補: 1 件");
-      const hook = await fixture.shell(second, "--hook");
-      expect(hook.stdout + hook.stderr).toBe("");
-      expect(fixture.lines("lookups")).toEqual([]);
-      expect(fixture.lines("posts")).toEqual([]);
+      const status = fixture.status(second);
+      expect(status).toContain("自動送出: 無効");
+      expect(status).toContain("未送出候補: 1 件");
+      fixture.hook(second);
     }
 
     fixture.git("config", "--local", "closedLoop.autoSend", "true");
-    expect((await fixture.shell(second, "--status")).stdout).toContain("自動送出: 有効");
-    await fixture.shell(second, "--hook");
-    await until(() => fixture.lines("posts").length === 1);
+    expect(fixture.status(second)).toContain("自動送出: 有効");
+    fixture.hook(second);
+    waitForBackground(() => fixture.lines("posts").length === 1, "有効化後の POST");
+    waitForBackground(() => !existsSync(`${fixture.index}.lock`), "共有ロックの解放");
     expect(fixture.lines("posts")).toEqual(["w1-config"]);
-  }, 20_000);
+    expect(fixture.lines("launches").filter((args) => args === "--background")).toHaveLength(1);
+  });
 
   it("依存が無いフックは正常終了し、固定の診断だけを残す", async () => {
     const fixture = setup();

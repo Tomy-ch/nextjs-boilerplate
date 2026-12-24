@@ -13,25 +13,46 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 const run = promisify(execFile);
 
-function claudeHooks() {
-  const root = mkdtempSync(join(tmpdir(), "claude-marks-"));
+vi.setConfig({ testTimeout: 15_000 });
+
+type Client = "claude" | "codex";
+
+/**
+ * クライアントのフックを独立した作業ツリーで実行する。
+ *
+ * @param client - フックを登録するクライアント。
+ * @returns フックの呼び出しと、その作業ツリーの打刻を読む入口。
+ */
+function windowHooks(client: Client) {
+  const root = mkdtempSync(join(tmpdir(), "window-marks-"));
   onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   const dir = join(root, ".agents/closed-loop");
   mkdirSync(dir, { recursive: true });
   const script = join(dir, "marks.sh");
   copyFileSync(join(import.meta.dirname, "../.agents/closed-loop/marks.sh"), script);
-  const marks = join(root, "tmp/closed-loop/marks");
+  const state = join(root, "tmp/closed-loop");
+  const marks = join(state, "marks");
+  const clientArgs = client === "codex" ? ["codex"] : [];
 
-  async function hook(event: string, payload: object | string) {
-    const result = run("sh", [script, "--hook", event], {
+  /**
+   * 設定されているクライアント引数で、フックへ合成ペイロードを渡す。
+   *
+   * @param event - marks.sh のフック名。
+   * @param payload - 入力項目、または壊れた入力を再現する文字列。
+   * @param sessionId - 有効なペイロードに補う既定のセッション ID。
+   */
+  async function hook(event: string, payload: object | string, sessionId = "a") {
+    const result = run("sh", [script, "--hook", event, ...clientArgs], {
       env: { NODE_ENV: "test", PATH: [dirname(process.execPath), process.env["PATH"]].join(":") },
     });
     result.child.stdin?.end(
-      typeof payload === "string" ? payload : JSON.stringify({ session_id: "a", ...payload }),
+      typeof payload === "string"
+        ? payload
+        : JSON.stringify({ session_id: sessionId, cwd: root, ...payload }),
     );
     await result;
   }
@@ -53,7 +74,10 @@ function claudeHooks() {
     hook,
     windows,
     marks,
-    start: (source: string) => hook("session-start", { hook_event_name: "SessionStart", source }),
+    current: (sessionId = "a") =>
+      readFileSync(join(state, `current.${client}.${sessionId}`), "utf8").trim(),
+    start: (source: string, sessionId?: string) =>
+      hook("session-start", { hook_event_name: "SessionStart", source }, sessionId),
     compact: (trigger: string) => hook("pre-compact", { hook_event_name: "PreCompact", trigger }),
     end: () => hook("session-end", { hook_event_name: "SessionEnd", reason: "prompt_input_exit" }),
   };
@@ -61,10 +85,10 @@ function claudeHooks() {
 
 const epoch = expect.stringMatching(/^\d+\n$/);
 
-describe("Claude の作業窓", () => {
+describe.each(["claude", "codex"] as const)("%s の作業窓", (client) => {
   // ----- 正常系 -----
   it.each(["startup", "resume"])("終了後の %s で次の窓を開いてから作業を待つ", async (source) => {
-    const { start, end, windows } = claudeHooks();
+    const { start, end, windows } = windowHooks(client);
     await start("startup");
     const first = windows();
     expect(first).toEqual([{ id: expect.any(String), openedAt: epoch, closedAt: null }]);
@@ -83,7 +107,7 @@ describe("Claude の作業窓", () => {
   });
 
   it("終了後に startup と resume が重なっても新しい窓は一つだけ開く", async () => {
-    const { start, end, windows } = claudeHooks();
+    const { start, end, windows } = windowHooks(client);
     await start("startup");
     await end();
     const closed = windows();
@@ -95,7 +119,7 @@ describe("Claude の作業窓", () => {
   });
 
   it("継続中の startup と resume と自動圧縮では開いた窓の打刻を保つ", async () => {
-    const { start, compact, windows, marks } = claudeHooks();
+    const { start, compact, windows, marks } = windowHooks(client);
     await start("startup");
     for (const { id } of windows()) writeFileSync(join(marks, id, "openedAt"), "1\n");
     const first = windows();
@@ -110,7 +134,7 @@ describe("Claude の作業窓", () => {
   });
 
   it.each(["clear", "manual"])("%s で一度だけ窓を切り替える", async (action) => {
-    const { start, compact, windows } = claudeHooks();
+    const { start, compact, windows } = windowHooks(client);
     await start("startup");
     const first = windows();
     if (action === "clear") await start("clear");
@@ -126,13 +150,49 @@ describe("Claude の作業窓", () => {
     }
   });
 
+  it("再開と手動圧縮で別セッション・別作業ツリーの窓を動かさない", async () => {
+    const subject = windowHooks(client);
+    const otherTree = windowHooks(client);
+    await subject.start("startup");
+    await subject.start("startup", "b");
+    await otherTree.start("startup");
+    const original = subject.current();
+    const unrelated = subject.current("b");
+    const other = otherTree.windows();
+
+    expect(unrelated).not.toBe(original);
+    await subject.end();
+    expect(subject.windows()).toContainEqual({ id: original, openedAt: epoch, closedAt: epoch });
+    await subject.start("resume");
+    const reopened = subject.current();
+    expect(reopened).not.toBe(original);
+    await subject.compact("manual");
+    expect(subject.current()).not.toBe(reopened);
+    expect(subject.current("b")).toBe(unrelated);
+    expect(subject.windows()).toContainEqual({ id: unrelated, openedAt: epoch, closedAt: null });
+    expect(otherTree.current()).toBe(other[0]?.id);
+    expect(otherTree.windows()).toEqual(other);
+  });
+
   // ----- 異常系 -----
-  it("閉じた窓は不正な入力や compact で開き直さない", async () => {
-    const { start, end, hook, windows } = claudeHooks();
+  it("閉じた窓は壊れた JSON で開き直さない", async () => {
+    const { start, end, hook, windows } = windowHooks(client);
     await start("startup");
     await end();
     const closed = windows();
     await hook("session-start", "{");
+    await hook("session-start", { hook_event_name: "SessionStart", session_id: "invalid/session" });
+    expect(windows()).toEqual(closed);
+  });
+});
+
+describe("Claude の作業窓", () => {
+  // ----- 異常系 -----
+  it("閉じた窓は source の欠測や compact で開き直さない", async () => {
+    const { start, end, hook, windows } = windowHooks("claude");
+    await start("startup");
+    await end();
+    const closed = windows();
     await hook("session-start", { hook_event_name: "SessionStart" });
     await start("unknown");
     await start("compact");

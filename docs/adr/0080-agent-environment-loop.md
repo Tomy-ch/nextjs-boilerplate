@@ -33,7 +33,7 @@ A model is needed for only two things — **saying "what was hard" about a singl
 
 The second is **one step weaker as evidence**. Its input is already model output (the reading section), so errors can be amplified. So folding is bound by three constraints.
 
-- **Ranking and re-measurement do not depend on folding.** The grouping key is the classification label, and no classification by meaning is done. Even if folding fails, the weekly run holds
+- **Ranking and re-measurement do not depend on folding.** Ranking groups findings by classification labels. A category can cover several improvements, and a finding can gain or lose a category. Re-measurement therefore matches classified findings by a stable improvement key assigned by a person. The weekly report identifies findings it cannot match. The [operating procedure](../../.agents/README.md#closed-loop) explains how to assign the key
 - **What is folded into always carries the list of grounds.** Since it is one level more abstract than the source, being unable to trace which observation it came from makes it **a claim that cannot be verified**
 - **Folding runs only when explicitly requested.** If the side effect of opening issues and closing the sources were in the default, no one would notice when an unintended fold happened
 
@@ -73,9 +73,9 @@ the issue tracker the table above refers to. Holding the destination in a separa
 and the debate over boundaries would move to that setting's value. Nothing is sent to hosts other than GitHub — a destination being
 in `.git` does not mean it is GitHub.
 
-Only windows that are **closed and have crossed at least one stage boundary** are sent. A window still open is incomplete, and a half window
-is worse than a late one. A window that was merely opened and closed is a window in which nothing happened, not a finding, and `/clear` alone
-creates a window, so letting those through would **open an empty issue for every launch**.
+A closed, unsent window qualifies for delivery when it has a stage mark or a verified tool failure or interruption that belongs
+to that window. The second condition captures a stumble before the first stage mark. An open window is still in progress,
+and a window with only opening and closing marks needs evidence from its own session before it can qualify.
 
 ## Decision 5: Reading records is limited to this repository's share
 
