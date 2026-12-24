@@ -47,9 +47,12 @@ At the start and after every compaction, read `tmp/agent-cluster/ledger.md`, the
 GitHub and the live windows:
 
 ```bash
+git fetch origin --prune
 gh pr list --state open --json number,title,headRefName,baseRefName,isDraft,mergeStateStatus
 git worktree list
 ```
+
+This window's checkout stays where it was created, so read the current state of a file from `origin/<base>`.
 
 A quiet worker sends nothing, so silence means finished, blocked or waiting. Ask each idle window which.
 
@@ -63,8 +66,9 @@ Each turn starts from one of these, and ends with the ledger updated.
 | A 「merge 可」 is withdrawn | Take the PR out of the queue, then answer 差し戻し（取り下げ）. If it has already merged, say so instead |
 | A decision raised by a worker | Settle it or put it in the user's round (Step 3) |
 | A window waiting on the user | Add it to 所有者待ち |
-| A PR merged | Answer its worker with merge 済, pass on any 直列の資源 it held, and tell the windows waiting for it |
-| A worker is free | Hand out the next assignment (Step 2) |
+| A PR merged | Go through *After each merge* in [`references/merge-queue.md`](references/merge-queue.md) |
+| The user starts a release, or a new line is cut | Stop the queue for that line (same file, *When a new release line is cut*) |
+| A worker is free: its PR has merged, or it holds none | Hand out the next assignment (Step 2) |
 | An instruction from the user to all | Pass it on verbatim, and record it. Where it is an approval, give the user the text to paste (Step 3) |
 
 **「いま何待ち？」 is answered with the PR number, who holds it, and what it is waiting for** — read from
@@ -77,6 +81,9 @@ waiting will not remind you.
 
 - **Fill a wait with something independent**: another issue, or the preparation that does not depend on the
   pending answer. A worker blocked on the user is not a reason for the others to stop.
+- **Until its PR has merged, a worker's worktree stays on that branch**, because the queue may still ask it to take
+  the base in or fix something. Meanwhile give it work that edits nothing there: reading the next issue,
+  comparing it with the base, drafting a plan. To start implementing sooner, add a window.
 - **Bundle small issues that touch the same area** into one PR. Each extra PR costs a review, a CI round and
   a place in the queue. Keep an issue that still needs a decision out of the bundle.
 - **Give overlapping work an order.** For two PRs that must touch the same lines, the same generated output or
@@ -91,7 +98,7 @@ waiting will not remind you.
   for a skill. List the paths it may touch, and have the user approve any outside `AGENTS.md`'s *AI Modification
   Scope*.
 - **A new assignment is a new brief** in the `/start-agent-cluster` Step 3 form. If it carries an answer from
-  the user, the user pastes it.
+  the user, or covers a path outside *AI Modification Scope*, the user pastes it.
 - When a worker finds that the premise of an approved plan or decision is wrong, bring the fact and the
   revised options back to the user. Do not adjust the decision quietly.
 
@@ -133,8 +140,9 @@ How to ask:
 may settle alone, and the user chooses it in that window beforehand.
 
 **If they are still here when they say they are leaving**, ask one round first: what is in 所有者待ち, what the
-assignments under way will reach next, and which commands will stop on a permission prompt. Say that pushes and
-merges wait for their return, and assign work that reaches neither. While they are away, open no dialog in this
+assignments under way will reach next, and which commands will stop on a permission prompt. Say that a queue
+already approved goes on as far as that approval covers, that every push and every other merge waits, and assign
+work that reaches neither. While they are away, open no dialog in this
 window as long as other work remains; an unanswered one stops it.
 
 **Record who decided.** In a PR or an issue, attribute to the user only what the user decided. Write anything else
@@ -151,7 +159,7 @@ In outline:
 3. **Ask the user to approve the queue** — each PR with its base and head, the order, the issues to close,
    and any label the queue needs.
 4. **Merge one at a time**, bringing each branch up to date first when the rules require it.
-5. **After each merge**, check the issue, tell the windows, and update the ledger.
+5. **After each merge**, settle what it leaves behind before the next one.
 
 ## Collecting what workers learned
 
@@ -185,7 +193,8 @@ the assignments, the open waits, the approved but unmerged queue, and what is wi
 ## AI Modification Scope
 
 This skill writes its ledger under `tmp/`, and does to GitHub only what an approved queue names: merging
-those PRs, attaching the sync label, closing those issues. It edits no tracked file: changes to documents and skills are assigned to a worker.
+those PRs, attaching the sync label and removing it again, closing those issues, and reopening one a keyword
+closed too early. It edits no tracked file: changes to documents and skills are assigned to a worker.
 
 ## Checklist
 

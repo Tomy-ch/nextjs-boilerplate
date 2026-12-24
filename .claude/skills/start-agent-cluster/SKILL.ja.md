@@ -65,9 +65,10 @@ make load-status
 
 そのうえで、`AskUserQuestion` 1 回で次を確認する。どの問いにも推奨とその理由を添える。
 
-1. **作業の流れ、つまり worker の数。** 他を待たずに進められる流れ 1 つにつき worker 1 つ。同じファイル、
-   `openapi/` の同じ契約、同じベースライン画像に触れる作業は 1 つの流れである。流れより多いウィンドウは手待ちに
-   なる。マシンの負荷と、ユーザーが読む気になれる PR の数が、上限を決める。
+1. **作業の流れ、つまり worker の数。** 他を待たずに進められる流れ 1 つにつき worker 1 つ。何が待ちを
+   生むかは [`docs/rules.md#workflow`](../../../docs/rules.md#workflow) が言う: 共有するファイルではなく、参照する
+   シンボルである。重なる行、生成物、ベースライン画像に要るのは順序で、1 つの流れにすることではない
+   （`/lead-agent-cluster` Step 2）。流れより多いウィンドウは手待ちになる。マシンの負荷と、ユーザーが読む気になれる PR の数が、上限を決める。
 2. **worktree の置き場**。ユーザーが既に言っていれば訊かない。なぜ訊くかは `/impl-issue` Step 2 が持つ。
    `git worktree list` で既に使われている場所を推奨する。
 3. **クラスタ全体に効く答え** —— 受け側のスキルが受け付けるものだけ。次のセクションに従う。
@@ -190,15 +191,27 @@ worktree: <パス> / branch: <名前> / 分岐元: <リリース線> / ポート
 
    ```bash
    git -C <worktree> status --short --ignored
-   git -C <worktree> rev-parse HEAD
    gh pr view <PR> --json state,headRefOid
+   git -C <worktree> fetch origin "pull/<PR>/head"
+   git -C <worktree> merge-base --is-ancestor HEAD <headRefOid> && echo contained
    git worktree remove <worktree>
    ```
 
-   PR が merge 済みで、`headRefOid` がその `HEAD` と等しいこと。そうでなければ、その worktree にはどこにも入っていない
-   commit がある。
+   PR が merge 済みで、出力が `contained` であること。そうでなければ、その worktree にはどこにも入っていない commit が
+   ある。等しいことまでは求めない。CI が base を取り込んだときは、PR の head が worktree より先にある。未 merge のまま
+   引き継いだ担当では、PR が開いたままで `contained` なら足りる。PR の無いブランチでは、
+   `git -C <worktree> log --oneline "origin/<base>..HEAD"` が空であること。
 
-   削除が拒まれたら、行方の分からないものがある。`--force` に手を伸ばさず、worker に返す。
+   **削除が拒まれたら、理由を読む。** 「contains modified or untracked files」なら行方の分からないものがあるので、worker に
+   返す。「containing submodules」は、そこで `baseline/images` を初期化したためで、すべてがきれいでも拒まれ、外せるのは
+   `--force` だけである。`--force` は未追跡ファイルの保護も外す。そこで先に、上の `status` に worker の報告に無いものが
+   出ていないことと、次の 2 つが空であることを確かめ、その worktree を名指しして `--force` の承認をユーザーに求める。
+
+   ```bash
+   git -C <worktree>/baseline/images status --short
+   git -C <worktree>/baseline/images log --oneline HEAD --branches --not --remotes
+   ```
+
 5. ローカルブランチは残す（`/impl-issue` Step 9）。
 6. worktree より長く生き残ったサーバーが無いかを確かめる: `/repo-ops` §9。
 7. 台帳の行を終了にする。クラスタ全体を畳むときは、先に台帳を記録のディレクトリへコピーする。台帳は統括自身の

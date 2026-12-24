@@ -76,8 +76,9 @@ make load-status
 Then confirm with one `AskUserQuestion` call, each question carrying your recommendation and its reason:
 
 1. **The streams, and so the number of workers.** One worker per stream that can proceed without
-   waiting for another. Work that touches the same files, the same contract under `openapi/`, or the
-   same baseline images is one stream. More windows than streams produces idle windows; the machine's
+   waiting for another. [`docs/rules.md#workflow`](../../../docs/rules.md#workflow) says what makes one piece
+   wait: a symbol it references, not a file it shares. Overlapping lines, generated output and baseline images
+   need an order, not one stream (`/lead-agent-cluster` Step 2). More windows than streams produces idle windows; the machine's
    load and how many PRs the user is willing to read cap the number from above.
 2. **Where the worktrees go**, unless the user has said. `/impl-issue` Step 2 owns why this is asked;
    recommend what `git worktree list` shows is already in use.
@@ -210,16 +211,28 @@ the closed-loop marks. Nothing brings them back.
 
    ```bash
    git -C <worktree> status --short --ignored
-   git -C <worktree> rev-parse HEAD
    gh pr view <PR> --json state,headRefOid
+   git -C <worktree> fetch origin "pull/<PR>/head"
+   git -C <worktree> merge-base --is-ancestor HEAD <headRefOid> && echo contained
    git worktree remove <worktree>
    ```
 
-   The PR has to be merged with `headRefOid` equal to that `HEAD`; otherwise the worktree holds commits that
-   landed nowhere.
+   The PR has to be merged and the output `contained`; otherwise the worktree holds commits that landed
+   nowhere. Equality is too strict: when CI took the base in, the PR's head is ahead of the worktree. For an
+   assignment handed over unmerged, `contained` with the PR still open is enough. For a branch with no PR,
+   `git -C <worktree> log --oneline "origin/<base>..HEAD"` has to be empty.
 
-   If the removal is refused, something is unaccounted for. Send it back to the worker rather than
-   reaching for `--force`.
+   **If the removal is refused, read why.** 「contains modified or untracked files」 means something is
+   unaccounted for: send it back to the worker. 「containing submodules」 is refused even when everything is
+   clean, because `baseline/images` was initialized there, and only `--force` removes it. `--force` also drops
+   the protection against untracked files, so first see that the `status` above lists nothing the worker did
+   not report and that both of these are empty, then ask the user to approve `--force` for that worktree by name:
+
+   ```bash
+   git -C <worktree>/baseline/images status --short
+   git -C <worktree>/baseline/images log --oneline HEAD --branches --not --remotes
+   ```
+
 5. Keep the local branch (`/impl-issue` Step 9).
 6. Check no server outlived its worktree: `/repo-ops` §9.
 7. Mark the rows closed in the ledger. When the whole cluster closes, copy the ledger to the records
