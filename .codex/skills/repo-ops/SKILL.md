@@ -11,3 +11,4 @@ description: "Diagnose a failed repository command, hook or local toolchain setu
 4. Inspect the relevant Make target in .makefiles/README.md.
 5. Apply the narrow recovery, rerun the original operation, and report what is still blocked.
 6. Confirm installations and any exceptional hook bypass separately.
+7. When worktree removal is authorized, run `make ai-dev-tools-network-clean` from the worktree being removed before deleting it. This command removes only the unused Compose network owned by that worktree. `make review-clean` already attempts the same cleanup for each selected worktree before removing it.

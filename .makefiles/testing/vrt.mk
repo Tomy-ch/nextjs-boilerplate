@@ -36,7 +36,7 @@ export BASELINE_BRANCH
 BASELINE_RETAKE ?=
 export BASELINE_RETAKE
 
-VRT_RUN := docker compose -f docker-compose.dev-tools.yml run --rm -T \
+VRT_RUN := $(DEV_TOOLS_COMPOSE) run --rm -T \
 	-e VRT_ONLY -e BASELINE_RETAKE browser_runner
 
 # 撮影対象の何分割目か (`3/4` の形)。空なら 1 台で全数を撮る。割るのは CI だけである。
@@ -186,7 +186,7 @@ a11y: build-storybook
 # レポートもコンテナ内で配る。ホスト側の Playwright は比較の前に落とす設計なので、
 # 実行系をここだけホストへ寄せない。--service-ports はこの起動でだけポートを公開する。
 vrt-report:
-	@docker compose -f docker-compose.dev-tools.yml run --rm --service-ports browser_runner \
+	@$(DEV_TOOLS_COMPOSE) run --rm --service-ports browser_runner \
 		./node_modules/.bin/playwright show-report tmp/vrt/report --host 0.0.0.0
 
 # 終了コードだけでは build の成否を判定できない。preview の build は非同期で走り、そこで

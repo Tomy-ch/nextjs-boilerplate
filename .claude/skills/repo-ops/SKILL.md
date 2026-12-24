@@ -19,8 +19,8 @@ Concrete recovery + procedure steps for the operational gotchas that recur in th
 root file, say so to the user first per `AGENTS.md`.
 
 > **Scope note.** This runbook is intentionally sparse: only the traps that genuinely exist here are
-> listed. This repository is a presentation layer with no Docker tool-runner and no DB
-> ([0006](../../../docs/adr/0006-no-docker.md)), so items about either do not belong. Add an item
+> listed. Docker is used for development tools. Running the application in Docker or managing a DB
+> falls outside this runbook ([0006](../../../docs/adr/0006-no-docker.md)). Add an item
 > when a new trap bites.
 
 ## Contract
@@ -348,6 +348,10 @@ no longer exists, and the worktree that wants the port cannot have it. `make rev
 same way: the review targets stop their own server on Ctrl-C, and the clean-up removes their worktrees,
 but a server started by hand is not theirs to stop.
 
+Before removing a worktree, run `make ai-dev-tools-network-clean` in the checkout being removed. It
+checks ownership and active use before removing its Compose network. `make review-clean` runs the same
+check for each selected worktree before removing it.
+
 Find the holder of the port, then read where it runs from and when it started:
 
 ```bash
@@ -391,4 +395,4 @@ grep -rnE 'window\.(print|alert|confirm|prompt)\(' src
 - ✅ Confirm with the user before editing root files (`biome.json` in §5, `package.json` in §4) —
   they are outside the default AI Modification Scope. §2's `git restore pnpm-workspace.yaml` is the
   exception: it discards an unrequested machine edit rather than making one.
-- ❌ Do not add Docker / DB items here (Scope note).
+- ❌ Leave application Docker and DB operations outside this runbook (Scope note).

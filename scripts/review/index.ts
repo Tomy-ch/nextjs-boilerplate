@@ -178,7 +178,7 @@ function prepareWorktree(root: string, tree: string, branch: string): void {
  * 見直しで生やした作業ツリーを片付ける。
  *
  * @remarks
- * **git の登録から先に外します。**ディレクトリだけ消すと実体を失った登録が残り、次に同じ
+ * 各作業ツリーの開発用ネットワークを片付けてから git の登録を外します。ディレクトリだけ消すと実体を失った登録が残り、次に同じ
  * ブランチを見ようとしたときの `git worktree add` がそこで断られます。
  *
  * 消すのは接頭辞が一致するものだけです（{@link reviewWorktrees}）。
@@ -196,6 +196,14 @@ function clean(root: string): void {
   const trees = reviewWorktrees(listed.stdout, root);
 
   for (const tree of trees) {
+    const cleanup = spawnSync("make", ["ai-dev-tools-network-clean"], {
+      cwd: root,
+      env: { ...process.env, DEV_TOOLS_CLEAN_WORKTREE: tree },
+      stdio: "inherit",
+    });
+    if (cleanup.status !== 0) {
+      console.warn(`${tree} の開発用ネットワークを片付けられませんでした。`);
+    }
     git(root, ["worktree", "remove", "--force", tree], `${tree} を外せません`);
   }
 

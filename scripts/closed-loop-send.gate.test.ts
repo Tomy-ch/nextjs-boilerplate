@@ -107,6 +107,11 @@ function setup() {
     FIXTURE_831: root,
     GIT_CONFIG_GLOBAL: "/dev/null",
     GIT_CONFIG_NOSYSTEM: "1",
+    // 未指定だと git はメールの既定値を DNS で求め、応答が無い環境では期限まで戻らない。
+    GIT_AUTHOR_NAME: "Fixture",
+    GIT_AUTHOR_EMAIL: "fixture@example.com",
+    GIT_COMMITTER_NAME: "Fixture",
+    GIT_COMMITTER_EMAIL: "fixture@example.com",
     PATH: [bin, path.dirname(process.execPath), process.env["PATH"]].join(path.delimiter),
     TEST_NODE: process.execPath,
     TEST_TSX: tsx,
@@ -139,16 +144,7 @@ function setup() {
     );
   }
   function addWorktree() {
-    git(
-      "-c",
-      "user.name=Fixture",
-      "-c",
-      "user.email=fixture@example.com",
-      "commit",
-      "--allow-empty",
-      "-qm",
-      "fixture",
-    );
+    git("commit", "--allow-empty", "-qm", "fixture");
     git("worktree", "add", "-q", "--detach", extra);
     copyScripts(extra);
     return extra;

@@ -605,7 +605,8 @@ The handover comment covers, per the completion criteria: **どの条件をど�
 a run is in progress, so a handover written from a session-start snapshot claims things that stopped
 being true.
 
-**Clean up the worktree, not the branch.** `git worktree remove` leaves the local branch, and that is
+**Clean up the worktree, not the branch.** Run `make ai-dev-tools-network-clean` in the approved
+worktree before removing it. `git worktree remove` leaves the local branch, and that is
 the correct end state; the remote branch is deleted by GitHub on merge. Do not run `git branch -d`.
 
 Finally, record in a PR comment any call not already visible in a commit message or the PR description.

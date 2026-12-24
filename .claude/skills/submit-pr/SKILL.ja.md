@@ -332,6 +332,10 @@ PR の URL を報告したあと、**必ずレビューを実行するか確認�
 
 差分の主たる性質（変更ファイルのパス / commit prefix）でデフォルトの推奨を決めるが、ユーザーの選択が常に優先する。
 
+## Step 11. 開発用ネットワークを片付ける
+
+PR の作成または更新に成功したら、その PR の worktree で最後に `make ai-dev-tools-network-clean` を実行する。Issue のリンクだけを更新した場合は実行しない。ターゲットが失敗したら公開済みの PR URL と一緒に報告する。CI の修正で再作業するときも、次に Compose を起動すれば必要なネットワークは作り直される。
+
 ## 制約
 
 - ❌ 保護ブランチ（`production` / `develop` / `staging` / `release/*` / `hotfix/*`）への push

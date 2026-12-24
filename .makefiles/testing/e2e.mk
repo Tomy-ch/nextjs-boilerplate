@@ -66,7 +66,7 @@ export E2E_ONLY
 E2E_ARGS ?=
 export E2E_ARGS
 
-E2E_RUN := docker compose -f docker-compose.dev-tools.yml run --rm -T \
+E2E_RUN := $(DEV_TOOLS_COMPOSE) run --rm -T \
 	-e E2E_BASE_URL=$(E2E_BASE_URL) -e E2E_ALLOWED_ORIGIN=$(E2E_ALLOWED_ORIGIN) -e APP_ENV=$(E2E_APP_ENV) -e BASELINE_RETAKE -e E2E_ONLY browser_runner
 
 E2E_CONFIG := --config=playwright.e2e.config.ts
@@ -212,5 +212,5 @@ e2e-metadata: E2E_COMMAND = $(E2E_RUN) ./node_modules/.bin/playwright test --con
 e2e-metadata: e2e-run
 
 e2e-report:
-	@docker compose -f docker-compose.dev-tools.yml run --rm --service-ports browser_runner \
+	@$(DEV_TOOLS_COMPOSE) run --rm --service-ports browser_runner \
 		./node_modules/.bin/playwright show-report tmp/e2e/report --host 0.0.0.0
