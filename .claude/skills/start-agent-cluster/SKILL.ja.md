@@ -98,7 +98,10 @@ commit しないので、ブランチは要らない。
 BASE=$(make -s base-branch)
 git fetch origin "$BASE"
 git worktree add --detach <path> "origin/$BASE"
+cd <path> && pnpm install --frozen-lockfile
 ```
+
+統括は何もビルドしないが、インストールは要る。`make base-branch` が `node_modules` を通して動くためである。
 
 このウィンドウが別の場所で動いているなら、台帳を書く前に、ハーネスの worktree 用のツールで移るか、そのディレクトリで
 統括のウィンドウを開いてもらう。

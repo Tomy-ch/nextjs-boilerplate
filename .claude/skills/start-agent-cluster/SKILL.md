@@ -111,7 +111,10 @@ user works in. It commits nothing, so it needs no branch:
 BASE=$(make -s base-branch)
 git fetch origin "$BASE"
 git worktree add --detach <path> "origin/$BASE"
+cd <path> && pnpm install --frozen-lockfile
 ```
+
+The install is needed even though the lead builds nothing: `make base-branch` runs through `node_modules`.
 
 If this window runs elsewhere, move it there with the harness's worktree tool, or have the user open the
 lead window in that directory, before the ledger is written.
