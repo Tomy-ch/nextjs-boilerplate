@@ -50,6 +50,18 @@ describe("renderIssueBody", () => {
   });
 
   // ----- 正常系 -----
+  it("使ったスキルと回数を並べる", () => {
+    const body = renderIssueBody(
+      full,
+      { ...toObservation(full, undefined), skills: { commit: 2, "submit-pr": 1 } },
+      undefined,
+      "読解を省いた",
+    );
+
+    expect(body).toContain("- スキル: commit 2 回 / submit-pr 1 回");
+    expect(bodyOf(full)).not.toContain("- スキル:");
+  });
+
   it("機械が読み戻す区画を先頭に置く", () => {
     const body = bodyOf(full);
 

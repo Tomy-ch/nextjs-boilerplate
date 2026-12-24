@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { excerpt, isCorrective, looksSecret, selectCandidates } from "./candidates";
+import { excerpt, isCorrective, looksSecret, selectCandidates, selectMaterial } from "./candidates";
 import type { Event } from "./events";
 
 function prompt(at: number, text: string): Event {
@@ -106,5 +106,50 @@ describe("selectCandidates", () => {
     expect(
       selectCandidates([prompt(10, "先の話"), { at: 20, kind: "tool_result", ok: false }]),
     ).toEqual([]);
+  });
+});
+
+describe("selectMaterial", () => {
+  const skill = (at: number): Event => ({ at, kind: "command", name: "commit" });
+
+  // ----- 正常系 -----
+  it("摩擦の兆候があれば、その発話だけを渡す", () => {
+    expect(selectMaterial([prompt(10, "進めて"), prompt(20, "違うよ")])).toEqual([
+      { at: 20, reason: "是正", text: "違うよ" },
+    ]);
+  });
+
+  it("摩擦の兆候が無ければ、スキルの前後とそれ以外の発話を時刻順に渡す", () => {
+    const events = [
+      prompt(40, "ありがとう"),
+      prompt(10, "調べて"),
+      prompt(20, "直して"),
+      skill(25),
+    ];
+
+    expect(selectMaterial([...events, prompt(30, "次へ")])).toEqual([
+      { at: 10, reason: "通常の発話", text: "調べて" },
+      { at: 20, reason: "スキルの前後", text: "直して" },
+      { at: 30, reason: "スキルの前後", text: "次へ" },
+      { at: 40, reason: "通常の発話", text: "ありがとう" },
+    ]);
+  });
+
+  it("上限を超えたら、スキルの前後を優先して残す", () => {
+    const many = Array.from({ length: 50 }, (_, index) => prompt(index + 1, "進めて"));
+    const found = selectMaterial([...many, skill(49)]);
+
+    expect(found).toHaveLength(40);
+    expect(found.slice(-2)).toMatchObject([
+      { at: 49, reason: "スキルの前後" },
+      { at: 50, reason: "スキルの前後" },
+    ]);
+  });
+
+  // ----- 異常系 -----
+  it("渡せる発話が無ければ空にする", () => {
+    expect(selectMaterial([skill(10)])).toEqual([]);
+    expect(selectMaterial([{ at: 10, kind: "prompt" }, prompt(20, "")])).toEqual([]);
+    expect(selectMaterial([prompt(10, "ghp_0123456789abcdefghij を使って")])).toEqual([]);
   });
 });

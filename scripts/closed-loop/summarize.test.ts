@@ -50,6 +50,13 @@ describe("FINDING_KINDS", () => {
 
 describe("buildPrompt", () => {
   // ----- 正常系 -----
+  it("使ったスキルと回数を問いに含める", () => {
+    expect(buildPrompt({ ...OBSERVATION, skills: { commit: 2, "submit-pr": 1 } }, [])).toContain(
+      "スキルの呼び出し: commit 2, submit-pr 1",
+    );
+    expect(buildPrompt(OBSERVATION, [])).not.toContain("スキルの呼び出し:");
+  });
+
   it("観測と候補と出力の形を並べる", () => {
     const prompt = buildPrompt(OBSERVATION, [{ at: 10, reason: "是正", text: "違うよ" }]);
 
@@ -305,6 +312,17 @@ describe("containsQuote", () => {
 
   it("短すぎる本文は判定の対象にしない", () => {
     expect(containsQuote("短い", [{ at: 1, reason: "是正", text: quote }])).toBe(false);
+  });
+
+  it("40 文字に満たない候補は、全文が現れたら見つける", () => {
+    const short = "この設定は公開しないでください";
+
+    expect(
+      containsQuote(`人が「${short}」と頼んだ`, [{ at: 1, reason: "是正", text: short }]),
+    ).toBe(true);
+    expect(containsQuote("人が進めてと頼んだ", [{ at: 1, reason: "是正", text: "進めて" }])).toBe(
+      false,
+    );
   });
 
   it("十分に長い本文でも、候補と重ならなければ見つけない", () => {

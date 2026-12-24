@@ -32,6 +32,8 @@ export type Observation = {
   readonly toolCalls?: number;
   readonly toolFailures?: number;
   readonly interrupts?: number;
+  /** このリポジトリが宣言するスキルの呼び出し回数 */
+  readonly skills?: Readonly<Record<string, number>>;
 };
 
 const BLOCK_START = "```yaml closed-loop";

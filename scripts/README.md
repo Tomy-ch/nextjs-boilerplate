@@ -157,6 +157,8 @@ It omits the preceding AI reply. The prompt tells the model that a correction ma
 the person was correcting. It asks the model to report an AI misreading and assign `ai-misread` only when the
 available evidence shows what the AI misunderstood.
 
+A window without friction is read from ordinary human messages, and the prompt tells the model that those messages are not evidence of friction.
+
 ## Gates That Walk the Whole Repository
 
 `scripts/*.gate.test.ts` put the decision in `lib/`, and the gate carries only the scan and type resolution. They have no subject,

@@ -5,14 +5,16 @@
 // 全部を渡せば費用が見合わない。ここで絞ってから渡すのは節約のためだけではなく、**絞りが決定的なら
 // 「なぜこのターンが選ばれたか」を後から説明できる**からでもある。
 //
-// 選ぶのは 3 種類 —— 人が是正した発話、中断の直前、道具が失敗した直後。いずれも
+// 先に選ぶのは 3 種類 —— 人が是正した発話、中断の直前、道具が失敗した直後。いずれも
 // 「うまくいかなかった瞬間」の代理指標であって摩擦そのものではないので、**見落としもする**。
 // 取りこぼしを許してでも読む量を抑える、という判断である。
+//
+// どれにも当たらない窓でも、作業の進み方とスキルの使われ方は読み取れる。そこでは人の発話を上限まで渡す。
 
 import type { Event } from "./events.js";
 
 /** なぜこのターンが選ばれたか。モデルへ渡すときに添える。 */
-type CandidateReason = "是正" | "中断の直前" | "失敗の直後";
+type CandidateReason = "是正" | "中断の直前" | "失敗の直後" | "スキルの前後" | "通常の発話";
 
 /** モデルに読ませる 1 件。 */
 export type Candidate = {
@@ -113,6 +115,26 @@ export function excerpt(text: string, maxChars: number): string {
   return flat.length <= maxChars ? flat : `${flat.slice(0, maxChars)}…`;
 }
 
+type Said = { readonly at: number; readonly text: string };
+
+/**
+ * モデルへ渡してよい人の発話を取り出す。
+ *
+ * @param ordered - 時刻順の出来事
+ * @returns 本文があり、秘密らしき形を含まない発話
+ */
+function readablePrompts(ordered: readonly Event[]): readonly Said[] {
+  return ordered.flatMap((event) =>
+    event.kind === "prompt" &&
+    event.text !== undefined &&
+    event.text !== "" &&
+    // 秘密らしき本文は、どの理由に当たっても候補にしない。
+    !looksSecret(event.text)
+      ? [{ at: event.at, text: event.text }]
+      : [],
+  );
+}
+
 /**
  * 読ませる候補を選ぶ。
  *
@@ -131,15 +153,7 @@ export function selectCandidates(
   maxChars: number = DEFAULT_EXCERPT_CHARS,
 ): readonly Candidate[] {
   const ordered = [...events].sort((a, b) => a.at - b.at);
-  const prompts = ordered.flatMap((event) =>
-    event.kind === "prompt" &&
-    event.text !== undefined &&
-    event.text !== "" &&
-    // 秘密らしき本文は、どの理由に当たっても候補にしない。
-    !looksSecret(event.text)
-      ? [{ at: event.at, text: event.text }]
-      : [],
-  );
+  const prompts = readablePrompts(ordered);
 
   const corrective: Candidate[] = [];
   const beforeInterrupt: Candidate[] = [];
@@ -147,11 +161,7 @@ export function selectCandidates(
   const taken = new Set<number>();
 
   /** まだ取っていない発話を、理由を添えて候補の列へ積む。 */
-  const push = (
-    into: Candidate[],
-    said: { readonly at: number; readonly text: string },
-    reason: CandidateReason,
-  ): void => {
+  const push = (into: Candidate[], said: Said, reason: CandidateReason): void => {
     if (taken.has(said.at)) {
       return;
     }
@@ -193,4 +203,52 @@ export function selectCandidates(
   }
 
   return [...corrective, ...beforeInterrupt, ...afterFailure].slice(0, Math.max(limit, 0));
+}
+
+/**
+ * 摩擦の兆候が無い窓から、経緯とスキルの使われ方を読むための発話を選ぶ。
+ *
+ * @param events - 窓に属する出来事
+ * @returns 時刻順の候補。上限を超える場合はスキル呼び出しの前後を先に残す
+ */
+function selectContext(events: readonly Event[]): readonly Candidate[] {
+  const ordered = [...events].sort((a, b) => a.at - b.at);
+  const prompts = readablePrompts(ordered);
+  const aroundSkill = new Set<Said>();
+
+  for (const event of ordered) {
+    if (event.kind !== "command") {
+      continue;
+    }
+
+    const before = prompts.findLast((prompt) => prompt.at <= event.at);
+    const after = prompts.find((prompt) => prompt.at > event.at);
+
+    for (const said of [before, after]) {
+      if (said !== undefined) {
+        aroundSkill.add(said);
+      }
+    }
+  }
+
+  return [...aroundSkill, ...prompts.filter((prompt) => !aroundSkill.has(prompt))]
+    .slice(0, DEFAULT_LIMIT)
+    .sort((a, b) => a.at - b.at)
+    .map((said) => ({
+      at: said.at,
+      reason: aroundSkill.has(said) ? "スキルの前後" : "通常の発話",
+      text: excerpt(said.text, DEFAULT_EXCERPT_CHARS),
+    }));
+}
+
+/**
+ * 1 窓ぶんの読解の材料を選ぶ。
+ *
+ * @param events - 窓に属する出来事
+ * @returns 摩擦の兆候がある発話。1 件も無ければ、経緯を読むための発話
+ */
+export function selectMaterial(events: readonly Event[]): readonly Candidate[] {
+  const friction = selectCandidates(events);
+
+  return friction.length > 0 ? friction : selectContext(events);
 }

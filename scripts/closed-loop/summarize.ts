@@ -138,6 +138,12 @@ export function buildPrompt(observation: Observation, candidates: readonly Candi
     lines.push(`中断: ${observation.interrupts}`);
   }
 
+  const skills = Object.entries(observation.skills ?? {});
+
+  if (skills.length > 0) {
+    lines.push(`スキルの呼び出し: ${skills.map(([name, count]) => `${name} ${count}`).join(", ")}`);
+  }
+
   for (const phase of observation.phases) {
     lines.push(`段 ${phase.from} → ${phase.to}: ${phase.sec} 秒`);
   }
@@ -168,6 +174,7 @@ export function buildPrompt(observation: Observation, candidates: readonly Candi
     "  区間の秒数は打刻間の経過時間であり、その段で実際に作業した時間として扱わない。",
     "  0 秒は秒単位の打刻が同じ値だったことを表す。窓が開く前に作業したとは判断しない。",
     "- 候補は人の発話の抜粋で、直前の AI の返答は含まない。",
+    "  「スキルの前後」と「通常の発話」は、摩擦の兆候が無い窓で経緯を読むための発話であり、それ自体は摩擦の証拠ではない。",
     "  「是正」という選出理由だけで訂正の対象を推測しない。",
     "  AI が何を読み違えたかを根拠から特定できる場合だけ、「AI の読み違い」に記載し、ai-misread に分類する。",
     "  特定できなければ「AI の読み違い」は「該当なし」とし、ai-misread を付けない。",
@@ -276,6 +283,9 @@ export function parseSummary(
  */
 const QUOTE_RUN_CHARS = 40;
 
+/** 全文の一致を逐語とみなす、短い候補の下限。これより短い相槌は言い直しとも一致する。 */
+const SHORT_QUOTE_CHARS = 10;
+
 /**
  * 空白を潰して比較の土俵を揃える。書式の違いを一致の差にしない。
  *
@@ -303,15 +313,16 @@ function flatten(text: string): string {
 export function containsQuote(text: string, candidates: readonly Candidate[]): boolean {
   const flat = flatten(text);
 
-  if (flat.length < QUOTE_RUN_CHARS) {
-    return false;
-  }
-
   return candidates.some((candidate) => {
     const source = flatten(candidate.text);
+    const run = Math.min(source.length, QUOTE_RUN_CHARS);
 
-    for (let i = 0; i + QUOTE_RUN_CHARS <= source.length; i += 1) {
-      if (flat.includes(source.slice(i, i + QUOTE_RUN_CHARS))) {
+    if (run < SHORT_QUOTE_CHARS) {
+      return false;
+    }
+
+    for (let i = 0; i + run <= source.length; i += 1) {
+      if (flat.includes(source.slice(i, i + run))) {
         return true;
       }
     }
@@ -362,7 +373,7 @@ export function dropSecretSections(
  * @remarks
  * 「読解が無い」には 3 つの理由があり、**同じものとして出すと嘘になります**。人が省いたのなら
  * 次も省かれます。モデルが呼べなかったのなら材料は手元にあり、次に呼べたときに読めます。
- * 材料そのものが無い（記録を取得できなかった）なら、読める見込みがありません。
+ * 材料そのものが無い（記録を取得できないか、渡せる発話が無い）なら、読める見込みがありません。
  *
  * どれも「所見なし」ではありません。
  */
@@ -372,7 +383,7 @@ export type ReadingGap = "読解済み" | "読解を省いた" | "モデルを�
  * 読解の状態を決める。
  *
  * @param summary - 読み分けた読解。無ければ `undefined`
- * @param hasMaterial - 読解の材料（記録）があったか
+ * @param hasMaterial - モデルへ渡せる発話があったか
  * @param skipped - 人が読解を省いたか
  * @returns 読解の状態
  */
