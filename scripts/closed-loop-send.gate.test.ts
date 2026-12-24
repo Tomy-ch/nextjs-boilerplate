@@ -109,13 +109,20 @@ function setup() {
   for (const key of gitVariables) Reflect.deleteProperty(env, key);
 
   function git(...args: string[]) {
-    execFileSync("git", args, {
-      cwd: main,
-      env,
-      stdio: "pipe",
-      timeout: 5_000,
-      killSignal: "SIGKILL",
-    });
+    const trace = path.join(root, "git-trace");
+    rmSync(trace, { force: true });
+    try {
+      execFileSync("git", args, {
+        cwd: main,
+        env: { ...env, GIT_TRACE2_PERF: trace },
+        stdio: "pipe",
+        timeout: 5_000,
+        killSignal: "SIGKILL",
+      });
+    } catch (error) {
+      const log = existsSync(trace) ? readFileSync(trace, "utf8").split("\n").slice(-40) : [];
+      throw new Error(`git ${args.join(" ")} が失敗しました\n${log.join("\n")}`, { cause: error });
+    }
   }
   function copyScripts(cwd: string) {
     mkdirSync(path.join(cwd, "scripts"), { recursive: true });
