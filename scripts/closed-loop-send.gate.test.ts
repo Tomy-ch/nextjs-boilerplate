@@ -1,5 +1,4 @@
-import { execFile, execFileSync, spawn, spawnSync } from "node:child_process";
-import { once } from "node:events";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import {
   copyFileSync,
   cpSync,
@@ -107,7 +106,13 @@ function setup() {
   for (const key of gitVariables) Reflect.deleteProperty(env, key);
 
   function git(...args: string[]) {
-    execFileSync("git", args, { cwd: main, env, stdio: "pipe" });
+    execFileSync("git", args, {
+      cwd: main,
+      env,
+      stdio: "pipe",
+      timeout: 5_000,
+      killSignal: "SIGKILL",
+    });
   }
   function copyScripts(cwd: string) {
     mkdirSync(path.join(cwd, "scripts"), { recursive: true });
@@ -156,22 +161,23 @@ function setup() {
         cwd,
         env,
         encoding: "utf8",
-        timeout: 25_000,
+        timeout: 5_000,
+        killSignal: "SIGKILL",
       },
     );
     if (result.error) throw result.error;
     return result;
   }
-  async function hook(cwd = main) {
-    const child = spawn("/bin/sh", [".agents/closed-loop/send.sh", "--hook"], {
-      cwd,
+  function hook() {
+    const result = spawnSync("/bin/sh", [".agents/closed-loop/send.sh", "--hook"], {
+      cwd: main,
       env,
       stdio: "ignore",
       timeout: 5_000,
       killSignal: "SIGKILL",
     });
-    const [code] = await once(child, "exit");
-    expect(code).toBe(0);
+    if (result.error) throw result.error;
+    expect(result.status, "送出フックの終了コード").toBe(0);
   }
   function touch(name: string) {
     writeFileSync(path.join(root, name), "");
@@ -213,6 +219,15 @@ async function until(check: () => boolean) {
     await delay(25);
   }
   expect(check()).toBe(true);
+}
+
+function waitForBackground(check: () => boolean, stage: string) {
+  const deadline = performance.now() + 5_000;
+  const sleeper = new Int32Array(new SharedArrayBuffer(4));
+  while (!check()) {
+    if (performance.now() >= deadline) throw new Error(`送出テストの待機期限: ${stage}`);
+    Atomics.wait(sleeper, 0, 0, 25);
+  }
 }
 
 describe("閉じた作業窓の送出と復旧", { timeout }, () => {
@@ -327,7 +342,7 @@ describe("閉じた作業窓の送出と復旧", { timeout }, () => {
     expect(fixture.lines("posts")).toEqual(["w1-rejected", "w2-success", "w1-rejected"]);
   });
 
-  it("フックは通信を待たず、別 worktree の同時起動も一つの共有ロックで排他する", async () => {
+  it("フックは通信を待たず、別 worktree の同時起動も一つの共有ロックで排他する", () => {
     const fixture = setup();
     const second = fixture.addWorktree();
     fixture.mark("w1-concurrent");
@@ -335,8 +350,8 @@ describe("閉じた作業窓の送出と復旧", { timeout }, () => {
     fixture.mark("w2-other", second);
     fixture.touch("pause-post");
     try {
-      await fixture.hook();
-      await until(() => fixture.lines("posts").length === 1);
+      fixture.hook();
+      waitForBackground(() => fixture.lines("posts").length === 1, "最初の POST");
       expect(fixture.hasAttempt("w1-concurrent")).toBe(true);
       const busy = fixture.sender(second);
       expect(busy.status).toBe(0);
@@ -344,7 +359,7 @@ describe("閉じた作業窓の送出と復旧", { timeout }, () => {
       expect(fixture.lines("posts")).toEqual(["w1-concurrent"]);
     } finally {
       fixture.touch("release-post");
-      await until(() => !existsSync(`${fixture.index}.lock`));
+      waitForBackground(() => !existsSync(`${fixture.index}.lock`), "共有ロックの解放");
     }
     expect(fixture.sender(second).status).toBe(0);
     expect(fixture.lines("posts")).toEqual(["w1-concurrent", "w2-other"]);
