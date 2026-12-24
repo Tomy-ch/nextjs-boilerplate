@@ -63,12 +63,12 @@ Each turn starts from one of these, and ends with the ledger updated.
 | Event | Do |
 | --- | --- |
 | 「merge 可」 | Check it, queue it or return it (Step 4), and answer 受領 / 差し戻し（理由） |
-| A 「merge 可」 is withdrawn | Take the PR out of the queue, then answer 差し戻し（取り下げ）. If it has already merged, say so instead |
+| A 「merge 可」 is withdrawn | Take the PR out of the queue, remove `sync-before-merge` if it has it, then answer 差し戻し（取り下げ）. If it has already merged, say so instead |
 | A decision raised by a worker | Settle it or put it in the user's round (Step 3) |
 | A window waiting on the user | Add it to 所有者待ち |
 | A PR merged | Go through *After each merge* in [`references/merge-queue.md`](references/merge-queue.md) |
 | The user starts a release, or a new line is cut | Stop the queue for that line (same file, *When a new release line is cut*) |
-| A worker is free: its PR has merged, or it holds none | Hand out the next assignment (Step 2) |
+| A worker is free: its PR has merged, closed or been shelved, or it holds none | Hand out the next assignment (Step 2) |
 | An instruction from the user to all | Pass it on verbatim, and record it. Where it is an approval, give the user the text to paste (Step 3) |
 
 **「いま何待ち？」 is answered with the PR number, who holds it, and what it is waiting for** — read from
@@ -84,6 +84,8 @@ waiting will not remind you.
 - **Until its PR has merged, a worker's worktree stays on that branch**, because the queue may still ask it to take
   the base in or fix something. Meanwhile give it work that edits nothing there: reading the next issue,
   comparing it with the base, drafting a plan. To start implementing sooner, add a window.
+- **When the user decides not to merge a PR for now, or closes it**, the wait has no other end: answer its worker
+  差し戻し（見送り）, record the branch and its state in the ledger, and hand out the next assignment.
 - **Bundle small issues that touch the same area** into one PR. Each extra PR costs a review, a CI round and
   a place in the queue. Keep an issue that still needs a decision out of the bundle.
 - **Give overlapping work an order.** For two PRs that must touch the same lines, the same generated output or

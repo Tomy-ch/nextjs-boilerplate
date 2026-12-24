@@ -36,7 +36,7 @@ gh api graphql -F owner='{owner}' -F repo='{repo}' -F pr=<PR> -f query='
 | Base | It is not the line this work was meant for |
 | Checks | A required one failed, is still running, or was never reported. An old base can lack a check added since |
 | Approval on GitHub | Not returned. When the rules ask for one and `reviewDecision` is not `APPROVED`, put it in 所有者待ち: every window uses one account, so no worker can give it |
-| Run record | Neither the PR body nor a comment carries the calls the run made without stopping: trip wires it recorded, `derive` decisions, gates left to CI |
+| Run record | The report does not say 「該当無し」, and neither the PR body nor a comment carries the calls the run made without stopping: trip wires it recorded, `derive` decisions, gates left to CI |
 | Reviews | The report does not say which reviews ran and what became of the findings, or commits after the last review are unexplained |
 | Bot comments and threads | A finding is unanswered. Unresolved threads can block the merge |
 | Runtime verification | A request-time seam moved and the report names neither the path exercised nor the reason it could not be |
@@ -65,8 +65,8 @@ One `AskUserQuestion` for the queue as it stands, after showing it:
 - Question: 「この順で merge し、表の issue を閉じますか？ base の取り込みだけで head が変わった場合は、CI が通ればこのまま進めます」
 - When the queue will use the `sync-before-merge` label (below), say so in the question: it lets CI push to
   those branches
-- When the rules dismiss an approval on push, say that each PR needs the user's review on GitHub again after its
-  base is taken in
+- When the rules dismiss an approval on push, say that each PR needs a review on GitHub again, from someone
+  other than its author, after its base is taken in
 - Options: 「この順で merge する」 / 「一部だけ merge する」 / 「順を変える」 / 「merge しない」
 
 The condition belongs in the question because taking the base in creates a new head, and the user should
@@ -93,21 +93,24 @@ One PR at a time. Before each one:
    ```bash
    git fetch origin <base> <branch>
    merged=$(git rev-parse --verify --quiet "<new-SHA>^2") &&
-     test "$(git rev-parse "<new-SHA>^1")" = "<approved-SHA>" &&
+     ! git rev-parse --verify --quiet "<new-SHA>^3" >/dev/null &&
+     test "$(git rev-parse "<new-SHA>^1")" = "$(git rev-parse "<approved-SHA>^{commit}")" &&
      git merge-base --is-ancestor "$merged" "origin/<base>" &&
      tree=$(git merge-tree --write-tree "<approved-SHA>" "$merged") &&
      test "$tree" = "$(git rev-parse "<new-SHA>^{tree}")" && echo same
    ```
 
    Only `same` keeps the user's approval of the queue. Anything else, an error included, means the head holds
-   something nobody approved, such as a resolved conflict or regenerated output: return it to the worker, whose
+   something nobody approved, such as a resolved conflict or regenerated output. Two base merges since the last
+   check also fail it: check them one at a time, oldest first. Otherwise return it to the worker, whose
    new report accounts for it, then ask for the queue again. Comparing `git patch-id` instead would miss a change
    that moved to another place with the same surrounding lines.
 
 3. **Are the checks green on that head?** Wait for them without judging from the wait itself, then read them again.
    Tie each wait to one head SHA, and start a new one when the head moves.
 4. **Is anything else in the way?** Read `reviewDecision` again, since taking the base in can dismiss an approval; a
-   missing one goes to 所有者待ち. Then compare `make -s base-branch` with the PR's base: when they differ, a new
+   missing one goes to 所有者待ち and **the queue waits there**: the PR keeps its place and its label, and the
+   user's approval of the queue stands. Merging a later one meanwhile would dismiss the new approval too. Then compare `make -s base-branch` with the PR's base: when they differ, a new
    line was cut, so stop and ask the user.
 5. **Merge that exact head**, so a push in between makes the merge fail instead of slipping in:
 
@@ -120,7 +123,7 @@ One PR at a time. Before each one:
 Decide from the exit code of each command. A pipe such as `check | tail` reports the exit code of `tail`.
 
 When one PR fails, take it out and continue with those that do not depend on it. A failed check or a conflict
-goes back to its worker; a missing approval or a branch rule goes to 所有者待ち. **Remove `sync-before-merge` from
+goes back to its worker; a branch rule goes to 所有者待ち. A missing approval is a wait, not a failure (step 4). **Remove `sync-before-merge` from
 any PR that leaves the queue**, or CI goes on pushing to a branch its worker is using. Do
 not disable a check, bypass a rule, or merge with `--admin` to keep the queue moving.
 

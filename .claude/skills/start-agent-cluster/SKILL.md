@@ -226,11 +226,12 @@ the closed-loop marks. Nothing brings them back.
    unaccounted for: send it back to the worker. 「containing submodules」 is refused even when everything is
    clean, because `baseline/images` was initialized there, and only `--force` removes it. `--force` also drops
    the protection against untracked files, so first see that the `status` above lists nothing the worker did
-   not report and that both of these are empty, then ask the user to approve `--force` for that worktree by name:
+   not report and that all of these are empty, then ask the user to approve `--force` for that worktree by name:
 
    ```bash
    git -C <worktree>/baseline/images status --short
    git -C <worktree>/baseline/images log --oneline HEAD --branches --not --remotes
+   git -C <worktree>/baseline/images stash list
    ```
 
 5. Keep the local branch (`/impl-issue` Step 9).

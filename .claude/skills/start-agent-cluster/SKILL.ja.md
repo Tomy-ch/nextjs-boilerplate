@@ -205,11 +205,12 @@ worktree: <パス> / branch: <名前> / 分岐元: <リリース線> / ポート
    **削除が拒まれたら、理由を読む。** 「contains modified or untracked files」なら行方の分からないものがあるので、worker に
    返す。「containing submodules」は、そこで `baseline/images` を初期化したためで、すべてがきれいでも拒まれ、外せるのは
    `--force` だけである。`--force` は未追跡ファイルの保護も外す。そこで先に、上の `status` に worker の報告に無いものが
-   出ていないことと、次の 2 つが空であることを確かめ、その worktree を名指しして `--force` の承認をユーザーに求める。
+   出ていないことと、次の 3 つが空であることを確かめ、その worktree を名指しして `--force` の承認をユーザーに求める。
 
    ```bash
    git -C <worktree>/baseline/images status --short
    git -C <worktree>/baseline/images log --oneline HEAD --branches --not --remotes
+   git -C <worktree>/baseline/images stash list
    ```
 
 5. ローカルブランチは残す（`/impl-issue` Step 9）。

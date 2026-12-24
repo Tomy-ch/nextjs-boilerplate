@@ -40,7 +40,7 @@ gh api graphql -F owner='{owner}' -F repo='{repo}' -F pr=<PR> -f query='
 | base | この作業が向かうはずのラインではない |
 | 検査 | 必須のものが失敗した、実行中、または報告されていない。base が古いと、後から足された検査が無いことがある |
 | GitHub の承認 | 返さない。規則が承認を求め、`reviewDecision` が `APPROVED` でなければ、所有者待ちに置く。どのウィンドウも 1 つのアカウントを使うので、worker には出せない |
-| 実行の記録 | 止まらずに下した判断（記録した trip wire、`derive` の決定、CI に任せたゲート）が、PR 本文にもコメントにも無い |
+| 実行の記録 | 報告に「該当無し」と無く、止まらずに下した判断（記録した trip wire、`derive` の決定、CI に任せたゲート）が、PR 本文にもコメントにも無い |
 | レビュー | どのレビューを動かし、指摘がどうなったかが、報告に無い。または最後のレビュー後の commit の説明が無い |
 | bot のコメントとスレッド | 答えていない指摘がある。未解決のスレッドは merge を止めることがある |
 | ランタイム検証 | リクエスト時のシームが動いたのに、報告が、通した経路も、通せなかった理由も挙げていない |
@@ -68,7 +68,7 @@ draft を ready にした直後や push の直後の `BLOCKED` は、たいて�
 
 - 質問: 「この順で merge し、表の issue を閉じますか？ base の取り込みだけで head が変わった場合は、CI が通ればこのまま進めます」
 - 列が `sync-before-merge` ラベル（後述）を使うなら、質問でそう言う。CI がそれらのブランチへ push できるようになる
-- 規則が push で承認を取り消すなら、base を取り込むたびに、GitHub でのユーザーのレビューがもう一度要ると伝える
+- 規則が push で承認を取り消すなら、base を取り込むたびに、GitHub で、作者以外の人のレビューがもう一度要ると伝える
 - 選択肢: 「この順で merge する」 / 「一部だけ merge する」 / 「順を変える」 / 「merge しない」
 
 条件を質問に入れるのは、base を取り込むと新しい head ができるからで、ユーザーは同意の前にそれを知っているべきである。
@@ -92,19 +92,22 @@ draft を ready にした直後や push の直後の `BLOCKED` は、たいて�
    ```bash
    git fetch origin <base> <branch>
    merged=$(git rev-parse --verify --quiet "<new-SHA>^2") &&
-     test "$(git rev-parse "<new-SHA>^1")" = "<approved-SHA>" &&
+     ! git rev-parse --verify --quiet "<new-SHA>^3" >/dev/null &&
+     test "$(git rev-parse "<new-SHA>^1")" = "$(git rev-parse "<approved-SHA>^{commit}")" &&
      git merge-base --is-ancestor "$merged" "origin/<base>" &&
      tree=$(git merge-tree --write-tree "<approved-SHA>" "$merged") &&
      test "$tree" = "$(git rev-parse "<new-SHA>^{tree}")" && echo same
    ```
 
    列に対するユーザーの承認を保つのは `same` だけである。それ以外は、エラーも含めて、衝突の解決や再生成の出力など、誰も
-   承認していないものが head にあることを意味する。worker に返し、それを説明する新しい報告を受けてから、列の承認を求め
+   承認していないものが head にあることを意味する。最後の検査の後に base の取り込みが 2 回あったときも外れるので、古い
+   ほうから 1 つずつ検査する。そうでなければ worker に返し、それを説明する新しい報告を受けてから、列の承認を求め
    直す。`git patch-id` の比較では、前後の行が同じ別の場所へ移った変更を見逃す。
 3. **その head で検査が緑か。** 待つこと自体から判定せずに待ち、その後で読み直す。待ちは 1 つの head の
    SHA に結び付け、head が動いたら新しく始める。
 4. **他に妨げるものは無いか。** base の取り込みで承認が取り消されることがあるので、`reviewDecision` を読み直す。無ければ
-   所有者待ちに置く。次に `make -s base-branch` を PR の base と比べる。違えば新しいラインが切られているので、止めて
+   所有者待ちに置き、**列はそこで待つ**。PR は順番とラベルを保ち、列に対するユーザーの承認も生きている。その間に後の PR を
+   merge すると、付け直した承認まで消える。次に `make -s base-branch` を PR の base と比べる。違えば新しいラインが切られているので、止めて
    ユーザーに訊く。
 5. **その head を指定して merge する。** 間に push が入れば、すり抜けずに merge が失敗する。
 
@@ -116,8 +119,8 @@ draft を ready にした直後や push の直後の `BLOCKED` は、たいて�
 
 判定は各コマンドの終了コードで行う。`check | tail` のようなパイプが返すのは `tail` の終了コードである。
 
-1 つの PR が失敗したら、列から外し、それに依存しないものを続ける。検査の失敗や衝突は worker に返し、承認の不足やブランチの
-規則は所有者待ちに置く。**列を離れる PR からは `sync-before-merge` を外す。** 外さないと、worker が使っているブランチに CI が
+1 つの PR が失敗したら、列から外し、それに依存しないものを続ける。検査の失敗や衝突は worker に返し、ブランチの規則は
+所有者待ちに置く。承認の不足は失敗ではなく待ちである（手順 4）。**列を離れる PR からは `sync-before-merge` を外す。** 外さないと、worker が使っているブランチに CI が
 push し続ける。列を動かし続けるために、検査を無効にしたり、
 規則を迂回したり、`--admin` で merge したりしない。
 

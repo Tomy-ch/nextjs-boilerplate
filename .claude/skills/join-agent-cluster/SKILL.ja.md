@@ -80,7 +80,7 @@ worker は 1 つの担当を、merge できる PR まで仕上げて、そこで
 - **base の取り込み**は `/resolve-merge` に従う。解決の中で加えた変更は、まだ見られていない新しい作業である:
   `AGENTS.md` の *The response to a review is itself unreviewed* を参照。
 
-いまの PR が merge された後、同じ worktree で次の担当に移るときは、保護された base を追跡しない新しいブランチを切る。
+いまの PR が merge されるか、統括が見送りとした後、同じ worktree で次の担当に移るときは、保護された base を追跡しない新しいブランチを切る。
 
 ```bash
 BASE=$(make -s base-branch)
@@ -139,6 +139,7 @@ gh pr checks <PR>
 CI: 失敗 0 / 実行中 0 / skip <件数と、この変更に要らない理由>
 issue: #<番号> <完了 | 一部 | 保留>（根拠を 1 行）
 レビュー: impl-review <範囲と扱い | 所有者が不要と回答> / test-review <同じ> / 最後のレビュー後の commit <無し | 範囲と、所有者の回答>
+実行の記録: <PR に記載 | 該当無し>
 実行時の確認: <確かめた経路 | 対象外の理由 | 到達できない経路>
 基準画像: <動いていない | 動いた、baseline-approve <済み | 待ち>>
 文書への回収: <書いた先 | 無し>
