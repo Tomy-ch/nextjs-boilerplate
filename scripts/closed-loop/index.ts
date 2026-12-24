@@ -98,7 +98,12 @@ function main(): void {
 
   const observed = windows.map((window) => ({ window, ...readWindowObservation(window) }));
   for (const { window, observation } of observed) {
-    const client = window.codex ? "Codex" : window.claude ? "Claude Code" : "出所未確認";
+    let client = "出所未確認";
+    if (window.codex) {
+      client = "Codex";
+    } else if (window.claude) {
+      client = "Claude Code";
+    }
     console.log(reportWindowObservation(observation, client));
   }
 

@@ -204,9 +204,7 @@ describe("readWindowObservation", () => {
       expect(readWindowObservation(window).hasMaterial).toBe(false);
     }
   });
-});
 
-describe("手元レポートと送信 dry-run", () => {
   it("段階前の所見も手元と乾式送信で一致し、外部コマンドで送信しない", () => {
     const { claude, codex, root, temp } = fixture();
     const interrupt = JSON.stringify({
