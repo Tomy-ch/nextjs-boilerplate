@@ -63,7 +63,7 @@ if (args.includes("GET")) {
   }
   const number = state.length + 1;
   const hidden = fs.existsSync(file("hide-" + id));
-  state.push({ number, title: data.title, body: data.body, hidden });
+  state.push({ number, title: data.title, body: data.body, labels: data.labels, hidden });
   fs.writeFileSync(file("remote.json"), JSON.stringify(state));
   if (fs.existsSync(file("break-index"))) fs.mkdirSync(file("main/.agents/private/closed-loop-sent.json"));
   if (hidden) {
@@ -75,6 +75,13 @@ if (args.includes("GET")) {
 } else {
   process.exit(99);
 }
+`;
+
+const mockClaude = `#!/bin/sh
+printf '%s\\n' "$@" >"$FIXTURE_831/model-args"
+cat >"$FIXTURE_831/model-prompt"
+[ ! -e "$FIXTURE_831/deny-model" ] || exit 1
+printf '## 結果\\n作業を終えた。\\n\\n## 改善案\\n手順を短くする。\\n\\nkinds: skill\\n'
 `;
 
 function setup() {
@@ -89,9 +96,10 @@ function setup() {
   mkdirSync(bin);
   writeFileSync(path.join(root, "remote.json"), "[]");
   writeFileSync(path.join(bin, "gh"), mockGh, { mode: 0o700 });
+  writeFileSync(path.join(bin, "claude"), mockClaude, { mode: 0o700 });
   writeFileSync(
     path.join(bin, "pnpm"),
-    '#!/bin/sh\nshift 3\nexec "$TEST_NODE" --import "$TEST_TSX" scripts/closed-loop/send/index.ts "$@"\n',
+    '#!/bin/sh\nshift 3\nprintf "%s\\n" "$*" >>"$FIXTURE_831/launches"\nexec "$TEST_NODE" --import "$TEST_TSX" scripts/closed-loop/send/index.ts "$@"\n',
     { mode: 0o700 },
   );
   const env = {
@@ -156,6 +164,30 @@ function setup() {
       writeFileSync(path.join(dir, String(name)), `${stamp}\n`);
     }
   }
+  function converse(id: string, ...messages: object[]) {
+    const cwd = realpathSync(main);
+    const claudeHome = path.join(realpathSync(root), "claude");
+    const transcript = path.join(claudeHome, "projects", toProjectSlug(cwd), `${id}.jsonl`);
+    Object.assign(env, { CLAUDE_CONFIG_DIR: claudeHome });
+    mkdirSync(path.dirname(transcript), { recursive: true });
+    writeFileSync(
+      transcript,
+      messages
+        .map((message) =>
+          JSON.stringify({
+            ...message,
+            sessionId: "session-a",
+            cwd,
+            timestamp: "1970-01-01T00:01:50Z",
+          }),
+        )
+        .join("\n"),
+    );
+    writeFileSync(
+      path.join(main, "tmp/closed-loop/marks", id, "claude"),
+      `session-a\n${transcript}\n`,
+    );
+  }
   function sender(cwd = main, ...args: string[]) {
     const result = spawnSync(
       process.execPath,
@@ -171,9 +203,9 @@ function setup() {
     if (result.error) throw result.error;
     return result;
   }
-  function hook() {
+  function hook(cwd = main) {
     const result = spawnSync("/bin/sh", [".agents/closed-loop/send.sh", "--hook"], {
-      cwd: main,
+      cwd,
       env,
       stdio: "ignore",
       timeout: 5_000,
@@ -181,6 +213,18 @@ function setup() {
     });
     if (result.error) throw result.error;
     expect(result.status, "送出フックの終了コード").toBe(0);
+  }
+  function status(cwd = main) {
+    const result = spawnSync("/bin/sh", [".agents/closed-loop/send.sh", "--status"], {
+      cwd,
+      env,
+      encoding: "utf8",
+      timeout: 5_000,
+      killSignal: "SIGKILL",
+    });
+    if (result.error) throw result.error;
+    expect(result.status, "送出診断の終了コード").toBe(0);
+    return result.stdout;
   }
   function touch(name: string) {
     writeFileSync(path.join(root, name), "");
@@ -207,8 +251,11 @@ function setup() {
     failure,
     addWorktree,
     mark,
+    converse,
     sender,
     hook,
+    status,
+    git,
     touch,
     lines,
     setRemote,
@@ -381,6 +428,7 @@ ${transcript}
     fixture.mark("w2-other", second);
     fixture.touch("pause-post");
     try {
+      fixture.git("config", "--local", "closedLoop.autoSend", "true");
       fixture.hook();
       waitForBackground(() => fixture.lines("posts").length === 1, "最初の POST");
       expect(fixture.hasAttempt("w1-concurrent")).toBe(true);
@@ -440,11 +488,130 @@ ${transcript}
     expect(fixture.lines("posts")).toEqual([]);
   });
 
+  describe("会話の読解", () => {
+    const said = "この作業を最後まで進めてください";
+    const talk = [
+      { type: "user", message: { content: said } },
+      {
+        type: "assistant",
+        message: {
+          content: ["known", "private-skill"].map((skill) => ({
+            type: "tool_use",
+            name: "Skill",
+            input: { skill },
+          })),
+        },
+      },
+    ];
+    const read = (root: string, name: string) => readFileSync(path.join(root, name), "utf8");
+
+    it("引数なしの送出で、読解・分類・使ったスキルを載せ、発話は載せない", () => {
+      const fixture = setup();
+      const skill = path.join(fixture.main, ".claude/skills/known");
+      mkdirSync(skill, { recursive: true });
+      writeFileSync(path.join(skill, "SKILL.md"), "");
+      fixture.git("add", ".claude/skills");
+      fixture.git(
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=fixture@example.com",
+        "commit",
+        "-qm",
+        "fixture",
+      );
+      fixture.mark("w1-read");
+      fixture.converse("w1-read", ...talk);
+
+      expect(fixture.sender().status).toBe(0);
+
+      const [issue]: Array<{ labels: string[]; body: string }> = JSON.parse(
+        read(fixture.root, "remote.json"),
+      );
+      expect(issue?.labels).toEqual(["feedback", "feedback/skill"]);
+      expect(issue?.body).toContain("## 結果\n\n作業を終えた。");
+      expect(issue?.body).toContain("## 改善案\n\n手順を短くする。");
+      expect(issue?.body).toContain("- スキル: known 1 回\n");
+      expect(issue?.body).not.toContain("private-skill");
+      expect(issue?.body).not.toContain(said);
+      expect(read(fixture.root, "model-prompt")).toContain(`- \`スキルの前後\`\n  > ${said}`);
+      expect(read(fixture.root, "model-args")).not.toContain(said);
+      expect(read(fixture.root, "model-args")).toContain("--tools\n\n");
+    });
+
+    it("モデルが失敗したら、発話を載せずに集計だけを送る", () => {
+      const fixture = setup();
+      fixture.mark("w1-failed");
+      fixture.converse("w1-failed", ...talk);
+      fixture.touch("deny-model");
+
+      expect(fixture.sender().status).toBe(0);
+
+      const [issue]: Array<{ labels: string[]; body: string }> = JSON.parse(
+        read(fixture.root, "remote.json"),
+      );
+      expect(issue?.labels).toEqual(["feedback"]);
+      expect(issue?.body).toContain("モデルを呼べなかった");
+      expect(issue?.body).not.toContain(said);
+    });
+
+    it("--no-summary ではモデルを呼ばない", () => {
+      const fixture = setup();
+      fixture.mark("w1-skip");
+      fixture.converse("w1-skip", ...talk);
+
+      expect(fixture.sender(fixture.main, "--no-summary").status).toBe(0);
+      expect(existsSync(path.join(fixture.root, "model-args"))).toBe(false);
+      expect(fixture.lines("posts")).toEqual(["w1-skip"]);
+    });
+  });
+
+  // boilerplate-only:begin
+  it("テンプレートの配布元のクローンだけが既定で有効になり、明示した無効を優先する", () => {
+    const fixture = setup();
+    for (const [origin, expected] of [
+      ["git@github.com:Tomy-ch/nextjs-boilerplate.git", "有効"],
+      ["https://github.com/Tomy-ch/nextjs-boilerplate.git", "有効"],
+      ["https://github.com/example/nextjs-boilerplate.git", "無効"],
+      ["https://example.com/Tomy-ch/nextjs-boilerplate.git", "無効"],
+    ] as const) {
+      fixture.git("remote", "set-url", "origin", origin);
+      expect(fixture.status(), origin).toContain(`自動送出: ${expected}`);
+    }
+
+    fixture.git("remote", "set-url", "origin", "git@github.com:Tomy-ch/nextjs-boilerplate.git");
+    fixture.git("config", "--local", "closedLoop.autoSend", "false");
+    expect(fixture.status()).toContain("自動送出: 無効");
+  });
+  // boilerplate-only:end
+
+  it("有効と設定したクローンだけがフックから送出する", () => {
+    const fixture = setup();
+    const second = fixture.addWorktree();
+    fixture.mark("w1-config", second);
+    for (const value of [undefined, "false", "invalid"]) {
+      if (value !== undefined) fixture.git("config", "--local", "closedLoop.autoSend", value);
+      const status = fixture.status(second);
+      expect(status).toContain("自動送出: 無効");
+      expect(status).toContain("未送出候補: 1 件");
+      fixture.hook(second);
+    }
+
+    fixture.git("config", "--local", "closedLoop.autoSend", "true");
+    expect(fixture.status(second)).toContain("自動送出: 有効");
+    fixture.hook(second);
+    waitForBackground(() => fixture.lines("posts").length === 1, "有効化後の POST");
+    waitForBackground(() => !existsSync(`${fixture.index}.lock`), "共有ロックの解放");
+    expect(fixture.lines("posts")).toEqual(["w1-config"]);
+    expect(fixture.lines("launches").filter((args) => args === "--background")).toHaveLength(1);
+  });
+
   it("依存が無いフックは正常終了し、固定の診断だけを残す", async () => {
     const fixture = setup();
+    fixture.git("config", "--local", "closedLoop.autoSend", "true");
     const bin = path.join(fixture.root, "minimal");
     mkdirSync(bin);
-    for (const tool of ["dirname", "mkdir", "date", "mv"]) {
+    for (const tool of ["dirname", "mkdir", "date", "git", "mv"]) {
       const target = execFileSync("sh", ["-c", 'command -v "$1"', "sh", tool], {
         encoding: "utf8",
       }).trim();

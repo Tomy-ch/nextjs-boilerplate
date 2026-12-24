@@ -96,14 +96,20 @@ Reading is subject to three boundaries.
   deciding the scope by prefix match would make the boundary a guess
 - **Reading happens only on the machine that created the records.** Carrying them creates **a path that takes content a person pasted into a session outside**
   ([0054](0054-security-operations.md)). CI does not read the records
-- **Automatic sending exports counted facts.** An operator may explicitly request model-assisted reading with `--summary`;
-this hands selected excerpts to the model provider even in dry-run mode. Apply the confirmation requirements of
-[0073](0073-claude-skills-operations.md) before requesting that transfer. The resulting issue body contains counted
-facts and checked findings. Excerpts are not copied into public places. **This is guaranteed by a check, not an instruction** — even when verbatim quotation is forbidden, the model lines up utterances as grounds (measured). The candidates handed over are known, so whether they appear in the body can be judged by machine, and sections that match are dropped, with **the fact of dropping written in the body** ([0076](0076-inspection-declaration-discipline.md))
+- **Sending exports counted facts and checked findings.** Without how the work went and where it got stuck, nobody can
+  improve a skill from the issue, so reading is the default for automatic and manual sending alike. For a Claude Code window
+  the selected excerpts go to the Claude CLI on the same machine — the provider that already processed that session — with
+  no tools, MCP servers or personal configuration loaded. `--no-summary` sends counted facts only, and so does a failed reading.
+  Excerpts are not copied into public places. **This is guaranteed by a check, not an instruction** — even when verbatim quotation is forbidden, the model lines up utterances as grounds (measured). The candidates handed over are known, so whether they appear in the body can be judged by machine, and sections that match are dropped, with **the fact of dropping written in the body** ([0076](0076-inspection-declaration-discipline.md))
 
 **These three boundaries do not depend on who owns the repository.** The scope is derived from the working tree, reading happens only on the machine
-that created the records, and what leaves is counted facts. So **this mechanism is passed on to copies too** —
+that created the records, and what leaves is counted facts and checked findings. So **this mechanism is passed on to copies too** —
 what changes is who reads the findings, not the boundaries themselves.
+
+Automatic delivery at session start is disabled until the operator enables it in the clone's local Git
+configuration. Its worktrees share that setting. Local reports, delivery previews and weekly reads are
+available independently of it. Explicit manual delivery is a separate operation.
+A clone whose `origin` is the template's own repository sends unless the operator disables it, because the template improves its skills from these issues. <!-- boilerplate-only:line -->
 
 ## Rejected Alternatives
 
@@ -122,7 +128,7 @@ what changes is who reads the findings, not the boundaries themselves.
 - ❌ **Placing the source of truth for findings inside the repository.** (Enforcement: none — a decision not to adopt. Not having a ledger of findings in the repository is itself the state, and a change placing one shows up in the diff as an added tracked file)
 - ❌ **Performing outward actions without human confirmation.** Opening issues and posting both follow the confirmation requirements of [0073](0073-claude-skills-operations.md)
   - **The only exception is the closed-loop send.** The agent does not choose the destination (the `.git`
-    remote decides it), what leaves is only facts counted from timestamps with no excerpts of records (Decision 5),
+    remote decides it), what leaves is only counted facts and checked findings, with no excerpts of records (Decision 5),
     and the windows sent are limited to closed ones — with all three in place, the judgment that confirmation protects is not present here.
     **If any of the three breaks, the exception is removed too.**
   - The exception is limited to the send path itself. The same mechanism sending to another destination, carrying excerpts of records, sending

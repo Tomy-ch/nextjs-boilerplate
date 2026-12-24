@@ -108,6 +108,24 @@ export function countEvents(events: readonly Event[]): TranscriptCounts {
 }
 
 /**
+ * 起動回数から、宣言されたスキルだけを取り出す。
+ *
+ * @remarks
+ * 記録には手元だけのスキルや組み込みのコマンドも現れます。公開の面へ名前を出してよいのは、
+ * リポジトリが宣言しているものだけです。
+ *
+ * @param commands - 名前ごとの起動回数
+ * @param declared - 宣言されているスキルの名前
+ * @returns 宣言されたスキルの起動回数
+ */
+export function declaredCalls(
+  commands: Readonly<Record<string, number>>,
+  declared: ReadonlySet<string>,
+): Readonly<Record<string, number>> {
+  return Object.fromEntries(Object.entries(commands).filter(([name]) => declared.has(name)));
+}
+
+/**
  * 宣言されたスキルのうち、記録に 1 度も現れなかったもの。
  *
  * @remarks

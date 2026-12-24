@@ -52,7 +52,7 @@ include .makefiles/github/operation/setup-repository.mk
 # エージェント関連
 include .makefiles/agents/quiet.mk
 include .makefiles/agents/graphify.mk
-include .makefiles/agents/closed-loop.mk # boilerplate-only:line
+include .makefiles/agents/closed-loop.mk
 
 .PHONY: help
 help:

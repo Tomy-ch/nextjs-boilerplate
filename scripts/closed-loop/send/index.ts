@@ -5,21 +5,21 @@
 //   closed-loop-send             送る
 //   closed-loop-send --dry-run   集計を表示する。issue は投稿しない
 //   closed-loop-send --status    送出候補と直近の失敗をローカルで表示する
-//   closed-loop-send --summary   会話の抜粋を Claude CLI に渡し、読解結果を含める
+//   closed-loop-send --no-summary 読解を省き、集計だけを送る
 //
 // 送出先は `.git` の remote から導く（[remote.ts](../remote.ts)）。**設定項目で宛先を持たない**
 // —— このリポジトリが押している先そのものが、決定の言う issue トラッカーである
 // （[README](../../README.md)）。
 //
-// 既定では集計だけを使う。Claude Code の窓は `--summary` を明示すると、
-// `--dry-run` でも候補の抜粋を Claude CLI に渡す。
+// issue に載せるのは集計と読解の結果。Claude Code の窓では、選んだ抜粋を手元の Claude CLI に渡して
+// 読解する。投稿する本文を確かめられるよう、`--dry-run` でも同じ読解を行う。
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { type Candidate, selectCandidates } from "../candidates.js";
+import { type Candidate, selectMaterial } from "../candidates.js";
 import {
   type DeliveryAction,
   type DeliveryFailure,
@@ -40,6 +40,7 @@ import {
 import { toRepoSlug } from "../remote.js";
 import { parseSent, type SentIndex, selectSendWindows, withSent } from "../sent-index.js";
 import { buildPrompt, issueLabels, parseSummary, readingGap, type Summary } from "../summarize.js";
+import { countEvents, declaredCalls } from "../transcript.js";
 import { readWindowObservation } from "../window-observation.js";
 
 /** 打刻の置き場（作業ツリー相対）。 */
@@ -107,16 +108,23 @@ function stageOf(error: unknown): FailureStage {
 }
 
 /** 読解を省く。モデルを呼べない環境と、呼びたくないときの両方に使う。 */
-const NO_SUMMARY = !process.argv.includes("--summary") || process.argv.includes("--no-summary");
+const NO_SUMMARY = process.argv.includes("--no-summary");
 
 /**
- * 読解に許さない道具。
+ * 読解に使う Claude CLI の引数。
  *
  * @remarks
- * 読解に要るのは**渡したプロンプトだけ**なので、外界へ出る手段は落とします。許可側を空に
- * しても効かないので、**拒否側で列挙**します。
+ * 読解に要るのは**渡したプロンプトだけ**なので、道具・MCP・手元の設定や記憶を読み込ませません。
+ * 読み込むと、選別を通っていない内容が公開する本文へ混ざりえます。
  */
-const SUMMARY_DENIED_TOOLS = "Read Bash Glob Grep Edit Write NotebookEdit WebFetch WebSearch Task";
+const SUMMARY_ARGS = [
+  "-p",
+  "--safe-mode",
+  "--tools",
+  "",
+  "--strict-mcp-config",
+  "--no-session-persistence",
+];
 
 /** 読解の待ち時間。越えたら読解なしとして進む —— 送出を止めない。 */
 const SUMMARY_TIMEOUT_MS = 180_000;
@@ -306,9 +314,10 @@ function createIssue(slug: string, title: string, body: string, labels: readonly
  * Claude CLI で読解する。呼べない・失敗した・時間切れなら `undefined`。
  *
  * @remarks
- * **リポジトリの外で走らせます。**中で走らせると 2 つ壊れます —— `SessionEnd` のフックが発火して
- * **いま観測している窓が閉じられ**、1 つの作業が 2 窓に割れます。加えて `.claude/settings.json` の
- * 広い `allow` を継承し、リポジトリ内のファイルへ到達できてしまいます。
+ * **リポジトリの外で走らせます。**中で走らせると `SessionEnd` のフックが発火して
+ * **いま観測している窓が閉じられ**、1 つの作業が 2 窓に割れます。
+ *
+ * 問いは標準入力で渡します。引数に置くと、抜粋が同じ機械のプロセス一覧から読めます。
  *
  * stderr は捨てます。設定の警告などが混ざると本文の解析が壊れ、**読解の成否と関係の無い出力で
  * 節が欠けます**。
@@ -319,20 +328,34 @@ function createIssue(slug: string, title: string, body: string, labels: readonly
  */
 function readWithModel(prompt: string, candidates: readonly Candidate[]): Summary | undefined {
   try {
-    const output = execFileSync(
-      "claude",
-      ["-p", prompt, "--disallowed-tools", SUMMARY_DENIED_TOOLS],
-      {
-        cwd: os.tmpdir(),
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "ignore"],
-        timeout: SUMMARY_TIMEOUT_MS,
-      },
-    );
+    const output = execFileSync("claude", SUMMARY_ARGS, {
+      cwd: os.tmpdir(),
+      encoding: "utf8",
+      input: prompt,
+      stdio: ["pipe", "pipe", "ignore"],
+      timeout: SUMMARY_TIMEOUT_MS,
+    });
 
     return parseSummary(output, candidates);
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * コミット済みのスキルの名前を集める。
+ * @returns スキルの名前。Git から読めなければ空
+ */
+function declaredSkills(): ReadonlySet<string> {
+  try {
+    const tracked = git(["ls-tree", "-r", "--name-only", "HEAD", "--", ".claude/skills"]);
+    return new Set(
+      Array.from(tracked.matchAll(/^\.claude\/skills\/([\w-]+)\/SKILL\.md$/gm), ([file]) =>
+        path.basename(path.dirname(file)),
+      ),
+    );
+  } catch {
+    return new Set();
   }
 }
 
@@ -342,14 +365,18 @@ function readWithModel(prompt: string, candidates: readonly Candidate[]): Summar
  * @returns タイトル、本文、読解できなかった理由の分類と読解結果
  */
 function prepareIssue({ window, measured }: SendCandidate) {
-  const { observation, claudeEvents, hasMaterial } = measured ?? readWindowObservation(window);
+  const { observation: measuredValues, claudeEvents } = measured ?? readWindowObservation(window);
+  const observation = {
+    ...measuredValues,
+    skills: declaredCalls(countEvents(claudeEvents).commands, declaredSkills()),
+  };
   const noSummary = NO_SUMMARY || window.codex !== undefined;
-  let summary: Summary | undefined;
-  if (!noSummary && hasMaterial) {
-    const candidates = selectCandidates(claudeEvents);
-    summary = readWithModel(buildPrompt(observation, candidates), candidates);
-  }
-  const gap = readingGap(summary, hasMaterial, noSummary);
+  const candidates = noSummary ? [] : selectMaterial(claudeEvents);
+  const summary =
+    candidates.length === 0
+      ? undefined
+      : readWithModel(buildPrompt(observation, candidates), candidates);
+  const gap = readingGap(summary, candidates.length > 0, noSummary);
   const title = issueTitle(window);
   const body = renderIssueBody(window, observation, summary, gap);
   return { title, body, gap, summary };

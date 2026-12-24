@@ -132,13 +132,20 @@ under the same lock as rotation. If a direct Codex mark lacks a usable ID, encou
 it leaves the windows alone and appends a local diagnostic to `tmp/closed-loop/unattributed.log`. Neither `--list` nor `--window` falls back
 to the shared window when attribution fails.
 
-Findings are **not kept in the repository; the issue tracker holds them** ([0080](../docs/adr/0080-agent-environment-loop.md)'s decision not to keep the authority for findings in the repository). `send.sh` hands over, at session
+Findings are **not kept in the repository; the issue tracker holds them** ([0080](../docs/adr/0080-agent-environment-loop.md)'s decision not to keep the authority for findings in the repository). When the
+operator has set `closedLoop.autoSend` to `true` in the clone's local Git configuration, `send.sh` hands over, at session
 start, the windows that are closed but not yet delivered — communicating from a session that is about to end would hang somewhere nobody
 is watching. A context discard closes the window and triggers `SessionStart` at the same time, so in practice
 it is sent almost immediately at every boundary. Sending runs detached in the background, and the absence of `pnpm` and an authenticated `gh` is
 not a failure: the window is carried over to the next time, unsent. Sending takes a lock shared by all worktrees alongside the sent index;
 `--dry-run` does not touch the index, so it may be looked at even while sending. The destination is derived from the `.git` remote, and no setting
 holds a destination.
+Automatic delivery is on by default only in a clone whose `origin` is the template's own repository. <!-- boilerplate-only:line -->
+
+For a Claude Code window, `send.sh` passes selected excerpts of human messages to the local Claude CLI and publishes its
+findings, classification labels and the calls to skills this repository declares. It selects messages that show friction first,
+then fills the limit with ordinary messages, those around a skill call first. Excerpts stay out of the issue: a section that repeats one, or
+looks like a secret, is dropped. `--no-summary` sends the counts alone.
 
 ## `doc-router/`
 
