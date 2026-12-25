@@ -76,14 +76,19 @@ The lead then:
    ```
 
 4. Carries on with Steps 8 to 10. Step 3 already settled the local reviews, so Step 10 offers only the rest.
-5. Answers the worker whatever happened: 「push 済 <SHA> / PR #<番号>」, or 「push せず」 with the reason, which is the user's answer
-   or the output of what failed. A worker that hears nothing stays stopped.
+5. Answers the worker whatever happened, one word for each thing the handoff asked for, and the reason for each that was not done:
+   the user's answer, or the output of what failed. A worker that hears nothing stays stopped.
+
+   ```text
+   #<番号>: <push 済 <SHA> | push せず> / <PR #<番号> | PR 無し> / <link 済 | link せず | link 対象なし>（しなかったものの理由）
+   ```
 
 **The answer covers that SHA, once.** After another commit, a failed push, or a compaction or restart of the lead's
 window, read the branch's head on `origin` first. If the SHA is not there, ask again.
 
-On 「push せず」 the worker may edit again, and its next push is a new handoff. On 「push 済」 it points the upstream at its own branch, since a branch cut from the
-base still tracks the protected one, and stamps a new PR:
+On any answer the worker may edit again, and what was not done goes into a new handoff once its reason is settled. On
+「push 済」 it points the upstream at its own branch, since a branch cut from the
+base still tracks the protected one, and stamps a PR that was opened:
 
 ```sh
 git branch -u origin/<branch>

@@ -45,7 +45,7 @@ lead yet: ask the user to name one here, and take nothing from any other window 
 | The question is about | Goes to |
 | --- | --- |
 | A choice, the approval of a plan, a file outside the approved plan that no row below names, `AGENTS.md`'s trip wires 4 and 5 | The user, **through the lead**, when the launch line delegates (below). Otherwise the user, in this window |
-| A push, opening a PR, changing its base, posting review findings, leaving draft, a merge | Nobody here. The user answers in the lead's window and the lead does it: send the handoff (Step 2) |
+| A push, opening a PR, changing its base, posting review findings, leaving draft, a merge | Nobody here. The user answers in the lead's window and the lead does it: send the handoff (Step 2), or for a changed base a 「判断待ち」 naming the PR and the new base |
 | A new dependency, removing an element the user can see, a plain cross-repository link, rewriting `mise.toml` (`/tools-upgrade`, `/node-upgrade`), an edit to an agent's configuration or permissions (*Agent configuration file protection* in `AGENTS.md`), a skill that says the user confirms it there (`/manage-skill`, `/canonicalize-doc`) | The user, **in this window**, asked the way that skill asks it. Tell the lead first |
 | `AGENTS.md`'s trip wires 1 to 3, which are not the ones `/impl-issue` numbers | Nobody can wave these through. Stop and tell the user |
 | Scope, order, overlap with another window, what to take next | The lead |

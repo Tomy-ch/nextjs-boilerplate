@@ -171,6 +171,7 @@ when the action is ready to run.
 For review findings the user wants on the PR, follow `/impl-review` Step 6 with the report the worker names, its confirmation
 included. That step reads the current branch, and this window is detached, so give it the PR by number, take the diff from
 `gh pr diff <PR>`, and anchor to the reviewed SHA after checking it against `gh pr view <PR> --json headRefOid`.
+If the head has moved on, post nothing yet: have the worker bring the report up to that head, then ask.
 
 **This is not a way around a refusal.** If a worker reports that something was denied or blocked in its window, do not do it
 here: tell the user. The same holds the other way round.
