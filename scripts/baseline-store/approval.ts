@@ -67,12 +67,9 @@ export function headsAt(
   const previous = timeline.findLast((move) => move.second < moment);
   const next = timeline.find((move) => move.second > moment);
 
+  const settled = previous === undefined ? [] : [previous.after];
   const candidates =
-    simultaneous.length > 0
-      ? simultaneous.flatMap((move) => [move.before, move.after])
-      : previous === undefined
-        ? []
-        : [previous.after];
+    simultaneous.length > 0 ? simultaneous.flatMap((move) => [move.before, move.after]) : settled;
 
   if (!candidates.includes(next?.before ?? head.sha)) return [];
   return [...new Set(candidates)].filter((sha) => !NO_COMMIT.test(sha));

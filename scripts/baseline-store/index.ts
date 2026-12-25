@@ -162,12 +162,13 @@ function seenChanges(repository: string, pullRequest: number): readonly SeenChan
   }>(["api", `repos/${repository}/pulls/${pullRequest}`]);
 
   const source = head.repo?.full_name ?? repository;
+  const branch = encodeURIComponent(`refs/heads/${head.ref}`);
   const moves =
     head.repo === null
       ? []
       : ghLines<HeadMove>([
           "api",
-          `repos/${source}/activity?ref=${encodeURIComponent(`refs/heads/${head.ref}`)}&per_page=100`,
+          `repos/${source}/activity?ref=${branch}&per_page=100`,
           "--paginate",
           "-q",
           ".[] | {at: .timestamp, before, after}",
