@@ -85,7 +85,7 @@ what is looked at is what actually runs, including the inside of that script.
 
 `allow` permits execution at the tool layer. Follow the skill's confirmation procedure for outward actions ([0073](../docs/adr/0073-claude-skills-operations.md)). The table lists the general categories. One named exception, `gh pr merge`, lets the agent execute a merge the user has authorized without a second tool prompt.
 
-The GitHub commands in `ask` include `gh api`, deletion commands, repository archiving, and workflow disabling. Before requesting approval, state the target and impact. For an API call, include the REST method or GraphQL operation. For deletion, explain whether the target can be restored.
+`gh api` is in `allow`; the skill's confirmation is what stops an API write. The GitHub commands in `ask` include `gh api` deletion calls, deletion commands, repository archiving, and workflow disabling. Before requesting approval, state the target and impact. For an API call, include the REST method or GraphQL operation. For deletion, explain whether the target can be restored.
 
 | Kind | Criterion | Examples |
 | --- | --- | --- |

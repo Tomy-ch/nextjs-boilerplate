@@ -94,6 +94,15 @@ jobs:
         if: steps.moved.outputs.moved == 'false'
         run: echo '基準画像は動いていません。' >> "$GITHUB_STEP_SUMMARY"
 
+      # From here on the tree is the base's. The verdict is the script's exit code, so a pull
+      # request that could supply the script could pass itself.
+      - name: Check out the base for the verdict
+        if: steps.moved.outputs.moved == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
       - name: Setup mise and the pinned tools
         if: steps.moved.outputs.moved == 'true'
         uses: ./.github/actions/setup-mise
@@ -101,9 +110,10 @@ jobs:
           tools: core:node aqua:pnpm/pnpm
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      # Not `setup-deps`: its cache can be written by an earlier run of the same pull request.
       - name: Install dependencies
         if: steps.moved.outputs.moved == 'true'
-        uses: ./.github/actions/setup-deps
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       # Minted rather than using `GITHUB_TOKEN` for its rate limit; falls back when the app
       # is absent (README § PR Comments).
