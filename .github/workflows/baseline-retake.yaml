@@ -762,7 +762,7 @@ jobs:
       # pull-request route the pointer is proposed rather than landed; the label is spent all
       # the same, or every later run would replace the pull request under review.
       #
-      # `baseline-approve` is NOT touched here. Removing it would change no verdict —
+      # `baseline-approve` is NOT touched here. Removing it would let nothing more through —
       # `baseline-approval.yaml` refuses a stale acceptance either way — but it runs on
       # `unlabeled`, so it would add a pointless run and read as a revoked acceptance.
       - name: Remove the label

@@ -7,6 +7,8 @@
 //   report         掃除の要否を判定して本文を出す。促すときだけ終了コード 10 を返す
 //   outcome        撮り直しが成立したときの文面を出す（値は環境変数から取る）
 //   prune          消してよい ref を実際に消す
+//   approval       今の基準画像が承認されているかを判定する（判定は approval.ts）。
+//                  承認が無ければ終了コード 1、調べられなければ 2 を返す
 //
 // 置き場側に workflow を持たせないため、GitHub への問い合わせはすべてここから出る。
 import { execFileSync } from "node:child_process";
@@ -16,6 +18,15 @@ import { retakenTargets } from "../../baseline/lib/targets.js";
 import { collectFailedScreens } from "../e2e/report.js";
 import { errorMessage } from "../lib/error-message.js";
 import { collectFailures } from "../vrt/report.js";
+import {
+  describeVerdict,
+  type HeadMove,
+  headsAt,
+  judgeApproval,
+  knownPointers,
+  type LabelChange,
+  type SeenChange,
+} from "./approval.js";
 import { composeRetakeOutcome } from "./outcome.js";
 import {
   formatPrunePlan,
@@ -32,6 +43,12 @@ import { RETAINED_TAG_COUNT } from "./retention.js";
 
 /** 主リポジトリ側のサブモジュールの位置。ここの gitlink が保持すべきコミットを指す。 */
 const SUBMODULE_PATH = "baseline/images";
+
+/** 基準画像の承認を表すラベル。 */
+const APPROVAL_LABEL = "baseline-approve";
+
+/** コミットは在るがサブモジュールが無いことを表す値。無くす変更にも承認を求めるため、欠落と分ける。 */
+const NO_POINTER = "none";
 
 /** 促すときの終了コード。1 は問い合わせ自体の失敗に取ってある。 */
 const NEEDS_PRUNE_EXIT_CODE = 10;
@@ -60,11 +77,159 @@ function main(argv: readonly string[]): void {
     case "prune":
       prune(rest.includes("--dry-run"));
       break;
+    case "approval":
+      approval();
+      break;
     default:
       fail(
-        "使い方: baseline-store <ref <branch> | push [branch] | report | outcome | prune [--dry-run]>",
+        "使い方: baseline-store <ref <branch> | push [branch] | report | outcome | prune [--dry-run] | approval>",
       );
   }
+}
+
+/**
+ * 今の基準画像が承認されているかを調べ、結果を標準出力へ、可否を終了コードへ出す。
+ */
+function approval(): void {
+  try {
+    const repository = requiredEnv("GITHUB_REPOSITORY");
+    const pullRequest = Number(requiredEnv("PR"));
+    const headSha = requiredEnv("HEAD_SHA");
+
+    const current = pointerAt(repository, headSha);
+    if (current === undefined) throw new Error(`PR の先頭 ${headSha} を読めません`);
+
+    const introducedBy = pullRequestIntroducing(repository, headSha);
+    const pullRequests = [...new Set([pullRequest, ...introducedBy])];
+    const verdict = judgeApproval(
+      pullRequests.flatMap((number) => seenChanges(repository, number)),
+      current,
+    );
+
+    console.log(describeVerdict(verdict));
+    process.exitCode = verdict.kind === "approved" ? 0 : 1;
+  } catch (error) {
+    console.error(`❌ 基準画像の承認を調べられませんでした: ${errorMessage(error)}`);
+    console.error(stderrOf(error));
+    console.error(
+      "検査を走り直してください。fork の PR で続くときは、このリポジトリのブランチへ載せ替えてください。",
+    );
+    process.exitCode = 2;
+  }
+}
+
+/**
+ * 今のポインタのコミットを持ち込んだ PR を引く。
+ *
+ * @param repository - 主リポジトリ（`owner/name`）
+ * @param headSha - PR の先頭
+ * @returns PR の番号。PR を経ていなければ空
+ * @throws ポインタを動かしたコミットが無いとき、または `gh` が失敗したとき
+ */
+function pullRequestIntroducing(repository: string, headSha: string): readonly number[] {
+  const [commit] = ghJson<{ sha: string }[]>([
+    "api",
+    `repos/${repository}/commits?path=${SUBMODULE_PATH}&sha=${headSha}&per_page=1`,
+  ]);
+  if (commit === undefined) throw new Error("基準画像を動かしたコミットを特定できません");
+
+  return ghJson<{ number: number }[]>(["api", `repos/${repository}/commits/${commit.sha}/pulls`])
+    .slice(0, 1)
+    .map(({ number }) => number);
+}
+
+/**
+ * 1 つの PR の承認ラベルの付け外しを、その時点のポインタと組にして集める。
+ *
+ * @param repository - 主リポジトリ（`owner/name`）
+ * @param pullRequest - PR の番号
+ * @returns 付け外しの全数
+ * @throws `gh` が失敗したとき
+ */
+function seenChanges(repository: string, pullRequest: number): readonly SeenChange[] {
+  const changes = ghLines<LabelChange>([
+    "api",
+    `repos/${repository}/issues/${pullRequest}/events?per_page=100`,
+    "--paginate",
+    "-q",
+    `.[] | select(.event == "labeled" or .event == "unlabeled") | select(.label.name == "${APPROVAL_LABEL}") | {id, pullRequest: ${pullRequest}, action: .event, at: .created_at}`,
+  ]);
+  if (changes.length === 0) return [];
+
+  const { head, closed_at: closedAt } = ghJson<{
+    head: { ref: string; sha: string; repo: { full_name: string } | null };
+    closed_at: string | null;
+  }>(["api", `repos/${repository}/pulls/${pullRequest}`]);
+
+  const source = head.repo?.full_name ?? repository;
+  const branch = encodeURIComponent(`refs/heads/${head.ref}`);
+  const moves =
+    head.repo === null
+      ? []
+      : ghLines<HeadMove>([
+          "api",
+          `repos/${source}/activity?ref=${branch}&per_page=100`,
+          "--paginate",
+          "-q",
+          ".[] | {at: .timestamp, before, after}",
+        ]);
+
+  return changes.map((change) => ({
+    ...change,
+    pointers: knownPointers(
+      headsAt(change.at, { sha: head.sha, closedAt }, moves).map((sha) => pointerAt(source, sha)),
+    ),
+  }));
+}
+
+/**
+ * コミットが指す基準画像のポインタを引く。
+ *
+ * @param repository - コミットを持つリポジトリ（`owner/name`）
+ * @param sha - コミット
+ * @returns ポインタ。サブモジュールが無ければ `NO_POINTER`、コミットを読めなければ undefined
+ * @throws コミットが無い以外の理由で `gh` が失敗したとき
+ */
+function pointerAt(repository: string, sha: string): string | undefined {
+  const pointer = gitlinkAt(repository, sha);
+  if (pointer !== undefined) return pointer;
+
+  try {
+    ghText(["api", `repos/${repository}/commits/${sha}`, "-q", ".sha"]);
+    return NO_POINTER;
+  } catch (error) {
+    const reason = stderrOf(error);
+    if (isNotFound(reason) || reason.includes("(HTTP 422)")) return undefined;
+    throw error;
+  }
+}
+
+/**
+ * 必須の環境変数を読む。
+ *
+ * @param name - 環境変数の名前
+ * @returns 値
+ * @throws 未設定か空のとき
+ */
+function requiredEnv(name: string): string {
+  const value = process.env[name];
+  if (value === undefined || value === "") throw new Error(`環境変数 ${name} がありません`);
+  return value;
+}
+
+/**
+ * `gh` を走らせ、1 行に 1 つの JSON として読む。
+ *
+ * @typeParam T - 1 行の型
+ * @param args - `gh` へ渡す引数
+ * @returns 行ごとに解釈した値
+ * @throws `gh` が失敗したとき、または行が JSON として読めないとき
+ */
+function ghLines<T>(args: readonly string[]): readonly T[] {
+  return gh(args)
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => JSON.parse(line) as T);
 }
 
 /**

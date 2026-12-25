@@ -95,6 +95,7 @@
       "Bash(gh pr diff *)",
       "Bash(gh pr checks *)",
       "Bash(gh pr merge *)",
+      "Bash(gh api *)",
       "Bash(gh pr status *)",
       "Bash(gh issue view *)",
       "Bash(gh issue list *)",
@@ -356,7 +357,8 @@
       "Edit(docs/adr/*-*.md)"
     ],
     "ask": [
-      "Bash(gh api *)",
+      "Bash(gh api *DELETE*)",
+      "Bash(gh api *delete*)",
       "Bash(gh issue delete *)",
       "Bash(gh repo delete *)",
       "Bash(gh release delete *)",
