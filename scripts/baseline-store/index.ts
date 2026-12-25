@@ -23,6 +23,7 @@ import {
   type HeadMove,
   headsAt,
   judgeApproval,
+  knownPointers,
   type LabelChange,
   type SeenChange,
 } from "./approval.js";
@@ -172,15 +173,12 @@ function seenChanges(repository: string, pullRequest: number): readonly SeenChan
           ".[] | {at: .timestamp, before, after}",
         ]);
 
-  return changes.map((change) => {
-    const pointers = headsAt(change.at, { sha: head.sha, closedAt }, moves).map((sha) =>
-      pointerAt(source, sha),
-    );
-    return {
-      ...change,
-      pointers: pointers.every((pointer) => pointer !== undefined) ? pointers : [],
-    };
-  });
+  return changes.map((change) => ({
+    ...change,
+    pointers: knownPointers(
+      headsAt(change.at, { sha: head.sha, closedAt }, moves).map((sha) => pointerAt(source, sha)),
+    ),
+  }));
 }
 
 /**

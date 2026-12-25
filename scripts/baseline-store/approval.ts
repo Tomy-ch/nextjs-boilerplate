@@ -46,7 +46,8 @@ const NO_COMMIT = /^0+$/;
  *
  * @param at - 付け外しの時刻
  * @param head - PR の先頭
- * @param moves - PR のブランチの履歴の全数。種類で絞ると途切れて見えるので、絞らずに渡す
+ * @param moves - PR のブランチの履歴の全数を、GitHub が返す新しい順のまま。種類で絞ると途切れて
+ *   見え、並べ替えると同じ秒の前後が失われる
  * @returns 先頭の候補。決められなければ空
  * @throws 時刻として読めない値があるとき
  */
@@ -59,6 +60,7 @@ export function headsAt(
   if (head.closedAt !== null && moment >= secondsOf(head.closedAt)) return [head.sha];
 
   const timeline = moves
+    .toReversed()
     .map((move) => ({ ...move, second: secondsOf(move.at) }))
     .toSorted((a, b) => a.second - b.second);
   const simultaneous = timeline.filter((move) => move.second === moment);
@@ -74,6 +76,17 @@ export function headsAt(
 
   if (!candidates.includes(next?.before ?? head.sha)) return [];
   return [...new Set(candidates)].filter((sha) => !NO_COMMIT.test(sha));
+}
+
+/**
+ * 候補の先頭から引いたポインタを、判定に使える形にする。
+ *
+ * @param pointers - 候補ごとのポインタ。読めなかったものは undefined
+ * @returns ポインタの候補。1 つでも読めなければ空
+ */
+export function knownPointers(pointers: readonly (string | undefined)[]): readonly string[] {
+  const known = pointers.filter((pointer) => pointer !== undefined);
+  return known.length === pointers.length ? known : [];
 }
 
 /**

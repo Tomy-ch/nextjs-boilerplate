@@ -5,6 +5,7 @@ import {
   type HeadMove,
   headsAt,
   judgeApproval,
+  knownPointers,
   type PullRequestHead,
   type SeenChange,
   type Verdict,
@@ -45,6 +46,40 @@ describe("headsAt", () => {
     expect(headsAt(at(20), OPEN, MOVES)).toEqual(["head-a", "head-b"]);
   });
 
+  it("同じ秒に続いた push は、履歴の並びから前後を読む", () => {
+    const burst = [
+      move(20, "head-b", "head-c"),
+      move(20, "head-a", "head-b"),
+      move(10, NONE, "head-a"),
+    ];
+    const head: PullRequestHead = { sha: "head-c", closedAt: null };
+
+    expect(headsAt(at(15), head, burst)).toEqual(["head-a"]);
+    expect(headsAt(at(25), head, burst)).toEqual(["head-c"]);
+    expect(headsAt(at(20), head, burst)).toEqual(["head-a", "head-b", "head-c"]);
+  });
+
+  it("同じ分でも秒が違えば push の前後を分ける", () => {
+    expect(headsAt(at(19, 59), OPEN, MOVES)).toEqual(["head-a"]);
+    expect(headsAt(at(20, 1), OPEN, MOVES)).toEqual(["head-b"]);
+  });
+
+  it("秒未満の差は同じ秒として読む", () => {
+    expect(headsAt("2026-12-26T00:20:00.900Z", OPEN, MOVES)).toEqual(["head-a", "head-b"]);
+  });
+
+  it("0 で始まるだけの sha は先頭の候補に残す", () => {
+    const moves = [move(20, "0a1b", "head-b"), move(10, NONE, "0a1b")];
+
+    expect(headsAt(at(15), OPEN, moves)).toEqual(["0a1b"]);
+  });
+
+  it("PR が閉じたのと同じ秒の push は数えない", () => {
+    const closed: PullRequestHead = { sha: "head-b", closedAt: at(30) };
+
+    expect(headsAt(at(30), closed, [move(30, "head-b", "head-c"), ...MOVES])).toEqual(["head-b"]);
+  });
+
   it("ブランチの作成と同じ秒なら作成後の先頭だけを返す", () => {
     expect(headsAt(at(10), OPEN, MOVES)).toEqual(["head-a"]);
   });
@@ -65,7 +100,10 @@ describe("headsAt", () => {
 
   // ----- 異常系 -----
   it("最新の push が履歴に載っていなければ空を返す", () => {
-    expect(headsAt(at(25), { sha: "head-c", closedAt: null }, MOVES)).toEqual([]);
+    const head: PullRequestHead = { sha: "head-c", closedAt: null };
+
+    expect(headsAt(at(25), head, MOVES)).toEqual([]);
+    expect(headsAt(at(20), head, MOVES)).toEqual([]);
   });
 
   it("途中の push が履歴から欠けていれば空を返す", () => {
@@ -83,6 +121,18 @@ describe("headsAt", () => {
 
   it("時刻として読めない値を拒む", () => {
     expect(() => headsAt("yesterday", OPEN, MOVES)).toThrow(/時刻を読めません: "yesterday"/);
+  });
+});
+
+describe("knownPointers", () => {
+  // ----- 正常系 -----
+  it("すべて読めていれば順を保って返す", () => {
+    expect(knownPointers(["A", "B"])).toEqual(["A", "B"]);
+  });
+
+  // ----- 異常系 -----
+  it("読めないポインタが 1 つでもあれば空にする", () => {
+    expect(knownPointers(["B", undefined])).toEqual([]);
   });
 });
 
@@ -126,7 +176,43 @@ describe("judgeApproval", () => {
     expect(judgeApproval([added, removed], "B")).toEqual({ kind: "approved", by: added });
   });
 
+  it("取り消しの後に別の PR で付け直せば承認とする", () => {
+    const again = change(3, "labeled", ["B"], 2);
+    const changes = [change(1, "labeled", ["B"]), change(2, "unlabeled", ["B"], 3), again];
+
+    expect(judgeApproval(changes, "B")).toEqual({ kind: "approved", by: again });
+  });
+
   // ----- 異常系 -----
+  it("承認の前後に取り外しがあれば、後の取り外しで取り消しとする", () => {
+    const removed = change(3, "unlabeled", ["B"], 3);
+    const changes = [change(1, "unlabeled", ["B"], 2), change(2, "labeled", ["B"]), removed];
+
+    expect(judgeApproval(changes, "B")).toEqual({ kind: "withdrawn", by: removed });
+  });
+
+  it("id の大小より時刻の順を優先して読む", () => {
+    const labeled = { ...change(2, "labeled", ["B"]), at: at(1) };
+    const removed = { ...change(1, "unlabeled", ["B"]), at: at(2) };
+
+    expect(judgeApproval([labeled, removed], "B")).toEqual({ kind: "withdrawn", by: removed });
+  });
+
+  it("取り消しの後に別の画像へ付いたラベルがあれば、最後のラベルを理由に示す", () => {
+    const latest = change(3, "labeled", ["A"], 3);
+    const changes = [change(1, "unlabeled", ["B"], 2), change(2, "labeled", ["A"]), latest];
+
+    expect(judgeApproval(changes, "B")).toEqual({ kind: "other-images", by: latest });
+  });
+
+  it("時刻として読めない付け外しを拒む", () => {
+    const broken = { ...change(1, "labeled", ["B"]), at: "yesterday" };
+
+    expect(() => judgeApproval([broken, change(2, "unlabeled", ["B"])], "B")).toThrow(
+      /時刻を読めません/,
+    );
+  });
+
   it("ラベルの履歴が無ければ承認なしとする", () => {
     expect(judgeApproval([], "B")).toEqual({ kind: "missing" });
   });
@@ -219,9 +305,21 @@ describe("describeVerdict", () => {
 
   // ----- 異常系 -----
   it.each<[string, Verdict, RegExp]>([
-    ["取り消し", { kind: "withdrawn", by }, /^❌ .*#42 .*取り消されています.*付け直して/],
-    ["別の画像", { kind: "other-images", by }, /^❌ #42 .*別の基準画像.*一度外して付け直して/],
-    ["不明", { kind: "undetermined", by }, /^❌ #42 .*決められません.*一度外して付け直して/],
+    [
+      "取り消し",
+      { kind: "withdrawn", by },
+      /^❌ .*#42 で 2026-12-26T00:07:00Z .*取り消されています.*付け直して/,
+    ],
+    [
+      "別の画像",
+      { kind: "other-images", by },
+      /^❌ #42 .*2026-12-26T00:07:00Z.*別の基準画像.*一度外して付け直して/,
+    ],
+    [
+      "不明",
+      { kind: "undetermined", by },
+      /^❌ #42 .*2026-12-26T00:07:00Z.*決められません.*一度外して付け直して/,
+    ],
     ["承認なし", { kind: "missing" }, /^❌ 基準画像が変わっています.*ラベルを付けて/],
   ])("%s は理由と次の操作を示す", (_label, verdict, expected) => {
     expect(describeVerdict(verdict)).toMatch(expected);

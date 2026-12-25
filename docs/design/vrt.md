@@ -159,6 +159,7 @@ so it does not depend on how the retake names its branch.
 
 **Removing the label withdraws the approval of the images it was removed from.** A removal on either of the two PRs counts, and approving those images again
 takes attaching the label again. A removal on the PR that brought the pointer in does not start the check on the PR that inherited it, so rerun it there.
+Reattaching the label to newer images there ends its approval of the earlier ones, so a PR still pointing at those needs its own label.
 
 **A retake does not remove `baseline-approve`.** Removing it would not let anything more or less through — a label attached to the previous images is already rejected.
 What changes is the noise: `baseline-approval` also runs on `unlabeled`, so removal triggers one "run that merely reports early the state the next run will
