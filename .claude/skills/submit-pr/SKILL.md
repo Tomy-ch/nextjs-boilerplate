@@ -26,8 +26,9 @@ A Japanese reference translation of this skill is available at `SKILL.ja.md` in 
 ## When another window publishes
 
 In an agent cluster the lead pushes and opens the PR, because the user answers there and an approval does not
-travel between windows (ADR [0073](../../../docs/adr/0073-claude-skills-operations.md), *Answers collected in another session*). This section applies only when the
-line the user typed to open this window delegates to a lead (`/join-agent-cluster`). In every other session, skip it.
+travel between windows (ADR [0073](../../../docs/adr/0073-claude-skills-operations.md), *Answers collected in another session*). This section applies to a worker
+whose launch line delegates to a lead (`/join-agent-cluster`), and to the lead that receives its handoff. Every other
+session skips it.
 
 It is a standing division of work, not a way around a refusal: when something is denied or blocked in either
 window, return it to the user instead of trying it in the other.
@@ -42,13 +43,15 @@ window, return it to the user instead of trying it in the other.
 #<番号>（worker<N>）: push 待ち head <SHA>
 worktree: <パス> / branch: <名前> / base: <名前> / PR: <番号 | 新規>
 commit: <SHA と件名の一覧。base の取り込みを含むなら、そう書く>
-title・body: <ファイルのパス。新規のときだけ>
+title・body: <ファイルの絶対パス。新規のときだけ>
+issue: <URL（この PR で完了。link する） | 無し>
 baseline-retake: <要る | 要らない>（理由）
 hook: <通す | --no-verify（/resolve-merge の取り込みだけの push）>
 ```
 
 **After sending it, the worker stops editing, committing and running tests** until the answer arrives: the
-pre-push hook runs in that worktree and would judge a half-made change.
+pre-push hook runs in that worktree and would judge a half-made change. When only the Development link is missing,
+send the same handoff with 「push 無し（link のみ）」 in its first line; the lead then skips steps 1 and 3.
 
 The lead then:
 
@@ -60,10 +63,12 @@ The lead then:
    git -C <worktree> fetch origin <branch> && git -C <worktree> merge-base --is-ancestor FETCH_HEAD <SHA>
    ```
 
-2. Asks Step 6's confirmation, one question per PR, showing the commits, and for a new PR the title and the body.
+2. Asks Step 6's confirmation, one question per PR, showing everything that step shows: the handoff supplies
+   the commits, the issue, and for a new PR the title and the body.
    Drop the option that opens it as ready: leaving draft is approved with the merge queue.
 3. Pushes exactly that commit, then creates the PR when it is new. Write the SHA out: in zsh, `$SHA:refs` loses its `:r` to a
-   variable modifier, and the push fails.
+   variable modifier, and the push fails. Add `--no-verify` only when the handoff's `hook` says so, and
+   `--label baseline-retake` only when the user approved it.
 
    ```sh
    git -C <worktree> push origin "<SHA>:refs/heads/<branch>"
@@ -71,11 +76,13 @@ The lead then:
    ```
 
 4. Carries on with Steps 8 to 10. Step 3 already settled the local reviews, so Step 10 offers only the rest.
+5. Answers the worker whatever happened: 「push 済 <SHA> / PR #<番号>」, or 「push せず」 with the reason, which is the user's answer
+   or the output of what failed. A worker that hears nothing stays stopped.
 
 **The answer covers that SHA, once.** After another commit, a failed push, or a compaction or restart of the lead's
 window, read the branch's head on `origin` first. If the SHA is not there, ask again.
 
-When the lead reports the result, the worker points the upstream at its own branch, since a branch cut from the
+On 「push せず」 the worker may edit again, and its next push is a new handoff. On 「push 済」 it points the upstream at its own branch, since a branch cut from the
 base still tracks the protected one, and stamps a new PR:
 
 ```sh

@@ -80,7 +80,7 @@ know that before agreeing.
 
 **The approval covers these PRs, their bases and heads, and these issues.** Ask again when a worker pushes any
 other change, when resolving a conflict changed the code, when a PR's base changes, or when a PR joins the
-queue.
+queue. It holds for the lead's window it was given in: a new lead asks again for what is left of the queue.
 
 ## 3. Execute
 
@@ -172,5 +172,5 @@ Once the user starts a release, merge nothing more into that line until they say
 approved queue. A change that lands after the notes are written ships unannounced.
 
 `make base-branch` then names the new line, while open PRs still target the old one. Which of them move is the
-user's decision. For each that does, changing the base with `gh pr edit <PR> --base <line>` is not enough: its
-worker makes that change, takes the new line in, CI runs again, and the report is sent again.
+user's decision. For each that does, changing the base with `gh pr edit <PR> --base <line>` is not enough: you
+make that change here, its worker takes the new line in, CI runs again, and the report is sent again.

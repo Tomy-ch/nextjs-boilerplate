@@ -250,7 +250,8 @@ approve, in its own name, the plans `impl-issue` allows; that is never recorded 
 
 It never covers what is marked never pre-answerable above, the operations of *User Confirmation Before
 Commercial Actions*, or posting review findings. For those the user answers in the session that performs the
-action, and in a cluster that is the lead. This is a fixed division of work: an action denied or blocked in one
+action. In a cluster that is the lead for a push, a pull request, a posting and a merge, and the worker for
+what it does itself, such as rewriting `mise.toml`. This is a fixed division of work: an action denied or blocked in one
 session is returned to the user, never handed to another. A worker that declines a report asks the user
 directly.
 

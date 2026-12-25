@@ -104,7 +104,7 @@ waiting will not remind you.
   for a skill. List the paths it may touch, ask the user about any outside `AGENTS.md`'s *AI Modification
   Scope*, and quote the answer in the brief.
 - **A new assignment is a new launch line and a new brief** in the `/start-agent-cluster` Step 3 form, because a
-  delegation ends with its assignment. In a window that stays open, the user types only what is inside the quotes.
+  delegation ends with its assignment. In a window that stays open, the user types only the launch line.
 - When a worker finds that the premise of an approved plan or decision is wrong, bring the fact and the
   revised options back to the user. Do not adjust the decision quietly.
 
@@ -121,8 +121,8 @@ to decide and record.
 | Kind | Examples | What you do with the answer |
 | --- | --- | --- |
 | A question a worker's launch line covers | A choice, a plan, a file outside the plan, which reviews to run | Return it to that worker |
-| An action that leaves the machine | A push, a new PR, posting review findings, leaving draft, the merge queue | Do it here, as approved |
-| What the user has to answer in the worker's window | A dependency, removing a visible element, a skill's own confirmation, a permission prompt | Show which windows are waiting, most blocking first |
+| An action that leaves the machine | A push, a new PR, a changed base, posting review findings, leaving draft, the merge queue | Do it here, as approved |
+| What the user has to answer in the worker's window | A dependency, removing a visible element, `mise.toml`, an agent's configuration, a skill that says the user confirms it there, a permission prompt | Show which windows are waiting, most blocking first |
 
 `/join-agent-cluster`, *Who answers what*, owns the full list. A window opened without a delegation answers everything
 itself.
@@ -159,7 +159,8 @@ Read the plan itself, not only the message. Go through `/impl-issue`'s 「所有
 - **It meets none**, and the worker's launch line delegates this: approve it under 統括の判断, naming the plan file. Never put
   this under 所有者の回答.
 - **It meets one, or you cannot tell**: ask the user, showing the path of the plan, the files outside `src/` and `public/`,
-  and the condition it meets.
+  the condition it meets, and the commits the worker intends with their files. An answer settles the grouping only when the
+  question showed it.
 
 ### Publish what the user approved
 
@@ -168,7 +169,8 @@ not travel. `/submit-pr`, *When another window publishes*, has the checks and th
 when the action is ready to run.
 
 For review findings the user wants on the PR, follow `/impl-review` Step 6 with the report the worker names, its confirmation
-included.
+included. That step reads the current branch, and this window is detached, so give it the PR by number, take the diff from
+`gh pr diff <PR>`, and anchor to the reviewed SHA after checking it against `gh pr view <PR> --json headRefOid`.
 
 **This is not a way around a refusal.** If a worker reports that something was denied or blocked in its window, do not do it
 here: tell the user. The same holds the other way round.
@@ -233,7 +235,7 @@ the assignments, the open waits, the approved but unmerged queue, and what is wi
 ## AI Modification Scope
 
 This skill writes its ledger under `tmp/`, and does to GitHub only what the user approved here: the pushes, the draft PRs with
-their label, the review comments, and what an approved queue names, which is taking those PRs out of draft, merging them, attaching the sync label and removing it again, closing those issues, and reopening one a keyword
+their label and Development link, a changed base, the review comments, and what an approved queue names, which is taking those PRs out of draft, merging them, attaching the sync label and removing it again, closing those issues, and reopening one a keyword
 closed too early. It edits no tracked file: changes to documents and skills are assigned to a worker.
 
 ## Checklist

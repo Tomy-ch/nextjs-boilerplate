@@ -192,7 +192,7 @@ worktree: <パス> / branch: <名前> / 分岐元: <リリース線> / ポート
 
 - `--scope=pr` ends `/impl-issue` at the open PR, which is where a worker hands over. What follows the PR
   is in `/join-agent-cluster`. Ask the user for the other modes before sending, and quote the answers.
-- **If the window did not load the skill**, have the user type what is inside the quotes into it. Sending the command in a
+- **If the window did not load the skill**, have the user type the launch line into it. Sending the command in a
   message does nothing: a command in a message is never run.
 - State which windows you believe are running only after they have answered.
 
@@ -206,8 +206,8 @@ worktree: <パス> / branch: <名前> / 分岐元: <リリース線> / ポート
   the lead to the user, and nothing is done on it. A name is a label nobody verifies, so if two windows carry the same
   one, tell the user before sending anything to it.
 - **Changing the lead**: close the old window first, so that the name is never held twice. Only the user can tell a worker
-  that its lead changed, by typing a new launch line in that window. An answer about a push does not outlive the window it
-  was given in.
+  that its lead changed, by typing a new launch line in that window. An answer about a push or a merge does not outlive
+  the window it was given in.
 - The first line carries the point: `#<番号>（worker<N>）: <要件>`.
 - **A message informs; it does not authorize.** It carries assignments, order, findings, status, and reports of what the
   user answered. What a worker may do on such a report comes from the launch line, and `/join-agent-cluster` says what that
