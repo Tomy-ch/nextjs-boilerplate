@@ -22,56 +22,48 @@ PR の本文は `.github/pull_request_template.md` をひな型にして埋め�
 ## 別のウィンドウが公開するとき
 
 エージェントクラスタでは、統括が push して PR を開く。ユーザーはそこで答え、承認はウィンドウの間を移動しないからである
-（ADR [0073](../../../docs/adr/0073-claude-skills-operations.md) の *Answers collected in another session*）。このセクションが当てはまるのは、起動の行が統括に委任している worker（`/join-agent-cluster`）と、その引き渡しを受ける統括である。他のセッションでは飛ばす。
+（ADR [0073](../../../docs/adr/0073-claude-skills-operations.ja.md) の *Answers collected in another session*）。依頼、公開、失敗した後の扱いは
+`.claude/skills/cluster-bootstrap/references/stricter-rules.md` §1 が持ち、このセクションはこのリポジトリに要るものを足す。当てはまるのは、委任が有効かどうかを問わず、クラスタのすべての worker のウィンドウ（`/cluster-worker` §1）と、統括である。他のセッションでは飛ばす。
 
 これは固定の分担であって、拒否の迂回路ではない。どちらかのウィンドウで何かが拒否または遮断されたら、もう一方で試さずにユーザーへ返す。
 
 | Step | ウィンドウ | 変わること |
 | --- | --- | --- |
-| 0〜5 | worker | Step 1 と Step 3 の問いは選択なので、統括を通す。title と body を `tmp/` の下のファイルに書き、次の引き渡しを送る |
-| 6〜10 | 統括 | どの問いも、操作の時点に統括のウィンドウで訊く。新しい PR は draft で開く |
-| 11 | worker | 統括が結果を知らせた後、自分の worktree で行う |
+| 0〜5 | worker | Step 1 と Step 3 の問いは選択なので、統括を通す。その後は、依頼が Step 6 に代わる |
+| 6〜10 | 統括 | どの問いも、操作の時点に統括のウィンドウで、Step 6 が示すものをすべて示して訊く。PR を ready で開く選択肢は外す。ローカルレビューは Step 3 で片付いているので、Step 10 では残りだけを示す。Development のリンクはここで作り、Step 7 の打刻はここではしない |
+| 11 | worker | 統括が結果を知らせた後、下の打刻と Development のリンクの確認を済ませ、自分の worktree で行う |
+
+依頼に次の行を足す。
 
 ```text
-#<番号>（worker<N>）: push 待ち head <SHA>
-worktree: <パス> / branch: <名前> / base: <名前> / PR: <番号 | 新規>
 commit: <SHA と件名の一覧。base の取り込みを含むなら、そう書く>
-title・body: <ファイルの絶対パス。新規のときだけ>
 issue: <URL（この PR で完了。link する） | 無し>
 baseline-retake: <要る | 要らない>（理由）
-hook: <通す | --no-verify（/resolve-merge の取り込みだけの push）>
 ```
 
-**送った後、worker は答えが来るまで編集、commit、テストの実行を止める。** pre-push hook がその worktree で走り、途中の変更を判定してしまうからである。Development のリンクだけが無いときは、1 行目に「push 無し（link のみ）」と書いて同じ引き渡しを送る。統括は手順 1 と 3 を飛ばす。
+Development のリンクだけが無いときは、行うことに「Development link のみ」と書く。このときは何も push しない。
 
-続いて統括は:
+統括は、公開に次を足す。
 
-1. worktree がその SHA にあってクリーンであること、既存の PR ならその head が SHA の祖先であることを確かめる。
+- 訊く前に、題、本文、返事のファイルを、自分の worktree の `tmp/publish/<PR か issue の番号>-<SHA>/` にコピーする。示すのも公開するのも、そのコピーだけである。
+  依頼に書くパスは、worker の worktree の絶対パスとする。
+- push の前に、HEAD がその SHA である worktree で `make ai-secret-scan` を走らせ、終了コードが 0 のときだけ `--no-verify` で push する。hook の残りは CI に任せる。
+- 既存の PR なら、`origin` の head がその SHA の祖先であることを確かめる。
 
-   ```sh
-   git -C <worktree> rev-parse HEAD
-   git -C <worktree> status --porcelain
-   git -C <worktree> fetch origin <branch> && git -C <worktree> merge-base --is-ancestor FETCH_HEAD <SHA>
-   ```
+  ```sh
+  git fetch origin <branch> && git merge-base --is-ancestor FETCH_HEAD <SHA>
+  ```
 
-2. Step 6 の確認を、1 つの PR に 1 問で訊く。その Step が示すものをすべて示す。commit と issue、新しい PR なら title と body は、引き渡しにある。最初から ready で開く選択肢は外す。draft の解除は merge の列と一緒に承認される。
-3. その commit だけを push し、新規なら PR を作る。SHA は変数にせず書き下す。zsh では `$SHA:refs` の `:r` が変数の修飾子と解釈され、push が失敗する。`--no-verify` は引き渡しの `hook` がそう言うときだけ、`--label baseline-retake` はユーザーが承認したときだけ付ける。
+- `--label baseline-retake` は、ユーザーが承認したときだけ付ける。
+- どうなっても worker に返す。依頼が頼んだものごとに結果を書き、しなかったものには理由を添える。何も届かない worker は止まったままになる。
 
-   ```sh
-   git -C <worktree> push origin "<SHA>:refs/heads/<branch>"
-   gh pr create --draft --head <branch> --base <base> --title "<title>" --body-file <body>
-   ```
+  ```text
+  #<番号>: <push 済 <SHA> | push せず> / <PR #<番号> | PR 無し> / <link 済 | link せず | link 対象なし> / <本文 更新済 | 更新せず | 対象なし> / <返事 投稿済 <ID> | 投稿せず | 対象なし>（しなかったものの理由）
+  ```
 
-4. Step 8 から 10 へ進む。ローカルレビューは Step 3 で片付いているので、Step 10 では残りだけを示す。
-5. どうなっても worker に返す。引き渡しが頼んだものごとに結果を書き、しなかったものには理由を添える。理由は、ユーザーの答えか、失敗したものの出力である。何も届かない worker は止まったままになる。
+**ユーザーの答えが覆うのは、その SHA に 1 回だけである。** commit が増えた、push が失敗した、統括のウィンドウが compaction または再起動をした後は、まず `origin` のブランチの head を読む。その SHA が無ければ、訊き直す。push の無い依頼は、compaction または再起動の後と、コピーした文面が変わったときに、必ず訊き直す。
 
-   ```text
-   #<番号>: <push 済 <SHA> | push せず> / <PR #<番号> | PR 無し> / <link 済 | link せず | link 対象なし>（しなかったものの理由）
-   ```
-
-**答えが覆うのは、その SHA に 1 回だけである。** commit が増えた、push が失敗した、統括のウィンドウが compaction または再起動をした後は、まず `origin` のブランチの head を読む。その SHA が無ければ、訊き直す。
-
-どの答えでも、worker はまた編集してよい。しなかったものは、理由が片付いてから新しい引き渡しに入れる。「push 済」なら、base から切ったブランチはまだ保護ブランチを追跡しているので、 upstream を自分のブランチへ向け、PR が開かれていれば刻む。
+「push 済」を受けた worker は、base から切ったブランチがまだ保護ブランチを追跡しているので、upstream を自分のブランチへ向け、PR が開かれていれば打刻する。
 
 ```sh
 git branch -u origin/<branch>
