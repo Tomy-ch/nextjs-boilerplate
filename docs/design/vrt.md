@@ -95,8 +95,8 @@ sequenceDiagram
 
     rev->>store: Open before/after images and inspect the pixels
     rev->>main: Add the baseline-approve label
-    main->>gha: baseline-approval checks the approval time
-    Note over main,gha: Pass only a label added after the retake
+    main->>gha: baseline-approval checks which images the approval was for
+    Note over main,gha: Pass only a label added to the current images
 ```
 
 ## Invariants the Whole Rests On
@@ -146,9 +146,10 @@ expressed by `baseline-approve`. On PRs where baseline images move, `baseline-ap
 as a label rather than a PR review because the subject of the judgment is the baseline images, not the whole PR; the property that **it works even in a single-person
 repository** is merely a consequence of that.
 
-**Approval applies only to the current set.** Besides whether the label is present, `baseline-approval` checks that the time it was attached is after the last commit that
-moved the pointer. The guarantee rests on a time comparison so that stale approvals do not pass even where removing a label does not work
-(on fork PRs the token is read-only).
+**Approval applies only to the current set.** Besides whether the label is present, `baseline-approval` checks that the pointer at the head of the PR when the label was
+attached is the pointer at the head now. The head at that moment is read from the push history GitHub records, never from commit dates, which whoever
+creates the commit can set. The guarantee rests on this comparison so that stale approvals do not pass even where removing a label does not work
+(on fork PRs the token is read-only). When the history cannot tell which images a label was for, the label does not count.
 
 **One approval per set of pixels is enough.** The label is searched for not only on the current PR but also on **the PR that brought in
 that pointer commit**. For a pointer that came in through a PR, the surface where a person views and accepts the pixels is on that PR's side,
@@ -156,10 +157,13 @@ and making someone approve the same set again wherever it is carried afterwards 
 "whether a person saw these pixels", not which PR they saw them on. The PR that brought it in is looked up from the pointer commit,
 so it does not depend on how the retake names its branch.
 
-**A retake does not remove `baseline-approve`.** Removing it would not change the verdict — the time comparison rejects stale approvals.
+**Removing the label withdraws the approval of the images it was removed from.** A removal on either of the two PRs counts, and approving those images again
+takes attaching the label again. A removal on the PR that brought the pointer in does not start the check on the PR that inherited it, so rerun it there.
+
+**A retake does not remove `baseline-approve`.** Removing it would not let anything more or less through — a label attached to the previous images is already rejected.
 What changes is the noise: `baseline-approval` also runs on `unlabeled`, so removal triggers one "run that merely reports early the state the next run will
 report", and to the person who attached it, it looks as if **someone revoked their approval**.
-A stale approval is renewed by reattaching it (the `labeled` time becomes newer).
+A stale approval is renewed by reattaching it (the label is then attached to the current images).
 
 **Running on `unlabeled` itself is kept.** When a person revokes an approval, it prevents the last green from simply remaining.
 Since the retake no longer removes the label, only a person pulls this trigger.

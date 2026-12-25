@@ -145,10 +145,10 @@ approves the PR as a whole, not the baseline images — approval resets on unrel
 "someone looked at the pixels" is recorded nowhere. **It works even in a one-person repository** (a PR's author cannot
 review-approve their own PR).
 
-**A stale approval does not pass.** The check looks not only at whether the label is present but at **whether the label was applied after the last commit that
-moved the baseline images**. After a retake runs, `baseline-approve` stays attached, so for the new set
-**re-apply it** (remove it once and add it again). Left in place, its time stays old, and the check
-prints 「承認 ⟨時刻⟩ / 撮影 ⟨時刻⟩」 and stays red.
+**A stale approval does not pass.** The check looks not only at whether the label is present but at **whether the label was applied to the images the PR
+points at now**. After a retake runs, `baseline-approve` stays attached, so for the new set
+**re-apply it** (remove it once and add it again). Left in place, it still belongs to the previous images, and the check
+says so and stays red. **To take an approval back, remove the label**; the check turns red until it is attached again.
 
 **What is listed are links, not the images themselves.** Embedding them would be too long to read, and if the store is private,
 **GitHub's image proxy accesses it anonymously and gets a 404** (the viewer's permissions are irrelevant). A link stays
