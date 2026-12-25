@@ -19,6 +19,59 @@ PR の本文は `.github/pull_request_template.md` をひな型にして埋め�
 - 現在のブランチが保護ブランチ（`production` / `develop` / `staging` / `release/*` / `hotfix/*`）ではないこと。
 - working tree がクリーンであること。未コミット変更がある場合はスキルを中断し、先に `/commit` を実行するよう促す。
 
+## 別のウィンドウが公開するとき
+
+エージェントクラスタでは、統括が push して PR を開く。ユーザーはそこで答え、承認はウィンドウの間を移動しないからである
+（ADR [0073](../../../docs/adr/0073-claude-skills-operations.md) の *Answers collected in another session*）。このセクションが当てはまるのは、このウィンドウを開くためにユーザーが打った行が統括に委任しているときだけである（`/join-agent-cluster`）。他のセッションでは飛ばす。
+
+これは固定の分担であって、拒否の迂回路ではない。どちらかのウィンドウで何かが拒否または遮断されたら、もう一方で試さずにユーザーへ返す。
+
+| Step | ウィンドウ | 変わること |
+| --- | --- | --- |
+| 0〜5 | worker | Step 1 と Step 3 の問いは選択なので、統括を通す。title と body を `tmp/` の下のファイルに書き、次の引き渡しを送る |
+| 6〜10 | 統括 | どの問いも、操作の時点に統括のウィンドウで訊く。新しい PR は draft で開く |
+| 11 | worker | 統括が結果を知らせた後、自分の worktree で行う |
+
+```text
+#<番号>（worker<N>）: push 待ち head <SHA>
+worktree: <パス> / branch: <名前> / base: <名前> / PR: <番号 | 新規>
+commit: <SHA と件名の一覧。base の取り込みを含むなら、そう書く>
+title・body: <ファイルのパス。新規のときだけ>
+baseline-retake: <要る | 要らない>（理由）
+hook: <通す | --no-verify（/resolve-merge の取り込みだけの push）>
+```
+
+**送った後、worker は答えが来るまで編集、commit、テストの実行を止める。** pre-push hook がその worktree で走り、途中の変更を判定してしまうからである。
+
+続いて統括は:
+
+1. worktree がその SHA にあってクリーンであること、既存の PR ならその head が SHA の祖先であることを確かめる。
+
+   ```sh
+   git -C <worktree> rev-parse HEAD
+   git -C <worktree> status --porcelain
+   git -C <worktree> fetch origin <branch> && git -C <worktree> merge-base --is-ancestor FETCH_HEAD <SHA>
+   ```
+
+2. Step 6 の確認を、1 つの PR に 1 問で訊く。commit を示し、新しい PR なら title と body も示す。最初から ready で開く選択肢は外す。draft の解除は merge の列と一緒に承認される。
+3. その commit だけを push し、新規なら PR を作る。SHA は変数にせず書き下す。zsh では `$SHA:refs` の `:r` が変数の修飾子と解釈され、push が失敗する。
+
+   ```sh
+   git -C <worktree> push origin "<SHA>:refs/heads/<branch>"
+   gh pr create --draft --head <branch> --base <base> --title "<title>" --body-file <body>
+   ```
+
+4. Step 8 から 10 へ進む。ローカルレビューは Step 3 で片付いているので、Step 10 では残りだけを示す。
+
+**答えが覆うのは、その SHA に 1 回だけである。** commit が増えた、push が失敗した、統括のウィンドウが compaction または再起動をした後は、まず `origin` のブランチの head を読む。その SHA が無ければ、訊き直す。
+
+base から切ったブランチはまだ保護ブランチを追跡しているので、統括が結果を知らせたら、worker は upstream を自分のブランチへ向け、新しい PR なら刻む。
+
+```sh
+git branch -u origin/<branch>
+.agents/closed-loop/marks.sh prOpenedAt
+```
+
 ## Step 0. 事前チェック
 
 並列で実行:
