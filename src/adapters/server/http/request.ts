@@ -295,6 +295,20 @@ async function readBody(response: Response): Promise<unknown> {
 const UNPROCESSABLE_ENTITY_STATUS = 422;
 
 /**
+ * 応答の status が、接続先の劣化を表す失敗か。
+ *
+ * @remarks
+ * 再試行の条件（{@link isRetryableOutcome}）と同じ `429` と `5xx` だけを数えます。その他の 4xx は、
+ * 接続先が正常に応答して要求を拒んだ結果であり、遮断器と再試行予算のどちらも進めません。
+ *
+ * @param status - 失敗応答の HTTP status
+ * @returns 劣化を表す失敗として数えるか
+ */
+function isDownstreamFailureStatus(status: number): boolean {
+  return status === 429 || status >= 500;
+}
+
+/**
  * 失敗した応答のうち、詳細識別子だけを読む形。
  *
  * @remarks
@@ -576,8 +590,10 @@ export function createHttpClient({
       budget.record(true);
       throw rejection;
     }
-    breaker.record(false);
-    budget.record(false);
+    if (isDownstreamFailureStatus(response.status)) {
+      breaker.record(false);
+      budget.record(false);
+    }
     return {
       status: "failed" as const,
       response,

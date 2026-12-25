@@ -621,6 +621,41 @@ describe("createHttpClient", () => {
     await expect(client.request({ path: "/v1/items", schema })).resolves.toEqual({ ok: true });
   });
 
+  it("拒否応答 (4xx、429 を除く) は遮断器と再試行予算を進めない", async () => {
+    const breakerFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse(404, {}))
+      .mockResolvedValueOnce(jsonResponse(404, {}))
+      .mockResolvedValueOnce(jsonResponse(404, {}))
+      .mockResolvedValue(jsonResponse(200, { ok: true }));
+    const breakerClient = createClient(breakerFetch);
+
+    for (let count = 0; count < 3; count += 1) {
+      await kindOf(() => breakerClient.request({ path: "/v1/items/missing", schema }));
+    }
+
+    await expect(breakerClient.request({ path: "/v1/items", schema })).resolves.toEqual({
+      ok: true,
+    });
+    expect(breakerFetch).toHaveBeenCalledTimes(4);
+
+    const budgetFetch = vi.fn<typeof fetch>(async (input) =>
+      String(input).endsWith("/missing") ? jsonResponse(404, {}) : jsonResponse(503, {}),
+    );
+    const budgetClient = createClient(budgetFetch, {
+      profile: { ...profile, breaker: { ...profile.breaker, sampleSize: 1_000 } },
+    });
+
+    for (let count = 0; count < 6; count += 1) {
+      await kindOf(() => budgetClient.request({ path: "/v1/items/missing", schema }));
+    }
+
+    const before = budgetFetch.mock.calls.length;
+    await kindOf(() => budgetClient.request({ path: "/v1/ping", schema }));
+
+    expect(budgetFetch.mock.calls.length - before).toBe(profile.maxAttempts);
+  });
+
   it("認証を任意にしていない要求で Bearer を解決できないとき、送らずに未認証で落とす", async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse(200, { ok: true }));
     const client = createClient(fetchImpl, { getBearerToken: async () => null });
