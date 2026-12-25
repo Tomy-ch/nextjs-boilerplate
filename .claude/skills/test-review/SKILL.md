@@ -89,8 +89,9 @@ without `.test`. Required by Lenses 4 and 5.
 
 **When an invoking skill passes the answer** ([0073](../../../docs/adr/0073-claude-skills-operations.md)):
 this scope question is pre-answered by the user's own scope answer earlier in the same run, passed
-verbatim; a scope the invoking skill chose is offered as the recommended option instead. Step 5
-declares its own clause.
+verbatim; a scope the invoking skill chose is offered as the recommended option instead. In an
+agent cluster, the user's standing answer on the scope, quoted verbatim in the lead's first brief, also
+pre-answers it; report the scope you used. Step 5 declares its own clause.
 
 ## Step 1. Read Layer Context
 

@@ -129,6 +129,7 @@ audits the change and nothing else").
 **When an invoking skill passes the answer** ([0073](../../../docs/adr/0073-claude-skills-operations.md)):
 
 - **Pre-answered**: both Step 0 questions — scope and reviewer model — by the user's own answer earlier in the same run, passed verbatim. A scope or model the invoking skill chose is offered as the recommended option instead. A passed model that is the implementer's own still gets the warn-and-confirm above.
+- **Pre-answered in an agent cluster**: the same two questions, by the user's standing answer on scope and model, quoted verbatim in the lead's first brief. Report the scope and the model you used. Without that quote, ask.
 - **Never pre-answered**: the Step 6 confirmation before posting to the PR — it is an outward action, confirmed at the moment of posting.
 
 ### Flags

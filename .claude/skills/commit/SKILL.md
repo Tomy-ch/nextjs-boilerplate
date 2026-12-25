@@ -193,6 +193,7 @@ Confirm the proposal via `AskUserQuestion`:
 **When an invoking skill passes the answer** ([0073](../../../docs/adr/0073-claude-skills-operations.md)):
 
 - **Pre-answered**: this grouping confirmation, by a grouping the user approved verbatim earlier in the same run — only when it names exactly the files Step 2 found. A file it misses, or one no longer changed, means the approval was of another diff: ask.
+- **Pre-answered in an agent cluster**: the same confirmation, by the user's standing answer that a worker commits on its own proposal, quoted verbatim in the lead's first brief. Report the grouping you used. Without that quote, ask.
 - **Always asked**: the merged-PR check (Step 1) and the error-recovery question (Step 5) — both read runtime state that did not exist when the user answered.
 
 When `--dry-run` is set, print the proposal and stop. Do not stage or commit.
@@ -300,7 +301,7 @@ the user decides whether to stack a fix-up commit.
   ```txt
   N 件のコミットを作成しました。
   検証は CI が持ちます（手元では回していません）。
-  プッシュは手動で実行してください: `git push --no-verify`
+  プッシュは手動で実行してください: `git push`
   ```
 
   When Step 6's formatting changed a tracked file, say so and name the files — the committed state
