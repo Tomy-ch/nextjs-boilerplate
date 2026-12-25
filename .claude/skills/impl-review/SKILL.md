@@ -290,7 +290,7 @@ Confirm the review before posting. Show the count and the target PR (`AskUserQue
 
 **Redact before posting.** A `security` finding quotes the very thing it flags — a leaked token, a hardcoded credential, a PII sample. Posting that verbatim republishes the secret to everyone who can read the PR, in a place that cannot be retracted. Before building the payload, rewrite every finding body so the evidence is described, not reproduced: replace concrete secret-shaped values with `***REDACTED***` and cite `path:line` instead. A finding whose point cannot survive redaction (the value *is* the finding) stays in the local report only — say so in the summary rather than posting it.
 
-**`gh api` requires per-call approval.** Identify the target PR and show the review POST operation in the approval request. Claude Code prompts for the call under `permissions.ask`. If a call is denied, report the denial and retain the local report.
+**Nothing prompts for the `gh api` call itself.** `permissions.allow` covers it, so the confirmation above is the only stop: identify the target PR and the review POST operation there. If the call is denied, report the denial and retain the local report.
 
 The confirmation above covers the target, count, and content of the review. Keep it even when the CLI can run the command.
 

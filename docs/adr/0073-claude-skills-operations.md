@@ -190,7 +190,7 @@ Confirmation uses `AskUserQuestion` or the confirmation message defined in AGENT
 
 In addition, patterns are prefix-match globs, and the same HTTP call can be sent from `python3` or `pnpm exec tsx`. Blocking a specific command while allowing a general-purpose interpreter prevents only the straightforward path and does not hold up as governance.
 
-For GitHub, `permissions.deny` retains the `git/refs` rule because a forced ref update is an API-side force push prohibited by [0069](0069-git-workflow.md). `permissions.ask` covers direct `gh api` calls, GitHub deletion commands, repository archiving, and workflow disabling. The approval request states the target and impact, including the REST method or GraphQL operation for API calls and whether a deleted resource can be restored.
+For GitHub, `permissions.deny` retains the `git/refs` rule because a forced ref update is an API-side force push prohibited by [0069](0069-git-workflow.md). `permissions.allow` covers direct `gh api` calls, so an API write runs without a tool prompt and the skill's own confirmation is what stops it. `permissions.ask` covers `gh api` deletion calls, GitHub deletion commands, repository archiving, and workflow disabling. The approval request states the target and impact, including the REST method or GraphQL operation for API calls and whether a deleted resource can be restored.
 
 As a consequence, **a skill must not skip confirmation on the grounds that "the command is allowed"**. Being allowed means only "the machine does not stop it"; what stops it is human judgment.
 

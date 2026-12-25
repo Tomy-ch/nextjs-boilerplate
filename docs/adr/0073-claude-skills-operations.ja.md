@@ -194,7 +194,7 @@ Accepted
 
 加えてパターンは前方一致のグロブであり、同じ HTTP 呼び出しは `python3` や `pnpm exec tsx` からも送れる。汎用インタプリターを許可したまま特定コマンドを塞いでも、防げるのは素直な経路だけで、統制としては成立しない。
 
-GitHub では、ref の強制更新が [0069](0069-git-workflow.ja.md) で禁止する API 経由の force push にあたるため、`git/refs` のルールを `permissions.deny` に置く。`permissions.ask` の対象は直接の `gh api`、GitHub 上の削除コマンド、リポジトリのアーカイブ、ワークフローの無効化とする。承認を求める際は対象と影響を示す。API 呼び出しでは REST メソッドまたは GraphQL の操作を示し、削除の場合は復元の可否も説明する。
+GitHub では、ref の強制更新が [0069](0069-git-workflow.ja.md) で禁止する API 経由の force push にあたるため、`git/refs` のルールを `permissions.deny` に置く。直接の `gh api` は `permissions.allow` に置く。API 経由の書き込みはツール側の確認なしに実行されるので、止めるのはスキル自身の確認である。`permissions.ask` の対象は `gh api` による削除、GitHub 上の削除コマンド、リポジトリのアーカイブ、ワークフローの無効化とする。承認を求める際は対象と影響を示す。API 呼び出しでは REST メソッドまたは GraphQL の操作を示し、削除の場合は復元の可否も説明する。
 
 この帰結として、**スキルは「コマンドが許可されているから」を理由に確認を省いてはならない**。許可は「機械が止めない」ことしか意味せず、止めるのは人間の判断である。
 
