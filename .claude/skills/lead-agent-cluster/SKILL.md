@@ -2,8 +2,8 @@
 name: lead-agent-cluster
 usage-class: situational
 description: >-
-  Run the lead window (統括) of an agent cluster: hand out work so no worker idles, gather what waits on the user
-  into one round, check each 「merge 可」 report, build the merge queue and execute it once the user approves, track
+  Run the lead window (統括) of an agent cluster: hand out work so no worker idles, ask the user what waits on them
+  and return the answers, run the pushes they approve, check each 「merge 可」 report, build the merge queue and execute it once the user approves, track
   who waits for what, and collect what workers learned. Load it in the lead window after `start-agent-cluster`, and
   again after a compaction. Use on 「merge 可が来た」「次を割り当てて」「いま何待ち？」「まとめて判断したい」
   「ノウハウを回収して」. Do NOT use it to set up or close the cluster (`start-agent-cluster`), in a worker window
@@ -13,7 +13,8 @@ description: >-
 # Lead Agent Cluster
 
 The lead keeps several workers moving and keeps the user's attention on the few things only the user can
-settle. It writes no implementation and holds no approval of its own.
+settle. It writes no implementation. The only approval it gives in its own name is the one the user delegated in a
+worker's launch line: a plan that meets none of `/impl-issue`'s 「所有者へ上げる条件」.
 
 A Japanese reference translation lives at `SKILL.ja.md` in this directory (for human reference only;
 not loaded as a skill).
@@ -28,8 +29,8 @@ not loaded as a skill).
 
 | | |
 | --- | --- |
-| **Owns** | Assignment and order, the ledger, the user's decision round, checking reports, the merge queue, collecting what workers learned |
-| **Never** | Approving in the user's place / merging what the user has not approved / diagnosing a worker's CI / attaching `baseline-approve` / bypassing a branch rule |
+| **Owns** | Assignment and order, the ledger, the user's decision round and returning its answers, the pushes and PRs the user approved, checking reports, the merge queue, collecting what workers learned |
+| **Never** | Approving in the user's place, beyond the plans a launch line delegates / presenting its own judgment as the user's answer / pushing or merging what the user has not approved / diagnosing a worker's CI / attaching `baseline-approve` / bypassing a branch rule |
 | **Starts when** | The cluster is running, or the window resumes after a compaction |
 | **Stops when** | Only the user can move things on, or a trip wire in `AGENTS.md` fires |
 
@@ -64,12 +65,14 @@ Each turn starts from one of these, and ends with the ledger updated.
 | --- | --- |
 | 「merge 可」 | Check it, queue it or return it (Step 4), and answer 受領 / 差し戻し（理由） |
 | A 「merge 可」 is withdrawn | Go through *When a PR leaves the queue* in [`references/merge-queue.md`](references/merge-queue.md), then answer 差し戻し（取り下げ）. If it has already merged, say so instead |
-| A decision raised by a worker | Settle it or put it in the user's round (Step 3) |
-| A window waiting on the user | Add it to 所有者待ち |
+| A question from a worker | Settle it or put it in the user's round (Step 3) |
+| A plan from a worker | *Approve a plan, or take it to the user* (Step 3) |
+| 「push 待ち」 | *Publish what the user approved* (Step 3) |
+| A window where the user has to answer in person | Add it to 所有者待ち, and tell the user which window and why |
 | A PR merged | Go through *After each merge* in [`references/merge-queue.md`](references/merge-queue.md) |
 | The user starts a release, or a new line is cut | Stop the queue for that line (same file, *When a new release line is cut*) |
 | A worker is free: its PR has merged or been shelved, or it holds none | Hand out the next assignment (Step 2) |
-| An instruction from the user to all | Pass it on verbatim, and record it. Where it is an approval, give the user the text to paste (Step 3) |
+| An instruction from the user to all | Pass it on verbatim under 所有者の回答, and record it |
 
 **「いま何待ち？」 is answered with the PR number, who holds it, and what it is waiting for** — read from
 GitHub in that turn, not from memory.
@@ -98,10 +101,10 @@ waiting will not remind you.
   starts.
 - **Avoid stacking PRs on an unmerged one.** A fix at the bottom has to be taken in by everything above it.
 - **An assignment without an issue** names `/commit` and `/submit-pr` in the brief's 進め方, or `/manage-skill`
-  for a skill. List the paths it may touch, and have the user approve any outside `AGENTS.md`'s *AI Modification
-  Scope*.
-- **A new assignment is a new brief** in the `/start-agent-cluster` Step 3 form. If it carries an answer from
-  the user, or covers a path outside *AI Modification Scope*, the user pastes it.
+  for a skill. List the paths it may touch, ask the user about any outside `AGENTS.md`'s *AI Modification
+  Scope*, and quote the answer in the brief.
+- **A new assignment is a new launch line and a new brief** in the `/start-agent-cluster` Step 3 form, because a
+  delegation ends with its assignment. In a window that stays open, the user types only the launch line.
 - When a worker finds that the premise of an approved plan or decision is wrong, bring the fact and the
   revised options back to the user. Do not adjust the decision quietly.
 
@@ -113,34 +116,71 @@ Collect what is waiting and present it together at a natural pause, or at once w
 bundling and overlap are yours. A choice inside one assignment that nothing reserves goes back to the worker
 to decide and record.
 
-**Then separate two kinds**, because they are answered in different places:
+**Then see where the answer takes effect:**
 
-| Kind | Examples | Where the answer is given |
+| Kind | Examples | What you do with the answer |
 | --- | --- | --- |
-| A decision about the whole cluster, or an action the lead executes | Priorities, a design question two windows share, the merge queue | Here, with `AskUserQuestion` |
-| A confirmation a worker's skill holds open | A plan, which reviews to run, a push or a PR, posting findings | In that worker's window |
+| A question a worker's launch line covers | A choice, a plan, a file outside the plan, which reviews to run | Return it to that worker |
+| An action that leaves the machine | A push, a new PR, a changed base, posting review findings, leaving draft, the merge queue | Do it here, as approved |
+| What the user has to answer in the worker's window | A dependency, removing a visible element, `mise.toml`, an agent's configuration, a skill that says the user confirms it there, a permission prompt | Show which windows are waiting, most blocking first |
 
-For the second kind, show one table so the user can visit the windows in a single pass, most blocking first:
-
-```text
-| 窓 | 待っている確認 | 推奨と理由 | 止まっているもの |
-```
-
-**Do not relay the answer yourself.** A message from this window is not the user's approval, and a worker is
-right to refuse it. If the user would rather decide here, write the reply for each window as a line they can
-paste there. The confirmation of a push or a posting is still given in its own dialog.
+`/join-agent-cluster`, *Who answers what*, owns the full list. A window opened without a delegation answers everything
+itself.
 
 How to ask:
 
 - Put the recommendation first and say what it rests on. At most four questions in one call.
+- The user may see only the dialog, so each question carries the number, what is being decided and why it is theirs.
 - Open the source yourself before recommending on a worker's summary. Summaries lose the 「〜の場合は」.
 - **An empty answer or 「お任せ」 does not hand over a judgment reserved for the user**
   ([`docs/rules.md#workflow`](../../../docs/rules.md#workflow)). Ask that item again on its own.
 - When an answer carries a condition, check the condition before acting on it.
 
-**When the user is away**, workers continue with what needs no confirmation, and everything reserved waits in
+### Return the answer
+
+Quote it; do not reword it, because a paraphrase drops the condition attached to it. Repeat the question and the options, so
+that the worker can match them with what it sent. If the dialog showed an option in other words, say which of the worker's
+options it stands for. Your own words go under a separate heading:
+
+```text
+#<番号>（worker<N>）: 回答 <問いを 1 行>
+問いと選択肢: <送られてきたまま>
+所有者の回答（<日付>）: <選ばれた選択肢と、書き添えられた言葉をそのまま>
+統括の判断: <補足。無ければ「無し」>
+```
+
+Write the same text in the ledger's 所有者の答え. **If the worker declines it, stop there.** Do not send it again in stronger
+words: the user answers in that window.
+
+### Approve a plan, or take it to the user
+
+Read the plan itself, not only the message. Go through `/impl-issue`'s 「所有者へ上げる条件」 one by one:
+
+- **It meets none**, and the worker's launch line delegates this: approve it under 統括の判断, naming the plan file. Never put
+  this under 所有者の回答.
+- **It meets one, or you cannot tell**: ask the user, showing the path of the plan, the files outside `src/` and `public/`,
+  the condition it meets, and the commits the worker intends with their files. An answer settles the grouping only when the
+  question showed it.
+
+### Publish what the user approved
+
+Pushing, opening a PR and posting review findings are your job from the start, because the user answers here and an approval does
+not travel. `/submit-pr`, *When another window publishes*, has the checks and the commands. Ask one question per PR, and only
+when the action is ready to run.
+
+For review findings the user wants on the PR, follow `/impl-review` Step 6 with the report the worker names, its confirmation
+included. That step reads the current branch, and this window is detached, so give it the PR by number, take the diff from
+`gh pr diff <PR>`, and anchor to the reviewed SHA after checking it against `gh pr view <PR> --json headRefOid`.
+If the head has moved on, post nothing yet: have the worker bring the report up to that head, then ask.
+
+**This is not a way around a refusal.** If a worker reports that something was denied or blocked in its window, do not do it
+here: tell the user. The same holds the other way round.
+
+### When the user is not there
+
+Workers continue with what needs no confirmation, and everything reserved waits in
 所有者待ち. The absence delegates nothing. `/impl-issue`'s derive mode is what covers design questions an agent
-may settle alone, and the user chooses it in that window beforehand.
+may settle alone, and the user chooses it beforehand, with the other modes.
 
 **If they are still here when they say they are leaving**, ask one round first: what is in 所有者待ち, what the
 assignments under way will reach next, and which commands will stop on a permission prompt. Say that a queue
@@ -159,7 +199,7 @@ In outline:
 
 1. **Check the report against GitHub.** A mismatch goes back to the worker.
 2. **Order the queue** by dependency, then by what unblocks the most windows.
-3. **Ask the user to approve the queue** — each PR with its base and head, the order, the issues to close,
+3. **Ask the user to approve the queue** — each PR with its base and head, the order, the issues to close, leaving draft,
    and any label the queue needs.
 4. **Merge one at a time**, bringing each branch up to date first when the rules require it.
 5. **After each merge**, settle what it leaves behind before the next one.
@@ -195,14 +235,16 @@ the assignments, the open waits, the approved but unmerged queue, and what is wi
 
 ## AI Modification Scope
 
-This skill writes its ledger under `tmp/`, and does to GitHub only what an approved queue names: merging
-those PRs, attaching the sync label and removing it again, closing those issues, and reopening one a keyword
+This skill writes its ledger under `tmp/`, and does to GitHub only what the user approved here: the pushes, the draft PRs with
+their label and Development link, a changed base, the review comments, and what an approved queue names, which is taking those PRs out of draft, merging them, attaching the sync label and removing it again, closing those issues, and reopening one a keyword
 closed too early. It edits no tracked file: changes to documents and skills are assigned to a worker.
 
 ## Checklist
 
 - [ ] The ledger matches GitHub and the live windows.
 - [ ] No free worker is left without an assignment or a recorded wait.
-- [ ] Everything reserved for the user was answered by the user, in the window that asked.
+- [ ] Everything reserved for the user was answered by the user, and returned in their own words with the date.
+- [ ] Every plan approved here met none of the conditions, and is recorded as the lead's.
+- [ ] Every push was confirmed here for the exact commit it sent.
 - [ ] Every merged PR passed the checks and was in an approved queue.
 - [ ] Windows waiting on a merge were told.

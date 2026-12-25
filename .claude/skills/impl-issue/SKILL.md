@@ -402,6 +402,7 @@ the user is being asked to approve it.
 ### Then wait
 
 Present the plan and **wait for approval. Do not implement before it.** That approval covers Steps 4–9.
+In a cluster window, *When the launch line delegates to a lead* below says who gives it.
 
 ## Step 4 — Implement, watching five trip-wires
 
@@ -639,6 +640,38 @@ recommended is not an answer, and the receiver offers it as the recommended opti
 **Leave every confirmation [0073](../../../docs/adr/0073-claude-skills-operations.md) marks never
 pre-answerable to the receiver** — every stopping point `AGENTS.md`'s *Where You May Stop* takes per
 case.
+
+## When the launch line delegates to a lead
+
+This applies only in a window the user opened with a line that delegates to a named lead
+(`/join-agent-cluster`; ADR [0073](../../../docs/adr/0073-claude-skills-operations.md), *Answers collected in
+another session*). Every other session skips it. The stopping points stay the same five; what changes is where
+each is answered.
+
+| Stop | In a cluster window |
+| --- | --- |
+| Step 0 modes | Pre-answered by the user's own answers, quoted with their date in the brief. Ask for any mode the brief leaves out |
+| Step 3 plan | Sent to the lead with the path of the plan, the files outside `src/` and `public/`, and the 3c findings. When it goes to the user, add the commits you intend, so that one answer also settles the grouping `/commit` asks for. The lead approves it, or the user does, as below |
+| Step 4 halts | Sent as a question, unless `/join-agent-cluster` keeps it for this window |
+| Step 7 reviews | Sent as a question, with the estimate for each skill |
+| Step 8 | The scope is `pr`, so the merge is the lead's. A failed runtime verification is sent as a question |
+
+### 所有者へ上げる条件
+
+The user decides a plan that meets any of these. The lead may approve the rest in its own name:
+
+1. It touches a file outside `AGENTS.md`'s *AI Modification Scope*.
+2. It reaches a stopping point or a trip wire in `AGENTS.md`. Adding a dependency and removing an element the user
+   can see are both here.
+3. It decides a design or a policy the issue left open, or takes an option the issue or an ADR rejected.
+4. It rejects a finding of the plan review.
+
+**Check these yourself before sending the plan, and again when an approval arrives.** The lead reads a summary; you
+hold the plan. If the lead approved a plan that meets one, do not start: say which one, and ask for the user's
+answer. When you cannot tell whether one is met, it is.
+
+Record a plan the lead approved as 「実装の判断（レビューで承認、日付）」 and one the user approved as
+「所有者の決定（日付）」. Writing the first as the second would credit the user with a decision nobody asked them for.
 
 ## Do / Do NOT
 

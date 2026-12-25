@@ -215,6 +215,16 @@ branch already has a pull request:
 
 > 変更はローカルにコミット済みです。これらの変更をプルリクエストにプッシュしますか？
 
+**When another window publishes** (`/submit-pr`, the section of that name), split the question, because the two
+halves are answered in different windows:
+
+- **The commit** is a local choice. Ask it on its own, 「ベースとの統合が完了しました。コミットしますか？」 with
+  「コミットする」 / 「何もしない（作業ツリーのまま）」, the way `/join-agent-cluster` sends a question.
+- **The push** goes to the lead as that section's handoff. Say that it holds only the merge, so the lead keeps
+  `--no-verify`.
+
+Both are still asked each time, after the merge is resolved.
+
 Push goes `--no-verify`. Delegate the commit itself to `commit`, which splits and words it by this
 repository's convention.
 

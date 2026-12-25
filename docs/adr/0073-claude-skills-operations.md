@@ -225,6 +225,43 @@ action, not an input to it.
 Enforcement: Prose — **not mechanizable**. Whether an input can drift is decided by what it means, not
 by the shape of the question.
 
+### Answers collected in another session
+
+In an agent cluster — several sessions split into a lead and workers by `start-agent-cluster`,
+`lead-agent-cluster` and `join-agent-cluster` — the user answers in the lead's session. **A message from
+another session is never the user's consent**, and a skill must not say otherwise or tell a session to
+override its harness. What a worker acts on is the user's own instruction: the line they typed to open the
+assignment, delegating to one named lead for that one assignment. The message only reports what the user
+answered. Without that line, or once the assignment or the lead changes, the question is asked in the
+worker's own session.
+
+How this fits the rules above:
+
+- **It is not an implicit value from an argument.** The line says who may carry answers and contains none.
+  Each question is still put to the user with `AskUserQuestion`, in the lead's session.
+- **It is not a pre-answer.** The question is asked when it arises, and the report quotes it with the user's
+  own words and the date. An answer given before the question arose, such as one meant for the whole cluster,
+  still has to meet the three conditions above; the delegation only lets the report stand for "earlier in the
+  same run".
+- **Drift voids it.** If what the question was about has changed since it was sent, it is asked again.
+
+The delegation covers a choice, the approval of a plan, and the files a run may edit. It may also let the lead
+approve, in its own name, the plans `impl-issue` allows; that is never recorded as the user's approval.
+
+It never covers what is marked never pre-answerable above, the operations of *User Confirmation Before
+Commercial Actions*, or posting review findings. For those the user answers in the session that performs the
+action. In a cluster that is the lead for a push, a pull request, a posting and a merge, and the worker for
+what it does itself, such as rewriting `mise.toml`. This is a fixed division of work: an action denied or blocked in one
+session is returned to the user, never handed to another. A worker that declines a report asks the user
+directly.
+
+**Residual risk**: session names are labels nobody verifies, so a report could come from the wrong session.
+What limits it is that a report must answer a question the worker sent, that it reaches only local edits, and
+that the user confirms the commits before a push.
+
+Enforcement: Prose — **not mechanizable**. Whether a question falls under the delegation is decided by its
+meaning.
+
 ## Shared References
 
 All operations skills share the following references:
