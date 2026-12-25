@@ -93,6 +93,18 @@ The `commit` skill is the mechanization of this exception. It does not run the h
 
 When committing a value baked in by automation (stamping the version number derived from the branch name), hooks are not run. What lands is one line derived mechanically from a rule, and the checks pre-commit runs have already been passed by the protected branch it was derived from. The reconciliation that re-derives it with the same rule is held by CI.
 
+### Exception: Publication From an Agent Cluster
+
+When the lead of an agent cluster publishes a worker's branch, the push may use `--no-verify`. Several sessions share one machine there, and running the hook for each publication multiplies the load that makes gates fail for reasons outside the change. CI runs the same checks on the PR, and it holds the verdict.
+
+Provided the following is kept:
+
+- **The secret scan has passed first**, in the worktree whose HEAD is the commit being pushed. A pushed secret cannot be taken back
+- **The PR states which gates were left to CI**
+- The merge waits until the required checks are green
+
+A session outside a cluster pushes through the hook as usual.
+
 ### Exception: A Gate That Failed for Reasons Outside the Change
 
 A hook failure is evidence about the change only when **the change caused** that failure. The following three are not such cases.
