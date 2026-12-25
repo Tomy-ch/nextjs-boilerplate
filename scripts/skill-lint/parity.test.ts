@@ -104,7 +104,7 @@ describe("checkParity", () => {
 
 describe("PARITY_EXCEPTIONS", () => {
   it("例外の増減を明示的に審査する", () => {
-    expect(PARITY_EXCEPTIONS).toHaveLength(4);
+    expect(PARITY_EXCEPTIONS).toHaveLength(6);
   });
 });
 
