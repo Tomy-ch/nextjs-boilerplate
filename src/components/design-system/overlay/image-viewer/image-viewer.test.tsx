@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
@@ -144,6 +144,16 @@ describe("ImageViewer", () => {
 
     expect(dialog.getAllByRole("group")).toHaveLength(IMAGES.length);
     expect(dialog.getAllByRole("link", { name: "次へ" }).length).toBeGreaterThan(0);
+
+    for (const { file, name, slide } of [
+      { file: "first.png", name: "1 枚目", slide: "1 / 3" },
+      { file: "second.png", name: "2 枚目", slide: "2 / 3" },
+      { file: "third.png", name: "3 枚目", slide: "3 / 3" },
+    ]) {
+      const image = within(dialog.getByRole("group", { name: slide })).getByRole("img", { name });
+
+      expect(image).toHaveAttribute("src", expect.stringContaining(file));
+    }
   });
 
   it("Escape で閉じる", async () => {
@@ -167,16 +177,19 @@ describe("ImageViewer", () => {
     expect(screen.getByRole("dialog")).toHaveAccessibleName("3 枚目");
   });
 
-  it("開いた時点で、押した位置の画像へ拡大版を寄せる", async () => {
+  it.each([
+    { left: 300, name: "2 枚目" },
+    { left: 600, name: "3 枚目" },
+  ])("$name を押すと、開いた時点でその画像へ拡大版を寄せる", async ({ left, name }) => {
     renderInsideCarousel();
 
     const scrollBy = watchFromMount();
 
-    await userEvent.click(screen.getByRole("button", { name: "3 枚目を拡大する" }));
+    await userEvent.click(screen.getByRole("button", { name: `${name}を拡大する` }));
 
     const viewer = screen.getByRole("dialog").querySelector('[data-slot="carousel-content"]');
 
-    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: 600 });
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left });
     expect(scrollBy.mock.contexts[0]).toBe(viewer);
   });
 
@@ -196,6 +209,28 @@ describe("ImageViewer", () => {
     expect(first.getByRole("link", { name: "次へ" })).toHaveAttribute(
       "href",
       `#${dialog.getByRole("group", { name: "2 / 3" }).id}`,
+    );
+  });
+
+  it("中間の 1 枚は「前へ」が 1 枚目を、「次へ」が 3 枚目を指す", async () => {
+    render(
+      <ImageViewer images={IMAGES} index={0}>
+        <span>縮小版</span>
+      </ImageViewer>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "1 枚目を拡大する" }));
+
+    const dialog = within(screen.getByRole("dialog"));
+    const middle = within(dialog.getByRole("group", { name: "2 / 3" }));
+
+    expect(middle.getByRole("link", { name: "前へ" })).toHaveAttribute(
+      "href",
+      `#${dialog.getByRole("group", { name: "1 / 3" }).id}`,
+    );
+    expect(middle.getByRole("link", { name: "次へ" })).toHaveAttribute(
+      "href",
+      `#${dialog.getByRole("group", { name: "3 / 3" }).id}`,
     );
   });
 
@@ -250,6 +285,48 @@ describe("ImageViewer", () => {
 
     // 3 枚目 (left=600) を先頭 (left=0) へ寄せるので 600。開いた位置のままなら 0 になる。
     expect(scrollBy).toHaveBeenCalledWith({ left: 600 });
+  });
+
+  it("閉じるボタンで閉じても、本体は送り終えた位置へ寄る", async () => {
+    renderInsideCarousel();
+
+    await userEvent.click(screen.getByRole("button", { name: "1 枚目を拡大する" }));
+
+    const scrollBy = watchHost();
+
+    showSlide(screen.getByRole("dialog"), 2);
+    await userEvent.click(screen.getByRole("button", { name: "閉じる" }));
+
+    await waitFor(() => expect(scrollBy).toHaveBeenCalledWith({ left: 600 }));
+  });
+
+  it("戻る操作で閉じても、本体は送り終えた位置へ寄る", async () => {
+    renderInsideCarousel();
+
+    await userEvent.click(screen.getByRole("button", { name: "1 枚目を拡大する" }));
+
+    const scrollBy = watchHost();
+
+    showSlide(screen.getByRole("dialog"), 2);
+    act(() => {
+      window.history.replaceState(null, "");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    await waitFor(() => expect(scrollBy).toHaveBeenCalledWith({ left: 600 }));
+  });
+
+  it("送り終えた位置の trigger へ focus を移すとき、スクロールは起こさない", async () => {
+    renderInsideCarousel();
+
+    const reached = screen.getByRole("button", { name: "3 枚目を拡大する" });
+    const focus = vi.spyOn(reached, "focus");
+
+    await userEvent.click(screen.getByRole("button", { name: "1 枚目を拡大する" }));
+    showSlide(screen.getByRole("dialog"), 2);
+    await userEvent.keyboard("{Escape}");
+
+    await waitFor(() => expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true }));
   });
 
   it("carousel の外で閉じると、既定の focus 復帰に任せる", async () => {
