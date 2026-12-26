@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   findViolations,
+  inspectRulesets,
   readGuardedContexts,
   readRequiredContexts,
   readWorkflowContexts,
+  selectRulesetFiles,
   type WorkflowContexts,
 } from "./required-checks";
 
@@ -30,21 +32,50 @@ function workflow(overrides: Partial<WorkflowContexts> = {}): WorkflowContexts {
 
 describe("readGuardedContexts", () => {
   // ----- 正常系 -----
-  it("必須チェックを持つ ruleset から context 名を読む", () => {
-    expect(readGuardedContexts(settings([{ context: "lint" }]))).toEqual(["lint"]);
+  it("必須チェックを持つ ruleset から context 名を宣言順にすべて読む", () => {
+    expect(readGuardedContexts(settings([{ context: "test" }, { context: "lint" }]))).toEqual([
+      "test",
+      "lint",
+    ]);
   });
 
-  it("PR も必須チェックも求めない ruleset は null を返す", () => {
+  it("PR と必須チェックを併せて求める ruleset から context 名を読む", () => {
+    const source = JSON.stringify({
+      rules: [
+        {
+          type: "required_status_checks",
+          parameters: { required_status_checks: [{ context: "lint" }] },
+        },
+        { type: "pull_request" },
+      ],
+    });
+
+    expect(readGuardedContexts(source)).toEqual(["lint"]);
+  });
+
+  it("PR も必須チェックも求めない ruleset は、規則が複数あっても null を返す", () => {
     expect(
-      readGuardedContexts(JSON.stringify({ rules: [{ type: "non_fast_forward" }] })),
+      readGuardedContexts(
+        JSON.stringify({ rules: [{ type: "deletion" }, { type: "non_fast_forward" }] }),
+      ),
     ).toBeNull();
   });
 
   // ----- 異常系 -----
   it("PR を求めるのに必須チェックが無い ruleset を落とす", () => {
     expect(() =>
+      readGuardedContexts(JSON.stringify({ rules: [{ type: "pull_request" }] })),
+    ).toThrow("required_status_checks の規則がありません");
+  });
+
+  it("読めない規則が混ざっていても、PR を求める規則を見落とさない", () => {
+    expect(() =>
       readGuardedContexts(JSON.stringify({ rules: [null, { type: "pull_request" }] })),
     ).toThrow("required_status_checks の規則がありません");
+  });
+
+  it("必須チェックが空の ruleset を、対象外へ寄せずに落とす", () => {
+    expect(() => readGuardedContexts(settings([]))).toThrow("required_status_checks が空です");
   });
 
   it("JSON として読めない宣言を落とす", () => {
@@ -54,6 +85,72 @@ describe("readGuardedContexts", () => {
   it("rules が配列でない宣言を、対象外へ寄せずに落とす", () => {
     expect(() => readGuardedContexts(JSON.stringify({ rules: "deletion" }))).toThrow(
       "rules: が配列として読めません",
+    );
+  });
+});
+
+describe("selectRulesetFiles", () => {
+  // ----- 正常系 -----
+  it("JSON だけを、ディレクトリを付けて名前順にすべて選ぶ", () => {
+    expect(
+      selectRulesetFiles(".github/settings/rulesets", [
+        "release.json",
+        "README.md",
+        "develop.json",
+      ]),
+    ).toEqual([".github/settings/rulesets/develop.json", ".github/settings/rulesets/release.json"]);
+  });
+});
+
+describe("inspectRulesets", () => {
+  const history = {
+    file: "feature.json",
+    source: JSON.stringify({ rules: [{ type: "non_fast_forward" }] }),
+  };
+
+  // ----- 正常系 -----
+  it("宣言ごとに必須 context を返し、対象外の宣言を null で区別する", () => {
+    const release = { file: "release.json", source: settings([{ context: "lint" }]) };
+
+    expect(inspectRulesets([history, release], [workflow()])).toEqual([
+      { file: "feature.json", required: null, violations: [] },
+      { file: "release.json", required: ["lint"], violations: [] },
+    ]);
+  });
+
+  it("違反を、それを宣言した ruleset ごとにすべて返す", () => {
+    const inspections = inspectRulesets(
+      [
+        { file: "develop.json", source: settings([{ context: "e2e" }]) },
+        { file: "release.json", source: settings([{ context: "lint" }]) },
+        { file: "staging.json", source: settings([{ context: "vrt" }]) },
+      ],
+      [workflow()],
+    );
+
+    expect(inspections.map(({ file, violations }) => [file, violations])).toEqual([
+      ["develop.json", [expect.stringContaining("`e2e`")]],
+      ["release.json", []],
+      ["staging.json", [expect.stringContaining("`vrt`")]],
+    ]);
+  });
+
+  // ----- 異常系 -----
+  it("宣言が 1 件も無いとき、違反なしへ寄せずに落とす", () => {
+    expect(() => inspectRulesets([], [workflow()])).toThrow(
+      "必須チェックを持つ ruleset が 1 件もありません",
+    );
+  });
+
+  it("対象外の宣言しか無いとき、違反なしへ寄せずに落とす", () => {
+    expect(() => inspectRulesets([history], [workflow()])).toThrow(
+      "必須チェックを持つ ruleset が 1 件もありません",
+    );
+  });
+
+  it("読めない宣言を、そのパスを添えて落とす", () => {
+    expect(() => inspectRulesets([{ file: "release.json", source: "{" }], [workflow()])).toThrow(
+      "release.json: JSON として読めません",
     );
   });
 });

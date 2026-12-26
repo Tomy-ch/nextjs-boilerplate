@@ -5,6 +5,10 @@ BRANCH_RULESETS := $(sort $(wildcard .github/settings/rulesets/*.json))
 
 branch-protection-apply:
 	@set -e; \
+	if [ -z "$(BRANCH_RULESETS)" ]; then \
+		echo "❌ .github/settings/rulesets/ に適用する宣言がありません（リポジトリルートで実行してください）。"; \
+		exit 1; \
+	fi; \
 	REPO=$$(gh repo view --json name,owner -q '.owner.login + "/" + .name'); \
 	echo "🔧 $$REPO へブランチルールを適用します..."; \
 	for RULESET in $(BRANCH_RULESETS); do \

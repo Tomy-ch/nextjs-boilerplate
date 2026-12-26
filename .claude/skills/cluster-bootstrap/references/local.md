@@ -11,7 +11,7 @@ part here.
 | Abbreviation in window names | A short form of the repository's own name. Use the one the live windows already carry; when there is none, ask the owner |
 | Command that returns the live release line | `make -s base-branch`. It runs through `node_modules`, so install the dependencies first. GitHub's default branch and the local `origin/HEAD` can lag behind |
 | Protected branch patterns | `.github/settings/rulesets/` |
-| Rulesets | The same file: an up-to-date branch is required, every review thread has to be resolved, a push dismisses approvals. The live ruleset can differ, so read it before the first merge of a session: `gh api "repos/{owner}/{repo}/rules/branches/<line>"`. When it asks for an approving review, the owner arranges one |
+| Rulesets | The declaration of each protected branch in that directory: an up-to-date branch is required, every review thread has to be resolved, a push dismisses approvals. The live ruleset can differ, so read it before the first merge of a session: `gh api "repos/{owner}/{repo}/rules/branches/<line>"`. When it asks for an approving review, the owner arranges one |
 | Commit message check | `commitlint.config.ts` |
 | Whether the common files are edited here | No. They arrive as they are, together with `.agents/cluster/core.toml`, and `scripts/skill-lint` fails when they differ |
 

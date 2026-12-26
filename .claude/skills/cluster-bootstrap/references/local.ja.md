@@ -14,7 +14,7 @@
 | ウィンドウの名前に使う略称 | リポジトリ自身の名前を短くしたもの。活きているウィンドウが既に使っているものに揃え、無ければ所有者に訊く |
 | 活きたリリース線を返す命令 | `make -s base-branch`。`node_modules` を通して動くので、先に依存を入れる。GitHub のデフォルトのブランチと手元の `origin/HEAD` は遅れていることがある |
 | 保護ブランチのパターン | `.github/settings/rulesets/` |
-| ruleset | 同じファイル。最新の base を含むブランチを求め、レビューのスレッドはすべて解決を求め、push は承認を取り消す。実際の ruleset は違うことがあるので、セッションの最初の merge の前に `gh api "repos/{owner}/{repo}/rules/branches/<line>"` で読む。承認のレビューを求めるなら、所有者が手配する |
+| ruleset | 同じディレクトリの、保護ブランチごとの宣言。最新の base を含むブランチを求め、レビューのスレッドはすべて解決を求め、push は承認を取り消す。実際の ruleset は違うことがあるので、セッションの最初の merge の前に `gh api "repos/{owner}/{repo}/rules/branches/<line>"` で読む。承認のレビューを求めるなら、所有者が手配する |
 | commit メッセージの検査 | `commitlint.config.ts` |
 | 共通のファイルをここで編集するか | しない。`.agents/cluster/core.toml` と一緒にそのまま届き、違えば `scripts/skill-lint` が落ちる |
 

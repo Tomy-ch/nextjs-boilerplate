@@ -35,6 +35,24 @@ export type WorkflowContexts = {
   pullRequest: PullRequestTrigger | null;
 };
 
+/** ruleset の宣言 1 つのパスと中身。 */
+type RulesetSource = {
+  /** リポジトリルート相対のパス。 */
+  file: string;
+  /** 宣言の中身（JSON）。 */
+  source: string;
+};
+
+/** ruleset の宣言 1 つを検査した結果。 */
+type RulesetInspection = {
+  /** リポジトリルート相対のパス。 */
+  file: string;
+  /** 必須 context 名の並び。必須チェックの対象でなければ null。 */
+  required: string[] | null;
+  /** 違反の文。無ければ空。 */
+  violations: string[];
+};
+
 /** `pull_request` を絞り、報告されない PR を生むフィルタのキー。 */
 const REPORT_NARROWING_FILTERS = ["paths", "paths-ignore", "branches", "branches-ignore"] as const;
 
@@ -121,6 +139,68 @@ export function readGuardedContexts(source: string): string[] | null {
     });
 
   return guarded ? readRequiredContexts(source) : null;
+}
+
+/**
+ * ディレクトリのファイル名から、ruleset の宣言を選ぶ。
+ *
+ * @param dir - 宣言を置くディレクトリ。返すパスの先頭に付く
+ * @param names - そのディレクトリにあるファイルの名前
+ * @returns 宣言のパス。名前順
+ */
+export function selectRulesetFiles(dir: string, names: readonly string[]): string[] {
+  return names
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => `${dir}/${name}`)
+    .sort();
+}
+
+/**
+ * ruleset の宣言をすべて読み、宣言ごとに必須 context と違反を返す。
+ *
+ * @remarks
+ * 必須チェックを持つ宣言が 1 件も無いときは例外にします。空の結果を返すと、何も検査していない
+ * 状態が合格と区別できません。
+ *
+ * @param rulesets - 宣言のパスと中身
+ * @param workflows - リポジトリの全 workflow から読んだ context と報告条件
+ * @returns 渡した順の検査結果
+ * @throws 読めない宣言があるとき、または必須チェックを持つ宣言が 1 件も無いとき
+ */
+export function inspectRulesets(
+  rulesets: readonly RulesetSource[],
+  workflows: readonly WorkflowContexts[],
+): RulesetInspection[] {
+  const inspections = rulesets.map(({ file, source }) => {
+    const required = readRulesetContexts(file, source);
+    return {
+      file,
+      required,
+      violations: required === null ? [] : findViolations(required, workflows),
+    };
+  });
+
+  if (inspections.every(({ required }) => required === null)) {
+    throw new Error("必須チェックを持つ ruleset が 1 件もありません");
+  }
+
+  return inspections;
+}
+
+/**
+ * 宣言 1 つの必須 context を読み、読めないときはどの宣言かを文言に添える。
+ *
+ * @param file - 宣言のパス
+ * @param source - 宣言の中身（JSON）
+ * @returns 必須 context 名の並び。必須チェックの対象でなければ null
+ * @throws 宣言を読めないとき
+ */
+function readRulesetContexts(file: string, source: string): string[] | null {
+  try {
+    return readGuardedContexts(source);
+  } catch (error) {
+    throw new Error(`${file}: ${(error as Error).message}`, { cause: error });
+  }
 }
 
 /**
