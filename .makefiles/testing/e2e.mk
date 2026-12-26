@@ -101,7 +101,7 @@ E2E_BOOT_TIMEOUT := 60
 # 宛先になるため loopback では届かず、その 1 本を使う。
 #
 # 解決を recipe の中に置くのは、$(shell ...) だとどのターゲットを叩いても docker へ問い合わせが
-# 走るため (load-band.mk と同じ理由)。
+# 走るため。
 E2E_RESOLVE_HOSTNAME = \
 	if [ -n "$(E2E_HOSTNAME)" ]; then \
 		hostname="$(E2E_HOSTNAME)"; \

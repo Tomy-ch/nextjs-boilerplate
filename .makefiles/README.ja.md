@@ -17,13 +17,13 @@
   container image の digest ピン・runner の外向き通信）/ API 契約の取り込み
 - `.makefiles/security` : シークレット / 依存脆弱性 / 自分が書いたコード（SAST・データフロー）/ 配信面（DAST）の
   スキャンと、抑止や pin の冷却期間の棚卸し
-- `.makefiles/testing` : テストの高速実行とカバレッジ付き完全実行 / 分割実行 / 負荷帯によるゲートの委譲 /
+- `.makefiles/testing` : テストの高速実行とカバレッジ付き完全実行 / 分割実行 / 負荷帯の表示 /
   story と画面の撮影・比較 / Core Web Vitals / 落ちた画像の見直し
 - `.makefiles/agents` : エージェントが呼ぶときの静音実行と、開発のウィンドウの観測
 
 アプリケーション側のコマンド（`dev` / `build` / `lint` / `typecheck`）は make ターゲットでは**なく**、
 `package.json` の scripts に置き pnpm から実行します（[ADR 0001](../docs/adr/0001-package-manager.ja.md)）。テストだけは
-hook / CI の二層実行を明示するため `make` がエントリポイントとなり、内部で pnpm script を呼びます。
+hook、CI、人が同じコマンドを呼べるよう `make` がエントリポイントとなり、内部で pnpm script を呼びます。
 
 ## 規約
 
@@ -169,7 +169,7 @@ make help
 | `make actions-mise-pin-lint` | `setup-mise` のバージョン / digest / キャッシュキーが揃っているか検査します。 | mise 自身のバージョンは `mise.toml` に書けないため composite action が宣言を持ち、`with:` から `env:` を参照できない制約でキャッシュキーが同じ値を二度目に持ちます。片方だけ直した状態は落ちますが原因が遠いので検査します。整合違反は exit 1、検査が成立していない状態は exit 2。 |
 | `make actions-comment-secret-lint` | PR コメントを投稿するジョブに `GITHUB_TOKEN` 以外の secret が渡っていないか検査します。 | 規約違反は exit 1、検査そのものが成立していない状態は exit 2 で区別します。 |
 | `make actions-required-check-lint` | required status check に登録した context が、すべての PR で報告されるか検査します。 | 判定に要るのが ruleset の宣言とワークフロー定義の 2 ファイルなので actionlint では表現できません。宣言違反は exit 1、検査が成立していない状態は exit 2 で区別します。 |
-| `make actions-zizmor` | workflows と composite action の定義を zizmor で静的解析します。 | actionlint / `actions-shellcheck` が shellcheck へ渡す前に `${{ … }}` を潰すため見えない観点（`run:` での未クオートな式展開など）を担います。落とすのは high の所見だけで、抑止は `.github/zizmor.yml` に理由付きで宣言します。**全所見を出す実行と high だけで落とす実行の 2 段で走ります** —— `--min-severity` は表示も絞るので、1 段だと severity の引き下げで抑止した所見が出力からも消え「黙って素通り」になるためです。設定ファイルは自動探索に任せず明示します（外れても「所見ゼロ」ではなく「抑止が効かない」形で現れ、気付けないため）。hook / CI とも `--offline` で走ります。 |
+| `make actions-zizmor` | workflows と composite action の定義を zizmor で静的解析します。 | actionlint / `actions-shellcheck` が shellcheck へ渡す前に `${{ … }}` を潰すため見えない観点（`run:` での未クオートな式展開など）を担います。落とすのは high の所見だけで、抑止は `.github/zizmor.yml` に理由付きで宣言します。**全所見を出す実行と high だけで落とす実行の 2 段で走ります** —— `--min-severity` は表示も絞るので、1 段だと severity の引き下げで抑止した所見が出力からも消え「黙って素通り」になるためです。設定ファイルは自動探索に任せず明示します（外れても「所見ゼロ」ではなく「抑止が効かない」形で現れ、気付けないため）。CI は `--offline` で走ります。 |
 | `make issue-field-lint` | 実装タスクの issue が、テンプレートの必須項目を実際に持っているかを見ます。 | フォームで立てた issue と `--body-file` で立てた issue は同じ項目を負うのに、後者だけ無検査になるためです。 |
 | `make shellcheck` | 追跡下の `*.sh` を shellcheck で検査します。 | 対象は「依存の導入前に走る必要があってシェルで書くしかないもの」（ADR 0074 の例外）です。TypeScript ではないので 1:1 ゲートもカバレッジも掛からず、`.github` の外なので actionlint も届きません。shellcheck が無ければ検査範囲が黙って縮むため落とします。 |
 
@@ -178,7 +178,7 @@ actionlint は `run:` ステップのシェルも shellcheck 経由で検査す�
 
 composite action は actionlint のスキャン対象に含めていません（`action.yaml` を渡すと workflow として解釈され、
 必ず構文エラーになります）。その代わり `run:` のシェルは `make actions-shellcheck` が担い、両者を合わせて
-pre-commit hook と CI の `actions-lint` job が実行します。actionlint 側に何が残るかは
+CI の `actions-lint` job が実行します。actionlint 側に何が残るかは
 [ADR 0072](../docs/adr/0072-ci-configuration.ja.md) を参照してください。
 
 `make actions-shellcheck` は、次のいずれかでも異常終了します。検査範囲が黙って縮んだまま緑になる状態を
@@ -320,7 +320,7 @@ pre-commit hook と CI の `actions-lint` job が実行します。actionlint �
 | --- | --- | --- |
 | `make api-fetch [NAME=<name>]` | `openapi/sources.yaml` の座標から契約を取得し、blob SHA をスタンプします。 | `gh` の認証が要ります。`NAME` を省くと `sources.yaml` の全件を取得します。 |
 | `make api-gen` | 取得済みの契約から型 / zod / MSW ハンドラーを生成します。 | 生成の直後に整形まで掛けます。整形を別手順にすると生成しただけの状態が commit され、drift ゲートが「生成し忘れ」ではなく「整形し忘れ」で落ちます。 |
-| `make api-gen-check` | 契約と生成物のバージョンが揃っているか検証します（生成はしません）。 | CI / hook 用。 |
+| `make api-gen-check` | 契約と生成物のバージョンが揃っているか検証します（生成はしません）。 | CI 用。 |
 
 ### GitHub Actions の SHA ピン関連
 
@@ -333,9 +333,9 @@ pre-commit hook と CI の `actions-lint` job が実行します。actionlint �
 | --- | --- | --- |
 | `make actions-pin-resolve [ACTIONS_PIN_MIN_AGE_DAYS=<days>] [ACTIONS_PIN_ALLOW_MOVED="<key>..."]` | コメント tag を `git ls-remote` で SHA へ解決し、ロックファイルを再生成します。 | 3 つのうち唯一ネットワークへ出ます。デフォルトの検疫日数は 14。不変を宣言した tag の解決先が変わると exit 1（下記）。GitHub API のレート制限に掛かる場合は `GITHUB_TOKEN`（または `GH_TOKEN`）を設定してください。 |
 | `make actions-pin-apply` | ロックファイルを元に `uses:` の `@<sha>` を書き換えます。 | コメント tag は保持します。 |
-| `make actions-pin-check` | `uses:` がロックファイル通りに固定されているか検査します。 | 書き換えず、ネットワークにも出ません。pre-commit hook と CI の `actions-pin` job が実行します。未登録の参照 / 未固定・不一致の SHA / 壊れたロックファイル / 参照されなくなったエントリ / 解釈できない `uses:` 記法を検出して exit 1（fail-closed）。 |
+| `make actions-pin-check` | `uses:` がロックファイル通りに固定されているか検査します。 | 書き換えず、ネットワークにも出ません。pre-push hook と CI の `actions-pin` job が実行します。未登録の参照 / 未固定・不一致の SHA / 壊れたロックファイル / 参照されなくなったエントリ / 解釈できない `uses:` 記法を検出して exit 1（fail-closed）。 |
 | `make egress-apply` | `.github/egress.yaml` を全 job 冒頭の bullfrog ステップへ反映します。 | 許可した宛先以外への外向き通信は遮断され（`egress-policy: block`）、宣言が根拠付きで名指しした job を除いて sudo が外されます。**足す根拠は実測**に置いてください —— run の job summary と debug ログから測ります（手順は `.github/egress.yaml`）。記録が揃っていない workflow は宣言側で `audit` に留め、理由と外す条件を書きます。 |
-| `make egress-check` | workflow が宣言どおり固定済みかを検査します。 | 書き換えず、ネットワークにも出ません。pre-commit hook と CI の `actions-lint` job が実行します。宣言との差分 / 想定外の記述 / `steps:` を持つのに bullfrog ステップがない job / どの workflow / job からも参照されないエントリを検出して exit 1（fail-closed）。 |
+| `make egress-check` | workflow が宣言どおり固定済みかを検査します。 | 書き換えず、ネットワークにも出ません。pre-push hook と CI の `actions-lint` job が実行します。宣言との差分 / 想定外の記述 / `steps:` を持つのに bullfrog ステップがない job / どの workflow / job からも参照されないエントリを検出して exit 1（fail-closed）。 |
 
 `uses:` は **1 行 1 ステップのブロック記法**で書いてください。YAML の flow mapping
 （`- {name: X, uses: owner/repo@v1}`）は検査の網に入らないため、素通りではなく error になります。
@@ -392,7 +392,7 @@ tag 側**であり、digest ではありません。スキャン対象は `docke
 | --- | --- | --- |
 | `make images-pin-resolve [IMAGES_PIN_MIN_AGE_DAYS=<days>]` | tag を `docker buildx imagetools inspect` で digest へ解決し、ロックファイルを再生成します。 | 3 つのうち唯一ネットワークへ出ます（docker の認証情報を使います）。デフォルトの検疫日数は 14。 |
 | `make images-pin-apply` | ロックファイルを元に参照を `image:tag@sha256:...` へ書き換えます。 | tag と行末コメントは保持します。 |
-| `make images-pin-check` | 参照がロックファイル通りに固定されているか検査します。 | 書き換えず、ネットワークにも出ません。pre-commit hook と CI の `images-pin` job が実行します。未登録 / 未固定・不一致 / 参照されなくなったエントリ / 解釈できない記法を検出して exit 1（fail-closed）。 |
+| `make images-pin-check` | 参照がロックファイル通りに固定されているか検査します。 | 書き換えず、ネットワークにも出ません。pre-push hook と CI の `images-pin` job が実行します。未登録 / 未固定・不一致 / 参照されなくなったエントリ / 解釈できない記法を検出して exit 1（fail-closed）。 |
 
 参照は **1 行 1 件・引用符なし・tag 明示**で書いてください。`image: "alpine:3.24"` のような記法や、
 tag を省いた `uses: docker://alpine`（＝`:latest`）は検査の網に入らないため、素通りではなく error に
@@ -410,18 +410,15 @@ tag を省いた `uses: docker://alpine`（＝`:latest`）は検査の網に入�
 
 | コマンド | 説明 | 補足 |
 | --- | --- | --- |
-| `make test-cached` | Vitest を cache 利用で実行します。 | pre-commit 用の高速フィードバック。coverage gate は実行しません。 |
-| `make test-full` | Vitest を cache 無効・coverage 付きで実行します。 | pre-push / CI 用。Statements / Branches / Functions / Lines の各 100% を下回ると失敗します。人間向けの reporter は `dot` です —— **通過を捨てるのはテキストの濾過ではなく reporter の選択で行います**。失敗行を語彙で拾う形は失敗の理由そのものを通過行として捨てうるのに対し、`dot` は vitest 自身が通過を 1 文字へ畳む出口で、失敗の理由もカバレッジ表も残ります。これでログの大きさが通過件数に比例しなくなり、`tail -n 400` が全文を覆います。 |
+| `make test-cached` | Vitest を cache 利用で実行します。 | 手元で反復するときの高速フィードバック。coverage gate は実行しません。 |
+| `make test-full` | Vitest を cache 無効・coverage 付きで実行します。 | CI 用。Statements / Branches / Functions / Lines の各 100% を下回ると失敗します。人間向けの reporter は `dot` です —— **通過を捨てるのはテキストの濾過ではなく reporter の選択で行います**。失敗行を語彙で拾う形は失敗の理由そのものを通過行として捨てうるのに対し、`dot` は vitest 自身が通過を 1 文字へ畳む出口で、失敗の理由もカバレッジ表も残ります。これでログの大きさが通過件数に比例しなくなり、`tail -n 400` が全文を覆います。 |
 | `make test-failures [TEST_RUN=<target>]` | テストを走らせ、**落ちたケースだけ**を出力します。通過したケースは 1 行も出ません。 | 読むのは vitest の JSON レポート（`status` / `failureMessages`）で、失敗行を語彙で拾う要約器ではありません（[0076](../docs/adr/0076-inspection-declaration-discipline.ja.md)）。全通過なら 1 行、失敗ならその全件が件数つきで出ます。カバレッジのしきい値割れは JSON に載らないため、テストが 0 件落ちているのに失敗しているときだけ末尾のログを添えます（分岐は構造化された値だけで決まり、ログの語彙は読みません）。`TEST_RUN` は走らせる先で、デフォルトは `test-full`、CI の合流側は `test-merge`。報告の組み立ては 1 か所しか無く、終了コードは走らせた側のものをそのまま返します。**`tmp/test-report.json` を直接読まないこと** —— 通過したケースも全件書くので、実測で素のテキスト出力の 1,100 倍（690B に対して 785KB）あります。 |
-| `make scripts-test-cached` | 補助スクリプト（`scripts/**`）の suite を cache 利用で実行します。 | pre-commit 用。export と describe の 1:1 ゲートを含みます。 |
-| `make scripts-test` | 補助スクリプトの suite を cache 無効・coverage 付きで実行します。 | pre-push / CI（`scripts-check`）用。アプリ本体の suite と分けるのは、`scripts/` に居るのが検査機構そのもので、落ちた理由を取り違えないためです（[0049](../docs/adr/0049-testing-strategy.ja.md)）。 |
+| `make scripts-test-cached` | 補助スクリプト（`scripts/**`）の suite を cache 利用で実行します。 | 手元で反復するとき用。export と describe の 1:1 ゲートを含みます。 |
+| `make scripts-test` | 補助スクリプトの suite を cache 無効・coverage 付きで実行します。 | CI（`scripts-check`）用。アプリ本体の suite と分けるのは、`scripts/` に居るのが検査機構そのもので、落ちた理由を取り違えないためです（[0049](../docs/adr/0049-testing-strategy.ja.md)）。 |
 | `make test-shard SHARD=<i>/<n>` | 分割の 1 台ぶんを走らせ、blob と自分の終了コードを書き出します。 | 割るのは PR の待ち時間のためだけで、保護ブランチと手元は `test-full` のままです（台数ぶん固定費が重複するので、誰も待っていない実行で払う理由が無い）。**各台はしきい値を持ちません** —— 割った実行が見るのは自分に割り当てられたファイルだけで、他の台が覆う行は未到達として数えられます。判定は合流させた側が行います。blob の置き場は vitest デフォルトの `.vitest-reports` ではなく `tmp/` 配下です —— **ドットで始まる名前を upload-artifact の glob が拾わず**、台が書いても成果物が空で上がります。**終了コードとログの末尾も自分で書き出します**（blob とは別の区画へ）—— 合流側が読む JSON はケースの成否とカバレッジしか持たないので、台が失敗を 1 件も記録せずに非ゼロで終わると、その事実はどこにも残らず「全件通りました」と述べたまま検査だけが赤くなります。 |
 | `make test-shards-verify` | 分割の結果が全台ぶん届いているかを確かめます（合流の前）。 | 足りないまま束ねると、走らなかったテストがカバレッジ不足として現れ、原因を取り違えます。台数は各台が書いた名前から読み戻します。 |
 | `make test-merge` | 分割の blob を合流させ、カバレッジのしきい値を検証します。 | 合流後の母数と到達は 1 台で全量を走らせたときと同じになるため、**しきい値そのものは緩みません**。 |
-| `make gate-typecheck` | 帯が `ci-first` でなければ型チェックを実行します。 | hook が呼びます。帯が `ci-first` のときは委ねた先のワークフロー名と理由を出して素通しします（委ねる先は `typecheck.yaml`）。 |
-| `make gate-test-full` | 帯が `ci-first` でなければアプリのテストをカバレッジ付きで実行します。 | 同上（委ねる先は `test.yaml`）。 |
-| `make gate-scripts-test` | 帯が `ci-first` でなければ補助スクリプトのテストを実行します。 | 同上（委ねる先は `scripts-check.yaml`）。 |
-| `make load-status` | ローカルゲートの負荷帯と 1 ウィンドウあたりの CPU 配分を表示します。 | 帯は測って決めます（[ADR 0070](../docs/adr/0070-git-hooks.ja.md)）。**出力そのものが答えなので `make ai-<target>` で包みません。** |
+| `make load-status` | 機械の負荷帯と 1 ウィンドウあたりの CPU 配分を表示します。 | 重い検査（build / e2e / VRT）を手元で始める前に見ます。帯は load average の実測で決め、作業ツリーの数では決めません —— 放置されたツリーが数に入り、空いている機械を飽和と誤るためです。**出力そのものが答えなので `make ai-<target>` で包みません。** |
 | `make build-storybook` | Storybook を静的に build します。 | VRT の撮影対象。`make vrt` / `make vrt-update` / `make a11y` が前段で呼びます。`storybook build` は preview の build が失敗しても 0 を返すため、生成物（`iframe.html` と `assets/`）の存在を見てから成功を返します。ENV の検証で落ちているときは `APP_ENV` を明示します。 |
 | `make a11y` | 全 story に axe を掛けます。 | VRT と同じ digest 固定のコンテナー・同じ story 列挙で実行します（[ADR 0050](../docs/adr/0050-test-verification-methods.ja.md)）。ベースライン画像は要らないので置き場の配線も要求しません。省略判定は自前の記録（`tmp/a11y/`）だけを見ます —— ベースライン画像を撮った時点の記録を流用すると、axe が落ちる状態で撮り直しが起きたとき、以後その状態を「一致」と読んで緑を報告します。 |
 | `make vrt [VRT_SHARD=<i>/<N>] [VRT_ARGS=<args>]` | 全 story をベースライン画像と比較します。`VRT_SHARD` は撮影対象の何分割目かで、渡すのは CI だけです。 | digest 固定した Playwright コンテナー内で実行します（[`vrt/README.md`](../vrt/README.ja.md)）。ホスト直実行は比較の前に落ちます。置き場が未配線・未取得なら比較の前に名指しで案内して止まります（取り込まずに回すと全 story が「ベースライン画像が無い」で落ち、退行と見分けが付かないため）。比較を省いた実行でも、ベースライン画像と story の 1 対 1 の対応だけは 1 台目（割っていないか `1/N`）が検査します —— 数える相手は置き場のファイルと story の全インベントリで、台の数だけ繰り返しても同じ答えしか出ないためです。割った実行のレポートは `list,blob` で出します —— `--reporter` は設定を上書きするもので足すものではなく、blob だけにすると標準出力に何も残らず、どの story で詰まったかが読めなくなります。spec を名指しするのは a11y の spec を同じ実行に巻き込まないためで、混ざると a11y の失敗が撮り直しの対象に入り、撮り直しても直らないままベースライン画像だけが承認済みになります。 |
@@ -460,7 +457,7 @@ tag を省いた `uses: docker://alpine`（＝`:latest`）は検査の網に入�
 
 | コマンド | 説明 | 補足 |
 | --- | --- | --- |
-| `make secret-scan` | push 予定のコミット範囲を gitleaks でスキャンします。 | pre-push hook から実行されます。対象は「`HEAD` から辿れてどのリモートにも無いコミット」で、作業ツリーを見る dir モードは採りません —— commit 後に作業ツリーから消した秘密（blob は履歴に残り push される）を取りこぼし、push されない gitignore 済みファイルを誤検知して hook の bypass 常用を招くためです。リモート追跡参照が 1 つも無ければ履歴全体が対象になります（広がる向きで、取りこぼす向きではない）。**CI は `SECRET_SCAN_LOG_OPTS` で範囲を差し替えます** —— PR のブランチは `origin` に在るためデフォルトでは対象が 0 件になり、スキャンせずに緑を返します。検出時は exit 1 で失敗します（fail-closed）。検出値は `--redact` で出力せず、`--no-color` で非 TTY のログを化けさせません。 |
+| `make secret-scan` | push 予定のコミット範囲を gitleaks でスキャンします。 | pre-push hook から実行されます。対象は「`HEAD` から辿れてどのリモートにも無いコミット」に、hook が push する ref すべての先端を足した範囲で、作業ツリーを見る dir モードは採りません —— commit 後に作業ツリーから消した秘密（blob は履歴に残り push される）を取りこぼし、push されない gitignore 済みファイルを誤検知して hook の bypass 常用を招くためです。リモート追跡参照が 1 つも無ければ履歴全体が対象になります（広がる向きで、取りこぼす向きではない）。**CI は `SECRET_SCAN_LOG_OPTS` で範囲を差し替えます** —— PR のブランチは `origin` に在るためデフォルトでは対象が 0 件になり、スキャンせずに緑を返します。検出時は exit 1 で失敗します（fail-closed）。検出値は `--redact` で出力せず、`--no-color` で非 TTY のログを化けさせません。 |
 | `make secret-scan-history` | コミット履歴全体を gitleaks でスキャンします。 | CI の週次実行だけが呼びます。マージ済みの履歴に埋もれた秘密を拾う用途で、スキャン時間がコミット数に比例して伸びるため hook には載せません（撤回条件は [0054](../docs/adr/0054-security-operations.ja.md) の 2）。 |
 | `make trivy-fs` | 依存ライブラリの脆弱性を Trivy fs でスキャンします。 | 手動実行専用で、**意図的に hook へ接続していません**。exit code でも落としません。脆弱性は push する当事者がその場で解消できず、diff と独立に状態が変わるためです。ブロックは昇格ゲートが持ちます（[ADR 0054](../docs/adr/0054-security-operations.ja.md)）。 **CI だけが `TRIVY_FS_DETECT_EXIT=1` を渡し**、検出を exit code で受け取ってコメントの要否を決めます（手元のデフォルトは 0 で、従来どおり落ちません）。`--ignore-unfixed` で修正版のあるものだけを報告し、抑止ファイルは自動検出に頼らず `--ignorefile` で名指しして適用先をこのターゲットに閉じます。`--skip-version-check` で trivy 自身の更新確認の通信を止めます（バージョンは `mise.toml` が SSOT）。 |
 | `make trivy-fs-release` | 昇格前の依存脆弱性を Trivy fs で厳格にスキャンします。 | 保護ブランチ宛 PR で CI が呼ぶゲート。上の報告専用との差分は `--ignore-unfixed` を外すことだけで、severity の範囲は同じです。検出で exit 1。 |
@@ -548,7 +545,7 @@ ADR は番号もセクションも決定の所在も動くが、README は区画
 - [0049](../docs/adr/0049-testing-strategy.ja.md) — アプリと補助スクリプトで実行を分ける
 - [0052](../docs/adr/0052-performance-budget.ja.md) — 上限の置き方と、照らす先が `performance-budget.yaml` であること
 - [0054](../docs/adr/0054-security-operations.ja.md) — 監査のしきい値 / 抑止の様式 / 所見を黙って素通りさせない
-- [0070](../docs/adr/0070-git-hooks.ja.md) — ローカルゲートの帯と、hook から呼ぶ側の責務
+- [0070](../docs/adr/0070-git-hooks.ja.md) — hook が持つ検査と、残りを CI が持つ理由
 - [0072](../docs/adr/0072-ci-configuration.ja.md) — workflow 定義の検査 / secret の渡し方 / 公開の面へ出す文字集合
 - [0074](../docs/adr/0074-claude-skills-development.ja.md) — TypeScript で書けない例外としてのシェル
 - [0080](../docs/adr/0080-agent-environment-loop.ja.md) — 決定的な集計だけを持ち、モデルを使わない

@@ -1,7 +1,7 @@
 ## API 契約の取り込み
 .PHONY: api-fetch ## openapi/sources.yaml の座標から契約を取得し blob SHA をスタンプする
 .PHONY: api-gen ## 取得済みの契約から型 / zod / MSW ハンドラを生成する
-.PHONY: api-gen-check ## 契約と生成物の版が揃っているか検証する (生成なし・CI / hook 用)
+.PHONY: api-gen-check ## 契約と生成物の版が揃っているか検証する (生成なし・CI 用)
 
 # 取得対象の契約名。省略時は sources.yaml の全件を取得する (例: make api-fetch NAME=api)。
 NAME ?=

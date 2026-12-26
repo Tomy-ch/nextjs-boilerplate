@@ -44,7 +44,7 @@ describe("resolveBand", () => {
 
   it("full の根拠は手元で走らせることを述べる", () => {
     expect(resolveBand({ worktrees: 1, cpus: 16, loadAverage: 0 }).reason).toContain(
-      "手元で全部走らせます",
+      "手元で走らせられます",
     );
   });
 

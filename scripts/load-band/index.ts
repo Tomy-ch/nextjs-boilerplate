@@ -3,7 +3,7 @@ import { availableParallelism, loadavg } from "node:os";
 import { resolveBand } from "./band";
 import { countWorktrees } from "./worktree-count";
 
-/** ローカルゲートの帯を出力する入口。`env` は recipe が `eval` する形、`status` は人間が読む形。 */
+/** 機械の負荷帯を出力する入口。 */
 
 /**
  * 作業ツリーの数を git へ問う。
@@ -32,17 +32,6 @@ const reason =
     ? `${resolution.reason}（作業ツリーの数は数えられなかったため 1 窓として扱いました）`
     : resolution.reason;
 
-const mode = process.argv[2] ?? "status";
-
-if (mode === "env") {
-  console.log(`LOAD_BAND=${resolution.band}`);
-  console.log(`LOAD_CPU_SHARE=${resolution.cpuShare}`);
-  console.log(`LOAD_REASON="${reason}"`);
-} else if (mode === "status") {
-  console.log(`帯: ${resolution.band}`);
-  console.log(`1 窓あたりの CPU: ${resolution.cpuShare}`);
-  console.log(`根拠: ${reason}`);
-} else {
-  console.error(`❌ 使い方: tsx scripts/load-band [status|env]（"${mode}" は解釈できません）`);
-  process.exit(1);
-}
+console.log(`帯: ${resolution.band}`);
+console.log(`1 窓あたりの CPU: ${resolution.cpuShare}`);
+console.log(`根拠: ${reason}`);

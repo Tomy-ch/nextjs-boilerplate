@@ -1,11 +1,11 @@
 /**
- * ホストの余力からローカルゲートの帯を決める。
+ * 機械の余力から負荷の帯を決める。
  *
  * @remarks
- * 帯の意味と、使用率と作業ツリー数を使い分ける根拠は [README](../README.md) から辿る。
+ * 使用率と作業ツリー数を使い分ける根拠は [.makefiles/README.md](../../.makefiles/README.md) の `load-status` が持つ。
  */
 
-/** ローカルゲートの帯。 */
+/** 機械の負荷の帯。 */
 type LoadBand = "full" | "low" | "ci-first";
 
 export type BandResolution = {
@@ -44,7 +44,7 @@ export function resolveBand(input: {
     return {
       band: "ci-first",
       cpuShare,
-      reason: `${measured}。飽和しており、ここでの失敗は変更に起因すると信じられないため CI へ委ねます。`,
+      reason: `${measured}。飽和しており、ここでの失敗は変更に起因すると信じられないため、重い検査は CI に任せてください。`,
     };
   }
 
@@ -52,9 +52,13 @@ export function resolveBand(input: {
     return {
       band: "low",
       cpuShare,
-      reason: `${measured}。働いているため並列度を落として走らせます。`,
+      reason: `${measured}。働いているため、重い検査は並列度を落として走らせてください。`,
     };
   }
 
-  return { band: "full", cpuShare, reason: `${measured}。余力があるため手元で全部走らせます。` };
+  return {
+    band: "full",
+    cpuShare,
+    reason: `${measured}。余力があるため、重い検査を手元で走らせられます。`,
+  };
 }

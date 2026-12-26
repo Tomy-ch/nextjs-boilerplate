@@ -62,14 +62,10 @@ contract live there, so when the contract changes they are rebuilt ([Placement a
 
 ## Checks After a Change
 
-When you add or change a component, pass the following. Only the order of the first two matters: fix what `pnpm fix` can fix, then let `pnpm lint:ci` report the rest.
+When you add or change a component, run the following and leave the rest to CI, which holds the verdict on lint, types, tests, coverage, `pnpm check:ui` and the Storybook build ([playbook](../../docs/playbook.md#do-not-pre-run-the-gates)).
 
 ```bash
 pnpm fix
-pnpm lint:ci
-pnpm typecheck
-pnpm vitest run <path of the component you touched>
-pnpm build-storybook
 git diff --check
 ```
 

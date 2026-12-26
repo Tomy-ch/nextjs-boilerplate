@@ -246,11 +246,11 @@ if (input.kind === "component") {
  */
 function nextStepsOf(generated: GenerationInput): string {
   if (generated.kind === "adapter") {
-    return "\n次に行うこと:\n  1. 呼び出す契約と正規化済みの型を書く\n  2. pnpm fix && pnpm lint:ci\n  3. /scaffold-test でテストの観点を詰める";
+    return "\n次に行うこと:\n  1. 呼び出す契約と正規化済みの型を書く\n  2. pnpm fix\n  3. /scaffold-test でテストの観点を詰める";
   }
 
   if (generated.kind === "component") {
-    return "\n次に行うこと:\n  1. README の placeholder を実装に合わせて具体化する\n  2. story に部品が表現する状態を足し、説明を書く\n  3. pnpm fix && pnpm lint:ci && pnpm check:ui --offline\n  4. /scaffold-test でテストの観点を詰める";
+    return "\n次に行うこと:\n  1. README の placeholder を実装に合わせて具体化する\n  2. story に部品が表現する状態を足し、説明を書く\n  3. pnpm fix\n  4. /scaffold-test でテストの観点を詰める";
   }
 
   const readmeStep =
@@ -258,7 +258,7 @@ function nextStepsOf(generated: GenerationInput): string {
       ? "README の placeholder を実装に合わせて具体化する"
       : "README に画面の route・状態・構成を書き足す";
 
-  return `\n次に行うこと:\n  1. ${readmeStep}\n  2. story を route と同じ器で包み、画面が取る状態を足して説明を書く\n  3. pnpm fix && pnpm lint:ci\n  4. /scaffold-test でテストの観点を詰める`;
+  return `\n次に行うこと:\n  1. ${readmeStep}\n  2. story を route と同じ器で包み、画面が取る状態を足して説明を書く\n  3. pnpm fix\n  4. /scaffold-test でテストの観点を詰める`;
 }
 
 console.log(nextStepsOf(input));

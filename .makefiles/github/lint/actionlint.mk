@@ -4,8 +4,7 @@
 # 対象に加えない。workflows 側の `uses: ./.github/actions/...` 解決を
 # 通じて検査されるのは、既に参照されている action の入力 (with: と inputs) の整合
 # だけで、action 内の run: のシェルには及ばず、どの workflow からも参照されていない
-# action は検査されないまま通る。それでも呼び出し側を壊す変更は捕まるため、hook
-# (.lefthook.yaml) は action 側だけの変更でも本ターゲットを発火させる。
+# action は検査されないまま通る。それでも呼び出し側を壊す変更は捕まる。
 .PHONY: actionlint ## .github/workflows のワークフロー定義を actionlint で検査
 
 WORKFLOW_DIR := .github/workflows

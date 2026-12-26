@@ -17,7 +17,7 @@ export const EXCLUDE_DIRS: ReadonlySet<string> = new Set(["node_modules", ".git"
  *
  * @remarks
  * **この走査は `.gitignore` を見ません。** 並ぶのはすべて gitignore 済みの生成物で、外さないと
- * それを生成した人だけ手元の成果物で pre-commit が落ちます。
+ * それを生成した人だけ手元の成果物で検査が落ちます。
  */
 export const EXCLUDE_PREFIXES: readonly string[] = [
   path.join(".claude", "worktrees"),
