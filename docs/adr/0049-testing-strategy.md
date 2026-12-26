@@ -111,7 +111,7 @@ The other layers are declared by `test-requirement` in README frontmatter. **A d
 
 ### Two-Tier Execution
 
-- Execution is two-tier: **CI = strict (cache disabled)**, **pre-commit / local = fast (cache enabled)** (a fast hook + an authoritative CI doubling; same shape as [0070](0070-git-hooks.md)). Hooking into lefthook / CI is done in [0070](0070-git-hooks.md) / [0072](0072-ci-configuration.md)
+- Execution is two-tier: **CI = strict (cache disabled)**, **local = fast (cache enabled)**, for iterating. CI holds the verdict, and no hook runs the tests ([0070](0070-git-hooks.md)). Hooking into CI is done in [0072](0072-ci-configuration.md)
 - **The suites are split in two: the application itself and `scripts/`** (`vitest.scripts.config.ts`). They are not folded into one because what they check differs — what lives in `scripts/` is the lints and gates themselves, and when they break they fall toward reporting "no violations". So that their failures are not misread as an application regression, both the runs and the CI jobs are separated
 
 ### Mock Strategy
@@ -151,5 +151,5 @@ The other layers are declared by `test-requirement` in README frontmatter. **A d
 - [0019-routing-rendering-strategy.md](0019-routing-rendering-strategy.md) — Server Components / route handlers (what the testing line is drawn for)
 - [0017-environment-variable-management.md](0017-environment-variable-management.md) — env stubs + factory regeneration (this ADR settles the concrete API)
 - [0004-library-management.md](0004-library-management.md) — exact pin / audit for test dependencies
-- [0070-git-hooks.md](0070-git-hooks.md) — where two-tier execution (fast hook + authoritative CI) connects
+- [0070-git-hooks.md](0070-git-hooks.md) — why the tests run in CI and in no hook
 - [0072](0072-ci-configuration.md) (CI configuration) — where the coverage PR report tool and CI integration are settled

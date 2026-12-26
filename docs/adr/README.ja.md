@@ -96,9 +96,9 @@
 - [0067-docs-viewer-package-boundary.md](0067-docs-viewer-package-boundary.ja.md) - docs-viewer のパッケージ境界（依存分離をパッケージ境界で担保する）
 - [0068-rule-reference-stability.md](0068-rule-reference-stability.ja.md) - 規約の参照と集計の生成（セクションのアンカーで指す / 手で数えない / 判定は 3 語）
 - [0069-git-workflow.md](0069-git-workflow.ja.md) - Git ブランチ・コミット運用方針
-- [0070-git-hooks.md](0070-git-hooks.ja.md) - Pre-commit / Pre-push hook 運用方針（lefthook 採用）
+- [0070-git-hooks.md](0070-git-hooks.ja.md) - Git hook 運用方針（lefthook 採用。hook が持つのは push した後では手遅れになるものだけ）
 - [0071-agents-md-policy.md](0071-agents-md-policy.ja.md) - AGENTS.md 運用方針
-- [0072-ci-configuration.md](0072-ci-configuration.ja.md) - CI 構成（job 分割 / SHA ピン / 最小 permissions / hooks mirror / matrix 非採用）
+- [0072-ci-configuration.md](0072-ci-configuration.ja.md) - CI 構成（job 分割 / SHA ピン / 最小 permissions / hook との分担 / matrix 非採用）
 - [0073-claude-skills-operations.md](0073-claude-skills-operations.ja.md) - Claude スキル運用方針（運用系）
 - [0074-claude-skills-development.md](0074-claude-skills-development.ja.md) - Claude スキル運用方針（開発系）
 - [0075-browser-observation-tooling.md](0075-browser-observation-tooling.ja.md) - ブラウザー実測ツール（3 レーンの分担 / CLI 前提・MCP 登録なし / 実プロファイル非接続 / 取得経路は pnpm と mise の使い分け）

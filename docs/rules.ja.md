@@ -336,7 +336,7 @@
 
 > Rationale: [ADR 0038](adr/0038-api-type-generation.ja.md) / [ADR 0054](adr/0054-security-operations.ja.md) / [ADR 0072](adr/0072-ci-configuration.ja.md) / [ADR 0029](adr/0029-ui-catalog-storybook.ja.md) / [ADR 0050](adr/0050-test-verification-methods.ja.md) / [ADR 0076](adr/0076-inspection-declaration-discipline.ja.md); enforced via `scripts/catalog-assets.gate.test.ts`、`make actions-pin-check`、`make actionlint` / `make actions-shellcheck` / `make actions-required-check-lint`、`scripts/markdown-exclusions.gate.test.ts`、`make tools-cooldown-check`（手で入れた pin の検疫）、`make suppression-expiry`（抑止の期限）、`scripts/shell-brace.gate.test.ts`（全角の直前の裸の変数）、`scripts/make-expansion.gate.test.ts`（外から来る値の展開）。
 
-- **ゲートを足す前に、それが並列でいくつ走るかを見る。** 費用は 1 回ぶんではない —— このリポジトリは並行する作業ツリーで進むうえ、fan-out するスキルは同じ検査を lens やカーネルの数だけ呼ぶ。**手元で n 倍、CI で PR の数だけ**になり、遅くなった機械の上では検査そのものが失敗の源になる。`make load-status` のバンドは掛かった負荷に**反応する**機構であって、足す前の見積もりは肩代わりしない。散文 —— **寄せられない**。何倍になるかは呼び出し側の構造で決まり、検査の側からは見えない。
+- **ゲートを足す前に、それが並列でいくつ走るかを見る。** 費用は 1 回ぶんではない —— このリポジトリは並行する作業ツリーで進むうえ、fan-out するスキルは同じ検査を lens やカーネルの数だけ呼ぶ。**手元で n 倍、CI で PR の数だけ**になり、遅くなった機械の上では検査そのものが失敗の源になる。`make load-status` は掛かっている負荷を**示す**だけで、足す前の見積もりは肩代わりしない。散文 —— **寄せられない**。何倍になるかは呼び出し側の構造で決まり、検査の側からは見えない。
 - **同じ判定を複数の worker に計算させない。** 統合する側が 1 回だけ解いて配る。判定の権威が CI に在るものは、**解くのではなく取得する**（[0070](adr/0070-git-hooks.ja.md)）。
 - **検査は、自分が見ていない腐り方を出力で述べる。** 緑は「対象が健全」ではなく「この検査が見る形に違反が無い」である。述べない検査は、読み手に見ていない範囲まで保証したと読ませる（[0076](adr/0076-inspection-declaration-discipline.ja.md)）。
 

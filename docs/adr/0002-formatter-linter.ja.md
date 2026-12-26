@@ -36,7 +36,7 @@ Accepted
 
 - Rust 実装による高速な lint / format
 - 大規模ディレクトリのスキャンや CI 上での実行時間を抑制
-- Pre-commit / 保存時の整形でも体感ラグが小さい
+- 保存時の整形でも体感ラグが小さい
 
 ### 3. Next.js / React ドメインへの最適化
 
@@ -124,7 +124,7 @@ ESLint 本体・プラグイン・設定の読み込みに要するツールも�
 
 ### 設定を分けない
 
-**biome の設定は `biome.json` 1 枚とし、プロファイルを持たない。** 保存時・手元・pre-commit・CI のどこから呼んでも同じ規則が掛かる。
+**biome の設定は `biome.json` 1 枚とし、プロファイルを持たない。** 保存時・手元・CI のどこから呼んでも同じ規則が掛かる。
 
 分けない理由は、**弱いほうが暗黙に探索される名前を持つと、構造的な false pass ができる**ことにある。`--config-path` を渡さない呼び出し —— エディターの拡張、素の `biome check`、このリポジトリを初めて触る人 —— は弱いほうを読んで緑を返すが、ゲートは強いほうで拒否する。緑と赤のどちらが正しいのかは、呼び出しに `--config-path` が付いていたかどうかで決まり、**出力のどこにも現れない**。
 
@@ -135,7 +135,7 @@ ESLint 本体・プラグイン・設定の読み込みに要するツールも�
 - **`--error-on-warnings` はデフォルトに含める**（`pnpm lint` が付ける）。付ける / 付けないで結果が変わる呼び出しを 2 通り持たない
 - `pnpm lint` と `pnpm lint:ci` の差は**規則ではなく、走る道具**である（後者は ESLint と境界の突合が続く）。同じ biome にどこまで見せるかで差を付けない
 - 応答性を根拠に規則を落とす提案は、**このリポジトリでの実測を添える**こと。上流の一般論では足りない
-- hook / CI からの実行フローは [0070-git-hooks.md](0070-git-hooks.ja.md) を参照
+- lint を hook ではなく CI で走らせる理由は [0070-git-hooks.md](0070-git-hooks.ja.md) を参照
 
 ### VCS 連携
 
@@ -186,7 +186,7 @@ ESLint 本体・プラグイン・設定の読み込みに要するツールも�
 - flat config 1 ファイル（`eslint.config.ts`）で管理する。カスタムルールの実装だけは `eslint-rules/` へ分ける（設定と実装を同じファイルに積むと設定の見通しが落ちるため）
 - 依存マトリクスは `architecture.ts` を単一の正とし、flat config はそれを import して検査へ変換する。**マトリクスを config 側へ書き写さない**
 - 置くのは「ESLint 利用の条件」を満たす補完検査（現時点ではレイヤー境界検査）のみ。formatter 連携・stylistic 系・biome 重複ルールは設定しない
-- 実行は `pnpm lint:ci` の 2 段目に直列で組み込む（pre-commit / CI）。レイヤー境界検査は TS resolver を伴い保存時実行には重いため、エディターでは拡張の診断並走のみとする
+- 実行は `pnpm lint:ci` の 2 段目に直列で組み込む（CI）。レイヤー境界検査は TS resolver を伴い保存時実行には重いため、エディターでは拡張の診断並走のみとする
 - **import resolver を設定する**。レイヤー境界検査は import 先を実ファイルまで解決できて初めて成立し、解決できない import は「どのレイヤーでもない」として黙って通る。`@/*` を解く TypeScript resolver を設定し、**違反を仕込んで error になることを確認してから**検査を導入したと見なす
 - ignore 対象（`.next/` / `out/` / 生成物等）を flat config 内で宣言し、biome の除外方針と食い違わせない
 - 各ルールには「なぜ biome で表現できないか」を示すコメントを付し、移管判定を容易にする
@@ -199,7 +199,7 @@ ESLint 本体・プラグイン・設定の読み込みに要するツールも�
 # Lint + Format チェック（biome。warn もブロックする）
 pnpm lint
 
-# 上に ESLint と境界宣言の突合を続ける（CI・pre-commit が回すゲート）
+# 上に ESLint と境界宣言の突合を続ける（CI が回すゲート）
 pnpm lint:ci
 
 # Lint + Format を自動修正
@@ -246,7 +246,7 @@ repo ルートに `.editorconfig` を置く。担当範囲は **biome が整形�
 
 ## 禁止事項
 
-- Prettier の併用は禁止（フォーマッターは biome 単独）。pre-commit と CI は `biome check` で整形を判定するため、Prettier が書いたファイルは hook が落とし、どちらが正かを決める仕事が恒久に増える。見直すのは biome の整形が本リポジトリで実際に扱う言語のいずれかを覆わなくなったとき（対応言語が減る、または新たに扱う言語が biome の対象外であるとき）だけで、Prettier の plugin が豊富であることは理由にならない
+- Prettier の併用は禁止（フォーマッターは biome 単独）。CI は `biome check` で整形を判定するため、Prettier が書いたファイルはそこで落ち、どちらが正かを決める仕事が恒久に増える。見直すのは biome の整形が本リポジトリで実際に扱う言語のいずれかを覆わなくなったとき（対応言語が減る、または新たに扱う言語が biome の対象外であるとき）だけで、Prettier の plugin が豊富であることは理由にならない
 - ESLint をフォーマッターとして使うことは禁止（`eslint.format.enable` の有効化 / stylistic・フォーマット系ルールの導入を含む）（強制: `pnpm lint:ci`（biome の整形判定）が biome と異なる整形を落とす。`eslint.format.enable` の値と `eslint.config.ts` への stylistic 系 plugin の導入は設定ファイルの解析で落とせるが規則は無い）
 - `.editorconfig` に biome の対象ファイル向けの独自値を書くことは禁止（整形の権威は `biome.json`。`.editorconfig` は biome が見ないファイルのみを担当する）（強制: 散文 —— **寄せられる**（`.editorconfig` の各セクションのうち biome の対象に当たる glob の値を `biome.json` の formatter と突き合わせる。規則は無い））
 - biome が表現できる検査を ESLint 側に置くことは禁止（能力ベース。食い違いが成立する。「ESLint 利用の条件」を満たさない ESLint ルール追加はすべて本 ADR 違反）（強制: 散文 —— **一部寄せられる**。biome に同等の規則を持つ ESLint 規則は規則名の対応表との突き合わせで落とせるが規則は無い。独自規則（`eslint-rules/`）を biome が表現できるかは検査の意味の判断で、名前からは決まらない）
@@ -266,6 +266,6 @@ repo ルートに `.editorconfig` を置く。担当範囲は **biome が整形�
 
 - [0001-package-manager.md](0001-package-manager.ja.md) — pnpm 採用 / lockfile 取り扱い
 - [0004-library-management.md](0004-library-management.ja.md) — ESLint 本体・プラグインの exact pin / `pnpm audit` / 移管判定の定期監査
-- [0070-git-hooks.md](0070-git-hooks.ja.md) — `pnpm lint:ci` を呼ぶ pre-commit / pre-push の運用（段階責務・pre-commit の速度目標と退避ルール）
+- [0070-git-hooks.md](0070-git-hooks.ja.md) — hook が持つ検査と、`pnpm lint:ci` を CI に任せる理由
 - [0072-ci-configuration.md](0072-ci-configuration.ja.md) — `pnpm lint:ci` を PR の必須チェックに置く CI 構成
 - [0008-frontend-responsibility.md](0008-frontend-responsibility.ja.md) — ESLint レイヤー境界検査のプラグイン選定（`eslint-plugin-boundaries`）とレイヤー定義マッピング（Enforcement セクション）。マトリクスの正は `architecture.ts` が持ち、flat config はそれを import する

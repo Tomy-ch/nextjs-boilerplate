@@ -41,7 +41,7 @@ tag の付け替えを検知しない理由は [0006](../docs/adr/0006-no-docker
 ```bash
 make images-pin-resolve   # tag を digest へ解決してロックファイルを更新する（唯一ネットワークに出る）
 make images-pin-apply     # ロックファイルを元に参照を digest へ固定する
-make images-pin-check     # 固定済みか検証する（書き換えなし。pre-commit hook と CI が回す）
+make images-pin-check     # 固定済みか検証する（書き換えなし。pre-push hook と CI が回す）
 ```
 
 `resolve` は公開から `IMAGES_PIN_MIN_AGE_DAYS`（デフォルト 14 日）未満の digest を採らない。既存の

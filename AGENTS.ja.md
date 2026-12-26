@@ -255,7 +255,7 @@ canonical から書き直す生成ビューである（[`docs/README.ja.md`](doc
 - **`pnpm gen <kind> <name>`** は feature / component / adapter を
   [0014](docs/adr/0014-directory-structure.ja.md) / [0015](docs/adr/0015-naming-convention.ja.md) が要求する形で
   生成する。
-- **`pnpm lint` は biome だけ**で、`lint:ci` が ESLint と境界の突合を足す。hook と CI が回すのは後者。
+- **`pnpm lint` は biome だけ**で、`lint:ci` が ESLint と境界の突合を足す。CI が回すのは後者。
   **`pnpm lint` が緑でも `lint:ci` は落ちうる** —— react hooks の規則（render 中の ref 書き込み・effect 内の
   `setState`）と型アサーションの禁止は ESLint 側にしか無い（[0002](docs/adr/0002-formatter-linter.ja.md)）。
   手元で確かめるなら `pnpm exec eslint <path>`。
@@ -268,7 +268,7 @@ canonical から書き直す生成ビューである（[`docs/README.ja.md`](doc
 ```bash
 make base-branch           # origin から読んだ最新のリリースラインを出力する（ADR 0069）
 make base-merge            # そのベースを現ブランチへマージし、未解決のパスを出力する
-make load-status           # いまのゲート帯とその理由を表示する（ADR 0070）
+make load-status           # 重い検査の前に、この機械の負荷を表示する
 make vrt-review            # CI が指摘した story を使い捨て worktree で開く
 make e2e-review            # CI が指摘した画面向け。dev サーバではなく本番ビルドを起動する
 ```
@@ -296,7 +296,11 @@ worktree は `make review-clean` が片付ける —— Ctrl-C では消えず�
 失敗ステップの中に無いときだけ `--log` へ手を伸ばし、何で絞ったかを述べる。**ゲートの判定を欠損する
 フィルター越しに報告しない**（[0076](docs/adr/0076-inspection-declaration-discipline.ja.md)）。
 
-ゲートは hook と CI が持ち、**判定は CI が正**である —— [`docs/playbook.md`](docs/playbook.ja.md)「ゲートを先回りして回さない」。上流での逸脱は [boilerplate 限定の規約](docs/get-started/boilerplate-only-conventions.ja.md) が持つ。 <!-- boilerplate-only:line -->
+ゲートは CI が持ち、**判定も CI が正**である。手元の hook が持つのは push した後では手遅れになるものだけなので、`--no-verify` で飛ばさない —— [`docs/playbook.md`](docs/playbook.ja.md)「ゲートを先回りして回さない」。
+
+**テストと lint を手元で走らせるのは、結果が無いと先へ進めないときだけにする。その場合も、実装をひと通り書き終えてから 1 度だけ、問いに答えられる最小の範囲で走らせる。** 複数のセッションが 1 台の機械を共有しているので、軽いターゲットでも積み重なれば重い負荷になる。どのみち、すべての検査は CI が走らせる。 <!-- boilerplate-only:line -->
+
+上流での逸脱は [boilerplate 限定の規約](docs/get-started/boilerplate-only-conventions.ja.md) が持つ。 <!-- boilerplate-only:line -->
 
 ### 文脈へ届くものだけを変える 2 つの道具
 

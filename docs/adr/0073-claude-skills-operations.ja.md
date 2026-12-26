@@ -86,7 +86,7 @@ Accepted
 4. **(任意) Contract** — 下記
 5. **Do NOT use this skill for** — 利用すべきでない状況・代替手段の列挙
 6. **Step <番号>. <タイトル>** — 番号付き手順 (前処理がある場合は Step 0 から始める)
-7. **検証 / 終了処理** — `pnpm fix` / `pnpm lint` / テスト等の最終確認
+7. **検証 / 終了処理** — 書いたものの整形と、CI に任せた検査の報告
 
 ### Contract 表 —— 隣に扉を持つスキルだけが置く
 
@@ -109,12 +109,12 @@ Accepted
 
 | Slug | 役割 | カバー範囲 |
 | --- | --- | --- |
-| `commit` | コミット分割と実行 | 作業ツリーの変更を prefix 規約 (Feat/Fix/...) で分割し、`git commit --no-verify` で個別に積む。最後に lefthook 相当の検証を 1 回まとめて回す |
+| `commit` | コミット分割と実行 | 作業ツリーの変更を prefix 規約 (Feat/Fix/...) で分割し、`commit-msg` hook を通して個別に積む。ゲートは CI に任せる |
 | `submit-pr` | PR 作成・更新 | 現ブランチに既存 PR があれば update、なければ create を自動選択。push 前にベースブランチを取り込む (保護ブランチは checkout も push もしない)。PR 本文は `.github/pull_request_template.md` から生成 |
 | `release-notes` | リリースノート生成 | `AskUserQuestion` で FROM タグと NEXT_VERSION を確認し、`.github/release/<NEXT>.md` を生成 |
 | `all-version-upgrade` | リポジトリ全体のバージョン更新 | mise のツール・ランタイム、2 つの pnpm importer、外部 Actions、管理対象イメージを各々の冷却期間に従って棚卸しし、正確な採用計画を 1 回確認してから担当手順へ渡す。npm の major は別々の PR にする（[0004](0004-library-management.ja.md)） |
 | `tools-upgrade` | `mise.toml` の依存監査 | upstream の latest と比較し、backend 別のウィンドウ（[0054](0054-security-operations.ja.md)）でサプライチェーン検疫。承認後に `mise.toml` 更新 |
-| `node-upgrade` | Node.js バージョン更新 | SSOT である `mise.toml` `[tools] node` ([ADR 0003](0003-version-manager.ja.md)) を対象バージョンへ更新し、lockfile 再構築 + `pnpm install` / `pnpm lint` / `pnpm build` で検証。`@types/node` のメジャー追随は別 PR ([0004](0004-library-management.ja.md)) |
+| `node-upgrade` | Node.js バージョン更新 | SSOT である `mise.toml` `[tools] node` ([ADR 0003](0003-version-manager.ja.md)) を対象バージョンへ更新し、lockfile 再構築 + `pnpm install` / `pnpm build` で検証し、lint とテストは CI に任せる。`@types/node` のメジャー追随は別 PR ([0004](0004-library-management.ja.md)) |
 | `actions-pin` | GitHub Actions の SHA ピン監査 | `.github/actions-pin.toml` を SSOT に `uses:` のバージョンを検疫付きで更新する。除外窓より新しいリリースは採らず、ウィンドウを通過済みのバージョンへ step-back する。実体は `make actions-pin-{resolve,apply,check}` ([0072](0072-ci-configuration.ja.md)) |
 | `dep-vuln-upgrade` | 脆弱性を名指しした依存更新 | CVE / GHSA が名指しした npm 依存だけを、同じ major の最小修正版へ動かす。直接依存は `package.json` の exact pin、推移的依存は `pnpm-workspace.yaml` の `overrides`（脆弱な範囲 → 上流の宣言範囲の内側の修正範囲）で動かし、lockfile は `pnpm install --lockfile-only` で作り直す。ウィンドウ（`minimumReleaseAge`）か trust policy（`trustPolicy`）に捕まったバージョンは `supply-chain-triage` へ渡し、どちらも緩めない。major 越え・上流範囲の外への override・検疫や trust policy の免除・抑止ファイルへの記載は 1 件ずつ確認する。新しい依存の追加は扱わない（[0004](0004-library-management.ja.md)） |
 | `repo-truth` | 現状の事実回答 | 「このリポジトリはいまどうなっているか」を一次資料から答え、根拠と推論を分ける。インデックスを関心で先に読み、キーワード検索は最後の網にする（文書は所有する関心で名付けられるため、統べるファイルは問いの語を含まない）。**未定義**（所有インデックスを通読した上で無い）と**確認できず**（通読していない）を別の結論として出し、覆った前線を添える。read-only で、見つけた drift は直さない |
@@ -245,7 +245,7 @@ GitHub では、ref の強制更新が [0069](0069-git-workflow.ja.md) で禁止
 すべての運用系スキルは以下を共通参照する:
 
 - **Git 規約**: [0069](0069-git-workflow.ja.md) — ブランチ・コミット・PR の規約
-- **hook 方針**: [0070](0070-git-hooks.ja.md) — `--no-verify` を用いる場合の例外運用と最終検証
+- **hook 方針**: [0070](0070-git-hooks.ja.md) — hook が持つ検査と、`--no-verify` を使わない理由
 - **mise.toml の SSOT**: [ADR 0003](0003-version-manager.ja.md) — `tools-upgrade` が監査対象とする
 - **ライブラリ運用**: [0004](0004-library-management.ja.md) — 依存更新時の exact pin / メジャー更新分離の原則
 - **AGENTS.md の Instruction Priority と Language Rules**: [0071](0071-agents-md-policy.ja.md)
@@ -269,6 +269,6 @@ GitHub では、ref の強制更新が [0069](0069-git-workflow.ja.md) で禁止
 - [0003-version-manager.md](0003-version-manager.ja.md) — `tools-upgrade` が監査対象とする `mise.toml`
 - [0004-library-management.md](0004-library-management.ja.md) — 依存更新時の規約
 - [0069-git-workflow.md](0069-git-workflow.ja.md) — `commit` / `submit-pr` の Git 規約
-- [0070-git-hooks.md](0070-git-hooks.ja.md) — `commit` が回避する lefthook の取り扱い
+- [0070-git-hooks.md](0070-git-hooks.ja.md) — `commit` と `submit-pr` が通る hook
 - [0071-agents-md-policy.md](0071-agents-md-policy.ja.md) — AGENTS.md と本 ADR の関係
 - [0074-claude-skills-development.md](0074-claude-skills-development.ja.md) — 開発系スキル方針 (本 ADR と対をなす)

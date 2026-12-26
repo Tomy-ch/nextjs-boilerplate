@@ -1946,7 +1946,7 @@ Points to note.
 **If in doubt:** assertion strength, the Testing Library principles, and how to handle APIs jsdom lacks are in
 [`testing-conventions.md`](../testing-conventions.md).
 
-**Check:** run only the files you wrote. The hooks and CI run the whole-repository gates, so do not get ahead of them.
+**Check:** run only the files you wrote. CI runs the whole-repository gates, so do not get ahead of them.
 
 ```bash
 pnpm exec vitest run src/model/note src/adapters/server/api/notes.test.ts src/features/notes src/app/notes
@@ -2200,8 +2200,7 @@ pnpm exec vitest run --config vitest.scripts.config.ts scripts/doc-links.gate.te
 
 ## Finally
 
-**Commit, and let the hooks and CI judge.** The whole-repository lint, type check, tests and baseline image comparison are run by pre-commit /
-pre-push / CI. Running the same thing again locally does not make the result any more correct
+**Commit, push, and let CI judge.** The whole-repository lint, type check, tests and baseline image comparison are run by CI. Running the same thing again locally does not make the result any more correct
 ([0070](../adr/0070-git-hooks.md)).
 
 ```bash

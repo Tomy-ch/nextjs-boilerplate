@@ -107,7 +107,7 @@ but both are a **single** upstream (OpenTelemetry itself), not two. They are not
 | E2E / VRT | `@playwright/test` | Browser-driven journeys and screen comparison ([0049](../adr/0049-testing-strategy.md) / [0050](../adr/0050-test-verification-methods.md)) |
 | Browser measurement | `lighthouse` | Lab measurement. Started as a child process ([0052](../adr/0052-performance-budget.md) / [0075](../adr/0075-browser-observation-tooling.md)) |
 | Browser measurement | `chrome-devtools-mcp` | The CLI for the "dig" lane ([0075](../adr/0075-browser-observation-tooling.md)) |
-| git hooks / commit | `lefthook` | pre-commit / pre-push ([0070](../adr/0070-git-hooks.md)) |
+| git hooks / commit | `lefthook` | commit-msg / pre-push ([0070](../adr/0070-git-hooks.md)) |
 | git hooks / commit | `@commitlint/cli` / `@commitlint/types` | Convention checks on commit subjects ([0069](../adr/0069-git-workflow.md)) |
 | Script I/O | `yaml` | Reading and writing YAML configuration (manifest / budget / portal) |
 | Script I/O | `smol-toml` | Reading the TOML suppression file (`scripts/suppression-expiry`. [0076](../adr/0076-inspection-declaration-discipline.md)) |

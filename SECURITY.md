@@ -56,7 +56,7 @@ The defense-in-depth setup is owned by [ADR 0054](docs/adr/0054-security-operati
 | Code we wrote | CodeQL | CI. A layer that runs only inside GitHub |
 | Points where values leave | Bearer | CI (findings go to code scanning) |
 | Language-agnostic string checks | DevSkim | CI (findings go to code scanning) |
-| Workflow definitions | zizmor / actionlint | pre-commit hook and CI |
+| Workflow definitions | zizmor / actionlint | CI |
 | The repository's own settings | OpenSSF Scorecard | CI (push to the default branch, and weekly) |
 | **Responses being served** | OWASP ZAP (baseline) | CI starts the app and checks responses with the [ZAP baseline passive scan](https://www.zaproxy.org/docs/docker/baseline-scan/) |
 | Dependency updates | Dependabot + cooldown | Weekly |

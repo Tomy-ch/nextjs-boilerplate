@@ -23,7 +23,7 @@ and they start from the state after the purge.
   a judgment is not copied; the document that owns the judgment (an ADR / a layer README / `design/`) is named. Copies rot
 - The steps are ordered by dependency (contract → inner layers → outer layers). **The order of work when building a screen is different**, and is held by
   [`playbook.md`](../playbook.md#order-of-work-when-building-a-screen) "Order of Work When Building a Screen"
-- The check commands listed are limited to ones that run only the files you wrote. The hooks and CI run the whole-repository gates
+- The check commands listed are limited to ones that run only the files you wrote. CI runs the whole-repository gates
   ([0070](../adr/0070-git-hooks.md))
 
 ## Kept Elsewhere

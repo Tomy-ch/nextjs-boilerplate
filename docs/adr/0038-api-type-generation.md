@@ -47,7 +47,7 @@ The backend **commits `openapi.gen.yaml`, a bundle of its modular spec, as a cro
 There are two failures to detect, and **there is no refetch** (fetching the contract is a deliberate act; the gate does not advance it on its own).
 
 1. **Generated artifacts were hand-edited / generated from something other than the contract taken in / still present after disappearing from the contract** — **regenerate from the fetched contract and fail if a diff appears**
-2. **The contract was fetched but not generated** — cross-check the manifest's blob SHA with the version stamp the generator copies into the generated artifacts' headers. It involves no generation, so it can also run in a hook
+2. **The contract was fetched but not generated** — cross-check the manifest's blob SHA with the version stamp the generator copies into the generated artifacts' headers. It involves no generation, so it is light
 
 1 subsumes 2, but 2 can name where the failure is. Both are kept.
 

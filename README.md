@@ -38,7 +38,7 @@ Each item is a seam you extend. The decision and its conventions are behind the 
 - **pnpm only** (the lockfile must be committed) — [ADR 0001](docs/adr/0001-package-manager.md)
 - **mise as the SSOT for tool versions** ([`mise.toml`](mise.toml)) — [ADR 0003](docs/adr/0003-version-manager.md)
 - **biome-first lint / format** (ESLint only for checks biome cannot express) — [ADR 0002](docs/adr/0002-formatter-linter.md)
-- **git hooks via lefthook** (pre-commit / commit-msg / pre-push) — [ADR 0070](docs/adr/0070-git-hooks.md)
+- **git hooks via lefthook** (commit-msg / pre-push) — [ADR 0070](docs/adr/0070-git-hooks.md)
 - **Local security scanning** (gitleaks / Trivy) and the suppression policy — [ADR 0054](docs/adr/0054-security-operations.md)
 - **Lint for GitHub Actions definitions** (actionlint + shellcheck) — [ADR 0072](docs/adr/0072-ci-configuration.md)
 - **Per-story visual regression** (captured in a digest-pinned Playwright container) — [ADR 0050](docs/adr/0050-test-verification-methods.md) / [`vrt/README.md`](vrt/README.md) / [mechanism](docs/design/vrt.md)

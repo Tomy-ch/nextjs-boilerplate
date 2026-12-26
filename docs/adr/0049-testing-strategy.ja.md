@@ -115,7 +115,7 @@ describe("parseSearchParams", () => {
 
 ### 二層実行
 
-- **CI = 厳格(キャッシュ無効)**、**pre-commit / ローカル = 高速(キャッシュ有効)** の二層で実行する(速い hook + 権威 CI の二重化。[0070](0070-git-hooks.ja.md) と同型)。lefthook / CI への接続は [0070](0070-git-hooks.ja.md) / [0072](0072-ci-configuration.ja.md) で行う
+- **CI = 厳格(キャッシュ無効)**、**ローカル = 高速(キャッシュ有効)** の二層で実行する。ローカルは反復のためのもので、判定は CI が持ち、テストを走らせる hook は無い([0070](0070-git-hooks.ja.md))。CI への接続は [0072](0072-ci-configuration.ja.md) で行う
 - **suite はアプリ本体と `scripts/` の 2 本に分ける**(`vitest.scripts.config.ts`)。1 本に畳まないのは、検査する対象が違うためである —— `scripts/` に居るのは lint とゲートそのもので、壊れると「違反なし」を報告する向きに倒れる。落ちたときにアプリの退行と読み違えないよう、実行も CI のジョブも分ける
 
 ### mock 戦略
@@ -155,5 +155,5 @@ describe("parseSearchParams", () => {
 - [0019-routing-rendering-strategy.md](0019-routing-rendering-strategy.ja.md) — Server Components / route handler(テスト線引きの対象)
 - [0017-environment-variable-management.md](0017-environment-variable-management.ja.md) — env スタブ + factory 再生成(本 ADR が具体 API を確定)
 - [0004-library-management.md](0004-library-management.ja.md) — テスト依存の exact pin / audit
-- [0070-git-hooks.md](0070-git-hooks.ja.md) — 二層実行(速い hook + 権威 CI)の接続先
+- [0070-git-hooks.md](0070-git-hooks.ja.md) — テストを CI で走らせ、hook では走らせない理由
 - [0072](0072-ci-configuration.ja.md)(CI 構成)— カバレッジ PR レポートツール・CI 組込みの確定先
