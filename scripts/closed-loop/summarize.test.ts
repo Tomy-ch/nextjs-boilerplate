@@ -303,6 +303,25 @@ describe("containsQuote", () => {
     ).toBe(false);
   });
 
+  it.each([
+    ["19 字の英数字", "abcdefghij123456789"],
+    ["数字の無い識別子", "selectMaterialCandidates"],
+    ["記号でつないだ名前", "test-perspective-enumerator-2"],
+    ["数字だけの並び", "12345678901234567890"],
+  ])("候補にある%sは、書かれていても逐語と見なさない", (_, token) => {
+    const text = `これは十分に長い依頼で、途中に ${token} という並びを含んでいるが、全体は引用しない`;
+
+    expect(containsQuote(`${token} を直した`, [{ at: 1, reason: "是正", text }])).toBe(false);
+  });
+
+  it("20 字以上の英数字が、空白で切れて現れても逐語と見なさない", () => {
+    const text = "この値 abcdefghij1234567890 を使ってほしい。長い依頼なので全体は引用しない";
+
+    expect(containsQuote("abcdefghij 1234567890 を直した", [{ at: 1, reason: "是正", text }])).toBe(
+      false,
+    );
+  });
+
   it("候補が無ければ、何も逐語と見なさない", () => {
     expect(containsQuote(quote, [])).toBe(false);
   });
@@ -310,6 +329,14 @@ describe("containsQuote", () => {
   // ----- 異常系 -----
   it("候補の逐語が現れたら見つける", () => {
     expect(containsQuote(`前置き。${quote}`, [{ at: 1, reason: "是正", text: quote }])).toBe(true);
+  });
+
+  it("候補にある 20 字以上の英数字が、そのまま現れたら見つける", () => {
+    const text = "この値 abcdefghij1234567890 を使ってほしい。長い依頼なので全体は引用しない";
+
+    expect(
+      containsQuote("値は「abcdefghij1234567890」だった", [{ at: 1, reason: "是正", text }]),
+    ).toBe(true);
   });
 
   it("空白の入れ方が違っても見つける", () => {

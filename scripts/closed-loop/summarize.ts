@@ -288,6 +288,22 @@ const QUOTE_RUN_CHARS = 40;
 /** 全文の一致を逐語とみなす、短い候補の下限。これより短い相槌は言い直しとも一致する。 */
 const SHORT_QUOTE_CHARS = 10;
 
+/** 40 文字に満たなくても逐語とみなす、英数字の並び。短縮した SHA や窓 ID より長い値として置く。 */
+const TOKEN_RUN = /[A-Za-z0-9]{20,}/g;
+
+/**
+ * 言い直しでは現れない、鍵や ID らしい並びを取り出す。
+ *
+ * @remarks
+ * 英字と数字の両方を求めるのは、読解が書くはずのスキル名や関数名を対象から外すためです。
+ *
+ * @param text - 候補の本文
+ * @returns 20 文字以上で、英字と数字の両方を含む並び
+ */
+function tokenRuns(text: string): readonly string[] {
+  return (text.match(TOKEN_RUN) ?? []).filter((run) => /[A-Za-z]/.test(run) && /\d/.test(run));
+}
+
 /**
  * 空白を潰して比較の土俵を揃える。書式の違いを一致の差にしない。
  *
@@ -308,6 +324,9 @@ function flatten(text: string): string {
  * 判定できるのは**渡した候補との一致だけ**です。モデルが候補以外の記憶から書いた逐語は
  * ここでは捕まりません —— 捕まる範囲を広げたければ、渡す材料の側を絞ります。
  *
+ * 長い英数字の並びは、**空白を潰す前の本文どうし**で比べます。潰した後では、離れた語がつながって
+ * 当たることがあります。
+ *
  * @param text - 検査する節の本文
  * @param candidates - 渡した候補
  * @returns 候補の逐語を含めば真
@@ -316,6 +335,10 @@ export function containsQuote(text: string, candidates: readonly Candidate[]): b
   const flat = flatten(text);
 
   return candidates.some((candidate) => {
+    if (tokenRuns(candidate.text).some((token) => text.includes(token))) {
+      return true;
+    }
+
     const source = flatten(candidate.text);
     const run = Math.min(source.length, QUOTE_RUN_CHARS);
 
