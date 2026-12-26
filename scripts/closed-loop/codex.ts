@@ -1,4 +1,11 @@
 import path from "node:path";
+import { zstdDecompressSync } from "node:zlib";
+
+/** Codex が古い記録を圧縮するときに、元のファイル名へ足す拡張子。 */
+export const COMPRESSED_SUFFIX = ".zst";
+
+/** 展開を許す大きさの上限（バイト）。壊れた記録や細工された記録が、メモリを使い切るのを防ぐ。 */
+const MAX_TRANSCRIPT_BYTES = 256 * 1024 * 1024;
 
 export type CodexCounts = {
   readonly humanPrompts: number;
@@ -57,10 +64,10 @@ function parse(line: string): RolloutRecord | undefined {
 }
 
 /**
- * 記録のパスが指定した保管先の JSONL か判定する。
+ * 記録のパスが指定した保管先の JSONL か、それを圧縮したものか判定する。
  * @param directory - 許可した保管先
  * @param file - 記録への絶対パス
- * @returns 保管先の配下にある JSONL なら true
+ * @returns 保管先の配下にある JSONL か、その圧縮版なら true
  */
 export function isCodexTranscriptPath(directory: string, file: string): boolean {
   const relative = path.relative(directory, file);
@@ -69,8 +76,28 @@ export function isCodexTranscriptPath(directory: string, file: string): boolean 
     relative !== ".." &&
     !relative.startsWith(`..${path.sep}`) &&
     !path.isAbsolute(relative) &&
-    path.extname(relative) === ".jsonl"
+    path.extname(path.basename(relative, COMPRESSED_SUFFIX)) === ".jsonl"
   );
+}
+
+/**
+ * 記録の中身を文字列にする。
+ * @param file - 記録のパス。圧縮されているかを拡張子で見分ける
+ * @param bytes - 記録ファイルの中身
+ * @param limit - 展開後の大きさの上限（バイト）
+ * @returns 記録の本文
+ * @throws 圧縮された記録が壊れている場合と、展開後の大きさが上限を超える場合
+ */
+export function decodeCodexTranscript(
+  file: string,
+  bytes: Buffer,
+  limit = MAX_TRANSCRIPT_BYTES,
+): string {
+  if (!file.endsWith(COMPRESSED_SUFFIX)) return bytes.toString("utf8");
+  return zstdDecompressSync(bytes, {
+    maxOutputLength: limit,
+    rejectGarbageAfterEnd: true,
+  }).toString("utf8");
 }
 
 /**

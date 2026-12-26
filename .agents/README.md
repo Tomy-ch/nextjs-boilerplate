@@ -119,7 +119,8 @@ after verifying the match. Reruns use current labels and never infer a key from 
 Claude Code and Codex keep a separate window pointer for each session in the worktree. Their hooks
 attach the session ID and local transcript path to the window. The sender reads the bound transcript
 and checks the session, worktree, and time range before counting events or selecting Claude Code
-review excerpts. A window with an unavailable or unverified source reports its transcript observations
+review excerpts. For Codex it also looks for the same file name in the archive, and then for the `.zst` file Codex compresses an old
+transcript into. A window with an unavailable or unverified source reports its transcript observations
 as unmeasured. Only counts and phase timestamps are sent for Codex. GitHub receives no transcript
 content, local paths, or session IDs. Codex tool failures are omitted when result status is unavailable.
 

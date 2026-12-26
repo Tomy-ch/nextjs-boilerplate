@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { zstdCompressSync } from "node:zlib";
 
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
@@ -126,6 +127,41 @@ describe("readWindowObservation", () => {
     mkdirSync(archive);
     writeFileSync(join(archive, "run.jsonl"), codexLines(root));
     expect(readWindowObservation({ ...base, codex }).observation.humanPrompts).toBe(1);
+  });
+
+  it.each(["sessions", "archived_sessions"])(
+    "Codex の記録が圧縮された場合は %s にある同名の圧縮ファイルを読む",
+    (directory) => {
+      const { codex, codexHome, root } = fixture();
+      mkdirSync(join(codexHome, directory), { recursive: true });
+      writeFileSync(
+        join(codexHome, directory, "run.jsonl.zst"),
+        zstdCompressSync(codexLines(root)),
+      );
+      expect(readWindowObservation({ ...base, codex }).observation.humanPrompts).toBe(1);
+    },
+  );
+
+  it("Codex の圧縮されていない記録があれば、圧縮ファイルより優先する", () => {
+    const { codex, root } = fixture();
+    writeFileSync(codex.transcriptPath, codexLines(root, [root]));
+    writeFileSync(`${codex.transcriptPath}.zst`, zstdCompressSync(codexLines(root)));
+    expect(readWindowObservation({ ...base, codex }).observation.humanPrompts).toBe(2);
+  });
+
+  it("Codex の記録が検証に落ちたら、圧縮ファイルへ切り替えず欠測にする", () => {
+    const { codex, root, temp } = fixture();
+    symlinkSync(join(temp, "missing.jsonl"), codex.transcriptPath);
+    writeFileSync(`${codex.transcriptPath}.zst`, zstdCompressSync(codexLines(root)));
+    const result = readWindowObservation({ ...base, codex });
+    expect(result.observation.humanPrompts).toBeUndefined();
+    expect(result.hasMaterial).toBe(false);
+  });
+
+  it("Codex の圧縮ファイルが壊れていれば欠測にする", () => {
+    const { codex, root } = fixture();
+    writeFileSync(`${codex.transcriptPath}.zst`, codexLines(root));
+    expect(readWindowObservation({ ...base, codex }).observation.humanPrompts).toBeUndefined();
   });
 
   it("設定先を指定しない場合は各クライアントの既定の保管先を使う", () => {
