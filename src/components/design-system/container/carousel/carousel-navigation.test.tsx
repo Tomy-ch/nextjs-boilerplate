@@ -33,7 +33,9 @@ function StepFixture({ onClick }: { onClick?: MouseEventHandler<HTMLAnchorElemen
             key={position}
           >
             内容 {position}
-            {position > 1 ? <CarouselPrevious href={`#${slideId}-${position - 1}`} /> : null}
+            {position > 1 ? (
+              <CarouselPrevious href={`#${slideId}-${position - 1}`} onClick={onClick} />
+            ) : null}
             {position < SLIDES.length ? (
               <CarouselNext href={`#${slideId}-${position + 1}`} onClick={onClick} />
             ) : null}
@@ -98,9 +100,11 @@ const missingSlideId = () => "存在しない";
 
 function ThumbnailFixture({
   defaultCurrentId,
+  onClick,
   visibleSlides = SLIDES,
 }: {
   defaultCurrentId?: (slideId: string) => string;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
   visibleSlides?: number[];
 }) {
   const slideId = useId();
@@ -123,7 +127,7 @@ function ThumbnailFixture({
         defaultCurrentId={defaultCurrentId === undefined ? undefined : defaultCurrentId(slideId)}
       >
         {SLIDES.map((position) => (
-          <CarouselLink href={`#${slideId}-${position}`} key={position}>
+          <CarouselLink href={`#${slideId}-${position}`} key={position} onClick={onClick}>
             {position} 枚目
           </CarouselLink>
         ))}
@@ -168,6 +172,9 @@ function layOutStrip(container: HTMLElement, stripWidth: number, linkWidth: numb
  * @remarks
  * 「fragment へ飛ばさずに送り領域だけを動かす」は、`preventDefault` が呼ばれたかどうかでしか
  * 見えません。発火した側の戻り値で見ると、押下を組み立てる手段に検証が縛られます。
+ *
+ * 拾ったあとは既定動作を止めます。jsdom は fragment 遷移を遅れて行うため、止めないと URL と履歴が
+ * 後続のケースへ残ります。
  */
 function watchPreventDefault(): { get prevented(): boolean } {
   let prevented = false;
@@ -176,6 +183,7 @@ function watchPreventDefault(): { get prevented(): boolean } {
     "click",
     (event) => {
       prevented = event.defaultPrevented;
+      event.preventDefault();
     },
     { capture: false, once: true },
   );
@@ -227,16 +235,24 @@ describe("CarouselThumbnails", () => {
     ]);
   });
 
-  it("main の送り領域を基準に観測する", () => {
-    const { container } = render(<ThumbnailFixture />);
+  it("carousel が並んでいても、同じ carousel の送り領域を基準に観測する", () => {
+    const { container } = render(
+      <>
+        <ThumbnailFixture />
+        <ThumbnailFixture />
+      </>,
+    );
 
-    const content = container.querySelector('[data-slot="carousel-content"]');
+    const [, content] = container.querySelectorAll('[data-slot="carousel-content"]');
+    const observation = observed.find(({ targets }) =>
+      targets.some((target) => content?.contains(target)),
+    );
 
-    expect(content).not.toBeNull();
-    expect(observed.at(-1)?.options?.root).toBe(content);
+    expect(content).toBeInstanceOf(HTMLElement);
+    expect(observation?.options?.root).toBe(content);
   });
 
-  it("slide が一部だけ見えている間も報告を受ける", () => {
+  it("隠れた状態と全体が見える状態の間にも、観測の閾値を置く", () => {
     render(<ThumbnailFixture />);
 
     const thresholds = [observed.at(-1)?.options?.threshold ?? 0].flat();
@@ -261,14 +277,35 @@ describe("CarouselThumbnails", () => {
     expect(screen.getByRole("link", { name: "2 枚目" })).toHaveAttribute("aria-current", "true");
   });
 
-  it("後の報告に含まれない slide は、前の報告の見え方のまま比べる", () => {
+  it("一部だけ見えている slide どうしは、それぞれ最後に届いた割合で比べる", () => {
     const { container } = render(<ThumbnailFixture />);
 
-    reportVisibility(container, (position) => (position === 2 ? 0.75 : -1));
-    reportVisibility(container, (position) => (position === 3 ? 0.25 : -1));
+    reportVisibility(container, (position) => (position === 3 ? 0.75 : -1));
+    expect(screen.getByRole("link", { current: true })).toHaveAccessibleName("3 枚目");
 
-    expect(screen.getByRole("link", { name: "2 枚目" })).toHaveAttribute("aria-current", "true");
-    expect(screen.getByRole("link", { name: "3 枚目" })).not.toHaveAttribute("aria-current");
+    reportVisibility(container, (position) => (position === 2 ? 0.25 : -1));
+    expect(screen.getByRole("link", { current: true })).toHaveAccessibleName("3 枚目");
+
+    reportVisibility(container, (position) => (position === 3 ? 0.1 : -1));
+    expect(screen.getByRole("link", { current: true })).toHaveAccessibleName("2 枚目");
+  });
+
+  it("見え方が同じなら、先に現れた slide を現在地にする", () => {
+    const { container } = render(<ThumbnailFixture />);
+
+    reportVisibility(container, (position) => (position === 1 ? 0 : 0.5));
+
+    expect(screen.getByRole("link", { current: true })).toHaveAccessibleName("2 枚目");
+  });
+
+  it("取り除かれたら観測をやめる", () => {
+    const { unmount } = render(<ThumbnailFixture />);
+
+    expect(observed.at(-1)?.targets).toHaveLength(SLIDES.length);
+
+    unmount();
+
+    expect(observed.at(-1)?.targets).toEqual([]);
   });
 
   it("現在地の link が一覧に収まっていれば一覧を動かさない", () => {
@@ -280,13 +317,37 @@ describe("CarouselThumbnails", () => {
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
+  it("現在地の link が一覧の左端に接していれば一覧を動かさない", () => {
+    const { container } = render(<ThumbnailFixture />);
+    layOutStrip(container, 300, 60);
+
+    reportVisibility(container, (position) => (position === 1 ? 1 : 0));
+
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("縦積みの一覧では、現在地の印だけを移して一覧を動かさない", () => {
+    const { container } = render(<ThumbnailFixture />);
+    layOutStrip(container, 60, 60);
+
+    for (const [index, link] of screen.getAllByRole("link").entries()) {
+      link.getBoundingClientRect = () => new DOMRect(0, index * 40, 60, 40);
+    }
+
+    reportVisibility(container, (position) => (position === 3 ? 1 : 0));
+
+    expect(screen.getByRole("link", { current: true })).toHaveAccessibleName("3 枚目");
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
   it("現在地の link が一覧の右へはみ出していれば一覧だけを送る", () => {
     const { container } = render(<ThumbnailFixture />);
     layOutStrip(container, 100, 60);
 
     reportVisibility(container, (position) => (position === 3 ? 1 : 0));
 
-    expect(scrollBy).toHaveBeenCalledWith({ left: 80 });
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: 80 });
+    expect(scrollBy.mock.contexts[0]).toBe(screen.getByRole("list", { name: "画像の一覧" }));
   });
 
   it("現在地の link が一覧の左へはみ出していれば戻す", () => {
@@ -327,6 +388,48 @@ describe("CarouselThumbnails", () => {
   });
 });
 
+const MODIFIER_KEYS = ["Meta", "Control", "Shift", "Alt"];
+
+async function pressWith(key: string, link: HTMLElement) {
+  // 修飾キーの押下状態は同じ instance の中でしか続かない。呼び出しごとに作る既定の入口だと、
+  // 押しっぱなしにしたつもりの修飾キーが click まで届かない。
+  const user = userEvent.setup();
+
+  await user.keyboard(`{${key}>}`);
+  await user.click(link);
+  await user.keyboard(`{/${key}}`);
+}
+
+function EncodedHrefFixture() {
+  const targetId = `画像${useId()}`;
+
+  return (
+    <Carousel aria-label="サンプル画像">
+      <CarouselContent>
+        <CarouselItem aria-label="1 / 2">
+          <CarouselNext href={`#${encodeURIComponent(targetId)}`} />
+        </CarouselItem>
+        <CarouselItem aria-label="2 / 2" id={targetId}>
+          内容 2
+        </CarouselItem>
+      </CarouselContent>
+    </Carousel>
+  );
+}
+
+function OutsideTargetFixture() {
+  const targetId = useId();
+
+  return (
+    <>
+      <h2 id={targetId}>詳細</h2>
+      <CarouselItem aria-label="1 / 1">
+        <CarouselNext href={`#${targetId}`} />
+      </CarouselItem>
+    </>
+  );
+}
+
 describe("CarouselPrevious", () => {
   beforeEach(() => {
     scrollBy.mockClear();
@@ -337,62 +440,23 @@ describe("CarouselPrevious", () => {
     Element.prototype.scrollBy = originalScrollBy;
   });
 
-  it("送り領域だけを横へ動かし、fragment 遷移は起こさない", async () => {
+  it("末尾まで送ったあとの戻る向きは反対へ動かす", async () => {
+    const { container } = render(<StepFixture />);
+    layOutSlides(container, (SLIDES.length - 1) * SLIDE_WIDTH);
+    const click = watchPreventDefault();
+
+    await userEvent.click(linkIn("3 / 3", "前へ"));
+
+    expect(click.prevented).toBe(true);
+    expect(scrollBy).toHaveBeenCalledWith({ left: -SLIDE_WIDTH });
+  });
+
+  it.each(MODIFIER_KEYS)("%s を押しながらの押下は browser の既定動作に任せる", async (key) => {
     const { container } = render(<StepFixture />);
     layOutSlides(container);
     const click = watchPreventDefault();
 
-    await userEvent.click(linkIn("1 / 3", "次へ"));
-
-    expect(click.prevented).toBe(true);
-    expect(scrollBy).toHaveBeenCalledWith({ left: SLIDE_WIDTH });
-  });
-
-  it("末尾まで送ったあとの戻る向きは反対へ動かす", async () => {
-    const { container } = render(<StepFixture />);
-    layOutSlides(container, (SLIDES.length - 1) * SLIDE_WIDTH);
-
-    await userEvent.click(linkIn("3 / 3", "前へ"));
-
-    expect(scrollBy).toHaveBeenCalledWith({ left: -SLIDE_WIDTH });
-  });
-
-  it("当たり判定を広げる擬似要素のクラスを付ける", () => {
-    render(<StepFixture />);
-
-    expect(linkIn("1 / 3", "次へ")).toHaveClass("size-9", "after:absolute", "after:-inset-4.5");
-  });
-
-  it.each(["Meta", "Control", "Shift", "Alt"])(
-    "%s を押しながらの押下は browser の既定動作に任せる",
-    async (key) => {
-      const { container } = render(<StepFixture />);
-      layOutSlides(container);
-
-      // 修飾キーの押下状態は同じ instance の中でしか続かない。呼び出しごとに作る既定の入口だと、
-      // 押しっぱなしにしたつもりの修飾キーが click まで届かない。
-      const user = userEvent.setup();
-      const click = watchPreventDefault();
-
-      await user.keyboard(`{${key}>}`);
-      await user.click(linkIn("1 / 3", "次へ"));
-      await user.keyboard(`{/${key}}`);
-
-      expect(click.prevented).toBe(false);
-      expect(scrollBy).not.toHaveBeenCalled();
-    },
-  );
-
-  it("行き先の slide が無ければ既定動作に任せる", async () => {
-    render(
-      <CarouselItem aria-label="1 / 1">
-        <CarouselNext href="#not-rendered" />
-      </CarouselItem>,
-    );
-
-    const click = watchPreventDefault();
-
-    await userEvent.click(screen.getByRole("link", { name: "次へ" }));
+    await pressWith(key, linkIn("3 / 3", "前へ"));
 
     expect(click.prevented).toBe(false);
     expect(scrollBy).not.toHaveBeenCalled();
@@ -403,10 +467,20 @@ describe("CarouselPrevious", () => {
     const { container } = render(<StepFixture onClick={onClick} />);
     layOutSlides(container);
 
-    await userEvent.click(linkIn("1 / 3", "次へ"));
+    await userEvent.click(linkIn("3 / 3", "前へ"));
 
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("呼び出し元が名前を言い換えられる", () => {
+    render(
+      <CarouselItem aria-label="2 / 2">
+        <CarouselPrevious aria-label="前の画像へ" href="#previous" />
+      </CarouselItem>,
+    );
+
+    expect(screen.getByRole("link", { name: "前の画像へ" })).toHaveAttribute("href", "#previous");
   });
 
   it("a11y 自動検査に違反しない", async () => {
@@ -438,6 +512,69 @@ describe("CarouselNext", () => {
     expect(linkIn("1 / 3", "次へ")).toHaveAttribute("data-slot", "carousel-next");
   });
 
+  it("送り領域だけを横へ動かし、fragment 遷移は起こさない", async () => {
+    const { container } = render(<StepFixture />);
+    layOutSlides(container);
+    const click = watchPreventDefault();
+
+    await userEvent.click(linkIn("1 / 3", "次へ"));
+
+    expect(click.prevented).toBe(true);
+    expect(scrollBy).toHaveBeenCalledWith({ left: SLIDE_WIDTH });
+  });
+
+  it("当たり判定を広げる擬似要素のクラスを付ける", () => {
+    render(<StepFixture />);
+
+    expect(linkIn("1 / 3", "次へ")).toHaveClass("size-9", "after:absolute", "after:-inset-4.5");
+  });
+
+  it.each(MODIFIER_KEYS)("%s を押しながらの押下は browser の既定動作に任せる", async (key) => {
+    const { container } = render(<StepFixture />);
+    layOutSlides(container);
+    const click = watchPreventDefault();
+
+    await pressWith(key, linkIn("1 / 3", "次へ"));
+
+    expect(click.prevented).toBe(false);
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("行き先の slide が無ければ既定動作に任せる", async () => {
+    render(
+      <CarouselItem aria-label="1 / 1">
+        <CarouselNext href="#not-rendered" />
+      </CarouselItem>,
+    );
+
+    const click = watchPreventDefault();
+
+    await userEvent.click(screen.getByRole("link", { name: "次へ" }));
+
+    expect(click.prevented).toBe(false);
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("行き先が送り領域の外にある要素なら既定動作に任せる", async () => {
+    render(<OutsideTargetFixture />);
+
+    const click = watchPreventDefault();
+
+    await userEvent.click(screen.getByRole("link", { name: "次へ" }));
+
+    expect(click.prevented).toBe(false);
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("percent encoding された href でも、指す slide へ送る", async () => {
+    const { container } = render(<EncodedHrefFixture />);
+    layOutSlides(container);
+
+    await userEvent.click(screen.getByRole("link", { name: "次へ" }));
+
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: SLIDE_WIDTH });
+  });
+
   it("呼び出し元の onClick も呼ぶ", async () => {
     const onClick = vi.fn();
     const { container } = render(<StepFixture onClick={onClick} />);
@@ -446,6 +583,17 @@ describe("CarouselNext", () => {
     await userEvent.click(linkIn("1 / 3", "次へ"));
 
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("呼び出し元の onClick を先に呼び、そこで止められたら送らない", async () => {
+    const onClick = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());
+    const { container } = render(<StepFixture onClick={onClick} />);
+    layOutSlides(container);
+
+    await userEvent.click(linkIn("1 / 3", "次へ"));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(scrollBy).not.toHaveBeenCalled();
   });
 });
 
@@ -471,10 +619,11 @@ describe("CarouselLink", () => {
     expect(links[0]?.tagName).toBe("A");
   });
 
-  it("押すと送り領域だけを横へ動かし、fragment 遷移は起こさない", async () => {
+  it("押すと送り領域だけを横へ動かし、URL も履歴も動かさない", async () => {
     const { container } = render(<ThumbnailFixture />);
     layOutSlides(container);
     const click = watchPreventDefault();
+    const before = { href: window.location.href, entries: window.history.length };
 
     await userEvent.click(screen.getByRole("link", { name: "2 枚目" }));
 
@@ -483,5 +632,28 @@ describe("CarouselLink", () => {
     expect(scrollBy.mock.contexts[0]).toBe(
       container.querySelector('[data-slot="carousel-content"]'),
     );
+    expect({ href: window.location.href, entries: window.history.length }).toEqual(before);
+  });
+
+  it.each(MODIFIER_KEYS)("%s を押しながらの押下は browser の既定動作に任せる", async (key) => {
+    const { container } = render(<ThumbnailFixture />);
+    layOutSlides(container);
+    const click = watchPreventDefault();
+
+    await pressWith(key, screen.getByRole("link", { name: "2 枚目" }));
+
+    expect(click.prevented).toBe(false);
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("呼び出し元の onClick を先に呼び、そこで止められたら送らない", async () => {
+    const onClick = vi.fn<MouseEventHandler<HTMLAnchorElement>>((event) => event.preventDefault());
+    const { container } = render(<ThumbnailFixture onClick={onClick} />);
+    layOutSlides(container);
+
+    await userEvent.click(screen.getByRole("link", { name: "2 枚目" }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(scrollBy).not.toHaveBeenCalled();
   });
 });
