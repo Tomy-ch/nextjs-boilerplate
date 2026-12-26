@@ -40,7 +40,7 @@ function main(): void {
 function inspect(root: string): ReturnType<typeof inspectRulesets> {
   try {
     const names = readDirOrEmpty(path.join(root, RULESETS_DIR))
-      .filter((entry) => entry.isFile())
+      .filter((entry) => !entry.isDirectory())
       .map((entry) => entry.name);
     const rulesets = selectRulesetFiles(RULESETS_DIR, names).map((file) => ({
       file,
