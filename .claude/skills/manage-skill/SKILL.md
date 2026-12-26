@@ -266,12 +266,12 @@ Update the row when an existing skill's coverage materially changes.
 
 ## Step 6. Verify
 
-- `pnpm lint:ci` and `pnpm typecheck` — required whenever a bundled or `scripts/` TypeScript
-  file was added or changed. Run `pnpm fix` first for autofixable findings.
-- `pnpm lint:md` — required whenever any Markdown was touched, including `.claude/**`. It runs three
-  stages: markdownlint (layout), mermaid-lint (diagram syntax), and `skill-lint`, which checks the
-  frontmatter keys, the `SKILL.md` / `SKILL.ja.md` pair's heading structure, and the existence of
-  every `make` target and path the body references. What `skill-lint` cannot judge stays this skill's
+- Format what this run wrote: `pnpm exec biome check --fix <paths>` for TypeScript, `pnpm exec markdownlint-cli2 --no-globs --fix <paths>`
+  for Markdown.
+- **Leave the checks to CI** ([`docs/playbook.md#do-not-pre-run-the-gates`](../../../docs/playbook.md#do-not-pre-run-the-gates)). `pnpm lint:ci` and `pnpm typecheck` cover a bundled or `scripts/` TypeScript file.
+  `pnpm lint:md` covers any Markdown, including `.claude/**`, in three stages: markdownlint (layout), mermaid-lint (diagram
+  syntax), and `skill-lint`, which checks the frontmatter keys, the `SKILL.md` / `SKILL.ja.md` pair's heading structure, and the
+  existence of every `make` target and path the body references. What `skill-lint` cannot judge stays this skill's
   responsibility: whether the translation says the same thing, and whether the body is still correct.
 - Confirm no eval artifact is staged (`git status`), and that no protected path was touched.
 
@@ -297,5 +297,5 @@ against. A skill deliberately kept Claude-only is left alone; say so in the repo
 - Bundled scripts are TypeScript run through `tsx`, unless the standalone-before-install exception
   applies.
 - No eval artifacts committed; no protected path touched.
-- Verification commands run and reported honestly, including what was **not** machine-checked.
+- What was left to CI reported as such, including what is **not** machine-checked at all.
 - The `/sync-ai` port offered per Step 7 when a Codex copy exists or is wanted, or the reason it was not.

@@ -177,7 +177,7 @@ pnpm exec markdownlint-cli2 --no-globs --fix <paths you wrote>
 ```
 
 `--no-globs` is load-bearing — without it the configured `globs` are *added* to your arguments and
-the whole tree is rewritten. Leave `pnpm lint:md` to the hooks and CI.
+the whole tree is rewritten. Leave `pnpm lint:md` to CI.
 
 ## Step 5 — Closing report (Japanese)
 

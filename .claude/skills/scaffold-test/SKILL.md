@@ -71,7 +71,8 @@ The unit of work is a **set**, not a single symbol. A screen lands with twenty-o
 at once, and the procedure that produced it asks for the tests to be placed together. One subject is
 just a set of size one.
 
-Ask the gate what is missing rather than reading the exclusion declarations yourself:
+Ask the gate what is missing rather than reading the exclusion declarations yourself. Nothing below can start
+without its answer, so this one run is allowed here, once:
 
 ```sh
 pnpm exec vitest run --config vitest.scripts.config.ts scripts/one-to-one.gate.test.ts
@@ -339,45 +340,30 @@ extraction, and "covered by another test" is never a reason.
 
 ## Step 6. Verify
 
-Run these and report the results honestly, including anything that did not run:
-
-Report each command below as **passed / failed / not run** — a check that did not run is never
-reported as one that passed ([0076](../../../docs/adr/0076-inspection-declaration-discipline.md)).
-When none of them ran, say plainly that the written tests have **never been executed**, that CI (Test /
-Scripts Check) owns the verdict, and that 100 % coverage on the subjects is **unconfirmed**.
-
-Run these **after each group**, so a mistaken shape is caught before it is copied into the next one:
+Format after each group:
 
 ```sh
-pnpm fix                                      # formatting + autofixable lint
-pnpm exec vitest run <the files just written> # the new cases pass
+pnpm fix   # formatting + autofixable lint
 ```
 
-Use the runner Step 0 noted for the group — subjects under `scripts/` need
-`--config vitest.scripts.config.ts`, the rest use the default.
+**CI runs the tests** ([`docs/playbook.md#do-not-pre-run-the-gates`](../../../docs/playbook.md#do-not-pre-run-the-gates)). Test holds the verdict on the new cases and on the 100 % coverage gate, and Scripts Check
+holds the 1:1 gate, which proves the `describe` names satisfy the mapping. Say plainly that the written tests have **not been
+executed here** and that 100 % coverage on the subjects is **unconfirmed** until CI reports it — a check that did not run is never
+reported as one that passed ([0076](../../../docs/adr/0076-inspection-declaration-discipline.md)).
 
-Confirm the branches are actually covered, scoped to the group's subjects:
+Run them here only when you cannot go on without the result, and then once, after the last group, over the files just written:
 
 ```sh
 pnpm exec vitest run <the files just written> \
   --coverage.enabled --coverage.include='<subject paths>' --coverage.reporter=text
 ```
 
-All four metrics must read 100 % for each subject. If they do not, the case set missed a branch —
-return to Step 2 rather than lowering the bar. **Scope the coverage run to the subjects in hand.**
-The repository-wide number says nothing about this change, and in a tree with parallel worktrees it
-is red for reasons that belong to someone else.
+Use the runner Step 0 noted — subjects under `scripts/` need `--config vitest.scripts.config.ts`, the rest use the default — and
+scope the coverage to the subjects in hand.
 
-Run the 1:1 gate **once, after the last group**:
-
-```sh
-pnpm exec vitest run --config vitest.scripts.config.ts scripts/one-to-one.gate.test.ts
-```
-
-It proves the `describe` names satisfy the 1:1 mapping. Expect it to still report the subjects Step 0
-excluded as another session's — **name those in the report**, because an unexplained red gate reads
-as a failure of this run. Nothing else should remain: every subject this run took, boundary-crossing
-symbols included, is expected to be green here.
+When CI reports a subject below 100 % on any of the four metrics, the case set missed a branch: return to Step 2 rather than
+lowering the bar. The 1:1 gate may still report the subjects Step 0 excluded as another session's — **name those in the report**,
+because an unexplained red gate reads as a failure of this run. Every subject this run took is expected to be green there.
 
 ## Step 7. Hand off to review
 
@@ -395,7 +381,7 @@ reads them as tests that pass.
 - ✅ Japanese `it` strings; export-name `describe`; separators on the axis ADR 0049 assigns
 - ✅ Confirm the case plan before writing, per group
 - ✅ Narrow the set to this branch's files; leave another session's subjects alone
-- ✅ Verify with the 1:1 gate and per-subject coverage, or report each check that did not run as not run
+- ✅ After writing, leave the tests, the coverage and the 1:1 gate to CI, and report each check that did not run here as not run
 - ❌ Edit, rename, or restructure the subject — read-only, always
 - ❌ Write `it.skip` / `it.todo` to make the file pass
 - ❌ Write a test for a subject the 1:1 gate does not report as missing — when the gate could not run,
@@ -411,6 +397,6 @@ reads them as tests that pass.
 - [ ] Case set derived from the subject's branches, each with a distinctive assertion
 - [ ] Case plan confirmed with the user, one group at a time
 - [ ] File written next to the subject, with the export-name `describe` and separators
-- [ ] `pnpm fix` and the new tests run per group; the 1:1 gate run once at the end — or each reported as not run
-- [ ] Per-subject coverage confirmed at 100 % on all four metrics, scoped to the subjects in hand — or reported as unconfirmed
+- [ ] `pnpm fix` run per group; no per-group test run
+- [ ] The new tests, the per-subject coverage and the 1:1 gate read from CI — or each reported as not run / unconfirmed
 - [ ] Unreachable branches reported as findings, not skipped

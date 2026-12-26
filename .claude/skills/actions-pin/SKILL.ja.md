@@ -16,7 +16,7 @@
 - `.github/actions-pin.toml` がロックファイル（`"owner/repo@<tag>" = "<sha>"`）。`apply` の SSOT であり、`resolve` が毎回全量を再生成する。
 - `make actions-pin-resolve` — 全 `uses:` のコメント tag を読み、`git ls-remote` で commit SHA へ解決し（annotated tag は commit へ deref）、検疫を適用してロックファイルを書き換える。ゲートは `ACTIONS_PIN_MIN_AGE_DAYS`（デフォルト 14）で制御する。解決先がウィンドウの内側なら**既存ピンを維持**する（moving tag に対する組み込みのステップバック）。ネットワークに出るのはこのコマンドだけ。不変を宣言した tag の解決先が変わった場合は **fail-closed に落ち、何も書かない**（後述「tag の付け替え」）。
 - `make actions-pin-apply` — ロックファイルを元に各 `uses:` の `@<sha>` を書き換える（`# <tag>` は保つ）。
-- `make actions-pin-check` — 書き換えずにピンがロックファイル通りかを検証する（CI / pre-commit hook 用）。オフラインで動く。未登録の参照 / 未固定・不一致の `@<sha>` / 壊れたロックファイル / どの `uses:` からも参照されなくなったエントリ / スキャン器が読めない記法の `uses:` で失敗する。
+- `make actions-pin-check` — 書き換えずにピンがロックファイル通りかを検証する（CI / pre-push hook 用）。オフラインで動く。未登録の参照 / 未固定・不一致の `@<sha>` / 壊れたロックファイル / どの `uses:` からも参照されなくなったエントリ / スキャン器が読めない記法の `uses:` で失敗する。
 - **`uses:` は 1 行 1 ステップのブロック記法で書く。** YAML の flow mapping（`- {name: X, uses: owner/repo@v1}`）はスキャン器が読む範囲の外にあるため、黙って飛ばすのではなく error にする。更新の都合でこの記法が要る場合は、ブロック記法へ書き直すこと。
 - **moving な major tag（`# v6`）は次の `resolve` で major 内の最新へ自動前進する**。よって同一 major の更新は `resolve` + `apply` だけで済む。**major の更新にはコメント tag の編集**（`# v6` → `# v7`）が要る。**厳密版のコメント（`# v6.1.0`）は `resolve` では動かない**ため、上げるにはコメントを編集する。
 - **コメント tag の形が、そのどちらであるかの宣言である。** bare な major 番号（`v6` / `6`）は moving、それ以外（`v6.1.0` / `v6.1` / `main`）はすべて不変であり、SHA が動けば fail する。moving minor tag（`v6.1`）を持つ上流では誤検知するが、その向きの誤りは安全側に倒れる。

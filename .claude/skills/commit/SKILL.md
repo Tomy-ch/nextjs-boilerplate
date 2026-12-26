@@ -6,11 +6,11 @@ description: >-
   with the project's prefix convention (Feat / Fix / Refactor / Perf / Docs / Test / Build / CI / Chore /
   Style / Revert), and execute each commit in Japanese after user approval. Pre-flight checks whether the
   current branch's PR is already merged and, if so, recommends cutting a fresh branch from the base first.
-  Commits are made with `--no-verify` so lefthook does not run once per split commit; afterwards it formats
-  only the Markdown it wrote and reports which gates were left to CI, which is the authority on them. Respects
+  Every commit goes through the `commit-msg` hook; afterwards it formats only the Markdown it wrote and leaves
+  the gates to CI, which is the authority on them. Respects
   the git rules: no direct commits to protected branches, no force-push, no auto-push after a PR amend.
 argument-hint: [--dry-run] [--scope=staged|all]
-allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git branch:*), Bash(git rev-parse:*), Bash(git reset:*), Bash(git fetch:*), Bash(git switch:*), Bash(gh pr view:*), Bash(pnpm fix:*), Bash(pnpm lint:*), Bash(pnpm lint:md:*), Bash(pnpm typecheck:*), Read, AskUserQuestion
+allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git branch:*), Bash(git rev-parse:*), Bash(git reset:*), Bash(git fetch:*), Bash(git switch:*), Bash(gh pr view:*), Bash(pnpm fix:*), Bash(pnpm lint:*), Bash(pnpm lint:md:*), Bash(pnpm typecheck:*), Bash(make test-full), Read, AskUserQuestion
 ---
 
 # Commit
@@ -19,11 +19,11 @@ You have been invoked via `/commit`. Argument string: `$ARGUMENTS`
 
 This command analyzes uncommitted changes in the working tree and produces one or more git commits with appropriate granularity and the project's prefix convention. All commit messages are in Japanese, per `AGENTS.md`.
 
-This command intentionally bypasses lefthook on every commit (`git commit --no-verify`) so that the pre-commit checks defined in `.lefthook.yaml` do not fire once per commit during multi-commit splits. They are not run afterwards either: `docs/playbook.md`'s *Do not pre-run the gates* puts the gates on the hooks and CI, and makes **CI the authority**. Step 6 formats only what this run wrote and reports which gates were deferred.
+Every commit goes through the `commit-msg` hook, which checks the subject; no other check runs at commit time. **CI is the authority** on the gates, and Step 6 says what this run does about them.
 
 ## Step 0. Auto-format
 
-Run `pnpm fix` once at the very start to absorb formatting fixes (biome format + auto-fixable lint rules — biome is the sole formatter, [0002](../../../docs/adr/0002-formatter-linter.md)). This removes the most common source of noise from the subsequent diff inspection and reduces the chance the Step 6 verification fails on pure formatting.
+Run `pnpm fix` once at the very start to absorb formatting fixes (biome format + auto-fixable lint rules — biome is the sole formatter, [0002](../../../docs/adr/0002-formatter-linter.md)). This removes the most common source of noise from the subsequent diff inspection.
 
 ```sh
 pnpm fix
@@ -83,8 +83,6 @@ Interpret the result:
       The base here is the **current** release line, which `make base-branch` resolves from `origin`'s live state — not the merged PR's `baseRefName`. That field records the line the old work merged into, and a release line may well have opened since; branching off it would start the new work one generation behind. This is also why `gh repo view --json defaultBranchRef` is not the answer: the GitHub default branch can lag behind the current line too. Note that `git switch -c … origin/release/*` sets the new branch's upstream to the **protected** base, so the eventual push must use an explicit refspec (`git push -u origin <new-branch>`), never a bare `git push` (which would target the protected base). The uncommitted working-tree changes carry over to the new branch; continue the normal flow (Step 2 onward) on it. **Exception:** under `--dry-run`, do not switch branches — only surface the warning and the recommended command, then proceed with the dry-run proposal.
     - 「このブランチのまま続ける」 — the user accepts committing on the merged branch; continue on the current branch.
 - **`state` is `CLOSED`** (closed without merge) → not blocked, but note it to the user once (the branch's PR was closed) and continue.
-
-Read `.lefthook.yaml` (if present) and extract the list of `pre-commit:` command entries. The list is used in two places: (a) displayed in Step 4 so the user knows what is being skipped during the split, and (b) executed directly in Step 6 as the post-commit verification gate. If `.lefthook.yaml` is absent, note that and continue (Step 6 will fall back to running only `pnpm fix`).
 
 Parse `$ARGUMENTS`:
 
@@ -170,19 +168,6 @@ Build a list of proposed commits with appropriate granularity. Each item:
 - **`Docs:` is standalone by default.** Exception: when documentation is part of a new feature (e.g., a README added alongside a new package), they may co-locate.
 - **One prefix per commit.** If you feel the urge to write two, the grouping is wrong.
 
-### Lefthook notice
-
-Along with the grouping proposal, display the lefthook commands that will be **skipped** during the commit phase and **left to CI**. Read them dynamically from `.lefthook.yaml` — **the list is configuration and is not reproduced here**, because a copy goes stale the first time a command is added. The shape:
-
-```txt
-This command will run `git commit --no-verify` on every commit.
-The following lefthook pre-commit commands are SKIPPED here and left to CI,
-which is the authority on whether they pass:
-  - <name>  (<run>)   ※ glob: <glob があれば>
-```
-
-`pre-push` commands are **not** part of this gate — they stay on the push path, which this command never triggers.
-
 ### Confirmation
 
 Confirm the proposal via `AskUserQuestion`:
@@ -207,8 +192,7 @@ For each approved group, run the following in order:
 git add path/to/file1 path/to/file2
 
 # HEREDOC is required (preserves the title / blank line / body / footer layout).
-# --no-verify is intentional: lefthook is bypassed by design (see Step 4 notice).
-git commit --no-verify -m "$(cat <<'EOF'
+git commit -m "$(cat <<'EOF'
 <Prefix>: <short Japanese title>
 
 <Optional body: what changed and why>
@@ -226,13 +210,15 @@ EOF
 - **`Co-Authored-By` footer**: Required, in the form `Co-Authored-By: <running model name> <noreply@anthropic.com>` — e.g. `Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>`. Use the identifier of the model actually producing the commit, as given by the environment. Do not copy a model name hardcoded in this document: it goes stale at every model release, and a wrong name misattributes the commit.
 - **`Refs:` footer (review-applied commits only)**: when a commit applies a finding from `full-apply` / `impl-review` / `code-review`, add a `Refs: tmp/reviews/mod_*.md (<severity>)` line in the footer so the commit links to the finding. Omit it for ordinary commits.
 - **HEREDOC**: Required (keeps the title + blank line + body + footer layout intact).
-- **`--no-verify`**: Required for every commit produced by this command — the command-scoped carve-out the introduction states, with Step 6 as the single verification pass.
+- **`--no-verify`**: Never. The `commit-msg` hook is the only place the subject is checked — CI has no counterpart ([0070](../../../docs/adr/0070-git-hooks.md)).
 - **Never use `-a`, `git add -A`, or `git add .`.** Always stage files by name (avoids sweeping in `.env` or credentials).
 - **`--no-gpg-sign` and `--amend` remain prohibited.**
 
 ### Error handling
 
-If `git add` or `git commit` fails for any group (file-path typo, mid-operation state that slipped through pre-flight, GPG signing failure, etc.):
+When the `commit-msg` hook rejects the subject, correct the subject to what [`commitlint.config.ts`](../../../commitlint.config.ts) allows and commit the same group again. That needs no question.
+
+Otherwise, if `git add` or `git commit` fails for any group (file-path typo, mid-operation state that slipped through pre-flight, GPG signing failure, etc.):
 
 1. Stop further commits immediately. Do not continue with the next group.
 2. Report to the user:
@@ -249,11 +235,10 @@ If `git add` or `git commit` fails for any group (file-path typo, mid-operation 
 ## Step 6. Verification
 
 <!-- boilerplate-only:replace-begin -->
-**Do not run the gates here.** `docs/playbook.md`'s *Do not pre-run the gates* is explicit that the hooks and
-CI run them and that **CI is the authority**; running `pnpm lint:ci` / `pnpm lint:md` over the whole
+**Do not run the gates here.** `docs/playbook.md`'s *Do not pre-run the gates* is explicit that
+CI is the authority; running `pnpm lint:ci` / `pnpm lint:md` over the whole
 repository after committing does not make the verdict more true, and on a loaded host the duplicate
-run is itself a source of failures that have nothing to do with the change. `make load-status` prints
-which gates run locally right now, and that band is measured rather than guessed.
+run is itself a source of failures that have nothing to do with the change.
 
 **That rule is this repository's own**, and it is stripped from a repository created from this
 template — which is why this section is too, and why the version below it restores the gate run. A
@@ -266,26 +251,21 @@ So this step does two things only:
 1. **Format what this run touched, and nothing else.** Markdown written by this run:
    `pnpm exec markdownlint-cli2 --no-globs --fix <paths>`. `--no-globs` is load-bearing — without it
    the configured `globs` are *added* to your arguments and the whole tree is rewritten.
-2. **Report which gates were deferred**, reading them from `.lefthook.yaml` rather than a list here:
+2. **Report that the gates were left to CI:**
 
    ```txt
    検証は CI が持ちます。手元では回していません。
-     - pre-commit で走るもの: <.lefthook.yaml の pre-commit.commands から列挙>
-     - pre-push で走るもの:   <同 pre-push から列挙>
    ```
 
 If formatting changed a tracked file, surface the diff — the committed state was not formatted, and
 the user decides whether to stack a fix-up commit.
 <!-- boilerplate-only:replace-with -->
-<!-- = After all commits succeed, run the verification gate: each command defined under -->
-<!-- = `pre-commit:` in `.lefthook.yaml`, then `pnpm fix` as a final formatting pass. Do NOT run -->
-<!-- = `lefthook run pre-commit` itself — lefthook skips registered commands when nothing is -->
-<!-- = staged, which is exactly the state this skill leaves behind. -->
+<!-- = After all commits succeed, run the verification gate once for all of them. The hooks do not -->
+<!-- = run these checks. -->
 <!-- = -->
 <!-- = ### Procedure -->
 <!-- = -->
-<!-- = 1. Re-read `.lefthook.yaml` and enumerate `pre-commit.commands.*.run`. Skip this step if -->
-<!-- =    the file is absent. -->
+<!-- = 1. The commands are `pnpm lint:ci`, `pnpm lint:md`, `pnpm typecheck` and `make test-full`. -->
 <!-- = 2. Run each command sequentially, capturing its exit status and a short tail of its output. -->
 <!-- = 3. Run `pnpm fix` last. If it modifies a tracked file, surface the diff — the committed -->
 <!-- =    state was not formatted, and the user decides whether to stack a fix-up commit. -->
@@ -300,7 +280,7 @@ the user decides whether to stack a fix-up commit.
 
   ```txt
   N 件のコミットを作成しました。
-  検証は CI が持ちます（手元では回していません）。
+  検証: <Step 6 の結果>
   プッシュは手動で実行してください: `git push`
   ```
 
@@ -317,21 +297,19 @@ the user decides whether to stack a fix-up commit.
 - ❌ `--no-gpg-sign` / `--amend`
 - ❌ `git add -A` / `git add .` / `git commit -a` (always name files explicitly)
 - ❌ Mixing multiple prefixes in one commit
-- ❌ Committing without `--no-verify` (would run lefthook N times)
+- ❌ `--no-verify` (skips the only check on the subject)
 - ✅ Japanese commit messages
 - ✅ HEREDOC for the message
 - ✅ `Co-Authored-By` footer
-- ✅ `--no-verify` on every commit produced by this command
 - ✅ Stage only the files in the current group
 - ✅ `pnpm fix` once at Step 0 before inspection
 - ✅ Capture `ORIGINAL_HEAD` at Step 1 for safe rollback
 - ✅ At Step 1, detect a current branch whose PR is already merged (`gh pr view`) and recommend cutting a fresh branch from the base before committing (degrade gracefully when `gh` is unavailable)
 - ✅ On failure, propose `git reset --mixed <ORIGINAL_HEAD>` via `AskUserQuestion`
 <!-- boilerplate-only:replace-begin -->
-- ✅ Step 6 formats only what this run wrote and reports which gates were deferred to CI
+- ✅ Step 6 formats only what this run wrote and reports that the gates were left to CI
 <!-- boilerplate-only:replace-with -->
-<!-- = - ✅ Step 6 runs each lefthook-defined command + `pnpm fix` directly (never `lefthook run pre-commit`) -->
-<!-- = - ❌ Do NOT invoke `lefthook run pre-commit` (see the introduction) -->
+<!-- = - ✅ Step 6 runs the verification gate once, then `pnpm fix` -->
 <!-- boilerplate-only:replace-end -->
 
 ## Checklist
@@ -344,12 +322,10 @@ Before reporting completion, confirm:
 - [ ] Checked whether the current branch's PR is already merged; if so, recommended cutting a fresh branch (and acted on the user's choice)
 - [ ] Repository was not mid-merge / mid-rebase / mid-cherry-pick
 - [ ] The user approved the proposed grouping (unless `--dry-run`)
-- [ ] Lefthook skip notice was shown to the user with the dynamic command list
 - [ ] Each commit has a single prefix
 - [ ] Each commit message is in Japanese and includes the `Co-Authored-By` footer
-- [ ] Each commit used `--no-verify` and was passed via HEREDOC
+- [ ] Each commit went through the `commit-msg` hook and was passed via HEREDOC
 - [ ] `git add` named files explicitly (no `-A` / `.`)
 - [ ] Generated artifacts co-located with their source change
-- [ ] Step 6 verification ran each lefthook-defined command plus `pnpm fix` (or was explicitly skipped)
-- [ ] Verification results (OK / FAIL / no changes) were surfaced to the user
+- [ ] Step 6 was carried out as written, and the report says which gates ran here and which were left to CI
 - [ ] No automatic push was performed

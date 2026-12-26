@@ -32,7 +32,7 @@ A Japanese reference translation of this skill is available at `SKILL.ja.md` in 
 ## Do NOT use this skill for
 
 - **Reviewing implementation code** — that is `impl-review`.
-- **Running the tests** — `make test-full` does that. This skill reads tests; it never executes them.
+- **Running the tests** — `make test-full` does that. This skill reads tests; the only run it makes is Step 5's proof that an added case fails.
 - **Writing tests for a symbol that has none** — that is `scaffold-test`. Step 5 closes gaps in
   tests that already exist; it does not author a subject's first test.
 
@@ -317,7 +317,12 @@ Then, per finding:
    implementation verifies nothing and must not be kept. Report what you broke and that it failed.
 3. Never weaken an existing case to make room, and never delete one.
 
-After editing, verify: `pnpm fix`, `pnpm lint:ci`, and the target's own test run. Do NOT commit —
+Item 2 is the one local test run this skill needs, because its result decides whether a case is kept. Make it **once, after every
+case is written**: break the covered branches together, run only the target test files, then restore. A failure counts only when the output shows the
+new case's own assertion failing because of its own branch. When one break can reach another case, or hide it, split them into as
+few runs as that takes.
+
+After editing, run `pnpm fix` and leave lint and the passing run to CI ([`docs/playbook.md#do-not-pre-run-the-gates`](../../../docs/playbook.md#do-not-pre-run-the-gates)). Do NOT commit —
 leave the changes for the user (or a later `/commit`).
 
 Skip the step when the user declines, and say so in the report rather than leaving it silent.
@@ -342,7 +347,7 @@ reporter. This skill never chains onward.
 
 - ❌ Editing anything outside Step 5's scope. Reporting is read-only; only the semantic gaps are
   closed, only after the confirmation, and only in test files.
-- ❌ Running the tests (`make test-full` is a separate, heavier gate — `repo-ops` §7).
+- ❌ Running the tests, except Step 5's one run that proves the added cases fail (`make test-full` is a separate, heavier gate — `repo-ops` §7).
 - ❌ Trusting finder output without verification, unless the caller passed `skip_verifier: true`.
 - ❌ Hardcoding the rule list — ADR 0049 / 0050 and the kernel READMEs are read at runtime.
 - ❌ Importing a convention that exists to work around a different runner (a per-test parallel
@@ -365,5 +370,5 @@ reporter. This skill never chains onward.
 - [ ] REFUTED dropped, count reported.
 - [ ] Report is Japanese, grouped by lens, with severities and criticality ordering.
 - [ ] Step 5: confirmed once, then closed the 再考 / 追加検討 findings; each added case was shown to
-      fail against the broken branch; `pnpm fix` + `pnpm lint:ci` + the target's test run are green.
+      fail against the broken branch, in one run after all of them were written; `pnpm fix` run, the rest left to CI.
 - [ ] Nothing outside test files was edited; no commit was made.

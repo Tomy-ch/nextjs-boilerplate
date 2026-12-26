@@ -85,11 +85,11 @@
 
 ```sh
 pnpm fix
-pnpm exec vitest run <書いたテストファイル>
-pnpm exec vitest run --config vitest.scripts.config.ts scripts/one-to-one.gate.test.ts
 ```
 
-ゲートの実行はここでも効く。最上位 `describe` がどの export も指していない契約テストは、対象ファイルが export を持つとき `unknown-describe` 違反になる。
+**新しいテストと 1:1 ゲートは CI が走らせる**（[`docs/playbook.md`](../../../docs/playbook.ja.md)「ゲートを先回りして回さない」）。ここで走らせるのは、結果が無いと先へ進めないときだけである。その場合も 1 度だけ、`pnpm exec vitest run <書いたテストファイル>` とする。
+
+ゲートはここでも効く。最上位 `describe` がどの export も指していない契約テストは、対象ファイルが export を持つとき `unknown-describe` 違反になる。
 
 何が走り何が走らなかったかを正直に報告する。とくに、そのエンドポイントの宣言された全エラーステータスにケースが付いたのか、それとも今の生成ハンドラー一式で作れるものだけなのかを述べる。
 
@@ -115,5 +115,5 @@ pnpm exec vitest run --config vitest.scripts.config.ts scripts/one-to-one.gate.t
 - [ ] 契約が宣言する応答からケースを導き、スキーマ不一致のケースを含めた
 - [ ] ケース計画をユーザーと確認した
 - [ ] sibling の命名規約と export 名の `describe` を持つファイルを書いた
-- [ ] `pnpm fix`、新しいテスト、1:1 ゲートをすべて実行した
+- [ ] `pnpm fix` を実行した。新しいテストと 1:1 ゲートの判定は CI から読んだ、または未実行として報告した
 - [ ] ケースを付けられなかった宣言済みステータスを、黙って省かず報告した

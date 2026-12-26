@@ -101,13 +101,11 @@ pnpm install          # 解決が変われば pnpm-lock.yaml を更新
 ## Step 5. 検証
 
 ```sh
-pnpm lint             # biome check(ADR 0002)
-make test-full        # Vitest。カバレッジゲート付き ── 新ランタイムで緑必須
-make scripts-test     # scripts/ の suite。同じゲート
 pnpm build            # next build ── 新ランタイムで成功必須
 ```
 
-ランタイム変更が実際に現れるのはテスト suite である。Node のメジャーは `Intl` の出力・タイマー分解能・
+**lint と 2 つのテスト suite は CI が走らせる**（[`docs/playbook.md`](../../../docs/playbook.ja.md)「ゲートを先回りして回さない」）。CI は `mise.toml` が新しくピン留めした Node で走るので、
+その判定を読んでから更新を完了とする。ランタイム変更が実際に現れるのはテスト suite である。Node のメジャーは `Intl` の出力・タイマー分解能・
 `structuredClone` の意味論を動かしうるが、build が通ることはそのどれについても何も言わない。任意で dev サーバー
 (`pnpm dev` → 停止)をスモークし、ランタイムでアプリが起動するか確認。
 
@@ -126,7 +124,7 @@ pnpm build            # next build ── 新ランタイムで成功必須
 - [ ] `mise.toml [tools] node` を `<TARGET_VERSION>` に更新
 - [ ] `make install-tools`(ユーザー作業)で更新、`node --version` 一致
 - [ ] `pnpm install` 実行、`pnpm-lock.yaml` diff 確認
-- [ ] `pnpm lint` + `make test-full` + `make scripts-test` + `pnpm build` が新ランタイムでグリーン
+- [ ] `pnpm build` が新ランタイムでグリーン。lint と 2 つのテスト suite は CI で緑と読んだ、または判定待ちと報告した
 - [ ] `@types/node` メジャー整合は別 PR として記録(ここでは行わない)
 
 ## 注意

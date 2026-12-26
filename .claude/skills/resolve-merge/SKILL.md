@@ -161,8 +161,8 @@ make images-pin-check
 make version-stamp-check
 ```
 
-**Do not run the gates here.** `pnpm lint:ci` / `pnpm lint:md` / the test suites belong to the hooks
-and CI, and CI is the authority (`AGENTS.md`). What runs above is narrower and different in kind:
+**Do not run the gates here.** `pnpm lint:ci` / `pnpm lint:md` / the test suites belong to
+CI, and it is the authority (`AGENTS.md`). What runs above is narrower and different in kind:
 each one is the resolver's own consistency check, and it is the only thing that can tell you whether
 *this skill's* mechanical resolution actually reproduced. Say which of them you ran.
 
@@ -224,7 +224,7 @@ halves are answered in different windows:
 
 Both are still asked each time, after the merge is resolved.
 
-A session outside a cluster pushes through the hook. In a cluster the lead pushes, as that section of `/submit-pr` says. Delegate the commit itself to `commit`, which splits and words it by this
+A session outside a cluster pushes for itself. In a cluster the lead pushes, as that section of `/submit-pr` says. Delegate the commit itself to `commit`, which splits and words it by this
 repository's convention.
 
 ## Do / Do NOT
@@ -241,7 +241,7 @@ repository's convention.
 - ✅ Report in Japanese.
 - ❌ Hand-edit or side-pick any generated artifact, lockfile, submodule pointer, or `SKILL.ja.md`.
 - ❌ Rebase, squash, force-push, or take in a line other than the branch's own base.
-- ❌ Run the gates — they belong to the hooks and CI.
+- ❌ Run the gates — they belong to CI.
 - ❌ Use `git add -A`, or `git merge --abort`.
 - ❌ Decide which of two colliding registry keys wins.
 - ❌ Resolve a semantic conflict in implementation code.

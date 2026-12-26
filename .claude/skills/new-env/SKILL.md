@@ -1,7 +1,7 @@
 ---
 name: new-env
 usage-class: situational
-description: Add a new environment variable end-to-end, keeping the env files, purpose-scoped typed config modules, and documentation in sync. Targets ADR 0017's config kernel: `env/.env.{local,ci,dev,stg,prd}` and `env/README.md` always, plus `src/config/<purpose>/<purpose>.schema.ts`, the corresponding server or client module, `src/config/environment.ts`, and `src/config/README.md` when the app reads the value through config. The skill derives the purpose inventory, schema library, type mapping, and naming conventions from live `src/config/` contents. It confirms the variable specification before writing, refuses secrets behind `NEXT_PUBLIC_`, and verifies with `pnpm lint:ci`, `pnpm typecheck`, and `pnpm build`.
+description: Add a new environment variable end-to-end, keeping the env files, purpose-scoped typed config modules, and documentation in sync. Targets ADR 0017's config kernel: `env/.env.{local,ci,dev,stg,prd}` and `env/README.md` always, plus `src/config/<purpose>/<purpose>.schema.ts`, the corresponding server or client module, `src/config/environment.ts`, and `src/config/README.md` when the app reads the value through config. The skill derives the purpose inventory, schema library, type mapping, and naming conventions from live `src/config/` contents. It confirms the variable specification before writing, refuses secrets behind `NEXT_PUBLIC_`, and verifies with `pnpm build`.
 ---
 
 # New Env
@@ -47,7 +47,7 @@ Do NOT use this skill for:
 - `env/README.md` — the variable table and its per-subsystem sections. This is the authority on **which variables exist**.
 - `src/config/README.md` — the config kernel README. This is the authority on **the config values themselves** — the ones validated at build time and supplied to purpose modules.
 - `env/.env.local`, `.env.ci`, `.env.dev`, `.env.stg`, `.env.prd` — per-environment value placement. The files carry no section comments; line order and line form are set by the file-writing section of `env/README.md`.
-- `package.json` — which verification scripts exist (`lint:ci` / `typecheck` / `build`, and a test script if one has been added).
+- `package.json` — which verification scripts exist (`fix` / `build`).
 
 **Writes (only after confirmation)**:
 
@@ -220,12 +220,10 @@ Run the scripts that exist in `package.json`:
 
 ```sh
 pnpm fix        # absorb formatting
-pnpm lint:ci    # includes noProcessEnv — catches process.env read outside src/config/
-pnpm typecheck  # the new getter and its type
 pnpm build      # build-time validation of the full schema (a missing required var fails here)
 ```
 
-Run the test script too if the project has one. `pnpm build` is the meaningful gate for this skill: it is where [0017](../../../docs/adr/0017-environment-variable-management.md)'s full-set validation actually executes.
+**Leave lint, the type check and the tests to CI** ([`docs/playbook.md#do-not-pre-run-the-gates`](../../../docs/playbook.md#do-not-pre-run-the-gates)): `lint:ci` includes `noProcessEnv`, which catches `process.env` read outside `src/config/`, and the type check covers the new getter. `pnpm build` is the meaningful gate for this skill: it is where [0017](../../../docs/adr/0017-environment-variable-management.md)'s full-set validation actually executes.
 
 If a command fails, surface the failure and stop. Do NOT roll back the edits — the user decides whether to fix forward.
 
@@ -260,7 +258,7 @@ Remains protected:
 - ❌ Skip the spec-confirmation `AskUserQuestion`, or apply changes without showing the plan first
 - ✅ Japanese user-facing output
 - ✅ Preserve formatting in env files (line order, line form) and README tables (column count and order)
-- ✅ Run `pnpm fix` + `pnpm lint:ci` + `pnpm typecheck` + `pnpm build` after the writes
+- ✅ Run `pnpm fix` + `pnpm build` after the writes, and leave lint, the type check and the tests to CI
 - ✅ Surface any verification failure; do not auto-rollback
 
 ## Checklist
@@ -284,6 +282,6 @@ Before reporting completion, confirm:
 - [ ] The `.ja.md` mirrors of the edited READMEs synced through `canonicalize-doc`
 - [ ] Config-backed path: the key was added to `src/config/environment.fixture.ts` as well
 - [ ] Config tests updated, or their absence stated explicitly
-- [ ] `pnpm fix` / `lint:ci` / `typecheck` / `build` were run and the results reported
+- [ ] `pnpm fix` / `build` were run and the results reported; lint, the type check and the tests reported as left to CI
 - [ ] No commits / pushes were performed
 - [ ] Final summary is in Japanese

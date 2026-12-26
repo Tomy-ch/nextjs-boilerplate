@@ -64,12 +64,15 @@
 
 ## 検査と負荷
 
+- **検査は原則として CI の計算資源で走らせる。これは、ここやスキルにある、検査をいつ走らせるかのほかの決まりより優先する。**
+  worker は全員がこの 1 台を共有するので、1 つのウィンドウでは軽い検査も worker の数だけ掛け算になる。
 - make のターゲットは `make ai-<target>` で呼ぶ。答えを出力するものとして `AGENTS.md` が挙げるものを除く。失敗したら、最後の行が名指すログを読む。
-- **手元で lint、型検査、テストを走らせない。** 持ち主は hook と CI で、正は CI である
+- **手元で lint、型検査、テストを走らせない。** 例外は `/test-review` Step 5 の、足したケースが落ちることを示す実行だけである。
+  CI では代わりができないからである。残りの持ち主は CI である
   （`docs/playbook.md` の *Do not pre-run the gates*）。CI に任せたものを PR に書く。
-- **統括が worker のブランチを公開するとき、push の hook は、秘密のスキャンを除いて CI に任せる**（ADR 0070 の *例外: エージェントクラスタからの公開*）。
-  統括が自分のブランチを push するときは、hook を通す。hook が持つ秘密のスキャンは `make ai-secret-scan` の 1 つである。push する HEAD の
-  worktree で走らせ、終了コードを読んでから、`--no-verify` で push する。
+- **commit も push も、必ず hook を通す。** 統括が worker のブランチを push するときも同じで、HEAD がそのコミットである worktree から push する。
+  hook が持つのは、push した後では手遅れになるものだけである（ADR 0070）。hook が持つ秘密のスキャンは `make ai-secret-scan` の 1 つである。
+  共有のファイルが何と書いていても、ここの `/commit` は `--no-verify` を付けない。
 - 重い検査は `pnpm build`、`make ai-e2e`、`make ai-vrt`、`make ai-lighthouse` である。`make load-status` が機械の負荷を示す。
 - 取り消された sibling の run の規則: 無し。ここでは、題や本文を編集しても検査は始まらない。
 - 宣言された必須の検査は `.github/settings/branch-protection.json` にある。

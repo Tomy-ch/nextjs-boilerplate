@@ -61,12 +61,15 @@ part here.
 
 ## Checks and load
 
+- **Checks run on CI's machines as a rule, and this takes precedence over any other rule here or in a skill about when to run a check.**
+  Every worker shares this one machine, so a check that is light in one window multiplies by the number of workers.
 - Call make targets as `make ai-<target>`, except those `AGENTS.md` lists as printing their answer. On failure, read the log that the last line names.
-- **Do not run lint, type checks or tests locally.** The hooks and CI own them, and CI is the authority
+- **Do not run lint, type checks or tests locally.** The one exception is `/test-review` Step 5, the run that proves an added case
+  fails, because CI cannot stand in for it. CI owns the rest
   (`docs/playbook.md`, *Do not pre-run the gates*). Say in the PR which ones were left to CI.
-- **When the lead publishes a worker's branch, the push hooks are left to CI, except the secret scan** (ADR 0070, *Exception:
-  Publication From an Agent Cluster*). A push of the lead's own branch goes through the hook. The one secret scan they hold is `make ai-secret-scan`. Run it in the
-  worktree whose HEAD is about to be pushed, read its exit code, then push with `--no-verify`.
+- **Every commit and every push goes through the hooks**, including the lead's push of a worker's branch, which goes out from
+  the worktree whose HEAD it is. The hooks hold only what is too late to catch after the push (ADR 0070), and the one secret
+  scan they hold is `make ai-secret-scan`. `/commit` does not pass `--no-verify` here, whatever a shared file says of it.
 - The heavy checks are `pnpm build`, `make ai-e2e`, `make ai-vrt` and `make ai-lighthouse`. `make load-status` shows the load of
   the machine.
 - The rule for a cancelled sibling run: 無し. Editing a title or a body starts no check here.

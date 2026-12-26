@@ -112,7 +112,7 @@ major と同じ PR に混ぜない。更新を通すためだけにアプリケ�
 最終的な lockfile グラフ全体の脆弱性、冷却期間違反、trust policy 違反を調べ、更新前の状態と
 比較する。影響を受けた pin と cooldown の規則、および frozen install を確認する。
 必要に応じて変更ファイルを対象としたチェックを使い、build、type、lint、test、workflow
-全体の判定は `docs/playbook.md` に従って hook と CI に委ねる。この checkout の
+全体の判定は `docs/playbook.md` に従って CI に委ねる。この checkout の
 `make ai-<target>` 規約に従う。実行しなかったチェックを pass と書かない。
 
 採用、保留、未解決、残存する脆弱性を、正確な版と理由付きで報告する。lockfile と CI の状態、

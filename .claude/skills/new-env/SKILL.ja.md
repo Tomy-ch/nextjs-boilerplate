@@ -41,7 +41,7 @@ ls src/config/ 2>/dev/null
 - `env/README.md` — 変数表とサブシステム別セクション。**どの変数が存在するか**の正
 - `src/config/README.md` — config カーネル README。**設定値そのもの**（ビルド時に検証され、purpose モジュールへ渡される値）の正
 - `env/.env.local` / `.env.ci` / `.env.dev` / `.env.stg` / `.env.prd` — 環境別の値の置き場。セクションコメントは持たず、行の順序と行の形は `env/README.md` の「ファイルの書き方」が決める
-- `package.json` — 存在する検証スクリプト（`lint:ci` / `typecheck` / `build`、テストスクリプトが追加済みならそれも）
+- `package.json` — 存在する検証スクリプト（`fix` / `build`）
 
 **書く（確認後のみ）**:
 
@@ -214,12 +214,10 @@ config のテスト方針は **env スタブ + factory 再生成**（`vi.stubEnv
 
 ```sh
 pnpm fix        # 整形の吸収
-pnpm lint:ci    # noProcessEnv を含む。src/config/ 外の process.env 直読を検出
-pnpm typecheck  # 新 getter とその型
 pnpm build      # スキーマ全量のビルド時検証（required の欠落はここで落ちる）
 ```
 
-テストスクリプトが在ればそれも実行する。本スキルにとって意味のあるゲートは `pnpm build` である — [0017](../../../docs/adr/0017-environment-variable-management.ja.md) の全量検証が実際に走るのがそこだから。
+**lint、型検査、テストは CI に任せる**（[`docs/playbook.md`](../../../docs/playbook.ja.md)「ゲートを先回りして回さない」）。`lint:ci` は `src/config/` 外の `process.env` 直読を捕まえる `noProcessEnv` を含み、新しい getter は型検査が見る。本スキルにとって意味のあるゲートは `pnpm build` である — [0017](../../../docs/adr/0017-environment-variable-management.ja.md) の全量検証が実際に走るのがそこだから。
 
 失敗したら内容を提示して停止する。編集のロールバックはしない（fix forward するかはユーザーが決める）。
 
@@ -254,7 +252,7 @@ pnpm build      # スキーマ全量のビルド時検証（required の欠落�
 - ❌ 仕様確認の `AskUserQuestion` を省くこと / 計画提示なしに適用すること
 - ✅ ユーザー向け出力は日本語
 - ✅ env ファイル（行の順序・行の形）と README 表（列数・順序）の体裁を保つ
-- ✅ 書き込み後に `pnpm fix` + `pnpm lint:ci` + `pnpm typecheck` + `pnpm build` を実行する
+- ✅ 書き込み後に `pnpm fix` + `pnpm build` を実行し、lint、型検査、テストは CI に任せる
 - ✅ 検証の失敗は提示する。自動ロールバックはしない
 
 ## チェックリスト
@@ -278,6 +276,6 @@ pnpm build      # スキーマ全量のビルド時検証（required の欠落�
 - [ ] 編集した README の `.ja.md` ミラーを `canonicalize-doc` で同期した
 - [ ] config 経由の経路: `src/config/environment.fixture.ts` にも鍵を足した
 - [ ] config テストを更新した、または不在を明示した
-- [ ] `pnpm fix` / `lint:ci` / `typecheck` / `build` を実行し結果を報告した
+- [ ] `pnpm fix` / `build` を実行し結果を報告した。lint、型検査、テストは CI に任せたと報告した
 - [ ] コミット / push を行っていない
 - [ ] 最終サマリが日本語である

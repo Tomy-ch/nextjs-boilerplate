@@ -139,9 +139,10 @@ eligible のバージョンだけとする。最新、未確認、対象外は�
 
 ```sh
 pnpm install
-pnpm lint:ci
 pnpm build
 ```
+
+**lint とテストは CI に任せる**（[`docs/playbook.md`](../../../docs/playbook.ja.md)「ゲートを先回りして回さない」）。CI は `mise.toml` が新しくピン留めしたバージョンを入れて走る。
 
 結果テーブル（OK / FAIL）をユーザーに報告する。失敗しても自動ロールバックはしない — どう扱うか（修正コミット追加 / revert / そのまま）はユーザーが判断する。
 
@@ -173,7 +174,7 @@ pnpm build
 - [ ] eligible が非空なら、per-tool 適用候補を `AskUserQuestion` で確定
 - [ ] `mise.toml` を承認分のみ atomic に書き換え、key 形式と `v` prefix 慣習を保持
 - [ ] `mise.toml` を書き換えたら `make install-tools` を実行
-- [ ] `pnpm install` + `pnpm lint:ci` + `pnpm build` を実行
+- [ ] `pnpm install` + `pnpm build` を実行。lint とテストは CI に任せた
 - [ ] 最終結果テーブルをユーザーに報告
 - [ ] `SKILL.md` 更新時は `SKILL.ja.md` も同期
 - [ ] コミット / stage / push は一切実行しない

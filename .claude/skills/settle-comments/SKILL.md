@@ -464,7 +464,7 @@ Guards that hold regardless of approval or mode:
 Run this only when something was written. 報告のみ has nothing to verify; 自動適用 needs it most,
 because nobody read the edits one at a time.
 
-**Format only what this run wrote, and leave the gates to the hooks and CI** (`docs/playbook.md`,
+**Format only what this run wrote, and leave the gates to CI** (`docs/playbook.md`,
 *Do not pre-run the gates* — CI is the authority):
 
 ```sh
