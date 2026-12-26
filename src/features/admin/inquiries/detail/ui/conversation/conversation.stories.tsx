@@ -58,11 +58,13 @@ export const Replying: Story = {
 /** 応答が返らず、回答が届いたか分からない状態。見出しは失敗と言い切らず、本文は書き換えられない。 */
 export const OutcomeOpen: Story = {
   args: {
-    replyAction: async () =>
-      failedActionState({
-        formError: "ただいま処理できません。時間をおいてもう一度お試しください。",
-        kind: ErrorKind.UNAVAILABLE,
-      }),
+    replyAction: () =>
+      Promise.resolve(
+        failedActionState<void, "body">({
+          formError: "ただいま処理できません。時間をおいてもう一度お試しください。",
+          kind: ErrorKind.UNAVAILABLE,
+        }),
+      ),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
