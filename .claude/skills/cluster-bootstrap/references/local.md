@@ -98,6 +98,7 @@ another session*, owns the reason.
 | *Choice of reviews* | Nothing |
 | *Plans* | The lead may approve a plan that meets none of `/impl-issue`'s 「所有者へ上げる条件」. The worker checks the same list again when the approval arrives |
 | *Delegation* | The text of the `委任` field is below. It ends with each assignment. The permission for the one hand-off comment is separate: it lasts until that comment is posted or the assignment is taken back. A /compact block written between `merge 済` and the comment says `委任: #<issue> への引き継ぎのコメント 1 回だけ` |
+| *Unanswered questions* | Nothing |
 | *Closing finished issues* | Nothing |
 
 ```text
@@ -124,7 +125,12 @@ Only the window's own permission confirmation is answered in the worker's window
 
 ## Reviews
 
-- These skills have no procedure for Codex here. Skip what the common files say about it, `--codex-model` included.
+- The review skills take no `--codex-model` here, so do not pass it. The model and the effort come from the owner's answer, which the lead relays. The rest of what the
+  common files say about Codex applies.
+- The worker that owns the change runs Codex on it, one run at a time, after the owner has chosen the reviews. Commit first, and unpack that SHA with `git archive`
+  into an empty directory outside the worktree. Give Codex that tree, the diff, and the lens definitions of the review skill in full. Scan the input for secrets
+  before sending it. Then run `codex exec` from the worktree with the model and the effort stated, `--sandbox read-only`, `--skip-git-repo-check`, `-C <the tree>` and
+  `-o tmp/codex/<name>.md`. Record the SHA, the model and the effort with the result. When Codex cannot run, tell the lead; never record another model's review as its.
 - The boundaries that make a change `高` are the request-time seams of `/impl-issue` Step 8, authentication, and what a required
   check decides.
 - The test policy is `docs/testing-conventions.md`.
@@ -143,7 +149,7 @@ Always add these lines.
 ```text
 実行の記録: <PR に記載 | 該当無し（/impl-issue を使わない担当だけ）>
 実行時の確認: <確かめた経路 | 対象外の理由 | 到達できない経路>
-基準画像: <動いていない | 動いた、baseline-approve <済み | 待ち>>
+ベースライン画像: <動いていない | 動いた、baseline-approve <済み | 待ち>>
 文書への回収: <書いた先 | 無し>
 ```
 
@@ -152,6 +158,7 @@ Always add these lines.
 - Stop every server this window started. `/repo-ops` §9 finds the forgotten ones.
 - `make ai-review-clean` removes the review worktrees made from this one.
 - `make ai-dev-tools-network-clean` removes this worktree's docker network. It needs `node_modules`.
+- Leave the docker images: they are pulled by digest and every worktree shares them. `docker-compose.dev-tools.yml` makes no named volume.
 
 ## Stamp after the merge
 
