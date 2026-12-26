@@ -214,7 +214,7 @@ context leaves merging blocked forever as "waiting for required checks", and the
 but on the next PR that comes up.
 
 It also compares the declarations against the list in `scripts/required-check-lint/required-checks.ts`, one by one: a missing file, a file
-the list does not name, and a protected branch without required checks each fail. When you add or remove a branch prefix, change
+the list does not name, a `name` that differs from the file name, and a protected branch without required checks each fail. When you add or remove a branch prefix, change
 the list together with the file. The branches a declaration targets are not checked.
 
 For the contexts, it fails on the following 6. Each looks green at the time of registration, and turns unmergeable the moment a PR arrives that does not meet the condition.

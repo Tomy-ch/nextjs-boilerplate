@@ -1,7 +1,8 @@
 ## ブランチ保護ルールを設定する
 .PHONY: branch-protection-apply ## .github/settings/rulesets/ のブランチルールセットを対象リポジトリにPOST
 
-# 名前はファイル名と同じにする。適用済みの名前は送らず、途中で止まった後の再実行が残りから続く。
+# 宣言の name がファイル名と同じことは actions-required-check-lint が守る。適用済みの名前は送らず、
+# 途中で止まった後の再実行が残りから続く。
 # 上書きはしない。リポジトリ側で調整した値を消すためである。
 BRANCH_RULESETS_DIR := .github/settings/rulesets
 
@@ -16,7 +17,7 @@ branch-protection-apply:
 	echo "🔧 $$REPO へブランチルールを適用します..."; \
 	APPLIED=$$(gh api --paginate "repos/$$REPO/rulesets?includes_parents=false" -q '.[].name'); \
 	for RULESET in "$$@"; do \
-		if printf '%s\n' "$$APPLIED" | grep -qx "$$(basename "$$RULESET" .json)"; then \
+		if printf '%s\n' "$$APPLIED" | grep -Fqx -e "$$(basename "$$RULESET" .json)"; then \
 			echo "  🟡 $$RULESET は適用済みの名前なので送りません"; \
 			continue; \
 		fi; \

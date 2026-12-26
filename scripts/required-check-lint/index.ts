@@ -44,10 +44,8 @@ function main(): void {
  */
 function inspect(root: string): ReturnType<typeof inspectRulesets> {
   try {
-    const names = readDirOrEmpty(path.join(root, RULESETS_DIR))
-      .filter((entry) => !entry.isDirectory())
-      .map((entry) => entry.name);
-    const rulesets = selectRulesetFiles(RULESETS_DIR, names).map((file) => ({
+    const entries = readDirOrEmpty(path.join(root, RULESETS_DIR));
+    const rulesets = selectRulesetFiles(RULESETS_DIR, entries).map((file) => ({
       file,
       source: readFileSync(path.join(root, file), "utf8"),
     }));

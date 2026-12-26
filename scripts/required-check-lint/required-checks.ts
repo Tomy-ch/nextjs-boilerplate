@@ -37,6 +37,13 @@ export type WorkflowContexts = {
   pullRequest: PullRequestTrigger | null;
 };
 
+/** ディレクトリの中身 1 つ。`node:fs` の `Dirent` が満たす。 */
+type DirectoryEntry = {
+  name: string;
+  /** 通常のファイルか。シンボリックリンクは、指す先によらず false。 */
+  isFile: () => boolean;
+};
+
 /** ruleset の宣言 1 つのパスと中身。 */
 type RulesetSource = {
   /** リポジトリルート相対のパス。 */
@@ -164,16 +171,21 @@ export function readGuardedContexts(source: string): string[] | null {
 }
 
 /**
- * ディレクトリのファイル名から、ruleset の宣言を選ぶ。
+ * ディレクトリの中身から、ruleset の宣言を選ぶ。
  *
  * @param dir - 宣言を置くディレクトリ。返すパスの先頭に付く
- * @param names - そのディレクトリにあるファイルの名前
+ * @param entries - そのディレクトリの中身
  * @returns 宣言のパス。名前順
+ * @throws 通常のファイルでない `.json` があるとき。適用はそれも送ろうとする
  */
-export function selectRulesetFiles(dir: string, names: readonly string[]): string[] {
-  return names
-    .filter((name) => name.endsWith(".json"))
-    .map((name) => `${dir}/${name}`)
+export function selectRulesetFiles(dir: string, entries: readonly DirectoryEntry[]): string[] {
+  return entries
+    .filter(({ name }) => name.endsWith(".json"))
+    .map((entry) => {
+      const file = `${dir}/${entry.name}`;
+      if (!entry.isFile()) throw new Error(`${file}: 通常のファイルではありません`);
+      return file;
+    })
     .sort();
 }
 
@@ -188,8 +200,8 @@ export function selectRulesetFiles(dir: string, names: readonly string[]): strin
  * @param workflows - リポジトリの全 workflow から読んだ context と報告条件
  * @param expected - 置かれているべき宣言
  * @returns 渡した順の検査結果
- * @throws 宣言に過不足があるとき、読めない宣言があるとき、または必須チェックが欠かせない宣言に
- *   それが無いとき
+ * @throws 宣言に過不足があるとき、読めない宣言があるとき、必須チェックが欠かせない宣言にそれが
+ *   無いとき、または宣言の `name` がファイル名と違うとき
  */
 export function inspectRulesets(
   rulesets: readonly RulesetSource[],
@@ -208,6 +220,10 @@ export function inspectRulesets(
       throw new Error(`${file}: 置かれているべき宣言の一覧にありません`);
     }
     const required = readRulesetContexts(file, source, expectation.requiresChecks);
+    const declaredName = (JSON.parse(source) as { name?: unknown }).name;
+    if (declaredName !== path.posix.basename(file, ".json")) {
+      throw new Error(`${file}: name がファイル名と違います。適用済みかを名前で見分けられません`);
+    }
     return {
       file,
       required,
