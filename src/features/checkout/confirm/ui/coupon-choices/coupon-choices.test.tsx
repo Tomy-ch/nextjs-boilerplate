@@ -36,8 +36,6 @@ const SECOND: CartCoupon = {
   id: toCouponId("0193a1c0-0001-7000-8000-000000000002"),
 };
 const REJECTED_FIELD_ERROR = "このクーポンは使えなくなりました。選び直してください。";
-const NO_SCRIPT_MESSAGE =
-  "JavaScript が無効のときはクーポンを選べません。クーポンを使わない注文はできます。";
 const LOCKED_MESSAGE =
   "前回の確定の結果が分かるまで、クーポンは選び直せません。同じ内容でもう一度確定してください。";
 
@@ -271,7 +269,7 @@ describe("CouponChoices", () => {
   });
 
   // ----- server で描くとき -----
-  it("server で描いた時点では欄を操作できず、JavaScript が無効のときの案内を出す", () => {
+  it("server で描いた時点では欄を操作できない", () => {
     const markup = renderToStaticMarkup(
       <PlaceOrderStateProvider coupons={[FIRST, SECOND]}>
         <CouponChoices title="クーポン">
@@ -282,7 +280,6 @@ describe("CouponChoices", () => {
     );
 
     expect(markup).toMatch(/<fieldset[^>]*\sdisabled=""/);
-    expect(markup).toContain(NO_SCRIPT_MESSAGE);
   });
 });
 

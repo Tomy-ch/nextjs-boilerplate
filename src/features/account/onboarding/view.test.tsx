@@ -13,7 +13,18 @@ import { toSafeReturnUrl } from "@/model/return-url";
 
 const { fetchAddresses, registerAction } = vi.hoisted(() => ({
   fetchAddresses: vi.fn(),
-  registerAction: vi.fn(),
+  registerAction: Object.assign(vi.fn(), {
+    bind() {
+      return this;
+    },
+    $$FORM_ACTION: () => ({
+      action: "",
+      data: null,
+      encType: "multipart/form-data",
+      method: "POST",
+      name: "action",
+    }),
+  }),
 }));
 
 vi.mock("@/adapters/client/api/addresses", () => ({ fetchAddresses }));
@@ -120,6 +131,19 @@ function hydrateServed() {
 }
 
 describe("OnboardingView", () => {
+  it("サーバーが描いた form は、hydration の前に押してもページごとの POST にならない", () => {
+    const markup = renderToString(
+      <OnboardingView
+        attempt="test-attempt"
+        prefectures={PREFECTURES}
+        returnUrl={toSafeReturnUrl("/mypage")}
+      />,
+    );
+
+    expect(markup).toContain("<form");
+    expect(markup).not.toContain('method="POST"');
+  });
+
   it("サーバーが描いた画面では、入力しても HTML に載った鍵を保つ", async () => {
     const { container, served } = hydrateServed();
 

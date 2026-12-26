@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useCallback } from "react";
 import { useWatch } from "react-hook-form";
 
 import { FormFeedback } from "@/components/app-starter/form-feedback/form-feedback";
@@ -57,10 +57,11 @@ export type OnboardingViewProps = {
  * パンくずを置きません。この画面に着いた利用者はまだどの画面にも入れず、戻れる祖先がありません。
  */
 export function OnboardingView({ prefectures, returnUrl, attempt }: OnboardingViewProps) {
-  const [state, formAction] = useActionState<ProfileFormState, FormData>(
+  const [state, dispatch] = useActionState<ProfileFormState, FormData>(
     registerAction,
     idleActionState(),
   );
+  const formAction = useCallback((formData: FormData) => dispatch(formData), [dispatch]);
   const { idempotencyKey, keyRef, outcomeOpen, startNewSubmission } = useSubmissionKey(state, {
     conflict: "in-progress",
   });

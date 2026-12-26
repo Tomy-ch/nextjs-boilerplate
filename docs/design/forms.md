@@ -71,9 +71,11 @@ Because of this property, input takes one of three shapes.
 | **react-hook-form** | rhf's internal state and the DOM. `register` is uncontrolled | Multiple fields + validation + error display |
 | **Holding every field as a string in `useState`** | The screen. Input fields are controlled fields that receive `value` | When judgments are written as functions rather than zod, and you do not want to rebuild the fields on every submission |
 
-**A value the screen holds reaches the submission only after hydration.** A hidden field fed from `useState` carries nothing before the client takes over, and nothing at all where JavaScript does not run, so a choice made in that window is silently dropped from what is sent. Disable such a control until hydration, and say in `<noscript>` what can still be submitted without it.
+**A value the screen holds reaches the submission only after hydration.** A hidden field fed from `useState` carries nothing before the client takes over, and nothing at all where JavaScript does not run, so a choice made in that window is silently dropped from what is sent. Disable such a control until hydration. Do not explain it in a `<noscript>` inside a part that streams in behind `<Suspense>`: showing that part takes a script, so the sentence is never seen.
 
 **rhf does not replace the submission mechanism.** It does not call `handleSubmit`; `register` wires the fields, and the `FormData` flows to `<form action>` unchanged. All rhf holds is validation during input. Even where JavaScript does not run, the form is submitted and the same schema validates it on the Server Action side.
+
+**A form that sends an idempotency key is the exception: it does not submit without JavaScript.** Passing the Server Action's dispatch straight to `<form action>` makes a press before hydration a full page `POST`, and the page that answers it is a new mount with a new key, so a resend after an open outcome could make the operation twice. Pass a client function that calls the dispatch instead. React then holds a press made before hydration and sends its `FormData`, with the key in the served HTML, once the island is hydrated. The screen does not react to the press until then.
 
 When using rhf, the wiring is as follows.
 

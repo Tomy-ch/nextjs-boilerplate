@@ -5,6 +5,7 @@ import {
   type ReactNode,
   type RefCallback,
   useActionState,
+  useCallback,
   useContext,
   useMemo,
   useState,
@@ -84,10 +85,11 @@ export type PlaceOrderStateProviderProps = {
  * ほかの拒否の文言を選び直しで消さないのは、クーポンを変えても直らないためです。
  */
 export function PlaceOrderStateProvider({ coupons, children }: PlaceOrderStateProviderProps) {
-  const [state, formAction, isPending] = useActionState<PlaceOrderFormState, FormData>(
+  const [state, dispatch, isPending] = useActionState<PlaceOrderFormState, FormData>(
     placeOrderAction,
     idleActionState(),
   );
+  const formAction = useCallback((formData: FormData) => dispatch(formData), [dispatch]);
   const { conflictOpen, idempotencyKey, keyRef, outcomeOpen } = useSubmissionKey(state, {
     conflict: PLACE_ORDER_CONFLICT,
   });

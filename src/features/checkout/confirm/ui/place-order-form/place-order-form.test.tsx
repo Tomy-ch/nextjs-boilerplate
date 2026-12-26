@@ -7,7 +7,20 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
-vi.mock("../../../actions", () => ({ placeOrderAction: vi.fn() }));
+vi.mock("../../../actions", () => ({
+  placeOrderAction: Object.assign(vi.fn(), {
+    bind() {
+      return this;
+    },
+    $$FORM_ACTION: () => ({
+      action: "",
+      data: null,
+      encType: "multipart/form-data",
+      method: "POST",
+      name: "action",
+    }),
+  }),
+}));
 
 import { type CartCoupon, type CouponId, toCouponId } from "@/model/coupon/coupon";
 import { IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
@@ -118,6 +131,17 @@ describe("PlaceOrderForm", () => {
 
     expect(served).toEqual([expect.stringMatching(UUID), served[0]]);
     expect(keysIn(container)).toEqual(served);
+  });
+
+  it("サーバーが描いた form は、hydration の前に押してもページごとの POST にならない", () => {
+    const markup = renderToString(
+      <PlaceOrderStateProvider coupons={[]}>
+        <PlaceOrderForm orderable />
+      </PlaceOrderStateProvider>,
+    );
+
+    expect(markup).toContain("<form");
+    expect(markup).not.toContain('method="POST"');
   });
 
   it("組み直された画面で描き直しても、送信へ載せる鍵は変えない", () => {

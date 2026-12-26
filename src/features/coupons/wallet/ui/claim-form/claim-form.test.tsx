@@ -12,7 +12,21 @@ import { failedActionState, succeededActionState } from "@/model/action-state";
 import { IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
 
 const { claimCouponAction } = vi.hoisted(() => ({
-  claimCouponAction: vi.fn<(previous: unknown, formData: FormData) => Promise<unknown>>(),
+  claimCouponAction: Object.assign(
+    vi.fn<(previous: unknown, formData: FormData) => Promise<unknown>>(),
+    {
+      bind() {
+        return this;
+      },
+      $$FORM_ACTION: () => ({
+        action: "",
+        data: null,
+        encType: "multipart/form-data",
+        method: "POST",
+        name: "action",
+      }),
+    },
+  ),
 }));
 
 vi.mock("../../../actions", () => ({ claimCouponAction }));
@@ -105,6 +119,17 @@ describe("ClaimForm", () => {
     expect(served).toMatch(UUID);
     expect(keySentAt(0)).toBe(served);
     expect(keySentAt(1)).toBe(served);
+  });
+
+  it("サーバーが描いた form は、hydration の前に押してもページごとの POST にならない", () => {
+    const markup = renderToString(
+      <ToastProvider>
+        <ClaimForm />
+      </ToastProvider>,
+    );
+
+    expect(markup).toContain("<form");
+    expect(markup).not.toContain('method="POST"');
   });
 
   it("入力が空でも受け取りの操作は押せる", () => {

@@ -43,7 +43,8 @@ const CLAIM_CONFLICT = "in-progress" satisfies ConflictMeaning;
  * @see Storybook `Features/Coupons/Wallet/ClaimForm`
  */
 export function ClaimForm() {
-  const [state, formAction] = useActionState(claimCouponAction, idleActionState());
+  const [state, dispatch] = useActionState(claimCouponAction, idleActionState());
+  const formAction = useCallback((formData: FormData) => dispatch(formData), [dispatch]);
   const [code, setCode] = useState("");
   const {
     error: emptyError,

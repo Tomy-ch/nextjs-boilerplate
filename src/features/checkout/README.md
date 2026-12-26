@@ -182,9 +182,10 @@ instead would replace the screen and lose the key.
 
 **A confirmation sent before hydration carries no coupon.** The coupon choices sit in the body column, outside
 the two confirming forms (the side summary and the bottom band), so the chosen coupon reaches a form as a hidden
-input written from the shared submission state. A `form` attribute cannot tie one radio group to two forms. The
-confirmation itself still submits without JavaScript; only the coupon waits for hydration. Until then the choices
-are disabled, so a choice that would not be sent never looks made, and a `noscript` sentence says why.
+input written from the shared submission state. A `form` attribute cannot tie one radio group to two forms. Until
+hydration the choices are disabled, so a choice that would not be sent never looks made. React holds a confirmation
+pressed in that time and sends it after hydration, with the key in the served HTML
+([docs/design/forms.md](../../../docs/design/forms.md)). An order cannot be placed without JavaScript.
 
 **While the outcome of a confirmation is open, the coupon cannot be chosen again.** A resend under the same key
 must carry the same content: the backend replays the first result for a repeated key, so a different coupon
