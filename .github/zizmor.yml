@@ -1,4 +1,4 @@
-# zizmor の設定。`make actions-zizmor`（pre-commit / Actions Lint）が読む。
+# zizmor の設定。`make actions-zizmor`（Actions Lint）が読む。
 #
 # 抑止の様式は抑止の運用規約が正。ここに書くのは各エントリの理由だけである。
 

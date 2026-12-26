@@ -247,7 +247,7 @@ PR ごとには走らず、ラベルや保護ブランチへの push で起動�
 
 **登録してよいのは、すべての PR でその名前を報告し続ける job だけ。**報告されない context を登録すると PR は永久に止まる（下記「`paths:` フィルターを使わない」）。`deploy-docs` の `docs-build` は `paths:` で自分自身の変更に絞ってあるため登録しない。
 
-この条件は `make actions-required-check-lint` が機械検査する（`actions-lint` job と pre-commit が回す）。落ちる条件は `.makefiles/README.md` が持つ（[`.makefiles/README.md`](../../.makefiles/README.ja.md)）。
+この条件は `make actions-required-check-lint` が機械検査する（`actions-lint` job が回す）。落ちる条件は `.makefiles/README.md` が持つ（[`.makefiles/README.md`](../../.makefiles/README.ja.md)）。
 
 `diff-scope` で降りる job は登録してよい。job 名も context の報告も変わらず、変わるのは中のステップが走るかどうかだけであるため（下記「`paths:` フィルターを使わない」）。
 
@@ -283,27 +283,27 @@ Node / pnpm などの供給は composite action [`../actions/setup-mise`](../act
 
 2. [`../actions/setup-mise/action.yaml`](../actions/setup-mise/action.yaml) の `MISE_VERSION` / `MISE_SHA256` と、キャッシュキーのバージョン・digest 接頭辞を揃えて直す
 
-## hooks mirror CI
+## hook が持つもの、CI だけが持つもの
 
-`lint` / `md-lint` / `typecheck` / `actions-lint` / `actions-pin` / `images-pin` の 6 本は、[lefthook](../../.lefthook.yaml) が回すのと**同じコマンド**を実行する。`test` は二層実行で、pre-commit の `make test-cached` に対し、pre-push と CI は `make test-full` を実行する。hook は高速な第一段、CI は権威という二層（[0072](../../docs/adr/0072-ci-configuration.ja.md) / [0070](../../docs/adr/0070-git-hooks.ja.md)）。
+1 つを除き、判定は CI が正である。[lefthook](../../.lefthook.yaml) が持つのは、**push した後では手遅れになるもの**だけである（[0070](../../docs/adr/0070-git-hooks.ja.md)）。落ちても後のコミットで直せる検査は CI に置く。両側が持つ検査は、どちらでも同じコマンドを走らせる。
 
-残りは片側にしか無い。**どちらが持つかは意図的な配置**であって、揃えるべき漏れではない。
+**どちらが持つかは意図的な配置**であって、揃えるべき漏れではない。
 
 | 検査 | 持っている側 | 理由 |
 | --- | --- | --- |
-| `build` / `smoke` | CI のみ | フルビルドは hook の速度目標（30 秒）に収まらない。収めようとすれば `--no-verify` の常用を招く |
+| `lint` / `md-lint` / `typecheck` / `test` / `scripts-check` | CI のみ | 見つかったものは後のコミットで直せるので、push の後に知っても失うものが無い。手元でも走らせれば同じ時間を 2 度使う |
+| `actions-pin` / `images-pin` / `egress-check` / `actions-comment-secret-lint` | pre-push + CI | GitHub は push されたバージョンのワークフローをすぐに走らせる。CI が報告する頃には、固定していない action や通信の許可リストが無い job がもう走っている |
+| `build` / `smoke` | CI のみ | `lint` などと同じ。加えてフルビルドは遅い |
 | `bundle-budget` | CI のみ | 同上。しかも base ブランチの build も要るため、手元では 2 回分かかる |
-| `lighthouse` | CI のみ | 同上に加えて、画面数 × 試行回数だけブラウザーを回すため hook の速度目標から桁で外れる。**PR では走らない**（下の「イベント駆動」を参照）。手元のエントリポイントは `make lighthouse` |
+| `lighthouse` | CI のみ | 同上に加えて、画面数 × 試行回数だけブラウザーを回す。**PR では走らない**（下の「イベント駆動」を参照）。手元のエントリポイントは `make lighthouse` |
 | `dead-code` | CI のみ | 到達可能性はワークスペース全体を解決してから判定する。作業中のツリーでは書きかけの import が未使用として鳴り、hook で止めると押し切る癖が付く |
-| `test` | pre-push + CI | pre-commit は開発中の反復を優先して cache を使い、push 前と CI は coverage を含む完全実行で gate を掛ける |
-| `scripts-check` | pre-push + CI | `test` と同じ二層。job を `test` と分けるのは、`scripts/` に居るのが検査機構そのもので、壊れると「違反なし」を報告する向きに倒れるため。赤の意味を「機構が壊れた」と「アプリが退行した」で取り違えない |
 | `purge-verify` | CI のみ | 破棄は取り消せないので、hook では走らせない。使い捨てチェックアウトを前提にした検査であり、手元のツリーで回すと作業中のサンプルが消える <!-- sample:line --> |
 | `strip-verify` | CI のみ | CI では使い捨てチェックアウトで実行する。手元のツリーで回すと boilerplate 限定の記述が剥がれ、剥がしの道具ごと消える <!-- boilerplate-only:line --> |
 | `lockfile-drift` | CI のみ | install が追跡ファイルを書き換えたことは、手元では「自分が触った変更」と区別が付かない。第三者の目で見る CI が持つ |
 | commitlint | hook のみ | コミット件名の検査。作り直しがコミット単位でしか効かず、PR 到達後に落としても直す手段が rebase になる |
 | secret-scan | hook + CI | 同じ `make secret-scan` を呼ぶが、**スキャン範囲の決まり方が違う**。hook のデフォルトは「どのリモートにも無いコミット」で、PR のブランチは既に push 済みなので CI では 0 件になる。CI は `SECRET_SCAN_LOG_OPTS` で base からの範囲を渡す。履歴全体は週次だけ（`make secret-scan-history`） |
 | 依存の脆弱性 | CI のみ | 上記「依存の脆弱性は、3 つの判定が同じ対象を見る」と同じ理由で、hook に載せると `--no-verify` の常用を教える |
-| `sast` | CI のみ | スキャンに 1 分前後かかり hook の速度目標に収まらない。手元で確かめるなら `make sast` がそのまま同じ検査を回す |
+| `sast` | CI のみ | `lint` などと同じ。加えてスキャンに 1 分前後かかる。手元で確かめるなら `make sast` がそのまま同じ検査を回す |
 | `sonarcloud` | CI のみ | 解析を実行するのは SonarCloud 側で、手元には結果を読むエンドポイントしか無い。そもそも `SONAR_TOKEN` を開発者の環境へ配らない |
 | `dast` | CI のみ | build と起動を伴うので hook には収まらない。手元で確かめるなら `pnpm start` したものへ `DAST_TARGET=http://host.docker.internal:3000 make dast` を当てる |
 
@@ -311,7 +311,7 @@ Node / pnpm などの供給は composite action [`../actions/setup-mise`](../act
 
 全ワークフローが以下を守る。逸脱する場合は ADR の改定が要る。ステップ構成の参照実装は `lint.yaml` で、各ステップが何のためにあるかのコメントもそこに置いてある。
 
-- **actions の SHA ピン** — `uses: owner/repo@<40hex> # <tag>`。moving tag は禁止。**バージョンの SSOT は末尾コメントの tag** であり、tag → SHA の対応は [`../actions-pin.toml`](../actions-pin.toml) が持つ。`make actions-pin-resolve` で解決、`make actions-pin-apply` で反映、`make actions-pin-check` で検査する（`actions-pin` job と pre-commit hook が回す。詳細は [`.makefiles/README.md`](../../.makefiles/README.ja.md)）
+- **actions の SHA ピン** — `uses: owner/repo@<40hex> # <tag>`。moving tag は禁止。**バージョンの SSOT は末尾コメントの tag** であり、tag → SHA の対応は [`../actions-pin.toml`](../actions-pin.toml) が持つ。`make actions-pin-resolve` で解決、`make actions-pin-apply` で反映、`make actions-pin-check` で検査する（`actions-pin` job と pre-push hook が回す。詳細は [`.makefiles/README.md`](../../.makefiles/README.ja.md)）
 - **最小 permissions** — トップレベルは `contents: read`。PR コメントを書く job だけが `pull-requests: write` を加算する
 - **concurrency** — `${{ github.workflow }}-${{ github.ref }}` / `cancel-in-progress: true`。同一 PR への連続 push で古い実行を積まない。**配信系だけは例外**で、group に共有リソース名（`pages`）を置き `cancel-in-progress: false` とする（[0072](../../docs/adr/0072-ci-configuration.ja.md)）。配信先は ref ごとに存在せず 1 つしかなく、走行中の deploy を切ると公開中のサイトが途中まで転送された成果物を配る。**保護ブランチの検査を積むために `false` へ倒すのも禁じる** — 古いツリーの結果が新しいツリーの結果を追い越して報告される。打ち切られた実行を失敗と読まないのは、条件式側（`!cancelled()`）の責任である
 - **bullfrog** — 全 job の checkout より前の第 1 ステップで、外向き通信を**遮断**し（`block`）、sudo を外す（`enable-sudo: false`）。許可した宛先・許可する IP・sudo を残す job の SSOT は [`../egress.yaml`](../egress.yaml) 1 枚で、`make egress-apply` が反映し `make egress-check` が差分で落とす（`actions-pin` と同形。composite action へ寄せられない理由は [0072](../../docs/adr/0072-ci-configuration.ja.md)）。**宛先を足す根拠は実測**で —— run の job summary と debug ログから測る（手順は [`../egress.yaml`](../egress.yaml)）—— 記録が揃っていないものは宣言で `audit` に留める。**sudo を残すのは、ステップが sudo なしでは動かない job だけ** —— ホストパスをマウントする、またはホストの名前空間を共有する Docker 実行が典型で、例外は宣言にその根拠を持つ
