@@ -34,7 +34,6 @@ import {
 import { CAMPAIGN_CONFIRMED_VALUE } from "./form-names";
 import {
   CAMPAIGN_CODE_CONFLICT_MESSAGE,
-  CAMPAIGN_RESEND_CONFLICT_MESSAGE,
   type CreateCampaignAction,
   type CreateCampaignState,
 } from "./form-state";
@@ -830,7 +829,9 @@ describe("AdminCampaignCreateView", () => {
 
     await within(dialog).findByText(FORM_ERROR);
     await send(dialog);
-    await within(dialog).findByText(CAMPAIGN_RESEND_CONFLICT_MESSAGE);
+    await within(dialog).findByText(
+      /前回の定義がまだ処理中か、このキャンペーンコードが既に使われています/,
+    );
 
     expect(within(dialog).getByRole("alert")).toHaveTextContent("結果を確認できませんでした");
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();

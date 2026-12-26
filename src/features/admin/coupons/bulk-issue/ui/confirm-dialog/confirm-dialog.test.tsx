@@ -3,6 +3,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { axe } from "vitest-axe";
 import { BulkIssueConfirmDialog, type BulkIssueConfirmDialogProps } from "./confirm-dialog";
 
 const confirmation = {
@@ -89,5 +90,11 @@ describe("BulkIssueConfirmDialog", () => {
     const alert = within(await screen.findByRole("alertdialog")).getByRole("alert");
     expect(alert).toHaveTextContent("結果を確認できませんでした");
     expect(alert).not.toHaveTextContent("一括発行できませんでした");
+  });
+
+  it("結果が定まらない失敗を示した確認も、アクセシビリティ違反を持たない", async () => {
+    renderDialog({ failures: ["接続できません"], outcomeOpen: true });
+    const dialog = await screen.findByRole("alertdialog");
+    expect((await axe(dialog)).violations).toEqual([]);
   });
 });

@@ -696,7 +696,7 @@ describe("createHttpClient", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
-  describe("前の試行の結果未確定を保つと宣言した要求", () => {
+  describe("前の試行の結果未確定を保つ宣言", () => {
     const NO_RESPONSE = "応答なし";
 
     function respondingInOrder(...outcomes: readonly (number | typeof NO_RESPONSE)[]) {
@@ -764,16 +764,48 @@ describe("createHttpClient", () => {
       });
     });
 
-    it("宣言の無い要求では、再送への 409 をそのまま競合として投げる", async () => {
-      const kind = await kindOf(() =>
-        createClient(respondingInOrder(NO_RESPONSE, 409)).request({
-          path: "/v1/items/1",
-          method: "PUT",
-          schema,
-        }),
-      );
+    it.each([
+      { path: "/v1/items/1", method: "PUT" },
+      { path: "/v1/items", method: "POST", idempotent: true },
+    ] as const)(
+      "宣言の無い $method では、再送への 409 をそのまま競合として投げる",
+      async (undeclared) => {
+        const fetchImpl = respondingInOrder(NO_RESPONSE, 409);
 
-      expect(kind).toBe(ErrorKind.CONFLICT);
+        expect(await kindOf(() => createClient(fetchImpl).request({ ...undeclared, schema }))).toBe(
+          ErrorKind.CONFLICT,
+        );
+        expect(fetchImpl).toHaveBeenCalledTimes(2);
+      },
+    );
+
+    it("結果の定まらない試行のあとに再送が成功したら、その値を返す", async () => {
+      const fetchImpl = respondingInOrder(NO_RESPONSE);
+      fetchImpl.mockResolvedValueOnce(jsonResponse(200, { ok: true }));
+
+      await expect(createClient(fetchImpl).request(keyed)).resolves.toEqual({ ok: true });
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+    });
+
+    it("前の要求で残った結果未確定を、次の要求が受けた 409 に持ち越さない", async () => {
+      const client = createClient(respondingInOrder(NO_RESPONSE, 409, 409), {
+        profile: DEFAULT_PROFILE,
+      });
+
+      expect(await kindOf(() => client.request(keyed))).toBe(ErrorKind.UNAVAILABLE);
+      expect(await kindOf(() => client.request(keyed))).toBe(ErrorKind.CONFLICT);
+    });
+
+    it("再送が受けた 409 の本文を読まない", async () => {
+      const conflicted = jsonResponse(409, { details: ["email"] });
+      const fetchImpl = respondingInOrder(NO_RESPONSE);
+      fetchImpl.mockResolvedValueOnce(conflicted);
+
+      expect(await kindOf(() => createClient(fetchImpl).request(keyed))).toBe(
+        ErrorKind.UNAVAILABLE,
+      );
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+      expect(conflicted.bodyUsed).toBe(false);
     });
   });
 

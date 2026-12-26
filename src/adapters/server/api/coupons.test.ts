@@ -1,3 +1,4 @@
+import { HttpResponse, http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PARSED_ENVIRONMENT } from "@/config/environment.fixture";
@@ -6,6 +7,7 @@ import { ErrorKind } from "@/errors/error-kind";
 
 import { toUserId } from "@/model/user/user";
 
+import { mockServer } from "../../../../mocks/node";
 import { serveJson, serveStatus, serveWrite } from "../../../../vitest.setup.msw";
 
 const { getAccessToken, getEnvironment, warn } = vi.hoisted(() => ({
@@ -86,7 +88,7 @@ async function kindOf(run: () => Promise<unknown>): Promise<string | undefined> 
 }
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   getAccessToken.mockResolvedValue("test-access-token");
 });
 
@@ -343,6 +345,7 @@ describe("bulkIssueCoupons", () => {
     issuedCouponCount: 1204,
   };
 
+  // ----- 正常系 -----
   it("同一条件と冪等キーを送って人数、枚数、日時を返す", async () => {
     const requests = serveWrite("post", bulkUrl, response);
     const { bulkIssueCoupons } = await loadIssueCoupon();
@@ -365,6 +368,7 @@ describe("bulkIssueCoupons", () => {
     });
   });
 
+  // ----- 異常系 -----
   it.each([
     { status: 404, kind: ErrorKind.NOT_FOUND },
     { status: 409, kind: ErrorKind.CONFLICT },
@@ -375,14 +379,29 @@ describe("bulkIssueCoupons", () => {
     await expect(kindOfIssue(() => bulkIssueCoupons(draft, "bulk-key"))).resolves.toBe(kind);
   });
 
-  it("応答の無い試行のあとの自動の再送が 409 を受けても、競合ではなく結果の定まらない失敗として返す", async () => {
+  it("応答の無い試行のあと、同じキーと本文で自動で再送し、409 を受けても結果の定まらない失敗として返す", async () => {
     const conflicts = serveStatus("post", bulkUrl, 409);
     const { bulkIssueCoupons, kindOfIssue } = await loadIssueCoupon();
-    vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new TypeError("応答なし"));
+    const lost: Request[] = [];
+    mockServer.use(
+      http.post(
+        bulkUrl,
+        ({ request }) => {
+          lost.push(request.clone());
+
+          return HttpResponse.error();
+        },
+        { once: true },
+      ),
+    );
 
     await expect(kindOfIssue(() => bulkIssueCoupons(draft, "bulk-key"))).resolves.toBe(
       ErrorKind.UNAVAILABLE,
     );
+    expect(lost).toHaveLength(1);
     expect(conflicts).toHaveLength(1);
+    expect(lost[0]?.headers.get("Idempotency-Key")).toBe("bulk-key");
+    expect(conflicts[0]?.headers.get("Idempotency-Key")).toBe("bulk-key");
+    expect(await conflicts[0]?.text()).toBe(await lost[0]?.text());
   });
 });
