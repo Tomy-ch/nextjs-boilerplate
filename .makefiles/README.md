@@ -109,7 +109,7 @@ make help
 | `make gh-login` | Logs in to GitHub with the `gh` command. | Logs in with browser authentication. |
 | `make labels-delete-all` | Deletes all existing labels on the GitHub repository. | None |
 | `make labels-create-default` | Creates the default labels from `.github/settings/labels.json`. | Reading the declarations and the difference between declared and existing are held by [`scripts/github-settings/labels.ts`](../scripts/github-settings/labels.ts). A label whose name exists is not touched, even if its color or description differs from the declaration. |
-| `make branch-protection-apply` | POSTs the rulesets in `.github/settings/` (`branch-protection.json` / `work-branch-history.json`) to the target repository in order. | If the API rejects even one, it prints the full response and stops. The same shape appears when an old `gh` version does not mesh with the API. |
+| `make branch-protection-apply` | POSTs the rulesets in `.github/settings/rulesets/` (one file per branch prefix) to the target repository in order. | If the API rejects even one, it prints the full response and stops. The same shape appears when an old `gh` version does not mesh with the API. |
 | `make pages-delivery-apply [PAGES_DELIVERY_BRANCH=<branch>]` | Switches GitHub Pages to Actions delivery and allows the delivering branch on the `github-pages` environment. | The default delivering branch is `production`, which must match the push trigger in [`deploy-docs.yaml`](../.github/workflows/deploy-docs.yaml). All three stages read the current state before writing, so running it on an already-applied repository changes nothing. The PUT to the environment is limited to "when it is not yet by-name" because this PUT erases fields not in the body (reviewers, wait time). **Without the permission, `docs-deploy` fails without running a single step** (the job itself starts, so the reason for the failure does not appear in the log). |
 
 ### GitHub Repository Initialization
@@ -208,7 +208,7 @@ Abnormal exits split two ways.
   found (reference identification is broken) / a job calls a reusable workflow (secrets passed to the callee
   via `with:` cannot be traced, so unsupported)
 
-`make actions-required-check-lint` checks, for each context that [`../.github/settings/branch-protection.json`](../.github/settings/branch-protection.json)
+`make actions-required-check-lint` checks, for each context that a ruleset in [`../.github/settings/rulesets/`](../.github/settings/rulesets/)
 makes required, that **there is exactly one job that keeps reporting that name**. An unreported
 context leaves merging blocked forever as "waiting for required checks", and the breakage is noticed not on the PR that introduced the cause
 but on the next PR that comes up.

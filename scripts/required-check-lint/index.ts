@@ -5,27 +5,41 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { readDirOrEmpty } from "../lib/composite-action-files.js";
 import { listWorkflowFiles, WORKFLOW_DIR } from "../lib/workflow-files.js";
 import {
   findViolations,
-  readRequiredContexts,
+  readGuardedContexts,
   readWorkflowContexts,
   type WorkflowContexts,
 } from "./required-checks.js";
 
-const SETTINGS_FILE = ".github/settings/branch-protection.json";
+const RULESETS_DIR = ".github/settings/rulesets";
 
 /** ruleset とワークフローの宣言を突き合わせ、必須 context の報告条件を検査する。 */
 function main(): void {
   const root = process.cwd();
 
-  const required = read(path.join(root, SETTINGS_FILE), (source) => {
-    try {
-      return readRequiredContexts(source);
-    } catch (error) {
-      abort(`${SETTINGS_FILE}: ${message(error)}`);
-    }
-  });
+  const rulesets = readDirOrEmpty(path.join(root, RULESETS_DIR))
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+    .map((entry) => `${RULESETS_DIR}/${entry.name}`)
+    .sort()
+    .map((file) => ({
+      file,
+      required: read(path.join(root, file), (source) => {
+        try {
+          return readGuardedContexts(source);
+        } catch (error) {
+          abort(`${file}: ${message(error)}`);
+        }
+      }),
+    }));
+  const guarded = rulesets.flatMap(({ file, required }) =>
+    required === null ? [] : [{ file, required }],
+  );
+  if (guarded.length === 0) {
+    abort(`${RULESETS_DIR} に必須チェックを持つ ruleset が 1 件もありません`);
+  }
 
   const files = listWorkflowFiles(root);
   if (files.length === 0) {
@@ -42,14 +56,24 @@ function main(): void {
     }),
   );
 
-  const violations = findViolations(required, workflows);
-  if (violations.length > 0) {
-    console.error(`❌ ${SETTINGS_FILE} の必須 context が報告されない形になっています`);
-    for (const violation of violations) console.error(`   ${violation}`);
-    process.exit(1);
+  let failed = false;
+  for (const { file, required } of guarded) {
+    const violations = findViolations(required, workflows);
+    if (violations.length > 0) {
+      failed = true;
+      console.error(`❌ ${file} の必須 context が報告されない形になっています`);
+      for (const violation of violations) console.error(`   ${violation}`);
+    }
   }
+  if (failed) process.exit(1);
 
-  console.log(`✅ 必須 context ${required.length} 件はすべての PR で報告されます`);
+  for (const { file, required } of rulesets) {
+    console.log(
+      required === null
+        ? `・${file}: 必須 context を持ちません`
+        : `✅ ${file}: 必須 context ${required.length} 件はすべての PR で報告されます`,
+    );
+  }
 }
 
 /**

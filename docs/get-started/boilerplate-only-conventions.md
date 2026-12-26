@@ -74,7 +74,7 @@ With a single working tree, pre-running is cheap and this deviation disappears.
 
 ## Solo-maintainer branch protection
 
-The upstream template repository has one maintainer, who cannot approve their own pull requests. Its live GitHub branch-protection ruleset therefore requires zero approving reviews and does not require approval of the last push or dismiss earlier approvals on push. Pull requests, required status checks, and resolution of review threads remain required. This exception applies only to the upstream repository's live settings; the distributed `.github/settings/branch-protection.json` still requires one approval and is applied when a new repository is set up. Setup deletes this document, so the upstream exception does not become a rule of the new repository.
+The upstream template repository has one maintainer, who cannot approve their own pull requests. Its live GitHub rulesets for the protected branches therefore require zero approving reviews and do not require approval of the last push or dismiss earlier approvals on push. Pull requests, required status checks, and resolution of review threads remain required. This exception applies only to the upstream repository's live settings; the distributed rulesets of the protected branches in `.github/settings/rulesets/` still require one approval and are applied when a new repository is set up. Setup deletes this document, so the upstream exception does not become a rule of the new repository.
 
 ## Upstream ADR maintenance
 

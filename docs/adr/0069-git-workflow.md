@@ -2,7 +2,7 @@
 
 Defines this project's Git branch strategy, commit conventions, pull request operations and release operations.
 
-Branch protection is enforced mechanically by repository settings (`.github/settings/branch-protection.json` / `.github/settings/work-branch-history.json`); this ADR states their rationale, together with the full set of operating rules people follow day to day, as a "decision".
+Branch protection is enforced mechanically by repository settings (`.github/settings/rulesets/`); this ADR states their rationale, together with the full set of operating rules people follow day to day, as a "decision".
 
 ## Status
 
@@ -54,7 +54,9 @@ production  ←(merge)  staging  ←(merge)  develop  ←(merge)  release/vX.Y.Z
 
 ## Protected Branches
 
-When applied to a repository, `.github/settings/branch-protection.json` mechanically enforces the following on its targets (`production` / `staging` / `develop` / `release/**` / `hotfix/**`).
+**Each branch prefix has its own ruleset, complete in itself**: `.github/settings/rulesets/` holds one file each for `production`, `staging`, `develop`, `release`, `hotfix`, `feature` and `bugfix`. No ruleset is shared between prefixes. The files repeat the same items on purpose, so that a rule for one prefix can be added or adjusted without deciding what it does to the others.
+
+When applied to a repository, the rulesets of the protected branches (`production` / `staging` / `develop` / `release/**` / `hotfix/**`) mechanically enforce the following.
 
 | Rule | Content |
 | --- | --- |
@@ -174,7 +176,7 @@ When adding fixes to an approved PR branch, keep to the following order.
 3. Push (stale approvals are dismissed)
 4. Ask the reviewers to review again
 
-Rewriting history (force push after `git commit --amend`, `git rebase`) is rejected as a non-fast-forward push — by `branch-protection.json` on protected branches and by `work-branch-history.json` on `feature/**` / `bugfix/**` — so additional fixes are **always stacked as new commits**. The ruleset for working branches holds only the ban on non-fast-forward and not the PR requirement or the deletion ban — so as not to stop automatic deletion after merge or direct pushes before a PR is opened. A force push before a PR is opened is rejected as well — a ruleset cannot tell branches apart by whether a PR exists, and if it were allowed only before opening, nothing would remain to stop it after opening
+Rewriting history (force push after `git commit --amend`, `git rebase`) is rejected as a non-fast-forward push — by the ruleset of each prefix, on protected branches and on `feature/**` / `bugfix/**` alike — so additional fixes are **always stacked as new commits**. The ruleset for working branches holds only the ban on non-fast-forward and not the PR requirement or the deletion ban — so as not to stop automatic deletion after merge or direct pushes before a PR is opened. A force push before a PR is opened is rejected as well — a ruleset cannot tell branches apart by whether a PR exists, and if it were allowed only before opening, nothing would remain to stop it after opening
 
 ## Release Operations
 
@@ -218,10 +220,10 @@ cut with `make hotfix-patch` (`hotfix/v<X.Y.Z>`).
 - ❌ Branching `feature/*` / `bugfix/*` from `develop` / `staging` / `production` (always from the latest `release/*`)
 - ❌ Commit messages without a prefix (`update`, `wip`, etc.)
 - ❌ Mixing a major dependency update into the same commit or PR as other commits (feature additions / bug fixes, etc.) (Enforcement: Prose — **partly mechanizable**. A PR diff that combines a major version bump in `package.json` with other changes can be rejected from the diff, but no rule exists. Whether the combined changes are follow-ups to the update or a separate feature is decided by the meaning of the change)
-- ❌ Rewriting history on an existing PR branch (`commit --amend` + force push, `rebase`, etc.). Additional fixes are always stacked as new commits (Enforcement: `non_fast_forward` in `work-branch-history.json` for `feature/**` / `bugfix/**`, and `branch-protection.json` for protected branches. A local `commit --amend` / `rebase` itself does not show up until pushed)
+- ❌ Rewriting history on an existing PR branch (`commit --amend` + force push, `rebase`, etc.). Additional fixes are always stacked as new commits (Enforcement: `non_fast_forward` in the ruleset of each prefix, for `feature/**` / `bugfix/**` and protected branches alike. A local `commit --amend` / `rebase` itself does not show up until pushed)
 - ❌ Deleting the PR template sections (`概要` / `変更内容` / `動作確認方法`) or merging with them left empty (Enforcement: Prose — **partly mechanizable**. That the PR body has the three headings with non-empty content could be checked by reading the `pull_request` body, but no rule exists. Whether the content explains the change is decided by reading it)
 - ❌ Making English the default for commit and PR messages (Japanese is the default; English spellings of technical terms are allowed)
-- ❌ Loosening the branch protection settings (`.github/settings/branch-protection.json` / `.github/settings/work-branch-history.json`) without revising this ADR (Enforcement: Prose — **partly mechanizable**. A check rejecting a PR that deletes rules in either file or lowers numbers without touching the body of `0069` could be written, but no rule exists. Loosening the repository settings directly from the UI does not show up in the files)
+- ❌ Loosening the branch protection settings (`.github/settings/rulesets/`) without revising this ADR (Enforcement: Prose — **partly mechanizable**. A check rejecting a PR that deletes rules in any of these files or lowers numbers without touching the body of `0069` could be written, but no rule exists. Loosening the repository settings directly from the UI does not show up in the files)
 
 ## Notes
 

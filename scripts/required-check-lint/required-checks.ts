@@ -95,6 +95,35 @@ export function readRequiredContexts(source: string): string[] {
 }
 
 /**
+ * ruleset が PR を求めるなら、その必須 context の一覧を読む。
+ *
+ * @remarks
+ * PR を求めるのに必須チェックが無い宣言は、書き忘れと区別できないので例外にします。
+ *
+ * @param source - ruleset の宣言（JSON）
+ * @returns 必須 context 名の並び。PR も必須チェックも求めない ruleset なら null
+ * @throws 宣言が読めないとき、または PR を求めるのに必須チェックを読めないとき
+ */
+export function readGuardedContexts(source: string): string[] | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(source);
+  } catch {
+    throw new Error("JSON として読めません");
+  }
+
+  const rules = (parsed as { rules?: unknown } | null)?.rules;
+  const guarded =
+    !Array.isArray(rules) ||
+    rules.some((entry) => {
+      const type = (entry as { type?: unknown } | null)?.type;
+      return type === "pull_request" || type === "required_status_checks";
+    });
+
+  return guarded ? readRequiredContexts(source) : null;
+}
+
+/**
  * workflow 定義から context 名と `pull_request` の報告条件を読む。
  *
  * @param file - リポジトリルート相対のパス

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   findViolations,
+  readGuardedContexts,
   readRequiredContexts,
   readWorkflowContexts,
   type WorkflowContexts,
@@ -26,6 +27,36 @@ function workflow(overrides: Partial<WorkflowContexts> = {}): WorkflowContexts {
     ...overrides,
   };
 }
+
+describe("readGuardedContexts", () => {
+  // ----- 正常系 -----
+  it("必須チェックを持つ ruleset から context 名を読む", () => {
+    expect(readGuardedContexts(settings([{ context: "lint" }]))).toEqual(["lint"]);
+  });
+
+  it("PR も必須チェックも求めない ruleset は null を返す", () => {
+    expect(
+      readGuardedContexts(JSON.stringify({ rules: [{ type: "non_fast_forward" }] })),
+    ).toBeNull();
+  });
+
+  // ----- 異常系 -----
+  it("PR を求めるのに必須チェックが無い ruleset を落とす", () => {
+    expect(() =>
+      readGuardedContexts(JSON.stringify({ rules: [null, { type: "pull_request" }] })),
+    ).toThrow("required_status_checks の規則がありません");
+  });
+
+  it("JSON として読めない宣言を落とす", () => {
+    expect(() => readGuardedContexts("{")).toThrow("JSON として読めません");
+  });
+
+  it("rules が配列でない宣言を、対象外へ寄せずに落とす", () => {
+    expect(() => readGuardedContexts(JSON.stringify({ rules: "deletion" }))).toThrow(
+      "rules: が配列として読めません",
+    );
+  });
+});
 
 describe("readRequiredContexts", () => {
   // ----- 正常系 -----

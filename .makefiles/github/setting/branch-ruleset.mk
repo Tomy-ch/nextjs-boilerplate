@@ -1,7 +1,7 @@
 ## ブランチ保護ルールを設定する
-.PHONY: branch-protection-apply ## .github/settings/ のブランチルールセットを対象リポジトリにPOST
+.PHONY: branch-protection-apply ## .github/settings/rulesets/ のブランチルールセットを対象リポジトリにPOST
 
-BRANCH_RULESETS := .github/settings/branch-protection.json .github/settings/work-branch-history.json
+BRANCH_RULESETS := $(sort $(wildcard .github/settings/rulesets/*.json))
 
 branch-protection-apply:
 	@set -e; \
