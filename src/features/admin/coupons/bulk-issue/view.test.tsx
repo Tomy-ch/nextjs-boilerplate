@@ -195,7 +195,7 @@ describe("BulkIssueView", () => {
   });
 
   it("結果不明のあとの送り直しが続けて 409 でも、どちらとも読める文言を出し、欄を止めたまま同じ内容とキーで再送する", async () => {
-    const limitExceeded = () =>
+    const limitExceeded = (): BulkIssueState =>
       failedActionState({
         formError: "受給対象の利用者が一括発行の上限を超えています。発行は行われていません。",
         kind: ErrorKind.CONFLICT,

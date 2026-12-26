@@ -28,7 +28,11 @@ import {
   ADMIN_PRODUCT_LIST_PATH,
 } from "../../paths";
 import { CAMPAIGN_CATEGORY_OPTIONS, FILLED_OWN_VALUES } from "./campaign-new.fixture";
-import { CAMPAIGN_CODE_CONFLICT_MESSAGE, type CreateCampaignState } from "./form-state";
+import {
+  CAMPAIGN_CODE_CONFLICT_MESSAGE,
+  type CreateCampaignAction,
+  type CreateCampaignState,
+} from "./form-state";
 import { AdminCampaignCreateView } from "./view";
 
 const NAV_GROUPS: readonly AdminShellNavGroup[] = [
@@ -38,6 +42,7 @@ const NAV_GROUPS: readonly AdminShellNavGroup[] = [
 
 /** canvas では送らない。押した先で何も起きないことを、待ち続けない形で示す。 */
 const idle = () => Promise.resolve<CreateCampaignState>(idleActionState());
+const idleAction: CreateCampaignAction = idle;
 
 /** 終わらない送信先。送信中の姿を留める。 */
 const pending = () => neverSettlingAction().then(idle);
@@ -184,7 +189,7 @@ const meta = {
   decorators: [withPageFrame],
   args: {
     categoryOptions: CAMPAIGN_CATEGORY_OPTIONS,
-    createAction: idle,
+    createAction: idleAction,
   },
 } satisfies Meta<typeof AdminCampaignCreateView>;
 

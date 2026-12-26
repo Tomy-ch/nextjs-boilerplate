@@ -21,7 +21,7 @@ import { ErrorKind } from "@/errors/error-kind";
 import { failedActionState, idleActionState, succeededActionState } from "@/model/action-state";
 import { neverSettlingAction } from "~catalog/lib/pending-action";
 import { ADMIN_CAMPAIGN_LIST_PATH } from "../../paths";
-import type { BulkIssueState } from "./form-state";
+import type { BulkIssueAction, BulkIssueState } from "./form-state";
 import { BulkIssueView } from "./view";
 
 const BULK_ISSUE_PATH = "/admin/coupons/bulk-issue";
@@ -34,6 +34,7 @@ const RESULT = {
 
 /** まだ送信していない状態を返す。 */
 const idle = () => Promise.resolve<BulkIssueState>(idleActionState());
+const idleAction: BulkIssueAction = idle;
 /** 送信中を表示し続ける Action を返す。 */
 const pending = () => neverSettlingAction().then(idle);
 /** 指定した送信結果を返す Action を作る。
@@ -158,7 +159,7 @@ const meta = {
     },
   },
   decorators: [withPageFrame],
-  args: { categoryOptions: [], issueAction: idle },
+  args: { categoryOptions: [], issueAction: idleAction },
 } satisfies Meta<typeof BulkIssueView>;
 
 export default meta;
