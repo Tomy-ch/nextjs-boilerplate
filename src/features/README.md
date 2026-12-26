@@ -159,7 +159,9 @@ What this section owns is how that is divided inside a slice.
 1. Input fields get their `name` from the spellings in `form-names.ts`
 2. The Action decodes `FormData` with `parse-<target>-form.ts`. If it cannot, `failedActionState({ formError })`
    — the wording is a constant of that screen and prompts the user to reload the screen
-3. Call `adapters`, and map a failure to a classification with `actionStateFromError`. **A failure classified
+3. Call `adapters`, and map a failure to a classification with `actionStateFromError`. **A failure before the request
+   that carries the idempotency key is returned without a classification**, because the screen would read it as the
+   outcome of the submission ([docs/design/forms.md](../../docs/design/forms.md)). **A failure classified
    `UNAUTHENTICATED` is not returned** — on `isUnauthenticated(error)`, first in the `catch`, redirect to sign-in with
    the screen the form lives on as the return destination (`loginPath` from `auth/facade/`;
    [0022](../../docs/adr/0022-middleware-policy.md))
