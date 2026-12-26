@@ -223,15 +223,13 @@ describe("ImageViewer", () => {
 
     const dialog = within(screen.getByRole("dialog"));
     const middle = within(dialog.getByRole("group", { name: "2 / 3" }));
+    const destinationOf = (name: string) =>
+      document.querySelector(
+        `[id="${middle.getByRole("link", { name }).getAttribute("href")?.slice(1)}"]`,
+      );
 
-    expect(middle.getByRole("link", { name: "前へ" })).toHaveAttribute(
-      "href",
-      `#${dialog.getByRole("group", { name: "1 / 3" }).id}`,
-    );
-    expect(middle.getByRole("link", { name: "次へ" })).toHaveAttribute(
-      "href",
-      `#${dialog.getByRole("group", { name: "3 / 3" }).id}`,
-    );
+    expect(destinationOf("前へ")).toBe(dialog.getByRole("group", { name: "1 / 3" }));
+    expect(destinationOf("次へ")).toBe(dialog.getByRole("group", { name: "3 / 3" }));
   });
 
   it("最後の 1 枚には「次へ」を置かず、「前へ」は 2 枚目を指す", async () => {
@@ -297,7 +295,7 @@ describe("ImageViewer", () => {
     showSlide(screen.getByRole("dialog"), 2);
     await userEvent.click(screen.getByRole("button", { name: "閉じる" }));
 
-    await waitFor(() => expect(scrollBy).toHaveBeenCalledWith({ left: 600 }));
+    await waitFor(() => expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: 600 }));
   });
 
   it("戻る操作で閉じても、本体は送り終えた位置へ寄る", async () => {
@@ -313,7 +311,7 @@ describe("ImageViewer", () => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
 
-    await waitFor(() => expect(scrollBy).toHaveBeenCalledWith({ left: 600 }));
+    await waitFor(() => expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: 600 }));
   });
 
   it("送り終えた位置の trigger へ focus を移すとき、スクロールは起こさない", async () => {
@@ -377,6 +375,21 @@ describe("ImageViewer", () => {
     );
 
     expect((await axe(container)).violations).toEqual([]);
+  });
+
+  it("拡大版を開いた状態で a11y 自動検査に違反しない", async () => {
+    const { baseElement } = render(
+      <ImageViewer images={IMAGES} index={0}>
+        <span>縮小版</span>
+      </ImageViewer>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "1 枚目を拡大する" }));
+
+    const result = await axe(baseElement, { rules: { "color-contrast": { enabled: false } } });
+
+    expect(within(baseElement).getByRole("dialog")).toBeInTheDocument();
+    expect(result.violations).toEqual([]);
   });
 
   it("枚数の外を指されたら何も描かない", () => {
