@@ -1,10 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PARSED_ENVIRONMENT } from "@/config/environment.fixture";
 import { findAppError } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
 import { toCampaignId } from "@/model/campaign/campaign";
 import type { CampaignDraft } from "@/model/campaign/campaign-draft";
-import { serveJson, serveStatus, serveWrite } from "../../../../vitest.setup.msw";
+import {
+  serveJson,
+  serveNoResponseOnce,
+  serveStatus,
+  serveWrite,
+} from "../../../../vitest.setup.msw";
 import { getCampaignsQueryPerPageMax } from "../../gen/api/endpoints.zod";
 
 const { getAccessToken, getEnvironment } = vi.hoisted(() => ({
@@ -101,6 +106,10 @@ async function kindOf(run: () => Promise<unknown>): Promise<string | undefined> 
 
   return undefined;
 }
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("CAMPAIGN_PAGE_MAX", () => {
   it("契約が宣言するページ番号の上限をそのまま公開する", () => {
@@ -330,5 +339,23 @@ describe("createCampaign", () => {
     serveStatus("post", CAMPAIGNS_URL, 422);
 
     await expect(kindOf(() => createCampaign(draft, "key"))).resolves.toBe(ErrorKind.VALIDATION);
+  });
+
+  it("応答の無い試行のあと、同じキーと本文で自動で再送し、409 を受けても結果の定まらない失敗として返す", async () => {
+    vi.resetAllMocks();
+    vi.resetModules();
+    const [{ createCampaign: createWithFreshClient }, { findAppError: findFreshAppError }] =
+      await Promise.all([import("./campaigns"), import("@/errors/app-error")]);
+    const conflicts = serveStatus("post", CAMPAIGNS_URL, 409);
+    const lost = serveNoResponseOnce("post", CAMPAIGNS_URL);
+
+    const error = await createWithFreshClient(draft, "key").catch((cause: unknown) => cause);
+
+    expect(findFreshAppError(error)?.kind).toBe(ErrorKind.UNAVAILABLE);
+    expect(lost).toHaveLength(1);
+    expect(conflicts).toHaveLength(1);
+    expect(lost[0]?.headers.get("Idempotency-Key")).toBe("key");
+    expect(conflicts[0]?.headers.get("Idempotency-Key")).toBe("key");
+    expect(await conflicts[0]?.text()).toBe(await lost[0]?.text());
   });
 });

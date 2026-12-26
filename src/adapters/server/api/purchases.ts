@@ -295,6 +295,7 @@ export async function createPurchase(
       ...(couponId === null ? {} : { couponId }),
     } satisfies PurchasesPostRequest,
     idempotent: true,
+    keepsOpenOutcome: true,
     schema: PostPurchasesResponse,
   });
 

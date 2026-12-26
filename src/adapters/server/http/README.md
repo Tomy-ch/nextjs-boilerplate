@@ -28,7 +28,7 @@ are added here, only those modules go back to `integration`.
 | [`public-client.ts`](public-client.ts) | `integration` | The connection point for what can be fetched without naming a principal |
 | [`request.ts`](request.ts) | `integration` | Calls the external API. Also holds the header name that carries the idempotency key |
 | [`user-scoped-client.ts`](user-scoped-client.ts) | `integration` | The connection point for what is tied to a principal. The only place the credential getter is passed |
-| [`retry-policy.ts`](retry-policy.ts) | `unit` | Decides from the status whether to retry |
+| [`retry-policy.ts`](retry-policy.ts) | `unit` | Decides from the status whether to retry, and whether an attempt left the outcome open |
 | [`search-params.ts`](search-params.ts) | `unit` | Maps a query to raw values |
 | [`circuit-breaker.ts`](circuit-breaker.ts) | `unit` | Cuts off a target by failure rate. The caller passes the clock |
 | [`retry-budget.ts`](retry-budget.ts) | `unit` | The retry budget. No retries once it is used up |

@@ -1,8 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PARSED_ENVIRONMENT } from "@/config/environment.fixture";
 import { findAppError } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
-import { serveJson, serveStatus, serveWrite } from "../../../../vitest.setup.msw";
+import {
+  serveJson,
+  serveNoResponseOnce,
+  serveStatus,
+  serveWrite,
+} from "../../../../vitest.setup.msw";
 
 const { getAccessToken, getEnvironment } = vi.hoisted(() => ({
   getAccessToken: vi.fn(async (): Promise<string | null> => "access-token"),
@@ -57,6 +62,10 @@ async function kindOf(run: () => Promise<unknown>): Promise<string | undefined> 
 
 /** 履歴の取得条件。件数と母集団だけを固定し、各ケースはそこから派生させる。 */
 const HISTORY_QUERY = { first: 10, includeOtherUsers: false } as const;
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("getMyPurchases", () => {
   // ----- 正常系 -----
@@ -375,6 +384,26 @@ describe("createPurchase", () => {
     expect(await kindOf(() => createPurchase(orderLines, "idempotency-key", null))).toBe(
       ErrorKind.INTERNAL,
     );
+  });
+
+  it("応答の無い試行のあと、同じキーと本文で自動で再送し、409 を受けても結果の定まらない失敗として返す", async () => {
+    vi.resetAllMocks();
+    vi.resetModules();
+    const [{ createPurchase: createWithFreshClient }, { findAppError: findFreshAppError }] =
+      await Promise.all([import("./purchases"), import("@/errors/app-error")]);
+    const conflicts = serveStatus("post", PURCHASES_URL, 409);
+    const lost = serveNoResponseOnce("post", PURCHASES_URL);
+
+    const error = await createWithFreshClient(orderLines, "idempotency-key", null).catch(
+      (cause: unknown) => cause,
+    );
+
+    expect(findFreshAppError(error)?.kind).toBe(ErrorKind.UNAVAILABLE);
+    expect(lost).toHaveLength(1);
+    expect(conflicts).toHaveLength(1);
+    expect(lost[0]?.headers.get("Idempotency-Key")).toBe("idempotency-key");
+    expect(conflicts[0]?.headers.get("Idempotency-Key")).toBe("idempotency-key");
+    expect(await conflicts[0]?.text()).toBe(await lost[0]?.text());
   });
 });
 

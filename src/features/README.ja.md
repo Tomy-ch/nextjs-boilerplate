@@ -149,7 +149,8 @@ Action の置き場は [0008](../../docs/adr/0008-frontend-responsibility.ja.md)
 1. 入力欄は `form-names.ts` の綴りで `name` を付ける
 2. Action は `parse-<対象>-form.ts` で `FormData` を解く。解けなければ `failedActionState({ formError })`
    —— 文言はその画面の定数で、「画面を読み込み直す」を促す
-3. `adapters` を呼び、失敗は `actionStateFromError` で分類へ写す。**`UNAUTHENTICATED` と分類された失敗は
+3. `adapters` を呼び、失敗は `actionStateFromError` で分類へ写す。**冪等キーを運ぶ要求より前の失敗は、分類を付けずに
+   返す**。画面がそれを送信の結果として読むためである（[docs/design/forms.md](../../docs/design/forms.ja.md)）。**`UNAUTHENTICATED` と分類された失敗は
    返さない** —— `catch` の中でまず `isUnauthenticated(error)` なら、フォームのある画面を戻り先としてサインインへ
    redirect する（`auth/facade/` の `loginPath`。[0022](../../docs/adr/0022-middleware-policy.ja.md)）
 4. 成立したら `refresh()`（キャッシュしていないデータの画面に留まる）、`revalidatePath`（別の route にも出す）、

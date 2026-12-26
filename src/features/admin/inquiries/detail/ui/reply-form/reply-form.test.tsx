@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { useActionState } from "react";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import { failedActionState, idleActionState, succeededActionState } from "@/model/action-state";
@@ -20,12 +21,35 @@ function renderForm(overrides: Partial<Parameters<typeof AdminInquiryReplyForm>[
     <AdminInquiryReplyForm
       action={vi.fn()}
       idempotencyKey={KEY}
+      keyRef={vi.fn()}
       inquiryId={INQUIRY_ID}
       outcomeOpen={false}
       pending={false}
       state={idleActionState<void, typeof REPLY_BODY_FIELD>()}
       {...overrides}
     />,
+  );
+}
+
+const ignoreKeyRef = () => undefined;
+
+/** 送信を `useActionState` につないだ AdminInquiryReplyForm を描く。 */
+function Connected({ send }: { send: (formData: FormData) => Promise<null> }) {
+  const [, dispatch, pending] = useActionState<null, FormData>(
+    (_previous, formData) => send(formData),
+    null,
+  );
+
+  return (
+    <AdminInquiryReplyForm
+      action={dispatch}
+      idempotencyKey={KEY}
+      keyRef={ignoreKeyRef}
+      inquiryId={INQUIRY_ID}
+      outcomeOpen={false}
+      pending={pending}
+      state={idleActionState<void, typeof REPLY_BODY_FIELD>()}
+    />
   );
 }
 
@@ -40,6 +64,13 @@ describe("AdminInquiryReplyForm", () => {
     const { container } = renderForm();
 
     expect(container.querySelector('input[name="idempotencyKey"]')).toHaveValue(KEY);
+  });
+
+  it("冪等キーの欄を、受け取った ref へ渡す", () => {
+    const keyRef = vi.fn();
+    const { container } = renderForm({ keyRef });
+
+    expect(keyRef).toHaveBeenCalledWith(container.querySelector('input[name="idempotencyKey"]'));
   });
 
   it("空でも送信の操作は押せる", () => {
@@ -104,6 +135,67 @@ describe("AdminInquiryReplyForm", () => {
     expect(screen.getByRole("button", { name: "送信中" })).toBeDisabled();
   });
 
+  it("送信中は本文を書き換えさせず、値は送信に載せ続ける", () => {
+    renderForm({ pending: true });
+
+    expect(screen.getByLabelText("回答")).toHaveAttribute("readonly");
+    expect(screen.getByLabelText("回答")).toBeEnabled();
+  });
+
+  it("続けて送っても、1 回目だけを渡す", async () => {
+    const action = vi.fn<(formData: FormData) => void>();
+    renderForm({ action });
+    const textarea = screen.getByLabelText<HTMLTextAreaElement>("回答");
+    await userEvent.setup().type(textarea, "本文");
+
+    await act(async () => {
+      textarea.form?.requestSubmit();
+      textarea.form?.requestSubmit();
+    });
+
+    expect(action).toHaveBeenCalledOnce();
+  });
+
+  it("押した後に書き換えていても、応答を待つあいだも応答の後も、送った本文を欄に出す", async () => {
+    let answer: () => void = () => undefined;
+    const send = vi.fn(
+      (_formData: FormData) =>
+        new Promise<null>((resolve) => {
+          answer = () => resolve(null);
+        }),
+    );
+    render(<Connected send={send} />);
+    const textarea = screen.getByLabelText<HTMLTextAreaElement>("回答");
+    await userEvent.setup().type(textarea, "書き換えた本文");
+    const PlainFormData = FormData;
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    vi.stubGlobal(
+      "FormData",
+      class extends PlainFormData {
+        constructor(form?: HTMLFormElement, submitter?: HTMLElement | null) {
+          super(form, submitter);
+          textarea.value = "書き換えた本文";
+        }
+      },
+    );
+
+    await act(async () => {
+      textarea.value = "送った本文";
+      textarea.form?.requestSubmit();
+    });
+
+    expect(send.mock.calls[0]?.[0].get(REPLY_BODY_FIELD)).toBe("送った本文");
+    expect(textarea).toHaveAttribute("readOnly");
+    expect(textarea).toHaveValue("送った本文");
+
+    await act(async () => answer());
+
+    expect(textarea).not.toHaveAttribute("readOnly");
+    expect(textarea).toHaveValue("送った本文");
+  });
+
   it("修飾キーつきの Enter では送らない", async () => {
     renderForm();
 
@@ -126,6 +218,7 @@ describe("AdminInquiryReplyForm", () => {
       <AdminInquiryReplyForm
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         inquiryId={INQUIRY_ID}
         outcomeOpen={false}
         pending={false}
@@ -145,6 +238,7 @@ describe("AdminInquiryReplyForm", () => {
       <AdminInquiryReplyForm
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         inquiryId={INQUIRY_ID}
         outcomeOpen={false}
         pending={false}
@@ -164,6 +258,7 @@ describe("AdminInquiryReplyForm", () => {
       <AdminInquiryReplyForm
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         inquiryId={INQUIRY_ID}
         outcomeOpen={true}
         pending={false}
@@ -186,6 +281,7 @@ describe("AdminInquiryReplyForm", () => {
       <AdminInquiryReplyForm
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         inquiryId={INQUIRY_ID}
         outcomeOpen={true}
         pending={false}
@@ -196,6 +292,7 @@ describe("AdminInquiryReplyForm", () => {
       <AdminInquiryReplyForm
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         inquiryId={INQUIRY_ID}
         outcomeOpen={false}
         pending={false}

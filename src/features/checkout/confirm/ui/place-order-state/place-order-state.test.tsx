@@ -35,15 +35,18 @@ const REJECTED_FIELD_ERROR = "このクーポンは使えなくなりました�
 const REJECTED_FORM_ERROR = "選んだクーポンを使えなかったため、注文は確定していません。";
 const UNAVAILABLE_FORM_ERROR = "いまは確定できません。";
 const CONFLICT_FORM_ERROR = "在庫が変わりました。";
+const EITHER_MEANING =
+  /^帯:全体の文言 前回の注文がまだ処理中か、.*在庫か価格が変わりました。.*購入履歴で確かめられます。$/;
 const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 /** 器から読んだものを、そのまま見える形に出す姿。名前で 2 つを見分ける。 */
 function Consumer({ name }: { name: string }) {
-  const { formAction, formError, isPending, idempotencyKey } = usePlaceOrderState();
+  const { couponId, formAction, formError, isPending, idempotencyKey } = usePlaceOrderState();
 
   return (
     <form action={formAction}>
       <input name={IDEMPOTENCY_KEY_FIELD} type="hidden" value={idempotencyKey} />
+      {couponId === null ? null : <input name={COUPON_ID_FIELD} type="hidden" value={couponId} />}
       <p>{`${name}:${isPending ? "待っている" : "待っていない"}`}</p>
       <p>{`${name}:${formError ?? "理由なし"}`}</p>
       <button type="submit">{`${name} から送る`}</button>
@@ -124,6 +127,11 @@ function currentKey(container: HTMLElement) {
 /** 確定の送信のうち、0 始まりで call 番目に載った鍵を読む。 */
 function sentKey(call: number) {
   return placeOrderAction.mock.calls[call]?.[1].get(IDEMPOTENCY_KEY_FIELD);
+}
+
+/** 確定の送信のうち、0 始まりで call 番目に載ったクーポンを読む。 */
+function sentCoupon(call: number) {
+  return placeOrderAction.mock.calls[call]?.[1].get(COUPON_ID_FIELD);
 }
 
 async function click(name: string) {
@@ -212,6 +220,32 @@ describe("PlaceOrderStateProvider", () => {
 
     expect(await screen.findByText("脇:待っている")).toBeVisible();
     expect(screen.getByText("帯:待っている")).toBeVisible();
+  });
+
+  it("続けて確定を送っても 1 回目だけを送り、結果が定まらなければ同じ鍵で送り直させる", async () => {
+    placeOrderAction
+      .mockResolvedValueOnce(failedActionState({ kind: ErrorKind.UNAVAILABLE }))
+      .mockResolvedValue(failedActionState({ kind: ErrorKind.CONFLICT }));
+
+    const { container } = render(
+      <PlaceOrderStateProvider coupons={[]}>
+        <Consumer name="脇" />
+        <Consumer name="帯" />
+      </PlaceOrderStateProvider>,
+    );
+
+    await act(async () => {
+      for (const form of container.querySelectorAll("form")) {
+        form.requestSubmit();
+      }
+    });
+
+    expect(placeOrderAction).toHaveBeenCalledOnce();
+
+    await userEvent.click(screen.getByRole("button", { name: "帯 から送る" }));
+
+    expect(placeOrderAction).toHaveBeenCalledTimes(2);
+    expect(sentKey(1)).toBe(sentKey(0));
   });
 
   it("片方の姿で選んだクーポンを、もう片方の姿も読む", async () => {
@@ -583,6 +617,58 @@ describe("usePlaceOrderState", () => {
   });
 
   // ----- 確定の結果が定まらないとき -----
+  it("結果が定まらない失敗のあとの送り直しが続けて衝突しても、どちらとも読める文言を出し、同じ鍵のままクーポンを選び直させない", async () => {
+    const conflicted = () =>
+      failedActionState({ formError: CONFLICT_FORM_ERROR, kind: ErrorKind.CONFLICT });
+
+    placeOrderAction
+      .mockResolvedValueOnce(unavailable())
+      .mockResolvedValueOnce(conflicted())
+      .mockResolvedValueOnce(conflicted());
+
+    renderCouponFlow();
+    await click("1 枚目を選ぶ");
+    await click("脇 から送る");
+    await screen.findByText(`帯:全体の文言 ${UNAVAILABLE_FORM_ERROR}`);
+    await click("脇 から送る");
+
+    expect(await screen.findByText(EITHER_MEANING)).toBeVisible();
+    expect(screen.getByText("帯:結果 未定")).toBeVisible();
+
+    await click("2 枚目を選ぶ");
+
+    expect(screen.getByText(`帯:載せる ${COUPON.id}`)).toBeVisible();
+
+    await click("脇 から送る");
+    await screen.findByText("脇:待っていない");
+
+    expect(placeOrderAction).toHaveBeenCalledTimes(3);
+    expect(screen.getByText(EITHER_MEANING)).toBeVisible();
+    expect(screen.getByText("帯:選び直し できない")).toBeVisible();
+    expect(screen.getByText(`帯:載せる ${COUPON.id}`)).toBeVisible();
+
+    await click("脇 から送る");
+
+    expect(placeOrderAction).toHaveBeenCalledTimes(4);
+    expect([sentKey(1), sentKey(2), sentKey(3)]).toEqual([sentKey(0), sentKey(0), sentKey(0)]);
+    expect([0, 1, 2, 3].map(sentCoupon)).toEqual([COUPON.id, COUPON.id, COUPON.id, COUPON.id]);
+  });
+
+  it("結果が定まらない失敗のあとに分類を持たない失敗が返っても、結果は未定のままで、返った文言をそのまま出す", async () => {
+    placeOrderAction
+      .mockResolvedValueOnce(unavailable())
+      .mockResolvedValueOnce(failedActionState({ formError: "金額が変わりました。" }));
+
+    renderCouponFlow();
+    await click("脇 から送る");
+    await screen.findByText(`帯:全体の文言 ${UNAVAILABLE_FORM_ERROR}`);
+    await click("脇 から送る");
+
+    expect(await screen.findByText("帯:全体の文言 金額が変わりました。")).toBeVisible();
+    expect(screen.getByText("帯:結果 未定")).toBeVisible();
+    expect(screen.getByText("帯:選び直し できない")).toBeVisible();
+  });
+
   it("確定先が応じられなかったら、結果が未定でクーポンを選び直せないと読む", async () => {
     placeOrderAction.mockResolvedValue(unavailable());
 

@@ -19,6 +19,8 @@ const result = {
   issuedCouponCount: 1204,
 };
 
+const EITHER_MEANING = /前回の発行がまだ処理中か、.*一括発行の上限を超えています/;
+
 function sending(...results: BulkIssueState[]) {
   const action = vi.fn<BulkIssueAction>(() => Promise.resolve(idleActionState()));
   for (const item of results) action.mockResolvedValueOnce(item);
@@ -184,9 +186,85 @@ describe("BulkIssueView", () => {
     await send(dialog);
     expect(await within(dialog).findByText("一時的に接続できません")).toBeInTheDocument();
     expect(screen.getByLabelText("有効期限")).toBeDisabled();
+    expect(
+      screen.getByText(/前回の発行結果が分かるまで、内容は変えられません/),
+    ).toBeInTheDocument();
     await send(dialog);
     await waitFor(() => expect(action).toHaveBeenCalledTimes(2));
     expect([...sent(action, 1).entries()]).toEqual([...sent(action, 0).entries()]);
+  });
+
+  it("結果不明のあとの送り直しが続けて 409 でも、どちらとも読める文言を出し、欄を止めたまま同じ内容とキーで再送する", async () => {
+    const limitExceeded = (): BulkIssueState =>
+      failedActionState({
+        formError: "受給対象の利用者が一括発行の上限を超えています。発行は行われていません。",
+        kind: ErrorKind.CONFLICT,
+      });
+    const action = sending(
+      failedActionState({ formError: "接続できません", kind: ErrorKind.UNAVAILABLE }),
+      limitExceeded(),
+      limitExceeded(),
+    );
+    render(<BulkIssueView categoryOptions={[]} issueAction={action} />);
+    await fill();
+    const dialog = await confirm();
+    await send(dialog);
+    await within(dialog).findByText("接続できません");
+    await send(dialog);
+
+    expect(await within(dialog).findByText(EITHER_MEANING)).toBeInTheDocument();
+    expect(within(dialog).queryByText(/発行は行われていません/)).not.toBeInTheDocument();
+    expect(within(dialog).getByText("結果を確認できませんでした")).toBeInTheDocument();
+    expect(screen.getByLabelText("有効期限")).toBeDisabled();
+
+    await send(dialog);
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(3));
+    await within(dialog).findByRole("button", { name: "全員へ発行する" });
+
+    expect(within(dialog).getByText(EITHER_MEANING)).toBeInTheDocument();
+    expect(within(dialog).getByText("結果を確認できませんでした")).toBeInTheDocument();
+    expect(screen.getByLabelText("有効期限")).toBeDisabled();
+
+    await send(dialog);
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(4));
+
+    const first = [...sent(action, 0).entries()];
+
+    expect([1, 2, 3].map((index) => [...sent(action, index).entries()])).toEqual([
+      first,
+      first,
+      first,
+    ]);
+  });
+
+  it("結果不明のあとの送り直しが 409 のあとに期限欄を拒まれたら、欄の止めを解き、次は別のキーで送る", async () => {
+    const action = sending(
+      failedActionState({ formError: "接続できません", kind: ErrorKind.UNAVAILABLE }),
+      failedActionState({ formError: "上限を超えています", kind: ErrorKind.CONFLICT }),
+      failedActionState({
+        formError: null,
+        fieldErrors: { expiresAt: ["期限を直してください"] },
+        kind: ErrorKind.VALIDATION,
+      }),
+    );
+    render(<BulkIssueView categoryOptions={[]} issueAction={action} />);
+    await fill();
+    const dialog = await confirm();
+    await send(dialog);
+    await within(dialog).findByText("接続できません");
+    await send(dialog);
+    await within(dialog).findByText(EITHER_MEANING);
+    await send(dialog);
+
+    expect(await screen.findByText("期限を直してください")).toBeInTheDocument();
+    expect(screen.getByLabelText("有効期限")).toBeEnabled();
+
+    await send(await confirm());
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(4));
+
+    expect(sent(action, 3).get(IDEMPOTENCY_KEY_FIELD)).not.toBe(
+      sent(action, 2).get(IDEMPOTENCY_KEY_FIELD),
+    );
   });
 
   it("期限欄の拒否では確認を閉じ、期限を入力し直せる", async () => {

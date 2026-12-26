@@ -3,6 +3,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { axe } from "vitest-axe";
 import { BulkIssueConfirmDialog, type BulkIssueConfirmDialogProps } from "./confirm-dialog";
 
 const confirmation = {
@@ -22,6 +23,7 @@ function renderDialog(overrides: Partial<BulkIssueConfirmDialogProps> = {}) {
     confirmation,
     idempotencyKey: "0195f0c2-0000-7000-9000-0000000000f1",
     failures: [],
+    outcomeOpen: false,
     ...overrides,
   };
   render(<BulkIssueConfirmDialog {...props} />);
@@ -80,5 +82,19 @@ describe("BulkIssueConfirmDialog", () => {
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByRole("alert")).toHaveTextContent("接続できません");
     expect(within(dialog).getByRole("alert")).toHaveTextContent("再送してください");
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("一括発行できませんでした");
+  });
+
+  it("結果が定まらない失敗の見出しでは、発行できなかったと言い切らない", async () => {
+    renderDialog({ failures: ["接続できません"], outcomeOpen: true });
+    const alert = within(await screen.findByRole("alertdialog")).getByRole("alert");
+    expect(alert).toHaveTextContent("結果を確認できませんでした");
+    expect(alert).not.toHaveTextContent("一括発行できませんでした");
+  });
+
+  it("結果が定まらない失敗を示した確認も、アクセシビリティ違反を持たない", async () => {
+    renderDialog({ failures: ["接続できません"], outcomeOpen: true });
+    const dialog = await screen.findByRole("alertdialog");
+    expect((await axe(dialog)).violations).toEqual([]);
   });
 });

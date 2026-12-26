@@ -34,7 +34,6 @@ import {
 import { CAMPAIGN_CONFIRMED_VALUE } from "./form-names";
 import {
   CAMPAIGN_CODE_CONFLICT_MESSAGE,
-  CAMPAIGN_RESEND_CONFLICT_MESSAGE,
   type CreateCampaignAction,
   type CreateCampaignState,
 } from "./form-state";
@@ -830,8 +829,11 @@ describe("AdminCampaignCreateView", () => {
 
     await within(dialog).findByText(FORM_ERROR);
     await send(dialog);
-    await within(dialog).findByText(CAMPAIGN_RESEND_CONFLICT_MESSAGE);
+    await within(dialog).findByText(
+      /前回の定義がまだ処理中か、このキャンペーンコードが既に使われています/,
+    );
 
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("結果を確認できませんでした");
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
     expect(codeField()).not.toHaveAccessibleDescription(
       expect.stringContaining(CAMPAIGN_CODE_CONFLICT_MESSAGE),
@@ -872,6 +874,37 @@ describe("AdminCampaignCreateView", () => {
     await waitFor(() => expect(action).toHaveBeenCalledTimes(3));
 
     expect(sent(action, 2).get("idempotencyKey")).not.toBe(sent(action, 0).get("idempotencyKey"));
+  });
+
+  it("送り直しが欄の拒否で定まったあとの送信が 409 なら、確認を閉じてコードの欄に重複の文言を出し、欄を止めない", async () => {
+    const action = sending(
+      UNAVAILABLE,
+      failedActionState<never, "couponExpiresAt">({
+        formError: null,
+        fieldErrors: { couponExpiresAt: [EXPIRY_REJECTED] },
+        kind: ErrorKind.VALIDATION,
+      }),
+      CONFLICTED,
+    );
+
+    renderView(action);
+    const dialog = await fillAndSend();
+
+    await within(dialog).findByText(FORM_ERROR);
+    await send(dialog);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    await send(await openConfirmation());
+
+    await waitFor(() =>
+      expect(codeField()).toHaveAccessibleDescription(
+        expect.stringContaining(CAMPAIGN_CODE_CONFLICT_MESSAGE),
+      ),
+    );
+    expect(action).toHaveBeenCalledTimes(3);
+    expect(sent(action, 2).get("idempotencyKey")).not.toBe(sent(action, 0).get("idempotencyKey"));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.queryByText(LOCKED_MESSAGE)).not.toBeInTheDocument();
+    expect(codeField()).toBeEnabled();
   });
 
   it.each([

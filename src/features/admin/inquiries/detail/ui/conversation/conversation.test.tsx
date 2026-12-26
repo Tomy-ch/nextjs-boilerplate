@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import type { InquiryFeedEvent } from "@/adapters/client/api/inquiries";
@@ -21,12 +21,15 @@ vi.mock("@/adapters/client/stream/use-stream", () => ({ useStream }));
 vi.mock("@/capabilities/use-online-status", () => ({ useOnlineStatus }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 
+import type { AdminInquiryReplyAction, AdminInquiryReplyState } from "../../../form-state";
 import {
   ADMIN_INQUIRY_HISTORY,
   ADMIN_INQUIRY_ID,
   OTHER_INQUIRY_ID,
 } from "../../../inquiries.fixture";
 import { AdminInquiryConversation } from "./conversation";
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 const replyAction = vi.fn(async () => idleActionState<void, "body">());
 
@@ -248,5 +251,95 @@ describe("AdminInquiryConversation", () => {
 
     expect(keyOf()).toBe(before);
     expect(screen.getByLabelText("回答")).toHaveValue("承知しました。");
+    expect(screen.getByText("結果を確認できませんでした")).toBeVisible();
+    expect(screen.queryByText("回答を送信できませんでした")).not.toBeInTheDocument();
+  });
+
+  it("応答を待つあいだに本文を消そうとしても、送った本文が残る", async () => {
+    const user = userEvent.setup();
+    const answer = Promise.withResolvers<AdminInquiryReplyState>();
+    const respond = () =>
+      answer.resolve(failedActionState({ formError: "送れません", kind: ErrorKind.CONFLICT }));
+    const waitingAction = vi.fn<AdminInquiryReplyAction>(() => answer.promise);
+
+    onTestFinished(respond);
+
+    render(
+      <AdminInquiryConversation
+        history={ADMIN_INQUIRY_HISTORY}
+        inquiryId={ADMIN_INQUIRY_ID}
+        replyAction={waitingAction}
+      />,
+    );
+
+    await user.type(screen.getByLabelText("回答"), "承知しました。");
+    await user.click(screen.getByRole("button", { name: "回答する" }));
+    await screen.findByRole("button", { name: "送信中" });
+    await user.type(screen.getByLabelText("回答"), "{Backspace}");
+    await act(async () => respond());
+
+    expect(await screen.findByText("送れません")).toBeVisible();
+    expect(screen.getByLabelText("回答")).toHaveValue("承知しました。");
+  });
+
+  it("同じ鍵の回答がまだ処理中だと 409 で拒まれたら、本文を書き換えさせず、同じ鍵と同じ本文で送り直させる", async () => {
+    const user = userEvent.setup();
+
+    const conflictingAction = vi.fn<AdminInquiryReplyAction>(async () =>
+      failedActionState({ formError: "送れません", kind: ErrorKind.CONFLICT }),
+    );
+
+    render(
+      <AdminInquiryConversation
+        history={ADMIN_INQUIRY_HISTORY}
+        inquiryId={ADMIN_INQUIRY_ID}
+        replyAction={conflictingAction}
+      />,
+    );
+
+    await user.type(screen.getByLabelText("回答"), "承知しました。");
+    await user.click(screen.getByRole("button", { name: "回答する" }));
+    await screen.findByText("送れません");
+
+    expect(screen.getByText("結果を確認できませんでした")).toBeVisible();
+    expect(screen.queryByText("回答を送信できませんでした")).not.toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("回答"), "追記");
+    await user.click(screen.getByRole("button", { name: "回答する" }));
+    await waitFor(() => expect(conflictingAction).toHaveBeenCalledTimes(2));
+
+    const [first, second] = conflictingAction.mock.calls.map(([, formData]) => [
+      ...formData.entries(),
+    ]);
+
+    expect(first).toContainEqual(["body", "承知しました。"]);
+    expect(first).toContainEqual(["idempotencyKey", expect.stringMatching(UUID)]);
+    expect(second).toEqual(first);
+  });
+
+  it("全体の文言が無い失敗では、失敗の枠を出さない", async () => {
+    const user = userEvent.setup();
+
+    replyAction.mockResolvedValue(
+      failedActionState<void, "body">({
+        formError: null,
+        fieldErrors: { body: ["本文を直してください"] },
+        kind: ErrorKind.VALIDATION,
+      }),
+    );
+
+    render(
+      <AdminInquiryConversation
+        history={ADMIN_INQUIRY_HISTORY}
+        inquiryId={ADMIN_INQUIRY_ID}
+        replyAction={replyAction}
+      />,
+    );
+
+    await user.type(screen.getByLabelText("回答"), "承知しました。");
+    await user.click(screen.getByRole("button", { name: "回答する" }));
+
+    expect(await screen.findByText("本文を直してください")).toBeVisible();
+    expect(screen.queryByRole("alert", { hidden: true })).not.toBeInTheDocument();
   });
 });

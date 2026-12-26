@@ -6,7 +6,13 @@ import { Button } from "@/components/design-system/action/button/button";
 import { useSubmissionKey } from "@/components/use-submission-key";
 import { idleActionState } from "@/model/action-state";
 import type { CouponBulkIssueResult } from "@/model/coupon/coupon-bulk-issue";
-import { closesConfirmation, failuresOf, fieldMessagesOf } from "../../confirmation-feedback";
+import type { ConflictMeaning } from "@/model/idempotency-key";
+import {
+  closesConfirmation,
+  failuresOf,
+  fieldMessagesOf,
+  resendResultOf,
+} from "../../confirmation-feedback";
 import type { CouponDiscountField, CouponDiscountValues } from "../../coupon-discount";
 import type { CouponScopeValues } from "../../coupon-scope";
 import { ADMIN_CAMPAIGN_LIST_PATH } from "../../paths";
@@ -20,6 +26,7 @@ import { useProductCandidates } from "../../use-product-candidates";
 import {
   BULK_ISSUE_EXPIRES_AT_LABEL,
   BULK_ISSUE_FORM_NAMES,
+  BULK_ISSUE_RESEND_CONFLICT_MESSAGE,
   type BulkIssueAction,
   type BulkIssueState,
 } from "./form-state";
@@ -30,6 +37,8 @@ import { useBulkIssueValues } from "./use-bulk-issue-values";
 
 const LOCKED_MESSAGE =
   "前回の発行結果が分かるまで、内容は変えられません。同じ内容でもう一度発行してください。";
+
+const ISSUE_CONFLICT = "in-progress-on-resend" satisfies ConflictMeaning;
 
 export type BulkIssueViewProps = {
   /** 対象のカテゴリとして選べる候補。 */
@@ -45,7 +54,10 @@ export function BulkIssueView({ categoryOptions, issueAction }: BulkIssueViewPro
     issueAction,
     idleActionState(),
   );
-  const { idempotencyKey, outcomeOpen } = useSubmissionKey(state);
+  const { conflictOpen, idempotencyKey, outcomeOpen } = useSubmissionKey(state, {
+    conflict: ISSUE_CONFLICT,
+  });
+  const result = conflictOpen ? resendResultOf(state, BULK_ISSUE_RESEND_CONFLICT_MESSAGE) : state;
   const [confirming, setConfirming] = useState(false);
   const [productKeyword, setProductKeyword] = useState("");
   const [sentSummary, setSentSummary] = useState<BulkIssueConfirmation["summary"]>([]);
@@ -63,7 +75,7 @@ export function BulkIssueView({ categoryOptions, issueAction }: BulkIssueViewPro
     setConfirming(false);
     setIssued({ result: state.value, summary: sentSummary });
     values.reset();
-  } else if (resultIsNew && closesConfirmation(state)) {
+  } else if (resultIsNew && closesConfirmation(result)) {
     setConfirming(false);
   }
 
@@ -123,7 +135,7 @@ export function BulkIssueView({ categoryOptions, issueAction }: BulkIssueViewPro
     );
   }
 
-  const shown = dismissed ? null : state;
+  const shown = dismissed ? null : result;
   const messages = fieldMessagesOf(values.errors, shown);
 
   return (
@@ -181,6 +193,7 @@ export function BulkIssueView({ categoryOptions, issueAction }: BulkIssueViewPro
         idempotencyKey={idempotencyKey}
         onDismiss={closeConfirmation}
         open={confirming}
+        outcomeOpen={outcomeOpen}
         pending={isPending}
       />
     </div>

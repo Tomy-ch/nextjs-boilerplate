@@ -74,7 +74,9 @@ export function InquiryConversation({ history }: InquiryConversationProps) {
     NO_PENDING,
     (current, draft) => [...current, draft],
   );
-  const { idempotencyKey, outcomeOpen } = useSubmissionKey(state, { conflict: POST_CONFLICT });
+  const { idempotencyKey, keyRef, outcomeOpen } = useSubmissionKey(state, {
+    conflict: POST_CONFLICT,
+  });
   const retaking = useRef(false);
 
   const { state: streamState, resume } = useStream({
@@ -150,6 +152,7 @@ export function InquiryConversation({ history }: InquiryConversationProps) {
       <InquiryComposer
         action={send}
         idempotencyKey={idempotencyKey}
+        keyRef={keyRef}
         outcomeOpen={outcomeOpen}
         pending={pending}
         state={state}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ErrorKind } from "@/errors/error-kind";
 import {
   type ActionState,
   type FieldErrors,
@@ -8,7 +9,12 @@ import {
   succeededActionState,
 } from "@/model/action-state";
 
-import { closesConfirmation, failuresOf, fieldMessagesOf } from "./confirmation-feedback";
+import {
+  closesConfirmation,
+  failuresOf,
+  fieldMessagesOf,
+  resendResultOf,
+} from "./confirmation-feedback";
 
 type Field = "name" | "note";
 
@@ -35,6 +41,31 @@ describe("closesConfirmation", () => {
   it("全体の拒否と未送信では閉じない", () => {
     expect(closesConfirmation(failed({ formError: "混雑" }))).toBe(false);
     expect(closesConfirmation(idle)).toBe(false);
+  });
+});
+
+describe("resendResultOf", () => {
+  // ----- 正常系 -----
+  it("409 は欄の誤りを外し、渡した文言だけを持つ失敗に読み替える", () => {
+    const conflicted: State = failedActionState({
+      formError: "元の文言",
+      fieldErrors: { name: ["重複"] },
+      kind: ErrorKind.CONFLICT,
+    });
+
+    expect(resendResultOf(conflicted, "どちらとも読める文言")).toStrictEqual(
+      failedActionState({ formError: "どちらとも読める文言", kind: ErrorKind.CONFLICT }),
+    );
+  });
+
+  it("409 でない失敗は読み替えずにそのまま返す", () => {
+    const rejected: State = failedActionState({ formError: "拒否", kind: ErrorKind.VALIDATION });
+
+    expect(resendResultOf(rejected, "どちらとも読める文言")).toBe(rejected);
+  });
+
+  it("失敗でない結果はそのまま返す", () => {
+    expect(resendResultOf(idle, "どちらとも読める文言")).toBe(idle);
   });
 });
 

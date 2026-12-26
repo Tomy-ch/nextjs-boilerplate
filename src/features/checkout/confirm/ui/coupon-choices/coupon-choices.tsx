@@ -24,8 +24,6 @@ const ChoicesScopeContext = createContext<string | null>(null);
 
 const LOCKED_MESSAGE =
   "前回の確定の結果が分かるまで、クーポンは選び直せません。同じ内容でもう一度確定してください。";
-const NO_SCRIPT_MESSAGE =
-  "JavaScript が無効のときはクーポンを選べません。クーポンを使わない注文はできます。";
 
 /**
  * 購読するものを持たない。
@@ -99,9 +97,6 @@ export function CouponChoices({ title, children }: CouponChoicesProps) {
         <CouponChoice couponId={null}>使わない</CouponChoice>
         {children}
       </RadioGroupNative>
-      <noscript>
-        <p className="text-muted-foreground text-sm">{NO_SCRIPT_MESSAGE}</p>
-      </noscript>
       {outcomeOpen ? (
         <p className="text-muted-foreground text-sm" id={lockedId}>
           {LOCKED_MESSAGE}

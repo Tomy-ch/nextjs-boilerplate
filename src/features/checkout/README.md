@@ -67,6 +67,8 @@ operationIds used.
 | | The reference conversion could not be read | `Page/Checkout/Confirm/WithoutReference` |
 | | loading | `Features/Checkout/Confirm/Skeleton/PC` |
 | | Checking a price change | `Features/Checkout/Confirm/PriceChangeConfirm/Default` |
+| | The cart could not be read while submitting | `Page/Checkout/Confirm/UnsentFailure` |
+| | Refused, outcome open, conflict on a resend, cart unreadable on a resend | `Features/Checkout/Confirm/PlaceOrderState/{Failed,OutcomeOpen,ResendConflicted,UnsentAfterOpenOutcome}` |
 | Purchase completion | success | `Page/Checkout/Complete/Default` |
 | | The reference conversion could not be read | `Page/Checkout/Complete/WithoutReference` |
 | | A coupon discount was applied | `Page/Checkout/Complete/WithDiscount` |
@@ -127,7 +129,7 @@ destination editing, product list, purchase detail) are likewise drawn from the 
 
 | Action | Location | Return value | After success | On failure |
 | --- | --- | --- | --- | --- |
-| `placeOrderAction` | `actions.ts` | `PlaceOrderFormState` | `redirect` to the completion screen. Removes the purchased lines from the cart | Shows the classification next to the confirming operation |
+| `placeOrderAction` | `actions.ts` | `PlaceOrderFormState` | `redirect` to the completion screen. Removes the purchased lines from the cart | Shows the reason next to the confirming operation. A failure of reading or updating the cart carries no classification and is logged; a failure of the purchase request carries one |
 
 On `UNAUTHENTICATED`, the action redirects to sign-in with this screen as the return destination ([0022](../../../docs/adr/0022-middleware-policy.md)).
 
@@ -144,7 +146,9 @@ How idempotency keys and submissions without the acknowledgment signal are handl
 - [ ] A coupon refused at confirmation refetches the candidates so another can be chosen
 - [ ] While the outcome of a confirmation is open, the coupon cannot be chosen again
 - [ ] A resend under the same key carries the same content; a settled response renews the key
-- [ ] Before hydration the coupon choices are disabled, and a confirmation sent then carries no coupon
+- [ ] A conflict on a resend while the outcome is open keeps the key and is worded for a submission still being processed as well
+- [ ] A cart that cannot be read or updated while submitting keeps the screen, the key and an open outcome
+- [ ] Before hydration the coupon choices are disabled, and a confirmation pressed then carries no coupon
 - [ ] A refusal that does not name the coupon keeps its reason across a re-choice
 - [ ] There is one idempotency key per mount of the screen
 
@@ -167,13 +171,23 @@ open.
 
 **One idempotency key is made when the screen mounts.** Pressing twice or resending after a failure whose outcome is
 unknown still leaves one purchase, and reopening the screen with the intent to buy again gives a different key. A refusal that
-settles the submission (a refused coupon, a conflict) renews the key, because the next submission may differ.
+settles the submission (a refused coupon, a conflict) renews the key, because the next submission may differ. A conflict
+on a resend while the outcome is open does not settle it: the first submission may still be being processed, so the key
+stays and the message covers both cases.
 
-**A confirmation sent before hydration carries no coupon.** The coupon choices sit in the body column, outside
+**A failure of reading or updating the cart is returned without a classification.** The action reads the cart, and
+sets changed lines again, before it requests the purchase. A classified failure would be read as the outcome of the
+purchase: it would open an outcome for an order that was never sent, or settle one that is still open. Throwing
+instead would replace the screen and lose the key.
+
+**A confirmation pressed before hydration carries no coupon.** The coupon choices sit in the body column, outside
 the two confirming forms (the side summary and the bottom band), so the chosen coupon reaches a form as a hidden
-input written from the shared submission state. A `form` attribute cannot tie one radio group to two forms. The
-confirmation itself still submits without JavaScript; only the coupon waits for hydration. Until then the choices
-are disabled, so a choice that would not be sent never looks made, and a `noscript` sentence says why.
+input written from the shared submission state. A `form` attribute cannot tie one radio group to two forms. Until
+hydration the choices are disabled, so a choice that would not be sent never looks made. React holds a confirmation
+pressed in that time and sends it once after hydration, however many times it was pressed, with the key in the served HTML
+([docs/design/forms.md](../../../docs/design/forms.md)). This holds for the two confirming forms only: when a price has
+changed, the control in their place opens a dialog, whose form appears after hydration and shares the same submission
+state and guard. An order cannot be placed without JavaScript.
 
 **While the outcome of a confirmation is open, the coupon cannot be chosen again.** A resend under the same key
 must carry the same content: the backend replays the first result for a repeated key, so a different coupon

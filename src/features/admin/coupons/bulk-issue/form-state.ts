@@ -20,3 +20,12 @@ export const BULK_ISSUE_FORM_NAMES = {
 } as const;
 
 export const BULK_ISSUE_CONFIRMED_VALUE = "bulk-issue-confirmed";
+
+/**
+ * 結果が分からないまま送り直した発行が、409 で拒まれたときの文言。
+ *
+ * @remarks
+ * 前回の発行が成立していることがあるので、発行されていないとは言いません。
+ */
+export const BULK_ISSUE_RESEND_CONFLICT_MESSAGE =
+  "前回の発行がまだ処理中か、受給対象の利用者が一括発行の上限を超えています。しばらくしてから、同じ内容でもう一度発行してください。";

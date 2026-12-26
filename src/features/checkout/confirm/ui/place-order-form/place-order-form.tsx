@@ -24,11 +24,11 @@ const LABEL = "注文を確定する";
  * どちらを出すかは呼び出し元が選びます。
  */
 export function PlaceOrderForm({ orderable }: PlaceOrderFormProps) {
-  const { formAction, idempotencyKey, couponId } = usePlaceOrderState();
+  const { formAction, idempotencyKey, keyRef, couponId } = usePlaceOrderState();
 
   return (
     <form action={formAction} className="flex flex-col gap-2">
-      <input name={IDEMPOTENCY_KEY_FIELD} type="hidden" value={idempotencyKey} />
+      <input name={IDEMPOTENCY_KEY_FIELD} ref={keyRef} type="hidden" value={idempotencyKey} />
       {couponId === null ? null : <input name={COUPON_ID_FIELD} type="hidden" value={couponId} />}
       <PlaceOrderSubmit fullWidth label={LABEL} orderable={orderable} />
       <PlaceOrderError />

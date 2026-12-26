@@ -120,7 +120,7 @@ app レイヤーにあるためで、理由は「Action 戻り値契約」に書
 | キャンペーンの作成 | 入力、入力済み、帯ごと | `Page/Admin/Campaigns/New/{Default,DefaultTablet,DefaultMobile,Filled}` |
 | | 欄の誤り、期間や上限の逆転 | `Page/Admin/Campaigns/New/{InvalidFields,PeriodReversed}` |
 | | 確認、送信中 | `Page/Admin/Campaigns/New/{Confirming,ConfirmingMobile,Submitting}` |
-| | 使用済みのコード（競合）、名指された欄、その他の拒否、結果が定まらない（入力を止める） | `Page/Admin/Campaigns/New/{CodeConflicted,RejectedFields,Rejected,Unavailable}` |
+| | 使用済みのコード（競合）、名指された欄、その他の拒否、結果が定まらない（入力を止める）、再送への競合 | `Page/Admin/Campaigns/New/{CodeConflicted,RejectedFields,Rejected,Unavailable,ResendConflicted}` |
 | | loading | `Features/Admin/Campaigns/New/Skeleton/Default` |
 | 配下の全画面 | error | `Features/Admin/ErrorState/{Default,WithDigest}` |
 
@@ -241,7 +241,8 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 | `use-product-candidates.ts` | 範囲が名前で探す商品の候補。打つのに合わせてブラウザから取る |
 | `wall-clock.ts` | `datetime-local` の壁時計の値を、打った人の時間帯での瞬間へ確定させ、その瞬間を読み戻す。ブラウザで呼ぶ。読めない値は打たれたまま残し、空の任意欄として通らず読む側が退けるようにする |
 | `use-coupon-form-values.ts` | 値引きと範囲を共有の入力欄から受けるフォームの、入力値、触れたマーカー、欄ごとの誤り。空の値と判断は画面が渡す |
-| `confirmation-feedback.ts` | 確認した送信の失敗の文言それぞれを、確認の中と欄の隣のどちらに出すか。どの結果で確認を閉じるかは画面が決める |
+| `open-outcome.ts` | 結果が定まらない失敗の見出し。結果が判るまで送信を保つ画面が共有する |
+| `confirmation-feedback.ts` | 確認した送信の失敗の文言それぞれを、確認の中と欄の隣のどちらに出すかと、再送の衝突をどう読むか。どの結果で確認を閉じるかは画面が決める |
 | `ui/coupon-discount-fields/` | 値引きの種類・額・上限。額の欄は種類を選んでから、上限は定率のときだけ出す |
 | `ui/coupon-scope-fields/` | 範囲の種類とその対象 —— カテゴリの選択か、商品の検索 |
 | `ui/radio-field/` | 少数の中から 1 つを選ぶ欄。値は呼び出し元が持つ |
@@ -311,7 +312,7 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 | `campaigns/new/use-campaign-values.ts` | `use-coupon-form-values.ts` をこの画面の入力欄と判断へバインドする |
 | `campaigns/new/parse-campaign-form.ts` | 送られた定義・冪等キー・確認の合図を読む |
 | `campaigns/new/campaign-rejection.ts` | コードの競合と、接続先が名指した欄を、この画面の入力欄へ写す |
-| `campaigns/new/campaign-feedback.ts` | どの結果で確認を閉じるかと、再送の衝突をどう読むか |
+| `campaigns/new/campaign-feedback.ts` | どの結果で確認を閉じるか |
 | `campaigns/new/campaign-summary.ts` | 確認が出す値と読み上げ |
 | `campaigns/new/page-content.tsx` | 範囲で選べるカテゴリを取る |
 | `campaigns/new/view.tsx` | 唯一の client island。送信の状態・キー・打っている値を持ち、結果が定まらないあいだは入力を止める |
@@ -358,7 +359,7 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 | `discontinueProductAction` | 同上 | `DiscontinueProductState` | **留まり、`refresh()` で画面を取り直させ、実行が報告したことを返す** | 競合（進行中の購入）は言い分け、これも画面を取り直させる。接続先が名指しした項目はその入力欄へ返す |
 | `withdrawUserAction` | `src/app/admin/users/actions.ts` | `WithdrawUserState` | **一覧は取り直させない** | 競合は言い分け、確認が閉じても残る場所に出す |
 | `issueUserCouponAction` | `src/app/admin/users/actions.ts` | `IssueCouponState` | **画面に留まり**、何も取り直させない。画面は発行したものを出す | 失われた受け取り手はフォームを差し替え、失われた範囲の対象はその欄へ、接続先が名指した欄はその入力欄へ返す。`409` は同じキーのリクエストがまだ処理中と読み、入力を止めたままにする。それ以外は確認の中に出す |
-| `bulkIssueCouponsAction` | `src/app/admin/coupons/actions.ts` | `BulkIssueState` | **画面に留まり**、backend が返した受給者数と枚数を示す | `409` は人数上限の確定した拒否。範囲対象の喪失はその欄へ返し、結果不明の間は同じ内容とキーを保つ |
+| `bulkIssueCouponsAction` | `src/app/admin/coupons/actions.ts` | `BulkIssueState` | **画面に留まり**、backend が返した受給者数と枚数を示す | `409` は人数上限の確定した拒否。ただし結果が定まらないあいだの再送への `409` は、処理中の送信とも読める文言にし、入力は止めたままにする。範囲対象の喪失はその欄へ返し、結果不明の間は同じ内容とキーを保つ |
 | `createCampaignAction` | `src/app/admin/campaigns/actions.ts` | `CreateCampaignState` | 一覧を取り直させてから、一覧へ `redirect` する | 使用済みのコード（競合）はコードの欄へ（結果が定まらないあいだの再送への競合は、入力を止めたまま確認の中へ）、接続先が名指した欄はその入力欄へ、それ以外は確認の中に出す。結果が定まらないあいだは入力を止める |
 | `suspendCampaignAction` | `src/app/admin/campaigns/actions.ts` | `SuspendCampaignState` | 一覧に留まり、`refresh()` で一覧を取り直させる | 停止済みのキャンペーン（競合）は言い分け、これも一覧を取り直させる。確認が閉じても残る場所に出す |
 
@@ -396,6 +397,8 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 - [ ] 結果が定まらないあいだの再送への 409 は、コードの欄ではなく確認の中にどちらとも読める形で出し、入力は止めたまま
 - [ ] 期間と上限の前後関係は送る前に出す。判定するのは引き続き接続先である
 - [ ] 結果が定まらないあいだの再送は同じ冪等キーを載せ、入力は止まったまま。次に開いた画面は新しいキーを載せる
+- [ ] 一括発行では、結果が定まらないあいだの再送への 409 はキーを保ち、入力を止めたままにする。キーの初回の送信への 409 は入力を解放する
+- [ ] キャンペーンの定義、一括発行、問い合わせの回答では、結果が定まらない失敗に、操作が失敗したという見出しを付けない
 - [ ] クーポンの発行の受け取り手は URL で決まる。画面はそれを選ぶ手段を出さず、送信は route が名指した受け取り手を載せる
 - [ ] クーポンの発行の 2 つの `404` を見分ける。退会済みか存在しない受け取り手はフォームを差し替え、無くなった範囲の対象はその欄へ出し、受け取り手を読み直せないときはどちらとも言わない
 - [ ] 結果が定まらないあいだ、または `409` の後に送り直したクーポンの発行は同じ冪等キーを載せる。成立後の発行は新しいキーを載せる

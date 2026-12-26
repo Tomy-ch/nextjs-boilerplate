@@ -21,7 +21,7 @@ import { ErrorKind } from "@/errors/error-kind";
 import { failedActionState, idleActionState, succeededActionState } from "@/model/action-state";
 import { neverSettlingAction } from "~catalog/lib/pending-action";
 import { ADMIN_CAMPAIGN_LIST_PATH } from "../../paths";
-import type { BulkIssueState } from "./form-state";
+import type { BulkIssueAction, BulkIssueState } from "./form-state";
 import { BulkIssueView } from "./view";
 
 const BULK_ISSUE_PATH = "/admin/coupons/bulk-issue";
@@ -34,6 +34,7 @@ const RESULT = {
 
 /** まだ送信していない状態を返す。 */
 const idle = () => Promise.resolve<BulkIssueState>(idleActionState());
+const idleAction: BulkIssueAction = idle;
 /** 送信中を表示し続ける Action を返す。 */
 const pending = () => neverSettlingAction().then(idle);
 /** 指定した送信結果を返す Action を作る。
@@ -41,6 +42,18 @@ const pending = () => neverSettlingAction().then(idle);
  * @returns 結果を返す Action
  */
 const returning = (state: BulkIssueState) => () => Promise.resolve(state);
+
+/**
+ * 初回の送信と送り直しで、違う結果を返す送信先を作る。
+ *
+ * @param first - 初回の送信に返す結果
+ * @param resent - 失敗の後の送り直しに返す結果
+ * @returns 送信先
+ */
+function returningInOrder(first: BulkIssueState, resent: BulkIssueState) {
+  return (previous: BulkIssueState) =>
+    Promise.resolve(previous.status === "error" ? resent : first);
+}
 
 /** 管理画面の外枠の中に story を表示する。
  * @param Story - 表示する画面
@@ -146,7 +159,7 @@ const meta = {
     },
   },
   decorators: [withPageFrame],
-  args: { categoryOptions: [], issueAction: idle },
+  args: { categoryOptions: [], issueAction: idleAction },
 } satisfies Meta<typeof BulkIssueView>;
 
 export default meta;
@@ -240,6 +253,31 @@ export const Unavailable: Story = {
     await submit(canvasElement);
     const dialog = await within(document.body).findByRole("alertdialog");
     await within(dialog).findByText(/ただいま処理できません/);
+    within(dialog).getByRole("button", { name: "全員へ発行する" }).focus();
+  },
+};
+
+/** 結果が分からないまま送り直し、409 が返った状態。前回が処理中の場合とどちらとも読める文言を出す。 */
+export const ResendConflicted: Story = {
+  args: {
+    issueAction: returningInOrder(
+      failedActionState({
+        formError: "ただいま処理できません。時間をおいてもう一度お試しください。",
+        kind: ErrorKind.UNAVAILABLE,
+      }),
+      failedActionState({
+        formError: "受給対象の利用者が一括発行の上限を超えています。発行は行われていません。",
+        kind: ErrorKind.CONFLICT,
+      }),
+    ),
+  },
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    await submit(canvasElement);
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText(/ただいま処理できません/);
+    await userEvent.click(within(dialog).getByRole("button", { name: "全員へ発行する" }));
+    await within(dialog).findByText(/前回の発行がまだ処理中か/);
     within(dialog).getByRole("button", { name: "全員へ発行する" }).focus();
   },
 };

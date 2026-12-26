@@ -696,6 +696,119 @@ describe("createHttpClient", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  describe("前の試行の結果未確定を保つ宣言", () => {
+    const NO_RESPONSE = "応答なし";
+
+    function respondingInOrder(...outcomes: readonly (number | typeof NO_RESPONSE)[]) {
+      const fetchImpl = vi.fn<typeof fetch>();
+
+      for (const outcome of outcomes) {
+        if (outcome === NO_RESPONSE) {
+          fetchImpl.mockRejectedValueOnce(new Error(NO_RESPONSE));
+        } else {
+          fetchImpl.mockResolvedValueOnce(jsonResponse(outcome, {}));
+        }
+      }
+
+      return fetchImpl;
+    }
+
+    const keyed = {
+      path: "/v1/items",
+      method: "POST",
+      idempotent: true,
+      keepsOpenOutcome: true,
+      schema,
+    } as const;
+
+    it.each([
+      { outcomes: [NO_RESPONSE, 409], kind: ErrorKind.UNAVAILABLE },
+      { outcomes: [500, 409], kind: ErrorKind.INTERNAL },
+      { outcomes: [500, 429, 409], kind: ErrorKind.TOO_MANY_REQUESTS },
+      { outcomes: [NO_RESPONSE, 501, 409], kind: ErrorKind.UNAVAILABLE },
+      { outcomes: [NO_RESPONSE, 501, 501], kind: ErrorKind.UNAVAILABLE },
+    ] as const)(
+      "$outcomes の順に受けたら、結果の定まらない最後の試行の分類 $kind で投げる",
+      async ({ outcomes, kind }) => {
+        const fetchImpl = respondingInOrder(...outcomes);
+
+        expect(await kindOf(() => createClient(fetchImpl).request(keyed))).toBe(kind);
+        expect(fetchImpl).toHaveBeenCalledTimes(outcomes.length);
+      },
+    );
+
+    it.each([
+      { outcomes: [409], kind: ErrorKind.CONFLICT },
+      { outcomes: [501, 409], kind: ErrorKind.CONFLICT },
+      { outcomes: [501, 501, 501], kind: ErrorKind.UNIMPLEMENTED },
+      { outcomes: [NO_RESPONSE, 404], kind: ErrorKind.NOT_FOUND },
+      { outcomes: [NO_RESPONSE, 422], kind: ErrorKind.VALIDATION },
+    ] as const)(
+      "$outcomes の順に受けたら、最後の応答の分類 $kind で投げる",
+      async ({ outcomes, kind }) => {
+        const fetchImpl = respondingInOrder(...outcomes);
+
+        expect(await kindOf(() => createClient(fetchImpl).request(keyed))).toBe(kind);
+        expect(fetchImpl).toHaveBeenCalledTimes(outcomes.length);
+      },
+    );
+
+    it("再送が受けた status と、結果の定まらない試行の失敗の両方を cause に残す", async () => {
+      const cause = await causeOf(() =>
+        createClient(respondingInOrder(NO_RESPONSE, 409)).request(keyed),
+      );
+
+      expect(cause).toMatchObject({
+        message: expect.stringContaining("409"),
+        cause: expect.objectContaining({ message: NO_RESPONSE }),
+      });
+    });
+
+    it.each([
+      { path: "/v1/items/1", method: "PUT" },
+      { path: "/v1/items", method: "POST", idempotent: true },
+    ] as const)(
+      "宣言の無い $method では、再送への 409 をそのまま競合として投げる",
+      async (undeclared) => {
+        const fetchImpl = respondingInOrder(NO_RESPONSE, 409);
+
+        expect(await kindOf(() => createClient(fetchImpl).request({ ...undeclared, schema }))).toBe(
+          ErrorKind.CONFLICT,
+        );
+        expect(fetchImpl).toHaveBeenCalledTimes(2);
+      },
+    );
+
+    it("結果の定まらない試行のあとに再送が成功したら、その値を返す", async () => {
+      const fetchImpl = respondingInOrder(NO_RESPONSE);
+      fetchImpl.mockResolvedValueOnce(jsonResponse(200, { ok: true }));
+
+      await expect(createClient(fetchImpl).request(keyed)).resolves.toEqual({ ok: true });
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+    });
+
+    it("前の要求で残った結果未確定を、次の要求が受けた 409 に持ち越さない", async () => {
+      const client = createClient(respondingInOrder(NO_RESPONSE, 409, 409), {
+        profile: DEFAULT_PROFILE,
+      });
+
+      expect(await kindOf(() => client.request(keyed))).toBe(ErrorKind.UNAVAILABLE);
+      expect(await kindOf(() => client.request(keyed))).toBe(ErrorKind.CONFLICT);
+    });
+
+    it("再送が受けた 409 の本文を読まない", async () => {
+      const conflicted = jsonResponse(409, { details: ["email"] });
+      const fetchImpl = respondingInOrder(NO_RESPONSE);
+      fetchImpl.mockResolvedValueOnce(conflicted);
+
+      expect(await kindOf(() => createClient(fetchImpl).request(keyed))).toBe(
+        ErrorKind.UNAVAILABLE,
+      );
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+      expect(conflicted.bodyUsed).toBe(false);
+    });
+  });
+
   it("宣言の無い POST を再試行しない", async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => jsonResponse(503, {}));
     const client = createClient(fetchImpl);

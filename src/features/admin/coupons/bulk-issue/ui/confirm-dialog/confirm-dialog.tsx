@@ -14,6 +14,7 @@ import {
 } from "@/components/design-system/overlay/alert-dialog/alert-dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/design-system/status/alert/alert";
 import { IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
+import { OPEN_OUTCOME_TITLE } from "../../../../open-outcome";
 import { BULK_ISSUE_CONFIRMED_VALUE, BULK_ISSUE_FORM_NAMES } from "../../form-state";
 import type { BulkIssueConfirmation } from "../../issue-summary";
 
@@ -32,6 +33,8 @@ export type BulkIssueConfirmDialogProps = {
   readonly idempotencyKey: string;
   /** 確認内に出す全体の拒否。 */
   readonly failures: readonly string[];
+  /** いまのキーで送った発行に、結果の定まらないものが残っているか。失敗の見出しを変える。 */
+  readonly outcomeOpen: boolean;
 };
 
 /** 送信中は操作名を切り替えて二重送信を止める。 */
@@ -53,6 +56,7 @@ export function BulkIssueConfirmDialog({
   idempotencyKey,
   onDismiss,
   open,
+  outcomeOpen,
   pending,
 }: BulkIssueConfirmDialogProps) {
   /** 応答待ち以外で確認が閉じられたことを伝える。
@@ -96,7 +100,9 @@ export function BulkIssueConfirmDialog({
           </dl>
           {failures.length === 0 ? null : (
             <Alert variant="destructive">
-              <AlertTitle>一括発行できませんでした</AlertTitle>
+              <AlertTitle>
+                {outcomeOpen ? OPEN_OUTCOME_TITLE : "一括発行できませんでした"}
+              </AlertTitle>
               <AlertDescription>
                 {failures.map((failure) => (
                   <p key={failure}>{failure}</p>

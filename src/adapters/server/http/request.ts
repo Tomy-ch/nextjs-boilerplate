@@ -12,11 +12,14 @@ import { assertNoCredentialHeader, assertSpecWithinScope } from "./data-scope";
 import { DEFAULT_PROFILE, type ResilienceProfile } from "./resilience-profile";
 import { createRetryBudget, type RetryBudget } from "./retry-budget";
 import {
+  type AttemptOutcome,
   backoffDelayMs,
   isRetryableMethod,
   isRetryableOutcome,
+  leavesAttemptOutcomeOpen,
   retryAfterDelayMs,
   toErrorKind,
+  yieldsToOpenAttempt,
 } from "./retry-policy";
 
 /** 本文の符号化。JSON・form・multipart のうちどれか 1 つだけを指定できる。 */
@@ -94,6 +97,18 @@ type BaseRequestSpec<T> = RequestPayload & {
    * 呼び出し側が保証したときだけ（Idempotency-Key の付与など）。
    */
   idempotent?: boolean;
+  /**
+   * 自動の再送が受けた `409` と `501` で、結果の定まらない前の試行の分類を上書きしないことの宣言。
+   *
+   * @remarks
+   * 立てるのは、`409` を業務上の拒否と「同じ鍵の要求が処理中」の両方に充てるエンドポイントで、
+   * 呼び出し側が初回の `409` を拒否と読む場合です。立てないと、処理中の `409` が拒否に見え、
+   * 呼び出し側が新しい鍵で 2 つ目の操作を始め得ます。`409` を受けて取り直しや確かめ直しをする
+   * 呼び出し側では立てません。その合図が届かなくなります。
+   *
+   * @defaultValue false
+   */
+  keepsOpenOutcome?: boolean;
 };
 
 /**
@@ -434,6 +449,41 @@ function buildUrl(
   return url;
 }
 
+/** 失敗した試行の、呼び出し側へ投げるエラーの元になる分類。 */
+type AttemptFailure = {
+  readonly error: Error;
+  readonly kind: ErrorKind;
+  readonly details: readonly string[];
+};
+
+/**
+ * 今回の試行で終わるときに、呼び出し側へ伝える失敗を選ぶ。
+ *
+ * @param spec - 呼び出しの指定
+ * @param outcome - 今回の試行の結果
+ * @param failure - 今回の試行の失敗
+ * @param open - 直近の、結果の定まらない失敗。無ければ null
+ * @returns 伝える失敗。{@link BaseRequestSpec.keepsOpenOutcome} を宣言した呼び出しで、前の試行に譲る応答なら、結果の定まらない失敗の分類
+ */
+function failureToReport(
+  spec: RequestSpec<unknown>,
+  outcome: AttemptOutcome,
+  failure: AttemptFailure,
+  open: AttemptFailure | null,
+): AttemptFailure {
+  if (spec.keepsOpenOutcome !== true || open === null || !yieldsToOpenAttempt(outcome)) {
+    return failure;
+  }
+
+  return {
+    ...open,
+    error: new Error(
+      `${spec.path} の再送が ${outcome.status} を受けましたが、前の試行の結果が定まっていません`,
+      { cause: open.error },
+    ),
+  };
+}
+
 /**
  * バックエンドへの接続を 1 か所に集約したクライアントを作る。
  *
@@ -611,9 +661,12 @@ export function createHttpClient({
       const deadline = now() + profile.overallTimeoutMs;
       const overall = AbortSignal.timeout(profile.overallTimeoutMs);
       const retryable = isRetryableMethod(spec.method ?? "GET", spec.idempotent ?? false);
-      let lastError: Error = new Error(`応答がありません: ${spec.path}`);
-      let lastKind: ErrorKind = ErrorKind.UNAVAILABLE;
-      let lastDetails: readonly string[] = [];
+      let lastFailure: AttemptFailure = {
+        error: new Error(`応答がありません: ${spec.path}`),
+        kind: ErrorKind.UNAVAILABLE,
+        details: [],
+      };
+      let openFailure: AttemptFailure | null = null;
 
       for (let count = 1; count <= profile.maxAttempts; count += 1) {
         const result = await sendAttempt(url, spec, overall, authorization);
@@ -621,14 +674,15 @@ export function createHttpClient({
           return parse(spec.schema, await readBody(result.response), spec.path);
         }
         const { response } = result;
-        lastError = result.error;
-        lastKind = result.kind;
-        lastDetails = result.details;
+        const outcome = { status: response?.status };
+
+        openFailure = leavesAttemptOutcomeOpen(outcome) ? result : openFailure;
+        lastFailure = failureToReport(spec, outcome, result, openFailure);
 
         const canRetry =
           retryable &&
           count < profile.maxAttempts &&
-          isRetryableOutcome({ status: response?.status }) &&
+          isRetryableOutcome(outcome) &&
           budget.canRetry() &&
           !overall.aborted;
 
@@ -649,8 +703,10 @@ export function createHttpClient({
         await sleep(delay);
       }
 
-      throw createAppError(lastKind, {
-        cause: lastDetails.length === 0 ? lastError : withErrorDetails(lastError, lastDetails),
+      const { error, kind, details } = lastFailure;
+
+      throw createAppError(kind, {
+        cause: details.length === 0 ? error : withErrorDetails(error, details),
       });
     },
   };

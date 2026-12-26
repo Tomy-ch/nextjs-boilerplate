@@ -61,20 +61,38 @@ const SUBMISSION_OUTCOME = {
  * `state-conflict` は対象の状態が送信と食い違ったことで、中身を確かめ直した次の送信は別の要求です。
  * `in-progress` は同じ鍵の要求がまだ処理中であることで、IETF の Idempotency-Key の draft
  * （`draft-ietf-httpapi-idempotency-key-header` §2.7）は直さずに同じ鍵で送り直してよいとします。
- * 新しい鍵で送ると、処理中の 1 回目とは別の操作が始まり得ます。どちらかはステータスコードでは
- * 決まらず、エンドポイントの契約が決めます。
+ * 新しい鍵で送ると、処理中の 1 回目とは別の操作が始まり得ます。
+ * `in-progress-on-resend` は両方に充てるエンドポイントで、結果の定まらない送信の送り直しへの競合
+ * だけを処理中とみなします。どれかはステータスコードでは決まらず、エンドポイントの契約が決めます。
  */
-export type ConflictMeaning = "state-conflict" | "in-progress";
+export type ConflictMeaning = "state-conflict" | "in-progress" | "in-progress-on-resend";
 
 /**
  * 失敗の分類が、送信の結果を定めたか。
  *
+ * @remarks
+ * 分類の表（`SUBMISSION_OUTCOME`）が定まったとする拒否のうち、競合は {@link ConflictMeaning} に従って
+ * 読み直します。送り直しへの `unimplemented` は、送り直しが実行されなかったことだけを表し、前の送信が
+ * 成立したかを教えないので、定まらないままにします。
+ *
  * @param kind - 失敗の分類
  * @param conflict - エンドポイントが競合を何に充てているか
+ * @param resent - 結果の定まらない送信を送り直した結果か
  * @returns 結果が定まったなら `settled`、定まらないなら `open`
  */
-function outcomeOf(kind: ErrorKind, conflict: ConflictMeaning): "settled" | "open" {
-  if (kind === ErrorKind.CONFLICT && conflict === "in-progress") {
+function outcomeOf(
+  kind: ErrorKind,
+  conflict: ConflictMeaning,
+  resent: boolean,
+): "settled" | "open" {
+  if (resent && kind === ErrorKind.UNIMPLEMENTED) {
+    return "open";
+  }
+
+  if (
+    kind === ErrorKind.CONFLICT &&
+    (conflict === "in-progress" || (conflict === "in-progress-on-resend" && resent))
+  ) {
     return "open";
   }
 
@@ -91,11 +109,13 @@ function outcomeOf(kind: ErrorKind, conflict: ConflictMeaning): "settled" | "ope
  *
  * @param state - 直近の送信が返した結果
  * @param conflict - エンドポイントが競合を何に充てているか。既定は状態の衝突
+ * @param resent - 結果の定まらない送信を送り直した結果か。既定は初回の送信
  * @returns 次の送信を新しい鍵で送るべきなら true
  */
 export function settlesSubmission(
   state: ActionState<unknown>,
   conflict: ConflictMeaning = "state-conflict",
+  resent = false,
 ): boolean {
   if (state.status === "success") {
     return true;
@@ -105,7 +125,7 @@ export function settlesSubmission(
     return false;
   }
 
-  return outcomeOf(state.kind, conflict) === "settled";
+  return outcomeOf(state.kind, conflict, resent) === "settled";
 }
 
 /**
@@ -119,15 +139,17 @@ export function settlesSubmission(
  *
  * @param state - 直近の送信が返した結果
  * @param conflict - エンドポイントが競合を何に充てているか。既定は状態の衝突
+ * @param resent - 結果の定まらない送信を送り直した結果か。既定は初回の送信
  * @returns 直近の送信が結果の定まらない失敗なら true
  */
 export function leavesOutcomeOpen(
   state: ActionState<unknown>,
   conflict: ConflictMeaning = "state-conflict",
+  resent = false,
 ): boolean {
   return (
     state.status === "error" &&
     state.kind !== undefined &&
-    outcomeOf(state.kind, conflict) === "open"
+    outcomeOf(state.kind, conflict, resent) === "open"
   );
 }

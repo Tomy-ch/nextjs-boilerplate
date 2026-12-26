@@ -2,7 +2,8 @@
 
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderToString } from "react-dom/server";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import { ToastProvider } from "@/components/shell/toaster/toaster";
@@ -11,7 +12,21 @@ import { failedActionState, succeededActionState } from "@/model/action-state";
 import { IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
 
 const { claimCouponAction } = vi.hoisted(() => ({
-  claimCouponAction: vi.fn<(previous: unknown, formData: FormData) => Promise<unknown>>(),
+  claimCouponAction: Object.assign(
+    vi.fn<(previous: unknown, formData: FormData) => Promise<unknown>>(),
+    {
+      bind() {
+        return this;
+      },
+      $$FORM_ACTION: () => ({
+        action: "",
+        data: null,
+        encType: "multipart/form-data",
+        method: "POST",
+        name: "action",
+      }),
+    },
+  ),
 }));
 
 vi.mock("../../../actions", () => ({ claimCouponAction }));
@@ -68,8 +83,125 @@ beforeEach(() => {
   claimCouponAction.mockReset().mockResolvedValue(succeededActionState(undefined));
 });
 
+/** サーバーが描いた HTML から始める。アプリの React に揃え、hydration のあいだ鍵の欄を書かせない。 */
+function hydrateServed() {
+  const tree = (
+    <ToastProvider>
+      <ClaimForm />
+    </ToastProvider>
+  );
+  const container = document.createElement("div");
+  const markup = renderToString(tree);
+  container.append(...new DOMParser().parseFromString(markup, "text/html").body.childNodes);
+  document.body.append(container);
+  const field = container.querySelector<HTMLInputElement>(`input[name="${IDEMPOTENCY_KEY_FIELD}"]`);
+
+  if (field === null) {
+    throw new Error("鍵の欄がありません。");
+  }
+
+  const served = field.value;
+  Object.defineProperty(field, "defaultValue", { configurable: true, set: () => undefined });
+  render(tree, { container, hydrate: true });
+  Reflect.deleteProperty(field, "defaultValue");
+
+  return { field, served };
+}
+
 describe("ClaimForm", () => {
   // ----- まだ送っていないとき -----
+  it("サーバーが描いた画面では、HTML に載った鍵を送り、結果が定まらなければ同じ鍵で送り直す", async () => {
+    claimCouponAction.mockResolvedValue(failedActionState({ kind: ErrorKind.UNAVAILABLE }));
+    const { served } = hydrateServed();
+
+    await claim("WELCOME");
+    await resend();
+
+    expect(served).toMatch(UUID);
+    expect(keySentAt(0)).toBe(served);
+    expect(keySentAt(1)).toBe(served);
+  });
+
+  it("サーバーが描いた HTML では、form の送信先をページごとの POST にしない", () => {
+    const markup = renderToString(
+      <ToastProvider>
+        <ClaimForm />
+      </ToastProvider>,
+    );
+
+    expect(markup).toContain("<form");
+    expect(markup).not.toContain('method="POST"');
+  });
+
+  it("応答を待つあいだはコードを書き換えさせず、2 回目の送信を捨てる", async () => {
+    let answer: () => void = () => undefined;
+    claimCouponAction.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = () => resolve(failedActionState({ kind: ErrorKind.UNAVAILABLE }));
+        }),
+    );
+    renderForm();
+    const field = screen.getByLabelText<HTMLInputElement>("キャンペーンコード");
+    await userEvent.setup().type(field, "WELCOME");
+
+    await act(async () => {
+      field.form?.requestSubmit();
+      field.form?.requestSubmit();
+    });
+
+    expect(field).toHaveAttribute("readOnly");
+    expect(field).toBeEnabled();
+
+    await act(async () => answer());
+
+    expect(claimCouponAction).toHaveBeenCalledOnce();
+  });
+
+  it("押した後に書き換えていても、応答を待つあいだも結果が定まらない後も、送ったコードを欄に出す", async () => {
+    let answer: () => void = () => undefined;
+    claimCouponAction.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = () => resolve(failedActionState({ kind: ErrorKind.UNAVAILABLE }));
+        }),
+    );
+    renderForm();
+    const field = screen.getByLabelText<HTMLInputElement>("キャンペーンコード");
+    await userEvent.setup().type(field, "EDITED");
+    const PlainFormData = FormData;
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    vi.stubGlobal(
+      "FormData",
+      class extends PlainFormData {
+        constructor(form?: HTMLFormElement, submitter?: HTMLElement | null) {
+          super(form, submitter);
+          field.value = "EDITED";
+        }
+      },
+    );
+
+    await act(async () => {
+      field.value = "PRESSED";
+      field.form?.requestSubmit();
+    });
+
+    expect(sentAt(0).get(CLAIM_CODE_FIELD)).toBe("PRESSED");
+    expect(field).toHaveAttribute("readOnly");
+    expect(field).toHaveValue("PRESSED");
+
+    await act(async () => answer());
+
+    expect(field).toHaveValue("PRESSED");
+
+    await resend();
+
+    expect(sentAt(1).get(CLAIM_CODE_FIELD)).toBe("PRESSED");
+    expect(keySentAt(1)).toBe(keySentAt(0));
+  });
+
   it("入力が空でも受け取りの操作は押せる", () => {
     renderForm();
 

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { type ComponentProps, useActionState } from "react";
 import { userEvent, within } from "storybook/test";
 
 import { failedActionState, idleActionState } from "@/model/action-state";
@@ -8,6 +9,18 @@ import { ADMIN_INQUIRY_ID } from "../../../inquiries.fixture";
 import { AdminInquiryReplyForm } from "./reply-form";
 
 const IDEMPOTENCY_KEY = "00000000-0000-4000-8000-000000000001";
+
+/**
+ * 送信を `useActionState` につないだ AdminInquiryReplyForm を描く。
+ *
+ * @param props - AdminInquiryReplyForm の props。`action` は使わず、送信はすぐに終わる
+ * @returns 続けて送信できる送信欄
+ */
+function Connected(props: ComponentProps<typeof AdminInquiryReplyForm>) {
+  const [, dispatch, pending] = useActionState<null, FormData>(() => Promise.resolve(null), null);
+
+  return <AdminInquiryReplyForm {...props} action={dispatch} pending={props.pending || pending} />;
+}
 
 const meta = {
   title: "Features/Admin/Inquiries/Detail/ReplyForm",
@@ -24,9 +37,11 @@ const meta = {
       },
     },
   },
+  render: (args) => <Connected {...args} />,
   args: {
     action: () => {},
     idempotencyKey: IDEMPOTENCY_KEY,
+    keyRef: () => undefined,
     inquiryId: ADMIN_INQUIRY_ID,
     outcomeOpen: false,
     pending: false,

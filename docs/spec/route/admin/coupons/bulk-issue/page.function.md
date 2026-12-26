@@ -14,7 +14,7 @@ Issuance starts only from a confirmation that repeats the terms and states that 
 
 ## Submission and Result
 
-The Server Action verifies the admin role independently of the page. Every request carries an Idempotency-Key. While the result is uncertain, the form stays locked and a retry sends the same terms and key. A settled result uses a new key on the next issuance. Here a 409 means the recipient limit was exceeded and is settled; it is not an in-progress retry signal.
+The Server Action verifies the admin role independently of the page. Every request carries an Idempotency-Key. While the result is uncertain, the form stays locked and a retry sends the same terms and key. A settled result uses a new key on the next issuance. A 409 on a key's first submission means the recipient limit was exceeded and is settled. The backend returns the same 409 while a submission under the same key is still being processed, so a 409 on a retry whose first result is uncertain may be either: the result stays uncertain, and the key and terms are kept.
 
 On success the page reports `recipientCount`, `issuedCouponCount` and `issuedAt`, including zero recipients and zero coupons. It keeps the submitted terms visible, hides the form, and offers a deliberate new issuance. Reloading clears this local report. The backend does not expose a distribution history.
 
@@ -24,7 +24,8 @@ On success the page reports `recipientCount`, `issuedCouponCount` and `issuedAt`
 | --- | --- |
 | Local input error | Field messages before sending |
 | 404 for a missing category or product | The corresponding scope field; no coupon issued |
-| 409 recipient limit exceeded | Confirmation message; fields unlocked and next submission gets a new key |
+| 409 on a key's first submission (recipient limit exceeded) | Confirmation message; fields unlocked and next submission gets a new key |
+| 409 on a retry while the result is uncertain | Confirmation message worded for both the recipient limit and a submission still being processed; fields locked and retry keeps the key and terms |
 | 422 with a named expiry field | Expiry field; confirmation closes |
 | 422 without a usable field name | Confirmation message |
 | Uncertain network or service result | Confirmation message; fields locked and retry keeps the key and terms |

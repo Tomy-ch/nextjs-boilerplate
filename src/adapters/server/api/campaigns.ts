@@ -175,6 +175,7 @@ export async function createCampaign(draft: CampaignDraft, idempotencyKey: strin
       perUserLimit: draft.perUserLimit,
     } satisfies CampaignsPostRequest,
     idempotent: true,
+    keepsOpenOutcome: true,
     schema: PostCampaignsResponse,
   });
 }

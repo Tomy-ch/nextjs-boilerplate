@@ -75,10 +75,13 @@ Choosing again also clears the reason next to the confirm operation, so a correc
 
 **While a confirmation is in flight, and while the outcome of the last one is unknown, the coupon cannot be chosen again.** The field
 stays reachable and says, in one sentence, that the coupon can be chosen again once the outcome is known and that the same order can be
-confirmed again. Before the page is interactive the choices are disabled, and without JavaScript one sentence says the order can still
-be placed without a coupon. When the candidates are fetched again during that time and no longer list the chosen coupon, the field
+confirmed again. When the candidates are fetched again during that time and no longer list the chosen coupon, the field
 shows nothing chosen and the summary drops the estimate row, but the coupon is still sent with the next confirmation; when no
 candidate remains, the field keeps only its heading and that sentence.
+
+**Before the page is interactive, the coupon choices are disabled.** While no price has changed, a confirmation pressed in that time is sent once, without a
+coupon, when the page is interactive; until then the screen does not react to the press. When the price has changed, the first press opens the
+dialog instead, and it does nothing until the page is interactive. An order cannot be placed without JavaScript.
 
 Choosing a coupon again clears only a refusal that named the coupon. Any other reason (a price change, a conflict in stock) stays
 until the next confirmation, since choosing a coupon does not fix it.

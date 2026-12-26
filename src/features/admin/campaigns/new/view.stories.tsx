@@ -28,7 +28,11 @@ import {
   ADMIN_PRODUCT_LIST_PATH,
 } from "../../paths";
 import { CAMPAIGN_CATEGORY_OPTIONS, FILLED_OWN_VALUES } from "./campaign-new.fixture";
-import { CAMPAIGN_CODE_CONFLICT_MESSAGE, type CreateCampaignState } from "./form-state";
+import {
+  CAMPAIGN_CODE_CONFLICT_MESSAGE,
+  type CreateCampaignAction,
+  type CreateCampaignState,
+} from "./form-state";
 import { AdminCampaignCreateView } from "./view";
 
 const NAV_GROUPS: readonly AdminShellNavGroup[] = [
@@ -38,6 +42,7 @@ const NAV_GROUPS: readonly AdminShellNavGroup[] = [
 
 /** canvas では送らない。押した先で何も起きないことを、待ち続けない形で示す。 */
 const idle = () => Promise.resolve<CreateCampaignState>(idleActionState());
+const idleAction: CreateCampaignAction = idle;
 
 /** 終わらない送信先。送信中の姿を留める。 */
 const pending = () => neverSettlingAction().then(idle);
@@ -50,6 +55,18 @@ const pending = () => neverSettlingAction().then(idle);
  */
 function returning(state: CreateCampaignState) {
   return () => Promise.resolve(state);
+}
+
+/**
+ * 初回の送信と送り直しで、違う結果を返す送信先を作る。
+ *
+ * @param first - 初回の送信に返す結果
+ * @param resent - 失敗の後の送り直しに返す結果
+ * @returns 送信先
+ */
+function returningInOrder(first: CreateCampaignState, resent: CreateCampaignState) {
+  return (previous: CreateCampaignState) =>
+    Promise.resolve(previous.status === "error" ? resent : first);
 }
 
 /** route と同じ器で包む。`admin/layout.tsx` の shell と `page.tsx` の見出し・階層を再現する。 */
@@ -172,7 +189,7 @@ const meta = {
   decorators: [withPageFrame],
   args: {
     categoryOptions: CAMPAIGN_CATEGORY_OPTIONS,
-    createAction: idle,
+    createAction: idleAction,
   },
 } satisfies Meta<typeof AdminCampaignCreateView>;
 
@@ -314,6 +331,33 @@ export const Unavailable: Story = {
     await submitCampaign();
     const dialog = await within(document.body).findByRole("alertdialog");
     await within(dialog).findByText(/ただいま処理できません/);
+    within(dialog).getByRole("button", { name: "定義する" }).focus();
+  },
+};
+
+/** 結果が分からないまま送り直し、409 が返った状態。前回が処理中の場合とどちらとも読める文言を出す。 */
+export const ResendConflicted: Story = {
+  args: {
+    createAction: returningInOrder(
+      failedActionState({
+        formError: "ただいま処理できません。時間をおいてもう一度お試しください。",
+        kind: ErrorKind.UNAVAILABLE,
+      }),
+      failedActionState({
+        formError: null,
+        fieldErrors: { code: [CAMPAIGN_CODE_CONFLICT_MESSAGE] },
+        kind: ErrorKind.CONFLICT,
+      }),
+    ),
+  },
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    await openConfirmation(canvasElement);
+    await submitCampaign();
+    const dialog = await within(document.body).findByRole("alertdialog");
+    await within(dialog).findByText(/ただいま処理できません/);
+    await userEvent.click(within(dialog).getByRole("button", { name: "定義する" }));
+    await within(dialog).findByText(/前回の定義がまだ処理中か/);
     within(dialog).getByRole("button", { name: "定義する" }).focus();
   },
 };

@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { ReactNode } from "react";
 import { mocked, userEvent, within } from "storybook/test";
 
+import { ErrorKind } from "@/errors/error-kind";
 import { failedActionState } from "@/model/action-state";
 import { placeOrderAction } from "../../../actions";
 import { PlaceOrderError, PlaceOrderSubmit } from "../place-order-submit/place-order-submit";
@@ -84,5 +85,86 @@ export const Failed: Story = {
     await userEvent.click(first);
     await canvas.findByText("注文を確定できませんでした");
     canvas.getAllByRole("button", { name: "注文を確定する" })[0]?.focus();
+  },
+};
+
+/** 応答が返らず、注文が成立したか分からない状態。見出しは失敗と言い切らない。 */
+export const OutcomeOpen: Story = {
+  beforeEach: () => {
+    mocked(placeOrderAction).mockResolvedValue(
+      failedActionState({
+        formError: "ただいま処理できません。時間をおいてもう一度お試しください。",
+        kind: ErrorKind.UNAVAILABLE,
+      }),
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [first] = canvas.getAllByRole("button", { name: "注文を確定する" });
+    if (first === undefined) throw new Error("注文を確定する操作が無い");
+
+    await userEvent.click(first);
+    await canvas.findByText("結果を確認できませんでした");
+    canvas.getAllByRole("button", { name: "注文を確定する" })[0]?.focus();
+  },
+};
+
+/** 結果が分からないまま送り直したが、カートを読めず注文を送れなかった状態。前回の結果は未確定のままなので、見出しも変わらない。 */
+export const UnsentAfterOpenOutcome: Story = {
+  beforeEach: () => {
+    mocked(placeOrderAction)
+      .mockResolvedValue(
+        failedActionState({
+          formError: "現在サービスを利用できません。しばらくしてから再試行してください。",
+        }),
+      )
+      .mockResolvedValueOnce(
+        failedActionState({
+          formError: "ただいま処理できません。時間をおいてもう一度お試しください。",
+          kind: ErrorKind.UNAVAILABLE,
+        }),
+      );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [first] = canvas.getAllByRole("button", { name: "注文を確定する" });
+    if (first === undefined) throw new Error("注文を確定する操作が無い");
+
+    await userEvent.click(first);
+    await canvas.findByText(/ただいま処理できません/);
+    await userEvent.click(first);
+    await canvas.findByText(/現在サービスを利用できません/);
+    first.focus();
+  },
+};
+
+/** 結果が分からないまま送り直し、409 が返った状態。前回の注文が処理中の場合とどちらとも読める文言を出す。 */
+export const ResendConflicted: Story = {
+  beforeEach: () => {
+    mocked(placeOrderAction)
+      .mockResolvedValue(
+        failedActionState({
+          formError:
+            "確定するあいだに在庫か価格が変わりました。内容を確かめてから、もう一度お試しください。",
+          kind: ErrorKind.CONFLICT,
+        }),
+      )
+      .mockResolvedValueOnce(
+        failedActionState({
+          formError: "ただいま処理できません。時間をおいてもう一度お試しください。",
+          kind: ErrorKind.UNAVAILABLE,
+        }),
+      );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [first] = canvas.getAllByRole("button", { name: "注文を確定する" });
+    if (first === undefined) throw new Error("注文を確定する操作が無い");
+
+    await userEvent.click(first);
+    await canvas.findByText(/ただいま処理できません/);
+    await userEvent.click(first);
+    await canvas.findByText(/前回の注文がまだ処理中か/);
+    first.focus();
   },
 };

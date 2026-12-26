@@ -2,6 +2,7 @@
 
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
@@ -12,7 +13,18 @@ import { toSafeReturnUrl } from "@/model/return-url";
 
 const { fetchAddresses, registerAction } = vi.hoisted(() => ({
   fetchAddresses: vi.fn(),
-  registerAction: vi.fn(),
+  registerAction: Object.assign(vi.fn(), {
+    bind() {
+      return this;
+    },
+    $$FORM_ACTION: () => ({
+      action: "",
+      data: null,
+      encType: "multipart/form-data",
+      method: "POST",
+      name: "action",
+    }),
+  }),
 }));
 
 vi.mock("@/adapters/client/api/addresses", () => ({ fetchAddresses }));
@@ -87,7 +99,61 @@ beforeEach(() => {
   registerAction.mockReset().mockResolvedValue(idleActionState());
 });
 
+/** いま画面にある欄に載っている鍵。 */
+function keyIn(container: HTMLElement): string | undefined {
+  return container.querySelector<HTMLInputElement>(`input[name="${IDEMPOTENCY_KEY_FIELD}"]`)?.value;
+}
+
+/** サーバーが描いた HTML から始める。アプリの React に揃え、hydration のあいだ鍵の欄を書かせない。 */
+function hydrateServed() {
+  const tree = (
+    <OnboardingView
+      attempt="test-attempt"
+      prefectures={PREFECTURES}
+      returnUrl={toSafeReturnUrl("/mypage")}
+    />
+  );
+  const container = document.createElement("div");
+  const markup = renderToString(tree);
+  container.append(...new DOMParser().parseFromString(markup, "text/html").body.childNodes);
+  document.body.append(container);
+  const field = container.querySelector<HTMLInputElement>(`input[name="${IDEMPOTENCY_KEY_FIELD}"]`);
+
+  if (field === null) {
+    throw new Error("鍵の欄がありません。");
+  }
+
+  const served = field.value;
+  Object.defineProperty(field, "defaultValue", { configurable: true, set: () => undefined });
+  render(tree, { container, hydrate: true });
+  Reflect.deleteProperty(field, "defaultValue");
+
+  return { container, served };
+}
+
 describe("OnboardingView", () => {
+  it("サーバーが描いた HTML では、form の送信先をページごとの POST にしない", () => {
+    const markup = renderToString(
+      <OnboardingView
+        attempt="test-attempt"
+        prefectures={PREFECTURES}
+        returnUrl={toSafeReturnUrl("/mypage")}
+      />,
+    );
+
+    expect(markup).toContain("<form");
+    expect(markup).not.toContain('method="POST"');
+  });
+
+  it("サーバーが描いた画面では、入力しても HTML に載った鍵を保つ", async () => {
+    const { container, served } = hydrateServed();
+
+    await userEvent.setup().type(screen.getByLabelText("名字"), PROFILE.lastName);
+
+    expect(served).toMatch(UUID);
+    expect(keyIn(container)).toBe(served);
+  });
+
   it("開いた直後は最初の段だけを見せる", () => {
     renderView();
 
@@ -266,6 +332,19 @@ describe("OnboardingView", () => {
 
     expect(screen.queryByText(LOCKED_MESSAGE)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "戻る" })).toBeEnabled();
+  });
+
+  it("続けて登録を送っても、1 回目だけを送る", async () => {
+    const user = userEvent.setup();
+    const { container } = renderView();
+    await goToConfirm(user);
+
+    await act(async () => {
+      container.querySelector("form")?.requestSubmit();
+      container.querySelector("form")?.requestSubmit();
+    });
+
+    expect(registerAction).toHaveBeenCalledOnce();
   });
 
   it("住所の補完を待っているうちに登録を送ったら、遅れて返った補完で送った住所を書き換えない", async () => {

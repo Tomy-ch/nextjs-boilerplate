@@ -8,6 +8,7 @@ import { Button } from "@/components/design-system/action/button/button";
 import { BUTTON_VARIANT } from "@/components/design-system/action/button/button.definition";
 import type { WizardSteps } from "@/components/patterns/wizard-form/wizard-form";
 import { WizardForm } from "@/components/patterns/wizard-form/wizard-form";
+import { useSingleSubmission } from "@/components/use-single-submission";
 import { useSubmissionKey } from "@/components/use-submission-key";
 import { ErrorKind } from "@/errors/error-kind";
 import { idleActionState } from "@/model/action-state";
@@ -57,11 +58,12 @@ export type OnboardingViewProps = {
  * パンくずを置きません。この画面に着いた利用者はまだどの画面にも入れず、戻れる祖先がありません。
  */
 export function OnboardingView({ prefectures, returnUrl, attempt }: OnboardingViewProps) {
-  const [state, formAction] = useActionState<ProfileFormState, FormData>(
+  const [state, dispatch, pending] = useActionState<ProfileFormState, FormData>(
     registerAction,
     idleActionState(),
   );
-  const { idempotencyKey, outcomeOpen, startNewSubmission } = useSubmissionKey(state, {
+  const formAction = useSingleSubmission(dispatch, pending);
+  const { idempotencyKey, keyRef, outcomeOpen, startNewSubmission } = useSubmissionKey(state, {
     conflict: "in-progress",
   });
   const fields = useProfileFields(null, state);
@@ -93,7 +95,7 @@ export function OnboardingView({ prefectures, returnUrl, attempt }: OnboardingVi
 
   return (
     <form action={formAction} className="flex max-w-2xl flex-col gap-8" onSubmit={address.cancel}>
-      <input name={IDEMPOTENCY_KEY_FIELD} type="hidden" value={idempotencyKey} />
+      <input name={IDEMPOTENCY_KEY_FIELD} ref={keyRef} type="hidden" value={idempotencyKey} />
       <input name={RETURN_URL_FIELD} type="hidden" value={returnUrl} />
       <input name={REGISTRATION_ATTEMPT_FIELD} type="hidden" value={attempt} />
 

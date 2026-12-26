@@ -59,6 +59,48 @@ describe("settlesSubmission", () => {
       settlesSubmission(failedActionState({ kind: ErrorKind.VALIDATION }), "in-progress"),
     ).toBe(true);
   });
+
+  it("送り直しへの競合だけを処理中と読むエンドポイントでは、送り直しへの競合の後も同じ鍵で送り直す", () => {
+    expect(
+      settlesSubmission(
+        failedActionState({ kind: ErrorKind.CONFLICT }),
+        "in-progress-on-resend",
+        true,
+      ),
+    ).toBe(false);
+  });
+
+  it("送り直しへの競合だけを処理中と読むエンドポイントでも、初回の送信への競合は鍵の役目を終える", () => {
+    expect(
+      settlesSubmission(failedActionState({ kind: ErrorKind.CONFLICT }), "in-progress-on-resend"),
+    ).toBe(true);
+  });
+
+  it("送り直しへの競合だけを処理中と読むエンドポイントでも、送り直しへの競合でない拒否は鍵の役目を終える", () => {
+    expect(
+      settlesSubmission(
+        failedActionState({ kind: ErrorKind.VALIDATION }),
+        "in-progress-on-resend",
+        true,
+      ),
+    ).toBe(true);
+  });
+
+  it("送り直しに実装が無いと返っても、前の送信の結果は分からないので同じ鍵で送り直す", () => {
+    expect(
+      settlesSubmission(
+        failedActionState({ kind: ErrorKind.UNIMPLEMENTED }),
+        "state-conflict",
+        true,
+      ),
+    ).toBe(false);
+  });
+
+  it("競合を状態の衝突に充てるエンドポイントでは、送り直しへの競合も鍵の役目を終える", () => {
+    expect(
+      settlesSubmission(failedActionState({ kind: ErrorKind.CONFLICT }), "state-conflict", true),
+    ).toBe(true);
+  });
 });
 
 describe("leavesOutcomeOpen", () => {
@@ -87,5 +129,31 @@ describe("leavesOutcomeOpen", () => {
     expect(leavesOutcomeOpen(failedActionState({ kind: ErrorKind.CONFLICT }), "in-progress")).toBe(
       true,
     );
+  });
+
+  it("送り直しへの競合だけを処理中と読むエンドポイントでは、送り直しへの競合の後は結果が定まっていない", () => {
+    expect(
+      leavesOutcomeOpen(
+        failedActionState({ kind: ErrorKind.CONFLICT }),
+        "in-progress-on-resend",
+        true,
+      ),
+    ).toBe(true);
+  });
+
+  it("送り直しに実装が無いと返ったら、結果が定まっていない", () => {
+    expect(
+      leavesOutcomeOpen(
+        failedActionState({ kind: ErrorKind.UNIMPLEMENTED }),
+        "state-conflict",
+        true,
+      ),
+    ).toBe(true);
+  });
+
+  it("送り直しへの競合だけを処理中と読むエンドポイントでも、初回の送信への競合は結果が定まっていないとはしない", () => {
+    expect(
+      leavesOutcomeOpen(failedActionState({ kind: ErrorKind.CONFLICT }), "in-progress-on-resend"),
+    ).toBe(false);
   });
 });

@@ -173,6 +173,7 @@ export async function bulkIssueCoupons(
       expiresAt: draft.expiresAt.toISOString(),
     } satisfies CouponBulkIssuePostRequest,
     idempotent: true,
+    keepsOpenOutcome: true,
     schema: PostCouponsBulkIssueResponse,
   });
 

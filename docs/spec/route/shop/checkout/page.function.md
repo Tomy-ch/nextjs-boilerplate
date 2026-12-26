@@ -63,7 +63,9 @@ stale premises even if stock or prices changed while the screen was left open.
 **One idempotency key is created each time the screen is opened.** Pressing twice or resending after a failure whose outcome is
 unknown still leaves one purchase. Reopening the screen with the intent to buy again gives a different key. **Once the order is refused — a coupon that cannot be used, or a
 conflict in stock or price — the next submission takes a new key**, since it may carry different content. A failure whose outcome is unknown
-(the backend unavailable, an internal error) keeps the key so the same submission can be resent. **While that outcome is open, the
+(the backend unavailable, an internal error) keeps the key so the same submission can be resent. **A conflict returned to such a resend is not
+read as a refusal**: the backend returns the same conflict while the first submission is still being processed, so the key stays, and the
+message says that either may be the case and points to the purchase history for an order that went through. **While that outcome is open, the
 submission's content does not change**: the backend replays the first result for a repeated key, so a different coupon under it would
 silently return the purchase made with the earlier one. This holds even when the candidates were fetched again
 meanwhile and no longer list the chosen coupon: it is still sent.
@@ -92,4 +94,5 @@ The cart shown in the outer frame is refetched too.
 | The reference converted amount cannot be fetched | Only the converted amount row is absent. Placing the order still works |
 | The usable coupons cannot be fetched | The coupon field says so in one sentence. Placing the order without a coupon still works |
 | The chosen coupon is refused at confirmation | The reason is shown next to the confirm operation and on the coupon field. The candidates are fetched again and nothing is chosen |
+| The cart cannot be read or updated while submitting, so no order is sent | The reason is shown next to the confirm operation. The screen and the idempotency key are kept; when an earlier outcome is open, it stays open |
 | The order does not go through | The reason is shown next to the confirm operation. The screen is kept |

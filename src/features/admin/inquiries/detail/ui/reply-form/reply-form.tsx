@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChangeEvent, useCallback, useState } from "react";
+import { type ChangeEvent, type RefCallback, useCallback, useOptimistic, useState } from "react";
 
 import { INQUIRY_BODY_MAX_LENGTH } from "@/adapters/client/api/inquiry-limits";
 import { Button } from "@/components/design-system/action/button/button";
@@ -8,6 +8,7 @@ import { Label } from "@/components/design-system/form/label/label";
 import { RequirementBadge } from "@/components/design-system/form/requirement-badge/requirement-badge";
 import { Textarea } from "@/components/design-system/form/textarea/textarea";
 import { useEmptyGuard } from "@/components/use-empty-guard";
+import { useSingleSubmission } from "@/components/use-single-submission";
 import { IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
 import type { InquiryId } from "@/model/inquiry/inquiry";
 
@@ -18,13 +19,15 @@ import { type AdminInquiryReplyState, REPLY_EMPTY_MESSAGE } from "../../../form-
 export type AdminInquiryReplyFormProps = {
   /** 回答先。送信に載せる。 */
   inquiryId: InquiryId;
-  /** 送信の受け口。 */
+  /** 送信の受け口。`pending` と同じ `useActionState` の dispatch を、呼ばれたその場で呼ぶもの。 */
   action: (formData: FormData) => void;
   /** 直前の送信の結果。 */
   state: AdminInquiryReplyState;
   /** この送信に載せる冪等キー。結果が定まるまで同じ値を使う。 */
   idempotencyKey: string;
-  /** 送信中か。 */
+  /** 冪等キーを載せる隠し項目に付ける ref。 */
+  keyRef: RefCallback<HTMLInputElement>;
+  /** 送信中か。true のあいだ本文を書き換えさせない。 */
   pending: boolean;
   /** 直前の送信の結果が定まっていないか。true のあいだ本文を書き換えさせない。 */
   outcomeOpen: boolean;
@@ -50,9 +53,11 @@ const LOCKED_MESSAGE =
  * **`⌘Enter` での送信を持ちません。** 運営の回答は書き上げてから送るもので、打ち終わりが
  * そのまま送信になると、書きかけが利用者へ届きます。
  *
- * **結果が定まらないあいだは本文を書き換えさせません。** 受け取る側は同じ鍵の再送に初回の結果を
- * 返すため、書き換えた本文には書き換える前の本文の結果が黙って返ります（`model/idempotency-key.ts`）。
- * 値を送信に載せ続けるよう、`disabled` ではなく `readOnly` で止め、理由を欄に結びます。
+ * **送信中と、結果が定まらないあいだは本文を書き換えさせません。** 受け取る側は同じ鍵の再送に初回の
+ * 結果を返すため、書き換えた本文には書き換える前の本文の結果が黙って返ります
+ * （`model/idempotency-key.ts`）。送信中に書き換えると、結果が定まらなかったときに、送ったものと違う
+ * 本文のまま止まります。値を送信に載せ続けるよう、`disabled` ではなく `readOnly` で止めます。理由は、
+ * 結果が定まらないあいだだけ欄に結びます。
  *
  * @param props - 回答先・送信の受け口・直前の結果・冪等キー・送信中かどうか・結果が定まっていないか。
  */
@@ -60,11 +65,26 @@ export function AdminInquiryReplyForm({
   action,
   idempotencyKey,
   inquiryId,
+  keyRef,
   outcomeOpen,
   pending,
   state,
 }: AdminInquiryReplyFormProps) {
   const [draft, setDraft] = useState("");
+  const [shown, setShown] = useOptimistic(draft);
+  const sendAsShown = useCallback(
+    (formData: FormData) => {
+      const sent = formData.get(REPLY_BODY_FIELD);
+
+      /* istanbul ignore next -- 入力欄を持つ form が送るため、欠けることも File になることも無い。TS の絞り込みのためだけの分岐。 */
+      const text = typeof sent === "string" ? sent : "";
+      setShown(text);
+      setDraft(text);
+      action(formData);
+    },
+    [action, setShown],
+  );
+  const send = useSingleSubmission(sendAsShown, pending);
   const {
     error: emptyError,
     clear: clearEmpty,
@@ -101,8 +121,8 @@ export function AdminInquiryReplyForm({
   );
 
   return (
-    <form action={action} className="flex flex-col gap-2" onSubmit={refuseEmpty}>
-      <input name={IDEMPOTENCY_KEY_FIELD} type="hidden" value={idempotencyKey} />
+    <form action={send} className="flex flex-col gap-2" onSubmit={refuseEmpty}>
+      <input name={IDEMPOTENCY_KEY_FIELD} ref={keyRef} type="hidden" value={idempotencyKey} />
       <input name={REPLY_INQUIRY_ID_FIELD} type="hidden" value={inquiryId} />
 
       <div className="flex items-center gap-2">
@@ -118,9 +138,9 @@ export function AdminInquiryReplyForm({
         name={REPLY_BODY_FIELD}
         onChange={keepDraft}
         placeholder={PLACEHOLDER}
-        readOnly={outcomeOpen}
+        readOnly={pending || outcomeOpen}
         rows={4}
-        value={draft}
+        value={shown}
       />
 
       {outcomeOpen ? (

@@ -12,7 +12,7 @@
 
 | 語 | 意味 | よくある取り違え |
 | --- | --- | --- |
-| **Server Action** | `"use server"` を付けた非同期関数のうち、`<form action>` に渡されたもの。**公開 HTTP のエンドポイント**であり、action id を知る者は画面を経由せずに呼べる | 「画面の裏の関数」ではない。レンダリングした画面が保護されていても、action 自身は保護されない |
+| **Server Action** | `"use server"` を付けた非同期関数のうち、`<form action>` が、直接か、それを呼ぶクライアントの関数を通して送る先。**公開 HTTP のエンドポイント**であり、action id を知る者は画面を経由せずに呼べる | 「画面の裏の関数」ではない。レンダリングした画面が保護されていても、action 自身は保護されない |
 | **`FormData`** | `<form>` が集めた `name` と値の組。Server Action が受け取る唯一の入力 | React の state ではなく **DOM の現在値**から作られる。DOM に無い値は届かない |
 | **`ActionState<T>`** | Server Action が画面へ返す結果の**判別可能 union**（`idle` / `success` / `error`） | 例外ではなく値である。`Error` も `Date` も往復しない |
 | **表示検証** | `model` の手書きスキーマ。項目の必須・形式・長さを人向けの文言つきで判定する | wire contract ではない。契約より狭くてよい |
@@ -53,9 +53,9 @@ sequenceDiagram
 
 | hook | 返すもの | 動く場所 |
 | --- | --- | --- |
-| `useActionState(action, initial)` | `[state, formAction, isPending]` | `<form action={formAction}>` をレンダリングする component |
+| `useActionState(action, initial)` | `[state, formAction, isPending]` | `<form action={formAction}>` をレンダリングする component。配られた HTML に載り、冪等キーを送る form は、`formAction` をクライアントの関数で包む（後述） |
 | `useFormStatus()` | `{ pending, data, ... }` | **親の `<form>` の中**。form をレンダリングする component 自身では読めない |
-| `useOptimistic` | 楽観的な仮の値 | 使っていない。使うならロールバックを持てる場合に限る（[`docs/rules.md`](../rules.ja.md#forms)） |
+| `useOptimistic` | 楽観的な仮の値 | form をレンダリングするコンポーネント。応答を待つあいだ、送った内容を見せるのに使い、その後は元にした state の値に戻る。ロールバックを持てる場合に限る（[`docs/rules.md`](../rules.ja.md#forms)） |
 
 `useFormStatus` は「自分を包む最も近い `form`」の送信状態を読む。したがって送信中の姿を出すボタンは、`form` をレンダリングする component から**子へ切り出す**。同梱サンプルではどの feature も `ui/submit-button/` にその子を持ち、`Button` の `pending` へ渡すだけにしている。
 
@@ -75,9 +75,11 @@ sequenceDiagram
 | **react-hook-form** | rhf の内部状態と DOM。`register` は非制御 | 複数項目 + 検証 + 誤りの表示 |
 | **`useState` で全項目を文字列で持つ** | 画面。入力欄は `value` を受ける制御欄 | 判定が zod ではなく関数で書かれ、送信のたびに欄を作り直したくないとき |
 
-**画面が持つ値は、hydration の後にしか送信に載らない。** `useState` から値を受ける hidden の欄は、クライアントが引き継ぐ前は何も運ばず、JavaScript が動かない環境ではずっと何も運ばない。そのあいだの選択は、送られる内容から黙って落ちる。そうした操作は hydration まで無効にし、それ無しでも何を送れるかを `<noscript>` で告げる。
+**画面が持つ値は、hydration の後にしか送信に載らない。** 配られた HTML に載るのは state の初期値だけなので、空から始まる選択を運ぶ hidden の欄は、クライアントが引き継ぐ前は何も運ばず、そのあいだの選択は、送られる内容から黙って落ちる。そうした操作は hydration まで無効にする。`<Suspense>` の後ろから流れてくる部分の中の `<noscript>` では説明しない。その部分を表示するのにスクリプトが要るため、文は誰にも見えない。
 
-**rhf は送信機構を置き換えない。** `handleSubmit` を呼ばず、`register` で欄を配線し、`FormData` はそのまま `<form action>` へ流す。rhf が持つのは入力中の検証だけである。JavaScript が動かない環境でも form は送られ、Server Action 側の同じスキーマが検証する。
+**rhf は送信機構を置き換えない。** `handleSubmit` を呼ばず、`register` で欄を配線し、`FormData` はそのまま `<form action>` へ流す。rhf が持つのは入力中の検証だけである。action を `<form action>` へ直接渡していれば、JavaScript が動かない環境でも form は送られ、Server Action 側の同じスキーマが検証する。
+
+**配られた HTML に載る form のうち、冪等キーを送るものは例外で、JavaScript 無しでは送れない。** ダイアログの中のように、操作の後に初めて現れる form は、hydration の前に押せないので、デフォルトの形のままでよい。ただし、送信の状態をそうした form と共有するなら、包んだ同じ関数を渡し、1 つのガードで両方を守る。[ADR 0033](../adr/0033-form-mutation-ux.md) のデフォルトの形は action の dispatch をそのまま `<form action>` に渡し、JavaScript 無しでも送れることをその根拠の 1 つにする。デフォルトはその形のままである。キーを持つ form では、それに代償がある。hydration の前の押下を、ブラウザーがページごとの `POST` として送ることがあり、action が redirect しなければ、それに答える画面は新しいキーを持つ新しい mount なので、結果が定まらなかった後の再送が、同じ操作を二度成立させ得る。[ADR 0053](../adr/0053-browser-support.md) が JavaScript 無しで支えるのは閲覧と移動だけなので、キーを持つ form はその根拠を手放し、dispatch を呼ぶクライアントの関数を渡す。React は hydration の前の押下を預かり、アイランドの hydration の後に、配られた HTML のキーが載った `FormData` を送る。それまで画面は押下に反応しない。
 
 rhf を使うときの配線は次のとおり。
 
@@ -151,9 +153,15 @@ rhf を使うときの配線は次のとおり。
 
 **送信中は `Button` の `pending` が押せなくする。** 冪等キーがあるから二度押しても増えない、を理由に押せるまま残さない。
 
-**冪等キーの作り方と運び方。** 送るアイランドが [`useSubmissionKey`](../../src/components/use-submission-key.ts) を呼び、hook が [`src/model/idempotency-key.ts`](../../src/model/idempotency-key.ts) の `newIdempotencyKey()` で**mount のときにキーを作り**、返ったキーを hidden input（`IDEMPOTENCY_KEY_FIELD`）に載せる。`router.refresh()` はアイランドを unmount せず props だけを差し替えるので、キーは書きかけの入力と一緒に残り、届かなかった送信のやり直しは最初のキーで飛ぶ。**キーは server では作らない。** Server Component が props に載せた値は、client の router cache が持つ画面のコピーに残る。送信が成立して別の画面へ移った後に「戻る」で戻ると、アイランドはそのコピーから作り直され、次の送信が送り終えたキーで飛ぶ —— バックエンドは最初の結果を返すか、同じキーで中身の違う送信を拒む。Server Action は `z.uuid()` で解き、`adapters/server` が `Idempotency-Key` header に載せる。fetch wrapper（[`adapters/server/http/request.ts`](../../src/adapters/server/http/request.ts)）は `idempotent: true` を宣言した要求だけ再試行する。
+**hydration の前の押下は、ボタンを押せなくする前に届く。** React はその全部を、順に再生する。画面が受け取るのは最後の結果だけになり、1 回目の結果が定まらず 2 回目が拒否されると、その拒否が、結果のまだ定まらないキーを作り直してしまう。そのため、配られた HTML に載り、冪等キーを送る form は、[`useSingleSubmission`](../../src/components/use-single-submission.ts) が返す関数を `<form action>` に渡す。送信中に届いた送信は、この関数が捨てる。
 
-応答が送信を確定させたら hook がキーを作り直し、結果が定まらないあいだは保つので、成立していた送信を 2 つにしない。hook は `outcomeOpen` も返し、アイランドはそれで入力を送ったまま保つ。エンドポイントの `409` の意味は `conflict` として 1 度だけ渡す。
+**冪等キーの作り方と運び方。** 送るアイランドが [`useSubmissionKey`](../../src/components/use-submission-key.ts) を呼び、hook が [`src/model/idempotency-key.ts`](../../src/model/idempotency-key.ts) の `newIdempotencyKey()` で**mount のときにキーを作り**、返ったキーを hidden input（`IDEMPOTENCY_KEY_FIELD`）に載せる。`router.refresh()` はアイランドを unmount せず props だけを差し替えるので、キーは書きかけの入力と一緒に残り、届かなかった送信のやり直しは最初のキーで飛ぶ。**キーは Server Component では作らない。** アイランド自身のサーバーレンダリングはキーを作り、それが配った HTML に載る。その hidden input に付けた hook の `keyRef` が、そのキーをブラウザーに引き継がせる（[components README](../../src/components/README.md#operations)）。Server Component が props に載せた値は、client の router cache が持つ画面のコピーに残る。送信が成立して別の画面へ移った後に「戻る」で戻ると、アイランドはそのコピーから作り直され、次の送信が送り終えたキーで飛ぶ —— バックエンドは最初の結果を返すか、同じキーで中身の違う送信を拒む。Server Action は `z.uuid()` で解き、`adapters/server` が `Idempotency-Key` header に載せる。fetch wrapper（[`adapters/server/http/request.ts`](../../src/adapters/server/http/request.ts)）は `idempotent: true` を宣言した要求だけ再試行する。
+
+応答が送信を確定させたら hook がキーを作り直し、結果が定まらないあいだは保つので、成立していた送信を 2 つにしない。hook は `outcomeOpen` も返し、アイランドはそれで入力を送ったまま保つ。エンドポイントの `409` の意味は `conflict` として 1 度だけ渡す。`409` が初回の送信では業務上の拒否で、送り直しでは「まだ処理中」も意味し得るエンドポイントは `in-progress-on-resend` を渡す。このとき hook は、直近の結果がそうした衝突なら `conflictOpen` を返し、アイランドはどちらの場合とも読める文言を出す。そうした送り直しへの `501` は、どのエンドポイントでもキーを保つ。その前の送信がどうなったかを表さないためである。アイランドは、失敗の見出しも `outcomeOpen` で選べる。true のあいだは操作が成立していることがあるため、失敗したと言い切る見出しは誤りになり得る。
+
+**入力を保つのは、失敗してからではなく、押した時からである。** 応答を待つあいだは、結果が定まらないままになるかどうかがまだ分からない。そのあいだに書き換えた入力は送った内容と一致しなくなり、結果が定まらなかったときの送り直しは、書き換えた内容を最初のキーで運ぶ。テキストの欄は `readOnly` で止める。`disabled` の欄は `FormData` に載らないので、hidden input が運ばないかぎり、送り直しがその値を失う。hydration の前の押下は、押した時より後に送られ、そのあいだに欄を書き換えられる。送信が始まったら、`FormData` に載ったテキストを欄に戻す。
+
+**キーを付けた要求より前の失敗は、`kind` を付けずに返す。** action は、キーを運ぶ要求を送る前に、別のものを読んだり更新したりすることがある。その段で失敗したときは何も送信していないが、画面は `kind` を送信の結果として読む。拒否なら、前の結果がまだ定まっていないキーを作り直し、利用不可なら、送っていない要求を結果が定まらないものとして扱う。文言だけを返し、原因は server のログに残す。投げてもいけない —— error 境界が画面を置き換え、キーも一緒に失われる。サインインの期限切れだけは例外で、redirect する。
 
 キーは全部の変更に要るわけではない。**設定（絶対値）を送る操作は自然に冪等**なのでキーを持たない。逆に自然キーを持たない作成は再試行もしない —— 同じ本文を二度送れば 2 件できる。
 

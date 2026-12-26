@@ -16,6 +16,7 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/design-system/status/alert/alert";
 import { IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
 
+import { OPEN_OUTCOME_TITLE } from "../../../../open-outcome";
 import type { CampaignConfirmation } from "../../campaign-summary";
 import { CAMPAIGN_CONFIRMED_VALUE, CAMPAIGN_FORM_NAMES } from "../../form-names";
 
@@ -33,6 +34,8 @@ export type CampaignConfirmDialogProps = {
   idempotencyKey: string;
   /** 直前の送信が確認の中で失敗したときの文言。無ければ空。 */
   failures: readonly string[];
+  /** いまの鍵で送った定義に、結果の定まらないものが残っているか。失敗の見出しを変える。 */
+  outcomeOpen: boolean;
 };
 
 /**
@@ -71,6 +74,7 @@ export function CampaignConfirmDialog({
   idempotencyKey,
   onDismiss,
   open,
+  outcomeOpen,
 }: CampaignConfirmDialogProps) {
   /**
    * 確認をやめたことを呼び出し元へ伝える。
@@ -110,7 +114,7 @@ export function CampaignConfirmDialog({
           </dl>
           {failures.length === 0 ? null : (
             <Alert variant="destructive">
-              <AlertTitle>定義できませんでした</AlertTitle>
+              <AlertTitle>{outcomeOpen ? OPEN_OUTCOME_TITLE : "定義できませんでした"}</AlertTitle>
               <AlertDescription>
                 {failures.map((failure) => (
                   <p key={failure}>{failure}</p>

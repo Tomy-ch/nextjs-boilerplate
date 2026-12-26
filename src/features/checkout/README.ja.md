@@ -62,6 +62,8 @@
 | | 参考換算額が読めなかった | `Page/Checkout/Confirm/WithoutReference` |
 | | loading | `Features/Checkout/Confirm/Skeleton/PC` |
 | | 値の変更を確かめる | `Features/Checkout/Confirm/PriceChangeConfirm/Default` |
+| | 送信の途中でカートを読めなかった | `Page/Checkout/Confirm/UnsentFailure` |
+| | 拒否、結果が定まらない、再送への衝突、再送でカートを読めない | `Features/Checkout/Confirm/PlaceOrderState/{Failed,OutcomeOpen,ResendConflicted,UnsentAfterOpenOutcome}` |
 | 購入完了 | success | `Page/Checkout/Complete/Default` |
 | | 参考換算額が読めなかった | `Page/Checkout/Complete/WithoutReference` |
 | | クーポンの値引きが掛かった | `Page/Checkout/Complete/WithDiscount` |
@@ -122,7 +124,7 @@ error は route の `error` 境界（`src/app/(shop)/checkout/error.tsx`）が�
 
 | Action | 置き場 | 戻り値 | 成功後 | 失敗時 |
 | --- | --- | --- | --- | --- |
-| `placeOrderAction` | `actions.ts` | `PlaceOrderFormState` | 完了画面へ `redirect`。購入した明細をカートから取り除く | 分類を確定の操作の隣に出す |
+| `placeOrderAction` | `actions.ts` | `PlaceOrderFormState` | 完了画面へ `redirect`。購入した明細をカートから取り除く | 理由を確定の操作の隣に出す。カートの取得や更新の失敗には分類が付かず、ログに残る。購入の要求の失敗には付く |
 
 `UNAUTHENTICATED` のときは、action はこの画面を戻り先としてサインインへ redirect します（[0022](../../../docs/adr/0022-middleware-policy.ja.md)）。
 
@@ -139,7 +141,9 @@ error は route の `error` 境界（`src/app/(shop)/checkout/error.tsx`）が�
 - [ ] 確定時に拒まれたクーポンは候補を取り直し、選び直せる
 - [ ] 確定の結果が定まらないあいだは、クーポンを選び直せない
 - [ ] 同じキーの再送は同じ中身を運び、結果が定まった応答でキーを新しくする
-- [ ] hydration 前はクーポンの選択肢が無効で、その間に送った確定にはクーポンが載らない
+- [ ] 結果が定まらないあいだの再送への衝突は、キーを保ち、処理中の送信とも読める文言にする
+- [ ] 送信の途中でカートを読めないか更新できなくても、画面とキーと、定まっていない結果を保つ
+- [ ] hydration 前はクーポンの選択肢が無効で、その間に押した確定にはクーポンが載らない
 - [ ] クーポンを名指ししない拒否は、選び直しても理由を残す
 - [ ] 冪等キーが画面の mount 1 回につき 1 つになる
 
@@ -159,13 +163,21 @@ Server Action の側でも止まります（画面を経由しない呼び出し
 
 **冪等キーは画面が mount するときに 1 つだけ作ります。** 二重に押しても、結果が判らない失敗の後に送り直しても
 購入は 1 件のままで、買い直しの意思で画面を開き直したときは別のキーになります。送信を確定させた拒否
-（拒まれたクーポン、衝突）はキーを新しくします。次の送信は中身が違い得るためです。
+（拒まれたクーポン、衝突）はキーを新しくします。次の送信は中身が違い得るためです。結果が定まらないあいだの再送への衝突は
+送信を確定させません。初回の送信がまだ処理中のことがあるため、キーを保ち、どちらの場合とも読める文言を出します。
 
-**hydration 前に送った確定にはクーポンが載りません。** クーポンの選択肢は本文の列にあり、確定の 2 つの form
+**カートの取得や更新の失敗は、分類を付けずに返します。** Action は購入を要求する前に、カートを読み、値の変わった
+明細を置き直します。分類の付いた失敗は購入の結果として読まれます。送っていない注文の結果が定まらないことになるか、
+まだ定まっていない結果が確定してしまいます。投げると、画面が替わってキーを失います。
+
+**hydration 前に押した確定にはクーポンが載りません。** クーポンの選択肢は本文の列にあり、確定の 2 つの form
 （脇の集計と下端のバンド）の外に居るため、選んだクーポンは共有の送信状態から書いた hidden input として form に
-届きます。1 つの radio group を `form` 属性で 2 つの form に結ぶことはできません。確定そのものは JavaScript 無しでも
-送れ、待つのはクーポンだけです。それまで選択肢は無効にしてあり、送られない選択が選ばれたように見えることは
-ありません。`noscript` の 1 文がその理由を告げます。
+届きます。1 つの radio group を `form` 属性で 2 つの form に結ぶことはできません。hydration まで
+選択肢は無効にしてあり、送られない選択が選ばれたように見えることはありません。そのあいだに押した確定は React が
+預かり、何回押されていても、配られた HTML のキーを載せて hydration の後に 1 回だけ送ります
+（[docs/design/forms.md](../../../docs/design/forms.md)）。これは確定の 2 つの form だけの話です。金額が変わっている
+ときは、代わりに置いた操作がダイアログを開き、その中の form は hydration の後に現れて、同じ送信状態とガードを
+共有します。JavaScript 無しでは注文できません。
 
 **確定の結果が定まらないあいだは、クーポンを選び直せません。** 同じキーの再送は同じ中身でなければなりません。
 バックエンドは繰り返されたキーに初回の結果を再生するため、そのキーで別のクーポンを送ると、前のクーポンで

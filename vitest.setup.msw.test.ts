@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   passThroughOrigin,
   serveJson,
+  serveNoResponseOnce,
   serveStatus,
   serveWrite,
   type WriteMethod,
@@ -123,6 +124,45 @@ describe("serveStatus", () => {
     expect(requests.map((request) => [request.method, request.url])).toEqual([
       ["DELETE", `${API}/items/7`],
     ]);
+  });
+});
+
+describe("serveNoResponseOnce", () => {
+  // ----- 正常系 -----
+  it("最初の要求には応答を返さず、2 回目からは先に割り当てた応答を返す", async () => {
+    serveStatus("post", `${API}/items`, 409);
+    serveNoResponseOnce("post", `${API}/items`);
+
+    await expect(fetch(`${API}/items`, { method: "POST" })).rejects.toThrow(TypeError);
+
+    const second = await fetch(`${API}/items`, { method: "POST" });
+    const third = await fetch(`${API}/items`, { method: "POST" });
+
+    expect([second.status, third.status]).toEqual([409, 409]);
+  });
+
+  it("応答を返さなかった要求だけを、本文を読める形で積む", async () => {
+    const answered = serveStatus("post", `${API}/items`, 409);
+    const lost = serveNoResponseOnce("post", `${API}/items`);
+
+    await expect(fetch(`${API}/items`, { method: "POST", body: "first" })).rejects.toThrow(
+      TypeError,
+    );
+    await fetch(`${API}/items`, { method: "POST", body: "second" });
+
+    expect(await Promise.all(lost.map((request) => request.text()))).toEqual(["first"]);
+    expect(await Promise.all(answered.map((request) => request.text()))).toEqual(["second"]);
+  });
+
+  it("割り当てたメソッド以外の要求は、最初の要求に数えない", async () => {
+    serveStatus("delete", `${API}/items`, 204);
+    const lost = serveNoResponseOnce("post", `${API}/items`);
+
+    const response = await fetch(`${API}/items`, { method: "DELETE" });
+
+    expect(response.status).toBe(204);
+    expect(lost).toHaveLength(0);
+    await expect(fetch(`${API}/items`, { method: "POST" })).rejects.toThrow(TypeError);
   });
 });
 

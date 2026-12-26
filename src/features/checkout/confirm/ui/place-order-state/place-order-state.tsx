@@ -3,17 +3,22 @@
 import {
   createContext,
   type ReactNode,
+  type RefCallback,
   useActionState,
   useContext,
   useMemo,
   useState,
 } from "react";
+import { useSingleSubmission } from "@/components/use-single-submission";
 import { useSubmissionKey } from "@/components/use-submission-key";
 import { idleActionState } from "@/model/action-state";
 import type { CartCoupon, CouponId } from "@/model/coupon/coupon";
+import type { ConflictMeaning } from "@/model/idempotency-key";
 import { placeOrderAction } from "../../../actions";
 import { COUPON_ID_FIELD } from "../../../form-fields";
-import type { PlaceOrderFormState } from "../../../form-state";
+import { PLACE_ORDER_RESEND_CONFLICT_MESSAGE, type PlaceOrderFormState } from "../../../form-state";
+
+const PLACE_ORDER_CONFLICT = "in-progress-on-resend" satisfies ConflictMeaning;
 
 /** 確定の送信 1 つぶん。この画面のどの姿から送っても同じものを指す。 */
 export type PlaceOrderState = {
@@ -23,6 +28,8 @@ export type PlaceOrderState = {
   readonly isPending: boolean;
   /** この画面の確定 1 回ぶんを表す鍵。 */
   readonly idempotencyKey: string;
+  /** 冪等キーを載せる隠し項目に付ける ref。 */
+  readonly keyRef: RefCallback<HTMLInputElement>;
   /** 確定に載せるクーポンの、候補にある実体。使わないか、候補に無ければ null。 */
   readonly coupon: CartCoupon | null;
   /** 確定に載せるクーポンの識別子。使わなければ null。選び直せないあいだは候補に無くても載せる。 */
@@ -31,11 +38,11 @@ export type PlaceOrderState = {
   readonly couponSelection: CouponId | null | undefined;
   /** 確定に載せるクーポンを選び直す。選び直せないあいだは何もしない。 */
   readonly selectCoupon: (couponId: CouponId | null) => void;
-  /** いまクーポンを選び直せないか。送信中と、直近の送信の結果が定まっていないあいだ。 */
+  /** いまクーポンを選び直せないか。送信中と、結果の定まらない送信が残っているあいだ。 */
   readonly couponLocked: boolean;
-  /** 直近の送信の結果が定まっていないか。 */
+  /** いまの鍵で送った確定に、結果の定まらないものが残っているか。 */
   readonly outcomeOpen: boolean;
-  /** 直近の送信がフォーム全体について返した文言。クーポンを名指しした拒否のものは、選び直した後に消える。 */
+  /** 直近の送信についてフォーム全体に出す文言。結果が定まらないあいだの送り直しが衝突したときは、返った文言の代わりに、どちらとも読める文言を出す。クーポンを名指しした拒否のものは、選び直した後に消える。 */
   readonly formError: string | null;
   /** 直近の送信がクーポンについて返した文言。選び直した後に消える。 */
   readonly couponErrors: readonly string[] | undefined;
@@ -78,11 +85,14 @@ export type PlaceOrderStateProviderProps = {
  * ほかの拒否の文言を選び直しで消さないのは、クーポンを変えても直らないためです。
  */
 export function PlaceOrderStateProvider({ coupons, children }: PlaceOrderStateProviderProps) {
-  const [state, formAction, isPending] = useActionState<PlaceOrderFormState, FormData>(
+  const [state, dispatch, isPending] = useActionState<PlaceOrderFormState, FormData>(
     placeOrderAction,
     idleActionState(),
   );
-  const { idempotencyKey, outcomeOpen } = useSubmissionKey(state);
+  const formAction = useSingleSubmission(dispatch, isPending);
+  const { conflictOpen, idempotencyKey, keyRef, outcomeOpen } = useSubmissionKey(state, {
+    conflict: PLACE_ORDER_CONFLICT,
+  });
   const [couponSelection, setCouponSelection] = useState<CouponId | null | undefined>(undefined);
   const [answeredState, setAnsweredState] = useState<PlaceOrderFormState | null>(null);
 
@@ -98,7 +108,8 @@ export function PlaceOrderStateProvider({ coupons, children }: PlaceOrderStatePr
   const failed = state.status === "error" ? state : null;
   const couponRejected = failed?.fieldErrors?.[COUPON_ID_FIELD] !== undefined;
   const answered = state === answeredState;
-  const formError = failed === null || (couponRejected && answered) ? null : failed.formError;
+  const returnedError = failed === null || (couponRejected && answered) ? null : failed.formError;
+  const formError = conflictOpen ? PLACE_ORDER_RESEND_CONFLICT_MESSAGE : returnedError;
   const couponErrors = answered ? undefined : failed?.fieldErrors?.[COUPON_ID_FIELD];
 
   const value = useMemo(
@@ -106,6 +117,7 @@ export function PlaceOrderStateProvider({ coupons, children }: PlaceOrderStatePr
       formAction,
       isPending,
       idempotencyKey,
+      keyRef,
       coupon,
       couponId,
       couponSelection,
@@ -127,6 +139,7 @@ export function PlaceOrderStateProvider({ coupons, children }: PlaceOrderStatePr
       state,
       isPending,
       idempotencyKey,
+      keyRef,
       coupon,
       couponId,
       couponSelection,

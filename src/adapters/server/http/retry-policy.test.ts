@@ -4,8 +4,10 @@ import {
   backoffDelayMs,
   isRetryableMethod,
   isRetryableOutcome,
+  leavesAttemptOutcomeOpen,
   retryAfterDelayMs,
   toErrorKind,
+  yieldsToOpenAttempt,
 } from "./retry-policy";
 
 describe("isRetryableMethod", () => {
@@ -51,8 +53,35 @@ describe("isRetryableOutcome", () => {
     expect(isRetryableOutcome({ status: 400 })).toBe(false);
   });
 
+  it("500 の直前の 499 を対象から外す", () => {
+    expect(isRetryableOutcome({ status: 499 })).toBe(false);
+    expect(isRetryableOutcome({ status: 500 })).toBe(true);
+  });
+
   it("成功応答を対象から外す", () => {
     expect(isRetryableOutcome({ status: 200 })).toBe(false);
+  });
+});
+
+describe("leavesAttemptOutcomeOpen", () => {
+  // ----- 正常系 -----
+  it.each([undefined, 429, 500, 503])("%s を受けた試行は、結果が定まっていない", (status) => {
+    expect(leavesAttemptOutcomeOpen(status === undefined ? {} : { status })).toBe(true);
+  });
+  // ----- 異常系 -----
+  it.each([200, 404, 409, 422, 499, 501])("%s を受けた試行は、結果が定まっている", (status) => {
+    expect(leavesAttemptOutcomeOpen({ status })).toBe(false);
+  });
+});
+
+describe("yieldsToOpenAttempt", () => {
+  // ----- 正常系 -----
+  it.each([409, 501])("再送への %s は、前の試行の結果を定めない", (status) => {
+    expect(yieldsToOpenAttempt({ status })).toBe(true);
+  });
+  // ----- 異常系 -----
+  it.each([undefined, 404, 422, 429, 503])("%s は、前の試行の結果に譲らない", (status) => {
+    expect(yieldsToOpenAttempt(status === undefined ? {} : { status })).toBe(false);
   });
 });
 

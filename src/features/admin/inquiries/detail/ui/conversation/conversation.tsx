@@ -20,9 +20,11 @@ import {
 } from "@/components/design-system/container/message-scroller/message-scroller";
 import { useSubmissionKey } from "@/components/use-submission-key";
 import { idleActionState } from "@/model/action-state";
+import type { ConflictMeaning } from "@/model/idempotency-key";
 import { toConversationDays } from "@/model/inquiry/conversation";
 import type { InquiryHistory, InquiryId } from "@/model/inquiry/inquiry";
 
+import { OPEN_OUTCOME_TITLE } from "../../../../open-outcome";
 import { toFeedConnectionStatus } from "../../../connection-status";
 import { REPLY_BODY_FIELD } from "../../../form-names";
 import type { AdminInquiryReplyAction } from "../../../form-state";
@@ -35,6 +37,8 @@ const NO_PENDING: readonly AdminInquiryDraft[] = [];
 const VIEWPORT_LABEL = "利用者とのやり取り";
 
 const FAILURE_TITLE = "回答を送信できませんでした";
+
+const REPLY_CONFLICT = "in-progress" satisfies ConflictMeaning;
 
 /** `AdminInquiryConversation` の props。 */
 export type AdminInquiryConversationProps = {
@@ -69,7 +73,9 @@ export function AdminInquiryConversation({
     NO_PENDING,
     (current, draft) => [...current, draft],
   );
-  const { idempotencyKey, outcomeOpen } = useSubmissionKey(state);
+  const { idempotencyKey, keyRef, outcomeOpen } = useSubmissionKey(state, {
+    conflict: REPLY_CONFLICT,
+  });
 
   const reply = useCallback(
     (formData: FormData) => {
@@ -115,13 +121,18 @@ export function AdminInquiryConversation({
       </MessageScroller>
 
       {state.status === "error" && state.formError !== null ? (
-        <FormFeedback description={state.formError} title={FAILURE_TITLE} variant="destructive" />
+        <FormFeedback
+          description={state.formError}
+          title={outcomeOpen ? OPEN_OUTCOME_TITLE : FAILURE_TITLE}
+          variant="destructive"
+        />
       ) : null}
 
       <AdminInquiryReplyForm
         action={reply}
         idempotencyKey={idempotencyKey}
         inquiryId={inquiryId}
+        keyRef={keyRef}
         outcomeOpen={outcomeOpen}
         pending={pending}
         state={state}

@@ -48,6 +48,34 @@ export function isRetryableOutcome({ status }: AttemptOutcome): boolean {
 }
 
 /**
+ * 試行が、要求の結果を定めないまま終わったかを返す。
+ *
+ * @remarks
+ * 応答が無い失敗、`429`、`501` 以外の `5xx` です。`501` は再試行の候補ですが、接続先が
+ * その操作を持たないという答えなので、結果は定まっています。
+ *
+ * @param outcome - 1 回分の試行の結果
+ * @returns 結果が定まっていなければ true
+ */
+export function leavesAttemptOutcomeOpen(outcome: AttemptOutcome): boolean {
+  return isRetryableOutcome(outcome) && outcome.status !== 501;
+}
+
+/**
+ * 再送が受けた応答が、結果の定まらない前の試行に分類を譲るかを返す。
+ *
+ * @remarks
+ * `409` は前の試行がまだ処理中であることも表し、`501` は再送した先が答えただけです。どちらも、
+ * 前の試行が成立したかを教えません。
+ *
+ * @param outcome - 再送の結果
+ * @returns 前の試行の分類を残すなら true
+ */
+export function yieldsToOpenAttempt({ status }: AttemptOutcome): boolean {
+  return status === 409 || status === 501;
+}
+
+/**
  * 次の試行までの待ち時間。
  *
  * @remarks

@@ -1,6 +1,13 @@
 "use client";
 
-import { type ChangeEvent, useActionState, useCallback, useEffect, useState } from "react";
+import {
+  type ChangeEvent,
+  useActionState,
+  useCallback,
+  useEffect,
+  useOptimistic,
+  useState,
+} from "react";
 
 import { FormFeedback } from "@/components/app-starter/form-feedback/form-feedback";
 import { Field, FieldError, FieldLabel } from "@/components/design-system/form/field/field";
@@ -8,6 +15,7 @@ import { Input } from "@/components/design-system/form/input/input";
 import { RequirementBadge } from "@/components/design-system/form/requirement-badge/requirement-badge";
 import { useToast } from "@/components/shell/toaster/toaster";
 import { useEmptyGuard } from "@/components/use-empty-guard";
+import { useSingleSubmission } from "@/components/use-single-submission";
 import { useSubmissionKey } from "@/components/use-submission-key";
 import { idleActionState } from "@/model/action-state";
 import { type ConflictMeaning, IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
@@ -36,21 +44,37 @@ const CLAIM_CONFLICT = "in-progress" satisfies ConflictMeaning;
  * キャンペーンコードの受け取り欄。入力と冪等キーはここが持つ。
  *
  * @remarks
- * 結果が定まらないあいだはコードを書き換えさせず、同じコードで送り直す案内を欄に結ぶ（理由は
+ * 送信中と、結果が定まらないあいだはコードを書き換えさせず、結果が定まらないあいだは同じコードで送り直す案内を欄に結ぶ（理由は
  * `model/idempotency-key.ts` の `leavesOutcomeOpen`）。値は送信に載り続けるよう、`disabled` ではなく
  * `readOnly` で止める。
  *
  * @see Storybook `Features/Coupons/Wallet/ClaimForm`
  */
 export function ClaimForm() {
-  const [state, formAction] = useActionState(claimCouponAction, idleActionState());
+  const [state, dispatch, pending] = useActionState(claimCouponAction, idleActionState());
   const [code, setCode] = useState("");
+  const [shown, setShown] = useOptimistic(code);
+  const sendAsShown = useCallback(
+    (formData: FormData) => {
+      const sent = formData.get(CLAIM_CODE_FIELD);
+
+      /* istanbul ignore next -- 入力欄を持つ form が送るため、欠けることも File になることも無い。TS の絞り込みのためだけの分岐。 */
+      const text = typeof sent === "string" ? sent : "";
+      setShown(text);
+      setCode(text);
+      dispatch(formData);
+    },
+    [dispatch, setShown],
+  );
+  const formAction = useSingleSubmission(sendAsShown, pending);
   const {
     error: emptyError,
     clear: clearEmpty,
     refuseEmpty,
   } = useEmptyGuard(code, EMPTY_CODE_MESSAGE);
-  const { idempotencyKey, outcomeOpen } = useSubmissionKey(state, { conflict: CLAIM_CONFLICT });
+  const { idempotencyKey, keyRef, outcomeOpen } = useSubmissionKey(state, {
+    conflict: CLAIM_CONFLICT,
+  });
   const [seenState, setSeenState] = useState(state);
   const { toast } = useToast();
 
@@ -86,7 +110,7 @@ export function ClaimForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-3" onSubmit={refuseEmpty}>
-      <input name={IDEMPOTENCY_KEY_FIELD} type="hidden" value={idempotencyKey} />
+      <input name={IDEMPOTENCY_KEY_FIELD} ref={keyRef} type="hidden" value={idempotencyKey} />
 
       <Field>
         <div className="flex items-center gap-2">
@@ -103,8 +127,8 @@ export function ClaimForm() {
             id={CLAIM_CODE_FIELD}
             name={CLAIM_CODE_FIELD}
             onChange={keepCode}
-            readOnly={outcomeOpen}
-            value={code}
+            readOnly={pending || outcomeOpen}
+            value={shown}
           />
           <ClaimSubmitButton />
         </div>
