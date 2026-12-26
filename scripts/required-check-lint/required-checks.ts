@@ -6,6 +6,8 @@
 // **`if:` で降りる job は違反にしない。**降りた job は `skipped` を報告し、必須チェックはそれを
 // 成功として数えるため、報告は途切れない。検査していないのではなく、検査する必要が無い。
 
+import path from "node:path";
+
 import { parseWorkflowDocument, readJobId, readWorkflowMaps } from "../lib/workflow-files.js";
 
 /** `pull_request` トリガの宣言のうち、報告の有無に効くもの。 */
@@ -33,6 +35,51 @@ export type WorkflowContexts = {
   jobs: JobContext[];
   /** `on.pull_request` の宣言。トリガを持たなければ null。 */
   pullRequest: PullRequestTrigger | null;
+};
+
+/** ディレクトリの中身 1 つ。`node:fs` の `Dirent` が満たす。 */
+type DirectoryEntry = {
+  name: string;
+  /** 通常のファイルか。シンボリックリンクは、指す先によらず false。 */
+  isFile: () => boolean;
+};
+
+/** ruleset の宣言 1 つのパスと中身。 */
+type RulesetSource = {
+  /** リポジトリルート相対のパス。 */
+  file: string;
+  /** 宣言の中身（JSON）。 */
+  source: string;
+};
+
+/** ruleset の宣言 1 つを検査した結果。 */
+type RulesetInspection = {
+  /** リポジトリルート相対のパス。 */
+  file: string;
+  /** 必須 context 名の並び。必須チェックの対象でなければ null。 */
+  required: string[] | null;
+  /** 違反の文。無ければ空。 */
+  violations: string[];
+};
+
+/** 置かれているべき ruleset の宣言。ファイル名から、必須チェックが欠かせないかを引く。 */
+type ExpectedRulesets = Readonly<Record<string, { requiresChecks: boolean }>>;
+
+/**
+ * このリポジトリが置く ruleset の宣言。
+ *
+ * @remarks
+ * ディレクトリの一覧だけを母集団にすると、宣言が消えても残りが正しければ合格します。
+ * ブランチのプレフィックスを増減するときは、宣言と一緒にここも変えます。
+ */
+export const EXPECTED_RULESETS: ExpectedRulesets = {
+  "bugfix.json": { requiresChecks: false },
+  "develop.json": { requiresChecks: true },
+  "feature.json": { requiresChecks: false },
+  "hotfix.json": { requiresChecks: true },
+  "production.json": { requiresChecks: true },
+  "release.json": { requiresChecks: true },
+  "staging.json": { requiresChecks: true },
 };
 
 /** `pull_request` を絞り、報告されない PR を生むフィルタのキー。 */
@@ -92,6 +139,118 @@ export function readRequiredContexts(source: string): string[] {
     }
     return context;
   });
+}
+
+/**
+ * ruleset が PR を求めるなら、その必須 context の一覧を読む。
+ *
+ * @remarks
+ * PR を求めるのに必須チェックが無い宣言は、書き忘れと区別できないので例外にします。
+ *
+ * @param source - ruleset の宣言（JSON）
+ * @returns 必須 context 名の並び。PR も必須チェックも求めない ruleset なら null
+ * @throws 宣言が読めないとき、または PR を求めるのに必須チェックを読めないとき
+ */
+export function readGuardedContexts(source: string): string[] | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(source);
+  } catch {
+    throw new Error("JSON として読めません");
+  }
+
+  const rules = (parsed as { rules?: unknown } | null)?.rules;
+  const guarded =
+    !Array.isArray(rules) ||
+    rules.some((entry) => {
+      const type = (entry as { type?: unknown } | null)?.type;
+      return type === "pull_request" || type === "required_status_checks";
+    });
+
+  return guarded ? readRequiredContexts(source) : null;
+}
+
+/**
+ * ディレクトリの中身から、ruleset の宣言を選ぶ。
+ *
+ * @param dir - 宣言を置くディレクトリ。返すパスの先頭に付く
+ * @param entries - そのディレクトリの中身
+ * @returns 宣言のパス。名前順
+ * @throws 通常のファイルでない `.json` があるとき。適用はそれも送ろうとする
+ */
+export function selectRulesetFiles(dir: string, entries: readonly DirectoryEntry[]): string[] {
+  return entries
+    .filter(({ name }) => name.endsWith(".json"))
+    .map((entry) => {
+      const file = `${dir}/${entry.name}`;
+      if (!entry.isFile()) throw new Error(`${file}: 通常のファイルではありません`);
+      return file;
+    })
+    .sort();
+}
+
+/**
+ * ruleset の宣言をすべて読み、宣言ごとに必須 context と違反を返す。
+ *
+ * @remarks
+ * 置かれているべき宣言と 1 件ずつ照合し、過不足があれば例外にします。合計で見ると、1 件の
+ * 欠けが残りの合格に隠れます。
+ *
+ * @param rulesets - 宣言のパスと中身
+ * @param workflows - リポジトリの全 workflow から読んだ context と報告条件
+ * @param expected - 置かれているべき宣言
+ * @returns 渡した順の検査結果
+ * @throws 宣言に過不足があるとき、読めない宣言があるとき、必須チェックが欠かせない宣言にそれが
+ *   無いとき、または宣言の `name` がファイル名と違うとき
+ */
+export function inspectRulesets(
+  rulesets: readonly RulesetSource[],
+  workflows: readonly WorkflowContexts[],
+  expected: ExpectedRulesets,
+): RulesetInspection[] {
+  const names = new Set(rulesets.map(({ file }) => path.posix.basename(file)));
+  const missing = Object.keys(expected).filter((name) => !names.has(name));
+  if (missing.length > 0) {
+    throw new Error(`ruleset の宣言がありません: ${missing.join(" / ")}`);
+  }
+
+  return rulesets.map(({ file, source }) => {
+    const expectation = expected[path.posix.basename(file)];
+    if (expectation === undefined) {
+      throw new Error(`${file}: 置かれているべき宣言の一覧にありません`);
+    }
+    const required = readRulesetContexts(file, source, expectation.requiresChecks);
+    const declaredName = (JSON.parse(source) as { name?: unknown }).name;
+    if (declaredName !== path.posix.basename(file, ".json")) {
+      throw new Error(`${file}: name がファイル名と違います。適用済みかを名前で見分けられません`);
+    }
+    return {
+      file,
+      required,
+      violations: required === null ? [] : findViolations(required, workflows),
+    };
+  });
+}
+
+/**
+ * 宣言 1 つの必須 context を読み、読めないときはどの宣言かを文言に添える。
+ *
+ * @param file - 宣言のパス
+ * @param source - 宣言の中身（JSON）
+ * @param requiresChecks - 必須チェックが欠かせない宣言か
+ * @returns 必須 context 名の並び。必須チェックの対象でなければ null
+ * @throws 宣言を読めないとき
+ */
+function readRulesetContexts(
+  file: string,
+  source: string,
+  requiresChecks: boolean,
+): string[] | null {
+  try {
+    return requiresChecks ? readRequiredContexts(source) : readGuardedContexts(source);
+  } catch (error) {
+    throw new Error(`${file}: ${(error as Error).message}`, { cause: error });
+  }
 }
 
 /**

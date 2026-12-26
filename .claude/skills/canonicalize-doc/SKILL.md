@@ -60,6 +60,11 @@ as the recommended options; none is adopted without the user confirming it here
 ([0073](../../../docs/adr/0073-claude-skills-operations.md)
 lets only a receiver's own declaration waive a question, and this one declares none).
 
+**In a worker window of an agent cluster**, Step 0 is still asked, in the lead's window. Do not open
+`AskUserQuestion` here: send the lead the question, every option with its description, and the recommendation,
+and act only on the user's words the lead reports
+([0073](../../../docs/adr/0073-claude-skills-operations.md), *Answers collected in another session*).
+
 Do NOT read or write any files for translation until the source path(s) and direction are confirmed.
 
 ## Repo Conventions

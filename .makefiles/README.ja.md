@@ -114,7 +114,7 @@ make help
 | `make gh-login` | `gh` コマンドで GitHub にログインします。 | ブラウザー認証方式でログインを行います。 |
 | `make labels-delete-all` | GitHub リポジトリ上の既存ラベルをすべて削除します。 | なし |
 | `make labels-create-default` | `.github/settings/labels.json` をもとに、デフォルトラベルを作成します。 | 宣言の読み取りと、宣言と実在の差分は [`scripts/github-settings/labels.ts`](../scripts/github-settings/labels.ts) が持ちます。名前が実在するラベルは色や説明が宣言と違っても触りません。 |
-| `make branch-protection-apply` | `.github/settings/` のルールセット（`branch-protection.json` / `work-branch-history.json`）を、対象リポジトリへ順に POST します。 | 1 件でも API が拒めば応答を全文出して止まります。`gh` のバージョンが古くて API と噛み合わないときも同じ形で現れます。 |
+| `make branch-protection-apply` | `.github/settings/rulesets/` のルールセット（ブランチのプレフィックスごとに 1 ファイル）を、対象リポジトリへ順に POST します。既にある名前は上書きせずに飛ばすので、失敗の後の再実行は残りから続きます。 | 1 件でも API が拒めば応答を全文出して止まります。宣言が 1 件も無ければ、GitHub に触れずに失敗します。変えた宣言を適用するには、先に同じ名前のルールセットを消します。`gh` のバージョンが古くて API と噛み合わないときも同じ形で現れます。 |
 | `make pages-delivery-apply [PAGES_DELIVERY_BRANCH=<branch>]` | GitHub Pages を Actions 配信にし、`github-pages` environment へ配信元ブランチを許可します。 | デフォルトの配信元は `production` で、[`deploy-docs.yaml`](../.github/workflows/deploy-docs.yaml) の push トリガーと揃える必要があります。3 段とも現状を読んでから書くため、適用済みのリポジトリで実行しても何も変えません。environment への PUT を「まだ名指し方式でないとき」に限るのは、この PUT が body に無い項目（レビュアー・待ち時間）を消すためです。**許可が無いと `docs-deploy` は step を 1 つも実行せずに落ちます**（job 自体は起動するので、失敗の理由がログに出ません）。 |
 
 ### GitHub リポジトリ初期化関連
@@ -213,12 +213,16 @@ CI の `actions-lint` job が実行します。actionlint 側に何が残るか�
   見つからない（参照の同定が壊れている）/ ジョブが reusable workflow を呼び出している（呼び出し先へ
   `with:` で渡る secret を追えないため未対応）
 
-`make actions-required-check-lint` は、[`../.github/settings/branch-protection.json`](../.github/settings/branch-protection.json)
+`make actions-required-check-lint` は、[`../.github/settings/rulesets/`](../.github/settings/rulesets/) の ruleset
 が必須にしている context ごとに、**その名前を報告し続ける job がちょうど 1 つあること**を検査します。報告
 されない context は「必須チェック待ち」のまま永久にマージできず、壊れたと分かるのは原因を入れた PR では
 なく次に上がってきた PR です。
 
-落とすのは次の 6 つ。いずれも登録した時点では緑に見え、条件を満たさない PR が来た瞬間にマージ不能へ変わ
+宣言は、`scripts/required-check-lint/required-checks.ts` の一覧とも 1 件ずつ照合します。欠けたファイル、一覧に無い
+ファイル、ファイル名と違う `name`、必須チェックを持たない保護ブランチの宣言は、それぞれ落ちます。ブランチのプレフィックスを増減するときは、
+ファイルと一緒に一覧も変えます。宣言が対象にするブランチは検査しません。
+
+context について落とすのは次の 6 つ。いずれも登録した時点では緑に見え、条件を満たさない PR が来た瞬間にマージ不能へ変わ
 ります。
 
 - その名前を宣言する job が無い（job の rename が典型）

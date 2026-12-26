@@ -61,6 +61,11 @@ Procedure:
 5. Keep `core:` runtimes outside the window, including under an override. Report unsupported
    backends as unresolved. Neither is an upgrade candidate.
 
+**In a worker window of an agent cluster**, this question and the one of Step 4 are still asked, in the lead's window. Do not open
+`AskUserQuestion` here: send the lead the question, every option with its description, and the recommendation,
+and act only on the user's words the lead reports
+([0073](../../../docs/adr/0073-claude-skills-operations.md), *Answers collected in another session*).
+
 Do NOT fetch any upstream API or read `mise.toml` until the window table is confirmed.
 
 ## AI Modification Scope

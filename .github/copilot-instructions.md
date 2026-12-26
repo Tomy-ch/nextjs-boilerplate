@@ -32,7 +32,7 @@ These four places are enough to read.
 
 Holds the circumstances specific to this tool that AGENTS.md does not cover.
 
-- **The actual branch protection is held by [`settings/branch-protection.json`](settings/branch-protection.json).**
+- **The actual branch protection is held by [`settings/rulesets/`](settings/rulesets/), one file per branch prefix.**
   Copilot does not commit directly to a protected branch and always cuts a feature branch. It does not merge without waiting for approval
 - **Stop after stacking commits on a PR branch.** Whether to push is decided by a human (`AGENTS.md` § Git Rules)
 - **Write code review comments in Japanese as well** (`AGENTS.md` § Language Rules)
