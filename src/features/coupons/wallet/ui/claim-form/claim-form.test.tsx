@@ -91,7 +91,8 @@ function hydrateServed() {
     </ToastProvider>
   );
   const container = document.createElement("div");
-  container.innerHTML = renderToString(tree);
+  const markup = renderToString(tree);
+  container.append(...new DOMParser().parseFromString(markup, "text/html").body.childNodes);
   document.body.append(container);
   const field = container.querySelector<HTMLInputElement>(`input[name="${IDEMPOTENCY_KEY_FIELD}"]`);
 

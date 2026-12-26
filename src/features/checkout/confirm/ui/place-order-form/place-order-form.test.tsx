@@ -91,7 +91,8 @@ function hydrateServed() {
     </PlaceOrderStateProvider>
   );
   const container = document.createElement("div");
-  container.innerHTML = renderToString(tree);
+  const markup = renderToString(tree);
+  container.append(...new DOMParser().parseFromString(markup, "text/html").body.childNodes);
   document.body.append(container);
   const served = keysIn(container);
   const fields = container.querySelectorAll(`input[name="${IDEMPOTENCY_KEY_FIELD}"]`);

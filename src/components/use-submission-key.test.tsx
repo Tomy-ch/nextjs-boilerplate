@@ -41,7 +41,8 @@ function KeyForm({ state, onKey }: Props & { onKey?: (key: string) => void }) {
 
 function hydrateKeyForm() {
   const container = document.createElement("div");
-  container.innerHTML = renderToString(<KeyForm state={idleActionState()} />);
+  const markup = renderToString(<KeyForm state={idleActionState()} />);
+  container.append(...new DOMParser().parseFromString(markup, "text/html").body.childNodes);
   document.body.append(container);
   const field = container.querySelector("input");
 
@@ -86,6 +87,13 @@ describe("useSubmissionKey", () => {
     rerender({ state: idleActionState() });
 
     expect(result.current.idempotencyKey).toBe(first);
+  });
+
+  it("ブラウザーで描き始めると、欄に載せた鍵のまま描き直さない", () => {
+    const onKey = vi.fn();
+    const { container } = render(<KeyForm state={idleActionState()} onKey={onKey} />);
+
+    expect(onKey).toHaveBeenCalledExactlyOnceWith(container.querySelector("input")?.value);
   });
 
   it("サーバーの描画から始めると、HTML に載った鍵を引き継ぐ", () => {
