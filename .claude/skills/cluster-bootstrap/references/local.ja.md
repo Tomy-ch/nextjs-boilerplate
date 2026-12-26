@@ -23,7 +23,7 @@
 | --- | --- |
 | *手を止めてよい場所* | *Where You May Stop* |
 | *停止点* | *The stopping points* |
-| *トリップワイヤ* | *The trip wires* と、`/impl-issue` が動いている間はその Step 4 のトリップワイヤ |
+| *トリップワイヤ* | *The trip wires* |
 | *それ以外* | *Everywhere else* |
 | *何を推奨するか* | `docs/rules.md` の *Workflow and Agents* のセクション |
 | *レビューの段取り* | *Review Phase Protocol* |
@@ -63,7 +63,7 @@
 
 ## 検査と負荷
 
-- **検査は原則として CI の計算資源で走らせる。これは、ここやスキルにある、検査をいつ走らせるかのほかの決まりより優先する。**
+- **検査は、`/cluster-worker` §6 のとおり CI の計算資源で走らせる。下の行が §6 より厳しい所では、下の行に従う。**
   worker は全員がこの 1 台を共有するので、1 つのウィンドウでは軽い検査も worker の数だけ掛け算になる。
 - make のターゲットは `make ai-<target>` で呼ぶ。答えを出力するものとして `AGENTS.md` が挙げるものを除く。失敗したら、最後の行が名指すログを読む。
 - **手元で lint、型検査、テストを走らせない。** 例外は `/test-review` Step 5 の、足したケースが落ちることを示す実行だけである。
@@ -72,6 +72,8 @@
 - **commit も push も、必ず hook を通す。** 統括が worker のブランチを push するときも同じで、HEAD がそのコミットである worktree から push する。
   hook が持つのは、push した後では手遅れになるものだけである（ADR 0070）。hook が持つ秘密のスキャンは `make ai-secret-scan` の 1 つである。
   共有のファイルが何と書いていても、ここの `/commit` は `--no-verify` を付けない。
+- `/impl-review` Step 4-1 のビルドは、同じ head の CI の結果を読む。手元でビルドするのは、Step 4-2 がリクエストを送るサーバーを起動するときだけである。そのビルドか
+  サーバーが起動しなければ、その経路を到達できなかったものとして報告する。変更の欠陥が確かめられたことにはしない。
 - 重い検査は `pnpm build`、`make ai-e2e`、`make ai-vrt`、`make ai-lighthouse` である。`make load-status` が機械の負荷を示す。
 - 取り消された sibling の run の規則: 無し。ここでは、題や本文を編集しても検査は始まらない。
 - 宣言された必須の検査は `.github/settings/rulesets/` にある。

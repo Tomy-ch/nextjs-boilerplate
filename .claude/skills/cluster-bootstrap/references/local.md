@@ -20,7 +20,7 @@ part here.
 | --- | --- |
 | *Where you may stop* | *Where You May Stop* |
 | *Stop points* | *The stopping points* |
-| *Trip-wires* | *The trip wires*, and the trip-wires of `/impl-issue` Step 4 while that skill runs |
+| *Trip-wires* | *The trip wires* |
 | *Everything else* | *Everywhere else* |
 | *What to recommend* | `docs/rules.md`, its *Workflow and Agents* section |
 | *Review arrangement* | *Review Phase Protocol* |
@@ -60,7 +60,7 @@ part here.
 
 ## Checks and load
 
-- **Checks run on CI's machines as a rule, and this takes precedence over any other rule here or in a skill about when to run a check.**
+- **Checks run on CI's machines, as `/cluster-worker` §6 says. Where a line below is stricter than §6, the line below holds.**
   Every worker shares this one machine, so a check that is light in one window multiplies by the number of workers.
 - Call make targets as `make ai-<target>`, except those `AGENTS.md` lists as printing their answer. On failure, read the log that the last line names.
 - **Do not run lint, type checks or tests locally.** The one exception is `/test-review` Step 5, the run that proves an added case
@@ -69,6 +69,8 @@ part here.
 - **Every commit and every push goes through the hooks**, including the lead's push of a worker's branch, which goes out from
   the worktree whose HEAD it is. The hooks hold only what is too late to catch after the push (ADR 0070), and the one secret
   scan they hold is `make ai-secret-scan`. `/commit` does not pass `--no-verify` here, whatever a shared file says of it.
+- The build of `/impl-review` Step 4-1 is read from CI for the same head. Build locally only to start the server that Step 4-2 sends requests to. When that build or
+  server fails to start, report the path as unreached; it is not a confirmed finding about the change.
 - The heavy checks are `pnpm build`, `make ai-e2e`, `make ai-vrt` and `make ai-lighthouse`. `make load-status` shows the load of
   the machine.
 - The rule for a cancelled sibling run: 無し. Editing a title or a body starts no check here.

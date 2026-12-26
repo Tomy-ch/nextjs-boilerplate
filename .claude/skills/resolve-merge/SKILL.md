@@ -158,7 +158,7 @@ A derived artifact goes stale from the *other* side's changes, not from a textua
 ```bash
 make actions-pin-check
 make images-pin-check
-make version-stamp-check
+make version-stamp-check REF=<Step 1 の base>   # 渡さないと作業ブランチの名前を見て、照らさずに通る
 ```
 
 **Do not run the gates here.** `pnpm lint:ci` / `pnpm lint:md` / the test suites belong to

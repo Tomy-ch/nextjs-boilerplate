@@ -206,8 +206,8 @@ Add the lines that `local.md` *Lines added to the merge report* gives, in the ca
   *AGENTS.md sections* writes for *Trip-wires* counts too (its row, and the place the row gives), and it cannot loosen a stop that
   `AGENTS.md` sets. The answer must name that
   operation, and it resumes only that one. Where the text does not say so, no answer resumes it.
-  This is about trip-wires. A halt that a called skill sets for itself, such as Step 4 of `/impl-issue`, resumes as that skill says, unless it
-  is also a trip-wire in that list.
+  This is about trip-wires. A halt that a called skill sets for itself, such as Step 4 of `/impl-issue`, resumes only on an answer from
+  the person that skill names, and only for the operation the answer names. When it is also a trip-wire in that list, the trip-wire governs.
 
 ## 5. Reviews
 
@@ -235,7 +235,7 @@ Add the lines that `local.md` *Lines added to the merge report* gives, in the ca
   skills. `AGENTS.md` still stands above it. Where a step of another skill runs a check that CI also runs, read CI's result for the
   same head instead, after the push if the head is not pushed yet. Run locally only:
   - the hooks that a commit or a push starts, and the secret scans before a push (`.claude/skills/cluster-worker/references/git-pr.md` §3);
-  - the regeneration of generated files, the check that says whether it is needed, and the checks `/resolve-merge` runs on its own result before it asks to commit;
+  - the regeneration of generated files, the check that says whether it is needed, and the checks in Step 5 of `/resolve-merge`;
   - a check that CI does not run, such as the public-text scan (§7), runtime confirmation (with the build and the server it needs; whether the build passes is still CI's verdict), a mutation, or a tree CI never sees;
   - one run, in the smallest scope that shows it, to fix a failure CI reported;
   - formatting the files you changed, in the form that rewrites them (the form that only checks is CI's);
@@ -293,9 +293,10 @@ reason is in `local.md` *Stamp after the merge*; where that section says `無し
 compaction may happen in that span; the run record (§1) covers what it drops. Outside that span, each window may decide
 to compact at a seam in the work. A window that carries one PR after another asks for it at one point: after the steps that
 follow `merge 済` (§2 step 9), before it starts the next assignment.
+What the `委任` field says in a block pasted after an assignment ends is in the *Delegation* rule and row, when that rule is on.
 
 ```text
-統括: <統括の窓の名前> / 委任: <いま有効な文。担当と一緒に終わっていれば「無し」>
+統括: <統括の窓の名前> / 委任: <貼る時点で有効な文。無ければ「無し」>
 担当: <issue・PR> / branch: <名前>（worktree: <名前>）/ head: <SHA>
 残り: <箇条>
 決定: <決めたことと出どころ>

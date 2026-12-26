@@ -18,8 +18,8 @@ recording them. `local.md` is `.claude/skills/cluster-bootstrap/references/local
   or when nothing else can move; put up to 4 questions in one round. Otherwise put one question at the end of the reply, keep it
   in the ledger, and move the rest. Ask the same thing again only when something has changed. Silence is not approval.
   - **An answer covers only the operation and the target that the question named.** Read it as approval of a push, a PR or a merge only when
-    the question named that operation and that branch or PR. A question at the end of a reply counts the same as the dialog when it does. When an
-    answer could belong to more than one open question, say which one you took it for before acting on it.
+    the question named that operation and that branch or PR. A push, a PR or a merge is asked in the form its own skill and rule set, wherever this list puts the question.
+    When an answer could belong to more than one open question, do none of them: ask which one it answers.
   - **Make each question readable on its own.** The owner may see only the dialog. Put the PR or issue number, what is to
     be decided, and why it goes to the owner into the question text.
   - Show every option the worker sent; plainer words are fine, dropping one is not. Put the recommendation first and mark it `(Recommended)`. Write the cost (files touched, what breaks for whom) on every

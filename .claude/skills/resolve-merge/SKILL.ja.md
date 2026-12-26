@@ -140,7 +140,7 @@ pnpm exec tsx scripts/marker-baseline              # 差分が出たら --write 
 ```bash
 make actions-pin-check
 make images-pin-check
-make version-stamp-check
+make version-stamp-check REF=<Step 1 の base>   # 渡さないと作業ブランチの名前を見て、照らさずに通る
 ```
 
 **ここでゲートを回さない。**`pnpm lint:ci` / `pnpm lint:md` / テスト一式は CI のもので、
