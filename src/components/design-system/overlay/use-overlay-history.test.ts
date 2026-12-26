@@ -52,6 +52,13 @@ describe("useOverlayHistory", () => {
     expect(window.history.state).toBeNull();
   });
 
+  it("open が false なら、defaultOpen が true でも閉じたままで、積まない", () => {
+    const { result } = renderHook(() => useOverlayHistory({ defaultOpen: true, open: false }));
+
+    expect(result.current.open).toBe(false);
+    expect(window.history.state).toBeNull();
+  });
+
   it("戻る操作で閉じる", () => {
     const onOpenChange = vi.fn();
 
