@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { userEvent, within } from "storybook/test";
 
-import { idleActionState } from "@/model/action-state";
+import { ErrorKind } from "@/errors/error-kind";
+import { failedActionState, idleActionState } from "@/model/action-state";
 
 import { ADMIN_INQUIRY_HISTORY, ADMIN_INQUIRY_ID } from "../../../inquiries.fixture";
 import { AdminInquiryConversation } from "./conversation";
@@ -40,3 +42,21 @@ type Story = StoryObj<typeof meta>;
 
 /** 利用者と運営のやり取りが並ぶ。 */
 export const Default: Story = {};
+
+/** 応答が返らず、回答が届いたか分からない状態。見出しは失敗と言い切らず、本文は書き換えられない。 */
+export const OutcomeOpen: Story = {
+  args: {
+    replyAction: async () =>
+      failedActionState({
+        formError: "ただいま処理できません。時間をおいてもう一度お試しください。",
+        kind: ErrorKind.UNAVAILABLE,
+      }),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.type(canvas.getByLabelText("回答"), "承知しました。");
+    await userEvent.click(canvas.getByRole("button", { name: "回答する" }));
+    await canvas.findByText("結果を確認できませんでした");
+  },
+};
