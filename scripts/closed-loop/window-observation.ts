@@ -3,7 +3,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { type CodexCounts, countCodexEvents, isCodexTranscriptPath } from "./codex.js";
+import {
+  COMPRESSED_SUFFIX,
+  type CodexCounts,
+  countCodexEvents,
+  decodeCodexTranscript,
+  isCodexTranscriptPath,
+} from "./codex.js";
 import { type Event, parseTranscript, withinWindow } from "./events.js";
 import type { ClosedLoopWindow } from "./marks-store.js";
 import { toObservation } from "./observation.js";
@@ -12,7 +18,9 @@ import { countEvents, toProjectSlug } from "./transcript.js";
 
 /**
  * Codex が管理する記録への実パスを得る。
- * @remarks 終了時に記録がアーカイブへ移動する場合がある。別名の記録を探索せず、元のファイル名で照合する。
+ * @remarks
+ * 記録は、終了時にアーカイブへ移動したり、後から圧縮されたりする。別名の記録を探索せず、元のファイル名と、
+ * それに圧縮の拡張子を足した名前だけで照合する。先に見つかったものが検証に落ちたら、残りの候補へは切り替えない。
  * @param source - 窓に記録した Codex の参照
  * @returns 許可した保管先にある記録の実パス
  */
@@ -25,9 +33,14 @@ function codexFile(source: NonNullable<ClosedLoopWindow["codex"]>): string | und
   if (![sessions, archives].some((directory) => isCodexTranscriptPath(directory, recorded))) {
     return undefined;
   }
-  const candidate = fs.existsSync(recorded)
-    ? recorded
-    : path.join(archives, path.basename(recorded));
+  const archived = path.join(archives, path.basename(recorded));
+  const candidate = [
+    recorded,
+    archived,
+    `${recorded}${COMPRESSED_SUFFIX}`,
+    `${archived}${COMPRESSED_SUFFIX}`,
+  ].find((entry) => fs.lstatSync(entry, { throwIfNoEntry: false }) !== undefined);
+  if (candidate === undefined) return undefined;
   const file = fs.realpathSync(candidate);
   for (const directory of [sessions, archives]) {
     if (fs.existsSync(directory) && isCodexTranscriptPath(fs.realpathSync(directory), file)) {
@@ -84,7 +97,7 @@ function readCodexCounts(
       if (!fs.fstatSync(fd).isFile()) return undefined;
       const root = fs.realpathSync(source.root);
       const owned = new Map<string, boolean>();
-      return countCodexEvents(fs.readFileSync(fd, "utf8"), {
+      return countCodexEvents(decodeCodexTranscript(file, fs.readFileSync(fd)), {
         id: source.sessionId,
         from,
         to,
