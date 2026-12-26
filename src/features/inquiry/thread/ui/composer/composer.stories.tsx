@@ -16,7 +16,7 @@ const IDEMPOTENCY_KEY = "00000000-0000-4000-8000-000000000001";
  * @returns 続けて送信できる送信欄
  */
 function Connected(props: ComponentProps<typeof InquiryComposer>) {
-  const [, dispatch, pending] = useActionState<null, FormData>(async () => null, null);
+  const [, dispatch, pending] = useActionState<null, FormData>(() => Promise.resolve(null), null);
 
   return <InquiryComposer {...props} action={dispatch} pending={props.pending || pending} />;
 }
