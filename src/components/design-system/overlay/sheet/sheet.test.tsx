@@ -3,7 +3,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type SyntheticEvent, useCallback, useId, useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import {
@@ -102,6 +102,10 @@ function FormSheetFixture({ onSubmitted }: { onSubmitted: (entries: FormData) =>
   );
 }
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("Sheet", () => {
   it("開くまで内容を表示しない", () => {
     render(<SheetFixture />);
@@ -179,10 +183,13 @@ describe("Sheet", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("戻る操作で閉じる", () => {
+  it("開いている間は履歴を 1 件だけ持ち、戻る操作で閉じる", () => {
+    const pushState = vi.spyOn(window.history, "pushState");
+
     render(<SheetFixture defaultOpen />);
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(pushState).toHaveBeenCalledOnce();
 
     act(() => {
       window.history.replaceState(null, "");

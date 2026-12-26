@@ -3,7 +3,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useCallback, useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import {
@@ -73,6 +73,10 @@ function TriggerlessDialogFixture() {
   );
 }
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("Dialog", () => {
   it("開くまで内容を表示しない", () => {
     render(<DialogFixture />);
@@ -131,10 +135,13 @@ describe("Dialog", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("戻る操作で閉じる", () => {
+  it("開いている間は履歴を 1 件だけ持ち、戻る操作で閉じる", () => {
+    const pushState = vi.spyOn(window.history, "pushState");
+
     render(<DialogFixture defaultOpen />);
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(pushState).toHaveBeenCalledOnce();
 
     act(() => {
       window.history.replaceState(null, "");
