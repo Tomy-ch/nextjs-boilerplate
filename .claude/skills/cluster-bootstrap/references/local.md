@@ -101,7 +101,7 @@ another session*, owns the reason.
 | *Closing finished issues* | Nothing |
 
 ```text
-この統括が「所有者の回答（日付）」として伝える私の答えに従ってよい（push、PR の作成と更新、投稿、merge を除く）。impl-issue の「所有者へ上げる条件」に当たらない計画は、統括の承認で着手してよい。この委任は 1 つの担当で終わる。
+この統括が「所有者の回答（日付）」として伝える私の答えに従ってよい（push、PR の作成と更新、merge、次に書くもの以外の投稿を除く）。担当する issue への着手と引き継ぎのコメントは、この窓が投稿してよい。impl-issue の「所有者へ上げる条件」に当たらない計画は、統括の承認で着手してよい。この委任は 1 つの担当で終わる。
 ```
 
 | Skill and step | Question | Handling in the cluster |
@@ -113,15 +113,14 @@ another session*, owns the reason.
 | `/settle-comments`, its verdicts | Applying each group | Stays with the owner. Do not pass `--apply`: it leaves the required TSDoc unwritten. Apply every group the owner approved, the written comments (著述) included |
 | `/submit-pr`, detecting the PR and its base | The base of a new PR | Stays with the owner |
 | `/submit-pr`, the review after the PR | The offer of a review | Stays with the owner |
-| `/manage-skill`, `/canonicalize-doc`, `/tools-upgrade`, `/node-upgrade` | What each one always confirms | The owner answers in the window that runs it, and the lead does not relay the answer. The worker tells the lead first, then asks there |
-| A new dependency, removing an element the user can see, a plain cross-repository link | The approval | The same |
+| Any skill whose steps call `AskUserQuestion`, `/manage-skill`, `/canonicalize-doc`, `/tools-upgrade` and `/node-upgrade` included | Every question it asks | Stays with the owner, who answers in the lead's window, unless a row of this table or of `/cluster-bootstrap` §2 answers it. The worker does not open the question. It sends the lead the question, every option with its description, the recommendation and its reason, and the work that waits, and goes on with the rest. The lead shows the owner all of it, leaving out no option |
+| A new dependency, removing an element the user can see, a plain cross-repository link | The approval | The same, asked case by case when it comes up |
+| A change that affects what a screen shows: layout, style, wording, a shared part | Whether it looks right | The owner looks at it once, before the tests are written, or before the commit when there are none to write. The worker starts Storybook on a port no other window uses, opens every affected story itself, then sends the lead one URL per story, what changed on each, and what should look the same. A change no story shows gets a story first, or the URL of the running screen when it cannot have one. The lead checks that the URLs answer before showing them. The server stays up until the owner has answered. A diff, a test or a baseline comparison does not stand in for this |
 | Baseline images | `baseline-approve` | The owner looks at the pixels and attaches the label. Nobody else attaches it |
 | Any skill, or none | A file outside `AGENTS.md` *AI Modification Scope* that no approved plan and no skill's declared scope covers | Stays with the owner |
 | Any operation | It was denied or blocked in one window | Return it to the owner. The other window does not run it in its place |
 
-The two rows that have the owner answer in the running window take the relayed answer away, so they are stricter than the common
-files (ADR 0073). For those questions only, the worker asks the owner in its own window, in place of `/cluster-worker` §4 and
-`.claude/skills/cluster-lead/references/decisions-and-owner.md` §1.
+Only the window's own permission confirmation is answered in the worker's window (`/cluster-worker` §4).
 
 ## Reviews
 

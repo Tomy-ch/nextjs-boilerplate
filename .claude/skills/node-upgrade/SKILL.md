@@ -57,6 +57,11 @@ Procedure:
    - If a candidate is present in the arguments / recent message, include it as "Candidate: `X.Y.Z`".
 3. Validate the answer is in `X.Y.Z` format. Use it as `<TARGET_VERSION>` throughout.
 
+**In a worker window of an agent cluster**, this question is still asked, in the lead's window. Do not open
+`AskUserQuestion` here: send the lead the question, every option with its description, and the recommendation,
+and act only on the user's words the lead reports
+([0073](../../../docs/adr/0073-claude-skills-operations.md), *Answers collected in another session*).
+
 Do NOT modify any files or run any commands until the target version is confirmed.
 
 ## Preconditions
