@@ -259,7 +259,9 @@ describe("createDefaultSessionResolver", () => {
 
     await complete();
 
-    const sent = vi.mocked(fetchImpl).mock.calls.filter(([, options]) => options?.method === "POST");
+    const sent = vi
+      .mocked(fetchImpl)
+      .mock.calls.filter(([, options]) => options?.method === "POST");
     expect(sent).toHaveLength(1);
     const [input, init] = sent[0] ?? [];
     expect(String(input)).toBe(discovery.token_endpoint);
@@ -605,7 +607,7 @@ describe("createDefaultSessionResolver", () => {
   it.each([
     { name: "開発用と明示した", source: "development" as const, idToken: "id-token" },
     { name: "出どころを持たない以前の", source: undefined, idToken: "test-id-token:user-1" },
-  ])("$name 開発ログインの記録では、IdP へ問い合わせない", async ({ source, idToken }) => {
+  ])("$name 開発ログインの記録では、IdP へ要求を出さない", async ({ source, idToken }) => {
     const fetchImpl = vi.fn<typeof fetch>();
 
     const destination = await createResolver(fetchImpl).endSession({
