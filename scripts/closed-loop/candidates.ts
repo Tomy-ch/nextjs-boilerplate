@@ -52,15 +52,14 @@ const CORRECTIVE_MARKERS: readonly string[] = [
  * こと —— 落とした 1 件は他の候補で埋まりますが、**出てしまった 1 件は取り消せません**。
  */
 const SECRET_PATTERNS: readonly RegExp[] = [
-  /\bgh[pousr]_[A-Za-z0-9]{16,}/,
-  /\bgithub_pat_\w{20,}/,
-  /\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}/,
-  /\bAKIA[0-9A-Z]{16}\b/,
-  /\bASIA[0-9A-Z]{16}\b/,
-  /\bxox[abposr]-[A-Za-z0-9-]{10,}/,
-  /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
+  /gh[pousr]_[A-Za-z0-9]{16,}/,
+  /github_pat_\w{20,}/,
+  /(?:\b|\\[nrt]|%[0-9A-Fa-f]{2})(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}/,
+  /AKIA[0-9A-Z]{16}/,
+  /ASIA[0-9A-Z]{16}/,
+  /xox[abposr]-[A-Za-z0-9-]{10,}/,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-  /\b[A-Za-z][A-Za-z0-9+.-]*:\/\/[^\s:@/]+:[^\s:@/]+@/,
+  /:\/\/(?!\[(?:[0-9A-Fa-f.]*:){2,}[0-9A-Fa-f.]*\])[^\s:/]*:[^\s/]+@/,
   // 単語境界を前に置かないのは、環境変数名の形をした鍵を取り逃さないため —— `\btoken\b` は
   // `SONAR_TOKEN=` に当たらない。
   /(?:token|secret|credential|password|passwd|api[_-]?key)\s*[:=]\s*["']?[\w\-.+/]{12,}/i,
@@ -70,7 +69,60 @@ const SECRET_PATTERNS: readonly RegExp[] = [
   // `curl -u user:secret` の形。URL の userinfo とは別の経路で、こちらは `://` を持たない。
   /\s-u\s+[^\s:@/]+:[^\s]{6,}/,
   /\bBearer\s+[\w\-.=]{20,}/i,
+  // ここから下は、鍵名が無くても接頭辞で分かる鍵。前を区切らないのは、ログの `\n` や URL の `%3D` の
+  // 直後に続く鍵を取り逃さないため。
+  /(?:sk|pk|rk)_(?:org_)?(?:test|live|prod)_[A-Za-z0-9]{10,}/,
+  /whsec_[A-Za-z0-9+/=_-]{16,}/,
+  /AIza[\w-]{35}/,
+  /npm_[A-Za-z0-9]{36}/,
+  /gl(?:pat|oas|dt|rt|rtr|cbt|jsrt|ptt|ft|imt|agent|wt|soat|ffct|hcat)-[\w.-]{20,}/,
 ];
+
+/** Markdown で記号の前に置くエスケープ。表示すると外れるので、鍵の形は外した後でも見る。 */
+const MARKDOWN_ESCAPE = /\\([!-/:-@[-`{-~])/g;
+
+/** 接頭辞の分からない鍵とみなす、英数字の並び。32 文字は、本文に現れるふつうの名前より長い値として置く。 */
+const LONG_RUN = /[A-Za-z0-9]{32,}/g;
+
+/**
+ * 小文字・大文字・数字がそろった長い英数字の並びを含むか。
+ *
+ * @remarks
+ * 3 種類をすべて求めるのは、コミットの SHA やハッシュ値（小文字の 16 進）を落とさないためです。
+ *
+ * @param text - 判定する本文
+ * @returns 該当する並びを 1 つでも含めば true
+ */
+function hasMixedRun(text: string): boolean {
+  return (text.match(LONG_RUN) ?? []).some(
+    (run) => /[a-z]/.test(run) && /[A-Z]/.test(run) && /\d/.test(run),
+  );
+}
+
+/** JWT の区間とみなす、最も短い文字数。 */
+const JWT_PART_CHARS = 10;
+
+/** JWT の先頭の区間。`eyJ` は、JSON の `{"` を base64url にした形。 */
+const JWT_HEAD = /eyJ[\w-]{10}/;
+
+/**
+ * JWT の形をした、点でつないだ 3 つの区間を含むか。
+ *
+ * @param text - 判定する本文
+ * @returns 該当する並びを 1 つでも含めば true
+ */
+function hasJwt(text: string): boolean {
+  return text.split(/[^\w.-]/).some((run) => {
+    const parts = run.split(".");
+
+    return parts.some(
+      (part, index) =>
+        JWT_HEAD.test(part) &&
+        parts.slice(index + 1, index + 3).filter(({ length }) => length >= JWT_PART_CHARS)
+          .length === 2,
+    );
+  });
+}
 
 /** 既定の上限。1 窓ぶんとして読ませても費用が見合う量。 */
 const DEFAULT_LIMIT = 40;
@@ -85,7 +137,10 @@ const DEFAULT_EXCERPT_CHARS = 600;
  * @returns 秘密らしき形を 1 つでも含めば true
  */
 export function looksSecret(text: string): boolean {
-  return SECRET_PATTERNS.some((pattern) => pattern.test(text));
+  return [text, text.replace(MARKDOWN_ESCAPE, "$1")].some(
+    (form) =>
+      SECRET_PATTERNS.some((pattern) => pattern.test(form)) || hasJwt(form) || hasMixedRun(form),
+  );
 }
 
 /**
