@@ -150,7 +150,7 @@ The lead sends one message to each worker it has started.
 宛先: worker<N>
 1. AGENTS.md を読む（/cluster-worker は起動の行で読み込み済み）。
 2. 担当: <issue か作業> / worktree: <パス> / 分岐元: <線>
-3. 進め方: <impl-issue の4つのモードと Codex のモデル | 計画の承認の要否 | トリアージだけ>
+3. 進め方: <impl-issue が確かめるモードの全部と Codex のモデル | 計画の承認の要否 | トリアージだけ>
 4. 所有者の回答（<日付>）— 常設の答え: <§2 の表のうち、所有者がこのクラスタで答えた行。無ければ「無し」>
 5. 統括の判断 — 上書き: <モデルの割り当て、この回だけの制約、答えの無い行について決めたこと。無ければ「無し」>
 6. 報告は /cluster-worker の形で統括へ。
@@ -237,8 +237,7 @@ change — only who answers, and when, changes.
 
 - The first column names a step by what it does, because step numbers differ between repositories.
 - The rows of `local.md` *Rows added to the standing answers* are part of this table. A row there can also turn on a stricter
-  rule for publishing, the merge, the choice of reviews, plans, the delegation or closing issues. `.claude/skills/cluster-bootstrap/references/stricter-rules.md`
-  says what each one changes.
+  rule. `.claude/skills/cluster-bootstrap/references/stricter-rules.md` lists them and says what each one changes.
 - Pass a flag (`--apply`, `--codex-model`) only to a skill that takes it. Where `AGENTS.md` asks for a confirmation before
   writing, the flag does not replace it; put that question to the lead.
 - **During a hotfix, the base of a new branch or a new PR stays with the owner**, whatever the rows above say. The lead gives the

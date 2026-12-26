@@ -13,7 +13,6 @@ part here.
 | Protected branch patterns | `.github/settings/rulesets/` |
 | Rulesets | The declaration of each protected branch in that directory: an up-to-date branch is required, every review thread has to be resolved, a push dismisses approvals. The live ruleset can differ, so read it before the first merge of a session: `gh api "repos/{owner}/{repo}/rules/branches/<line>"`. When it asks for an approving review, the owner arranges one |
 | Commit message check | `commitlint.config.ts` |
-| Whether the common files are edited here | No. They arrive as they are, together with `.agents/cluster/core.toml`, and `scripts/skill-lint` fails when they differ |
 
 ## AGENTS.md sections
 
@@ -21,7 +20,7 @@ part here.
 | --- | --- |
 | *Where you may stop* | *Where You May Stop* |
 | *Stop points* | *The stopping points* |
-| *Trip-wires* | *The trip wires*, and the trip-wires of `/impl-issue` Step 4 while that skill runs |
+| *Trip-wires* | *The trip wires* |
 | *Everything else* | *Everywhere else* |
 | *What to recommend* | `docs/rules.md`, its *Workflow and Agents* section |
 | *Review arrangement* | *Review Phase Protocol* |
@@ -61,7 +60,7 @@ part here.
 
 ## Checks and load
 
-- **Checks run on CI's machines as a rule, and this takes precedence over any other rule here or in a skill about when to run a check.**
+- **Checks run on CI's machines, as `/cluster-worker` §6 says. Where a line below is stricter than §6, the line below holds.**
   Every worker shares this one machine, so a check that is light in one window multiplies by the number of workers.
 - Call make targets as `make ai-<target>`, except those `AGENTS.md` lists as printing their answer. On failure, read the log that the last line names.
 - **Do not run lint, type checks or tests locally.** The one exception is `/test-review` Step 5, the run that proves an added case
@@ -70,6 +69,9 @@ part here.
 - **Every commit and every push goes through the hooks**, including the lead's push of a worker's branch, which goes out from
   the worktree whose HEAD it is. The hooks hold only what is too late to catch after the push (ADR 0070), and the one secret
   scan they hold is `make ai-secret-scan`. `/commit` does not pass `--no-verify` here, whatever a shared file says of it.
+- The build of `/impl-review` Step 4-1 is read from CI for the same head. Build locally only to start the server that
+  Step 4-2, or the runtime verification of `/impl-issue` Step 8, sends requests to. Build and start it with `APP_ENV=local`, as that Step 8 shows.
+  A path that still cannot be reached is reported as unreached, with the reason; it is not a confirmed finding about the change.
 - The heavy checks are `pnpm build`, `make ai-e2e`, `make ai-vrt` and `make ai-lighthouse`. `make load-status` shows the load of
   the machine.
 - The rule for a cancelled sibling run: 無し. Editing a title or a body starts no check here.
@@ -128,8 +130,9 @@ Only the window's own permission confirmation is answered in the worker's window
 - The review skills take no `--codex-model` here, so do not pass it. The model and the effort come from the owner's answer, which the lead relays. The rest of what the
   common files say about Codex applies.
 - The worker that owns the change runs Codex on it, one run at a time, after the owner has chosen the reviews. Commit first, and unpack that SHA with `git archive`
-  into an empty directory outside the worktree. Give Codex that tree, the diff, and the lens definitions of the review skill in full. Scan the input for secrets
-  before sending it. Then run `codex exec` from the worktree with the model and the effort stated, `--sandbox read-only`, `--skip-git-repo-check`, `-C <the tree>` and
+  into an empty directory outside the worktree. Give Codex that tree, the diff, and the lens definitions of the review skill in full. Before sending, scan the input for
+  secrets, and every commit that is not on `origin` yet, because the tree carries them even when the diff does not:
+  `gitleaks git --no-banner --log-opts="HEAD --not --remotes=origin" .` Then run `codex exec` from the worktree with the model and the effort stated, `--sandbox read-only`, `--skip-git-repo-check`, `-C <the tree>` and
   `-o tmp/codex/<name>.md`. Record the SHA, the model and the effort with the result. When Codex cannot run, tell the lead; never record another model's review as its.
 - The boundaries that make a change `高` are the request-time seams of `/impl-issue` Step 8, authentication, and what a required
   check decides.

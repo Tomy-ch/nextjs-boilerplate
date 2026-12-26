@@ -111,7 +111,7 @@ git diff --name-only --diff-filter=U
 | Generated — design tokens | the build output under `tokens/` | Settle `tokens/primitives.json` and the theme inputs, then `pnpm gen:tokens` |
 | Dependency lockfile | `pnpm-lock.yaml` | Never pick lines. Settle `package.json` first, then `pnpm install` |
 | Pin lockfile | `.github/actions-pin.toml`, `docker/images-pin.toml` | Never pick lines. `make actions-pin-resolve` + `make actions-pin-apply`; `make images-pin-resolve` + `make images-pin-apply` |
-| Version stamp | the `version` field in `package.json` | The branch name is the source. Settle it there, then `make version-stamp-check` |
+| Version stamp | the `version` field in `package.json` | The branch name is the source. Settle it there; Step 5 checks it |
 | Baseline images | the `baseline/images` gitlink | Never pick a side of a submodule pointer. Retake and push through the baseline targets |
 | Marker baseline | `scripts/marker-baseline/baseline.json` | Never merge counts. Settle the marked files first, then `pnpm exec tsx scripts/marker-baseline --write` <!-- boilerplate-only:line --> |
 | Append-only registry | the tables in `docs/adr/README.md`, `docs/spec/glossary.md`, `.github/settings/labels.json` | Union both sides' entries — unless a key appears on both, which Step 6 hands back |
@@ -158,7 +158,7 @@ A derived artifact goes stale from the *other* side's changes, not from a textua
 ```bash
 make actions-pin-check
 make images-pin-check
-make version-stamp-check
+make version-stamp-check REF=<Step 1 の base>   # 渡さないと作業ブランチの名前を見て、照らさずに通る
 ```
 
 **Do not run the gates here.** `pnpm lint:ci` / `pnpm lint:md` / the test suites belong to

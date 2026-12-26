@@ -145,7 +145,7 @@ gh pr checks <PR> --json name,state,link
 CI: SUCCESS=<n> SKIPPED=<n> FAILURE・PENDING 0 / CANCELLED <0 か「取り消された sibling の run の行だけ（run ID 2つ）」> / 所見コメント: なし
 issue: #<N> 判定 <完了|一部|保留>（根拠 1行）
 レビュー: impl <範囲・モデル・指摘 <n> 件・直した <n> 件 | 省略> / test <同じ形 | 省略 | 対象なし（テストの変更が無い）> / 省いた理由: <無ければ「無し」> / 難易度とモデル: <低|通常|高>・<モデル>
-公開の文面の走査: 0件 / push: 計 <N> 回（<理由>）
+公開の文面のスキャン: 0件 / push: 計 <N> 回（<理由>）
 順: <「#N の merge の後」など。無ければ省く>
 <local.md の Lines added to the merge report の行。無ければ省く>
 ```
@@ -206,6 +206,8 @@ Add the lines that `local.md` *Lines added to the merge report* gives, in the ca
   *AGENTS.md sections* writes for *Trip-wires* counts too (its row, and the place the row gives), and it cannot loosen a stop that
   `AGENTS.md` sets. The answer must name that
   operation, and it resumes only that one. Where the text does not say so, no answer resumes it.
+  This is about trip-wires. A halt that a called skill sets for itself, such as Step 4 of `/impl-issue`, resumes only on an answer from
+  the person that skill names, and only for the operation the answer names. When it is also a trip-wire in that list, the trip-wire governs.
 
 ## 5. Reviews
 
@@ -233,13 +235,14 @@ Add the lines that `local.md` *Lines added to the merge report* gives, in the ca
   skills. `AGENTS.md` still stands above it. Where a step of another skill runs a check that CI also runs, read CI's result for the
   same head instead, after the push if the head is not pushed yet. Run locally only:
   - the hooks that a commit or a push starts, and the secret scans before a push (`.claude/skills/cluster-worker/references/git-pr.md` §3);
-  - the regeneration of generated files, and the check that says whether it is needed;
-  - a check that CI does not run, such as the public-text scan (§7), runtime confirmation, a mutation, or a tree CI never sees;
+  - the regeneration of generated files, the check that says whether it is needed, and the checks in Step 5 of `/resolve-merge`;
+  - a check that CI does not run, such as the public-text scan (§7), runtime confirmation (with the build and the server it needs; whether the build passes is still CI's verdict), a mutation, or a tree CI never sees;
   - one run, in the smallest scope that shows it, to fix a failure CI reported;
   - formatting the files you changed, in the form that rewrites them (the form that only checks is CI's);
   - compiling the packages you changed, never the whole repository. Compiling stands in for no other check.
 
-  No line of `local.md` adds to this list.
+  No line of `local.md` adds to this list. A line there may narrow any item of it, the one run for a CI failure
+  included, and the narrower line holds.
 - **Do not write that a check passed when you did not run it.** `merge 可` rests on CI's results (§3).
 - How to call the checks, where they run, which ones are heavy, and what else is left to CI are in `local.md` *Checks and
   load*.
@@ -291,9 +294,10 @@ reason is in `local.md` *Stamp after the merge*; where that section says `無し
 compaction may happen in that span; the run record (§1) covers what it drops. Outside that span, each window may decide
 to compact at a seam in the work. A window that carries one PR after another asks for it at one point: after the steps that
 follow `merge 済` (§2 step 9), before it starts the next assignment.
+What the `委任` field says in a block pasted after an assignment ends is in the *Delegation* rule and row, when that rule is on.
 
 ```text
-統括: <統括の窓の名前> / 委任: <起動の行の文のまま>
+統括: <統括の窓の名前> / 委任: <貼る時点で有効な文。無ければ「無し」>
 担当: <issue・PR> / branch: <名前>（worktree: <名前>）/ head: <SHA>
 残り: <箇条>
 決定: <決めたことと出どころ>

@@ -135,7 +135,7 @@ git -C "$ROOT" worktree add --detach "<worktree の絶対パス>" "origin/$BASE"
 宛先: worker<N>
 1. AGENTS.md を読む（/cluster-worker は起動の行で読み込み済み）。
 2. 担当: <issue か作業> / worktree: <パス> / 分岐元: <線>
-3. 進め方: <impl-issue の4つのモードと Codex のモデル | 計画の承認の要否 | トリアージだけ>
+3. 進め方: <impl-issue が確かめるモードの全部と Codex のモデル | 計画の承認の要否 | トリアージだけ>
 4. 所有者の回答（<日付>）— 常設の答え: <§2 の表のうち、所有者がこのクラスタで答えた行。無ければ「無し」>
 5. 統括の判断 — 上書き: <モデルの割り当て、この回だけの制約、答えの無い行について決めたこと。無ければ「無し」>
 6. 報告は /cluster-worker の形で統括へ。
@@ -215,8 +215,8 @@ git -C "$ROOT" worktree add --detach "<worktree の絶対パス>" "origin/$BASE"
 | `AGENTS.md` *停止点* | amend の後の既存の PR への push ほか、停止点の全部 | 所有者のまま |
 
 - 1列目は、段をその働きで名指す。段の番号はリポジトリごとに違うからである。
-- `local.md` *常設の答えに足す行* の行も、この表の一部である。そこの行で、公開・merge・レビューの選択・
-  計画・委任・issue を閉じることについて、より厳しい規則を有効にすることもできる。それぞれが何を変えるかは `.claude/skills/cluster-bootstrap/references/stricter-rules.md` が持つ。
+- `local.md` *常設の答えに足す行* の行も、この表の一部である。そこの行で、より厳しい規則を有効にすることもできる。
+  規則の一覧と、それぞれが何を変えるかは `.claude/skills/cluster-bootstrap/references/stricter-rules.md` が持つ。
 - フラグ（`--apply`・`--codex-model`）は、それを受け取るスキルにだけ渡す。書く前の確認を `AGENTS.md` が求めるなら、フラグは
   その代わりにならない。その問いは統括へ出す。
 - **hotfix の間は、新しい branch と新しい PR の base は所有者のままである。** 上の行に何と書いてあっても変わらない。

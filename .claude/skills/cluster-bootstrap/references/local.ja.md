@@ -16,7 +16,6 @@
 | 保護ブランチのパターン | `.github/settings/rulesets/` |
 | ruleset | 同じディレクトリの、保護ブランチごとの宣言。最新の base を含むブランチを求め、レビューのスレッドはすべて解決を求め、push は承認を取り消す。実際の ruleset は違うことがあるので、セッションの最初の merge の前に `gh api "repos/{owner}/{repo}/rules/branches/<line>"` で読む。承認のレビューを求めるなら、所有者が手配する |
 | commit メッセージの検査 | `commitlint.config.ts` |
-| 共通のファイルをここで編集するか | しない。`.agents/cluster/core.toml` と一緒にそのまま届き、違えば `scripts/skill-lint` が落ちる |
 
 ## AGENTS.md のセクション
 
@@ -24,7 +23,7 @@
 | --- | --- |
 | *手を止めてよい場所* | *Where You May Stop* |
 | *停止点* | *The stopping points* |
-| *トリップワイヤ* | *The trip wires* と、`/impl-issue` が動いている間はその Step 4 のトリップワイヤ |
+| *トリップワイヤ* | *The trip wires* |
 | *それ以外* | *Everywhere else* |
 | *何を推奨するか* | `docs/rules.md` の *Workflow and Agents* のセクション |
 | *レビューの段取り* | *Review Phase Protocol* |
@@ -64,7 +63,7 @@
 
 ## 検査と負荷
 
-- **検査は原則として CI の計算資源で走らせる。これは、ここやスキルにある、検査をいつ走らせるかのほかの決まりより優先する。**
+- **検査は、`/cluster-worker` §6 のとおり CI の計算資源で走らせる。下の行が §6 より厳しい所では、下の行に従う。**
   worker は全員がこの 1 台を共有するので、1 つのウィンドウでは軽い検査も worker の数だけ掛け算になる。
 - make のターゲットは `make ai-<target>` で呼ぶ。答えを出力するものとして `AGENTS.md` が挙げるものを除く。失敗したら、最後の行が名指すログを読む。
 - **手元で lint、型検査、テストを走らせない。** 例外は `/test-review` Step 5 の、足したケースが落ちることを示す実行だけである。
@@ -73,6 +72,9 @@
 - **commit も push も、必ず hook を通す。** 統括が worker のブランチを push するときも同じで、HEAD がそのコミットである worktree から push する。
   hook が持つのは、push した後では手遅れになるものだけである（ADR 0070）。hook が持つ秘密のスキャンは `make ai-secret-scan` の 1 つである。
   共有のファイルが何と書いていても、ここの `/commit` は `--no-verify` を付けない。
+- `/impl-review` Step 4-1 のビルドは、同じ head の CI の結果を読む。手元でビルドするのは、Step 4-2 か、`/impl-issue` Step 8 のランタイム検証が
+  リクエストを送るサーバーを起動するときだけである。その Step 8 が示すとおり、`APP_ENV=local` でビルドして起動する。
+  それでも届かない経路は、理由を添えて、到達できなかったものとして報告する。変更の欠陥が確かめられたことにはしない。
 - 重い検査は `pnpm build`、`make ai-e2e`、`make ai-vrt`、`make ai-lighthouse` である。`make load-status` が機械の負荷を示す。
 - 取り消された sibling の run の規則: 無し。ここでは、題や本文を編集しても検査は始まらない。
 - 宣言された必須の検査は `.github/settings/rulesets/` にある。
@@ -128,7 +130,9 @@ worker のウィンドウで答えるのは、そのウィンドウ自身の許�
 - ここのレビューのスキルは `--codex-model` を受け取らないので、渡さない。モデルと effort は、統括が伝える所有者の答えに従う。共通のファイルが Codex について述べる
   ほかのことは、そのまま当たる。
 - Codex は、変更を担当する worker が、所有者がレビューを選んだ後に、一度に 1 本ずつ走らせる。先に commit し、その SHA を `git archive` で、worktree の外の空の
-  ディレクトリに展開する。Codex には、そのツリー、差分、レビューのスキルのレンズの定義の全文を渡す。送る前に、入力に秘密の値が無いかをスキャンする。
+  ディレクトリに展開する。Codex には、そのツリー、差分、レビューのスキルのレンズの定義の全文を渡す。送る前に、入力と、まだ `origin` に無い commit の全部を
+  スキャンし、秘密の値が無いことを確かめる。差分に無くても、ツリーには入っているからである:
+  `gitleaks git --no-banner --log-opts="HEAD --not --remotes=origin" .`
   それから worktree で `codex exec` を走らせ、モデルと effort を明示し、`--sandbox read-only`、`--skip-git-repo-check`、`-C <そのツリー>`、
   `-o tmp/codex/<名前>.md` を付ける。結果と一緒に SHA、モデル、effort を記録する。Codex が動かないときは統括に知らせ、別のモデルのレビューを Codex のものとして記録しない。
 - 変更を `高` にする境界は、`/impl-issue` Step 8 のリクエスト時のシーム、認証、必須の検査が決めるものである。

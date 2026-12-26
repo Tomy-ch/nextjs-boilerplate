@@ -105,6 +105,7 @@ describe("toWorktreePaths", () => {
 });
 
 describe("collectWindows", () => {
+  // ----- 正常系 -----
   it("明示した Codex の初回打刻を開始フックが引き継ぎ、本人の窓だけを照会できる", {
     timeout: 20000,
   }, async () => {
@@ -198,71 +199,6 @@ describe("collectWindows", () => {
     });
   });
 
-  it("別の窓へのポインタをフックでも直接打刻でも辿らない", { timeout: 20000 }, async () => {
-    const repo = isolatedMarks();
-    await repo.hook("session-start", "b");
-    const before = repo.windows();
-    writeFileSync(
-      join(repo.loop, "current.codex.a"),
-      readFileSync(join(repo.loop, "current.codex.b")),
-    );
-    const a = { CODEX_THREAD_ID: "a" };
-    await repo.direct("commitAt", a);
-    await repo.hook("session-start", "a");
-    await repo.hook("pre-compact", "a");
-    await repo.hook("session-end", "a");
-    expect((await repo.direct("--list", a)).stdout).toBe("");
-    expect((await repo.direct("--window", a)).stdout).toBe("");
-    expect(repo.windows()).toEqual(before);
-    expect(readFileSync(join(repo.loop, "unattributed.log"), "utf8")).toMatch(
-      /^\d+ commitAt invalid-pointer\n$/,
-    );
-  });
-
-  it("ロックが取れなくても別の窓へ打刻しない", { timeout: 20000 }, async () => {
-    const repo = isolatedMarks();
-    await repo.hook("session-start", "a");
-    const before = repo.windows();
-    mkdirSync(join(repo.loop, ".rotate.codex.a.lock"));
-    await repo.direct("commitAt", { CODEX_SESSION_ID: "a" });
-    expect(repo.windows()).toEqual(before);
-    expect(readFileSync(join(repo.loop, "unattributed.log"), "utf8")).toMatch(
-      /^\d+ commitAt lock-timeout\n$/,
-    );
-  });
-
-  it("帰属不明の Codex 打刻は共通窓にも既知の窓にも入れず理由だけを残す", {
-    timeout: 20000,
-  }, async () => {
-    const repo = isolatedMarks();
-    await repo.hook("session-start", "a");
-    await repo.direct("commitAt");
-    const before = repo.windows();
-    expect(before).toHaveLength(2);
-    expect(before.find((w) => !w.codex)?.marks).toEqual({
-      openedAt: [expect.any(Number)],
-      commitAt: [expect.any(Number)],
-    });
-    expect((await repo.direct("--window", { CLOSED_LOOP_CODEX: "1" })).stdout).toBe("");
-    expect((await repo.direct("--list", { CODEX_SESSION_ID: "../bad" })).stdout).toBe("");
-    await repo.direct("commitAt", { CLOSED_LOOP_CODEX: "1" });
-    await repo.direct("prOpenedAt", { CODEX_TOOL_CALL_ID: "tool" });
-    await repo.direct("planApprovedAt", { CODEX_THREAD_ID: "" });
-    await repo.direct("commitAt", { CODEX_SESSION_ID: "../bad" });
-    await repo.direct("commitAt", { CODEX_THREAD_ID: "a", CODEX_SESSION_ID: "b" });
-    expect(repo.windows()).toEqual(before);
-    expect(readFileSync(join(repo.loop, "unattributed.log"), "utf8").trimEnd().split("\n")).toEqual(
-      [
-        expect.stringMatching(/^\d+ commitAt missing-id$/),
-        expect.stringMatching(/^\d+ prOpenedAt missing-id$/),
-        expect.stringMatching(/^\d+ planApprovedAt missing-id$/),
-        expect.stringMatching(/^\d+ commitAt invalid-id$/),
-        expect.stringMatching(/^\d+ commitAt conflicting-ids$/),
-      ],
-    );
-  });
-
-  // ----- 正常系 -----
   it("打刻を epoch の並びにする", () => {
     const windows = collectWindows(
       ["/a"],
@@ -336,6 +272,75 @@ describe("collectWindows", () => {
   });
 
   // ----- 異常系 -----
+  it("別の窓へのポインタをフックでも直接打刻でも辿らない", { timeout: 20000 }, async () => {
+    const repo = isolatedMarks();
+    await repo.hook("session-start", "b");
+    const before = repo.windows();
+    writeFileSync(
+      join(repo.loop, "current.codex.a"),
+      readFileSync(join(repo.loop, "current.codex.b")),
+    );
+    const a = { CODEX_THREAD_ID: "a" };
+    await repo.direct("commitAt", a);
+    await repo.hook("session-start", "a");
+    await repo.hook("pre-compact", "a");
+    await repo.hook("session-end", "a");
+    expect((await repo.direct("--list", a)).stdout).toBe("");
+    expect((await repo.direct("--window", a)).stdout).toBe("");
+    expect(repo.windows()).toEqual(before);
+    expect(readFileSync(join(repo.loop, "unattributed.log"), "utf8")).toMatch(
+      /^\d+ commitAt invalid-pointer\n$/,
+    );
+  });
+
+  it("ロックが取れなくても別の窓へ打刻しない", { timeout: 20000 }, async () => {
+    const repo = isolatedMarks();
+    await repo.hook("session-start", "a");
+    await repo.hook("session-start", "b");
+    await repo.direct("commitAt");
+    const before = repo.windows();
+    expect(before).toHaveLength(3);
+    const slot = join(repo.loop, ".rotate.codex.a.slot");
+    rmSync(slot, { recursive: true });
+    mkdirSync(join(slot, `held.${Math.floor(Date.now() / 1000)}.1-other`), { recursive: true });
+    await repo.direct("commitAt", { CODEX_SESSION_ID: "a" });
+    expect(repo.windows()).toEqual(before);
+    expect(readFileSync(join(repo.loop, "unattributed.log"), "utf8")).toMatch(
+      /^\d+ commitAt lock-timeout\n$/,
+    );
+  });
+
+  it("帰属不明の Codex 打刻は共通窓にも既知の窓にも入れず理由だけを残す", {
+    timeout: 20000,
+  }, async () => {
+    const repo = isolatedMarks();
+    await repo.hook("session-start", "a");
+    await repo.direct("commitAt");
+    const before = repo.windows();
+    expect(before).toHaveLength(2);
+    expect(before.find((w) => !w.codex)?.marks).toEqual({
+      openedAt: [expect.any(Number)],
+      commitAt: [expect.any(Number)],
+    });
+    expect((await repo.direct("--window", { CLOSED_LOOP_CODEX: "1" })).stdout).toBe("");
+    expect((await repo.direct("--list", { CODEX_SESSION_ID: "../bad" })).stdout).toBe("");
+    await repo.direct("commitAt", { CLOSED_LOOP_CODEX: "1" });
+    await repo.direct("prOpenedAt", { CODEX_TOOL_CALL_ID: "tool" });
+    await repo.direct("planApprovedAt", { CODEX_THREAD_ID: "" });
+    await repo.direct("commitAt", { CODEX_SESSION_ID: "../bad" });
+    await repo.direct("commitAt", { CODEX_THREAD_ID: "a", CODEX_SESSION_ID: "b" });
+    expect(repo.windows()).toEqual(before);
+    expect(readFileSync(join(repo.loop, "unattributed.log"), "utf8").trimEnd().split("\n")).toEqual(
+      [
+        expect.stringMatching(/^\d+ commitAt missing-id$/),
+        expect.stringMatching(/^\d+ prOpenedAt missing-id$/),
+        expect.stringMatching(/^\d+ planApprovedAt missing-id$/),
+        expect.stringMatching(/^\d+ commitAt invalid-id$/),
+        expect.stringMatching(/^\d+ commitAt conflicting-ids$/),
+      ],
+    );
+  });
+
   it("数として読めない行を落とす", () => {
     const windows = collectWindows(
       ["/a"],
