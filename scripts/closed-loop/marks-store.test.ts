@@ -223,7 +223,9 @@ describe("collectWindows", () => {
     const repo = isolatedMarks();
     await repo.hook("session-start", "a");
     const before = repo.windows();
-    mkdirSync(join(repo.loop, ".rotate.codex.a.lock"));
+    const slot = join(repo.loop, ".rotate.codex.a.slot");
+    rmSync(slot, { recursive: true });
+    mkdirSync(join(slot, `held.${Math.floor(Date.now() / 1000)}.1-other`), { recursive: true });
     await repo.direct("commitAt", { CODEX_SESSION_ID: "a" });
     expect(repo.windows()).toEqual(before);
     expect(readFileSync(join(repo.loop, "unattributed.log"), "utf8")).toMatch(

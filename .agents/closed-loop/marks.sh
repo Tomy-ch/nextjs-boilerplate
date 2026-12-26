@@ -46,18 +46,24 @@ KNOWN_MARKS='openedAt planApprovedAt implStartedAt commitAt reviewStartedAt prOp
 # ローテーションは複数のコマンドに跨る read-modify-write で、2 つのプロセスが同時に行うと窓が
 # 1 つ孤児になる。
 #
-# ロックに `mkdir` を使うのは、どの POSIX ファイルシステムでも原子的で、macOS が持たない `flock` を
-# 要らないため。停止したプロセスが残したロックは以後の実行をすべて詰まらせるので、待ちは有限にして
-# 諦める —— ローテーションを 1 回落とすとデータが劣化するだけだが、hook が固まると作業が止まる。
-LOCK_DIR="${LOOP_DIR}/.rotate.lock"
-LOCK_HELD=0
+# ロックの中には印のディレクトリが常に 1 つ在り、名前が状態を表す（`free` か `held.<epoch>.<持ち主>`）。
+# 取得も解放も引き継ぎも、印の rename 1 回で行う。**古い印を消して作り直さない** —— 2 つのプロセスが
+# 同時に消すと、両方が取れたことになる。保持中はローカルの短いコマンドしか走らないので、
+# LOCK_STALE_SECONDS を超えた印は、持ち主が止まったとみなす。
+#
+# `.lock` は印を持たない古い版のロック。LOCK_DIR は残り続けるので、同じ名前にすると、古い版の
+# ブランチへ切り替えたときに、その `mkdir` が失敗し続ける。
+LOCK_DIR="${LOOP_DIR}/.rotate.slot"
+LEGACY_LOCK_DIR="${LOOP_DIR}/.rotate.lock"
+LOCK_HELD=""
 LOCK_ATTEMPTS=50
+LOCK_STALE_SECONDS=60
 
 acquire_lock() {
+  lock_owner="$$-$(random_suffix)"
   attempt=0
   while [ "${attempt}" -lt "${LOCK_ATTEMPTS}" ]; do
-    if mkdir "${LOCK_DIR}" 2>/dev/null; then
-      LOCK_HELD=1
+    if try_lock; then
       return 0
     fi
     attempt=$((attempt + 1))
@@ -66,10 +72,61 @@ acquire_lock() {
   return 1
 }
 
+try_lock() {
+  if [ -d "${LEGACY_LOCK_DIR}" ]; then
+    [ -n "$(find "${LEGACY_LOCK_DIR}" -prune -mmin +1 2>/dev/null)" ] || return 1
+    rmdir "${LEGACY_LOCK_DIR}" 2>/dev/null || return 1
+  fi
+  [ -d "${LOCK_DIR}" ] || init_lock
+  now=$(date +%s)
+  seen=0
+  for slot in "${LOCK_DIR}/free" "${LOCK_DIR}"/held.*; do
+    [ -d "${slot}" ] || continue
+    seen=1
+    is_takeable "${slot##*/}" "${now}" || continue
+    LOCK_HELD="${LOCK_DIR}/held.${now}.${lock_owner}"
+    if mv "${slot}" "${LOCK_HELD}" 2>/dev/null; then
+      return 0
+    fi
+    LOCK_HELD=""
+  done
+  [ "${seen}" -eq 1 ] || init_lock
+  return 1
+}
+
+# 移動先は LOCK_DIR ではなくその親にする。既に在る LOCK_DIR を移動先にすると、中へ入ってしまう。
+init_lock() {
+  staging="${LOOP_DIR}/.slot.${lock_owner}"
+  name=${LOCK_DIR##*/}
+  mkdir -p "${staging}/${name}/free" 2>/dev/null || return 0
+  mv "${staging}/${name}" "${LOOP_DIR}/" 2>/dev/null || :
+  rmdir "${staging}/${name}/free" "${staging}/${name}" "${staging}" 2>/dev/null || :
+}
+
+is_takeable() {
+  [ "$1" != free ] || return 0
+  since=${1#held.}
+  since=${since%%.*}
+  case "${since}" in
+    '' | 0* | *[!0-9]* | ????????????*) return 0 ;;
+    *) ;;
+  esac
+  age=$(($2 - since))
+  [ "${age}" -gt "${LOCK_STALE_SECONDS}" ] || [ "${age}" -lt "-${LOCK_STALE_SECONDS}" ]
+}
+
 release_lock() {
-  [ "${LOCK_HELD}" -eq 1 ] || return 0
-  rmdir "${LOCK_DIR}" 2>/dev/null || :
-  LOCK_HELD=0
+  [ -n "${LOCK_HELD}" ] || return 0
+  mv "${LOCK_HELD}" "${LOCK_DIR}/free" 2>/dev/null || :
+  LOCK_HELD=""
+}
+
+# 共有の状態を差し替えるのはここだけにする。引き継がれた保持者は印の名前を失っているので rename が
+# 失敗し、止まっていた後に再開しても、新しい保持者の値を上書きできない。
+publish_held() {
+  [ -n "${LOCK_HELD}" ] || return 1
+  { printf '%s\n' "$1" >"${LOCK_HELD}/next"; } 2>/dev/null || return 1
+  mv "${LOCK_HELD}/next" "$2" 2>/dev/null
 }
 
 trap release_lock EXIT
@@ -99,41 +156,29 @@ is_known() {
   return 1
 }
 
-# 同じ秒に開いた 2 つの窓が衝突しない程度の乱雑さ。uuid のバイナリが入っていることに依存しない。
-new_window_id() {
+# 同じ秒に作った窓の id や印の名前が衝突しない程度の乱雑さ。uuid のバイナリが入っていることに依存しない。
+random_suffix() {
   suffix=$(od -An -N4 -tx1 /dev/urandom 2>/dev/null | tr -d ' \n') || suffix=""
-  [ -n "${suffix}" ] || suffix=$$
-  printf 'w%s-%s' "$(date +%s)" "${suffix}"
+  printf '%s' "${suffix:-$$}"
 }
 
-open_window() {
-  mkdir -p "${LOOP_DIR}"
-  acquire_lock || {
-    # ロックを取れなければ、既に別プロセスがローテーションしている。そちらの結果に従うのが
-    # 正しく、ここで重ねて開くと窓が二重になる。
-    current_window_unsafe
-    return 0
-  }
-  if [ "${1:-}" = "ensure" ] &&
-    active=$(current_window_unsafe) && ! is_window_closed "${active}"; then
-    opened_id=${active}
-  else
-    opened_id=$(open_window_locked)
-  fi
-  release_lock
-  printf '%s' "${opened_id}"
+new_window_id() {
+  printf 'w%s-%s' "$(date +%s)" "$(random_suffix)"
 }
 
 open_window_locked() {
-  close_window
+  close_window || return 1
   id=$(new_window_id)
-  mkdir -p "${LOOP_DIR}/marks/${id}"
-  record_session_source "${id}"
-  date +%s >>"${LOOP_DIR}/marks/${id}/openedAt"
-  # ポインタは最後に、一時ファイル経由で差し替える。窓の中身が揃う前にポインタだけが
-  # 新窓を指す瞬間を作らないため。同一ディレクトリ内の mv は原子的に置き換わる。
-  printf '%s\n' "${id}" >"${CURRENT_FILE}.tmp.$$"
-  mv "${CURRENT_FILE}.tmp.$$" "${CURRENT_FILE}"
+  dir="${LOOP_DIR}/marks/${id}"
+  mkdir -p "${dir}" || return 1
+  record_session_source "${id}" || return 1
+  date +%s >>"${dir}/openedAt" || return 1
+  # ポインタは最後に差し替える。窓の中身が揃う前にポインタだけが新窓を指す瞬間を作らないため。
+  if ! publish_held "${id}" "${CURRENT_FILE}"; then
+    rm -f "${dir}/openedAt" "${dir}/${session_client:-claude}"
+    rmdir "${dir}" 2>/dev/null || :
+    return 1
+  fi
   printf '%s' "${id}"
 }
 
@@ -143,7 +188,7 @@ close_window() {
   id=$(current_window_unsafe) || return 0
   dir="${LOOP_DIR}/marks/${id}"
   [ -d "${dir}" ] || return 0
-  [ -f "${dir}/closedAt" ] || date +%s >>"${dir}/closedAt"
+  [ -f "${dir}/closedAt" ] || publish_held "$(date +%s)" "${dir}/closedAt"
 }
 
 # 現在の窓を読むだけで、無ければ開かない。診断や一覧のように「見るだけ」の経路が窓を作ってしまうと、
@@ -155,14 +200,6 @@ current_window_unsafe() {
   printf '%s' "${id}"
 }
 
-current_window() {
-  current_window_unsafe && return 0
-  open_window ensure
-}
-
-# 窓 ID を引数で受け取る。呼び出し側が 1 度だけ読んだ ID に対して判定と書き込みの両方を行える
-# ようにするため。読み直すと、その間にローテーションが割り込んだとき、判定した窓と書き込む窓が
-# 食い違う。
 is_window_closed() {
   [ -n "${1:-}" ] || return 1
   [ -f "${LOOP_DIR}/marks/$1/closedAt" ]
@@ -175,7 +212,8 @@ select_session() {
   esac
   session_client=$2
   CURRENT_FILE="${LOOP_DIR}/current.${session_client}.${session_id}"
-  LOCK_DIR="${LOOP_DIR}/.rotate.${session_client}.${session_id}.lock"
+  LOCK_DIR="${LOOP_DIR}/.rotate.${session_client}.${session_id}.slot"
+  LEGACY_LOCK_DIR="${LOOP_DIR}/.rotate.${session_client}.${session_id}.lock"
 }
 
 record_session_source() {
@@ -236,37 +274,47 @@ unattributed() {
   exit 0
 }
 
-prepare_direct() {
-  operation=$1
-  current=""
+select_direct_session() {
   if [ "${CLOSED_LOOP_CODEX:-}" != 1 ]; then
     claude_session=${NJBP_CLAUDE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-}}
     if [ -n "${claude_session}" ]; then
-      select_session "${claude_session}" claude || unattributed "${operation}" invalid-id
+      select_session "${claude_session}" claude || unattributed "$1" invalid-id
       return 0
     fi
     [ -n "${CODEX_THREAD_ID+x}${CODEX_SESSION_ID+x}${CODEX_TOOL_CALL_ID:-}" ] || return 0
   fi
   thread=${CODEX_THREAD_ID:-}
   session=${CODEX_SESSION_ID:-}
-  [ -n "${thread}${session}" ] || unattributed "${operation}" missing-id
+  [ -n "${thread}${session}" ] || unattributed "$1" missing-id
   if [ -n "${thread}" ] && [ -n "${session}" ] && [ "${thread}" != "${session}" ]; then
-    unattributed "${operation}" conflicting-ids
+    unattributed "$1" conflicting-ids
   fi
-  select_session "${thread:-${session}}" codex || unattributed "${operation}" invalid-id
-  if [ "${operation}" = --list ]; then
-    read_codex_window || exit 0
-    return 0
-  fi
+  select_session "${thread:-${session}}" codex || unattributed "$1" invalid-id
   LOCK_ATTEMPTS=8
+}
+
+read_window() {
+  if [ "${session_client}" = codex ]; then
+    read_codex_window
+  else
+    current=$(current_window_unsafe) || current=""
+  fi
+}
+
+# 閉じた窓に届いた打刻は、次の窓を開いてそこへ入れる。`closedAt` と `openedAt` は例外。
+# 理由は [README](../README.md) を参照。
+prepare_direct() {
+  operation=$1
+  current=""
+  select_direct_session "${operation}"
   mkdir -p "${LOOP_DIR}" || exit 0
   acquire_lock || unattributed "${operation}" lock-timeout
-  read_codex_window || unattributed "${operation}" invalid-pointer
+  read_window || unattributed "${operation}" invalid-pointer
   if [ -n "${current}" ]; then
     [ "${operation}" != --window ] && is_window_closed "${current}" || return 0
     [ "${operation}" != closedAt ] || exit 0
   fi
-  current=$(open_window_locked)
+  current=$(open_window_locked) || unattributed "${operation}" open-failed
   [ "${operation}" != openedAt ] || exit 0
 }
 
@@ -289,55 +337,27 @@ EOF
   LOCK_ATTEMPTS=8
   mkdir -p "${LOOP_DIR}"
   acquire_lock || return 0
-  if [ "${session_client}" = "codex" ]; then
-    read_codex_window || return 0
-  else
-    current=$(current_window_unsafe) || current=""
-  fi
+  read_window || return 0
   if [ -n "${current}" ] && ! is_window_closed "${current}"; then
     record_session_source "${current}"
   fi
 
   case "${hook_event}:${action}" in
-    session-end:*) close_window ;;
-    session-start:clear|pre-compact:manual) open_window_locked >/dev/null ;;
+    session-end:*) close_window || : ;;
+    session-start:clear|pre-compact:manual) open_window_locked >/dev/null || : ;;
     session-start:startup|session-start:resume)
       if [ -z "${current}" ] || is_window_closed "${current}"; then
-        open_window_locked >/dev/null
+        open_window_locked >/dev/null || :
       fi
       ;;
     session-start:*)
       if [ -z "${current}" ] || { [ "${session_client}" = "codex" ] && is_window_closed "${current}"; }; then
-        open_window_locked >/dev/null
+        open_window_locked >/dev/null || :
       fi
       ;;
     *) : ;;
   esac
   release_lock
-}
-
-# 窓が閉じた後に届いた作業は、次の窓のものであって最後の窓のものではない。セッションが終わった
-# 後に着地したコミットは、終わったものへの遅れた脚注ではなく**何かの始まり**である —— そして
-# 閉じた窓へ綴じると、その窓自身の終わりより後ろに打刻が並び、どんな区間も計算できなくなる。
-#
-# 終端の 2 つは、逆の理由で例外である。既に閉じた窓への `closedAt` は同じ事実の二度目であり、
-# `openedAt` は開くこと自体が打刻するので、回してから打刻すると開きを二重に記録する。
-stamp_mark() {
-  name=$1
-  id=$(current_window)
-  if is_window_closed "${id}"; then
-    case "${name}" in
-      closedAt) return 0 ;;
-      openedAt)
-        open_window ensure >/dev/null
-        return 0
-        ;;
-      *) id=$(open_window ensure) ;;
-    esac
-  fi
-  dir="${LOOP_DIR}/marks/${id}"
-  mkdir -p "${dir}"
-  date +%s >>"${dir}/${name}"
 }
 
 case "${1:-}" in
@@ -349,18 +369,13 @@ case "${1:-}" in
     ;;
   --window)
     prepare_direct "$1"
-    printf '%s' "${current:-$(current_window)}"
-    printf '\n'
+    printf '%s\n' "${current}"
     ;;
   --list)
-    prepare_direct "$1"
-    if [ "${session_client}" = "codex" ]; then
-      [ -n "${current}" ] || exit 0
-      id=${current}
-    else
-      id=$(current_window_unsafe) || exit 0
-    fi
-    dir="${LOOP_DIR}/marks/${id}"
+    select_direct_session "$1"
+    read_window || exit 0
+    [ -n "${current}" ] || exit 0
+    dir="${LOOP_DIR}/marks/${current}"
     [ -d "${dir}" ] || exit 0
     for known in ${KNOWN_MARKS}; do
       file="${dir}/${known}"
@@ -384,12 +399,8 @@ case "${1:-}" in
   *)
     if is_known "$1"; then
       prepare_direct "$1"
-      if [ "${session_client}" = "codex" ]; then
-        mark_name=$1
-        date +%s >>"${LOOP_DIR}/marks/${current}/${mark_name}"
-      else
-        stamp_mark "$1"
-      fi
+      mkdir -p "${LOOP_DIR}/marks/${current}"
+      date +%s >>"${LOOP_DIR}/marks/${current}/$1"
     else
       printf '知らない打刻です: %s\n' "$1" >&2
       printf '書ける名前: %s\n' "${KNOWN_MARKS}" >&2
