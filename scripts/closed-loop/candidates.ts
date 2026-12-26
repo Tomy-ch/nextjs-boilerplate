@@ -52,13 +52,13 @@ const CORRECTIVE_MARKERS: readonly string[] = [
  * こと —— 落とした 1 件は他の候補で埋まりますが、**出てしまった 1 件は取り消せません**。
  */
 const SECRET_PATTERNS: readonly RegExp[] = [
-  /\bgh[pousr]_[A-Za-z0-9]{16,}/,
-  /\bgithub_pat_\w{20,}/,
+  /gh[pousr]_[A-Za-z0-9]{16,}/,
+  /github_pat_\w{20,}/,
   /\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}/,
-  /\bAKIA[0-9A-Z]{16}\b/,
-  /\bASIA[0-9A-Z]{16}\b/,
-  /\bxox[abposr]-[A-Za-z0-9-]{10,}/,
-  /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
+  /AKIA[0-9A-Z]{16}\b/,
+  /ASIA[0-9A-Z]{16}\b/,
+  /xox[abposr]-[A-Za-z0-9-]{10,}/,
+  /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   /:\/\/[^\s:@/]+:[^\s:@/]+@/,
   // 単語境界を前に置かないのは、環境変数名の形をした鍵を取り逃さないため —— `\btoken\b` は
@@ -79,6 +79,7 @@ const SECRET_PATTERNS: readonly RegExp[] = [
   /gl(?:pat|oas|dt|rt|rtr|cbt|jsrt|ptt|ft|imt|agent|wt|soat|ffct|hcat)-[\w.-]{20,}/,
 ];
 
+/** Markdown で記号の前に置くエスケープ。表示すると外れるので、鍵の形は外した後でも見る。 */
 const MARKDOWN_ESCAPE = /\\([!-/:-@[-`{-~])/g;
 
 /** 接頭辞の分からない鍵とみなす、英数字の並び。32 文字は、本文に現れるふつうの名前より長い値として置く。 */

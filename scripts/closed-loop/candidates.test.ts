@@ -78,6 +78,12 @@ describe("looksSecret", () => {
       join("", "AI", "za", LOWER.slice(0, 35)),
       join("_", "npm", LOWER.slice(0, 36)),
       join("-", "glpat", LOWER.slice(0, 20)),
+      join("_", "ghp", LOWER.slice(0, 16)),
+      join("_", "github", "pat", LOWER.slice(0, 20)),
+      join("", "AK", "IA", "ABCDEFGHIJKLMNOP"),
+      join("", "AS", "IA", "ABCDEFGHIJKLMNOP"),
+      join("-", "xoxb", LOWER.slice(0, 10)),
+      join(".", `ey${"J"}${LOWER.slice(0, 10)}`, LOWER.slice(0, 10), LOWER.slice(0, 10)),
     ].flatMap((value, family) =>
       ["_", "%3D", "\\n", "x", "9"].map((before) => [before, family, value] as const),
     ),
