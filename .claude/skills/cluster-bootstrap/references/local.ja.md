@@ -72,8 +72,9 @@
 - **commit も push も、必ず hook を通す。** 統括が worker のブランチを push するときも同じで、HEAD がそのコミットである worktree から push する。
   hook が持つのは、push した後では手遅れになるものだけである（ADR 0070）。hook が持つ秘密のスキャンは `make ai-secret-scan` の 1 つである。
   共有のファイルが何と書いていても、ここの `/commit` は `--no-verify` を付けない。
-- `/impl-review` Step 4-1 のビルドは、同じ head の CI の結果を読む。手元でビルドするのは、Step 4-2 がリクエストを送るサーバーを起動するときだけである。そのビルドか
-  サーバーが起動しなければ、その経路を到達できなかったものとして報告する。変更の欠陥が確かめられたことにはしない。
+- `/impl-review` Step 4-1 のビルドは、同じ head の CI の結果を読む。手元でビルドするのは、Step 4-2 か、`/impl-issue` Step 8 のランタイム検証が
+  リクエストを送るサーバーを起動するときだけである。その Step 8 が示すとおり、`APP_ENV=local` でビルドして起動する。
+  それでも届かない経路は、理由を添えて、到達できなかったものとして報告する。変更の欠陥が確かめられたことにはしない。
 - 重い検査は `pnpm build`、`make ai-e2e`、`make ai-vrt`、`make ai-lighthouse` である。`make load-status` が機械の負荷を示す。
 - 取り消された sibling の run の規則: 無し。ここでは、題や本文を編集しても検査は始まらない。
 - 宣言された必須の検査は `.github/settings/rulesets/` にある。
@@ -129,7 +130,9 @@ worker のウィンドウで答えるのは、そのウィンドウ自身の許�
 - ここのレビューのスキルは `--codex-model` を受け取らないので、渡さない。モデルと effort は、統括が伝える所有者の答えに従う。共通のファイルが Codex について述べる
   ほかのことは、そのまま当たる。
 - Codex は、変更を担当する worker が、所有者がレビューを選んだ後に、一度に 1 本ずつ走らせる。先に commit し、その SHA を `git archive` で、worktree の外の空の
-  ディレクトリに展開する。Codex には、そのツリー、差分、レビューのスキルのレンズの定義の全文を渡す。送る前に、入力に秘密の値が無いかをスキャンする。
+  ディレクトリに展開する。Codex には、そのツリー、差分、レビューのスキルのレンズの定義の全文を渡す。送る前に、入力と、まだ `origin` に無い commit の全部を
+  スキャンし、秘密の値が無いことを確かめる。差分に無くても、ツリーには入っているからである:
+  `gitleaks git --no-banner --log-opts="HEAD --not --remotes=origin" .`
   それから worktree で `codex exec` を走らせ、モデルと effort を明示し、`--sandbox read-only`、`--skip-git-repo-check`、`-C <そのツリー>`、
   `-o tmp/codex/<名前>.md` を付ける。結果と一緒に SHA、モデル、effort を記録する。Codex が動かないときは統括に知らせ、別のモデルのレビューを Codex のものとして記録しない。
 - 変更を `高` にする境界は、`/impl-issue` Step 8 のリクエスト時のシーム、認証、必須の検査が決めるものである。

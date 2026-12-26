@@ -241,7 +241,8 @@ Add the lines that `local.md` *Lines added to the merge report* gives, in the ca
   - formatting the files you changed, in the form that rewrites them (the form that only checks is CI's);
   - compiling the packages you changed, never the whole repository. Compiling stands in for no other check.
 
-  No line of `local.md` adds to this list.
+  No line of `local.md` adds to this list. A line there may narrow any item of it, the one run for a CI failure
+  included, and the narrower line holds.
 - **Do not write that a check passed when you did not run it.** `merge 可` rests on CI's results (§3).
 - How to call the checks, where they run, which ones are heavy, and what else is left to CI are in `local.md` *Checks and
   load*.

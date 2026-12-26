@@ -14,11 +14,12 @@ recording them. `local.md` is `.claude/skills/cluster-bootstrap/references/local
 - **When a worker reports that a relayed answer cannot carry an operation, raise it to the owner in the lead's window**, with
   what stopped it. While the owner is away, hold it (§4). The lead carries out the operation in the worker's place only when the owner chose that there, and only
   within the lead window's own rules and permissions.
-- **The dialog (AskUserQuestion) stops the lead's window until it is answered.** Open it only when the owner has just written,
-  or when nothing else can move; put up to 4 questions in one round. Otherwise put one question at the end of the reply, keep it
-  in the ledger, and move the rest. Ask the same thing again only when something has changed. Silence is not approval.
+- **Ask every question with the dialog (AskUserQuestion)**, as ADR 0073 (*Answers collected in another session*) requires.
+  It stops the lead's window until it is answered, so open it only when the owner has just written,
+  or when nothing else can move; put up to 4 questions in one round. Until then keep the question in the ledger, say at the end
+  of the reply what is waiting and what it blocks, and move the rest. Ask the same thing again only when something has changed. Silence is not approval.
   - **An answer covers only the operation and the target that the question named.** Read it as approval of a push, a PR or a merge only when
-    the question named that operation and that branch or PR. A push, a PR or a merge is asked in the form its own skill and rule set, wherever this list puts the question.
+    the question named that operation and that branch or PR.
     When an answer could belong to more than one open question, do none of them: ask which one it answers.
   - **Make each question readable on its own.** The owner may see only the dialog. Put the PR or issue number, what is to
     be decided, and why it goes to the owner into the question text.

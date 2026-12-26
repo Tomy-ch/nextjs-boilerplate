@@ -69,8 +69,9 @@ part here.
 - **Every commit and every push goes through the hooks**, including the lead's push of a worker's branch, which goes out from
   the worktree whose HEAD it is. The hooks hold only what is too late to catch after the push (ADR 0070), and the one secret
   scan they hold is `make ai-secret-scan`. `/commit` does not pass `--no-verify` here, whatever a shared file says of it.
-- The build of `/impl-review` Step 4-1 is read from CI for the same head. Build locally only to start the server that Step 4-2 sends requests to. When that build or
-  server fails to start, report the path as unreached; it is not a confirmed finding about the change.
+- The build of `/impl-review` Step 4-1 is read from CI for the same head. Build locally only to start the server that
+  Step 4-2, or the runtime verification of `/impl-issue` Step 8, sends requests to. Build and start it with `APP_ENV=local`, as that Step 8 shows.
+  A path that still cannot be reached is reported as unreached, with the reason; it is not a confirmed finding about the change.
 - The heavy checks are `pnpm build`, `make ai-e2e`, `make ai-vrt` and `make ai-lighthouse`. `make load-status` shows the load of
   the machine.
 - The rule for a cancelled sibling run: 無し. Editing a title or a body starts no check here.
@@ -129,8 +130,9 @@ Only the window's own permission confirmation is answered in the worker's window
 - The review skills take no `--codex-model` here, so do not pass it. The model and the effort come from the owner's answer, which the lead relays. The rest of what the
   common files say about Codex applies.
 - The worker that owns the change runs Codex on it, one run at a time, after the owner has chosen the reviews. Commit first, and unpack that SHA with `git archive`
-  into an empty directory outside the worktree. Give Codex that tree, the diff, and the lens definitions of the review skill in full. Scan the input for secrets
-  before sending it. Then run `codex exec` from the worktree with the model and the effort stated, `--sandbox read-only`, `--skip-git-repo-check`, `-C <the tree>` and
+  into an empty directory outside the worktree. Give Codex that tree, the diff, and the lens definitions of the review skill in full. Before sending, scan the input for
+  secrets, and every commit that is not on `origin` yet, because the tree carries them even when the diff does not:
+  `gitleaks git --no-banner --log-opts="HEAD --not --remotes=origin" .` Then run `codex exec` from the worktree with the model and the effort stated, `--sandbox read-only`, `--skip-git-repo-check`, `-C <the tree>` and
   `-o tmp/codex/<name>.md`. Record the SHA, the model and the effort with the result. When Codex cannot run, tell the lead; never record another model's review as its.
 - The boundaries that make a change `高` are the request-time seams of `/impl-issue` Step 8, authentication, and what a required
   check decides.

@@ -93,7 +93,7 @@ git diff --name-only --diff-filter=U
 | 生成物 —— デザイントークン | `tokens/` 配下のビルド出力 | `tokens/primitives.json` とテーマの入力を先に解決し、`pnpm gen:tokens` |
 | 依存の lockfile | `pnpm-lock.yaml` | 行を選ばない。`package.json` を先に解決してから `pnpm install` |
 | pin の lockfile | `.github/actions-pin.toml`, `docker/images-pin.toml` | 行を選ばない。`make actions-pin-resolve` + `make actions-pin-apply`、`make images-pin-resolve` + `make images-pin-apply` |
-| 版の刻印 | `package.json` の `version` | ブランチ名が出典。そこで決めてから `make version-stamp-check` |
+| 版の刻印 | `package.json` の `version` | ブランチ名が出典。そこで決め、Step 5 で確かめる |
 | ベースライン画像 | `baseline/images` の gitlink | submodule のポインターの片側を選ばない。撮り直して baseline のターゲットで送る |
 | マーカーの基準 | `scripts/marker-baseline/baseline.json` | 数を merge しない。マーカーを持つファイルを先に解決してから `pnpm exec tsx scripts/marker-baseline --write` <!-- boilerplate-only:line --> |
 | 追記専用のレジストリ | `docs/adr/README.md` の表、`docs/spec/glossary.md`、`.github/settings/labels.json` | 両側の項目の和集合 —— **同じ鍵が両側に在る場合を除く**。それは Step 6 が人へ返す |
