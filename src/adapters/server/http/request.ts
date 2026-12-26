@@ -457,51 +457,29 @@ type AttemptFailure = {
 };
 
 /**
- * 結果の定まらない試行として、次の試行へ持ち越す失敗を選ぶ。
+ * 今回の試行で終わるときに、呼び出し側へ伝える失敗を選ぶ。
  *
  * @param spec - 呼び出しの指定
  * @param outcome - 今回の試行の結果
  * @param failure - 今回の試行の失敗
- * @param carried - 前の試行から持ち越した失敗。無ければ null
- * @returns 持ち越す失敗。{@link BaseRequestSpec.keepsOpenOutcome} を宣言しない呼び出しでは常に null
+ * @param open - 直近の、結果の定まらない失敗。無ければ null
+ * @returns 伝える失敗。{@link BaseRequestSpec.keepsOpenOutcome} を宣言した呼び出しで、前の試行に譲る応答なら、結果の定まらない失敗の分類
  */
-function carryOpenFailure(
+function failureToReport(
   spec: RequestSpec<unknown>,
   outcome: AttemptOutcome,
   failure: AttemptFailure,
-  carried: AttemptFailure | null,
-): AttemptFailure | null {
-  if (spec.keepsOpenOutcome !== true) {
-    return null;
-  }
-
-  return leavesAttemptOutcomeOpen(outcome) ? failure : carried;
-}
-
-/**
- * 今回の試行で終わるときに、呼び出し側へ伝える失敗を選ぶ。
- *
- * @param path - エラー時のメッセージに含める呼び出し先
- * @param outcome - 今回の試行の結果
- * @param failure - 今回の試行の失敗
- * @param carried - 持ち越した、結果の定まらない失敗。無ければ null
- * @returns 伝える失敗。前の試行に譲る応答なら、持ち越した失敗の分類
- */
-function failureToReport(
-  path: string,
-  outcome: AttemptOutcome,
-  failure: AttemptFailure,
-  carried: AttemptFailure | null,
+  open: AttemptFailure | null,
 ): AttemptFailure {
-  if (carried === null || !yieldsToOpenAttempt(outcome)) {
+  if (spec.keepsOpenOutcome !== true || open === null || !yieldsToOpenAttempt(outcome)) {
     return failure;
   }
 
   return {
-    ...carried,
+    ...open,
     error: new Error(
-      `${path} の再送が ${outcome.status} を受けましたが、前の試行の結果が定まっていません`,
-      { cause: carried.error },
+      `${spec.path} の再送が ${outcome.status} を受けましたが、前の試行の結果が定まっていません`,
+      { cause: open.error },
     ),
   };
 }
@@ -698,8 +676,8 @@ export function createHttpClient({
         const { response } = result;
         const outcome = { status: response?.status };
 
-        openFailure = carryOpenFailure(spec, outcome, result, openFailure);
-        lastFailure = failureToReport(spec.path, outcome, result, openFailure);
+        openFailure = leavesAttemptOutcomeOpen(outcome) ? result : openFailure;
+        lastFailure = failureToReport(spec, outcome, result, openFailure);
 
         const canRetry =
           retryable &&
