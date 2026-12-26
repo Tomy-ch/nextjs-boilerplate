@@ -10,8 +10,8 @@ part here.
 | --- | --- |
 | Abbreviation in window names | A short form of the repository's own name. Use the one the live windows already carry; when there is none, ask the owner |
 | Command that returns the live release line | `make -s base-branch`. It runs through `node_modules`, so install the dependencies first. GitHub's default branch and the local `origin/HEAD` can lag behind |
-| Protected branch patterns | `.github/settings/branch-protection.json` |
-| Rulesets | The same file: an up-to-date branch is required, every review thread has to be resolved, a push dismisses approvals. The live ruleset can differ, so read it before the first merge of a session: `gh api "repos/{owner}/{repo}/rules/branches/<line>"`. When it asks for an approving review, the owner arranges one |
+| Protected branch patterns | `.github/settings/rulesets/` |
+| Rulesets | The declaration of each protected branch in that directory: an up-to-date branch is required, every review thread has to be resolved, a push dismisses approvals. The live ruleset can differ, so read it before the first merge of a session: `gh api "repos/{owner}/{repo}/rules/branches/<line>"`. When it asks for an approving review, the owner arranges one |
 | Commit message check | `commitlint.config.ts` |
 | Whether the common files are edited here | No. They arrive as they are, together with `.agents/cluster/core.toml`, and `scripts/skill-lint` fails when they differ |
 
@@ -73,7 +73,7 @@ part here.
 - The heavy checks are `pnpm build`, `make ai-e2e`, `make ai-vrt` and `make ai-lighthouse`. `make load-status` shows the load of
   the machine.
 - The rule for a cancelled sibling run: 無し. Editing a title or a body starts no check here.
-- The declared required checks are in `.github/settings/branch-protection.json`.
+- The declared required checks are in `.github/settings/rulesets/`.
 - `python3` is not pinned here. Use `/usr/bin/python3`.
 - SonarQube and the other scanners leave findings as review threads and comments while their checks pass. A thread left open
   blocks the merge.

@@ -59,7 +59,7 @@ make setup-repo
 2. **Dependency graph を有効にする** — Settings → Security → Dependency graph。Dependabot が依存のツリーを
    読むのに要る（[0054](../adr/0054-security-operations.ja.md)）。有効化そのものに課金は無い
    （**このリポジトリでは `dependency-review` job もこれを読む**ため、無効のままだと「このリポジトリでは使えない」で落ちる。設定を入れるまでコード側では直せない）
-3. **必須チェックを確認する** — `make setup-repo` が適用したルールセットの `required_status_checks` が、
+3. **必須チェックを確認する** — `make setup-repo` が適用した保護ブランチごとのルールセットの `required_status_checks` が、
    1 度 CI を回した後に実際の context 名と一致しているか見る（[`.github/workflows/README.md`](../../.github/workflows/README.ja.md)）
 
 ### マージ前の PR 更新方法を選ぶ

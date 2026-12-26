@@ -1,14 +1,18 @@
 {
-  "name": "work-branch-history",
+  "name": "feature",
   "target": "branch",
   "source_type": "Repository",
   "enforcement": "active",
   "conditions": {
     "ref_name": {
       "exclude": [],
-      "include": ["refs/heads/feature/**/*", "refs/heads/bugfix/**/*"]
+      "include": ["refs/heads/feature/**/*"]
     }
   },
-  "rules": [{ "type": "non_fast_forward" }],
+  "rules": [
+    {
+      "type": "non_fast_forward"
+    }
+  ],
   "bypass_actors": []
 }
