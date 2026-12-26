@@ -52,9 +52,13 @@ Assistant hooks call the shell scripts in `closed-loop/` and `doc-router/`.
 - **Take mutual exclusion with `mkdir`.** It is atomic on every POSIX file system and does not need `flock`, which macOS lacks.
   Waiting is bounded and then gives up — a lock left by a stopped process must not freeze the hook.
   On paths launched with a double background `( ... & )`, the `EXIT` trap does not run, so there a stale lock is
-  taken over by age (a leftover lock is permanent, and silently stops everything). Read-modify-write of a shared single file (the pointer to the current
+  taken over by age (a leftover lock is permanent, and silently stops everything).
+  **A lock whose holder can be killed carries its own holder and time.** `marks.sh` keeps one marker directory inside its
+  lock directory and passes it on by rename. That single step acquires, releases or takes over the lock, and a marker older than 60 seconds
+  can be taken over. The holder writes the pointer and `closedAt` inside its marker and renames them out, so a holder
+  that lost the marker can no longer change either. Read-modify-write of a shared single file (the pointer to the current
   window, the sent index) is done under the lock, and a replacement is written to a temporary file and
-  `mv`'d within the same directory.
+  `mv`'d within the same directory (for `marks.sh`, out of its marker).
 - **Each file states its own schema and how to add to it in its header.** It is not repeated here — a reader who needs the schema
   already has that file open, and writing it twice drifts.
 
@@ -130,8 +134,8 @@ or a nonempty `CODEX_TOOL_CALL_ID`. Explicit Codex marking takes precedence, fol
 Git keeps the shared window for human commits. A tool call ID cannot identify a session.
 
 The nonempty session IDs must agree. Hooks use the payload's `session_id`. Both paths check that the selected window belongs to that session
-under the same lock as rotation. If a direct Codex mark lacks a usable ID, encounters a broken pointer or times out on the lock,
-it leaves the windows alone and appends a local diagnostic to `tmp/closed-loop/unattributed.log`. Neither `--list` nor `--window` falls back
+under the same lock as rotation. If a direct Codex mark lacks a usable ID or encounters a broken pointer, or any direct mark
+times out on the lock, it leaves the windows alone and appends a local diagnostic to `tmp/closed-loop/unattributed.log`. Neither `--list` nor `--window` falls back
 to the shared window when attribution fails.
 
 Findings are **not kept in the repository; the issue tracker holds them** ([0080](../docs/adr/0080-agent-environment-loop.md)'s decision not to keep the authority for findings in the repository). When the
