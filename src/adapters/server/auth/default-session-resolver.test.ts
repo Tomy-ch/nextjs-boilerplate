@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { exportJWK, generateKeyPair, type JWK, SignJWT } from "jose";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createAppError, findAppError } from "@/errors/app-error";
@@ -69,12 +70,23 @@ async function issueIdToken(
   return (withExpiry ? token.setExpirationTime(Math.floor(nowMs / 1000) + 3600) : token).sign(key);
 }
 
-/** token endpoint が返す ID Token。認可要求の後に確定するため、参照を差し替えられる形で渡す。 */
-type IssuedToken = { value: string };
+/**
+ * token endpoint が返す ID Token と、認可要求で受け取った challenge。
+ * どちらも認可要求の後に確定するため、参照を差し替えられる形で渡す。
+ */
+type IssuedToken = { value: string; challenge: string };
+
+function s256(verifier: string): string {
+  return createHash("sha256").update(verifier).digest("base64url");
+}
+
+function challengeOf(authorizationUrl: string): string {
+  return new URL(authorizationUrl).searchParams.get("code_challenge") ?? "";
+}
 
 /** IdP の 4 つの口に応答する実装を組み立てる。 */
 function createIdp(issued: IssuedToken, expiresIn: number | undefined): typeof fetch {
-  return vi.fn<typeof fetch>(async (input) => {
+  return vi.fn<typeof fetch>(async (input, init) => {
     const url = String(input);
 
     if (url.endsWith("/.well-known/openid-configuration")) {
@@ -84,6 +96,11 @@ function createIdp(issued: IssuedToken, expiresIn: number | undefined): typeof f
       return json({ keys: [{ ...publicJwk, kid: "test-key", alg: "RS256", use: "sig" }] });
     }
     if (url.endsWith("/oidc/token")) {
+      const verifier = new URLSearchParams(String(init?.body)).get("code_verifier");
+      if (verifier === null || s256(verifier) !== issued.challenge) {
+        return json({ error: "invalid_grant" }, 400);
+      }
+
       return json({ access_token: "access-token", id_token: issued.value, expires_in: expiresIn });
     }
     if (url.endsWith("/oidc/logout")) {
@@ -132,7 +149,7 @@ async function startSignIn(
     resolveRegistration?: DefaultSessionResolverDeps["resolveRegistration"];
   } = {},
 ) {
-  const issued: IssuedToken = { value: "" };
+  const issued: IssuedToken = { value: "", challenge: "" };
   const fetchImpl = createIdp(issued, "expiresIn" in options ? options.expiresIn : 3600);
   const resolver = createResolver(
     fetchImpl,
@@ -142,6 +159,7 @@ async function startSignIn(
   );
   const started = await resolver.startAuthorization(options.returnUrl ?? "/");
 
+  issued.challenge = challengeOf(started.authorizationUrl);
   issued.value = await issueIdToken(
     { sub: "user-1", nonce: started.transaction.nonce, ...options.claims },
     options.key,
@@ -170,6 +188,8 @@ describe("createDefaultSessionResolver", () => {
     expect(params.get("response_type")).toBe("code");
     expect(params.get("client_id")).toBe(clientId);
     expect(params.get("redirect_uri")).toBe(redirectUri);
+    expect(params.get("scope")).toBe("openid profile email");
+    expect(params.get("code_challenge")).toBe(s256(transaction.codeVerifier));
     expect(params.get("code_challenge_method")).toBe("S256");
     expect(params.get("state")).toBe(transaction.state);
     expect(params.get("nonce")).toBe(transaction.nonce);
@@ -466,7 +486,7 @@ describe("createDefaultSessionResolver", () => {
   });
 
   it("実装を渡さなければ環境の fetch で鍵を取りに行く", async () => {
-    const issued: IssuedToken = { value: "" };
+    const issued: IssuedToken = { value: "", challenge: "" };
     const environmentFetch = createIdp(issued, 3600);
     vi.stubGlobal("fetch", environmentFetch);
 
@@ -481,6 +501,7 @@ describe("createDefaultSessionResolver", () => {
       now: () => nowMs,
     });
     const started = await resolver.startAuthorization("/");
+    issued.challenge = challengeOf(started.authorizationUrl);
     issued.value = await issueIdToken({ sub: "user-1", nonce: started.transaction.nonce });
 
     await resolver.completeAuthorization({
@@ -498,7 +519,7 @@ describe("createDefaultSessionResolver", () => {
   });
 
   it("時計を渡さなければ実時計で封緘する", async () => {
-    const issued: IssuedToken = { value: "" };
+    const issued: IssuedToken = { value: "", challenge: "" };
     const resolver = createDefaultSessionResolver({
       issuer,
       clientId,
@@ -519,7 +540,7 @@ describe("createDefaultSessionResolver", () => {
   });
 
   it("ログアウトの口を持たない IdP なら送り先を返さない", async () => {
-    const issued: IssuedToken = { value: "" };
+    const issued: IssuedToken = { value: "", challenge: "" };
     const fetchImpl = vi.fn<typeof fetch>(async (input, init) => {
       if (String(input).endsWith("/.well-known/openid-configuration")) {
         return json({ ...discovery, end_session_endpoint: undefined });
@@ -529,6 +550,7 @@ describe("createDefaultSessionResolver", () => {
     });
     const resolver = createResolver(fetchImpl);
     const started = await resolver.startAuthorization("/");
+    issued.challenge = challengeOf(started.authorizationUrl);
     issued.value = await issueIdToken({ sub: "user-1", nonce: started.transaction.nonce });
     const record = await resolver.completeAuthorization({
       code: "authorization-code",
@@ -601,7 +623,7 @@ describe("createDefaultSessionResolver", () => {
   });
 
   it("Discovery に失敗しても次の呼び出しで取り直す", async () => {
-    const issued: IssuedToken = { value: "" };
+    const issued: IssuedToken = { value: "", challenge: "" };
     let idpIsDown = true;
     const flaky = vi.fn<typeof fetch>(async (input, init) => {
       if (idpIsDown && String(input).endsWith("/.well-known/openid-configuration")) {
