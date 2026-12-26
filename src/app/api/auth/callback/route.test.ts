@@ -23,7 +23,7 @@ const fetchPendingRegistrationStatus = vi.hoisted(() => vi.fn());
 const fetchSessionRole = vi.hoisted(() => vi.fn());
 // sample:end
 const mergeGuestCart = vi.hoisted(() => vi.fn()); // sample:line
-const logger = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn() })); // sample:line
+const logger = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn() }));
 
 vi.mock("@/adapters/server/auth/resolver", () => ({
   getSessionResolver: () => ({ completeAuthorization }),
@@ -44,11 +44,11 @@ vi.mock("@/adapters/server/auth/session", () => ({
 vi.mock("@/adapters/server/api/users", () => ({ fetchPendingRegistrationStatus }));
 vi.mock("@/adapters/server/api/user-roles", () => ({ fetchSessionRole }));
 vi.mock("@/adapters/server/api/cart", () => ({ mergeGuestCart }));
+// sample:end
 vi.mock("@/logging/logging.server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/logging/logging.server")>()),
   getLogger: () => logger,
 }));
-// sample:end
 
 const transaction = {
   state: "state-value",
@@ -95,6 +95,33 @@ describe("GET", () => {
     expect(storeSession).toHaveBeenCalledWith(record);
   });
 
+  it("世代と結び付かない試行では、交換より前に既存の session を破棄し終える", async () => {
+    const steps: string[] = [];
+    clearSession.mockImplementation(async () => {
+      await Promise.resolve();
+      steps.push("破棄");
+    });
+    completeAuthorization.mockImplementation(async () => {
+      steps.push("交換");
+      return record;
+    });
+
+    await GET(callback("?code=authorization-code&state=state-value"));
+
+    expect(steps).toEqual(["破棄", "交換"]);
+  });
+
+  it("世代と結び付いた試行では、既存の session を破棄しない", async () => {
+    ownedSignInEnabled.mockReturnValue(true);
+    const binding = { browser: "browser-reference", generation: "current-generation" };
+    takeTransaction.mockResolvedValue({ ...transaction, binding });
+
+    await GET(callback("?code=authorization-code&state=state-value"));
+
+    expect(storeBoundSession).toHaveBeenCalledOnce();
+    expect(clearSession).not.toHaveBeenCalled();
+  });
+
   // sample:begin
   it("登録前のログインではカートを引き継がない", async () => {
     completeAuthorization.mockResolvedValue({
@@ -109,6 +136,7 @@ describe("GET", () => {
     });
     const response = await GET(callback("?code=authorization-code&state=state-value"));
 
+    expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe("http://localhost:3000/onboarding");
     expect(storeSession).toHaveBeenCalledWith({
       ...record,
@@ -149,6 +177,7 @@ describe("GET", () => {
   it("元の画面へ戻す", async () => {
     const response = await GET(callback("?code=authorization-code&state=state-value"));
 
+    expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe("http://localhost:3000/account");
   });
 
@@ -156,8 +185,36 @@ describe("GET", () => {
   it("認可コードが無ければログインへ戻す", async () => {
     const response = await GET(callback("?state=state-value"));
 
+    expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe("http://localhost:3000/login");
     expect(completeAuthorization).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    {
+      missing: "認可コード",
+      query: "?state=state-value",
+      stored: transaction,
+      detail: { hasCode: false, hasState: true, hasTransaction: true },
+    },
+    {
+      missing: "state",
+      query: "?code=authorization-code",
+      stored: transaction,
+      detail: { hasCode: true, hasState: false, hasTransaction: true },
+    },
+    {
+      missing: "一時状態",
+      query: "?code=authorization-code&state=state-value",
+      stored: null,
+      detail: { hasCode: true, hasState: true, hasTransaction: false },
+    },
+  ])("$missing が欠けた応答は、何が欠けたかを記録に残す", async ({ query, stored, detail }) => {
+    takeTransaction.mockResolvedValue(stored);
+
+    await GET(callback(query));
+
+    expect(logger.warn).toHaveBeenCalledExactlyOnceWith(expect.any(String), detail);
   });
 
   it("一時状態が無ければ交換しない", async () => {
@@ -190,8 +247,20 @@ describe("GET", () => {
 
     expect(completeAuthorization).toHaveBeenCalledOnce();
 
+    expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe("http://localhost:3000/login");
     expect(storeSession).not.toHaveBeenCalled();
+    expect(logger.warn).toHaveBeenCalledExactlyOnceWith(expect.any(String), {
+      cause: "Error: state が一致しません",
+    });
+  });
+
+  it("交換に失敗しても、それまでの session は破棄されている", async () => {
+    completeAuthorization.mockRejectedValue(new Error("state が一致しません"));
+
+    await GET(callback("?code=authorization-code&state=state-value"));
+
+    expect(clearSession).toHaveBeenCalledOnce();
   });
 
   // sample:begin
@@ -240,6 +309,7 @@ describe("GET", () => {
     expect(storeBoundSession).toHaveBeenCalledWith(record, binding, "running");
     expect(storeSession).not.toHaveBeenCalled();
     expect(mergeGuestCart).not.toHaveBeenCalled(); // sample:line
+    expect(response.status).toBe(302);
     expect(response.headers.get("location")).toBe("http://localhost:3000/login");
   });
 
@@ -308,6 +378,27 @@ describe("POST", () => {
     );
     expect(fetchPendingRegistrationStatus).not.toHaveBeenCalled();
     expect(activateRegistrationSession).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { name: "フォーム以外の形式", type: "application/json", body: "{}", status: 415 },
+    {
+      name: "8193 バイトの本文",
+      type: "application/x-www-form-urlencoded",
+      body: `attempt=${"a".repeat(8_185)}`,
+      status: 413,
+    },
+  ])("$name は登録状態を照会せず $status で拒否する", async ({ type, body, status }) => {
+    const response = await POST(
+      new Request("http://localhost:3000/api/auth/callback", {
+        method: "POST",
+        headers: { origin: "http://localhost:3000", "content-type": type },
+        body,
+      }),
+    );
+
+    expect(response.status).toBe(status);
+    expect(verifyRegistrationSession).not.toHaveBeenCalled();
   });
 
   it("未登録のままならロールを取得しない", async () => {
