@@ -34,7 +34,7 @@
    #<PR か issue の番号>（worker<N>）: 公開可 head <SHA>
    行うこと: <push / PR の作成 / PR の更新 / スレッドへの返事> / branch <名前> → base <名前>
    題と本文: <パス> / スレッド: <ID と返事の文のパス。無ければ省く>
-   走査: <`/cluster-worker` §7 の結果>
+   スキャン: <`/cluster-worker` §7 の結果>
    ```
 
 2. 統括は差分と文面を読んでから、branch・head・base・題・本文の要旨を示して所有者に訊く。

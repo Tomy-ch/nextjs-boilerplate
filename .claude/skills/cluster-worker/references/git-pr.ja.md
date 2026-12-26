@@ -32,7 +32,7 @@
 
 - **commit で hook を走らせるかは、`local.md` *検査と負荷* が決める。** merge commit も同じである。commit に `--no-verify` を
   付けるのは、そのセクションがそう述べるときだけである。何も書いていなければ、`--no-verify` を付けずに commit する。クラスタでは、`/commit` の最後に
-  検証の段が在っても走らせない（`/cluster-worker` §6）。単独のウィンドウでは `/commit` の手順に従う。どれも push（§3）には及ばない。
+  CI と重なる検査が在っても走らせない（`/cluster-worker` §6）。変えたファイルの整形と報告は、そのまま行う。単独のウィンドウでは `/commit` の手順に従う。どれも push（§3）には及ばない。
 - **件名の prefix の直後に issue 番号を置かない。** `Fix: #N` は閉じるキーワードとして読まれ、デフォルトのブランチへの
   merge で issue が閉じる。番号は後ろへ回す（「Fix: …の…（#N）」）。commit の本文にも `Closes #N` を書かず、
   `Refs #N` にする。閉じるのは PR 本文の `Closes` だけ。

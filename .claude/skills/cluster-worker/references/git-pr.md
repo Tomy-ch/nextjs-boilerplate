@@ -28,8 +28,8 @@ repository's checks and hooks is in `local.md` *Checks and load* (`local.md` is
 ## 2. Commits
 
 - **`local.md` *Checks and load* sets whether commits run the hooks**, merge commits included. Use `--no-verify` on a
-  commit only where that section says so. Where it says nothing, commit without `--no-verify`. In a cluster, do not run a verification step at
-  the end of `/commit`, where it has one (`/cluster-worker` §6). In a single window, follow the `/commit` procedure. None of this touches the push (§3).
+  commit only where that section says so. Where it says nothing, commit without `--no-verify`. In a cluster, do not run the checks that the end of
+  `/commit` repeats from CI, where it has any (`/cluster-worker` §6). Its formatting of the files you changed and its report still apply. In a single window, follow the `/commit` procedure. None of this touches the push (§3).
 - **Do not put an issue number right after the subject prefix.** `Fix: #N` is read as a closing keyword, and the issue
   closes on merge into the default branch. Move the number to the end ("Fix: …の…（#N）"). Do not write `Closes #N` in
   the commit body either; write `Refs #N`. Only `Closes` in the PR body closes an issue.

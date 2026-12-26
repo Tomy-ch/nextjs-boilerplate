@@ -191,7 +191,6 @@ semantically. The implementation is [`scripts/skill-lint/`](../scripts/skill-lin
 | frontmatter | `name` / `description` required, `name` matches the placement name, `usage-class` enum (skills only), `description` ≤ 800 characters |
 | Mirror | `SKILL.ja.md` exists, has no frontmatter, has the leading quoted line, and its heading-level sequence is 1:1. `AGENTS.md` / `AGENTS.ja.md` get the same check |
 | References | Existence of `make <target>` / repository-relative paths / config file names / Markdown links outside code fences. Frontmatter is included |
-| Shared text | The files that the cluster skills share with other repositories match the hashes in `.agents/cluster/core.toml`. A missing, undeclared or changed file is a violation, and so is finding none |
 | Line length | A line over 4096 characters is a violation rather than skipped (no loophole of escaping the check by writing long) |
 
 - **References that intentionally do not exist** (examples, optional placements) put `<!-- skill-lint-ignore -->` on the same line.
