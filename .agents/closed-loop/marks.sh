@@ -108,14 +108,16 @@ init_lock() {
 }
 
 is_takeable() {
-  [ "$1" != free ] || return 0
-  since=${1#held.}
+  marker_name=$1
+  now_epoch=$2
+  [ "${marker_name}" != free ] || return 0
+  since=${marker_name#held.}
   since=${since%%.*}
   case "${since}" in
     '' | 0* | *[!0-9]* | ????????????*) return 0 ;;
     *) ;;
   esac
-  age=$(($2 - since))
+  age=$((now_epoch - since))
   [ "${age}" -gt "${LOCK_STALE_SECONDS}" ] || [ "${age}" -lt "-${LOCK_STALE_SECONDS}" ]
 }
 
@@ -151,12 +153,13 @@ publish_held() {
 }
 
 stamp_held() {
+  stamp_file=$1
   stamped=$(date +%s) || return 1
-  if [ -s "$1" ]; then
-    earlier=$(cat "$1") || return 1
-    publish_held "$1" "${earlier}" "${stamped}"
+  if [ -s "${stamp_file}" ]; then
+    earlier=$(cat "${stamp_file}") || return 1
+    publish_held "${stamp_file}" "${earlier}" "${stamped}"
   else
-    publish_held "$1" "${stamped}"
+    publish_held "${stamp_file}" "${stamped}"
   fi
 }
 
@@ -309,21 +312,22 @@ unattributed() {
 }
 
 select_direct_session() {
+  requested_mark=$1
   if [ "${CLOSED_LOOP_CODEX:-}" != 1 ]; then
     claude_session=${NJBP_CLAUDE_SESSION_ID:-${CLAUDE_CODE_SESSION_ID:-}}
     if [ -n "${claude_session}" ]; then
-      select_session "${claude_session}" claude || unattributed "$1" invalid-id
+      select_session "${claude_session}" claude || unattributed "${requested_mark}" invalid-id
       return 0
     fi
     [ -n "${CODEX_THREAD_ID+x}${CODEX_SESSION_ID+x}${CODEX_TOOL_CALL_ID:-}" ] || return 0
   fi
   thread=${CODEX_THREAD_ID:-}
   session=${CODEX_SESSION_ID:-}
-  [ -n "${thread}${session}" ] || unattributed "$1" missing-id
+  [ -n "${thread}${session}" ] || unattributed "${requested_mark}" missing-id
   if [ -n "${thread}" ] && [ -n "${session}" ] && [ "${thread}" != "${session}" ]; then
-    unattributed "$1" conflicting-ids
+    unattributed "${requested_mark}" conflicting-ids
   fi
-  select_session "${thread:-${session}}" codex || unattributed "$1" invalid-id
+  select_session "${thread:-${session}}" codex || unattributed "${requested_mark}" invalid-id
 }
 
 read_window() {
