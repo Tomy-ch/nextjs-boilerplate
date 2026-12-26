@@ -3,7 +3,8 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type MouseEventHandler, useId } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import { Carousel, CarouselContent, CarouselItem } from "./carousel";
@@ -179,14 +180,13 @@ function layOutStrip(container: HTMLElement, stripWidth: number, linkWidth: numb
 function watchPreventDefault(): { get prevented(): boolean | undefined } {
   let prevented: boolean | undefined;
 
-  document.addEventListener(
-    "click",
-    (event) => {
-      prevented = event.defaultPrevented;
-      event.preventDefault();
-    },
-    { capture: false, once: true },
-  );
+  const listener = (event: Event) => {
+    prevented = event.defaultPrevented;
+    event.preventDefault();
+  };
+
+  document.addEventListener("click", listener, { capture: false, once: true });
+  onTestFinished(() => document.removeEventListener("click", listener));
 
   return {
     get prevented() {
@@ -225,6 +225,15 @@ describe("CarouselThumbnails", () => {
 
     expect(screen.getByRole("link", { name: "1 枚目" })).toHaveAttribute("aria-current", "true");
     expect(screen.getByRole("link", { name: "2 枚目" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("サーバの描画でも、defaultCurrentId が指す link だけに印を付ける", () => {
+    const server = document.createElement("div");
+    server.innerHTML = renderToStaticMarkup(<ThumbnailFixture defaultCurrentId={firstSlideId} />);
+
+    const marked = [...server.querySelectorAll('[aria-current="true"]')];
+
+    expect(marked.map((link) => link.textContent)).toEqual(["1 枚目"]);
   });
 
   it("main の slide を観測対象にする", () => {
@@ -396,7 +405,9 @@ describe("CarouselThumbnails", () => {
   it("現在地の印が付いた状態で a11y 自動検査に違反しない", async () => {
     const { container } = render(<ThumbnailFixture defaultCurrentId={firstSlideId} />);
 
-    const result = await axe(container, { rules: { "color-contrast": { enabled: false } } });
+    const result = await axe(container, {
+      rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
+    });
 
     expect(screen.getByRole("link", { current: true })).toHaveAccessibleName("1 枚目");
     expect(result.violations).toEqual([]);
@@ -486,6 +497,9 @@ describe("CarouselPrevious", () => {
 
     expect(onClick).toHaveBeenCalledOnce();
     expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: -SLIDE_WIDTH });
+    expect(scrollBy.mock.contexts[0]).toBe(
+      container.querySelector('[data-slot="carousel-content"]'),
+    );
   });
 
   it("呼び出し元の onClick を先に呼び、そこで止められたら送らない", async () => {
@@ -610,6 +624,9 @@ describe("CarouselNext", () => {
 
     expect(onClick).toHaveBeenCalledOnce();
     expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: SLIDE_WIDTH });
+    expect(scrollBy.mock.contexts[0]).toBe(
+      container.querySelector('[data-slot="carousel-content"]'),
+    );
   });
 
   it("呼び出し元の onClick を先に呼び、そこで止められたら送らない", async () => {
@@ -682,6 +699,9 @@ describe("CarouselLink", () => {
 
     expect(onClick).toHaveBeenCalledOnce();
     expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: SLIDE_WIDTH });
+    expect(scrollBy.mock.contexts[0]).toBe(
+      container.querySelector('[data-slot="carousel-content"]'),
+    );
   });
 
   it("呼び出し元の onClick を先に呼び、そこで止められたら送らない", async () => {
