@@ -12,8 +12,10 @@ const ca = Buffer.from("test-ca");
 class Incoming extends EventEmitter {
   statusCode: number | undefined = 200;
   headers = { "retry-after": "2", "set-cookie": ["a=b"] };
+  destroyed = false;
   destroy(error: Error) {
-    this.emit("error", error);
+    this.destroyed = true;
+    process.nextTick(() => this.emit("error", error));
   }
 }
 
@@ -47,8 +49,10 @@ function respond(status: number | undefined, ...chunks: Buffer[]) {
     return Object.assign(outgoing, {
       end: end.mockImplementation(() => {
         receive(incoming);
-        for (const chunk of chunks) incoming.emit("data", chunk);
-        incoming.emit("end");
+        for (const chunk of chunks) {
+          if (!incoming.destroyed) incoming.emit("data", chunk);
+        }
+        if (!incoming.destroyed) incoming.emit("end");
       }),
     });
   });
@@ -166,7 +170,9 @@ describe("createSignInTransport", () => {
     const error = new Error("送信失敗");
     const outgoing = new EventEmitter();
     request.mockReturnValueOnce(
-      Object.assign(outgoing, { end: () => outgoing.emit("error", error) }),
+      Object.assign(outgoing, {
+        end: () => process.nextTick(() => outgoing.emit("error", error)),
+      }),
     );
     await expect(createSignInTransport(config)(url, init)).rejects.toBe(error);
   });
