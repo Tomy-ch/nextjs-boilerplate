@@ -12,6 +12,7 @@ import { assertNoCredentialHeader, assertSpecWithinScope } from "./data-scope";
 import { DEFAULT_PROFILE, type ResilienceProfile } from "./resilience-profile";
 import { createRetryBudget, type RetryBudget } from "./retry-budget";
 import {
+  type AttemptOutcome,
   backoffDelayMs,
   isRetryableMethod,
   isRetryableOutcome,
@@ -448,6 +449,63 @@ function buildUrl(
   return url;
 }
 
+/** 失敗した試行の、呼び出し側へ投げるエラーの元になる分類。 */
+type AttemptFailure = {
+  readonly error: Error;
+  readonly kind: ErrorKind;
+  readonly details: readonly string[];
+};
+
+/**
+ * 結果の定まらない試行として、次の試行へ持ち越す失敗を選ぶ。
+ *
+ * @param spec - 呼び出しの指定
+ * @param outcome - 今回の試行の結果
+ * @param failure - 今回の試行の失敗
+ * @param carried - 前の試行から持ち越した失敗。無ければ null
+ * @returns 持ち越す失敗。{@link BaseRequestSpec.keepsOpenOutcome} を宣言しない呼び出しでは常に null
+ */
+function carryOpenFailure(
+  spec: RequestSpec<unknown>,
+  outcome: AttemptOutcome,
+  failure: AttemptFailure,
+  carried: AttemptFailure | null,
+): AttemptFailure | null {
+  if (spec.keepsOpenOutcome !== true) {
+    return null;
+  }
+
+  return leavesAttemptOutcomeOpen(outcome) ? failure : carried;
+}
+
+/**
+ * 今回の試行で終わるときに、呼び出し側へ伝える失敗を選ぶ。
+ *
+ * @param path - エラー時のメッセージに含める呼び出し先
+ * @param outcome - 今回の試行の結果
+ * @param failure - 今回の試行の失敗
+ * @param carried - 持ち越した、結果の定まらない失敗。無ければ null
+ * @returns 伝える失敗。前の試行に譲る応答なら、持ち越した失敗の分類
+ */
+function failureToReport(
+  path: string,
+  outcome: AttemptOutcome,
+  failure: AttemptFailure,
+  carried: AttemptFailure | null,
+): AttemptFailure {
+  if (carried === null || !yieldsToOpenAttempt(outcome)) {
+    return failure;
+  }
+
+  return {
+    ...carried,
+    error: new Error(
+      `${path} の再送が ${outcome.status} を受けましたが、前の試行の結果が定まっていません`,
+      { cause: carried.error },
+    ),
+  };
+}
+
 /**
  * バックエンドへの接続を 1 か所に集約したクライアントを作る。
  *
@@ -625,10 +683,12 @@ export function createHttpClient({
       const deadline = now() + profile.overallTimeoutMs;
       const overall = AbortSignal.timeout(profile.overallTimeoutMs);
       const retryable = isRetryableMethod(spec.method ?? "GET", spec.idempotent ?? false);
-      let lastError: Error = new Error(`応答がありません: ${spec.path}`);
-      let lastKind: ErrorKind = ErrorKind.UNAVAILABLE;
-      let lastDetails: readonly string[] = [];
-      let openFailure: { error: Error; kind: ErrorKind; details: readonly string[] } | null = null;
+      let lastFailure: AttemptFailure = {
+        error: new Error(`応答がありません: ${spec.path}`),
+        kind: ErrorKind.UNAVAILABLE,
+        details: [],
+      };
+      let openFailure: AttemptFailure | null = null;
 
       for (let count = 1; count <= profile.maxAttempts; count += 1) {
         const result = await sendAttempt(url, spec, overall, authorization);
@@ -636,24 +696,10 @@ export function createHttpClient({
           return parse(spec.schema, await readBody(result.response), spec.path);
         }
         const { response } = result;
-        lastError = result.error;
-        lastKind = result.kind;
-        lastDetails = result.details;
-
         const outcome = { status: response?.status };
 
-        if (spec.keepsOpenOutcome === true) {
-          if (leavesAttemptOutcomeOpen(outcome)) {
-            openFailure = { error: lastError, kind: lastKind, details: lastDetails };
-          } else if (openFailure !== null && yieldsToOpenAttempt(outcome)) {
-            lastError = new Error(
-              `${spec.path} の再送が ${outcome.status} を受けましたが、前の試行の結果が定まっていません`,
-              { cause: openFailure.error },
-            );
-            lastKind = openFailure.kind;
-            lastDetails = openFailure.details;
-          }
-        }
+        openFailure = carryOpenFailure(spec, outcome, result, openFailure);
+        lastFailure = failureToReport(spec.path, outcome, result, openFailure);
 
         const canRetry =
           retryable &&
@@ -679,8 +725,10 @@ export function createHttpClient({
         await sleep(delay);
       }
 
-      throw createAppError(lastKind, {
-        cause: lastDetails.length === 0 ? lastError : withErrorDetails(lastError, lastDetails),
+      const { error, kind, details } = lastFailure;
+
+      throw createAppError(kind, {
+        cause: details.length === 0 ? error : withErrorDetails(error, details),
       });
     },
   };
