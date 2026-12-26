@@ -125,7 +125,8 @@ Only the window's own permission confirmation is answered in the worker's window
 
 ## Reviews
 
-- These skills have no procedure for Codex here. Skip what the common files say about it, `--codex-model` included.
+- The review skills take no `--codex-model` here, so do not pass it. The model and the effort come from the owner's answer, which the lead relays. The rest of what the
+  common files say about Codex applies.
 - The boundaries that make a change `高` are the request-time seams of `/impl-issue` Step 8, authentication, and what a required
   check decides.
 - The test policy is `docs/testing-conventions.md`.
