@@ -86,6 +86,16 @@ describe("settlesSubmission", () => {
     ).toBe(true);
   });
 
+  it("送り直しに実装が無いと返っても、前の送信の結果は分からないので同じ鍵で送り直す", () => {
+    expect(
+      settlesSubmission(
+        failedActionState({ kind: ErrorKind.UNIMPLEMENTED }),
+        "state-conflict",
+        true,
+      ),
+    ).toBe(false);
+  });
+
   it("競合を状態の衝突に充てるエンドポイントでは、送り直しへの競合も鍵の役目を終える", () => {
     expect(
       settlesSubmission(failedActionState({ kind: ErrorKind.CONFLICT }), "state-conflict", true),
@@ -126,6 +136,16 @@ describe("leavesOutcomeOpen", () => {
       leavesOutcomeOpen(
         failedActionState({ kind: ErrorKind.CONFLICT }),
         "in-progress-on-resend",
+        true,
+      ),
+    ).toBe(true);
+  });
+
+  it("送り直しに実装が無いと返ったら、結果が定まっていない", () => {
+    expect(
+      leavesOutcomeOpen(
+        failedActionState({ kind: ErrorKind.UNIMPLEMENTED }),
+        "state-conflict",
         true,
       ),
     ).toBe(true);

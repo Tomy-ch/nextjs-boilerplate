@@ -70,6 +70,11 @@ export type ConflictMeaning = "state-conflict" | "in-progress" | "in-progress-on
 /**
  * 失敗の分類が、送信の結果を定めたか。
  *
+ * @remarks
+ * 分類の表（`SUBMISSION_OUTCOME`）が定まったとする拒否のうち、競合は {@link ConflictMeaning} に従って
+ * 読み直します。送り直しへの `unimplemented` は、送り直しが実行されなかったことだけを表し、前の送信が
+ * 成立したかを教えないので、定まらないままにします。
+ *
  * @param kind - 失敗の分類
  * @param conflict - エンドポイントが競合を何に充てているか
  * @param resent - 結果の定まらない送信を送り直した結果か
@@ -80,6 +85,10 @@ function outcomeOf(
   conflict: ConflictMeaning,
   resent: boolean,
 ): "settled" | "open" {
+  if (resent && kind === ErrorKind.UNIMPLEMENTED) {
+    return "open";
+  }
+
   if (
     kind === ErrorKind.CONFLICT &&
     (conflict === "in-progress" || (conflict === "in-progress-on-resend" && resent))

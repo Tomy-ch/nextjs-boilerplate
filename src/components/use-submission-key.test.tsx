@@ -163,6 +163,35 @@ describe("useSubmissionKey", () => {
     expect(result.current.conflictOpen).toBe(false);
   });
 
+  it("初回の送信に実装が無いと返ったら、結果の定まった拒否として鍵を作り直す", () => {
+    const { result, rerender } = renderKey({ state: idleActionState() });
+    const first = result.current.idempotencyKey;
+
+    rerender({ state: failedActionState({ kind: ErrorKind.UNIMPLEMENTED }) });
+
+    expect(result.current.idempotencyKey).not.toBe(first);
+    expect(result.current.outcomeOpen).toBe(false);
+  });
+
+  it("結果が定まらない失敗の送り直しに実装が無いと返っても、同じ鍵のまま結果が定まっていないと返す", () => {
+    const { result, rerender } = renderKey({ state: idleActionState() });
+    const first = result.current.idempotencyKey;
+
+    rerender({ state: failedActionState({ kind: ErrorKind.UNAVAILABLE }) });
+    rerender({ state: failedActionState({ kind: ErrorKind.UNIMPLEMENTED }) });
+
+    expect(result.current.idempotencyKey).toBe(first);
+    expect(result.current.outcomeOpen).toBe(true);
+    expect(result.current.conflictOpen).toBe(false);
+  });
+
+  it("結果が定まらない失敗を持って mount したら、最初から結果が定まっていないと返す", () => {
+    const { result } = renderKey({ state: failedActionState({ kind: ErrorKind.UNAVAILABLE }) });
+
+    expect(result.current.outcomeOpen).toBe(true);
+    expect(result.current.conflictOpen).toBe(false);
+  });
+
   describe("送り直しへの競合だけを処理中と読む送信先", () => {
     const conflict = "in-progress-on-resend" satisfies ConflictMeaning;
     const conflicted = () => failedActionState({ kind: ErrorKind.CONFLICT });
@@ -220,10 +249,15 @@ describe("useSubmissionKey", () => {
 
     it("送り直しが定まったあとの競合では、新しい鍵の初回の送信として鍵を作り直す", () => {
       const { result, rerender } = renderKey({ state: idleActionState(), conflict });
+      const first = result.current.idempotencyKey;
 
       rerender({ state: unavailable(), conflict });
       rerender({ state: failedActionState({ kind: ErrorKind.VALIDATION }), conflict });
       const renewed = result.current.idempotencyKey;
+
+      expect(renewed).not.toBe(first);
+      expect(result.current.outcomeOpen).toBe(false);
+
       rerender({ state: conflicted(), conflict });
 
       expect(result.current.idempotencyKey).not.toBe(renewed);
