@@ -832,6 +832,7 @@ describe("AdminCampaignCreateView", () => {
     await send(dialog);
     await within(dialog).findByText(CAMPAIGN_RESEND_CONFLICT_MESSAGE);
 
+    expect(within(dialog).getByRole("alert")).toHaveTextContent("結果を確認できませんでした");
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
     expect(codeField()).not.toHaveAccessibleDescription(
       expect.stringContaining(CAMPAIGN_CODE_CONFLICT_MESSAGE),

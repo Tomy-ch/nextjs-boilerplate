@@ -120,7 +120,7 @@ app レイヤーにあるためで、理由は「Action 戻り値契約」に書
 | キャンペーンの作成 | 入力、入力済み、帯ごと | `Page/Admin/Campaigns/New/{Default,DefaultTablet,DefaultMobile,Filled}` |
 | | 欄の誤り、期間や上限の逆転 | `Page/Admin/Campaigns/New/{InvalidFields,PeriodReversed}` |
 | | 確認、送信中 | `Page/Admin/Campaigns/New/{Confirming,ConfirmingMobile,Submitting}` |
-| | 使用済みのコード（競合）、名指された欄、その他の拒否、結果が定まらない（入力を止める） | `Page/Admin/Campaigns/New/{CodeConflicted,RejectedFields,Rejected,Unavailable}` |
+| | 使用済みのコード（競合）、名指された欄、その他の拒否、結果が定まらない（入力を止める）、再送への競合 | `Page/Admin/Campaigns/New/{CodeConflicted,RejectedFields,Rejected,Unavailable,ResendConflicted}` |
 | | loading | `Features/Admin/Campaigns/New/Skeleton/Default` |
 | 配下の全画面 | error | `Features/Admin/ErrorState/{Default,WithDigest}` |
 
@@ -241,6 +241,7 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 | `use-product-candidates.ts` | 範囲が名前で探す商品の候補。打つのに合わせてブラウザから取る |
 | `wall-clock.ts` | `datetime-local` の壁時計の値を、打った人の時間帯での瞬間へ確定させ、その瞬間を読み戻す。ブラウザで呼ぶ。読めない値は打たれたまま残し、空の任意欄として通らず読む側が退けるようにする |
 | `use-coupon-form-values.ts` | 値引きと範囲を共有の入力欄から受けるフォームの、入力値、触れたマーカー、欄ごとの誤り。空の値と判断は画面が渡す |
+| `open-outcome.ts` | 結果が定まらない失敗の見出し。結果が判るまで送信を保つ画面が共有する |
 | `confirmation-feedback.ts` | 確認した送信の失敗の文言それぞれを、確認の中と欄の隣のどちらに出すか。どの結果で確認を閉じるかは画面が決める |
 | `ui/coupon-discount-fields/` | 値引きの種類・額・上限。額の欄は種類を選んでから、上限は定率のときだけ出す |
 | `ui/coupon-scope-fields/` | 範囲の種類とその対象 —— カテゴリの選択か、商品の検索 |
@@ -396,6 +397,7 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 - [ ] 結果が定まらないあいだの再送への 409 は、コードの欄ではなく確認の中にどちらとも読める形で出し、入力は止めたまま
 - [ ] 期間と上限の前後関係は送る前に出す。判定するのは引き続き接続先である
 - [ ] 結果が定まらないあいだの再送は同じ冪等キーを載せ、入力は止まったまま。次に開いた画面は新しいキーを載せる
+- [ ] 結果が定まらない失敗に、操作が失敗したという見出しを付けない
 - [ ] クーポンの発行の受け取り手は URL で決まる。画面はそれを選ぶ手段を出さず、送信は route が名指した受け取り手を載せる
 - [ ] クーポンの発行の 2 つの `404` を見分ける。退会済みか存在しない受け取り手はフォームを差し替え、無くなった範囲の対象はその欄へ出し、受け取り手を読み直せないときはどちらとも言わない
 - [ ] 結果が定まらないあいだ、または `409` の後に送り直したクーポンの発行は同じ冪等キーを載せる。成立後の発行は新しいキーを載せる

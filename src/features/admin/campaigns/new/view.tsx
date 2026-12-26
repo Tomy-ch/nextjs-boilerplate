@@ -6,6 +6,7 @@ import { useActionState, useCallback, useId, useMemo, useState } from "react";
 import { Button } from "@/components/design-system/action/button/button";
 import { useSubmissionKey } from "@/components/use-submission-key";
 import { idleActionState } from "@/model/action-state";
+import type { ConflictMeaning } from "@/model/idempotency-key";
 import { failuresOf, fieldMessagesOf } from "../../confirmation-feedback";
 import type { CouponDiscountField, CouponDiscountValues } from "../../coupon-discount";
 import type { CouponScopeValues } from "../../coupon-scope";
@@ -33,6 +34,8 @@ import { useCampaignValues } from "./use-campaign-values";
 
 const LOCKED_MESSAGE =
   "前回の定義の結果が分かるまで、内容は変えられません。同じ内容でもう一度定義してください。";
+
+const CREATE_CONFLICT = "in-progress-on-resend" satisfies ConflictMeaning;
 
 /** `AdminCampaignCreateView` の props。 */
 export type AdminCampaignCreateViewProps = {
@@ -67,11 +70,10 @@ export function AdminCampaignCreateView({
     createAction,
     idleActionState(),
   );
-  const [resending, setResending] = useState(false);
-  const { idempotencyKey, outcomeOpen } = useSubmissionKey(state, {
-    conflict: resending ? "in-progress" : "state-conflict",
+  const { conflictOpen, idempotencyKey, outcomeOpen } = useSubmissionKey(state, {
+    conflict: CREATE_CONFLICT,
   });
-  const result = resending ? resendResultOf(state) : state;
+  const result = conflictOpen ? resendResultOf(state) : state;
   const [confirming, setConfirming] = useState(false);
   const [productKeyword, setProductKeyword] = useState("");
   const values = useCampaignValues();
@@ -121,14 +123,6 @@ export function AdminCampaignCreateView({
   }, [dismiss, touchAll]);
 
   const closeConfirmation = useCallback(() => setConfirming(false), []);
-
-  const submit = useCallback(
-    (formData: FormData) => {
-      setResending(outcomeOpen);
-      formAction(formData);
-    },
-    [formAction, outcomeOpen],
-  );
 
   const shown = dismissed ? null : result;
   const messages = fieldMessagesOf(values.errors, shown);
@@ -195,10 +189,11 @@ export function AdminCampaignCreateView({
       <CampaignConfirmDialog
         confirmation={confirmation}
         failures={shown === null ? [] : failuresOf(shown, closesConfirmation)}
-        formAction={submit}
+        formAction={formAction}
         idempotencyKey={idempotencyKey}
         onDismiss={closeConfirmation}
         open={confirming}
+        outcomeOpen={outcomeOpen}
       />
     </div>
   );

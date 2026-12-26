@@ -38,6 +38,7 @@ const meta = {
     confirmation: CONFIRMATION,
     idempotencyKey: "0195f0c2-0000-7000-a000-000000000003",
     failures: [],
+    outcomeOpen: false,
   },
 } satisfies Meta<typeof CampaignConfirmDialog>;
 

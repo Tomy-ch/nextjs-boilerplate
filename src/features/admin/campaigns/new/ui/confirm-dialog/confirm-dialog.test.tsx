@@ -44,6 +44,7 @@ function renderDialog(overrides: Partial<CampaignConfirmDialogProps> = {}) {
     confirmation: CONFIRMATION,
     idempotencyKey: IDEMPOTENCY_KEY,
     failures: [],
+    outcomeOpen: false,
     ...overrides,
   };
 
@@ -169,6 +170,16 @@ describe("CampaignConfirmDialog", () => {
     expect(alert).toHaveTextContent("定義できませんでした");
     expect(within(alert).getByText("全体の文言")).toBeInTheDocument();
     expect(within(alert).getByText("期間の組み合わせを確認してください。")).toBeInTheDocument();
+  });
+
+  it("結果が定まらない失敗の見出しでは、定義できなかったと言い切らない", async () => {
+    renderDialog({ failures: ["全体の文言"], outcomeOpen: true });
+
+    const dialog = await screen.findByRole("alertdialog");
+    const alert = within(dialog).getByRole("alert");
+
+    expect(alert).toHaveTextContent("結果を確認できませんでした");
+    expect(alert).not.toHaveTextContent("定義できませんでした");
   });
 
   it("失敗を出した状態で a11y 検査を通る", async () => {

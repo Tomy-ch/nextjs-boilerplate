@@ -131,7 +131,7 @@ Server Actions live in the app layer; the reason is under Action Return Contract
 | Campaign creation | Input, filled, per band | `Page/Admin/Campaigns/New/{Default,DefaultTablet,DefaultMobile,Filled}` |
 | | Invalid fields, period or limits reversed | `Page/Admin/Campaigns/New/{InvalidFields,PeriodReversed}` |
 | | Confirmation, sending | `Page/Admin/Campaigns/New/{Confirming,ConfirmingMobile,Submitting}` |
-| | Code already used (conflict), rejected fields, other rejection, outcome open (inputs held) | `Page/Admin/Campaigns/New/{CodeConflicted,RejectedFields,Rejected,Unavailable}` |
+| | Code already used (conflict), rejected fields, other rejection, outcome open (inputs held), conflict on a resend | `Page/Admin/Campaigns/New/{CodeConflicted,RejectedFields,Rejected,Unavailable,ResendConflicted}` |
 | | loading | `Features/Admin/Campaigns/New/Skeleton/Default` |
 | Every screen beneath | error | `Features/Admin/ErrorState/{Default,WithDigest}` |
 
@@ -256,6 +256,7 @@ defines or issues a coupon asks for.
 | `use-product-candidates.ts` | Product candidates a scope searches by name, fetched from the browser as typed |
 | `wall-clock.ts` | Fixes a `datetime-local` wall-clock value into an instant in the time zone of the person who typed it, and reads that instant back. Called in the browser. A value it cannot read is kept as typed, so the reader rejects it instead of it passing as an empty optional field |
 | `use-coupon-form-values.ts` | Input values, touched markers and per-field errors of a form that takes the discount and scope from the shared fields. The screen supplies its own empty values and its judgment |
+| `open-outcome.ts` | The heading of a failure whose outcome is open, shared by the screens that hold a submission until its outcome is known |
 | `confirmation-feedback.ts` | Where each failure message of a confirmed submission is shown — in the confirmation or beside the field. The screen decides which result closes the confirmation |
 | `ui/coupon-discount-fields/` | The discount kind, amount and cap. The amount field appears once a kind is chosen; the cap only for a rate |
 | `ui/coupon-scope-fields/` | The scope kind and its target — a category choice, or a product search |
@@ -415,6 +416,7 @@ route hands the Action down.
 - [ ] A 409 on a resend while the outcome is open is shown in the confirmation as either case, not on the code field, and the inputs stay held
 - [ ] The order of the period and the limits is shown before sending; the connection target still judges it
 - [ ] A resend while the outcome is open carries the same idempotency key and the inputs stay held; the next screen opened carries a new key
+- [ ] A failure whose outcome is open is not headed as a failed operation
 - [ ] The coupon issue's recipient is fixed by the URL: the screen offers no way to choose it, and the submission carries the recipient the route named
 - [ ] The two `404`s of a coupon issue are told apart: a closed or absent recipient replaces the form, a missing scope target goes to its field, and when the recipient cannot be reread neither is claimed
 - [ ] A coupon issue resent while the outcome is open, or after a `409`, carries the same idempotency key; the issue after a success carries a new one
