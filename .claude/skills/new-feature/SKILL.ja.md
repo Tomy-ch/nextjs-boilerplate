@@ -139,8 +139,8 @@ script 側が `APP_ENV` を `local` にデフォルトしているので、前�
 
 ## Step 8. ゲートと引き渡し
 
-`docs/playbook.md` が判定の持ち主を定めている —— **hook と CI である**。lint 全体もテスト全体も手元で
-掃かない。commit / push して結果を読む。いま手元で走るゲートは `make load-status` が出す。
+`docs/playbook.md` が判定の持ち主を定めている —— **CI である**。lint 全体もテスト全体も手元で
+掃かない。commit / push して結果を読む。
 
 日本語で締めの要約を出す —— 層ごとに作ったファイル、押さえた 4 状態、書いた仕様書、CI がまだ判定中の
 もの。そのうえで、`AGENTS.md` の Review Phase Protocol が `/impl-review` / `/test-review`

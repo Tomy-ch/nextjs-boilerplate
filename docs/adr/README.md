@@ -92,9 +92,9 @@ Decision areas not yet started are tracked by the issue tracker. The list is not
 - [0067-docs-viewer-package-boundary.md](0067-docs-viewer-package-boundary.md) - The docs-viewer package boundary (guaranteeing dependency separation with a package boundary)
 - [0068-rule-reference-stability.md](0068-rule-reference-stability.md) - Referencing rules and generating the tally (point with section anchors / do not count by hand / three verdicts)
 - [0069-git-workflow.md](0069-git-workflow.md) - Git branch and commit policy
-- [0070-git-hooks.md](0070-git-hooks.md) - Pre-commit / pre-push hook policy (lefthook adopted)
+- [0070-git-hooks.md](0070-git-hooks.md) - Git hook policy (lefthook adopted; hooks hold only what is too late after the push)
 - [0071-agents-md-policy.md](0071-agents-md-policy.md) - AGENTS.md policy
-- [0072-ci-configuration.md](0072-ci-configuration.md) - CI configuration (job split / SHA pins / minimal permissions / hooks mirror / matrix not adopted)
+- [0072-ci-configuration.md](0072-ci-configuration.md) - CI configuration (job split / SHA pins / minimal permissions / the split with hooks / matrix not adopted)
 - [0073-claude-skills-operations.md](0073-claude-skills-operations.md) - Claude skills policy (operations)
 - [0074-claude-skills-development.md](0074-claude-skills-development.md) - Claude skills policy (development)
 - [0075-browser-observation-tooling.md](0075-browser-observation-tooling.md) - Browser observation tooling (division of labor across 3 lanes / CLI-based, no MCP registration / no connection to real profiles / how tools are obtained split between pnpm and mise)

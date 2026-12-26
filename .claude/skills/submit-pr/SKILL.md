@@ -54,8 +54,7 @@ The lead adds the following to the publication:
 
 - Before asking, copy the title, the body and the reply files into `tmp/publish/<PR or issue number>-<SHA>/` of its own worktree. Show
   that copy and publish only it. The paths in the request are absolute, in the worker's worktree.
-- Before the push, run `make ai-secret-scan` in the worktree whose HEAD is that SHA, and push with `--no-verify` only when it
-  exits 0. The rest of the hook is left to CI.
+- Push from the worktree whose HEAD is that SHA, so that the pre-push hook scans exactly what goes out.
 - For an existing PR, confirm that the head on `origin` is an ancestor of that SHA:
 
   ```sh
@@ -234,7 +233,7 @@ Fill each template section in Japanese:
 
 - **概要**: 1–3 sentences summarizing the PR's intent. Use commit messages as the primary source.
 - **変更内容**: Bullet list grouped by area (API / DB / 内部ロジック / テスト / ドキュメント など). Reference changed files and commit titles. Group meaningfully — do not paste a raw file list. A merge commit produced by Step 2 is not a change of this PR; do not list it.
-- **動作確認方法**: Concrete verification steps. Adapt to what actually changed: `pnpm dev` plus the screens to open for UI changes, `pnpm build` when the change can break the production build, `pnpm lint:ci` / `pnpm typecheck` for the rest.
+- **動作確認方法**: Concrete verification steps. Adapt to what actually changed: `pnpm dev` plus the screens to open for UI changes, `pnpm build` when the change can break the production build, and the CI checks that hold the verdict for the rest.
 
 Use `Refs #N` for an issue mentioned in the body. For a PR that fulfills its originating issue,
 establish completion from the issue's acceptance conditions and verification results. Use the exact
@@ -307,13 +306,13 @@ Never use `--force` or `--force-with-lease` unless the user has explicitly reque
 
 On push failure (non-fast-forward, permission denied, network error, etc.), report the error verbatim to the user and stop. Do not attempt automatic recovery.
 
-### The pre-push hook is the verification step — do not pre-empt it
+### Let the pre-push hook run
 
-`pre-push` runs the heavy gates (`pnpm typecheck` / `make test-full` / `make secret-scan`) through lefthook. Let the hook make that call.
+`pre-push` holds only what is too late to catch after the push: the secret scan, and — when the push touches them — the checks that keep a workflow safe ([0070](../../../docs/adr/0070-git-hooks.md)). Never pass `--no-verify`.
 
-Do **not** run `pnpm lint:ci` / `make test-full` by hand before pushing to "make sure" — with several windows open that is minutes of saturated host to rediscover what CI runs identically, and the saturation itself makes unrelated gates fail (`repo-ops` §7). **Pushing *is* the verification step.**
+Do **not** run `pnpm lint:ci` / `make test-full` by hand before pushing to "make sure". CI runs them on the pushed commit and holds the verdict; with several windows open, the duplicate run saturates the host and makes unrelated checks fail.
 
-**When the hook fails for a reason outside this change** — an uncommitted file another session is mid-edit on, two Vitest runs colliding over the same `coverage/` directory, a tool missing from `PATH` — the failure is not about the change being pushed. `repo-ops` §7 covers the `--no-verify` carve-out and its conditions. Report which gate failed and why it is outside the change, and let the user decide; never take the carve-out silently.
+**When the hook fails for a reason outside this change** — an uncommitted file another session is mid-edit on, a tool missing from `PATH` — follow `repo-ops` §7. Report which check failed and why it is outside the change, and let the user decide.
 
 ## Step 8. Create or Update the PR
 

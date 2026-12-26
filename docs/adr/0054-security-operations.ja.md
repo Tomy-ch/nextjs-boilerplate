@@ -101,7 +101,7 @@ Accepted (一部 exclusion)
     - **`Branch-Protection`** —— 読み切るには常設の資格情報が要り、それを置かない決定が先にある([0072](0072-ci-configuration.ja.md)「トークンの発行元」)。保護の実体は [`.github/settings/branch-protection.json`](../../.github/settings/branch-protection.json) が宣言している
     - **`Fuzzing`** —— ファジングを持たない。**撤回条件は、本体が、外から来たバイト列を自前で解く層を持つようになったとき**。プレゼンテーションレイヤーは契約から生成した型を通った値だけを受け取り、パーサーを自前で持たない —— ファズする対象が無い([0049](0049-testing-strategy.ja.md))
     - **`CII-Best-Practices`** —— OpenSSF Best Practices バッジを取得しない。**撤回条件は、本リポジトリが、テンプレートではなく成果物そのものとして公開運用へ移るとき**。バッジは登録した*リポジトリの名前*に紐づき、複製したツリーには移らない([0064](0064-license.ja.md))
-- **Actions 定義の静的解析(zizmor)**: CI の実行内容そのものを対象にする層。アプリのコードと依存を見る上の 3 者は、`.github/**` に書かれた `run:` や権限の与え方を見ない。**hook と CI の双方**で`--offline` で走らせ、**high の所見で fail-closed**。`--min-severity` は表示も絞るので、全所見を出す実行とゲートの実行を分け、引き下げた所見が出力から消えないようにする。抑止は`.github/zizmor.yml` に理由付きで宣言し、下記 4 の抑止ポリシーに従う(検査の責務と落とし方は [0072](0072-ci-configuration.ja.md) が正)
+- **Actions 定義の静的解析(zizmor)**: CI の実行内容そのものを対象にする層。アプリのコードと依存を見る上の 3 者は、`.github/**` に書かれた `run:` や権限の与え方を見ない。CI で `--offline` で走らせ、**high の所見で fail-closed**。`--min-severity` は表示も絞るので、全所見を出す実行とゲートの実行を分け、引き下げた所見が出力から消えないようにする。抑止は`.github/zizmor.yml` に理由付きで宣言し、下記 4 の抑止ポリシーに従う(検査の責務と落とし方は [0072](0072-ci-configuration.ja.md) が正)
 - **Trivy fs 二段運用**:
   - **dev ゲート**(全 PR・advisory): `scan-type: fs` / `severity: CRITICAL,HIGH,MEDIUM` / **`ignore-unfixed: true`**(修正不能は無視)/ hard-fail しない + PR コメント
   - **release ゲート**(保護ブランチへの PR 限定・厳格): **`ignore-unfixed: false`**(未修正も可視化)で厳格化。**止めるのはこの一点だけ**である

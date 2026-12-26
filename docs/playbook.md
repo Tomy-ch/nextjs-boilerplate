@@ -137,16 +137,17 @@ Before finishing:
 
 - [ ] The four-state stories correspond to the state table in the feature README
 - [ ] Updated the feature README and the relevant rules in [rules.md](rules.md)
-- [ ] Committed / pushed, and read the verdict from the hook and CI
+- [ ] Committed / pushed, and read the verdict from CI
 
 ### Do not pre-run the gates
 
-**The hook and CI hold the verdict** ([0070](adr/0070-git-hooks.md)). Running the same check again locally
+**CI holds the verdict** ([0070](adr/0070-git-hooks.md)). Running the same check again locally
 does not make the result more correct, and on a heavily loaded machine running it twice is itself a cause of failures unrelated
 to the change.
 
-`make load-status` prints which gates run locally right now. When the machine is busy, the heavy gates are delegated to CI
-— that decision is based on measurement, so do not pre-empt it with `--no-verify`.
+The local hooks hold only what is too late to catch after the push: the commit subject, the secret scan, and the checks that
+keep a workflow safe. Let them run — do not skip them with `--no-verify`.
 
-Running just the one file you have just rewritten is fine. Narrow the target, as in `pnpm exec vitest run <target>`.
+When you cannot go on without a result, run it once, after the work in hand is written, over the smallest target that answers
+the question, as in `pnpm exec vitest run <target>`.
 Do not write the parallelism into `vitest.config.ts`. Rewriting the default makes behavior diverge between CI and local.

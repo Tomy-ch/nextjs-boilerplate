@@ -1,8 +1,8 @@
 name: Actions Pin
 
 # Verifies every `uses:` is pinned to the commit SHA recorded in
-# `.github/actions-pin.toml` — the same command the pre-commit hook runs
-# (hooks mirror CI). A moving tag lets upstream change what CI executes without a
+# `.github/actions-pin.toml` — the same command the pre-push hook runs, because a
+# pushed workflow is already running by the time this job reports. A moving tag lets upstream change what CI executes without a
 # commit here, so an unpinned or drifted reference fails the PR.
 #
 # The check never reaches the network: it compares the workflow files against the

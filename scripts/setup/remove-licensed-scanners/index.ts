@@ -163,7 +163,7 @@ function commit(domain: ScannerDomain): void {
     ],
     { cwd: ROOT_DIR },
   );
-  execFileSync("git", ["commit", "--no-verify", "-m", domain.commitSubject], { cwd: ROOT_DIR });
+  execFileSync("git", ["commit", "-m", domain.commitSubject], { cwd: ROOT_DIR });
 }
 
 /**

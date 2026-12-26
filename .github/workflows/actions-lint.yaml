@@ -1,7 +1,6 @@
 name: Actions Lint
 
-# Lints the Actions definitions themselves — the same commands the pre-commit hook
-# runs. Eight checks, one concern:
+# Lints the Actions definitions themselves. Eight checks, one concern:
 #
 #   actionlint          — workflow syntax, plus the shell of every `run:` in
 #                         `.github/workflows`. shellcheck is installed alongside it

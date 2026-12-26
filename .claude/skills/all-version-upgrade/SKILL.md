@@ -126,7 +126,7 @@ stop that item and present the exact finding rather than transferring approval f
 
 Scan the final complete lockfile graph for vulnerabilities and cooldown or trust-policy violations.
 Compare it with the baseline. Check the affected pin and cooldown rules and a frozen install.
-Use targeted checks for changed files as needed; the hooks and CI own the full build, type, lint,
+Use targeted checks for changed files as needed; CI owns the full build, type, lint,
 test, and workflow verdict under `docs/playbook.md`. Follow this checkout's `make ai-<target>`
 convention. A check that did not run is not a pass.
 

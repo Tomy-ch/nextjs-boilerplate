@@ -43,7 +43,7 @@ is [ADR 0072](../../../docs/adr/0072-ci-configuration.md).
   tags). This is the only command that touches the network. It **fails closed and writes nothing**
   when a tag declared immutable resolves to a different SHA — see "Re-pointed tags" below.
 - `make actions-pin-apply` — rewrites each `uses:` `@<sha>` from the lockfile, keeping `# <tag>`.
-- `make actions-pin-check` — verifies pins match the lockfile without writing (CI / pre-commit hook).
+- `make actions-pin-check` — verifies pins match the lockfile without writing (CI / pre-push hook).
   Offline. It fails on an unregistered reference, an unpinned or drifted `@<sha>`, a malformed
   lockfile, a lockfile entry no `uses:` references any more, and a `uses:` written in a notation the
   scanner cannot read.

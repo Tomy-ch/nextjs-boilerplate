@@ -58,14 +58,10 @@
 
 ## 変更したあとの確認
 
-component を足した・変えたときは次を通す。順序に意味があるのは最初の 2 つだけで、`pnpm fix` が直せるものを直してから `pnpm lint:ci` に残りを出させる。
+component を足した・変えたときは次を実行し、残りは CI に任せる。lint、型、テスト、カバレッジ、`pnpm check:ui`、Storybook の build の判定は CI が持つ（[playbook](../../docs/playbook.ja.md)「ゲートを先回りして回さない」）。
 
 ```bash
 pnpm fix
-pnpm lint:ci
-pnpm typecheck
-pnpm vitest run <触った component のパス>
-pnpm build-storybook
 git diff --check
 ```
 

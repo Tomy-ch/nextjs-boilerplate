@@ -112,7 +112,7 @@ CI=true pnpm install --frozen-lockfile
 (`.lefthook.yaml` にも `.makefiles/` にも)。
 
 hook も同じ `PATH` で解決するため、誤った pnpm を掴んだシェルは hook にもそれを渡す(§7)── つまり
-**`lint:ci` で落ちた commit は、差分ではなくこれかもしれない**。スタックに `runDepsStatusCheck` が出るかどうかが
+**hook が拒んだ commit や push は、差分ではなくこれかもしれない**。スタックに `runDepsStatusCheck` が出るかどうかが
 両者の分かれ目になる。
 
 ピンを新しい pnpm へ動かすかは `tools-upgrade` の判断であって、この罠の回避策ではない。動かす場合は
@@ -165,7 +165,7 @@ pnpm format    # biome format --write : フォーマットのみ
 pnpm lint:ci   # pnpm lint + ESLint + architecture 検査
 ```
 
-`pnpm lint:ci` は hook と CI が回すゲートで、3 段の直列である。`pnpm lint`(biome、設定は 1 枚)、
+`pnpm lint:ci` は CI が回すゲートで、3 段の直列である。`pnpm lint`(biome、設定は 1 枚)、
 `pnpm lint:eslint`、`pnpm check:architecture`(レイヤー README の `imports-allowed` と、依存マトリクスの
 単一の正である `architecture.ts` が生成する結果との突き合わせ)。失敗はどの段かを名乗るので、整形の問題と
 決めつける前に読む。
@@ -219,9 +219,11 @@ worktree にも継承されるが、**`node_modules` は継承されない** ─
 
 | 段階 | 入口 | 検査内容 |
 | --- | --- | --- |
-| pre-commit | `pnpm lint:ci`、`*.md` が staged なら `pnpm lint:md`、workflow が staged なら `make actionlint` | biome + ESLint + `architecture.ts` 突合(§5) / markdownlint + mermaid 構文 + `.claude/**` の意味検査(`skill-lint`) / workflow 構文 + `run:` のシェル |
 | commit-msg | `make commitlint` | subject を ADR 0069 に照らす |
-| pre-push | `make test-full`、`pnpm typecheck`、`make secret-scan` | Vitest cache 無効 + カバレッジしきい値 / `tsc --noEmit` / push 範囲の秘密(**fail-closed**) |
+| pre-push | `make secret-scan` | push 範囲の秘密(**fail-closed**) |
+| pre-push(push が触れるとき) | `make actions-pin-check`、`make images-pin-check`、`make egress-check`、`make actions-comment-secret-lint` | ワークフローを走らせても安全か。action と image の固定、通信の許可リスト、PR コメントに秘密が載らないこと |
+
+lint、型検査、テストはどの hook にも無い。CI が走らせ、判定も CI が持つ。
 
 `make trivy-fs` は **hook に接続していない**(手動実行専用)。依存の脆弱性は push する当事者がその場で
 解消できず、diff と独立に状態が変わるため、ゲートとして成立しないという判断による ── 報告は PR コメント、
@@ -255,20 +257,23 @@ subject が空か、末尾が `。` で終わっている。
 echo "Feat: 説明" | pnpm exec commitlint
 ```
 
-### 変更外の理由で gate が落ちたとき
+### 変更外の理由で検査が落ちたとき
 
-hook の失敗が「その変更についての証拠」になるのは、失敗の原因がその変更にある場合だけである。次の 3 つは違う。
+hook の失敗が「その変更についての証拠」になるのは、失敗の原因がその変更にある場合だけである。ワークフローの検査は
+コミット範囲ではなく作業ツリー全体を読むので、次の 2 つは違う。
 
-- **別セッションのファイル。** `pnpm typecheck` と `make test-full` は commit 範囲ではなく作業ツリー全体を読む。別のウィンドウが編集途中の未コミットファイルが、それを含まない push を落とす
-- **同じ出力先を共有する 2 つの実行。** Vitest は `coverage/.tmp` <!-- skill-lint-ignore --> へ書き、1 つ目が生きているうちに 2 つ目が始まると `Something removed the coverage directory` で落ちる。コードは何も壊れておらず、2 つの実行が互いの一時ファイルを消し合っただけである
-- **base ブランチに元からある失敗。** base を checkout して同じ gate を回せば分かる
+- **別セッションの未コミットファイル。** ワークフローやロックファイルを編集している途中のもの
+- **base ブランチに元からある失敗。** base で同じターゲットを走らせれば分かる
 
-いずれも `--no-verify` が正しく、原因は別に直す。落ちていない gate を満たすために変更の形を変える方が、変更を悪くする。適用の条件は 2 つ。
+先にユーザーへ尋ねる。エージェントのクラスタでは統括が決める。そのうえで原因は別に直し、落ちた検査だけを名指しで飛ばす。
 
-- **どの gate がなぜ変更外なのかを必ず言う。** 報告にも PR にも書く。黙って迂回すると、本物の失敗を握り潰したのと区別が付かない
-- **push 自体が不可逆にする gate には絶対に使わない。** `secret-scan` が fail-closed なのはこのためで、push した範囲に入った秘密は取り消せない。`commitlint` も同様に、件名は既に履歴へ入っている。この 2 つは迂回せず直す
+```bash
+LEFTHOOK_EXCLUDE=<command name in .lefthook.yaml> git push
+```
 
-**重い gate を先回りして手で回さないこと。** hook と CI が同じものを回すのを再発見するために数分ホストを飽和させるだけで、その飽和自体が上の 2 つ目を生む。push が検証の工程である。
+- **どの検査を飛ばし、なぜ変更外なのかを必ず言う。** 報告にも PR にも書く。黙って飛ばすと、本物の失敗を握り潰したのと区別が付かない
+- **原因が自分の変更なら、直したものを commit してから push し直す。** ワークフローの検査は作業ツリーを読むので、commit していない修正でも通り、壊れた commit の方が push される
+- **`--no-verify` と `LEFTHOOK=0` は使わず、`secret-scan` と `commitlint` は除外しない。** 前の 2 つは秘密のスキャンまで飛ばす。push した秘密は取り消せず、件名を検査する場所は hook の後ろに無い
 
 ## 8. mise 自身の版を上げたい / 上げたら CI が落ちた
 

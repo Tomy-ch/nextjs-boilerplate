@@ -248,7 +248,7 @@ On a PR that edits this workflow itself, only `build` runs as a self-check (`dep
 
 **Only jobs that keep reporting their name on every PR may be registered.** Registering a context that is not reported blocks the PR forever ("Do not use `paths:` filters" below). `deploy-docs`'s `docs-build` is narrowed by `paths:` to changes to itself, so it is not registered.
 
-This condition is checked mechanically by `make actions-required-check-lint` (run by the `actions-lint` job and pre-commit). When it fails is owned by `.makefiles/README.md` ([`.makefiles/README.md`](../../.makefiles/README.md)).
+This condition is checked mechanically by `make actions-required-check-lint` (run by the `actions-lint` job). When it fails is owned by `.makefiles/README.md` ([`.makefiles/README.md`](../../.makefiles/README.md)).
 
 Jobs that skip via `diff-scope` may be registered, because neither the job name nor the context report changes; only whether the steps inside run changes ("Do not use `paths:` filters" below).
 
@@ -284,27 +284,27 @@ What this action holds:
 
 2. Update `MISE_VERSION` / `MISE_SHA256` in [`../actions/setup-mise/action.yaml`](../actions/setup-mise/action.yaml), keeping the version and digest prefix in the cache key consistent with them
 
-## hooks mirror CI
+## What the hooks hold, and what only CI holds
 
-The 6 jobs `lint` / `md-lint` / `typecheck` / `actions-lint` / `actions-pin` / `images-pin` run **the same commands** that [lefthook](../../.lefthook.yaml) runs. `test` is a two-tier run: against pre-commit's `make test-cached`, pre-push and CI run `make test-full`. Hooks are the fast first stage and CI is the authority — two tiers ([0072](../../docs/adr/0072-ci-configuration.md) / [0070](../../docs/adr/0070-git-hooks.md)).
+CI is the authority for every check but one. [lefthook](../../.lefthook.yaml) holds only what is **too late once the push has happened** ([0070](../../docs/adr/0070-git-hooks.md)); a check whose failure a later commit can fix stays in CI. A check that both sides hold runs the same command on both.
 
-The rest exist on one side only. **Which side holds them is a deliberate placement**, not an omission to be aligned.
+**Which side holds a check is a deliberate placement**, not an omission to be aligned.
 
 | Check | Held by | Reason |
 | --- | --- | --- |
-| `build` / `smoke` | CI only | A full build does not fit the hooks' speed target (30 seconds). Trying to fit it would invite habitual `--no-verify` |
+| `lint` / `md-lint` / `typecheck` / `test` / `scripts-check` | CI only | A later commit fixes what they find, so nothing is lost by learning it after the push. Running them locally as well costs the same time twice |
+| `actions-pin` / `images-pin` / `egress-check` / `actions-comment-secret-lint` | pre-push + CI | GitHub runs the pushed version of a workflow at once. By the time CI reports, an unpinned action or a job without an egress allowlist has already run |
+| `build` / `smoke` | CI only | Same as `lint` and the others, and a full build is slow |
 | `bundle-budget` | CI only | Same as above. It also needs a build of the base branch, so locally it costs two builds |
-| `lighthouse` | CI only | In addition to the above, it runs the browser screens × attempts times, missing the hooks' speed target by an order of magnitude. **It does not run on PRs** (see "Event-Driven" below). The local entry is `make lighthouse` |
+| `lighthouse` | CI only | In addition to the above, it runs the browser screens × attempts times, **It does not run on PRs** (see "Event-Driven" below). The local entry is `make lighthouse` |
 | `dead-code` | CI only | Reachability is decided after resolving the whole workspace. In a work-in-progress tree, half-written imports sound as unused, and stopping on them in a hook builds a habit of pushing through |
-| `test` | pre-push + CI | pre-commit uses the cache to favor iteration during development; before push and in CI, a full run including coverage applies the gate |
-| `scripts-check` | pre-push + CI | The same two tiers as `test`. The job is split from `test` because what lives in `scripts/` is the checking machinery itself, which, when broken, falls toward reporting "no violations". So the meaning of red is not confused between "the machinery broke" and "the app regressed" |
 | `purge-verify` | CI only | Purging is irreversible, so it is not run in hooks. It is a check that assumes a throwaway checkout; run on the local tree it would delete the sample being worked on <!-- sample:line --> |
 | `strip-verify` | CI only | CI uses a throwaway checkout. Run on the local tree, it strips the boilerplate-only text and deletes the stripping tool along with it <!-- boilerplate-only:line --> |
 | `lockfile-drift` | CI only | Locally, install rewriting tracked files cannot be told apart from "changes I made". CI, looking with third-party eyes, holds it |
 | commitlint | Hooks only | Checks commit subjects. Redoing only works per commit, and failing it after the PR arrives would leave rebase as the only fix |
 | secret-scan | Hooks + CI | Calls the same `make secret-scan`, but **how the scan range is decided differs**. The hook's default is "commits not on any remote", and a PR's branch is already pushed, so in CI that is 0. CI passes the range from base with `SECRET_SCAN_LOG_OPTS`. The whole history is weekly only (`make secret-scan-history`) |
 | Dependency vulnerabilities | CI only | For the same reason as "Three verdicts look at the same dependency vulnerabilities" above, putting it in hooks would teach habitual `--no-verify` |
-| `sast` | CI only | The scan takes about a minute and does not fit the hooks' speed target. To confirm locally, `make sast` runs the same check as is |
+| `sast` | CI only | Same as `lint` and the others, and the scan takes about a minute. To confirm locally, `make sast` runs the same check as is |
 | `sonarcloud` | CI only | The analysis runs on SonarCloud's side; locally there is only an endpoint to read results. `SONAR_TOKEN` is not handed out to developer environments in the first place |
 | `dast` | CI only | It involves build and startup, so it does not fit in hooks. To confirm locally, point `DAST_TARGET=http://host.docker.internal:3000 make dast` at something started with `pnpm start` |
 
@@ -312,7 +312,7 @@ The rest exist on one side only. **Which side holds them is a deliberate placeme
 
 Every workflow keeps the following. Deviating requires amending the ADR. The reference implementation of the step layout is `lint.yaml`, which also carries comments on what each step is for.
 
-- **SHA pins for actions** — `uses: owner/repo@<40hex> # <tag>`. Moving tags are forbidden. **The SSOT for the version is the tag in the trailing comment**, and the tag → SHA mapping is held by [`../actions-pin.toml`](../actions-pin.toml). Resolve with `make actions-pin-resolve`, apply with `make actions-pin-apply`, check with `make actions-pin-check` (run by the `actions-pin` job and the pre-commit hook; details in [`.makefiles/README.md`](../../.makefiles/README.md))
+- **SHA pins for actions** — `uses: owner/repo@<40hex> # <tag>`. Moving tags are forbidden. **The SSOT for the version is the tag in the trailing comment**, and the tag → SHA mapping is held by [`../actions-pin.toml`](../actions-pin.toml). Resolve with `make actions-pin-resolve`, apply with `make actions-pin-apply`, check with `make actions-pin-check` (run by the `actions-pin` job and the pre-push hook; details in [`.makefiles/README.md`](../../.makefiles/README.md))
 - **Minimal permissions** — top level is `contents: read`. Only jobs that write PR comments add `pull-requests: write`
 - **concurrency** — `${{ github.workflow }}-${{ github.ref }}` / `cancel-in-progress: true`. Consecutive pushes to the same PR do not pile up old runs. **Delivery is the only exception**: the group is a shared resource name (`pages`) with `cancel-in-progress: false` ([0072](../../docs/adr/0072-ci-configuration.md)). There is not one destination per ref but only one, and cutting a deploy in flight would serve a partially transferred artifact on the live site. **Tipping it to `false` to pile up protected-branch checks is also forbidden** — results for an old tree would be reported after, and overtake, results for a newer tree. Not reading a cancelled run as a failure is the responsibility of the condition expression (`!cancelled()`)
 - **bullfrog** — the first step of every job, before checkout, **blocks** outbound traffic (`block`) and removes sudo (`enable-sudo: false`). The SSOT for allowed destinations, allowed IPs, and the jobs that keep sudo is the single [`../egress.yaml`](../egress.yaml); `make egress-apply` applies it and `make egress-check` fails on drift (same shape as `actions-pin`; why it cannot be moved into a composite action is in [0072](../../docs/adr/0072-ci-configuration.md)). **The basis for adding a destination is measurement** — measured from the run's job summary and debug log (procedure: [`../egress.yaml`](../egress.yaml)) — and anything whose record is incomplete stays at `audit` in the declaration. **A job keeps sudo only when its steps cannot run without it** — a Docker run that mounts a host path or shares a host namespace is the usual case — and the exception carries that evidence in the declaration

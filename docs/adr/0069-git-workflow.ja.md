@@ -241,5 +241,5 @@ PR タイトルも日本語で書き、関連 issue / ADR を本文末尾に記�
 
 - [0001-package-manager.md](0001-package-manager.ja.md) — `pnpm-lock.yaml` を commit する方針 (lockfile の手動編集禁止)
 - [0004-library-management.md](0004-library-management.ja.md) — 依存ライブラリ更新 PR の粒度 (メジャー更新は別 PR)
-- [0070-git-hooks.md](0070-git-hooks.ja.md) — pre-commit / pre-push hook の運用方針
+- [0070-git-hooks.md](0070-git-hooks.ja.md) — commit-msg / pre-push hook の運用方針
 - [0072-ci-configuration.md](0072-ci-configuration.ja.md) — CI ジョブの構成と required check

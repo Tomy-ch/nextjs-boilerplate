@@ -8,7 +8,7 @@
 
 このコマンドは作業ツリーの未コミット変更を分析し、適切な粒度とプロジェクトの prefix 規約に沿った 1 つ以上の git コミットを作る。コミットメッセージはすべて日本語（`AGENTS.md` に従う）。
 
-このコマンドは全コミットで意図的に lefthook を迂回する（`git commit --no-verify`）。複数コミットへ分割する際に `.lefthook.yaml` の pre-commit 検査（現状は `pnpm lint:ci` / `pnpm lint:md`）が N 回発火しないようにするため。あとから回すこともしない。`docs/playbook.md`「Do not pre-run the gates」 がゲートを hook と CI に置き、**判定は CI が正**としているためである。Step 6 はこの実行が書いたものだけを整形し、どのゲートを CI へ預けたかを報告する。
+どのコミットも `commit-msg` hook を通り、件名の検査を受ける。コミットの時点で走る検査はそれだけである。ゲートは**判定は CI が正**であり、この実行がそれをどう扱うかは Step 6 が述べる。
 
 ## Step 0. 自動フォーマット
 
@@ -72,8 +72,6 @@ gh pr view --json number,state,mergedAt,baseRefName,headRefName,url 2>/dev/null
       ここでの base は**現行の**リリースラインであり、`make base-branch` が `origin` の実状態から解決する。マージ済み PR の `baseRefName` は使わない。あれは古い作業がマージされた先を記録しているだけで、その後に新しいリリースラインが開いていることは十分あり、そこから切ると新しい作業が 1 世代遅れて始まる。`gh repo view --json defaultBranchRef` が答えにならないのも同じ理由で、GitHub のデフォルトブランチも現行のラインより遅れうる。`git switch -c … origin/release/*` は新ブランチの upstream を**保護された** base に設定するため、最終的な push は明示 refspec（`git push -u origin <new-branch>`）を使い、素の `git push`（保護 base を対象にしてしまう）は決して使わないこと。未コミットの作業ツリー変更は新ブランチへ持ち越される。以降は新ブランチ上で通常フロー（Step 2 以降）を続ける。**例外:** `--dry-run` のときはブランチを切り替えない — 警告と推奨コマンドを提示するだけにし、dry-run の提案を続ける。
     - 「このブランチのまま続ける」 — マージ済みブランチ上でのコミットをユーザーが受け入れた場合。現在のブランチで続行する。
 - **`state` が `CLOSED`**（マージされずクローズ）→ 中断はしないが、その旨を一度ユーザーへ伝えて続行する。
-
-`.lefthook.yaml`（あれば）を読み、`pre-commit:` のコマンド項目一覧を抽出する。この一覧は 2 か所で使う — (a) Step 4 で表示し、分割中に何がスキップされるかをユーザーへ知らせる、(b) Step 6 でコミット後の検証ゲートとして直接実行する。`.lefthook.yaml` が無い場合はその旨を記録して続行する（Step 6 は `pnpm fix` のみのフォールバックになる）。
 
 `$ARGUMENTS` の解釈:
 
@@ -159,19 +157,6 @@ git diff --name-only
 - **`Docs:` はデフォルトで単独。** 例外として、ドキュメントが新機能の一部である場合（新規パッケージに添える README 等）は同居してよい。
 - **1 コミット 1 prefix。** 2 つ書きたくなったら、その分割が間違っている。
 
-### lefthook の通知
-
-分割提案とあわせて、コミット段階では**スキップ**され、そのまま **CI へ預けられる** lefthook コマンドを表示する。一覧は `.lefthook.yaml` から動的に読む（設定であり、ハードコードしない）。現在の設定に対応する出力例:
-
-```txt
-This command will run `git commit --no-verify` on every commit.
-The following lefthook pre-commit commands are SKIPPED here and left to CI,
-which is the authority on whether they pass:
-  - <name>  (<run>)   ※ glob: <glob があれば>
-```
-
-`pre-push` のコマンドはこのゲートに**含まない**。それらは push 経路に留まり、このコマンドは push を起動しない。
-
 ### 確認
 
 `AskUserQuestion` で提案を確認する:
@@ -196,8 +181,7 @@ which is the authority on whether they pass:
 git add path/to/file1 path/to/file2
 
 # HEREDOC は必須（タイトル / 空行 / 本文 / フッタの体裁を保つ）。
-# --no-verify は意図的。lefthook は設計上迂回する（Step 4 の通知を参照）。
-git commit --no-verify -m "$(cat <<'EOF'
+git commit -m "$(cat <<'EOF'
 <Prefix>: <短い日本語タイトル>
 
 <任意の本文: 何を変えたか・なぜか>
@@ -215,7 +199,7 @@ EOF
 - **`Co-Authored-By` フッター**: 必須。形式は `Co-Authored-By: <実行中のモデル名> <noreply@anthropic.com>` — 例: `Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>`。実際にコミットを生成しているモデルの識別子を、環境が示すとおりに使う。本ドキュメントにハードコードされたモデル名を写さないこと — モデルのリリースごとに古くなり、誤った名前はコミットの帰属を誤らせる。
 - **`Refs:` footer（レビュー適用コミットのみ）**: `full-apply` / `impl-review` / `code-review` の指摘を適用したコミットには、`Refs: tmp/reviews/mod_*.md (<severity>)` の行を footer へ足し、コミットからfinding へ辿れるようにする。通常のコミットには付けない。
 - **HEREDOC**: 必須（タイトル + 空行 + 本文 + フッターの体裁を保つ）。
-- **`--no-verify`**: このコマンドが作る全コミットで必須 — 冒頭で述べたコマンド限定の例外であり、検証は Step 6 の 1 回のパスで行う。
+- **`--no-verify`**: 使わない。件名を検査する場所は `commit-msg` hook だけで、CI に対応する検査は無い（[0070](../../../docs/adr/0070-git-hooks.ja.md)）。
 - **`-a` / `git add -A` / `git add .` は決して使わない。** 常にファイル名を指定して staging する（`.env` や資格情報の巻き込みを避ける）。
 - **`--no-gpg-sign` と `--amend` は引き続き禁止。**
 
@@ -238,10 +222,10 @@ EOF
 ## Step 6. 検証
 
 <!-- boilerplate-only:replace-begin -->
-**ここでゲートを回さない。** `docs/playbook.md`「Do not pre-run the gates」 は「hook と CI が回す。
-**判定は CI が正**」と明言している。コミット後にリポジトリ全体へ `pnpm lint:ci` / `pnpm lint:md` を
+**ここでゲートを回さない。** `docs/playbook.md`「Do not pre-run the gates」 は
+**判定は CI が正**と明言している。コミット後にリポジトリ全体へ `pnpm lint:ci` / `pnpm lint:md` を
 掛け直しても判定が真になるわけではなく、負荷の高いホストでは二重実行そのものが、変更と無関係な失敗の
-発生源になる。`make load-status` はいまローカルでどのゲートが走る帯かを表示し、その帯は推測ではなく実測で決まる。
+発生源になる。
 
 **その規約はこのリポジトリだけのもの**で、テンプレートから作ったリポジトリからは剥がされる ——
 このセクションごと剥がされるのはそのためで、下に退避してある版がゲートの実行を戻す。作った側の
@@ -254,25 +238,20 @@ EOF
 1. **この実行が触ったものだけを整形する。**この実行が書いた Markdown に対して
    `pnpm exec markdownlint-cli2 --no-globs --fix <パス>`。`--no-globs` は効力を持つ ——
    付けないと設定の `globs` が引数へ**追加され**、木全体が書き換わる。
-2. **どのゲートを CI へ預けたかを報告する。**ここに一覧を焼き込まず `.lefthook.yaml` から読む。
+2. **ゲートを CI に任せたことを報告する。**
 
    ```txt
    検証は CI が持ちます。手元では回していません。
-     - pre-commit で走るもの: <.lefthook.yaml の pre-commit.commands から列挙>
-     - pre-push で走るもの:   <同 pre-push から列挙>
    ```
 
 整形が追跡下のファイルを変えたら差分を提示する。コミットした状態が整形されていなかったということで、
 追加のコミットを積むかは user が決める。
 <!-- boilerplate-only:replace-with -->
-<!-- = 全コミット成功後、検証ゲートを回す。`.lefthook.yaml` の `pre-commit:` に定義された各 -->
-<!-- = コマンドと、最後に整形パスとして `pnpm fix`。`lefthook run pre-commit` 自体は呼ばない —— -->
-<!-- = staged が空のとき lefthook は登録コマンドをスキップし、このスキルが残すのはまさにその状態。 -->
+<!-- = 全コミット成功後、まとめて 1 回だけ検証ゲートを回す。hook はこれらの検査を走らせない。 -->
 <!-- = -->
 <!-- = ### 手順 -->
 <!-- = -->
-<!-- = 1. `.lefthook.yaml` を読み直し `pre-commit.commands.*.run` を列挙する。ファイルが無ければ -->
-<!-- =    このステップを飛ばす。 -->
+<!-- = 1. コマンドは `pnpm lint:ci`、`pnpm lint:md`、`pnpm typecheck`、`make test-full` である。 -->
 <!-- = 2. 各コマンドを順に実行し、終了状態と出力の末尾を控える。 -->
 <!-- = 3. 最後に `pnpm fix`。追跡下のファイルが変わったら差分を提示する —— コミットした状態が -->
 <!-- =    整形されていなかったということで、追加のコミットを積むかは user が決める。 -->
@@ -287,7 +266,7 @@ EOF
 
   ```txt
   N 件のコミットを作成しました。
-  検証は CI が持ちます（手元では回していません）。
+  検証: <Step 6 の結果>
   プッシュは手動で実行してください: `git push`
   ```
 
@@ -304,22 +283,20 @@ EOF
 - ❌ `--no-gpg-sign` / `--amend`
 - ❌ `git add -A` / `git add .` / `git commit -a`（常にファイルを明示する）
 - ❌ 1 コミットへの複数 prefix の混在
-- ❌ `--no-verify` 無しのコミット（lefthook が N 回走ってしまう）
+- ❌ `--no-verify`（件名を検査する唯一の場所を飛ばす）
 - ✅ 日本語のコミットメッセージ
 - ✅ メッセージは HEREDOC で渡す
 - ✅ `Co-Authored-By` フッター
-- ✅ このコマンドが作る全コミットで `--no-verify`
 - ✅ 現在のグループのファイルのみを staging する
 - ✅ Step 0 で検査前に `pnpm fix` を 1 回実行する
 - ✅ Step 1 で安全なロールバックのため `ORIGINAL_HEAD` を捕捉する
 - ✅ Step 1 で現ブランチの PR がマージ済みかを検出し（`gh pr view`）、コミット前に base から新ブランチを切ることを推奨する（`gh` が使えない場合は穏当に縮退する）
 - ✅ 失敗時は `AskUserQuestion` で `git reset --mixed <ORIGINAL_HEAD>` を提案する
 <!-- boilerplate-only:replace-begin -->
-- ✅ Step 6 はこの実行が書いたものだけを整形し、CI へ委ねたゲートを報告する
+- ✅ Step 6 はこの実行が書いたものだけを整形し、ゲートを CI に任せたことを報告する
 <!-- boilerplate-only:replace-with -->
-<!-- = - ✅ Step 6 は lefthook 定義の各コマンド + `pnpm fix` を直接実行する（`lefthook run pre-commit` は使わない） -->
+<!-- = - ✅ Step 6 は検証ゲートを 1 回だけ回し、最後に `pnpm fix` を実行する -->
 <!-- boilerplate-only:replace-end -->
-- ❌ `lefthook run pre-commit` を呼ばない（冒頭参照）
 
 ## チェックリスト
 
@@ -331,12 +308,10 @@ EOF
 - [ ] 現ブランチの PR がマージ済みかを確認し、該当する場合は新ブランチを推奨した（そしてユーザーの選択に従った）
 - [ ] リポジトリが merge / rebase / cherry-pick の途中でなかった
 - [ ] ユーザーが分割提案を承認した（`--dry-run` の場合を除く）
-- [ ] lefthook のスキップ通知を、動的に読んだコマンド一覧つきでユーザーへ表示した
 - [ ] 各コミットの prefix が 1 つである
 - [ ] 各コミットメッセージが日本語で `Co-Authored-By` フッターを含む
-- [ ] 各コミットが `--no-verify` を使い、HEREDOC で渡された
+- [ ] 各コミットが `commit-msg` hook を通り、HEREDOC で渡された
 - [ ] `git add` がファイルを明示している（`-A` / `.` を使っていない）
 - [ ] 生成物がソース変更と同居している
-- [ ] Step 6 がこの実行の書いたものだけを整形し、CI へ委ねたゲートを報告した
-- [ ] 検証結果（OK / FAIL / no changes）をユーザーへ提示した
+- [ ] Step 6 を書かれているとおりに行い、どのゲートをここで走らせ、どれを CI に任せたかを報告した
 - [ ] 自動 push を行っていない

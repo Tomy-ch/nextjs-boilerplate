@@ -157,7 +157,7 @@ pnpm exec markdownlint-cli2 --no-globs --fix <書いたパス>
 ```
 
 `--no-globs` は効力を持つ —— 付けないと設定の `globs` が引数へ**追加され**、木全体が書き換わる。
-`pnpm lint:md` は hook と CI に任せる。
+`pnpm lint:md` は CI に任せる。
 
 ## Step 5 —— 完了報告（日本語）
 

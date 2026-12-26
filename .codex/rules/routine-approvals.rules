@@ -41,7 +41,7 @@ prefix_rule(
 )
 
 prefix_rule(
-    pattern = ["lefthook", "run", ["pre-commit", "pre-push"]],
+    pattern = ["lefthook", "run", ["commit-msg", "pre-push"]],
     decision = "prompt",
     justification = "フック定義と作業ディレクトリを確認する",
 )

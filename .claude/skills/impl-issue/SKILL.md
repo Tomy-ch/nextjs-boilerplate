@@ -455,17 +455,17 @@ Run this before the gates. Compare:
 Present the deltas. A long run drifts for good reasons; the problem is drift the user never saw. If
 nothing drifted, say so in one line and move on.
 
-## Step 6 — Gates belong to the hook and to CI
+## Step 6 — Gates belong to CI
 
-**Do not pre-run the gates.** `docs/playbook.md` puts the authority in the hook and
-in CI, and running the same check by hand does not make its result more true — on a loaded machine the
+**Do not pre-run the gates.** `docs/playbook.md` puts the authority in
+CI, and running the same check by hand does not make its result more true — on a loaded machine the
 duplicate run is itself a source of failures unrelated to the change. Commit, push, and read the verdict.
 
 What this step owes is the statement, not the run: **say in the PR which gates were left to CI.**
-Silence reads as "verified". `make load-status` prints which gates run locally right now; do not
-pre-empt that decision with `--no-verify`.
+Silence reads as "verified". The local hooks hold only what is too late to catch after a push; let them
+run, and never pass `--no-verify`.
 
-Re-running the single file you just edited is fine. Sweeping the whole suite is not.
+When you cannot go on without a result, the same section says when a local run is allowed and how small.
 
 Runtime verification is deliberately *not* here. It belongs after the PR exists (Step 8), so CI runs in
 parallel with it instead of after it.

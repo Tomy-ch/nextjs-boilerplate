@@ -79,7 +79,7 @@ and the reverse pushes a baseline nobody approved.
 
 **`--mode=run` never runs a gate.** `pnpm lint` / `pnpm lint:ci` / `pnpm test` / `pnpm build` /
 `pnpm typecheck` and the `make` targets that wrap them are excluded from what this skill will execute,
-whatever the flag says — the hooks and CI own them and CI is the authority (`AGENTS.md`). Show the
+whatever the flag says — CI owns them and is the authority (`AGENTS.md`). Show the
 command; do not spend the run twice.
 
 **Then check you are the right door.** The neighbouring skills take the same nouns and differ only in

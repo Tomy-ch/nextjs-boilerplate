@@ -32,7 +32,7 @@ This:
 
 - Fast lint / format from a Rust implementation
 - Keeps the run time down when scanning large directories and on CI
-- Little perceptible lag on pre-commit / format-on-save
+- Little perceptible lag on format-on-save
 
 ### 3. Optimized for the Next.js / React Domain
 
@@ -120,7 +120,7 @@ The key points of `biome.json` are below. See the file itself for details.
 
 ### Do not split the configuration
 
-**Biome's configuration is one `biome.json`, with no profiles.** The same rules apply wherever it is invoked from: on save, by hand, in pre-commit or on CI.
+**Biome's configuration is one `biome.json`, with no profiles.** The same rules apply wherever it is invoked from: on save, by hand or on CI.
 
 The reason not to split is that **when the weaker profile has the implicitly discovered name, a structural false pass becomes possible**. An invocation without `--config-path` — an editor extension, a bare `biome check`, someone touching this repository for the first time — reads the weaker profile and returns green, while the gate rejects with the stronger one. Whether green or red is right is decided by whether `--config-path` was on the invocation, and **appears nowhere in the output**.
 
@@ -131,7 +131,7 @@ Therefore:
 - **`--error-on-warnings` is part of the default** (`pnpm lint` adds it). There are not two invocations whose result changes depending on whether it is added
 - The difference between `pnpm lint` and `pnpm lint:ci` is **the tools that run, not the rules** (the latter continues with ESLint and the boundary reconciliation). The difference is not made by how much the same Biome is shown
 - A proposal to drop rules on responsiveness grounds **must attach a measurement in this repository**. General upstream arguments are not enough
-- See [0070-git-hooks.md](0070-git-hooks.md) for the execution flow from hooks / CI
+- See [0070-git-hooks.md](0070-git-hooks.md) for why lint runs in CI and not in a hook
 
 ### VCS Integration
 
@@ -182,7 +182,7 @@ Therefore:
 - Managed in one flat-config file (`eslint.config.ts`). Only the implementations of custom rules are split into `eslint-rules/` (stacking configuration and implementation in one file hurts the config's readability)
 - `architecture.ts` is the single authority for the dependency matrix; the flat config imports it and turns it into checks. **The matrix is not transcribed into the config**
 - Only complementary checks that satisfy "Conditions for Using ESLint" go here (currently the layer-boundary check). No formatter integration, stylistic rules or rules duplicating Biome
-- It runs serially as the second stage of `pnpm lint:ci` (pre-commit / CI). The layer-boundary check involves the TS resolver and is too heavy to run on save, so in the editor only the extension's diagnostics run alongside
+- It runs serially as the second stage of `pnpm lint:ci` (CI). The layer-boundary check involves the TS resolver and is too heavy to run on save, so in the editor only the extension's diagnostics run alongside
 - **Configure the import resolver.** The layer-boundary check only works once an import target can be resolved to a real file; an unresolvable import silently passes as "belonging to no layer". Configure a TypeScript resolver that resolves `@/*`, and consider the check introduced **only after confirming that a planted violation becomes an error**
 - Declare ignore targets (`.next/` / `out/` / generated artifacts, etc.) in the flat config, so they do not diverge from Biome's exclusion policy
 - Each rule carries a comment explaining "why Biome cannot express this", to make the move decision easy
@@ -195,7 +195,7 @@ Run through the scripts in `package.json`.
 # Lint + Format チェック（biome。warn もブロックする）
 pnpm lint
 
-# 上に ESLint と境界宣言の突合を続ける（CI・pre-commit が回すゲート）
+# 上に ESLint と境界宣言の突合を続ける（CI が回すゲート）
 pnpm lint:ci
 
 # Lint + Format を自動修正
@@ -242,7 +242,7 @@ An `.editorconfig` sits at the repository root. It covers **files Biome does not
 
 ## Prohibitions
 
-- Using Prettier alongside is prohibited (Biome is the sole formatter). pre-commit and CI judge formatting with `biome check`, so a file Prettier wrote is failed by the hook, and the work of deciding which one is right grows permanently. This is revisited only when Biome's formatting stops covering a language this repository actually handles (its supported languages shrink, or a newly handled language is outside Biome's scope); Prettier having a rich plugin ecosystem is not a reason
+- Using Prettier alongside is prohibited (Biome is the sole formatter). CI judges formatting with `biome check`, so a file Prettier wrote fails there, and the work of deciding which one is right grows permanently. This is revisited only when Biome's formatting stops covering a language this repository actually handles (its supported languages shrink, or a newly handled language is outside Biome's scope); Prettier having a rich plugin ecosystem is not a reason
 - Using ESLint as a formatter is prohibited (including enabling `eslint.format.enable` / introducing stylistic or formatting rules) (Enforcement: `pnpm lint:ci` (Biome's formatting check) fails on formatting that differs from Biome's. The value of `eslint.format.enable` and the introduction of stylistic plugins into `eslint.config.ts` could be caught by parsing the config files, but no rule exists)
 - Writing values of its own for Biome's target files in `.editorconfig` is prohibited (the authority on formatting is `biome.json`; `.editorconfig` covers only files Biome does not look at) (Enforcement: Prose — **mechanizable** (compare the values of `.editorconfig` sections whose globs hit Biome's targets against the formatter in `biome.json`. No rule exists))
 - Putting a check Biome can express on the ESLint side is prohibited (capability-based; divergence would occur. Every ESLint rule added without satisfying "Conditions for Using ESLint" violates this ADR) (Enforcement: Prose — **partly mechanizable**. An ESLint rule with an equivalent in Biome could be caught by checking against a rule-name mapping, but no rule exists. Whether Biome can express a custom rule (`eslint-rules/`) is a judgment about what the check means and is not decided by its name)
@@ -262,6 +262,6 @@ An `.editorconfig` sits at the repository root. It covers **files Biome does not
 
 - [0001-package-manager.md](0001-package-manager.md) — adopting pnpm / lockfile handling
 - [0004-library-management.md](0004-library-management.md) — exact pinning of ESLint and its plugins / `pnpm audit` / the periodic audit for move decisions
-- [0070-git-hooks.md](0070-git-hooks.md) — how pre-commit / pre-push call `pnpm lint:ci` (stage responsibilities, the pre-commit speed target and the fallback rule)
+- [0070-git-hooks.md](0070-git-hooks.md) — which checks the hooks hold, and why `pnpm lint:ci` is left to CI
 - [0072-ci-configuration.md](0072-ci-configuration.md) — the CI configuration that makes `pnpm lint:ci` a required PR check
 - [0008-frontend-responsibility.md](0008-frontend-responsibility.md) — the plugin choice for the ESLint layer-boundary check (`eslint-plugin-boundaries`) and the layer-definition mapping (how its layer rules are enforced). The matrix's authority is `architecture.ts`, which the flat config imports

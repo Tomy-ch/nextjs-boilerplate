@@ -82,7 +82,7 @@ The body of `SKILL.md` has the following sections.
 4. **(Optional) Contract** — see below
 5. **Do NOT use this skill for** — an enumeration of situations not to use it in, and alternatives
 6. **Step <number>. <title>** — numbered steps (start from Step 0 when there is preprocessing)
-7. **Verification / wrap-up** — final checks such as `pnpm fix` / `pnpm lint` / tests
+7. **Verification / wrap-up** — formatting what was written, and reporting which checks were left to CI
 
 ### Contract table — only skills with a neighboring door carry one
 
@@ -105,12 +105,12 @@ principle of not holding the same judgment in two places. **Whether a skill is a
 
 | Slug | Role | Coverage |
 | --- | --- | --- |
-| `commit` | Commit splitting and execution | Splits working-tree changes by the prefix convention (Feat/Fix/...) and stacks them one by one with `git commit --no-verify`. At the end, runs the lefthook-equivalent verification once for all of them |
+| `commit` | Commit splitting and execution | Splits working-tree changes by the prefix convention (Feat/Fix/...) and stacks them one by one through the `commit-msg` hook. The gates are left to CI |
 | `submit-pr` | PR creation / update | Automatically chooses update if the current branch already has a PR, create otherwise. Merges in the base branch before pushing (never checks out or pushes a protected branch). The PR body is generated from `.github/pull_request_template.md` |
 | `release-notes` | Release note generation | Confirms the FROM tag and NEXT_VERSION with `AskUserQuestion` and generates `.github/release/<NEXT>.md` |
 | `all-version-upgrade` | Whole-repository version refresh | Inventories mise tools and runtimes, both pnpm importers, external Actions, and managed images under their owning cooldowns; asks for one exact adoption plan, then routes approved changes through the owning procedures. npm majors remain separate PRs ([0004](0004-library-management.md)) |
 | `tools-upgrade` | Dependency audit of `mise.toml` | Compares against upstream latest and applies a supply-chain quarantine with a per-backend window ([0054](0054-security-operations.md)). Updates `mise.toml` after approval |
-| `node-upgrade` | Node.js version update | Updates the SSOT, `mise.toml` `[tools] node` ([ADR 0003](0003-version-manager.md)), to the target version, and verifies with a lockfile rebuild + `pnpm install` / `pnpm lint` / `pnpm build`. Following `@types/node` to a new major is a separate PR ([0004](0004-library-management.md)) |
+| `node-upgrade` | Node.js version update | Updates the SSOT, `mise.toml` `[tools] node` ([ADR 0003](0003-version-manager.md)), to the target version, and verifies with a lockfile rebuild + `pnpm install` / `pnpm build`, leaving lint and the tests to CI. Following `@types/node` to a new major is a separate PR ([0004](0004-library-management.md)) |
 | `actions-pin` | SHA-pin audit of GitHub Actions | Updates the versions in `uses:` with quarantine, using `.github/actions-pin.toml` as the SSOT. Does not take releases newer than the exclusion window, and steps back to a version that has passed the window. The substance is `make actions-pin-{resolve,apply,check}` ([0072](0072-ci-configuration.md)) |
 | `dep-vuln-upgrade` | Dependency update named by a vulnerability | Moves only the npm dependencies a CVE / GHSA names to the smallest fixed version within the same major. A direct dependency moves by its exact pin in `package.json`, a transitive one by `overrides` in `pnpm-workspace.yaml` (vulnerable range → a fixed range inside the upstream's declared range), and the lockfile is rebuilt with `pnpm install --lockfile-only`. Versions caught by the window (`minimumReleaseAge`) or the trust policy (`trustPolicy`) are handed to `supply-chain-triage`, and neither is relaxed. Crossing a major, an override outside the upstream range, exempting from quarantine or the trust policy, and an entry in a suppression file are each confirmed one by one. Adding a new dependency is out of scope ([0004](0004-library-management.md)) |
 | `repo-truth` | Factual answers about the current state | Answers "how does this repository work right now" from primary sources, separating evidence from inference. Reads indexes by concern first and makes keyword search the last net (documents are named for the concern they own, so the governing file does not contain the words of the question). Gives **undefined** (read the owning index through and it is not there) and **could not confirm** (did not read it through) as separate conclusions, with the frontier covered. Read-only, and does not fix drift it finds |
@@ -277,7 +277,7 @@ meaning.
 All operations skills share the following references:
 
 - **Git conventions**: [0069](0069-git-workflow.md) — conventions for branches, commits and PRs
-- **Hook policy**: [0070](0070-git-hooks.md) — exception handling and final verification when using `--no-verify`
+- **Hook policy**: [0070](0070-git-hooks.md) — which checks the hooks hold, and why `--no-verify` is not used
 - **The SSOT of mise.toml**: [ADR 0003](0003-version-manager.md) — what `tools-upgrade` audits
 - **Library operations**: [0004](0004-library-management.md) — the principles of exact pins / separating major updates when updating dependencies
 - **AGENTS.md's Instruction Priority and Language Rules**: [0071](0071-agents-md-policy.md)
@@ -301,6 +301,6 @@ All operations skills share the following references:
 - [0003-version-manager.md](0003-version-manager.md) — `mise.toml`, which `tools-upgrade` audits
 - [0004-library-management.md](0004-library-management.md) — Conventions for updating dependencies
 - [0069-git-workflow.md](0069-git-workflow.md) — The Git conventions for `commit` / `submit-pr`
-- [0070-git-hooks.md](0070-git-hooks.md) — Handling of the lefthook that `commit` bypasses
+- [0070-git-hooks.md](0070-git-hooks.md) — The hooks that `commit` and `submit-pr` go through
 - [0071-agents-md-policy.md](0071-agents-md-policy.md) — The relationship between AGENTS.md and this ADR
 - [0074-claude-skills-development.md](0074-claude-skills-development.md) — Development-skill policy (the counterpart of this ADR)

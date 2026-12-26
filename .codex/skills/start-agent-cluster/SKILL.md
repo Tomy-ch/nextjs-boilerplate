@@ -23,7 +23,7 @@ Before launch, produce a worker instruction that includes:
 - the exact repository, branch or worktree, and files or areas it may touch;
 - the governing skill or procedure and the documents the worker must read;
 - decisions already made, decisions reserved for the coordinator or user, and required stop conditions;
-- the checks to run or defer to hooks and CI, as the governing procedure requires;
+- the checks to run or defer to CI, as the governing procedure requires;
 - the requested model and effort, distinguishing verified settings from preferences;
 - the expected return: findings or changed files, evidence, unresolved questions, and handoff state;
 - after the assignment, a concise continuation record covering the objective, governing instructions and approvals, decisions, worktree and artifacts, checks, and remaining work.

@@ -237,5 +237,5 @@ cut with `make hotfix-patch` (`hotfix/v<X.Y.Z>`).
 
 - [0001-package-manager.md](0001-package-manager.md) — the policy of committing `pnpm-lock.yaml` (no manual edits to the lockfile)
 - [0004-library-management.md](0004-library-management.md) — granularity of dependency-update PRs (major updates in a separate PR)
-- [0070-git-hooks.md](0070-git-hooks.md) — operating policy for the pre-commit / pre-push hooks
+- [0070-git-hooks.md](0070-git-hooks.md) — operating policy for the commit-msg / pre-push hooks
 - [0072-ci-configuration.md](0072-ci-configuration.md) — CI job layout and required checks

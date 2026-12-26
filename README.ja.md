@@ -28,7 +28,7 @@
 - **pnpm のみ**（lockfile はコミット必須）— [ADR 0001](docs/adr/0001-package-manager.ja.md)
 - **ツールバージョンの SSOT は mise**（[`mise.toml`](mise.toml)）— [ADR 0003](docs/adr/0003-version-manager.ja.md)
 - **biome 優先の lint / format**（ESLint は biome で表現できない検査のみ）— [ADR 0002](docs/adr/0002-formatter-linter.ja.md)
-- **lefthook による git hook**（pre-commit / commit-msg / pre-push）— [ADR 0070](docs/adr/0070-git-hooks.ja.md)
+- **lefthook による git hook**（commit-msg / pre-push）— [ADR 0070](docs/adr/0070-git-hooks.ja.md)
 - **ローカルのセキュリティスキャン**（gitleaks / Trivy）と抑止ポリシー — [ADR 0054](docs/adr/0054-security-operations.ja.md)
 - **GitHub Actions 定義の lint**（actionlint + shellcheck）— [ADR 0072](docs/adr/0072-ci-configuration.ja.md)
 - **story 単位の visual regression**（digest 固定した Playwright コンテナーで撮る）— [ADR 0050](docs/adr/0050-test-verification-methods.ja.md) / [`vrt/README.md`](vrt/README.ja.md) / [機構](docs/design/vrt.ja.md)

@@ -60,7 +60,7 @@
 | 自分が書いたコード | CodeQL | CI。GitHub の中でだけ走る層 |
 | 値が外へ出る地点 | Bearer | CI（所見は code scanning へ） |
 | 言語を問わない文字列の検査 | DevSkim | CI（所見は code scanning へ） |
-| ワークフロー定義 | zizmor / actionlint | pre-commit hook と CI |
+| ワークフロー定義 | zizmor / actionlint | CI |
 | リポジトリ自身の設定 | OpenSSF Scorecard | CI（デフォルトブランチへの push と週次） |
 | **配信されている応答** | OWASP ZAP（baseline） | CI でアプリを起動し、[ZAP baseline の受動スキャン](https://www.zaproxy.org/docs/docker/baseline-scan/) で応答を検査する |
 | 依存の更新 | Dependabot + cooldown | 週次 |

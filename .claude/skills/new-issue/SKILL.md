@@ -205,7 +205,7 @@ the app up is its own decision here**. `APP_ENV` must be set explicitly; the loa
 to a default, and the dev-only session entry requires the environment to name itself
 ([`docs/design/auth.md`](../../../docs/design/auth.md) is canonical for the auth side).
 
-**Do not run the gates to "verify" anything.** They belong to the hooks and CI, and CI is the
+**Do not run the gates to "verify" anything.** They belong to CI, which is the
 authority. What this step observes is behavior, not a green check.
 
 Report which claims were observed and which were only read.

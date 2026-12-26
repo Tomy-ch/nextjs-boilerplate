@@ -133,11 +133,12 @@ Apply what Step 1 read. As the conventions stand today that means:
 
 ```sh
 pnpm fix
-pnpm exec vitest run <the written test file>
-pnpm exec vitest run --config vitest.scripts.config.ts scripts/one-to-one.gate.test.ts
 ```
 
-The gate run matters here too: a contract test whose top-level `describe` names no export is an
+**CI runs the new test and the 1:1 gate** ([`docs/playbook.md#do-not-pre-run-the-gates`](../../../docs/playbook.md#do-not-pre-run-the-gates)). Run the test here only when you cannot go on without the result, and then once:
+`pnpm exec vitest run <the written test file>`.
+
+The gate matters here too: a contract test whose top-level `describe` names no export is an
 `unknown-describe` violation when its subject file has exports.
 
 Report honestly what ran and what did not — in particular, whether every declared error status of the
@@ -167,5 +168,5 @@ information and whether the layer's duty is actually exercised.
 - [ ] Cases derived from the contract's declared responses, including a schema-mismatch case
 - [ ] Case plan confirmed with the user
 - [ ] File written with the sibling naming convention and the export-name `describe`
-- [ ] `pnpm fix`, the new test, and the 1:1 gate all run
+- [ ] `pnpm fix` run; the new test and the 1:1 gate read from CI, or reported as not run
 - [ ] Uncovered declared statuses reported rather than silently omitted

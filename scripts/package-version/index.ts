@@ -70,9 +70,7 @@ function main(argv: readonly string[]): void {
  */
 function record(version: string): void {
   git(["add", MANIFEST]);
-  // フックは通さない。載るのはブランチ名から機械的に導いた 1 行で、pre-commit が回す検査は
-  // 派生元の production が既に通している。同じ規則で導き直す突合は CI が持つ。
-  git(["commit", "--no-verify", "-m", stampCommitMessage(version)]);
+  git(["commit", "-m", stampCommitMessage(version)]);
 }
 
 /**

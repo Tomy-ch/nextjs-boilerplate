@@ -252,8 +252,8 @@ things are not derivable from it:
   requires the exact pin, and adding a dependency at all is a stopping point.
 - **`pnpm gen <kind> <name>`** scaffolds a feature / component / adapter in the shape
   [0014](docs/adr/0014-directory-structure.md) / [0015](docs/adr/0015-naming-convention.md) require.
-- **`pnpm lint` is biome only**; `lint:ci` adds ESLint and the boundary check, which is what the hook
-  and CI run. **A green `pnpm lint` does not mean a green `lint:ci`** — the react-hooks rules (a ref
+- **`pnpm lint` is biome only**; `lint:ci` adds ESLint and the boundary check, which is what
+  CI runs. **A green `pnpm lint` does not mean a green `lint:ci`** — the react-hooks rules (a ref
   written during render, a `setState` inside an effect) and the ban on type assertions exist only on
   the ESLint side ([0002](docs/adr/0002-formatter-linter.md)). To check one by hand:
   `pnpm exec eslint <path>`.
@@ -266,7 +266,7 @@ list from the recipes. Release, tagging, hotfix and one-time setup targets live 
 ```bash
 make base-branch           # Print the latest release line, read from origin (ADR 0069)
 make base-merge            # Merge that base into the current branch; prints unresolved paths
-make load-status           # Show the current gate band and why (ADR 0070)
+make load-status           # Show how loaded this machine is, before a heavy check
 make vrt-review            # Open the stories CI flagged, in a throwaway worktree
 make e2e-review            # Same for the screens CI flagged — production build, not the dev server
 ```
@@ -296,7 +296,11 @@ always; reach for `--log` only when the failure is genuinely not in a failed ste
 narrowed it with. **Never report a gate's verdict through a lossy filter**
 ([0076](docs/adr/0076-inspection-declaration-discipline.md)).
 
-The gates belong to the hooks and CI, and **CI is the authority** — [`docs/playbook.md#do-not-pre-run-the-gates`](docs/playbook.md#do-not-pre-run-the-gates). What deviates upstream is in [boilerplate-only conventions](docs/get-started/boilerplate-only-conventions.md). <!-- boilerplate-only:line -->
+The gates belong to CI, which is **the authority**; the local hooks hold only what is too late to catch after a push, so never skip them with `--no-verify` — [`docs/playbook.md#do-not-pre-run-the-gates`](docs/playbook.md#do-not-pre-run-the-gates).
+
+**Run tests and lint locally only when you cannot go on without the result, and then once, after the bulk of the implementation is written, over the smallest scope that answers the question.** Several sessions share one machine, so even the light targets add up to a heavy load. CI runs every check in any case. <!-- boilerplate-only:line -->
+
+What deviates upstream is in [boilerplate-only conventions](docs/get-started/boilerplate-only-conventions.md). <!-- boilerplate-only:line -->
 
 ### Two tools that only change what reaches your context
 

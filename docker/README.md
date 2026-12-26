@@ -38,7 +38,7 @@ are pinned, the quarantine window, and why tag re-pointing is not detected are o
 ```bash
 make images-pin-resolve   # tag を digest へ解決してロックファイルを更新する（唯一ネットワークに出る）
 make images-pin-apply     # ロックファイルを元に参照を digest へ固定する
-make images-pin-check     # 固定済みか検証する（書き換えなし。pre-commit hook と CI が回す）
+make images-pin-check     # 固定済みか検証する（書き換えなし。pre-push hook と CI が回す）
 ```
 
 `resolve` does not adopt a digest published less than `IMAGES_PIN_MIN_AGE_DAYS` (default 14 days) ago. If a

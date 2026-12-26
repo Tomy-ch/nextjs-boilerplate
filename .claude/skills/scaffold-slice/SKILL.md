@@ -173,7 +173,7 @@ within its own declared scope.
 - ❌ Invoke `impl-review` / `test-review`
 - ❌ Add a dependency, remove a visible element, or route around either — both are stopping points in
   `AGENTS.md`, and a child that meets one stops the chain
-- ❌ Run the full lint or the full suite to pre-empt the hooks and CI
+- ❌ Run the full lint or the full suite to pre-empt CI
 
 ## Checklist
 

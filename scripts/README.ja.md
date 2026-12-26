@@ -229,8 +229,8 @@ git grep -niE "$(pnpm exec tsx -e 'import {DANGLING_PATTERN} from "./scripts/set
 
 | コマンド | いつ |
 | --- | --- |
-| `make scripts-test-cached` | pre-commit |
-| `make scripts-test` | pre-push / CI（`scripts-check`）。カバレッジ 100% を課す |
+| `make scripts-test-cached` | 手元での反復 |
+| `make scripts-test` | CI（`scripts-check`）。カバレッジ 100% を課す |
 
 <!-- sample:begin -->
 ## 同梱サンプルの性能計測
@@ -277,7 +277,7 @@ CI が使う値は [`performance-budget.yaml`](../performance-budget.yaml) に�
 - [0065](../docs/adr/0065-spec-driven-development.ja.md) — route と画面要件の存在の突合
 - [0068](../docs/adr/0068-rule-reference-stability.ja.md) — 規約をセクションのアンカーで指す / 集計を手で数えない / 判定の 3 語
 - [0069](../docs/adr/0069-git-workflow.ja.md) — ブランチ命名 / 昇格の連なり / バージョンの出所
-- [0070](../docs/adr/0070-git-hooks.ja.md) — ローカルゲートのバンドと bypass の可否
+- [0070](../docs/adr/0070-git-hooks.ja.md) — hook が持つ検査と、それを迂回しない理由
 - [0071](../docs/adr/0071-agents-md-policy.ja.md) — 本文言語とミラーペアの運用 / boilerplate-only マーカーを独立させる理由 <!-- boilerplate-only:line -->
 - [0072](../docs/adr/0072-ci-configuration.ja.md) — job の分割 / SHA ピン / 公開の面へ出す文字集合
 - [0073](../docs/adr/0073-claude-skills-operations.ja.md) — 外部スキルの導入手順（`bootstrap-external-skills`）

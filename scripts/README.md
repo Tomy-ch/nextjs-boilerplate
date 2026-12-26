@@ -241,8 +241,8 @@ an addition to `SAMPLE_PATHS`). **If the word may stay on the surviving side, re
 
 | Command | When |
 | --- | --- |
-| `make scripts-test-cached` | pre-commit |
-| `make scripts-test` | pre-push / CI (`scripts-check`). Enforces 100% coverage |
+| `make scripts-test-cached` | Local iteration |
+| `make scripts-test` | CI (`scripts-check`). Enforces 100% coverage |
 
 <!-- sample:begin -->
 ## Performance measurements for the bundled sample
@@ -291,7 +291,7 @@ The decisions the tools here follow in their own operation, and the decisions th
 - [0065](../docs/adr/0065-spec-driven-development.md) — reconciling routes against the existence of screen requirements
 - [0068](../docs/adr/0068-rule-reference-stability.md) — pointing at rules by section anchor / not counting the tally by hand / the three verdicts
 - [0069](../docs/adr/0069-git-workflow.md) — branch naming / the promotion chain / the source of versions
-- [0070](../docs/adr/0070-git-hooks.md) — local gate bands and whether bypass is allowed
+- [0070](../docs/adr/0070-git-hooks.md) — which checks the hooks hold, and why they are not bypassed
 - [0071](../docs/adr/0071-agents-md-policy.md) — body language and translation-pair operation / why the boilerplate-only marker stands on its own <!-- boilerplate-only:line -->
 - [0072](../docs/adr/0072-ci-configuration.md) — job splitting / SHA pinning / the character set allowed onto public surfaces
 - [0073](../docs/adr/0073-claude-skills-operations.md) — the procedure for adopting external skills (`bootstrap-external-skills`)

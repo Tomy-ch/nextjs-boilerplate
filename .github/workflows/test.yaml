@@ -1,7 +1,6 @@
 name: Test
 
-# Vitest with coverage — the same full, cache-free command the pre-push hook
-# runs. The hook catches failures before push; CI is the authoritative gate.
+# Vitest with coverage, in full and without the cache. This is the only place the suite is judged.
 #
 # ## Why the run is split across machines
 #

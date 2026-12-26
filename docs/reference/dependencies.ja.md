@@ -112,7 +112,7 @@
 | E2E / VRT | `@playwright/test` | ブラウザー駆動の journey と画面比較（[0049](../adr/0049-testing-strategy.ja.md) / [0050](../adr/0050-test-verification-methods.ja.md)） |
 | ブラウザー実測 | `lighthouse` | lab 計測。子プロセスとして起動する（[0052](../adr/0052-performance-budget.ja.md) / [0075](../adr/0075-browser-observation-tooling.ja.md)） |
 | ブラウザー実測 | `chrome-devtools-mcp` | 「掘る」レーンの CLI（[0075](../adr/0075-browser-observation-tooling.ja.md)） |
-| git hooks / commit | `lefthook` | pre-commit / pre-push（[0070](../adr/0070-git-hooks.ja.md)） |
+| git hooks / commit | `lefthook` | commit-msg / pre-push（[0070](../adr/0070-git-hooks.ja.md)） |
 | git hooks / commit | `@commitlint/cli` / `@commitlint/types` | commit subject の規約検査（[0069](../adr/0069-git-workflow.ja.md)） |
 | スクリプトの読み書き | `yaml` | YAML 設定（manifest / budget / portal）の読み書き |
 | スクリプトの読み書き | `smol-toml` | TOML の抑止ファイルの読み込み（`scripts/suppression-expiry`。[0076](../adr/0076-inspection-declaration-discipline.ja.md)） |

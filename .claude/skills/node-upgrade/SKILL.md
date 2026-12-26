@@ -5,7 +5,7 @@ description: >-
   Upgrade the Node.js version this project runs on. `mise.toml` `[tools] node` is the single source of truth
   (ADR 0003): the skill confirms the target version, reviews the release notes and breaking changes for that
   line, edits `mise.toml`, has the user run `make install-tools`, then rebuilds the lockfile and verifies with
-  `pnpm install` + `pnpm lint` + `pnpm build`. A `@types/node` major realignment is deliberately not bundled
+  `pnpm install` + `pnpm build`. A `@types/node` major realignment is deliberately not bundled
   here — majors move in their own PR (ADR 0004). Use it for a deliberate Node version move. For a routine
   audit of every mise-managed tool with the supply-chain quarantine, use `tools-upgrade` instead.
 argument-hint: [<target-version>]
@@ -135,13 +135,11 @@ Review the `pnpm-lock.yaml` diff: it should be minimal (often empty). A large di
 ## Step 5. Verify
 
 ```sh
-pnpm lint             # biome check (ADR 0002)
-make test-full        # Vitest, coverage-gated — must be green on the new runtime
-make scripts-test     # the `scripts/` suite, same gate
 pnpm build            # next build — must succeed on the new runtime
 ```
 
-The test suites are where a runtime change actually shows up: a Node major can move `Intl` output,
+**Lint and both test suites run in CI** ([`docs/playbook.md#do-not-pre-run-the-gates`](../../../docs/playbook.md#do-not-pre-run-the-gates)), on the Node version `mise.toml` now pins. Read their verdict there before calling the
+upgrade done. The test suites are where a runtime change actually shows up: a Node major can move `Intl` output,
 timer resolution, or `structuredClone` semantics, and a build succeeding says nothing about any of
 them. Optionally smoke-test the dev server (`pnpm dev`, then stop it) to confirm the runtime boots
 the app.
@@ -162,7 +160,7 @@ the app.
 - [ ] `mise.toml` `[tools] node` updated to `<TARGET_VERSION>`
 - [ ] Local Node updated via `make install-tools` (user task); `node --version` matches
 - [ ] `pnpm install` run; `pnpm-lock.yaml` diff reviewed
-- [ ] `pnpm lint` + `make test-full` + `make scripts-test` + `pnpm build` green on the new runtime
+- [ ] `pnpm build` green on the new runtime; lint and both test suites read as green from CI, or reported as pending
 - [ ] `@types/node` major realignment noted as a separate PR (not done here)
 
 ## Notes

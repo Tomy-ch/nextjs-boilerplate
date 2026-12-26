@@ -169,9 +169,8 @@ step of implementing and confirms before it writes.
 
 ## Step 8. Gates and hand-off
 
-`docs/playbook.md` states who owns the verdict: **the hooks and CI**. Do not sweep the whole lint or
-the whole suite locally — commit, push, and read the result. `make load-status` shows which gates run
-locally right now.
+`docs/playbook.md` states who owns the verdict: **CI**. Do not sweep the whole lint or
+the whole suite locally — commit, push, and read the result.
 
 Close with a Japanese summary: the files produced per layer, the four states covered, the spec files
 written, and what CI is still deciding. Then state — do not run — that `AGENTS.md`'s Review Phase

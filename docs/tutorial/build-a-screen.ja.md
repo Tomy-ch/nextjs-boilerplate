@@ -1950,7 +1950,7 @@ describe("NoteList", () => {
 **迷ったら:** アサーションの強さ、Testing Library の原則、jsdom に無い API の扱いは
 [`testing-conventions.md`](../testing-conventions.ja.md)。
 
-**確認:** 書いたファイルだけを回す。全体のゲートは hook と CI が回すので、先回りしない。
+**確認:** 書いたファイルだけを回す。全体のゲートは CI が回すので、先回りしない。
 
 ```bash
 pnpm exec vitest run src/model/note src/adapters/server/api/notes.test.ts src/features/notes src/app/notes
@@ -2205,8 +2205,7 @@ pnpm exec vitest run --config vitest.scripts.config.ts scripts/doc-links.gate.te
 
 ## 最後に
 
-**commit して、hook と CI に判定させる。** 全体の lint・型検査・テスト・ベースライン画像の比較は pre-commit /
-pre-push / CI が回す。手元で同じものをもう一度回しても結果はより正しくならない
+**commit して push し、CI に判定させる。** 全体の lint・型検査・テスト・ベースライン画像の比較は CI が回す。手元で同じものをもう一度回しても結果はより正しくならない
 （[0070](../adr/0070-git-hooks.ja.md)）。
 
 ```bash

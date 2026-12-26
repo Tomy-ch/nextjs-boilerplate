@@ -1,8 +1,7 @@
 name: Build
 
 # next build, plus the checks that only the build artifact can answer. Nothing local
-# mirrors this one: the pre-push hook stops at typecheck because a full build is too
-# slow for a hook, so CI is the only place a broken build is caught.
+# mirrors this one, so CI is the only place a broken build is caught.
 #
 # The render-mode check rides along because the artifact is already here. A page baked
 # at build time type-checks, passes its tests, and keeps CI green while serving content

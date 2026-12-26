@@ -70,7 +70,7 @@ describe("planReleaseBranch", () => {
       {
         kind: "run",
         command: "git",
-        args: ["push", "--no-verify", "origin", "release/v1.3.0"],
+        args: ["push", "origin", "release/v1.3.0"],
       },
       { kind: "log", message: "⚙️ GitHub上のデフォルトブランチを release/v1.3.0 に設定します。" },
       { kind: "run", command: "gh", args: ["repo", "edit", "--default-branch", "release/v1.3.0"] },

@@ -7,7 +7,7 @@ description: >-
   are reported as informational only and never applied automatically, so a newly published malicious version
   cannot be pulled in before upstream has time to detect and revoke it. Confirms the window and the per-tool
   update set, rewrites approved entries atomically, reinstalls with `make install-tools`, and verifies with
-  `pnpm install` + `pnpm lint:ci` + `pnpm build`. Use it on a routine cadence or after a security advisory.
+  `pnpm install` + `pnpm build`. Use it on a routine cadence or after a security advisory.
   Sibling of `actions-pin`, which covers the pinned GitHub Actions rather than `mise.toml`.
 ---
 
@@ -152,9 +152,10 @@ file — no Dockerfile, no runtime manifest — carries a duplicated version
 
 ```sh
 pnpm install
-pnpm lint:ci
 pnpm build
 ```
+
+**Leave lint and the tests to CI** ([`docs/playbook.md#do-not-pre-run-the-gates`](../../../docs/playbook.md#do-not-pre-run-the-gates)), which installs the versions `mise.toml` now pins.
 
 Report the result table to the user (OK / FAIL per command). Do NOT automatically roll back on failure — the user decides whether to amend, revert, or proceed.
 
@@ -186,7 +187,7 @@ Confirm the following before reporting completion:
 - [ ] If eligible set non-empty: user confirmed per-tool update set via `AskUserQuestion`
 - [ ] `mise.toml` rewritten atomically with only approved changes, preserving key formats and `v`-prefix convention
 - [ ] `make install-tools` run after `mise.toml` was rewritten
-- [ ] `pnpm install` + `pnpm lint:ci` + `pnpm build` run after writes
+- [ ] `pnpm install` + `pnpm build` run after writes; lint and the tests left to CI
 - [ ] Final result table reported to the user
 - [ ] After updating `SKILL.md`, also update `SKILL.ja.md` to keep the Japanese translation in sync
 - [ ] No commit / stage / push performed
