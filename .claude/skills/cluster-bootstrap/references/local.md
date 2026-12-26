@@ -98,6 +98,7 @@ another session*, owns the reason.
 | *Choice of reviews* | Nothing |
 | *Plans* | The lead may approve a plan that meets none of `/impl-issue`'s 「所有者へ上げる条件」. The worker checks the same list again when the approval arrives |
 | *Delegation* | The text of the `委任` field is below. It ends with each assignment. The permission for the one hand-off comment is separate: it lasts until that comment is posted or the assignment is taken back. A /compact block written between `merge 済` and the comment says `委任: #<issue> への引き継ぎのコメント 1 回だけ` |
+| *Unanswered questions* | Nothing |
 | *Closing finished issues* | Nothing |
 
 ```text
@@ -152,6 +153,7 @@ Always add these lines.
 - Stop every server this window started. `/repo-ops` §9 finds the forgotten ones.
 - `make ai-review-clean` removes the review worktrees made from this one.
 - `make ai-dev-tools-network-clean` removes this worktree's docker network. It needs `node_modules`.
+- Leave the docker images: they are pulled by digest and every worktree shares them. `docker-compose.dev-tools.yml` makes no named volume.
 
 ## Stamp after the merge
 
