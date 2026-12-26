@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { ErrorKind } from "@/errors/error-kind";
 import type { ActionState } from "@/model/action-state";
 import {
   type ConflictMeaning,
@@ -24,8 +25,11 @@ export type SubmissionKeyOptions = {
 export type SubmissionKey = {
   /** 次の送信に載せる冪等キー。 */
   readonly idempotencyKey: string;
-  /** 直前の送信の結果が定まっていないか。true のあいだ、送信の中身を形づくる入力を変えさせない。 */
+  /** この鍵で送った送信に、結果の定まらないものが残っているか。true のあいだ、送信の中身を形づくる入力を変えさせない。 */
   readonly outcomeOpen: boolean;
+  /** 結果の定まらない競合（409）が、直前の送信の結果か。 */
+  readonly conflictOpen: boolean;
+  /** 前の送信の続きをやめ、次を新しい鍵の初回の送信にする。前の送信が成立していれば、二重の操作になり得る。 */
   readonly startNewSubmission: () => void;
 };
 
@@ -35,8 +39,11 @@ export type SubmissionKey = {
  * @remarks
  * 鍵はこの hook を呼ぶ画面が mount したときに作ります。フォームでの持ち方は [README](./README.md#operations) を参照。
  *
+ * 結果の定まらない送信は、応答がその鍵の送信を確定させるか、`startNewSubmission` を呼ぶまで残ります。
+ * あいだに分類を持たない失敗が返っても消えません。
+ *
  * @param state - 直近の送信が返した結果
- * @returns 次の送信に載せる鍵と、直前の送信の結果が定まっていないか
+ * @returns 次の送信に載せる鍵と、その鍵の送信の結果が定まっていないか、送信をやり直す操作
  *
  * @example
  * ```tsx
@@ -62,24 +69,37 @@ export function useSubmissionKey(
   state: ActionState<unknown>,
   { conflict = "state-conflict" }: SubmissionKeyOptions = {},
 ): SubmissionKey {
-  const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
-  const [seenState, setSeenState] = useState(state);
-  const [discardedState, setDiscardedState] = useState<ActionState<unknown> | null>(null);
+  const [submission, setSubmission] = useState(() => ({
+    idempotencyKey: newIdempotencyKey(),
+    outcomeOpen: leavesOutcomeOpen(state, conflict),
+    seenState: state,
+  }));
+  let current = submission;
 
-  if (seenState !== state) {
-    setSeenState(state);
+  if (submission.seenState !== state) {
+    const resent = submission.outcomeOpen;
+    const settled = settlesSubmission(state, conflict, resent);
 
-    if (settlesSubmission(state, conflict)) {
-      setIdempotencyKey(newIdempotencyKey());
-    }
+    current = {
+      idempotencyKey: settled ? newIdempotencyKey() : submission.idempotencyKey,
+      outcomeOpen: !settled && (resent || leavesOutcomeOpen(state, conflict, resent)),
+      seenState: state,
+    };
+    setSubmission(current);
   }
+
+  const { idempotencyKey, outcomeOpen } = current;
 
   return {
     idempotencyKey,
-    outcomeOpen: discardedState !== state && leavesOutcomeOpen(state, conflict),
+    outcomeOpen,
+    conflictOpen: outcomeOpen && state.status === "error" && state.kind === ErrorKind.CONFLICT,
     startNewSubmission: () => {
-      setDiscardedState(state);
-      setIdempotencyKey(newIdempotencyKey());
+      setSubmission({
+        idempotencyKey: newIdempotencyKey(),
+        outcomeOpen: false,
+        seenState: state,
+      });
     },
   };
 }

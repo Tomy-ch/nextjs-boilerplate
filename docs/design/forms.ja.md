@@ -153,7 +153,7 @@ rhf を使うときの配線は次のとおり。
 
 **冪等キーの作り方と運び方。** 送るアイランドが [`useSubmissionKey`](../../src/components/use-submission-key.ts) を呼び、hook が [`src/model/idempotency-key.ts`](../../src/model/idempotency-key.ts) の `newIdempotencyKey()` で**mount のときにキーを作り**、返ったキーを hidden input（`IDEMPOTENCY_KEY_FIELD`）に載せる。`router.refresh()` はアイランドを unmount せず props だけを差し替えるので、キーは書きかけの入力と一緒に残り、届かなかった送信のやり直しは最初のキーで飛ぶ。**キーは server では作らない。** Server Component が props に載せた値は、client の router cache が持つ画面のコピーに残る。送信が成立して別の画面へ移った後に「戻る」で戻ると、アイランドはそのコピーから作り直され、次の送信が送り終えたキーで飛ぶ —— バックエンドは最初の結果を返すか、同じキーで中身の違う送信を拒む。Server Action は `z.uuid()` で解き、`adapters/server` が `Idempotency-Key` header に載せる。fetch wrapper（[`adapters/server/http/request.ts`](../../src/adapters/server/http/request.ts)）は `idempotent: true` を宣言した要求だけ再試行する。
 
-応答が送信を確定させたら hook がキーを作り直し、結果が定まらないあいだは保つので、成立していた送信を 2 つにしない。hook は `outcomeOpen` も返し、アイランドはそれで入力を送ったまま保つ。エンドポイントの `409` の意味は `conflict` として 1 度だけ渡す。
+応答が送信を確定させたら hook がキーを作り直し、結果が定まらないあいだは保つので、成立していた送信を 2 つにしない。hook は `outcomeOpen` も返し、アイランドはそれで入力を送ったまま保つ。エンドポイントの `409` の意味は `conflict` として 1 度だけ渡す。`409` が初回の送信では業務上の拒否で、送り直しでは「まだ処理中」も意味し得るエンドポイントは `in-progress-on-resend` を渡す。このとき hook は、直近の結果がそうした衝突なら `conflictOpen` を返し、アイランドはどちらの場合とも読める文言を出す。結果が定まらないあいだ、失敗の見出しは操作が失敗したと言い切らない。
 
 キーは全部の変更に要るわけではない。**設定（絶対値）を送る操作は自然に冪等**なのでキーを持たない。逆に自然キーを持たない作成は再試行もしない —— 同じ本文を二度送れば 2 件できる。
 
