@@ -12,6 +12,9 @@ const LOWER = "abcdefghijklmnopqrstuvwxyzabcdefghijklmnop";
 
 const join = (separator: string, ...parts: readonly string[]) => parts.join(separator);
 
+const jwt = (head: number, middle: number, tail: number) =>
+  join(".", `ey${"J"}${LOWER.slice(0, head)}`, LOWER.slice(0, middle), LOWER.slice(0, tail));
+
 describe("looksSecret", () => {
   // ----- 正常系 -----
   it("ふつうの本文を秘密と見なさない", () => {
@@ -35,10 +38,28 @@ describe("looksSecret", () => {
     ["小文字の無い長い英数字", MIXED.toUpperCase()],
     ["大文字だけが別の語にある英数字", `${"abc123".repeat(6)} A`],
     ["語の途中のハイフン区切りの接頭辞", join("-", "xsk", LOWER.slice(0, 16))],
-    ["認証情報の無い URL", "://u:p/h"],
+    ["認証情報らしい形に @ が無い URL", "://u:p/h"],
+    ["ポートの後ろのパスに @ がある URL", "https://example.com:8080/a@b"],
+    ["クエリに @ がある IPv6 の URL", "https://[::1]?email=dev@example.org"],
+    ["1 字足りないアクセスキー", join("", "AK", "IA", "ABCDEFGHIJKLMN1")],
+    ["1 字足りない一時アクセスキー", join("", "AS", "IA", "ABCDEFGHIJKLMN1")],
+    ["先頭が 1 字足りない JWT", jwt(9, 10, 10)],
+    ["中央が 1 字足りない JWT", jwt(10, 9, 10)],
+    ["末尾が 1 字足りない JWT", jwt(10, 10, 9)],
     ["記号で切れた英数字", `${MIXED.slice(0, 20)}-${MIXED.slice(0, 20)}`],
   ])("%sを秘密と見なさない", (_, text) => {
     expect(looksSecret(`値は ${text} です`)).toBe(false);
+  });
+
+  it.each([
+    ["JWT の先頭が続く", `ey${"J"}`.repeat(66_000)],
+    [
+      "JWT の先頭が続き、点の後ろが 1 字足りない",
+      join(".", `ey${"J"}`.repeat(66_000), LOWER.slice(0, 10), LOWER.slice(0, 9)),
+    ],
+    ["URL のスキームになりうる語が続く", "a.".repeat(100_000)],
+  ])("%s長い本文を、制限時間の内に判定する", (_, text) => {
+    expect(looksSecret(text)).toBe(false);
   });
 
   // ----- 異常系 -----
@@ -46,9 +67,18 @@ describe("looksSecret", () => {
     expect(looksSecret("ghp_0123456789abcdefghij")).toBe(true);
     expect(looksSecret("SONAR_TOKEN=abcdefghijklmnop")).toBe(true);
     expect(looksSecret("https://user:pw12345@example.com")).toBe(true);
-    expect(looksSecret("://u:p@h")).toBe(true);
-    expect(looksSecret("://u:p:q@h")).toBe(true);
     expect(looksSecret("-----BEGIN RSA PRIVATE KEY-----")).toBe(true);
+  });
+
+  it.each([
+    ["スキームの無い", "://u:p@h"],
+    ["パスワードの途中にコロンがある", "://u:p:q@h"],
+    ["パスワードがコロンで終わる", "://u:p:@h"],
+    ["パスワードに ? がある", "://u:p?q@h"],
+    ["パスワードに # がある", "://u:p#q@h"],
+    ["ユーザー名の無い", "://:p@h"],
+  ])("%s URL の認証情報を秘密と見なす", (_, url) => {
+    expect(looksSecret(url)).toBe(true);
   });
 
   it.each([
@@ -57,7 +87,11 @@ describe("looksSecret", () => {
     ["クラウドのアクセスキー", join("", "AK", "IA", "ABCDEFGHIJKLMNOP")],
     ["クラウドの一時アクセスキー", join("", "AS", "IA", "ABCDEFGHIJKLMNOP")],
     ["チャットのトークン", join("-", "xoxb", LOWER.slice(0, 10))],
-    ["JWT", join(".", `ey${"J"}${LOWER.slice(0, 10)}`, LOWER.slice(0, 10), LOWER.slice(0, 10))],
+    ["JWT", jwt(10, 10, 10)],
+    ["先頭が 11 字の JWT", jwt(11, 10, 10)],
+    ["中央が 11 字の JWT", jwt(10, 11, 10)],
+    ["数字を含むアクセスキー", join("", "AK", "IA", "ABCDEFGH12345678")],
+    ["数字を含む一時アクセスキー", join("", "AS", "IA", "ABCDEFGH12345678")],
     ["curl の認証", join(" ", "curl", "-u", `user:${LOWER.slice(0, 6)}`)],
     ["Bearer", join(" ", "Bearer", LOWER.slice(0, 20))],
     ["決済の API キー", join("_", "sk", "live", "a1B2c3D4e5")],
@@ -87,14 +121,13 @@ describe("looksSecret", () => {
       ["クラウドのアクセス", join("", "AK", "IA", "ABCDEFGHIJKLMNOP")],
       ["クラウドの一時アクセス", join("", "AS", "IA", "ABCDEFGHIJKLMNOP")],
       ["チャット", join("-", "xoxb", LOWER.slice(0, 10))],
-      [
-        "JWT の",
-        join(".", `ey${"J"}${LOWER.slice(0, 10)}`, LOWER.slice(0, 10), LOWER.slice(0, 10)),
-      ],
+      ["JWT の", jwt(10, 10, 10)],
     ].flatMap(([family, value]) =>
       [
         ["_", ""],
         ["_", "_"],
+        ["", "z"],
+        ["", "0"],
         ["%3D", ""],
         ["\\n", ""],
         ["x", ""],
@@ -121,13 +154,6 @@ describe("looksSecret", () => {
         join("\\.", `ey${"J"}${LOWER.slice(0, 10)}`, LOWER.slice(0, 10), LOWER.slice(0, 10)),
       ),
     ).toBe(true);
-  });
-
-  it.each([
-    ["JWT の先頭", `ey${"J"}`],
-    ["URL のスキームになりうる語", "a."],
-  ])("%sが続く長い本文を、制限時間の内に判定する", (_, unit) => {
-    expect(looksSecret(unit.repeat(200_000 / unit.length))).toBe(false);
   });
 
   it.each("pat oas dt rt rtr cbt jsrt ptt ft imt agent wt soat ffct hcat".split(" "))(

@@ -60,7 +60,7 @@ const SECRET_PATTERNS: readonly RegExp[] = [
   /xox[abposr]-[A-Za-z0-9-]{10,}/,
   /(?<=eyJ[A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-  /:\/\/[^\s:@/]+:[^\s@/]+@/,
+  /:\/\/[^\s:@/]*:(?:[^\s:@/]+|[^\s@/?#]+)@/,
   // 単語境界を前に置かないのは、環境変数名の形をした鍵を取り逃さないため —— `\btoken\b` は
   // `SONAR_TOKEN=` に当たらない。
   /(?:token|secret|credential|password|passwd|api[_-]?key)\s*[:=]\s*["']?[\w\-.+/]{12,}/i,

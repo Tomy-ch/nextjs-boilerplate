@@ -121,11 +121,11 @@ describe("buildPrompt", () => {
     );
   });
 
-  // ----- 異常系 -----
-  it("コミットは短縮した SHA で参照させる", () => {
+  it("短縮した SHA の参照を許す指示を含む", () => {
     expect(buildPrompt(OBSERVATION, [])).toContain("短縮したコミットの SHA は参照してよい");
   });
 
+  // ----- 異常系 -----
   it("候補が無ければ、無いと書く", () => {
     expect(buildPrompt(OBSERVATION, [])).toContain("該当したターンはありません。");
   });
@@ -199,6 +199,14 @@ describe("parseSummary", () => {
     );
 
     expect(summary).toEqual({ sections: {}, kinds: ["skill"], dropped: ["結果", "根拠"] });
+  });
+
+  it("1 つだけの節を落とし、分類も無いときも、落とした節の名前を返す", () => {
+    expect(parseSummary("## 根拠\nghp_0123456789abcdefghij")).toEqual({
+      sections: {},
+      kinds: [],
+      dropped: ["根拠"],
+    });
   });
 
   it("混ざった長い英数字を含む節だけを落とす", () => {
@@ -357,6 +365,14 @@ describe("containsQuote", () => {
     expect(containsQuote(`${written} を直した`, [{ at: 1, reason: "是正", text }])).toBe(false);
   });
 
+  it("候補の途中の 39 文字だけなら逐語と見なさない", () => {
+    const part = "いうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらり";
+    const text = `値 abcdefghij1234567890 前あ${part}後`;
+
+    expect(part).toHaveLength(39);
+    expect(containsQuote(`「${part}」`, [{ at: 1, reason: "是正", text }])).toBe(false);
+  });
+
   it("候補が無ければ、何も逐語と見なさない", () => {
     expect(containsQuote(quote, [])).toBe(false);
   });
@@ -369,6 +385,8 @@ describe("containsQuote", () => {
   it.each([
     ["20 字の英数字", "abcdefghij1234567890", "abcdefghij1234567890"],
     ["大文字と数字の並び", "ABCDEFGHIJ1234567890", "ABCDEFGHIJ1234567890"],
+    ["先頭だけが数字の 20 字", "1abcdefghijabcdefghi", "1abcdefghijabcdefghi"],
+    ["途中だけが数字の 20 字", "abcdefghij1abcdefghi", "abcdefghij1abcdefghi"],
     ["長い並びの途中の 20 字", "xyzabcdefghij1234567890xyz", "abcdefghij1234567890"],
     ["末尾で初めて数字が現れる 21 字", "abcdefghijabcdefghij1", "abcdefghijabcdefghij1"],
     ["末尾の数字を含む 20 字", "abcdefghijabcdefghij1", "bcdefghijabcdefghij1"],
@@ -378,14 +396,6 @@ describe("containsQuote", () => {
     const text = `この値 ${said} を使ってほしい。長い依頼なので全体は引用しない`;
 
     expect(containsQuote(`値は「${written}」だった`, [{ at: 1, reason: "是正", text }])).toBe(true);
-  });
-
-  it("候補の途中の 39 文字だけなら逐語と見なさない", () => {
-    const part = "いうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらり";
-    const text = `値 abcdefghij1234567890 前あ${part}後`;
-
-    expect(part).toHaveLength(39);
-    expect(containsQuote(`「${part}」`, [{ at: 1, reason: "是正", text }])).toBe(false);
   });
 
   it("2 件目の候補の逐語も見つける", () => {
