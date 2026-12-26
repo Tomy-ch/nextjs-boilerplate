@@ -3,6 +3,7 @@
 import {
   createContext,
   type ReactNode,
+  type RefCallback,
   useActionState,
   useContext,
   useMemo,
@@ -26,6 +27,8 @@ export type PlaceOrderState = {
   readonly isPending: boolean;
   /** この画面の確定 1 回ぶんを表す鍵。 */
   readonly idempotencyKey: string;
+  /** 冪等キーを載せる隠し項目に付ける ref。 */
+  readonly keyRef: RefCallback<HTMLInputElement>;
   /** 確定に載せるクーポンの、候補にある実体。使わないか、候補に無ければ null。 */
   readonly coupon: CartCoupon | null;
   /** 確定に載せるクーポンの識別子。使わなければ null。選び直せないあいだは候補に無くても載せる。 */
@@ -85,7 +88,7 @@ export function PlaceOrderStateProvider({ coupons, children }: PlaceOrderStatePr
     placeOrderAction,
     idleActionState(),
   );
-  const { conflictOpen, idempotencyKey, outcomeOpen } = useSubmissionKey(state, {
+  const { conflictOpen, idempotencyKey, keyRef, outcomeOpen } = useSubmissionKey(state, {
     conflict: PLACE_ORDER_CONFLICT,
   });
   const [couponSelection, setCouponSelection] = useState<CouponId | null | undefined>(undefined);
@@ -112,6 +115,7 @@ export function PlaceOrderStateProvider({ coupons, children }: PlaceOrderStatePr
       formAction,
       isPending,
       idempotencyKey,
+      keyRef,
       coupon,
       couponId,
       couponSelection,
@@ -133,6 +137,7 @@ export function PlaceOrderStateProvider({ coupons, children }: PlaceOrderStatePr
       state,
       isPending,
       idempotencyKey,
+      keyRef,
       coupon,
       couponId,
       couponSelection,

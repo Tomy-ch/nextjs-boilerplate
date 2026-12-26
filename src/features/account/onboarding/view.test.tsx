@@ -2,6 +2,7 @@
 
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
@@ -87,7 +88,47 @@ beforeEach(() => {
   registerAction.mockReset().mockResolvedValue(idleActionState());
 });
 
+/** いま画面にある欄に載っている鍵。 */
+function keyIn(container: HTMLElement): string | undefined {
+  return container.querySelector<HTMLInputElement>(`input[name="${IDEMPOTENCY_KEY_FIELD}"]`)?.value;
+}
+
+/** サーバーが描いた HTML から始める。アプリの React に揃え、hydration のあいだ鍵の欄を書かせない。 */
+function hydrateServed() {
+  const tree = (
+    <OnboardingView
+      attempt="test-attempt"
+      prefectures={PREFECTURES}
+      returnUrl={toSafeReturnUrl("/mypage")}
+    />
+  );
+  const container = document.createElement("div");
+  container.innerHTML = renderToString(tree);
+  document.body.append(container);
+  const field = container.querySelector<HTMLInputElement>(`input[name="${IDEMPOTENCY_KEY_FIELD}"]`);
+
+  if (field === null) {
+    throw new Error("鍵の欄がありません。");
+  }
+
+  const served = field.value;
+  Object.defineProperty(field, "defaultValue", { configurable: true, set: () => undefined });
+  render(tree, { container, hydrate: true });
+  Reflect.deleteProperty(field, "defaultValue");
+
+  return { container, served };
+}
+
 describe("OnboardingView", () => {
+  it("サーバーが描いた画面では、入力しても HTML に載った鍵を保つ", async () => {
+    const { container, served } = hydrateServed();
+
+    await userEvent.setup().type(screen.getByLabelText("名字"), PROFILE.lastName);
+
+    expect(served).toMatch(UUID);
+    expect(keyIn(container)).toBe(served);
+  });
+
   it("開いた直後は最初の段だけを見せる", () => {
     renderView();
 

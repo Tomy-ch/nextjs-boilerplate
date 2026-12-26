@@ -3,6 +3,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useCallback } from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
@@ -57,6 +58,44 @@ function renderWithCoupon() {
   );
 }
 
+/** いま画面にある欄に載っている鍵を、並び順に返す。 */
+function keysIn(container: HTMLElement): string[] {
+  return [
+    ...container.querySelectorAll<HTMLInputElement>(`input[name="${IDEMPOTENCY_KEY_FIELD}"]`),
+  ].map((field) => field.value);
+}
+
+/**
+ * サーバーが描いた HTML から始める。画面と同じく、1 つの器に確定の form を 2 つ置く。
+ * アプリの React に揃え、hydration のあいだ鍵の欄を書かせない。
+ */
+function hydrateServed() {
+  const tree = (
+    <PlaceOrderStateProvider coupons={[COUPON]}>
+      <SelectCouponButton couponId={COUPON.id} label="クーポンを選ぶ" />
+      <PlaceOrderForm orderable />
+      <PlaceOrderForm orderable />
+    </PlaceOrderStateProvider>
+  );
+  const container = document.createElement("div");
+  container.innerHTML = renderToString(tree);
+  document.body.append(container);
+  const served = keysIn(container);
+  const fields = container.querySelectorAll(`input[name="${IDEMPOTENCY_KEY_FIELD}"]`);
+
+  for (const field of fields) {
+    Object.defineProperty(field, "defaultValue", { configurable: true, set: () => undefined });
+  }
+
+  render(tree, { container, hydrate: true });
+
+  for (const field of fields) {
+    Reflect.deleteProperty(field, "defaultValue");
+  }
+
+  return { container, served };
+}
+
 describe("PlaceOrderForm", () => {
   it("確定の操作を出す", () => {
     renderForm();
@@ -70,6 +109,15 @@ describe("PlaceOrderForm", () => {
     expect(
       container.querySelector(`input[name="${IDEMPOTENCY_KEY_FIELD}"]`)?.getAttribute("value"),
     ).toMatch(UUID);
+  });
+
+  it("サーバーが描いた画面では、描き直しても HTML に載った鍵を保つ", async () => {
+    const { container, served } = hydrateServed();
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "クーポンを選ぶ" }));
+
+    expect(served).toEqual([expect.stringMatching(UUID), served[0]]);
+    expect(keysIn(container)).toEqual(served);
   });
 
   it("組み直された画面で描き直しても、送信へ載せる鍵は変えない", () => {

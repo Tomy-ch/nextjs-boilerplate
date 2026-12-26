@@ -20,6 +20,7 @@ function renderForm(overrides: Partial<Parameters<typeof AdminInquiryReplyForm>[
     <AdminInquiryReplyForm
       action={vi.fn()}
       idempotencyKey={KEY}
+      keyRef={vi.fn()}
       inquiryId={INQUIRY_ID}
       outcomeOpen={false}
       pending={false}
@@ -40,6 +41,13 @@ describe("AdminInquiryReplyForm", () => {
     const { container } = renderForm();
 
     expect(container.querySelector('input[name="idempotencyKey"]')).toHaveValue(KEY);
+  });
+
+  it("冪等キーの欄を、受け取った ref へ渡す", () => {
+    const keyRef = vi.fn();
+    const { container } = renderForm({ keyRef });
+
+    expect(keyRef).toHaveBeenCalledWith(container.querySelector('input[name="idempotencyKey"]'));
   });
 
   it("空でも送信の操作は押せる", () => {
@@ -133,6 +141,7 @@ describe("AdminInquiryReplyForm", () => {
       <AdminInquiryReplyForm
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         inquiryId={INQUIRY_ID}
         outcomeOpen={false}
         pending={false}
@@ -152,6 +161,7 @@ describe("AdminInquiryReplyForm", () => {
       <AdminInquiryReplyForm
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         inquiryId={INQUIRY_ID}
         outcomeOpen={false}
         pending={false}
@@ -171,6 +181,7 @@ describe("AdminInquiryReplyForm", () => {
       <AdminInquiryReplyForm
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         inquiryId={INQUIRY_ID}
         outcomeOpen={true}
         pending={false}
@@ -193,6 +204,7 @@ describe("AdminInquiryReplyForm", () => {
       <AdminInquiryReplyForm
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         inquiryId={INQUIRY_ID}
         outcomeOpen={true}
         pending={false}
@@ -203,6 +215,7 @@ describe("AdminInquiryReplyForm", () => {
       <AdminInquiryReplyForm
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         inquiryId={INQUIRY_ID}
         outcomeOpen={false}
         pending={false}

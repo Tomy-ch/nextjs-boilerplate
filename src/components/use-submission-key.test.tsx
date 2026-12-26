@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
-import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render, renderHook } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
 
 import { ErrorKind } from "@/errors/error-kind";
 import {
@@ -25,6 +26,40 @@ function renderKey(initial: Props) {
   return renderHook(({ state, ...options }: Props) => useSubmissionKey(state, options), {
     initialProps: initial,
   });
+}
+
+function KeyForm({ state, onKey }: Props & { onKey?: (key: string) => void }) {
+  const { idempotencyKey, keyRef } = useSubmissionKey(state);
+  onKey?.(idempotencyKey);
+
+  return (
+    <form>
+      <input name="idempotencyKey" ref={keyRef} type="hidden" value={idempotencyKey} />
+    </form>
+  );
+}
+
+function hydrateKeyForm() {
+  const container = document.createElement("div");
+  container.innerHTML = renderToString(<KeyForm state={idleActionState()} />);
+  document.body.append(container);
+  const field = container.querySelector("input");
+
+  if (field === null) {
+    throw new Error("鍵の欄がありません。");
+  }
+
+  const served = field.value;
+  const onKey = vi.fn();
+  // アプリが使う React は hydration で欄に書かない。テストの React は書くので、そのあいだだけ止める。
+  Object.defineProperty(field, "defaultValue", { configurable: true, set: () => undefined });
+  const { rerender } = render(<KeyForm state={idleActionState()} onKey={onKey} />, {
+    container,
+    hydrate: true,
+  });
+  Reflect.deleteProperty(field, "defaultValue");
+
+  return { field, onKey, rerender, served };
 }
 
 describe("useSubmissionKey", () => {
@@ -51,6 +86,31 @@ describe("useSubmissionKey", () => {
     rerender({ state: idleActionState() });
 
     expect(result.current.idempotencyKey).toBe(first);
+  });
+
+  it("サーバーの描画から始めると、HTML に載った鍵を引き継ぐ", () => {
+    const { field, onKey, served } = hydrateKeyForm();
+
+    expect(served).toMatch(UUID);
+    expect(field).toHaveValue(served);
+    expect(onKey).toHaveBeenLastCalledWith(served);
+  });
+
+  it("サーバーの描画から始めて結果が定まらなければ、HTML に載った鍵のまま送り直させる", () => {
+    const { field, rerender, served } = hydrateKeyForm();
+
+    rerender(<KeyForm state={failedActionState({ kind: ErrorKind.UNAVAILABLE })} />);
+
+    expect(field).toHaveValue(served);
+  });
+
+  it("サーバーの描画から始めても、結果が定まれば鍵を作り直す", () => {
+    const { field, rerender, served } = hydrateKeyForm();
+
+    rerender(<KeyForm state={succeededActionState(undefined)} />);
+
+    expect(field.value).toMatch(UUID);
+    expect(field).not.toHaveValue(served);
   });
 
   it("成功したら鍵を作り直す", () => {

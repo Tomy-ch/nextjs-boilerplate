@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type RefCallback, useCallback, useState } from "react";
 
 import { ErrorKind } from "@/errors/error-kind";
 import type { ActionState } from "@/model/action-state";
@@ -35,6 +35,8 @@ type SubmissionOutcome =
 export type SubmissionKey = SubmissionOutcome & {
   /** 次の送信に載せる冪等キー。 */
   readonly idempotencyKey: string;
+  /** 冪等キーを載せる隠し項目に付ける ref。つながったときに欄に載っている鍵を、この hook の鍵にする。 */
+  readonly keyRef: RefCallback<HTMLInputElement>;
   /** 前の送信の続きをやめ、次を新しい鍵の初回の送信にする。前の送信が成立していれば、二重の操作になり得る。 */
   readonly startNewSubmission: () => void;
 };
@@ -43,13 +45,14 @@ export type SubmissionKey = SubmissionOutcome & {
  * 送信 1 回ぶんの冪等キーを持ち、応答が送信を確定させたら作り直す。
  *
  * @remarks
- * 鍵はこの hook を呼ぶ画面が mount したときに作ります。フォームでの持ち方は [README](./README.md#operations) を参照。
+ * 鍵はこの hook を呼ぶ画面が mount したときに作ります。サーバーが描いた画面では、`keyRef` が
+ * つながったときに隠し項目に載っている鍵へ替え、HTML の鍵を引き継ぎます。フォームでの持ち方は [README](./README.md#operations) を参照。
  *
  * 結果の定まらない送信は、応答がその鍵の送信を確定させるか、`startNewSubmission` を呼ぶまで残ります。
  * あいだに分類を持たない失敗が返っても消えません。
  *
  * @param state - 直近の送信が返した結果
- * @returns 次の送信に載せる鍵と、その鍵の送信の結果が定まっていないか、送信をやり直す操作
+ * @returns 次の送信に載せる鍵と、隠し項目に付ける ref、その鍵の送信の結果が定まっていないか、送信をやり直す操作
  *
  * @example
  * ```tsx
@@ -58,10 +61,10 @@ export type SubmissionKey = SubmissionOutcome & {
  * import { IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
  *
  * function SubmissionFields({ state }: { state: ActionState<unknown> }) {
- *   const { idempotencyKey, outcomeOpen } = useSubmissionKey(state, { conflict: "in-progress" });
+ *   const { idempotencyKey, keyRef, outcomeOpen } = useSubmissionKey(state, { conflict: "in-progress" });
  *   return (
  *     <>
- *       <input name={IDEMPOTENCY_KEY_FIELD} type="hidden" value={idempotencyKey} />
+ *       <input name={IDEMPOTENCY_KEY_FIELD} ref={keyRef} type="hidden" value={idempotencyKey} />
  *       <label>
  *         メモ
  *         <textarea name="note" readOnly={outcomeOpen} />
@@ -80,6 +83,16 @@ export function useSubmissionKey(
     outcomeOpen: leavesOutcomeOpen(state, conflict),
     seenState: state,
   }));
+  const keyRef = useCallback((field: HTMLInputElement | null) => {
+    if (field === null) {
+      return;
+    }
+
+    const served = field.value;
+    setSubmission((previous) =>
+      previous.idempotencyKey === served ? previous : { ...previous, idempotencyKey: served },
+    );
+  }, []);
   let current = submission;
 
   if (submission.seenState !== state) {
@@ -98,6 +111,7 @@ export function useSubmissionKey(
 
   return {
     idempotencyKey,
+    keyRef,
     ...(outcomeOpen
       ? {
           outcomeOpen,

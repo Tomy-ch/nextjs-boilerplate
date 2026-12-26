@@ -50,7 +50,9 @@ export function ClaimForm() {
     clear: clearEmpty,
     refuseEmpty,
   } = useEmptyGuard(code, EMPTY_CODE_MESSAGE);
-  const { idempotencyKey, outcomeOpen } = useSubmissionKey(state, { conflict: CLAIM_CONFLICT });
+  const { idempotencyKey, keyRef, outcomeOpen } = useSubmissionKey(state, {
+    conflict: CLAIM_CONFLICT,
+  });
   const [seenState, setSeenState] = useState(state);
   const { toast } = useToast();
 
@@ -86,7 +88,7 @@ export function ClaimForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-3" onSubmit={refuseEmpty}>
-      <input name={IDEMPOTENCY_KEY_FIELD} type="hidden" value={idempotencyKey} />
+      <input name={IDEMPOTENCY_KEY_FIELD} ref={keyRef} type="hidden" value={idempotencyKey} />
 
       <Field>
         <div className="flex items-center gap-2">

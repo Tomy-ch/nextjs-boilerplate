@@ -25,6 +25,7 @@ const meta = {
   args: {
     action: () => {},
     idempotencyKey: IDEMPOTENCY_KEY,
+    keyRef: () => undefined,
     outcomeOpen: false,
     pending: false,
     state: idleActionState(),

@@ -27,6 +27,7 @@ const meta = {
   args: {
     action: () => {},
     idempotencyKey: IDEMPOTENCY_KEY,
+    keyRef: () => undefined,
     inquiryId: ADMIN_INQUIRY_ID,
     outcomeOpen: false,
     pending: false,

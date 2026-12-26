@@ -73,7 +73,9 @@ export function AdminInquiryConversation({
     NO_PENDING,
     (current, draft) => [...current, draft],
   );
-  const { idempotencyKey, outcomeOpen } = useSubmissionKey(state, { conflict: REPLY_CONFLICT });
+  const { idempotencyKey, keyRef, outcomeOpen } = useSubmissionKey(state, {
+    conflict: REPLY_CONFLICT,
+  });
 
   const reply = useCallback(
     (formData: FormData) => {
@@ -130,6 +132,7 @@ export function AdminInquiryConversation({
         action={reply}
         idempotencyKey={idempotencyKey}
         inquiryId={inquiryId}
+        keyRef={keyRef}
         outcomeOpen={outcomeOpen}
         pending={pending}
         state={state}

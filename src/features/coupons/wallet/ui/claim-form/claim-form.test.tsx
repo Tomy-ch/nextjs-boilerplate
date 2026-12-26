@@ -2,6 +2,7 @@
 
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
@@ -68,8 +69,44 @@ beforeEach(() => {
   claimCouponAction.mockReset().mockResolvedValue(succeededActionState(undefined));
 });
 
+/** サーバーが描いた HTML から始める。アプリの React に揃え、hydration のあいだ鍵の欄を書かせない。 */
+function hydrateServed() {
+  const tree = (
+    <ToastProvider>
+      <ClaimForm />
+    </ToastProvider>
+  );
+  const container = document.createElement("div");
+  container.innerHTML = renderToString(tree);
+  document.body.append(container);
+  const field = container.querySelector<HTMLInputElement>(`input[name="${IDEMPOTENCY_KEY_FIELD}"]`);
+
+  if (field === null) {
+    throw new Error("鍵の欄がありません。");
+  }
+
+  const served = field.value;
+  Object.defineProperty(field, "defaultValue", { configurable: true, set: () => undefined });
+  render(tree, { container, hydrate: true });
+  Reflect.deleteProperty(field, "defaultValue");
+
+  return { field, served };
+}
+
 describe("ClaimForm", () => {
   // ----- まだ送っていないとき -----
+  it("サーバーが描いた画面では、HTML に載った鍵を送り、結果が定まらなければ同じ鍵で送り直す", async () => {
+    claimCouponAction.mockResolvedValue(failedActionState({ kind: ErrorKind.UNAVAILABLE }));
+    const { served } = hydrateServed();
+
+    await claim("WELCOME");
+    await resend();
+
+    expect(served).toMatch(UUID);
+    expect(keySentAt(0)).toBe(served);
+    expect(keySentAt(1)).toBe(served);
+  });
+
   it("入力が空でも受け取りの操作は押せる", () => {
     renderForm();
 

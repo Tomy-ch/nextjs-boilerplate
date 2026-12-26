@@ -16,6 +16,7 @@ function renderComposer(overrides: Partial<Parameters<typeof InquiryComposer>[0]
   const props = {
     action: vi.fn(),
     idempotencyKey: KEY,
+    keyRef: vi.fn(),
     outcomeOpen: false,
     pending: false,
     state: idleActionState<void, typeof INQUIRY_BODY_FIELD>(),
@@ -43,6 +44,14 @@ describe("InquiryComposer", () => {
     const { container } = renderComposer();
 
     expect(container.querySelector('input[name="idempotencyKey"]')).toHaveValue(KEY);
+  });
+
+  it("冪等キーの欄を、受け取った ref へ渡す", () => {
+    const { container, props } = renderComposer();
+
+    expect(props.keyRef).toHaveBeenCalledWith(
+      container.querySelector('input[name="idempotencyKey"]'),
+    );
   });
 
   it("空でも送信の操作は押せる", () => {
@@ -189,6 +198,7 @@ describe("InquiryComposer", () => {
       <InquiryComposer
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         outcomeOpen={false}
         pending={false}
         state={succeededActionState<void, typeof INQUIRY_BODY_FIELD>(undefined)}
@@ -208,6 +218,7 @@ describe("InquiryComposer", () => {
       <InquiryComposer
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         outcomeOpen={false}
         pending={false}
         state={failedActionState<void, typeof INQUIRY_BODY_FIELD>({ formError: "失敗" })}
@@ -227,6 +238,7 @@ describe("InquiryComposer", () => {
       <InquiryComposer
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         outcomeOpen={true}
         pending={false}
         state={failedActionState<void, typeof INQUIRY_BODY_FIELD>({ formError: "失敗" })}
@@ -248,6 +260,7 @@ describe("InquiryComposer", () => {
       <InquiryComposer
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         outcomeOpen={true}
         pending={false}
         state={failedActionState<void, typeof INQUIRY_BODY_FIELD>({ formError: "失敗" })}
@@ -257,6 +270,7 @@ describe("InquiryComposer", () => {
       <InquiryComposer
         action={vi.fn()}
         idempotencyKey={KEY}
+        keyRef={vi.fn()}
         outcomeOpen={false}
         pending={false}
         state={failedActionState<void, typeof INQUIRY_BODY_FIELD>({ formError: "失敗" })}

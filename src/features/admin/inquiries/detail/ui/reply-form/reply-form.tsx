@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChangeEvent, useCallback, useState } from "react";
+import { type ChangeEvent, type RefCallback, useCallback, useState } from "react";
 
 import { INQUIRY_BODY_MAX_LENGTH } from "@/adapters/client/api/inquiry-limits";
 import { Button } from "@/components/design-system/action/button/button";
@@ -24,6 +24,8 @@ export type AdminInquiryReplyFormProps = {
   state: AdminInquiryReplyState;
   /** この送信に載せる冪等キー。結果が定まるまで同じ値を使う。 */
   idempotencyKey: string;
+  /** 冪等キーを載せる隠し項目に付ける ref。 */
+  keyRef: RefCallback<HTMLInputElement>;
   /** 送信中か。true のあいだ本文を書き換えさせない。 */
   pending: boolean;
   /** 直前の送信の結果が定まっていないか。true のあいだ本文を書き換えさせない。 */
@@ -62,6 +64,7 @@ export function AdminInquiryReplyForm({
   action,
   idempotencyKey,
   inquiryId,
+  keyRef,
   outcomeOpen,
   pending,
   state,
@@ -104,7 +107,7 @@ export function AdminInquiryReplyForm({
 
   return (
     <form action={action} className="flex flex-col gap-2" onSubmit={refuseEmpty}>
-      <input name={IDEMPOTENCY_KEY_FIELD} type="hidden" value={idempotencyKey} />
+      <input name={IDEMPOTENCY_KEY_FIELD} ref={keyRef} type="hidden" value={idempotencyKey} />
       <input name={REPLY_INQUIRY_ID_FIELD} type="hidden" value={inquiryId} />
 
       <div className="flex items-center gap-2">

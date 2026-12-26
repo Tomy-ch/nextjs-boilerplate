@@ -61,7 +61,7 @@ export function OnboardingView({ prefectures, returnUrl, attempt }: OnboardingVi
     registerAction,
     idleActionState(),
   );
-  const { idempotencyKey, outcomeOpen, startNewSubmission } = useSubmissionKey(state, {
+  const { idempotencyKey, keyRef, outcomeOpen, startNewSubmission } = useSubmissionKey(state, {
     conflict: "in-progress",
   });
   const fields = useProfileFields(null, state);
@@ -93,7 +93,7 @@ export function OnboardingView({ prefectures, returnUrl, attempt }: OnboardingVi
 
   return (
     <form action={formAction} className="flex max-w-2xl flex-col gap-8" onSubmit={address.cancel}>
-      <input name={IDEMPOTENCY_KEY_FIELD} type="hidden" value={idempotencyKey} />
+      <input name={IDEMPOTENCY_KEY_FIELD} ref={keyRef} type="hidden" value={idempotencyKey} />
       <input name={RETURN_URL_FIELD} type="hidden" value={returnUrl} />
       <input name={REGISTRATION_ATTEMPT_FIELD} type="hidden" value={attempt} />
 
