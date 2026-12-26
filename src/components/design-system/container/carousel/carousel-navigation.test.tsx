@@ -262,7 +262,21 @@ describe("CarouselThumbnails", () => {
       );
 
       expect(observation?.options?.root).toBe(content);
+
+      act(() => {
+        observation?.callback(
+          observation.targets.slice(-1).map((target) => ({ target, intersectionRatio: 1 })),
+        );
+      });
     }
+
+    const currentNames = screen.getAllByRole("list", { name: "画像の一覧" }).map((list) =>
+      within(list)
+        .queryAllByRole("link", { current: true })
+        .map((link) => link.textContent),
+    );
+
+    expect(currentNames).toEqual([["3 枚目"], ["3 枚目"]]);
   });
 
   it("隠れた状態と全体が見える状態の間にも、観測の閾値を置く", () => {
