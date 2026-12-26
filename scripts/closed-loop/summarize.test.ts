@@ -188,6 +188,30 @@ describe("parseSummary", () => {
     expect(summary?.dropped).toEqual(["結果"]);
   });
 
+  it("すべての節を落としても、落とした節の名前を返す", () => {
+    const summary = parseSummary("## 根拠\nghp_0123456789abcdefghij\n\nkinds: skill");
+
+    expect(summary).toEqual({ sections: {}, kinds: ["skill"], dropped: ["根拠"] });
+  });
+
+  it("混ざった長い英数字を含む節だけを落とす", () => {
+    const mixed = "aB3dE5fG7hJ9kL1mN3pQ5rS7tU9vW1xY";
+    const summary = parseSummary(`## 結果\n${mixed}\n\n## 摩擦\n${mixed.slice(1)}`);
+
+    expect(summary?.sections).toEqual({ 摩擦: mixed.slice(1) });
+    expect(summary?.dropped).toEqual(["結果"]);
+  });
+
+  it("候補にある 20 字の英数字だけを写した短い節を落とす", () => {
+    const text = "この値 abcdefghij1234567890 を使ってほしい。長い依頼なので全体は引用しない";
+    const summary = parseSummary("## 根拠\nabcdefghij1234567890\n\n## 摩擦\nx", [
+      { at: 1, reason: "是正", text },
+    ]);
+
+    expect(summary?.sections).toEqual({ 摩擦: "x" });
+    expect(summary?.dropped).toEqual(["根拠"]);
+  });
+
   it("接頭辞の無い分類の行も、分類として読む", () => {
     const summary = parseSummary("## 摩擦\nx\n\nskill, ci");
 
@@ -314,12 +338,15 @@ describe("containsQuote", () => {
     expect(containsQuote(`${token} を直した`, [{ at: 1, reason: "是正", text }])).toBe(false);
   });
 
-  it("20 字以上の英数字が、空白で切れて現れても逐語と見なさない", () => {
-    const text = "この値 abcdefghij1234567890 を使ってほしい。長い依頼なので全体は引用しない";
+  it.each([
+    ["節の側だけが空白で切れた並び", "abcdefghij1234567890", "abcdefghij 1234567890"],
+    ["候補の側だけが空白で切れた並び", "abcdefghij 1234567890", "abcdefghij1234567890"],
+    ["末尾の 1 字だけが違う並び", "abcdefghij1234567890", "abcdefghij1234567891"],
+    ["大文字と小文字だけが違う並び", "abcdefghij1234567890", "ABCDEFGHIJ1234567890"],
+  ])("%sを逐語と見なさない", (_, said, written) => {
+    const text = `この値 ${said} を使ってほしい。長い依頼なので全体は引用しない`;
 
-    expect(containsQuote("abcdefghij 1234567890 を直した", [{ at: 1, reason: "是正", text }])).toBe(
-      false,
-    );
+    expect(containsQuote(`${written} を直した`, [{ at: 1, reason: "是正", text }])).toBe(false);
   });
 
   it("候補が無ければ、何も逐語と見なさない", () => {
@@ -331,16 +358,38 @@ describe("containsQuote", () => {
     expect(containsQuote(`前置き。${quote}`, [{ at: 1, reason: "是正", text: quote }])).toBe(true);
   });
 
-  it("候補にある 20 字以上の英数字が、そのまま現れたら見つける", () => {
-    const text = "この値 abcdefghij1234567890 を使ってほしい。長い依頼なので全体は引用しない";
+  it.each([
+    ["20 字の英数字", "abcdefghij1234567890", "abcdefghij1234567890"],
+    ["大文字と数字の並び", "ABCDEFGHIJ1234567890", "ABCDEFGHIJ1234567890"],
+    ["長い並びの途中の 20 字", "xyzabcdefghij1234567890xyz", "abcdefghij1234567890"],
+    ["末尾で初めて数字が現れる 21 字", "abcdefghijabcdefghij1", "abcdefghijabcdefghij1"],
+    ["2 つ目の並び", "klmnopqrst0987654321 abcdefghij1234567890", "abcdefghij1234567890"],
+  ])("候補にある%sが、そのまま現れたら見つける", (_, said, written) => {
+    const text = `この値 ${said} を使ってほしい。長い依頼なので全体は引用しない`;
 
+    expect(containsQuote(`値は「${written}」だった`, [{ at: 1, reason: "是正", text }])).toBe(true);
+  });
+
+  it("2 件目の候補の逐語も見つける", () => {
     expect(
-      containsQuote("値は「abcdefghij1234567890」だった", [{ at: 1, reason: "是正", text }]),
+      containsQuote("値は「abcdefghij1234567890」だった", [
+        { at: 1, reason: "是正", text: "進めて" },
+        { at: 2, reason: "是正", text: "この値 abcdefghij1234567890 を使ってほしい" },
+      ]),
     ).toBe(true);
   });
 
+  it("英数字の並びを写していなくても、候補の途中の 40 文字が現れたら見つける", () => {
+    const body = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらり";
+    const text = `値 abcdefghij1234567890 前${body}後`;
+
+    expect(body).toHaveLength(40);
+    expect(containsQuote(`「${body}」`, [{ at: 1, reason: "是正", text }])).toBe(true);
+    expect(containsQuote(`「${body.slice(1)}」`, [{ at: 1, reason: "是正", text }])).toBe(false);
+  });
+
   it("空白の入れ方が違っても見つける", () => {
-    const spaced = quote.replace(/。/g, "。\n");
+    const spaced = quote.replace("、", "、\n");
 
     expect(containsQuote(spaced, [{ at: 1, reason: "是正", text: quote }])).toBe(true);
   });

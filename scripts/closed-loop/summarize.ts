@@ -180,7 +180,7 @@ export function buildPrompt(observation: Observation, candidates: readonly Candi
     "  「是正」という選出理由だけで訂正の対象を推測しない。",
     "  AI が何を読み違えたかを根拠から特定できる場合だけ、「AI の読み違い」に記載し、ai-misread に分類する。",
     "  特定できなければ「AI の読み違い」は「該当なし」とし、ai-misread を付けない。",
-    "- 根拠には、どの段・どの数・どの打刻に基づくかを書く。PR / コミット / issue の番号は参照してよい。",
+    "- 根拠には、どの段・どの数・どの打刻に基づくかを書く。PR / issue の番号と、短縮したコミットの SHA は参照してよい。",
     "  **セッションの記録の逐語を引用しないこと。**この issue は公開の場へ出るので、記録そのものは外へ出せない。",
     "  候補の内容は、逐語ではなく自分の言葉で言い直すこと。",
     "- 改善案は、対象（skill / rule / doc / ci / tool）が特定できる場合だけ書く。",
@@ -273,7 +273,9 @@ export function parseSummary(
 
   const { sections, dropped } = dropSecretSections(parseSections(lines.join("\n")), candidates);
 
-  return Object.keys(sections).length === 0 ? undefined : { sections, kinds, dropped };
+  return Object.keys(sections).length === 0 && dropped.length === 0
+    ? undefined
+    : { sections, kinds, dropped };
 }
 
 /**
@@ -289,19 +291,23 @@ const QUOTE_RUN_CHARS = 40;
 const SHORT_QUOTE_CHARS = 10;
 
 /** 40 文字に満たなくても逐語とみなす、英数字の並び。短縮した SHA や窓 ID より長い値として置く。 */
-const TOKEN_RUN = /[A-Za-z0-9]{20,}/g;
+const TOKEN_CHARS = 20;
 
 /**
  * 言い直しでは現れない、鍵や ID らしい並びを取り出す。
  *
  * @remarks
- * 英字と数字の両方を求めるのは、読解が書くはずのスキル名や関数名を対象から外すためです。
+ * 英字と数字の両方を求めるのは、読解が書くはずのスキル名や、数字を含まない関数名を対象から外すためです。
  *
  * @param text - 候補の本文
  * @returns 20 文字以上で、英字と数字の両方を含む並び
  */
 function tokenRuns(text: string): readonly string[] {
-  return (text.match(TOKEN_RUN) ?? []).filter((run) => /[A-Za-z]/.test(run) && /\d/.test(run));
+  return (text.match(/[A-Za-z0-9]+/g) ?? [])
+    .flatMap((run) =>
+      Array.from({ length: run.length - TOKEN_CHARS + 1 }, (_, i) => run.slice(i, i + TOKEN_CHARS)),
+    )
+    .filter((piece) => /[A-Za-z]/.test(piece) && /\d/.test(piece));
 }
 
 /**
