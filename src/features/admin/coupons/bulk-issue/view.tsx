@@ -7,7 +7,12 @@ import { useSubmissionKey } from "@/components/use-submission-key";
 import { idleActionState } from "@/model/action-state";
 import type { CouponBulkIssueResult } from "@/model/coupon/coupon-bulk-issue";
 import type { ConflictMeaning } from "@/model/idempotency-key";
-import { closesConfirmation, failuresOf, fieldMessagesOf } from "../../confirmation-feedback";
+import {
+  closesConfirmation,
+  failuresOf,
+  fieldMessagesOf,
+  resendResultOf,
+} from "../../confirmation-feedback";
 import type { CouponDiscountField, CouponDiscountValues } from "../../coupon-discount";
 import type { CouponScopeValues } from "../../coupon-scope";
 import { ADMIN_CAMPAIGN_LIST_PATH } from "../../paths";
@@ -21,10 +26,10 @@ import { useProductCandidates } from "../../use-product-candidates";
 import {
   BULK_ISSUE_EXPIRES_AT_LABEL,
   BULK_ISSUE_FORM_NAMES,
+  BULK_ISSUE_RESEND_CONFLICT_MESSAGE,
   type BulkIssueAction,
   type BulkIssueState,
 } from "./form-state";
-import { resendResultOf } from "./issue-feedback";
 import { type BulkIssueConfirmation, bulkIssueConfirmationOf } from "./issue-summary";
 import { BulkIssueConfirmDialog } from "./ui/confirm-dialog/confirm-dialog";
 import { BulkIssuedResult } from "./ui/issued-result/issued-result";
@@ -52,7 +57,7 @@ export function BulkIssueView({ categoryOptions, issueAction }: BulkIssueViewPro
   const { conflictOpen, idempotencyKey, outcomeOpen } = useSubmissionKey(state, {
     conflict: ISSUE_CONFLICT,
   });
-  const result = conflictOpen ? resendResultOf(state) : state;
+  const result = conflictOpen ? resendResultOf(state, BULK_ISSUE_RESEND_CONFLICT_MESSAGE) : state;
   const [confirming, setConfirming] = useState(false);
   const [productKeyword, setProductKeyword] = useState("");
   const [sentSummary, setSentSummary] = useState<BulkIssueConfirmation["summary"]>([]);

@@ -21,14 +21,20 @@ export type SubmissionKeyOptions = {
   readonly conflict?: ConflictMeaning;
 };
 
+/** いまの鍵で送った送信の結果が、どこまで定まったか。 */
+type SubmissionOutcome =
+  | { readonly outcomeOpen: false; readonly conflictOpen: false }
+  | {
+      /** この鍵で送った送信に、結果の定まらないものが残っているか。true のあいだ、送信の中身を形づくる入力を変えさせない。 */
+      readonly outcomeOpen: true;
+      /** 結果の定まらない競合（409）が、直前の送信の結果か。 */
+      readonly conflictOpen: boolean;
+    };
+
 /** {@link useSubmissionKey} が返すもの。 */
-export type SubmissionKey = {
+export type SubmissionKey = SubmissionOutcome & {
   /** 次の送信に載せる冪等キー。 */
   readonly idempotencyKey: string;
-  /** この鍵で送った送信に、結果の定まらないものが残っているか。true のあいだ、送信の中身を形づくる入力を変えさせない。 */
-  readonly outcomeOpen: boolean;
-  /** 結果の定まらない競合（409）が、直前の送信の結果か。 */
-  readonly conflictOpen: boolean;
   /** 前の送信の続きをやめ、次を新しい鍵の初回の送信にする。前の送信が成立していれば、二重の操作になり得る。 */
   readonly startNewSubmission: () => void;
 };
@@ -92,8 +98,12 @@ export function useSubmissionKey(
 
   return {
     idempotencyKey,
-    outcomeOpen,
-    conflictOpen: outcomeOpen && state.status === "error" && state.kind === ErrorKind.CONFLICT,
+    ...(outcomeOpen
+      ? {
+          outcomeOpen,
+          conflictOpen: state.status === "error" && state.kind === ErrorKind.CONFLICT,
+        }
+      : { outcomeOpen, conflictOpen: false }),
     startNewSubmission: () => {
       setSubmission({
         idempotencyKey: newIdempotencyKey(),

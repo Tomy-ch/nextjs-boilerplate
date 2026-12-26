@@ -1,4 +1,5 @@
-import type { ActionState, FieldErrors } from "@/model/action-state";
+import { ErrorKind } from "@/errors/error-kind";
+import { type ActionState, type FieldErrors, failedActionState } from "@/model/action-state";
 
 /** 確認の外で直す欄を名指しした結果か、成功なら確認を閉じる。
  * @typeParam TState - 送信結果の型
@@ -10,6 +11,30 @@ export function closesConfirmation<TState extends ActionState<unknown>>(state: T
     state.status === "success" ||
     (state.status === "error" && Object.keys(state.fieldErrors ?? {}).length > 0)
   );
+}
+
+/**
+ * 結果が分からないまま送り直した送信の結果を、画面が見せる形へ読み替える。
+ *
+ * @remarks
+ * 409 だけを読み替えます。送り直しへの 409 は、前回の送信がまだ処理中である場合と区別が
+ * つかないため、欄の誤りを落として確認の中に、どちらとも読める文言で出します。
+ *
+ * @typeParam T - 結果の成功値
+ * @typeParam TField - 結果が文言を返す先の欄
+ * @param state - 送り直した送信の結果
+ * @param message - どちらとも読める、画面ごとの文言
+ * @returns 409 なら全体の文言だけを持つ失敗。それ以外はそのまま
+ */
+export function resendResultOf<T, TField extends string>(
+  state: ActionState<T, TField>,
+  message: string,
+): ActionState<T, TField> {
+  if (state.status !== "error" || state.kind !== ErrorKind.CONFLICT) {
+    return state;
+  }
+
+  return failedActionState({ formError: message, kind: ErrorKind.CONFLICT });
 }
 
 /**

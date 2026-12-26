@@ -7,7 +7,7 @@ import { Button } from "@/components/design-system/action/button/button";
 import { useSubmissionKey } from "@/components/use-submission-key";
 import { idleActionState } from "@/model/action-state";
 import type { ConflictMeaning } from "@/model/idempotency-key";
-import { failuresOf, fieldMessagesOf } from "../../confirmation-feedback";
+import { failuresOf, fieldMessagesOf, resendResultOf } from "../../confirmation-feedback";
 import type { CouponDiscountField, CouponDiscountValues } from "../../coupon-discount";
 import type { CouponScopeValues } from "../../coupon-scope";
 import { ADMIN_CAMPAIGN_LIST_PATH } from "../../paths";
@@ -18,11 +18,12 @@ import { AdminTextField } from "../../ui/text-field/text-field";
 import { useUnsavedChanges } from "../../ui/unsaved-changes-guard/unsaved-changes-guard";
 import { useActionResultFreshness } from "../../use-action-result-freshness";
 import { useProductCandidates } from "../../use-product-candidates";
-import { closesConfirmation, resendResultOf } from "./campaign-feedback";
+import { closesConfirmation } from "./campaign-feedback";
 import { confirmationOf } from "./campaign-summary";
 import { CAMPAIGN_FORM_NAMES } from "./form-names";
 import {
   CAMPAIGN_FIELD_LABELS,
+  CAMPAIGN_RESEND_CONFLICT_MESSAGE,
   type CampaignOwnField,
   type CreateCampaignAction,
   type CreateCampaignState,
@@ -73,7 +74,7 @@ export function AdminCampaignCreateView({
   const { conflictOpen, idempotencyKey, outcomeOpen } = useSubmissionKey(state, {
     conflict: CREATE_CONFLICT,
   });
-  const result = conflictOpen ? resendResultOf(state) : state;
+  const result = conflictOpen ? resendResultOf(state, CAMPAIGN_RESEND_CONFLICT_MESSAGE) : state;
   const [confirming, setConfirming] = useState(false);
   const [productKeyword, setProductKeyword] = useState("");
   const values = useCampaignValues();

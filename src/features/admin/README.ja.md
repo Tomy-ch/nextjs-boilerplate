@@ -242,7 +242,7 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 | `wall-clock.ts` | `datetime-local` の壁時計の値を、打った人の時間帯での瞬間へ確定させ、その瞬間を読み戻す。ブラウザで呼ぶ。読めない値は打たれたまま残し、空の任意欄として通らず読む側が退けるようにする |
 | `use-coupon-form-values.ts` | 値引きと範囲を共有の入力欄から受けるフォームの、入力値、触れたマーカー、欄ごとの誤り。空の値と判断は画面が渡す |
 | `open-outcome.ts` | 結果が定まらない失敗の見出し。結果が判るまで送信を保つ画面が共有する |
-| `confirmation-feedback.ts` | 確認した送信の失敗の文言それぞれを、確認の中と欄の隣のどちらに出すか。どの結果で確認を閉じるかは画面が決める |
+| `confirmation-feedback.ts` | 確認した送信の失敗の文言それぞれを、確認の中と欄の隣のどちらに出すかと、再送の衝突をどう読むか。どの結果で確認を閉じるかは画面が決める |
 | `ui/coupon-discount-fields/` | 値引きの種類・額・上限。額の欄は種類を選んでから、上限は定率のときだけ出す |
 | `ui/coupon-scope-fields/` | 範囲の種類とその対象 —— カテゴリの選択か、商品の検索 |
 | `ui/radio-field/` | 少数の中から 1 つを選ぶ欄。値は呼び出し元が持つ |
@@ -285,7 +285,6 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 | `users/coupon-new/ui/skeleton/` | 画面のローディング表示 |
 | `coupons/bulk-issue/issue-rules.ts` `coupons/bulk-issue/parse-issue-form.ts` | 値引き・対象・必須の期限を確認前と Server Action で同じように読み、確認信号と冪等キーを要求する |
 | `coupons/bulk-issue/issue-rejection.ts` | backend の拒否と範囲対象の喪失を入力欄へ写す |
-| `coupons/bulk-issue/issue-feedback.ts` | 再送への競合の読み方 |
 | `coupons/bulk-issue/issue-summary.ts` | 確認と結果が示す送信項目と復唱 |
 | `coupons/bulk-issue/page-content.tsx` | 対象に選べるカテゴリを取得する |
 | `coupons/bulk-issue/view.tsx` | フォーム、確認、冪等キー、結果を持ち、結果が不明な間は条件を止める |
@@ -313,7 +312,7 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 | `campaigns/new/use-campaign-values.ts` | `use-coupon-form-values.ts` をこの画面の入力欄と判断へバインドする |
 | `campaigns/new/parse-campaign-form.ts` | 送られた定義・冪等キー・確認の合図を読む |
 | `campaigns/new/campaign-rejection.ts` | コードの競合と、接続先が名指した欄を、この画面の入力欄へ写す |
-| `campaigns/new/campaign-feedback.ts` | どの結果で確認を閉じるかと、再送の衝突をどう読むか |
+| `campaigns/new/campaign-feedback.ts` | どの結果で確認を閉じるか |
 | `campaigns/new/campaign-summary.ts` | 確認が出す値と読み上げ |
 | `campaigns/new/page-content.tsx` | 範囲で選べるカテゴリを取る |
 | `campaigns/new/view.tsx` | 唯一の client island。送信の状態・キー・打っている値を持ち、結果が定まらないあいだは入力を止める |
@@ -399,7 +398,7 @@ feature の直下に置きます。同じく、商品とキャンペーンのフ
 - [ ] 期間と上限の前後関係は送る前に出す。判定するのは引き続き接続先である
 - [ ] 結果が定まらないあいだの再送は同じ冪等キーを載せ、入力は止まったまま。次に開いた画面は新しいキーを載せる
 - [ ] 一括発行では、結果が定まらないあいだの再送への 409 はキーを保ち、入力を止めたままにする。キーの初回の送信への 409 は入力を解放する
-- [ ] 結果が定まらない失敗に、操作が失敗したという見出しを付けない
+- [ ] キャンペーンの定義、一括発行、問い合わせの回答では、結果が定まらない失敗に、操作が失敗したという見出しを付けない
 - [ ] クーポンの発行の受け取り手は URL で決まる。画面はそれを選ぶ手段を出さず、送信は route が名指した受け取り手を載せる
 - [ ] クーポンの発行の 2 つの `404` を見分ける。退会済みか存在しない受け取り手はフォームを差し替え、無くなった範囲の対象はその欄へ出し、受け取り手を読み直せないときはどちらとも言わない
 - [ ] 結果が定まらないあいだ、または `409` の後に送り直したクーポンの発行は同じ冪等キーを載せる。成立後の発行は新しいキーを載せる
