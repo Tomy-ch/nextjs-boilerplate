@@ -116,7 +116,7 @@ The `request()` returned by [`createHttpClient`](../../src/adapters/server/http/
 3. **The URL budget.** Checked **before** the circuit-breaker decision. Exceeding the budget is an input error, not a state of the destination, so masking it with the open circuit's `unavailable` makes a fixable error look like an outage
 4. **The circuit breaker.** When open, `unavailable` immediately. No waiting
 5. **Resolving credentials.** **Once, outside** the retries. Resolving per attempt would treat an inability to authenticate the same as a connection failure, and send a request that cannot succeed up to the attempt limit. They are not attached to a URL whose origin differs from the destination
-6. **Repeating attempts.** Each attempt has a `perAttemptTimeoutMs` deadline, and the whole is cut off by `overallTimeoutMs`. A retry happens only when the method is idempotent (or `idempotent: true`), the result is 5xx / 429 / no response, retry budget remains, and the wait does not run past the overall deadline. The wait is `Retry-After` when present, otherwise a full-jitter backoff. When the request declares `keepsOpenOutcome`, a `409` or `501` met by a resend does not replace an earlier attempt that left the outcome open (no response, `429`, or a `5xx` other than `501`): the call fails with that attempt's classification
+6. **Repeating attempts.** Each attempt has a `perAttemptTimeoutMs` deadline, and the whole is cut off by `overallTimeoutMs`. A retry happens only when the method is idempotent (or `idempotent: true`), the result is 5xx / 429 / no response, retry budget remains, and the wait does not run past the overall deadline. The wait is `Retry-After` when present, otherwise a full-jitter backoff. When the request declares `keepsOpenOutcome`, a `409` or `501` met by a resend does not replace an earlier attempt that left the outcome open (no response, `429`, or a `5xx` other than `501`): if the call ends there, it fails with that attempt's classification. A `501` is still retried, and a success is returned as is
 7. **Success.** On `204` the body is not read; otherwise the JSON is checked against `schema`. A mismatch is `internal` — a broken contract is not fixed by resending
 8. **Failure.** The status is mapped onto the classification, and the body's `details` is read only for `422`. Bodies of other statuses are not read
 
@@ -264,7 +264,7 @@ A response that fails `schema.safeParse` is classified `internal` and not retrie
 
 ### A `409` in the backend's log reaches the screen as `unavailable`
 
-For a request that declares `keepsOpenOutcome`, this is by design. The first attempt timed out, the automatic resend under the same idempotency key met the first one still being processed, and the outcome of the call is still open. Reporting the conflict would let the screen renew the key and start a second operation. The status the resend received is in the message of the cause chain.
+For a request that declares `keepsOpenOutcome`, this is by design. The first attempt timed out, and the automatic resend under the same idempotency key was refused with `409`. The first one may still be being processed, so the outcome of the call is still open. Reporting the conflict would let the screen renew the key and start a second operation. The status the resend received is in the message of the cause chain.
 
 ### Importing a user-scoped endpoint from a `use cache` endpoint fails lint
 
