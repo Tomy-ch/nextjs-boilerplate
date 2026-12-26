@@ -34,7 +34,7 @@
    - 引数/直近メッセージに候補があれば「候補: `X.Y.Z`」として含める。
 3. 回答が `X.Y.Z` 形式か検証。以降 `<TARGET_VERSION>` として使う。
 
-**エージェントクラスタの worker のウィンドウ**でも、この問いは問う。ただし、訊く場所は統括のウィンドウである。ここで `AskUserQuestion` を開かず、問い、選択肢の全部とその説明、推奨を統括へ送り、統括が報告するユーザーの言葉にだけ従う（[0073](../../../docs/adr/0073-claude-skills-operations.ja.md) の「別のセッションで集めた回答」）。
+**エージェントクラスタの worker のウィンドウ**でも、この問いと Step 2 の問いは問う。ただし、訊く場所は統括のウィンドウである。ここで `AskUserQuestion` を開かず、問い、選択肢の全部とその説明、推奨を統括へ送り、統括が報告するユーザーの言葉にだけ従う（[0073](../../../docs/adr/0073-claude-skills-operations.ja.md) の「別のセッションで集めた回答」）。
 
 ターゲット確定まではファイル変更もコマンド実行もしない。
 
@@ -69,6 +69,8 @@ AGENTS.md「例外: スキル実行」により、通常の AI 変更スコー�
 メジャー更新なら、進める前に主要な破壊的変更をユーザーに提示する。
 
 ## Step 2. `mise.toml` 更新
+
+先に、書き換えてよいかを `AskUserQuestion` で確認する。現在の版、`<TARGET_VERSION>`、Step 1 で分かったことを見せる。Step 0 の答えは調べる版を選んだもので、この確認の代わりにならない。
 
 ```toml
 [tools]
@@ -123,6 +125,7 @@ pnpm build            # next build ── 新ランタイムで成功必須
 
 - [ ] `<TARGET_VERSION>` を `AskUserQuestion` でユーザー確認
 - [ ] リリースノート/破壊的変更を確認、Next.js 16 / React 19 互換を確認
+- [ ] Step 1 で分かったことを見せたうえで、書き換えをユーザーに確認
 - [ ] `mise.toml [tools] node` を `<TARGET_VERSION>` に更新
 - [ ] `make install-tools`(ユーザー作業)で更新、`node --version` 一致
 - [ ] `pnpm install` 実行、`pnpm-lock.yaml` diff 確認

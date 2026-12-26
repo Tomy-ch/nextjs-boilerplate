@@ -97,11 +97,11 @@ another session*, owns the reason.
 | *Merge* | The list shown to the owner also names the issues to close, and any label the queue needs. See `.claude/skills/cluster-lead/references/local-merge.md` |
 | *Choice of reviews* | Nothing |
 | *Plans* | The lead may approve a plan that meets none of `/impl-issue`'s 「所有者へ上げる条件」. The worker checks the same list again when the approval arrives |
-| *Delegation* | The text of the `委任` field is below. It ends with each assignment |
+| *Delegation* | The text of the `委任` field is below. It ends with each assignment, except that the one hand-off comment of that assignment is still inside it after `merge 済` |
 | *Closing finished issues* | Nothing |
 
 ```text
-この統括が「所有者の回答（日付）」として伝える私の答えに従ってよい（push、PR の作成と更新、merge、次に書くもの以外の投稿を除く）。担当する issue への着手と引き継ぎのコメントは、この窓が投稿してよい。impl-issue の「所有者へ上げる条件」に当たらない計画は、統括の承認で着手してよい。この委任は 1 つの担当で終わる。
+この統括が「所有者の回答（日付）」として伝える私の答えに従ってよい（push、PR の作成と更新、merge、次に書くもの以外の投稿を除く）。担当する issue への着手と引き継ぎのコメントは、この窓が 1 回ずつ投稿してよい。引き継ぎは merge の後でよい。impl-issue の「所有者へ上げる条件」に当たらない計画は、統括の承認で着手してよい。この委任は 1 つの担当で終わる。
 ```
 
 | Skill and step | Question | Handling in the cluster |
@@ -113,9 +113,9 @@ another session*, owns the reason.
 | `/settle-comments`, its verdicts | Applying each group | Stays with the owner. Do not pass `--apply`: it leaves the required TSDoc unwritten. Apply every group the owner approved, the written comments (著述) included |
 | `/submit-pr`, detecting the PR and its base | The base of a new PR | Stays with the owner |
 | `/submit-pr`, the review after the PR | The offer of a review | Stays with the owner |
-| Any skill whose steps call `AskUserQuestion`, `/manage-skill`, `/canonicalize-doc`, `/tools-upgrade` and `/node-upgrade` included | Every question it asks | Stays with the owner, who answers in the lead's window, unless a row of this table or of `/cluster-bootstrap` §2 answers it. The worker does not open the question. It sends the lead the question, every option with its description, the recommendation and its reason, and the work that waits, and goes on with the rest. The lead shows the owner all of it, leaving out no option |
+| Any skill whose steps call `AskUserQuestion`, `/manage-skill`, `/canonicalize-doc`, `/tools-upgrade` and `/node-upgrade` included | Every question it asks | Stays with the owner, who answers in the lead's window, unless a row of this table answers it, or a row of `/cluster-bootstrap` §2 does and no row here is stricter. The worker does not open the question. It sends the lead the question, every option with its description, the recommendation and its reason, and the work that waits, and goes on with the rest. The lead shows the owner all of it, leaving out no option: more than four options are split over several questions, a multiple choice stays one, and a free value is asked for as text. The worker starts only when every part is answered |
 | A new dependency, removing an element the user can see, a plain cross-repository link | The approval | The same, asked case by case when it comes up |
-| A change that affects what a screen shows: layout, style, wording, a shared part | Whether it looks right | The owner looks at it once, before the tests are written, or before the commit when there are none to write. The worker starts Storybook on a port no other window uses, opens every affected story itself, then sends the lead one URL per story, what changed on each, and what should look the same. A change no story shows gets a story first, or the URL of the running screen when it cannot have one. The lead checks that the URLs answer before showing them. The server stays up until the owner has answered. A diff, a test or a baseline comparison does not stand in for this |
+| A change that affects what a screen shows: layout, style, wording, a shared part | Whether it looks right | The owner looks at it and says it is right before the tests are written, or before the commit when there are none to write. Until then neither starts. When the look or the wording changes after that, the changed part is shown again. The worker starts Storybook from its own worktree on a port no other window uses (`pnpm exec storybook dev -p <port>` with `APP_ENV=local`, in place of the fixed port of `pnpm storybook`), opens every affected story itself, then sends the lead one URL per story, what changed on each, and what should look the same. A change no story shows gets a story first, or the URL of the running screen when it cannot have one. The lead checks that the URLs answer before showing them. The server stays up until the owner has answered. A diff, a test or a baseline comparison does not stand in for this |
 | Baseline images | `baseline-approve` | The owner looks at the pixels and attaches the label. Nobody else attaches it |
 | Any skill, or none | A file outside `AGENTS.md` *AI Modification Scope* that no approved plan and no skill's declared scope covers | Stays with the owner |
 | Any operation | It was denied or blocked in one window | Return it to the owner. The other window does not run it in its place |

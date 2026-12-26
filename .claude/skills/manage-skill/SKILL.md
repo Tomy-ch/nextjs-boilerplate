@@ -125,7 +125,7 @@ in force; so none of these three questions is pre-answerable under
 The operation, skill and family an invoking skill passes — even as an approved plan names them — are
 offered as the recommended options, and the user confirms them here.
 
-**In a worker window of an agent cluster**, these questions are still asked, in the lead's window. Do not open
+**In a worker window of an agent cluster**, these questions and the offer of Step 7 are still asked, in the lead's window. Do not open
 `AskUserQuestion` here: send the lead the question, every option with its description, and the recommendation,
 and act only on the user's words the lead reports
 ([0073](../../../docs/adr/0073-claude-skills-operations.md), *Answers collected in another session*).
