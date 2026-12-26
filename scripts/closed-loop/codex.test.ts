@@ -1,6 +1,8 @@
+import { zstdCompressSync } from "node:zlib";
+
 import { describe, expect, it } from "vitest";
 
-import { countCodexEvents, isCodexTranscriptPath } from "./codex";
+import { countCodexEvents, decodeCodexTranscript, isCodexTranscriptPath } from "./codex";
 
 const window = {
   id: "session-a",
@@ -22,6 +24,49 @@ describe("isCodexTranscriptPath", () => {
     expect(isCodexTranscriptPath("/codex/sessions", "/codex")).toBe(false);
     expect(isCodexTranscriptPath("/codex/sessions", "run.jsonl")).toBe(false);
     expect(isCodexTranscriptPath("/codex/sessions", "/codex/sessions/run.txt")).toBe(false);
+  });
+
+  it("圧縮された JSONL を通し、ほかの圧縮ファイルは通さない", () => {
+    expect(isCodexTranscriptPath("/codex/sessions", "/codex/sessions/run.jsonl.zst")).toBe(true);
+    expect(isCodexTranscriptPath("/codex/sessions", "/codex/sessions/run.txt.zst")).toBe(false);
+    expect(isCodexTranscriptPath("/codex/sessions", "/codex/run.jsonl.zst")).toBe(false);
+  });
+});
+
+describe("decodeCodexTranscript", () => {
+  const text = "一行目\n二行目\n";
+
+  // ----- 正常系 -----
+  it("圧縮されていない記録をそのまま読む", () => {
+    expect(decodeCodexTranscript("/codex/run.jsonl", Buffer.from(text))).toBe(text);
+  });
+
+  it("圧縮された記録を展開して読む", () => {
+    expect(decodeCodexTranscript("/codex/run.jsonl.zst", zstdCompressSync(text))).toBe(text);
+  });
+
+  it("複数に分けて圧縮された記録を最後まで読む", () => {
+    const parts = Buffer.concat([zstdCompressSync("一行目\n"), zstdCompressSync("二行目\n")]);
+    expect(decodeCodexTranscript("/codex/run.jsonl.zst", parts)).toBe(text);
+  });
+
+  // ----- 異常系 -----
+  it("展開後の大きさが上限を超えたら読まない", () => {
+    const size = Buffer.byteLength(text);
+    const compressed = zstdCompressSync(text);
+    expect(decodeCodexTranscript("/codex/run.jsonl.zst", compressed, size)).toBe(text);
+    expect(() => decodeCodexTranscript("/codex/run.jsonl.zst", compressed, size - 1)).toThrow(
+      expect.objectContaining({ code: "ERR_BUFFER_TOO_LARGE" }),
+    );
+  });
+
+  it("末尾が欠けた圧縮ファイルは読まない", () => {
+    const truncated = zstdCompressSync(text).subarray(0, -1);
+    expect(() => decodeCodexTranscript("/codex/run.jsonl.zst", truncated)).toThrow();
+  });
+
+  it("壊れた圧縮ファイルは読まない", () => {
+    expect(() => decodeCodexTranscript("/codex/run.jsonl.zst", Buffer.from(text))).toThrow();
   });
 });
 
