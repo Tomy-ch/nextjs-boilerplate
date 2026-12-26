@@ -60,7 +60,7 @@ const SECRET_PATTERNS: readonly RegExp[] = [
   /\bxox[abposr]-[A-Za-z0-9-]{10,}/,
   /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-  /\b[A-Za-z][A-Za-z0-9+.-]*:\/\/[^\s:@/]+:[^\s:@/]+@/,
+  /:\/\/[^\s:@/]+:[^\s:@/]+@/,
   // 単語境界を前に置かないのは、環境変数名の形をした鍵を取り逃さないため —— `\btoken\b` は
   // `SONAR_TOKEN=` に当たらない。
   /(?:token|secret|credential|password|passwd|api[_-]?key)\s*[:=]\s*["']?[\w\-.+/]{12,}/i,
@@ -70,14 +70,16 @@ const SECRET_PATTERNS: readonly RegExp[] = [
   // `curl -u user:secret` の形。URL の userinfo とは別の経路で、こちらは `://` を持たない。
   /\s-u\s+[^\s:@/]+:[^\s]{6,}/,
   /\bBearer\s+[\w\-.=]{20,}/i,
-  // ここから下は、鍵名が無くても接頭辞で分かる鍵。前を `\b` で区切らないのは、`_` で強調した鍵の前に
-  // 単語境界が無いため。
-  /(?<![A-Za-z0-9])(?:sk|pk|rk)_(?:org_)?(?:test|live|prod)_[A-Za-z0-9]{10,}/,
-  /(?<![A-Za-z0-9])whsec_[A-Za-z0-9+/=_-]{16,}/,
-  /(?<![A-Za-z0-9])AIza[\w-]{35}/,
-  /(?<![A-Za-z0-9])npm_[A-Za-z0-9]{36}/,
-  /(?<![A-Za-z0-9])gl(?:pat|oas|dt|rt|rtr|cbt|jsrt|ptt|ft|imt|agent|wt|soat|ffct|hcat)-[\w.-]{20,}/,
+  // ここから下は、鍵名が無くても接頭辞で分かる鍵。前を区切らないのは、ログの `\n` や URL の `%3D` の
+  // 直後に続く鍵を取り逃さないため。
+  /(?:sk|pk|rk)_(?:org_)?(?:test|live|prod)_[A-Za-z0-9]{10,}/,
+  /whsec_[A-Za-z0-9+/=_-]{16,}/,
+  /AIza[\w-]{35}/,
+  /npm_[A-Za-z0-9]{36}/,
+  /gl(?:pat|oas|dt|rt|rtr|cbt|jsrt|ptt|ft|imt|agent|wt|soat|ffct|hcat)-[\w.-]{20,}/,
 ];
+
+const MARKDOWN_ESCAPE = /\\([!-/:-@[-`{-~])/g;
 
 /** 接頭辞の分からない鍵とみなす、英数字の並び。32 文字は、本文に現れるふつうの名前より長い値として置く。 */
 const LONG_RUN = /[A-Za-z0-9]{32,}/g;
@@ -110,7 +112,9 @@ const DEFAULT_EXCERPT_CHARS = 600;
  * @returns 秘密らしき形を 1 つでも含めば true
  */
 export function looksSecret(text: string): boolean {
-  return SECRET_PATTERNS.some((pattern) => pattern.test(text)) || hasMixedRun(text);
+  return [text, text.replace(MARKDOWN_ESCAPE, "$1")].some(
+    (form) => SECRET_PATTERNS.some((pattern) => pattern.test(form)) || hasMixedRun(form),
+  );
 }
 
 /**
