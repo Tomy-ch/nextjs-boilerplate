@@ -29,13 +29,6 @@ import {
   scanInlineCode,
   WILDCARD_RE,
 } from "./reference-pattern.js";
-import {
-  checkSharedBodies,
-  hashSharedBody,
-  isSharedBody,
-  parseSharedDeclaration,
-  SHARED_DECLARATION,
-} from "./shared-bodies.js";
 import { translationPairsOf } from "./translation-pairs.js";
 
 type Finding = {
@@ -847,31 +840,6 @@ function collectClaudeMarkdown(): string[] {
   return out.sort();
 }
 
-/**
- * 共通の本文を読み、宣言と照らした違反を報告する。
- *
- * @remarks
- * 宣言が無い、または読み取れないときも、違反として報告します。
- *
- * @param files - 共通の本文のリポジトリ相対パス
- */
-function checkSharedSkillBodies(files: readonly string[]): void {
-  const hashes = new Map(files.map((file) => [file, hashSharedBody(file, readFile(file))]));
-  try {
-    const declared = parseSharedDeclaration(readFile(SHARED_DECLARATION));
-    for (const { file, message } of checkSharedBodies(hashes, declared)) {
-      report(file, 1, "shared-body", message);
-    }
-  } catch (error) {
-    report(
-      SHARED_DECLARATION,
-      1,
-      "shared-body",
-      error instanceof Error ? error.message : `${error}`,
-    );
-  }
-}
-
 const skillDirs = listDirs(SKILLS_DIR);
 const inspectAgentAssets = fs.existsSync(path.join(REPO_ROOT, CLAUDE_DIR));
 const codexSkillDirs = inspectAgentAssets ? listDirs(CODEX_SKILLS_DIR) : [];
@@ -971,9 +939,6 @@ for (const { canonical, translation } of documentPairs) {
 const markdownFiles = collectClaudeMarkdown();
 for (const rel of markdownFiles) checkReferences(rel);
 
-const sharedBodies = markdownFiles.filter(isSharedBody);
-if (inspectAgentAssets) checkSharedSkillBodies(sharedBodies);
-
 if (findings.length > 0) {
   console.error(`✘ skill-lint: ${findings.length} 件の違反\n`);
   let current: string | null = null;
@@ -986,13 +951,13 @@ if (findings.length > 0) {
     console.error(`    :${finding.line}  [${finding.rule}] ${finding.message}`);
   }
   console.error(
-    `\n検査 ${skillDirs.length} スキル / ${agentFiles.length} エージェント / ${documentPairs.length} 対訳 / ${markdownFiles.length} Markdown / ${sharedBodies.length} 共通の本文 中 ${findings.length} 件 NG`,
+    `\n検査 ${skillDirs.length} スキル / ${agentFiles.length} エージェント / ${documentPairs.length} 対訳 / ${markdownFiles.length} Markdown 中 ${findings.length} 件 NG`,
   );
   console.error(`  未検査: ${UNCHECKED.join(" / ")}`);
   process.exit(1);
 }
 
 console.log(
-  `✓ skill-lint: ${skillDirs.length} スキル / ${agentFiles.length} エージェント / ${documentPairs.length} 対訳 / ${markdownFiles.length} Markdown / ${sharedBodies.length} 共通の本文 すべて OK`,
+  `✓ skill-lint: ${skillDirs.length} スキル / ${agentFiles.length} エージェント / ${documentPairs.length} 対訳 / ${markdownFiles.length} Markdown すべて OK`,
 );
 console.log(`  未検査: ${UNCHECKED.join(" / ")}`);
