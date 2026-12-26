@@ -260,7 +260,9 @@ approve, in its own name, the plans `impl-issue` allows; that is never recorded 
 
 It never covers in advance what is marked never pre-answerable above, the operations of *User Confirmation Before
 Commercial Actions*, or posting review findings. Each of those is asked case by case, at the moment of the action,
-and also in the lead's session. The lead performs a push, a pull request, a posting and a merge. For what the worker
+and also in the lead's session. The lead performs a push, a pull request, a posting and a merge. The one exception is the kickoff and hand-off
+comments of `impl-issue`: the worker posts each once, on the issue it is assigned, when the delegation line the
+user typed names them. For what the worker
 does itself, such as rewriting `mise.toml`, the worker sends the question, and a report that quotes the user's words
 for that one case lets it act once. This is a fixed division of work: an action denied or blocked in one
 session is returned to the user, never handed to another. A worker that declines a report tells the lead why.
