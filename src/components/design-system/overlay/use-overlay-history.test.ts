@@ -53,10 +53,12 @@ describe("useOverlayHistory", () => {
   });
 
   it("open が false なら、defaultOpen が true でも閉じたままで、積まない", () => {
+    const pushState = vi.spyOn(window.history, "pushState");
+
     const { result } = renderHook(() => useOverlayHistory({ defaultOpen: true, open: false }));
 
     expect(result.current.open).toBe(false);
-    expect(window.history.state).toBeNull();
+    expect(pushState).not.toHaveBeenCalled();
   });
 
   it("戻る操作で閉じる", () => {
