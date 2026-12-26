@@ -106,7 +106,7 @@ jsdom does not implement parts of the specification. **Do not work around it by 
 - For each fill, write **why it is needed** in that file. The next person who hits the same problem looks there before escaping into an individual workaround.
 - What cannot be filled (anything that needs layout computation, etc.) is **stated explicitly and handed to another verification method**. Do not pass it on "it should work".
 
-**Building a `FormData` from a form does not fire `formdata`.** A test that uses a listener for that event to edit a field right after the submission is captured never makes the edit, so it passes whatever the subject does. Replace `FormData` for that test with a subclass whose constructor calls the original and then edits the field, and restore it when the test ends.
+**In jsdom, building a `FormData` from a form does not fire `formdata`.** A listener for that event never runs, so a test that relies on it to edit a field right after the submission is captured never makes the edit, and stays green even when the subject does nothing about such an edit. This is a step of one scenario rather than a gap to fill in the shared setup: for that test only, replace `FormData` with a subclass whose constructor calls the original and then edits the field, assert that the edit took place, and restore it when the test ends.
 
 **Stylesheets do not apply either.** Of the two forms switched by band, only one is visible on the actual screen, but
 both are in the test's tree. A query for the same role and name returns two results, and `toBeVisible` does not tell apart switching by
@@ -128,11 +128,11 @@ Calling a function wrapped in `cache()` twice in the same render runs it twice, 
 
 ## Hydration of a form cannot be verified here
 
-With `experimental.taint` enabled, Next.js runs the application on its experimental build of React, while Vitest resolves the `react-dom` that is installed. **The two treat an input differently on hydration**: the installed one writes the client's value into the field, and the experimental one leaves the value of the served HTML in place. When the server and the client render different values into the same field (an identifier made during rendering, for example), the test sees the client's value and the browser sends the server's.
+With `experimental.taint` enabled, Next.js runs the application on the experimental build of React it bundles, while Vitest resolves the `react-dom` that is installed. **The two treat an `<input>` differently on hydration**: the installed one writes the client's value into `defaultValue`, and the experimental one leaves the served HTML as it is. When the server and the client render different values into the same hidden field (an identifier made during rendering, for example), the test sees the client's value and the browser sends the server's.
 
 - **Check it on a production build.** Run it with `pnpm build && pnpm start`, and compare the value in the served HTML with the value that is sent.
-- **Operate the form before the scripts have loaded.** Delay the scripts, press the submit button twice, and in another run press it once and then edit a field. See how many requests go out, and that each one carries what the field held when it was pressed.
-- A unit test can still pin what the component does with a value that is already in the HTML: render to a string, put that markup in the document, and hydrate it.
+- **For a form whose `action` is a client function, also press before hydration.** Hold back the client scripts, press the submit button twice, then let the scripts load while the response to the first submission is held. A form that must send only once sends one request, with the values the fields held at the press. In another run, press once and edit a field before the scripts load. A form whose `action` the browser can submit by itself sends a page `POST` at the press instead, so this procedure does not apply to it.
+- To pin in a unit test what a component does with a value already in the HTML, render to a string, put that markup in the document, and hydrate it with the `defaultValue` setter of that input stopped. Without stopping it, the installed React overwrites the value the test is about.
 
 ## Rendering a tree that contains `next/dynamic`
 
