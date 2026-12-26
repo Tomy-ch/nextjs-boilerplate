@@ -442,7 +442,7 @@ taintUniqueValue("署名鍵は server 専用です", config, config.sessionSecre
   キャッシュが効くかは、このレイヤーでは分かりません（前者は build、後者はシェルの実測が持ちます）
 - **HTTP 境界を模すのは MSW です**（`vitest.setup.msw` を import したファイルだけ。
   [docs/testing-conventions.md](../../docs/testing-conventions.ja.md)）。`serveJson` / `serveStatus` /
-  `serveWrite` が応答を割り当て、`serveNoResponseOnce` が最初の要求への応答を失わせ、`watchFetch` が wrapper へ渡った `fetch` の引数を見ます。資格情報は
+  `serveWrite` が応答を割り当て、`serveNoResponseOnce` が指定したメソッドと URL への最初の要求の応答を失わせ（再送が受ける応答を割り当てた後に呼びます）、`watchFetch` が wrapper へ渡った `fetch` の引数を見ます。資格情報は
   `../auth/session` を、設定は `@/config/environment` を `PARSED_ENVIRONMENT` で、モジュール境界で
   差し替えます。client 側のエンドポイントは `vi.stubGlobal("fetch", ...)` で済みます
 - **`<口>.contract.test.ts` は応答を割り当てず、契約から生成したハンドラーそのものを相手にします**

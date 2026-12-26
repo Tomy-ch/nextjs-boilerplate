@@ -901,6 +901,7 @@ describe("AdminCampaignCreateView", () => {
       ),
     );
     expect(action).toHaveBeenCalledTimes(3);
+    expect(sent(action, 2).get("idempotencyKey")).not.toBe(sent(action, 0).get("idempotencyKey"));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(screen.queryByText(LOCKED_MESSAGE)).not.toBeInTheDocument();
     expect(codeField()).toBeEnabled();
