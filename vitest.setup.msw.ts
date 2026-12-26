@@ -122,6 +122,35 @@ export function serveStatus(method: ServedMethod, url: string, status: number): 
 }
 
 /**
+ * 書き込み 1 本への最初の要求にだけ、応答を返さない。
+ *
+ * @remarks
+ * 応答を失ったあとの再送を確かめるためのものです。2 回目からは、先に割り当てた応答が返ります。
+ * 応答を割り当てる {@link serveStatus} などより後に呼びます。後から足したハンドラが先に当たるためです。
+ *
+ * @param method - 割り当てるメソッド
+ * @param url - 割り当てる絶対 URL。動的な区間は `:name` で表す
+ * @returns 応答を返さなかった要求の複製
+ */
+export function serveNoResponseOnce(method: WriteMethod, url: string): readonly Request[] {
+  const requests: Request[] = [];
+
+  mockServer.use(
+    http[method](
+      url,
+      ({ request }) => {
+        requests.push(request.clone());
+
+        return HttpResponse.error();
+      },
+      { once: true },
+    ),
+  );
+
+  return requests;
+}
+
+/**
  * 指定した origin 宛の要求を素通しさせる。
  *
  * @remarks

@@ -1,4 +1,3 @@
-import { HttpResponse, http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PARSED_ENVIRONMENT } from "@/config/environment.fixture";
@@ -7,8 +6,12 @@ import { ErrorKind } from "@/errors/error-kind";
 
 import { toUserId } from "@/model/user/user";
 
-import { mockServer } from "../../../../mocks/node";
-import { serveJson, serveStatus, serveWrite } from "../../../../vitest.setup.msw";
+import {
+  serveJson,
+  serveNoResponseOnce,
+  serveStatus,
+  serveWrite,
+} from "../../../../vitest.setup.msw";
 
 const { getAccessToken, getEnvironment, warn } = vi.hoisted(() => ({
   getAccessToken: vi.fn(async (): Promise<string | null> => null),
@@ -382,18 +385,7 @@ describe("bulkIssueCoupons", () => {
   it("応答の無い試行のあと、同じキーと本文で自動で再送し、409 を受けても結果の定まらない失敗として返す", async () => {
     const conflicts = serveStatus("post", bulkUrl, 409);
     const { bulkIssueCoupons, kindOfIssue } = await loadIssueCoupon();
-    const lost: Request[] = [];
-    mockServer.use(
-      http.post(
-        bulkUrl,
-        ({ request }) => {
-          lost.push(request.clone());
-
-          return HttpResponse.error();
-        },
-        { once: true },
-      ),
-    );
+    const lost = serveNoResponseOnce("post", bulkUrl);
 
     await expect(kindOfIssue(() => bulkIssueCoupons(draft, "bulk-key"))).resolves.toBe(
       ErrorKind.UNAVAILABLE,

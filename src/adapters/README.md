@@ -448,7 +448,7 @@ confirmed by `taint/taint.test.ts` with the RSC serializer. This avoids placing 
   actually takes effect, cannot be known in this layer (the former is the build's, the latter the static shell measurement's)
 - **MSW imitates the HTTP boundary** (only in files that import `vitest.setup.msw`;
   [docs/testing-conventions.md](../../docs/testing-conventions.md)). `serveJson` / `serveStatus` /
-  `serveWrite` assign responses, and `watchFetch` inspects the `fetch` arguments passed to the wrapper. Credentials are replaced at the module boundary through
+  `serveWrite` assign responses, `serveNoResponseOnce` drops the response to the first request, and `watchFetch` inspects the `fetch` arguments passed to the wrapper. Credentials are replaced at the module boundary through
   `../auth/session`, and configuration through `@/config/environment` with `PARSED_ENVIRONMENT`.
   A client-side endpoint only needs `vi.stubGlobal("fetch", ...)`
 - **`<endpoint>.contract.test.ts` assigns no responses and works against the handlers generated from the contract itself**

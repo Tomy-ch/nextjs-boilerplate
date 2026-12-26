@@ -1,10 +1,13 @@
-import { HttpResponse, http } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PARSED_ENVIRONMENT } from "@/config/environment.fixture";
 import { findAppError } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
-import { mockServer } from "../../../../mocks/node";
-import { serveJson, serveStatus, serveWrite } from "../../../../vitest.setup.msw";
+import {
+  serveJson,
+  serveNoResponseOnce,
+  serveStatus,
+  serveWrite,
+} from "../../../../vitest.setup.msw";
 
 const { getAccessToken, getEnvironment } = vi.hoisted(() => ({
   getAccessToken: vi.fn(async (): Promise<string | null> => "access-token"),
@@ -389,18 +392,7 @@ describe("createPurchase", () => {
     const [{ createPurchase: createWithFreshClient }, { findAppError: findFreshAppError }] =
       await Promise.all([import("./purchases"), import("@/errors/app-error")]);
     const conflicts = serveStatus("post", PURCHASES_URL, 409);
-    const lost: Request[] = [];
-    mockServer.use(
-      http.post(
-        PURCHASES_URL,
-        ({ request }) => {
-          lost.push(request.clone());
-
-          return HttpResponse.error();
-        },
-        { once: true },
-      ),
-    );
+    const lost = serveNoResponseOnce("post", PURCHASES_URL);
 
     const error = await createWithFreshClient(orderLines, "idempotency-key", null).catch(
       (cause: unknown) => cause,

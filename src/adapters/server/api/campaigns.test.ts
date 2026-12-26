@@ -1,12 +1,15 @@
-import { HttpResponse, http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PARSED_ENVIRONMENT } from "@/config/environment.fixture";
 import { findAppError } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
 import { toCampaignId } from "@/model/campaign/campaign";
 import type { CampaignDraft } from "@/model/campaign/campaign-draft";
-import { mockServer } from "../../../../mocks/node";
-import { serveJson, serveStatus, serveWrite } from "../../../../vitest.setup.msw";
+import {
+  serveJson,
+  serveNoResponseOnce,
+  serveStatus,
+  serveWrite,
+} from "../../../../vitest.setup.msw";
 import { getCampaignsQueryPerPageMax } from "../../gen/api/endpoints.zod";
 
 const { getAccessToken, getEnvironment } = vi.hoisted(() => ({
@@ -344,18 +347,7 @@ describe("createCampaign", () => {
     const [{ createCampaign: createWithFreshClient }, { findAppError: findFreshAppError }] =
       await Promise.all([import("./campaigns"), import("@/errors/app-error")]);
     const conflicts = serveStatus("post", CAMPAIGNS_URL, 409);
-    const lost: Request[] = [];
-    mockServer.use(
-      http.post(
-        CAMPAIGNS_URL,
-        ({ request }) => {
-          lost.push(request.clone());
-
-          return HttpResponse.error();
-        },
-        { once: true },
-      ),
-    );
+    const lost = serveNoResponseOnce("post", CAMPAIGNS_URL);
 
     const error = await createWithFreshClient(draft, "key").catch((cause: unknown) => cause);
 
