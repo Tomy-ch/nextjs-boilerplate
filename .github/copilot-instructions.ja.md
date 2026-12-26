@@ -36,7 +36,7 @@
 
 AGENTS.md に書かれていない、このツールだけの事情を置く。
 
-- **ブランチ保護の実体は [`settings/branch-protection.json`](settings/branch-protection.json) が持つ。**
+- **ブランチ保護の実体は [`settings/rulesets/`](settings/rulesets/) が、ブランチのプレフィックスごとに 1 ファイルずつ持つ。**
   Copilot は保護ブランチへ直接コミットせず、必ず feature ブランチを切る。承認を待たずに merge しない
 - **PR ブランチへ積んだ後は止まる。** push するかは人が決める（`AGENTS.md`「Git Rules」）
 - **コードレビューのコメントも日本語で書く**（`AGENTS.md`「Language Rules」）

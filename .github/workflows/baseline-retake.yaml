@@ -292,7 +292,7 @@ jobs:
           fi
 
       # Asked of the ruleset itself. A second copy of the guarded branch patterns here would
-      # drift from `.github/settings/branch-protection.json`, which is what enforces them.
+      # drift from `.github/settings/rulesets/`, which is what enforces them.
       - name: Decide how the pointer can reach the branch
         id: route
         if: steps.gate.outputs.deferred == 'false'
