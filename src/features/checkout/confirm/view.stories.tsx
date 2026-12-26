@@ -1,13 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { ReactElement } from "react";
+import { mocked, userEvent, within } from "storybook/test";
 
 import { AppShell } from "@/components/shell/app-shell/app-shell";
 import { ContentContainer } from "@/components/shell/content-container/content-container";
 import { CART } from "@/features/cart/cart.fixture";
 import { CartHeaderAction } from "@/features/cart/ui/header-action/header-action";
 import { CartPanel } from "@/features/cart/ui/panel/panel";
+import { failedActionState } from "@/model/action-state";
 import { useCartStore } from "@/stores/cart-store";
 
+import { placeOrderAction } from "../actions";
 import {
   BLOCKED_CART,
   CART_COUPONS,
@@ -138,4 +141,25 @@ export const WithoutCoupons: Story = {
 export const CouponsUnavailable: Story = {
   args: { ...Default.args, coupons: null },
   globals: { viewport: { value: "desktop", isRotated: false } },
+};
+
+/** 確定を押したが、注文を送る前にカートを読めなかった状態。画面は残り、理由は確定の操作の隣に出る。 */
+export const UnsentFailure: Story = {
+  args: Default.args,
+  globals: { viewport: { value: "desktop", isRotated: false } },
+  beforeEach: () => {
+    mocked(placeOrderAction).mockResolvedValue(
+      failedActionState({
+        formError: "現在サービスを利用できません。しばらくしてから再試行してください。",
+      }),
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [first] = canvas.getAllByRole("button", { name: "注文を確定する" });
+    if (first === undefined) throw new Error("注文を確定する操作が無い");
+
+    await userEvent.click(first);
+    await canvas.findAllByText("注文を確定できませんでした");
+  },
 };

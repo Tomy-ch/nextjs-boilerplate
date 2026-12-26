@@ -4,7 +4,7 @@ import { createAppError } from "@/errors/app-error";
 import { getDefaultErrorMeta } from "@/errors/error-catalog";
 import { ErrorKind } from "@/errors/error-kind";
 import { withErrorDetails } from "@/errors/error-meta";
-import { idleActionState } from "@/model/action-state";
+import { failedActionState, idleActionState } from "@/model/action-state";
 
 const {
   createPurchase,
@@ -225,13 +225,15 @@ describe("placeOrderAction", () => {
     expect(createPurchase).not.toHaveBeenCalled();
   });
 
-  it("置き直しに失敗したら、購入へ進まない", async () => {
+  it("置き直しに失敗したら、購入へ進まず、分類を付けずに理由だけを返す", async () => {
     getMyCart.mockResolvedValue(PARTIALLY_ORDERABLE_CART);
     setMyCartItem.mockRejectedValue(createAppError(ErrorKind.CONFLICT));
 
     const { state } = await run(formDataOf({ [ACCEPT_PRICE_CHANGE_FIELD]: "1" }));
 
-    expect(state).toMatchObject({ status: "error" });
+    expect(state).toStrictEqual(
+      failedActionState({ formError: getDefaultErrorMeta(ErrorKind.CONFLICT).message }),
+    );
     expect(createPurchase).not.toHaveBeenCalled();
   });
 
@@ -369,12 +371,55 @@ describe("placeOrderAction", () => {
     expect(createPurchase).not.toHaveBeenCalled();
   });
 
-  it("カートを読めない認証切れ以外の失敗は、値にせず境界へ渡す", async () => {
-    const failure = createAppError(ErrorKind.UNAVAILABLE);
-    getMyCart.mockRejectedValue(failure);
+  it("カートを読めなければ、購入を送らず、分類を付けずに理由だけを返す", async () => {
+    getMyCart.mockRejectedValue(
+      createAppError(ErrorKind.UNAVAILABLE, { cause: new Error("応答がありません") }),
+    );
 
-    await expect(placeOrderAction(IDLE, formDataOf())).rejects.toBe(failure);
-    expect(redirect).not.toHaveBeenCalled();
+    expect((await run(formDataOf())).state).toStrictEqual(
+      failedActionState({ formError: getDefaultErrorMeta(ErrorKind.UNAVAILABLE).message }),
+    );
+    expect(createPurchase).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.any(String), {
+      cause: "Error: 応答がありません",
+    });
+  });
+
+  it("分類の無いエラーでカートを読めなければ、内部エラーの文言を分類を付けずに返す", async () => {
+    getMyCart.mockRejectedValue(new Error("分類なし"));
+
+    expect((await run(formDataOf())).state).toStrictEqual(
+      failedActionState({ formError: getDefaultErrorMeta(ErrorKind.INTERNAL).message }),
+    );
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.any(String), { cause: "Error: 分類なし" });
+  });
+
+  it("置き直しが終わるまで、カートを読み直さない", async () => {
+    const accepted = Promise.withResolvers<void>();
+    getMyCart.mockResolvedValueOnce(PARTIALLY_ORDERABLE_CART);
+    setMyCartItem.mockReturnValue(accepted.promise);
+
+    const running = run(formDataOf({ [ACCEPT_PRICE_CHANGE_FIELD]: "1" }));
+    await vi.waitFor(() => expect(setMyCartItem).toHaveBeenCalled());
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(getMyCart).toHaveBeenCalledTimes(1);
+
+    accepted.resolve();
+    await running;
+
+    expect(getMyCart).toHaveBeenCalledTimes(2);
+  });
+
+  it("置き直したあとにカートを読み直せなければ、購入を送らず、分類を付けずに理由だけを返す", async () => {
+    getMyCart.mockResolvedValueOnce(PARTIALLY_ORDERABLE_CART);
+    getMyCart.mockRejectedValueOnce(createAppError(ErrorKind.UNAVAILABLE));
+    setMyCartItem.mockResolvedValue(undefined);
+
+    expect((await run(formDataOf({ [ACCEPT_PRICE_CHANGE_FIELD]: "1" }))).state).toStrictEqual(
+      failedActionState({ formError: getDefaultErrorMeta(ErrorKind.UNAVAILABLE).message }),
+    );
+    expect(createPurchase).not.toHaveBeenCalled();
   });
 
   it("後始末が通らなくても完了へ送る", async () => {

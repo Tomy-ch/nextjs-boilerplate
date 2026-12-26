@@ -67,7 +67,8 @@ operationIds used.
 | | The reference conversion could not be read | `Page/Checkout/Confirm/WithoutReference` |
 | | loading | `Features/Checkout/Confirm/Skeleton/PC` |
 | | Checking a price change | `Features/Checkout/Confirm/PriceChangeConfirm/Default` |
-| | Refused, outcome open, conflict on a resend | `Features/Checkout/Confirm/PlaceOrderState/{Failed,OutcomeOpen,ResendConflicted}` |
+| | The cart could not be read while submitting | `Page/Checkout/Confirm/UnsentFailure` |
+| | Refused, outcome open, conflict on a resend, cart unreadable on a resend | `Features/Checkout/Confirm/PlaceOrderState/{Failed,OutcomeOpen,ResendConflicted,UnsentAfterOpenOutcome}` |
 | Purchase completion | success | `Page/Checkout/Complete/Default` |
 | | The reference conversion could not be read | `Page/Checkout/Complete/WithoutReference` |
 | | A coupon discount was applied | `Page/Checkout/Complete/WithDiscount` |
@@ -128,7 +129,7 @@ destination editing, product list, purchase detail) are likewise drawn from the 
 
 | Action | Location | Return value | After success | On failure |
 | --- | --- | --- | --- | --- |
-| `placeOrderAction` | `actions.ts` | `PlaceOrderFormState` | `redirect` to the completion screen. Removes the purchased lines from the cart | Shows the classification next to the confirming operation |
+| `placeOrderAction` | `actions.ts` | `PlaceOrderFormState` | `redirect` to the completion screen. Removes the purchased lines from the cart | Shows the reason next to the confirming operation. A failure of reading or updating the cart carries no classification and is logged; a failure of the purchase request carries one |
 
 On `UNAUTHENTICATED`, the action redirects to sign-in with this screen as the return destination ([0022](../../../docs/adr/0022-middleware-policy.md)).
 
@@ -146,6 +147,7 @@ How idempotency keys and submissions without the acknowledgment signal are handl
 - [ ] While the outcome of a confirmation is open, the coupon cannot be chosen again
 - [ ] A resend under the same key carries the same content; a settled response renews the key
 - [ ] A conflict on a resend while the outcome is open keeps the key and is worded for a submission still being processed as well
+- [ ] A cart that cannot be read or updated while submitting keeps the screen, the key and an open outcome
 - [ ] Before hydration the coupon choices are disabled, and a confirmation sent then carries no coupon
 - [ ] A refusal that does not name the coupon keeps its reason across a re-choice
 - [ ] There is one idempotency key per mount of the screen
@@ -172,6 +174,11 @@ unknown still leaves one purchase, and reopening the screen with the intent to b
 settles the submission (a refused coupon, a conflict) renews the key, because the next submission may differ. A conflict
 on a resend while the outcome is open does not settle it: the first submission may still be being processed, so the key
 stays and the message covers both cases.
+
+**A failure of reading or updating the cart is returned without a classification.** The action reads the cart, and
+sets changed lines again, before it requests the purchase. A classified failure would be read as the outcome of the
+purchase: it would open an outcome for an order that was never sent, or settle one that is still open. Throwing
+instead would replace the screen and lose the key.
 
 **A confirmation sent before hydration carries no coupon.** The coupon choices sit in the body column, outside
 the two confirming forms (the side summary and the bottom band), so the chosen coupon reaches a form as a hidden

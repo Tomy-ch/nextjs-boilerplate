@@ -7,11 +7,13 @@ import { z } from "zod";
 import { getMyCart, removeMyCartItem, setMyCartItem } from "@/adapters/server/api/cart";
 import { createPurchase, PURCHASE_COUPON_FIELD } from "@/adapters/server/api/purchases";
 import { findAppError, isUnauthenticated } from "@/errors/app-error";
+import { getDefaultErrorMeta, resolveErrorMeta } from "@/errors/error-catalog";
 import { ErrorKind } from "@/errors/error-kind";
 import { errorMetaFrom } from "@/errors/error-meta";
 import { loginPath } from "@/features/auth/facade/paths";
 import { getLogger, reportQuietly } from "@/logging/logging.server";
 import { actionStateFromError, failedActionState } from "@/model/action-state";
+import type { Cart } from "@/model/cart/cart";
 import { type CouponId, toCouponId } from "@/model/coupon/coupon";
 import { IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
 import type { PurchaseOrderLine } from "@/model/purchase/purchase";
@@ -92,6 +94,30 @@ function purchaseFailureState(error: unknown): PlaceOrderFormState {
 }
 
 /**
+ * 購入を送る前の失敗を、画面へ返す状態に写す。
+ *
+ * @remarks
+ * 分類を付けません。付けると、送っていない購入の結果として画面が読み、キーを替えるか、結果が
+ * 分からないことにします。認証が切れていればログイン画面へ送るため、戻りません。
+ *
+ * @param error - カートの取得か置き直しで投げられたエラー
+ * @returns 理由だけを持つ失敗
+ */
+function unsentFailureState(error: unknown): PlaceOrderFormState {
+  if (isUnauthenticated(error)) redirect(loginPath(CHECKOUT_PATH));
+
+  reportQuietly(() =>
+    getLogger().warn("購入の前にカートを読めないか、置き直せませんでした", {
+      cause: String(findAppError(error)?.cause ?? error),
+    }),
+  );
+
+  const { message } = resolveErrorMeta(error) ?? getDefaultErrorMeta(ErrorKind.INTERNAL);
+
+  return failedActionState({ formError: message });
+}
+
+/**
  * カートから購入した明細を取り除く。取り除けなくても投げない。
  *
  * @remarks
@@ -143,7 +169,7 @@ async function acceptPriceChanges(lines: readonly PurchaseOrderLine[]): Promise<
  *
  * @param _previous - 直前の状態。`useActionState` が渡すが、確定はこれを読まない
  * @param formData - 送信された入力
- * @returns 確定の結果。失敗は分類つきで返る
+ * @returns 確定の結果。分類が付くのは、購入の要求が失敗したときだけ
  */
 export async function placeOrderAction(
   _previous: PlaceOrderFormState,
@@ -158,24 +184,21 @@ export async function placeOrderAction(
   }
 
   const accepted = formData.get(ACCEPT_PRICE_CHANGE_FIELD) !== null;
-  let cart = await getMyCart().catch((error: unknown) => {
-    if (isUnauthenticated(error)) redirect(loginPath(CHECKOUT_PATH));
-    throw error;
-  });
+  let cart: Cart;
 
-  if (hasPriceChangedLines(cart)) {
-    if (!accepted) {
-      return failedActionState({ formError: PRICE_CHANGED_MESSAGE });
-    }
+  try {
+    cart = await getMyCart();
 
-    try {
+    if (hasPriceChangedLines(cart)) {
+      if (!accepted) {
+        return failedActionState({ formError: PRICE_CHANGED_MESSAGE });
+      }
+
       await acceptPriceChanges(priceChangedLines(cart));
       cart = await getMyCart();
-    } catch (error) {
-      if (isUnauthenticated(error)) redirect(loginPath(CHECKOUT_PATH));
-
-      return actionStateFromError(error);
     }
+  } catch (error) {
+    return unsentFailureState(error);
   }
 
   const lines = orderLinesOf(cart);

@@ -109,6 +109,35 @@ export const OutcomeOpen: Story = {
   },
 };
 
+/** 結果が分からないまま送り直したが、カートを読めず注文を送れなかった状態。前回の結果は未確定のままなので、見出しも変わらない。 */
+export const UnsentAfterOpenOutcome: Story = {
+  beforeEach: () => {
+    mocked(placeOrderAction)
+      .mockResolvedValue(
+        failedActionState({
+          formError: "現在サービスを利用できません。しばらくしてから再試行してください。",
+        }),
+      )
+      .mockResolvedValueOnce(
+        failedActionState({
+          formError: "ただいま処理できません。時間をおいてもう一度お試しください。",
+          kind: ErrorKind.UNAVAILABLE,
+        }),
+      );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [first] = canvas.getAllByRole("button", { name: "注文を確定する" });
+    if (first === undefined) throw new Error("注文を確定する操作が無い");
+
+    await userEvent.click(first);
+    await canvas.findByText(/ただいま処理できません/);
+    await userEvent.click(first);
+    await canvas.findByText(/現在サービスを利用できません/);
+    first.focus();
+  },
+};
+
 /** 結果が分からないまま送り直し、409 が返った状態。前回の注文が処理中の場合とどちらとも読める文言を出す。 */
 export const ResendConflicted: Story = {
   beforeEach: () => {
