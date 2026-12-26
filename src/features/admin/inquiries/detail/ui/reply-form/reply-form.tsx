@@ -8,6 +8,7 @@ import { Label } from "@/components/design-system/form/label/label";
 import { RequirementBadge } from "@/components/design-system/form/requirement-badge/requirement-badge";
 import { Textarea } from "@/components/design-system/form/textarea/textarea";
 import { useEmptyGuard } from "@/components/use-empty-guard";
+import { useSingleSubmission } from "@/components/use-single-submission";
 import { IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
 import type { InquiryId } from "@/model/inquiry/inquiry";
 
@@ -70,6 +71,17 @@ export function AdminInquiryReplyForm({
   state,
 }: AdminInquiryReplyFormProps) {
   const [draft, setDraft] = useState("");
+  const sendAsShown = useCallback(
+    (formData: FormData) => {
+      const sent = formData.get(REPLY_BODY_FIELD);
+
+      /* istanbul ignore next -- 入力欄を持つ form が送るため、欠けることも File になることも無い。TS の絞り込みのためだけの分岐。 */
+      setDraft(typeof sent === "string" ? sent : "");
+      action(formData);
+    },
+    [action],
+  );
+  const send = useSingleSubmission(sendAsShown, pending);
   const {
     error: emptyError,
     clear: clearEmpty,
@@ -106,7 +118,7 @@ export function AdminInquiryReplyForm({
   );
 
   return (
-    <form action={action} className="flex flex-col gap-2" onSubmit={refuseEmpty}>
+    <form action={send} className="flex flex-col gap-2" onSubmit={refuseEmpty}>
       <input name={IDEMPOTENCY_KEY_FIELD} ref={keyRef} type="hidden" value={idempotencyKey} />
       <input name={REPLY_INQUIRY_ID_FIELD} type="hidden" value={inquiryId} />
 

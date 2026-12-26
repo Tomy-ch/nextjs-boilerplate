@@ -133,7 +133,7 @@ describe("PlaceOrderForm", () => {
     expect(keysIn(container)).toEqual(served);
   });
 
-  it("サーバーが描いた form は、hydration の前に押してもページごとの POST にならない", () => {
+  it("サーバーが描いた HTML では、form の送信先をページごとの POST にしない", () => {
     const markup = renderToString(
       <PlaceOrderStateProvider coupons={[]}>
         <PlaceOrderForm orderable />

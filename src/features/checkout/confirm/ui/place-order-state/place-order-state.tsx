@@ -5,11 +5,11 @@ import {
   type ReactNode,
   type RefCallback,
   useActionState,
-  useCallback,
   useContext,
   useMemo,
   useState,
 } from "react";
+import { useSingleSubmission } from "@/components/use-single-submission";
 import { useSubmissionKey } from "@/components/use-submission-key";
 import { idleActionState } from "@/model/action-state";
 import type { CartCoupon, CouponId } from "@/model/coupon/coupon";
@@ -89,7 +89,7 @@ export function PlaceOrderStateProvider({ coupons, children }: PlaceOrderStatePr
     placeOrderAction,
     idleActionState(),
   );
-  const formAction = useCallback((formData: FormData) => dispatch(formData), [dispatch]);
+  const formAction = useSingleSubmission(dispatch, isPending);
   const { conflictOpen, idempotencyKey, keyRef, outcomeOpen } = useSubmissionKey(state, {
     conflict: PLACE_ORDER_CONFLICT,
   });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
@@ -117,6 +117,35 @@ describe("AdminInquiryReplyForm", () => {
 
     expect(screen.getByLabelText("回答")).toHaveAttribute("readonly");
     expect(screen.getByLabelText("回答")).toBeEnabled();
+  });
+
+  it("続けて送っても、1 回目だけを渡す", async () => {
+    const action = vi.fn<(formData: FormData) => void>();
+    renderForm({ action });
+    const textarea = screen.getByLabelText<HTMLTextAreaElement>("回答");
+    await userEvent.setup().type(textarea, "本文");
+
+    await act(async () => {
+      textarea.form?.requestSubmit();
+      textarea.form?.requestSubmit();
+    });
+
+    expect(action).toHaveBeenCalledOnce();
+  });
+
+  it("押した後に書き換えていても、本文を送ったものに戻す", async () => {
+    const action = vi.fn<(formData: FormData) => void>();
+    renderForm({ action });
+    const textarea = screen.getByLabelText<HTMLTextAreaElement>("回答");
+    await userEvent.setup().type(textarea, "書き換えた本文");
+
+    await act(async () => {
+      textarea.value = "送った本文";
+      textarea.form?.requestSubmit();
+    });
+
+    expect(action.mock.calls[0]?.[0].get(REPLY_BODY_FIELD)).toBe("送った本文");
+    expect(textarea).toHaveValue("送った本文");
   });
 
   it("修飾キーつきの Enter では送らない", async () => {

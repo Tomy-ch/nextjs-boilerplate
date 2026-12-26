@@ -8,6 +8,7 @@ import { Input } from "@/components/design-system/form/input/input";
 import { RequirementBadge } from "@/components/design-system/form/requirement-badge/requirement-badge";
 import { useToast } from "@/components/shell/toaster/toaster";
 import { useEmptyGuard } from "@/components/use-empty-guard";
+import { useSingleSubmission } from "@/components/use-single-submission";
 import { useSubmissionKey } from "@/components/use-submission-key";
 import { idleActionState } from "@/model/action-state";
 import { type ConflictMeaning, IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
@@ -36,16 +37,26 @@ const CLAIM_CONFLICT = "in-progress" satisfies ConflictMeaning;
  * キャンペーンコードの受け取り欄。入力と冪等キーはここが持つ。
  *
  * @remarks
- * 結果が定まらないあいだはコードを書き換えさせず、同じコードで送り直す案内を欄に結ぶ（理由は
+ * 送信中と、結果が定まらないあいだはコードを書き換えさせず、結果が定まらないあいだは同じコードで送り直す案内を欄に結ぶ（理由は
  * `model/idempotency-key.ts` の `leavesOutcomeOpen`）。値は送信に載り続けるよう、`disabled` ではなく
  * `readOnly` で止める。
  *
  * @see Storybook `Features/Coupons/Wallet/ClaimForm`
  */
 export function ClaimForm() {
-  const [state, dispatch] = useActionState(claimCouponAction, idleActionState());
-  const formAction = useCallback((formData: FormData) => dispatch(formData), [dispatch]);
+  const [state, dispatch, pending] = useActionState(claimCouponAction, idleActionState());
   const [code, setCode] = useState("");
+  const sendAsShown = useCallback(
+    (formData: FormData) => {
+      const sent = formData.get(CLAIM_CODE_FIELD);
+
+      /* istanbul ignore next -- 入力欄を持つ form が送るため、欠けることも File になることも無い。TS の絞り込みのためだけの分岐。 */
+      setCode(typeof sent === "string" ? sent : "");
+      dispatch(formData);
+    },
+    [dispatch],
+  );
+  const formAction = useSingleSubmission(sendAsShown, pending);
   const {
     error: emptyError,
     clear: clearEmpty,
@@ -106,7 +117,7 @@ export function ClaimForm() {
             id={CLAIM_CODE_FIELD}
             name={CLAIM_CODE_FIELD}
             onChange={keepCode}
-            readOnly={outcomeOpen}
+            readOnly={pending || outcomeOpen}
             value={code}
           />
           <ClaimSubmitButton />

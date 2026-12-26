@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useCallback } from "react";
+import { useActionState } from "react";
 import { useWatch } from "react-hook-form";
 
 import { FormFeedback } from "@/components/app-starter/form-feedback/form-feedback";
@@ -8,6 +8,7 @@ import { Button } from "@/components/design-system/action/button/button";
 import { BUTTON_VARIANT } from "@/components/design-system/action/button/button.definition";
 import type { WizardSteps } from "@/components/patterns/wizard-form/wizard-form";
 import { WizardForm } from "@/components/patterns/wizard-form/wizard-form";
+import { useSingleSubmission } from "@/components/use-single-submission";
 import { useSubmissionKey } from "@/components/use-submission-key";
 import { ErrorKind } from "@/errors/error-kind";
 import { idleActionState } from "@/model/action-state";
@@ -57,11 +58,11 @@ export type OnboardingViewProps = {
  * パンくずを置きません。この画面に着いた利用者はまだどの画面にも入れず、戻れる祖先がありません。
  */
 export function OnboardingView({ prefectures, returnUrl, attempt }: OnboardingViewProps) {
-  const [state, dispatch] = useActionState<ProfileFormState, FormData>(
+  const [state, dispatch, pending] = useActionState<ProfileFormState, FormData>(
     registerAction,
     idleActionState(),
   );
-  const formAction = useCallback((formData: FormData) => dispatch(formData), [dispatch]);
+  const formAction = useSingleSubmission(dispatch, pending);
   const { idempotencyKey, keyRef, outcomeOpen, startNewSubmission } = useSubmissionKey(state, {
     conflict: "in-progress",
   });

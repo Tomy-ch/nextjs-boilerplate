@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
@@ -190,6 +190,41 @@ describe("InquiryComposer", () => {
   });
 
   // ----- 送り終えたとき -----
+  it("送信中は本文を書き換えさせず、値は送信に載せ続ける", () => {
+    renderComposer({ pending: true });
+
+    expect(screen.getByLabelText("お問い合わせ内容")).toHaveAttribute("readOnly");
+    expect(screen.getByLabelText("お問い合わせ内容")).toBeEnabled();
+  });
+
+  it("続けて送っても、1 回目だけを渡す", async () => {
+    const { props } = renderComposer();
+    const textarea = screen.getByLabelText<HTMLTextAreaElement>("お問い合わせ内容");
+    await userEvent.setup().type(textarea, "本文");
+
+    await act(async () => {
+      textarea.form?.requestSubmit();
+      textarea.form?.requestSubmit();
+    });
+
+    expect(props.action).toHaveBeenCalledOnce();
+  });
+
+  it("押した後に書き換えていても、本文を送ったものに戻す", async () => {
+    const action = vi.fn<(formData: FormData) => void>();
+    renderComposer({ action });
+    const textarea = screen.getByLabelText<HTMLTextAreaElement>("お問い合わせ内容");
+    await userEvent.setup().type(textarea, "書き換えた本文");
+
+    await act(async () => {
+      textarea.value = "送った本文";
+      textarea.form?.requestSubmit();
+    });
+
+    expect(action.mock.calls[0]?.[0].get(INQUIRY_BODY_FIELD)).toBe("送った本文");
+    expect(textarea).toHaveValue("送った本文");
+  });
+
   it("成立したら書きかけを片付ける", () => {
     const { rerender } = renderComposer();
     const textarea = screen.getByLabelText("お問い合わせ内容");

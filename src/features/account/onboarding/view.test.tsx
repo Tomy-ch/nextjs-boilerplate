@@ -131,7 +131,7 @@ function hydrateServed() {
 }
 
 describe("OnboardingView", () => {
-  it("サーバーが描いた form は、hydration の前に押してもページごとの POST にならない", () => {
+  it("サーバーが描いた HTML では、form の送信先をページごとの POST にしない", () => {
     const markup = renderToString(
       <OnboardingView
         attempt="test-attempt"
@@ -331,6 +331,19 @@ describe("OnboardingView", () => {
 
     expect(screen.queryByText(LOCKED_MESSAGE)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "戻る" })).toBeEnabled();
+  });
+
+  it("続けて登録を送っても、1 回目だけを送る", async () => {
+    const user = userEvent.setup();
+    const { container } = renderView();
+    await goToConfirm(user);
+
+    await act(async () => {
+      container.querySelector("form")?.requestSubmit();
+      container.querySelector("form")?.requestSubmit();
+    });
+
+    expect(registerAction).toHaveBeenCalledOnce();
   });
 
   it("住所の補完を待っているうちに登録を送ったら、遅れて返った補完で送った住所を書き換えない", async () => {

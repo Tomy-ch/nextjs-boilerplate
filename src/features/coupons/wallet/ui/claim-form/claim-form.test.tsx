@@ -121,7 +121,7 @@ describe("ClaimForm", () => {
     expect(keySentAt(1)).toBe(served);
   });
 
-  it("サーバーが描いた form は、hydration の前に押してもページごとの POST にならない", () => {
+  it("サーバーが描いた HTML では、form の送信先をページごとの POST にしない", () => {
     const markup = renderToString(
       <ToastProvider>
         <ClaimForm />
@@ -130,6 +130,50 @@ describe("ClaimForm", () => {
 
     expect(markup).toContain("<form");
     expect(markup).not.toContain('method="POST"');
+  });
+
+  it("応答を待つあいだはコードを書き換えさせず、2 回目の送信を捨てる", async () => {
+    let answer: () => void = () => undefined;
+    claimCouponAction.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = () => resolve(failedActionState({ kind: ErrorKind.UNAVAILABLE }));
+        }),
+    );
+    renderForm();
+    const field = screen.getByLabelText<HTMLInputElement>("キャンペーンコード");
+    await userEvent.setup().type(field, "WELCOME");
+
+    await act(async () => {
+      field.form?.requestSubmit();
+      field.form?.requestSubmit();
+    });
+
+    expect(field).toHaveAttribute("readOnly");
+    expect(field).toBeEnabled();
+
+    await act(async () => answer());
+
+    expect(claimCouponAction).toHaveBeenCalledOnce();
+  });
+
+  it("押した後に書き換えていても、結果が定まらなければ送ったコードを欄に戻し、同じ鍵で送り直す", async () => {
+    claimCouponAction.mockResolvedValue(failedActionState({ kind: ErrorKind.UNAVAILABLE }));
+    renderForm();
+    const field = screen.getByLabelText<HTMLInputElement>("キャンペーンコード");
+    await userEvent.setup().type(field, "EDITED");
+
+    await act(async () => {
+      field.value = "PRESSED";
+      field.form?.requestSubmit();
+    });
+
+    expect(field).toHaveValue("PRESSED");
+
+    await resend();
+
+    expect(sentAt(1).get(CLAIM_CODE_FIELD)).toBe("PRESSED");
+    expect(keySentAt(1)).toBe(keySentAt(0));
   });
 
   it("入力が空でも受け取りの操作は押せる", () => {

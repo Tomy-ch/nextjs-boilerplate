@@ -148,7 +148,7 @@ How idempotency keys and submissions without the acknowledgment signal are handl
 - [ ] A resend under the same key carries the same content; a settled response renews the key
 - [ ] A conflict on a resend while the outcome is open keeps the key and is worded for a submission still being processed as well
 - [ ] A cart that cannot be read or updated while submitting keeps the screen, the key and an open outcome
-- [ ] Before hydration the coupon choices are disabled, and a confirmation sent then carries no coupon
+- [ ] Before hydration the coupon choices are disabled, and a confirmation pressed then carries no coupon
 - [ ] A refusal that does not name the coupon keeps its reason across a re-choice
 - [ ] There is one idempotency key per mount of the screen
 
@@ -180,11 +180,11 @@ sets changed lines again, before it requests the purchase. A classified failure 
 purchase: it would open an outcome for an order that was never sent, or settle one that is still open. Throwing
 instead would replace the screen and lose the key.
 
-**A confirmation sent before hydration carries no coupon.** The coupon choices sit in the body column, outside
+**A confirmation pressed before hydration carries no coupon.** The coupon choices sit in the body column, outside
 the two confirming forms (the side summary and the bottom band), so the chosen coupon reaches a form as a hidden
 input written from the shared submission state. A `form` attribute cannot tie one radio group to two forms. Until
 hydration the choices are disabled, so a choice that would not be sent never looks made. React holds a confirmation
-pressed in that time and sends it after hydration, with the key in the served HTML
+pressed in that time and sends it once after hydration, however many times it was pressed, with the key in the served HTML
 ([docs/design/forms.md](../../../docs/design/forms.md)). An order cannot be placed without JavaScript.
 
 **While the outcome of a confirmation is open, the coupon cannot be chosen again.** A resend under the same key

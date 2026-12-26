@@ -222,6 +222,32 @@ describe("PlaceOrderStateProvider", () => {
     expect(screen.getByText("帯:待っている")).toBeVisible();
   });
 
+  it("続けて確定を送っても 1 回目だけを送り、結果が定まらなければ同じ鍵で送り直させる", async () => {
+    placeOrderAction
+      .mockResolvedValueOnce(failedActionState({ kind: ErrorKind.UNAVAILABLE }))
+      .mockResolvedValue(failedActionState({ kind: ErrorKind.CONFLICT }));
+
+    const { container } = render(
+      <PlaceOrderStateProvider coupons={[]}>
+        <Consumer name="脇" />
+        <Consumer name="帯" />
+      </PlaceOrderStateProvider>,
+    );
+
+    await act(async () => {
+      for (const form of container.querySelectorAll("form")) {
+        form.requestSubmit();
+      }
+    });
+
+    expect(placeOrderAction).toHaveBeenCalledOnce();
+
+    await userEvent.click(screen.getByRole("button", { name: "帯 から送る" }));
+
+    expect(placeOrderAction).toHaveBeenCalledTimes(2);
+    expect(sentKey(1)).toBe(sentKey(0));
+  });
+
   it("片方の姿で選んだクーポンを、もう片方の姿も読む", async () => {
     render(
       <PlaceOrderStateProvider coupons={[COUPON]}>
