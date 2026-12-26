@@ -228,8 +228,8 @@ describe("CarouselThumbnails", () => {
   });
 
   it("サーバの描画でも、defaultCurrentId が指す link だけに印を付ける", () => {
-    const server = document.createElement("div");
-    server.innerHTML = renderToStaticMarkup(<ThumbnailFixture defaultCurrentId={firstSlideId} />);
+    const markup = renderToStaticMarkup(<ThumbnailFixture defaultCurrentId={firstSlideId} />);
+    const server = new DOMParser().parseFromString(markup, "text/html");
 
     const marked = [...server.querySelectorAll('[aria-current="true"]')];
 
