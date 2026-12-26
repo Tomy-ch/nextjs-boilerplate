@@ -57,6 +57,11 @@ Procedure:
    - If a candidate is present in the arguments / recent message, include it as "Candidate: `X.Y.Z`".
 3. Validate the answer is in `X.Y.Z` format. Use it as `<TARGET_VERSION>` throughout.
 
+**In a worker window of an agent cluster**, this question and the one of Step 2 are still asked, in the lead's window. Do not open
+`AskUserQuestion` here: send the lead the question, every option with its description, and the recommendation,
+and act only on the user's words the lead reports
+([0073](../../../docs/adr/0073-claude-skills-operations.md), *Answers collected in another session*).
+
 Do NOT modify any files or run any commands until the target version is confirmed.
 
 ## Preconditions
@@ -93,6 +98,9 @@ Node.js changelog). Items to check:
 If the target is a major bump, surface the notable breaking changes to the user before proceeding.
 
 ## Step 2. Update `mise.toml`
+
+Confirm the rewrite with `AskUserQuestion` first: show the current version, `<TARGET_VERSION>`, and what Step 1
+found. The answer of Step 0 chose the version to investigate and does not stand in for this one.
 
 Edit `mise.toml` and set the `node` entry under `[tools]`:
 
@@ -157,6 +165,7 @@ the app.
 
 - [ ] Target version `<TARGET_VERSION>` confirmed with the user via `AskUserQuestion`
 - [ ] Release notes / breaking changes reviewed; Next.js 16 / React 19 compatibility confirmed
+- [ ] The rewrite confirmed with the user after Step 1's findings were shown
 - [ ] `mise.toml` `[tools] node` updated to `<TARGET_VERSION>`
 - [ ] Local Node updated via `make install-tools` (user task); `node --version` matches
 - [ ] `pnpm install` run; `pnpm-lock.yaml` diff reviewed
