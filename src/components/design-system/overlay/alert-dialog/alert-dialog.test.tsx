@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useCallback, useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import {
   AlertDialog,
@@ -65,6 +65,10 @@ function TriggerlessExample() {
   );
 }
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("AlertDialog", () => {
   it("開閉と確認 dialog の意味論を提供する", async () => {
     render(<Example />);
@@ -73,6 +77,22 @@ describe("AlertDialog", () => {
     await userEvent.click(screen.getByRole("button", { name: "戻る" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
+  it("開いている間は履歴を 1 件だけ持ち、戻る操作で閉じる", () => {
+    const pushState = vi.spyOn(window.history, "pushState");
+
+    render(<Example defaultOpen />);
+
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    expect(pushState).toHaveBeenCalledOnce();
+
+    act(() => {
+      window.history.replaceState(null, "");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
   it("Escape で閉じる", async () => {
     render(<Example defaultOpen />);
 

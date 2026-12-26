@@ -5,69 +5,63 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { readDirOrEmpty } from "../lib/composite-action-files.js";
 import { listWorkflowFiles, WORKFLOW_DIR } from "../lib/workflow-files.js";
 import {
-  findViolations,
-  readRequiredContexts,
+  EXPECTED_RULESETS,
+  inspectRulesets,
   readWorkflowContexts,
-  type WorkflowContexts,
+  selectRulesetFiles,
 } from "./required-checks.js";
 
-const SETTINGS_FILE = ".github/settings/branch-protection.json";
+const RULESETS_DIR = ".github/settings/rulesets";
 
 /** ruleset とワークフローの宣言を突き合わせ、必須 context の報告条件を検査する。 */
 function main(): void {
-  const root = process.cwd();
+  const inspections = inspect(process.cwd());
 
-  const required = read(path.join(root, SETTINGS_FILE), (source) => {
-    try {
-      return readRequiredContexts(source);
-    } catch (error) {
-      abort(`${SETTINGS_FILE}: ${message(error)}`);
-    }
-  });
-
-  const files = listWorkflowFiles(root);
-  if (files.length === 0) {
-    abort(`${WORKFLOW_DIR} にワークフローが 1 件もありません`);
-  }
-
-  const workflows: WorkflowContexts[] = files.map((file) =>
-    read(path.join(root, file), (source) => {
-      try {
-        return readWorkflowContexts(file, source);
-      } catch (error) {
-        abort(message(error));
-      }
-    }),
-  );
-
-  const violations = findViolations(required, workflows);
-  if (violations.length > 0) {
-    console.error(`❌ ${SETTINGS_FILE} の必須 context が報告されない形になっています`);
+  const failed = inspections.filter(({ violations }) => violations.length > 0);
+  for (const { file, violations } of failed) {
+    console.error(`❌ ${file} の必須 context が報告されない形になっています`);
     for (const violation of violations) console.error(`   ${violation}`);
-    process.exit(1);
   }
+  if (failed.length > 0) process.exit(1);
 
-  console.log(`✅ 必須 context ${required.length} 件はすべての PR で報告されます`);
+  for (const { file, required } of inspections) {
+    console.log(
+      required === null
+        ? `・${file}: 必須 context を持ちません`
+        : `✅ ${file}: 必須 context ${required.length} 件はすべての PR で報告されます`,
+    );
+  }
 }
 
 /**
- * ファイルを読んで解釈する。読めなければ終了コード 2 で終える。
+ * 宣言とワークフローを読んで検査する。読めなければ終了コード 2 で終える。
  *
- * @typeParam T - 解釈した結果の型
- * @param file - 読むファイル
- * @param parse - 中身を解釈する関数
- * @returns 解釈した結果
+ * @param root - リポジトリルート
+ * @returns 宣言ごとの検査結果
  */
-function read<T>(file: string, parse: (source: string) => T): T {
-  let source: string;
+function inspect(root: string): ReturnType<typeof inspectRulesets> {
   try {
-    source = readFileSync(file, "utf8");
-  } catch {
-    abort(`${file} を読めません（リポジトリルートで実行してください）`);
+    const entries = readDirOrEmpty(path.join(root, RULESETS_DIR));
+    const rulesets = selectRulesetFiles(RULESETS_DIR, entries).map((file) => ({
+      file,
+      source: readFileSync(path.join(root, file), "utf8"),
+    }));
+
+    const files = listWorkflowFiles(root);
+    if (files.length === 0) {
+      abort(`${WORKFLOW_DIR} にワークフローが 1 件もありません`);
+    }
+    const workflows = files.map((file) =>
+      readWorkflowContexts(file, readFileSync(path.join(root, file), "utf8")),
+    );
+
+    return inspectRulesets(rulesets, workflows, EXPECTED_RULESETS);
+  } catch (error) {
+    abort(message(error));
   }
-  return parse(source);
 }
 
 /**

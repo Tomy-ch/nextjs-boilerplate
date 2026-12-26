@@ -1,20 +1,33 @@
 ## ブランチ保護ルールを設定する
-.PHONY: branch-protection-apply ## .github/settings/ のブランチルールセットを対象リポジトリにPOST
+.PHONY: branch-protection-apply ## .github/settings/rulesets/ のブランチルールセットを対象リポジトリにPOST
 
-BRANCH_RULESETS := .github/settings/branch-protection.json .github/settings/work-branch-history.json
+# 宣言の name がファイル名と同じことは actions-required-check-lint が守る。適用済みの名前は送らず、
+# 途中で止まった後の再実行が残りから続く。
+# 上書きはしない。リポジトリ側で調整した値を消すためである。
+BRANCH_RULESETS_DIR := .github/settings/rulesets
 
 branch-protection-apply:
 	@set -e; \
+	set -- $(BRANCH_RULESETS_DIR)/*.json; \
+	if [ ! -f "$$1" ]; then \
+		echo "❌ .github/settings/rulesets/ に適用する宣言がありません（リポジトリルートで実行してください）。"; \
+		exit 1; \
+	fi; \
 	REPO=$$(gh repo view --json name,owner -q '.owner.login + "/" + .name'); \
 	echo "🔧 $$REPO へブランチルールを適用します..."; \
-	for RULESET in $(BRANCH_RULESETS); do \
+	APPLIED=$$(gh api --paginate "repos/$$REPO/rulesets?includes_parents=false" -q '.[].name'); \
+	for RULESET in "$$@"; do \
+		if printf '%s\n' "$$APPLIED" | grep -Fqx -e "$$(basename "$$RULESET" .json)"; then \
+			echo "  🟡 $$RULESET は適用済みの名前なので送りません"; \
+			continue; \
+		fi; \
 		RESPONSE=$$(mktemp); \
 		if ! gh api \
 			--method POST \
 			-H "Accept: application/vnd.github+json" \
 			-H "X-GitHub-Api-Version: 2022-11-28" \
 			/repos/$$REPO/rulesets \
-			--input $$RULESET \
+			--input "$$RULESET" \
 			--verbose \
 			> $$RESPONSE 2>&1; then \
 				echo ""; \

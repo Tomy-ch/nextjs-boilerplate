@@ -112,6 +112,17 @@ describe("currentSlideIndex", () => {
     expect(currentSlideIndex(container)).toBe(0);
   });
 
+  it("領域が画面の左端から始まらなくても、領域との重なりで決める", () => {
+    const container = buildTrack({
+      viewLeft: 100,
+      viewWidth: 300,
+      slideLefts: [-100, 200],
+      slideWidth: 300,
+    });
+
+    expect(currentSlideIndex(container)).toBe(1);
+  });
+
   it("重なりが同じなら先に現れた slide を採る", () => {
     const container = buildTrack({
       viewLeft: 0,
