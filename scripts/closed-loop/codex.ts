@@ -94,7 +94,10 @@ export function decodeCodexTranscript(
   limit = MAX_TRANSCRIPT_BYTES,
 ): string {
   if (!file.endsWith(COMPRESSED_SUFFIX)) return bytes.toString("utf8");
-  return zstdDecompressSync(bytes, { maxOutputLength: limit }).toString("utf8");
+  return zstdDecompressSync(bytes, {
+    maxOutputLength: limit,
+    rejectGarbageAfterEnd: true,
+  }).toString("utf8");
 }
 
 /**

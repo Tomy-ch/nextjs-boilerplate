@@ -65,6 +65,13 @@ describe("decodeCodexTranscript", () => {
     expect(() => decodeCodexTranscript("/codex/run.jsonl.zst", truncated)).toThrow();
   });
 
+  it("圧縮データの後ろに余分なバイトがあれば、前半だけを読まずに失敗する", () => {
+    const trailing = Buffer.concat([zstdCompressSync(text), Buffer.from("junk")]);
+    expect(() => decodeCodexTranscript("/codex/run.jsonl.zst", trailing)).toThrow(
+      expect.objectContaining({ code: "ERR_TRAILING_JUNK_AFTER_STREAM_END" }),
+    );
+  });
+
   it("壊れた圧縮ファイルは読まない", () => {
     expect(() => decodeCodexTranscript("/codex/run.jsonl.zst", Buffer.from(text))).toThrow();
   });
