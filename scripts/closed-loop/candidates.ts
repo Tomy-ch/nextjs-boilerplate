@@ -54,7 +54,7 @@ const CORRECTIVE_MARKERS: readonly string[] = [
 const SECRET_PATTERNS: readonly RegExp[] = [
   /gh[pousr]_[A-Za-z0-9]{16,}/,
   /github_pat_\w{20,}/,
-  /\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}/,
+  /(?:\b|\\[nrt]|%[0-9A-Fa-f]{2})(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}/,
   /AKIA[0-9A-Z]{16}/,
   /ASIA[0-9A-Z]{16}/,
   /xox[abposr]-[A-Za-z0-9-]{10,}/,

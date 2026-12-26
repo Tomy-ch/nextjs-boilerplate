@@ -138,6 +138,13 @@ describe("looksSecret", () => {
     expect(looksSecret(`値は ${before}${value}${after} です`)).toBe(true);
   });
 
+  it.each(["\\n", "\\r", "\\t", "%3D", "%3d", "%20"])(
+    "「%s」の直後にあるハイフン区切りの API キーを秘密と見なす",
+    (before) => {
+      expect(looksSecret(`値は ${before}${join("-", "sk", LOWER.slice(0, 16))} です`)).toBe(true);
+    },
+  );
+
   it("短い名前への代入を秘密と見なす", () => {
     expect(looksSecret(join("=", "DB_PASS", LOWER.slice(0, 8)))).toBe(true);
   });
