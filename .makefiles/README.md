@@ -213,7 +213,11 @@ makes required, that **there is exactly one job that keeps reporting that name**
 context leaves merging blocked forever as "waiting for required checks", and the breakage is noticed not on the PR that introduced the cause
 but on the next PR that comes up.
 
-It fails on the following 6. Each looks green at the time of registration, and turns unmergeable the moment a PR arrives that does not meet the condition.
+It also compares the declarations against the list in `scripts/required-check-lint/required-checks.ts`, one by one: a missing file, a file
+the list does not name, and a protected branch without required checks each fail. When you add or remove a branch prefix, change
+the list together with the file. The branches a declaration targets are not checked.
+
+For the contexts, it fails on the following 6. Each looks green at the time of registration, and turns unmergeable the moment a PR arrives that does not meet the condition.
 
 - No job declares that name (a job rename is typical)
 - Several jobs declare the same name (which result is required is undecidable)

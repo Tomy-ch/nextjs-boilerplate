@@ -7,7 +7,12 @@ import path from "node:path";
 
 import { readDirOrEmpty } from "../lib/composite-action-files.js";
 import { listWorkflowFiles, WORKFLOW_DIR } from "../lib/workflow-files.js";
-import { inspectRulesets, readWorkflowContexts, selectRulesetFiles } from "./required-checks.js";
+import {
+  EXPECTED_RULESETS,
+  inspectRulesets,
+  readWorkflowContexts,
+  selectRulesetFiles,
+} from "./required-checks.js";
 
 const RULESETS_DIR = ".github/settings/rulesets";
 
@@ -55,7 +60,7 @@ function inspect(root: string): ReturnType<typeof inspectRulesets> {
       readWorkflowContexts(file, readFileSync(path.join(root, file), "utf8")),
     );
 
-    return inspectRulesets(rulesets, workflows);
+    return inspectRulesets(rulesets, workflows, EXPECTED_RULESETS);
   } catch (error) {
     abort(message(error));
   }

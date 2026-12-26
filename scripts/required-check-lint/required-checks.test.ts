@@ -107,15 +107,28 @@ describe("inspectRulesets", () => {
     file: "feature.json",
     source: JSON.stringify({ rules: [{ type: "non_fast_forward" }] }),
   };
+  const release = { file: "rulesets/release.json", source: settings([{ context: "lint" }]) };
+  const expected = {
+    "feature.json": { requiresChecks: false },
+    "release.json": { requiresChecks: true },
+  };
 
   // ----- 正常系 -----
   it("宣言ごとに必須 context を返し、対象外の宣言を null で区別する", () => {
-    const release = { file: "release.json", source: settings([{ context: "lint" }]) };
-
-    expect(inspectRulesets([history, release], [workflow()])).toEqual([
+    expect(inspectRulesets([history, release], [workflow()], expected)).toEqual([
       { file: "feature.json", required: null, violations: [] },
-      { file: "release.json", required: ["lint"], violations: [] },
+      { file: "rulesets/release.json", required: ["lint"], violations: [] },
     ]);
+  });
+
+  it("必須チェックを求めない宣言でも、持っていれば検査する", () => {
+    const checked = { file: "feature.json", source: settings([{ context: "e2e" }]) };
+
+    expect(inspectRulesets([checked, release], [workflow()], expected)[0]).toEqual({
+      file: "feature.json",
+      required: ["e2e"],
+      violations: [expect.stringContaining("`e2e`")],
+    });
   });
 
   it("違反を、それを宣言した ruleset ごとにすべて返す", () => {
@@ -126,6 +139,11 @@ describe("inspectRulesets", () => {
         { file: "staging.json", source: settings([{ context: "vrt" }]) },
       ],
       [workflow()],
+      {
+        "develop.json": { requiresChecks: true },
+        "release.json": { requiresChecks: true },
+        "staging.json": { requiresChecks: true },
+      },
     );
 
     expect(inspections.map(({ file, violations }) => [file, violations])).toEqual([
@@ -136,20 +154,41 @@ describe("inspectRulesets", () => {
   });
 
   // ----- 異常系 -----
-  it("宣言が 1 件も無いとき、違反なしへ寄せずに落とす", () => {
-    expect(() => inspectRulesets([], [workflow()])).toThrow(
-      "必須チェックを持つ ruleset が 1 件もありません",
+  it("宣言が 1 件も無いとき、欠けた名前をすべて挙げて落とす", () => {
+    expect(() => inspectRulesets([], [workflow()], expected)).toThrow(
+      "ruleset の宣言がありません: feature.json / release.json",
     );
   });
 
-  it("対象外の宣言しか無いとき、違反なしへ寄せずに落とす", () => {
-    expect(() => inspectRulesets([history], [workflow()])).toThrow(
-      "必須チェックを持つ ruleset が 1 件もありません",
+  it.each([
+    ["release.json", [history]],
+    ["feature.json", [release]],
+  ])("%s だけが欠けていても、残りの合格に隠さずに落とす", (name, rulesets) => {
+    expect(() => inspectRulesets(rulesets, [workflow()], expected)).toThrow(
+      `ruleset の宣言がありません: ${name}`,
+    );
+  });
+
+  it("一覧に無い宣言を、そのパスを添えて落とす", () => {
+    const stray = { ...history, file: "rulesets/docs.json" };
+
+    expect(() => inspectRulesets([history, release, stray], [workflow()], expected)).toThrow(
+      "rulesets/docs.json: 置かれているべき宣言の一覧にありません",
+    );
+  });
+
+  it("必須チェックが欠かせない宣言から PR と必須チェックの両方が消えたとき、対象外へ寄せずに落とす", () => {
+    const loosened = { ...release, source: history.source };
+
+    expect(() => inspectRulesets([history, loosened], [workflow()], expected)).toThrow(
+      "rulesets/release.json: required_status_checks の規則がありません",
     );
   });
 
   it("読めない宣言を、そのパスを添えて落とす", () => {
-    expect(() => inspectRulesets([{ file: "release.json", source: "{" }], [workflow()])).toThrow(
+    const broken = { file: "release.json", source: "{" };
+
+    expect(() => inspectRulesets([history, broken], [workflow()], expected)).toThrow(
       "release.json: JSON として読めません",
     );
   });
