@@ -3,19 +3,20 @@
 
 # 名前はファイル名と同じにする。適用済みの名前は送らず、途中で止まった後の再実行が残りから続く。
 # 上書きはしない。リポジトリ側で調整した値を消すためである。
-BRANCH_RULESETS := $(sort $(wildcard .github/settings/rulesets/*.json))
+BRANCH_RULESETS_DIR := .github/settings/rulesets
 
 branch-protection-apply:
 	@set -e; \
-	if [ -z "$(BRANCH_RULESETS)" ]; then \
+	set -- $(BRANCH_RULESETS_DIR)/*.json; \
+	if [ ! -f "$$1" ]; then \
 		echo "❌ .github/settings/rulesets/ に適用する宣言がありません（リポジトリルートで実行してください）。"; \
 		exit 1; \
 	fi; \
 	REPO=$$(gh repo view --json name,owner -q '.owner.login + "/" + .name'); \
 	echo "🔧 $$REPO へブランチルールを適用します..."; \
 	APPLIED=$$(gh api --paginate "repos/$$REPO/rulesets?includes_parents=false" -q '.[].name'); \
-	for RULESET in $(BRANCH_RULESETS); do \
-		if printf '%s\n' "$$APPLIED" | grep -qx "$$(basename $$RULESET .json)"; then \
+	for RULESET in "$$@"; do \
+		if printf '%s\n' "$$APPLIED" | grep -qx "$$(basename "$$RULESET" .json)"; then \
 			echo "  🟡 $$RULESET は適用済みの名前なので送りません"; \
 			continue; \
 		fi; \
@@ -25,7 +26,7 @@ branch-protection-apply:
 			-H "Accept: application/vnd.github+json" \
 			-H "X-GitHub-Api-Version: 2022-11-28" \
 			/repos/$$REPO/rulesets \
-			--input $$RULESET \
+			--input "$$RULESET" \
 			--verbose \
 			> $$RESPONSE 2>&1; then \
 				echo ""; \
