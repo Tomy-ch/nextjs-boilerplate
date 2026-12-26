@@ -1,6 +1,8 @@
 ## ブランチ保護ルールを設定する
 .PHONY: branch-protection-apply ## .github/settings/rulesets/ のブランチルールセットを対象リポジトリにPOST
 
+# 名前はファイル名と同じにする。適用済みの名前は送らず、途中で止まった後の再実行が残りから続く。
+# 上書きはしない。リポジトリ側で調整した値を消すためである。
 BRANCH_RULESETS := $(sort $(wildcard .github/settings/rulesets/*.json))
 
 branch-protection-apply:
@@ -11,7 +13,12 @@ branch-protection-apply:
 	fi; \
 	REPO=$$(gh repo view --json name,owner -q '.owner.login + "/" + .name'); \
 	echo "🔧 $$REPO へブランチルールを適用します..."; \
+	APPLIED=$$(gh api --paginate "repos/$$REPO/rulesets?includes_parents=false" -q '.[].name'); \
 	for RULESET in $(BRANCH_RULESETS); do \
+		if printf '%s\n' "$$APPLIED" | grep -qx "$$(basename $$RULESET .json)"; then \
+			echo "  🟡 $$RULESET は適用済みの名前なので送りません"; \
+			continue; \
+		fi; \
 		RESPONSE=$$(mktemp); \
 		if ! gh api \
 			--method POST \
