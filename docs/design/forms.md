@@ -51,7 +51,7 @@ There are three points to hold on to in the order.
 | --- | --- | --- |
 | `useActionState(action, initial)` | `[state, formAction, isPending]` | The component that renders `<form action={formAction}>`. A form in the served HTML that sends an idempotency key wraps `formAction` in a client function (below) |
 | `useFormStatus()` | `{ pending, data, ... }` | **Inside a parent `<form>`**. The component that renders the form cannot read it itself |
-| `useOptimistic` | An optimistic provisional value | Not used. If used, only where a rollback can be held ([`docs/rules.md`](../rules.md#forms)) |
+| `useOptimistic` | An optimistic provisional value | The component that renders the form, for showing what was sent while the response is pending; the value returns to the state it is based on afterwards. Only where a rollback can be held ([`docs/rules.md`](../rules.md#forms)) |
 
 `useFormStatus` reads the submission state of "the nearest `form` that wraps me". So a button that shows the submitting state is **split out as a child** of the component that renders the `form`. In the sample, every feature has that child in `ui/submit-button/`, which only passes it to `Button`'s `pending`.
 

@@ -55,7 +55,7 @@ sequenceDiagram
 | --- | --- | --- |
 | `useActionState(action, initial)` | `[state, formAction, isPending]` | `<form action={formAction}>` をレンダリングする component。配られた HTML に載り、冪等キーを送る form は、`formAction` をクライアントの関数で包む（後述） |
 | `useFormStatus()` | `{ pending, data, ... }` | **親の `<form>` の中**。form をレンダリングする component 自身では読めない |
-| `useOptimistic` | 楽観的な仮の値 | 使っていない。使うならロールバックを持てる場合に限る（[`docs/rules.md`](../rules.ja.md#forms)） |
+| `useOptimistic` | 楽観的な仮の値 | form をレンダリングするコンポーネント。応答を待つあいだ、送った内容を見せるのに使い、その後は元にした state の値に戻る。ロールバックを持てる場合に限る（[`docs/rules.md`](../rules.ja.md#forms)） |
 
 `useFormStatus` は「自分を包む最も近い `form`」の送信状態を読む。したがって送信中の姿を出すボタンは、`form` をレンダリングする component から**子へ切り出す**。同梱サンプルではどの feature も `ui/submit-button/` にその子を持ち、`Button` の `pending` へ渡すだけにしている。
 
