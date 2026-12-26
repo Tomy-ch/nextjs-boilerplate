@@ -3,7 +3,7 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import { ToastProvider } from "@/components/shell/toaster/toaster";
@@ -157,16 +157,41 @@ describe("ClaimForm", () => {
     expect(claimCouponAction).toHaveBeenCalledOnce();
   });
 
-  it("押した後に書き換えていても、結果が定まらなければ送ったコードを欄に戻し、同じ鍵で送り直す", async () => {
-    claimCouponAction.mockResolvedValue(failedActionState({ kind: ErrorKind.UNAVAILABLE }));
+  it("押した後に書き換えていても、応答を待つあいだも結果が定まらない後も、送ったコードを欄に出す", async () => {
+    let answer: () => void = () => undefined;
+    claimCouponAction.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = () => resolve(failedActionState({ kind: ErrorKind.UNAVAILABLE }));
+        }),
+    );
     renderForm();
     const field = screen.getByLabelText<HTMLInputElement>("キャンペーンコード");
     await userEvent.setup().type(field, "EDITED");
+    const PlainFormData = FormData;
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    vi.stubGlobal(
+      "FormData",
+      class extends PlainFormData {
+        constructor(form?: HTMLFormElement, submitter?: HTMLElement | null) {
+          super(form, submitter);
+          field.value = "EDITED";
+        }
+      },
+    );
 
     await act(async () => {
       field.value = "PRESSED";
       field.form?.requestSubmit();
     });
+
+    expect(sentAt(0).get(CLAIM_CODE_FIELD)).toBe("PRESSED");
+    expect(field).toHaveAttribute("readOnly");
+    expect(field).toHaveValue("PRESSED");
+
+    await act(async () => answer());
 
     expect(field).toHaveValue("PRESSED");
 

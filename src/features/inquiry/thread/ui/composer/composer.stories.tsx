@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { type ComponentProps, useActionState } from "react";
 import { userEvent, within } from "storybook/test";
 
 import { failedActionState, idleActionState } from "@/model/action-state";
@@ -7,6 +8,18 @@ import { INQUIRY_BODY_FIELD } from "../../../form-names";
 import { InquiryComposer } from "./composer";
 
 const IDEMPOTENCY_KEY = "00000000-0000-4000-8000-000000000001";
+
+/**
+ * 送信を `useActionState` につないだ InquiryComposer を描く。
+ *
+ * @param props - InquiryComposer の props。`action` は使わず、送信はすぐに終わる
+ * @returns 続けて送信できる送信欄
+ */
+function Connected(props: ComponentProps<typeof InquiryComposer>) {
+  const [, dispatch, pending] = useActionState<null, FormData>(async () => null, null);
+
+  return <InquiryComposer {...props} action={dispatch} pending={props.pending || pending} />;
+}
 
 const meta = {
   title: "Features/Inquiry/Thread/Composer",
@@ -22,6 +35,7 @@ const meta = {
       },
     },
   },
+  render: (args) => <Connected {...args} />,
   args: {
     action: () => {},
     idempotencyKey: IDEMPOTENCY_KEY,

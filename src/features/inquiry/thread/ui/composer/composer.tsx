@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type RefCallback,
   useCallback,
+  useOptimistic,
   useState,
 } from "react";
 import { INQUIRY_BODY_MAX_LENGTH } from "@/adapters/client/api/inquiry-limits";
@@ -19,7 +20,7 @@ import { EMPTY_BODY_MESSAGE, type InquiryMessageActionState } from "../../../for
 
 /** `InquiryComposer` の props。 */
 export type InquiryComposerProps = {
-  /** 送信の受け口。 */
+  /** 送信の受け口。`pending` と同じ `useActionState` の dispatch を、呼ばれたその場で呼ぶもの。 */
   action: (formData: FormData) => void;
   /** 直前の送信の結果。成功していれば書きかけを片付ける。 */
   state: InquiryMessageActionState;
@@ -67,15 +68,18 @@ export function InquiryComposer({
   outcomeOpen,
 }: InquiryComposerProps) {
   const [draft, setDraft] = useState("");
+  const [shown, setShown] = useOptimistic(draft);
   const sendAsShown = useCallback(
     (formData: FormData) => {
       const sent = formData.get(INQUIRY_BODY_FIELD);
 
       /* istanbul ignore next -- 入力欄を持つ form が送るため、欠けることも File になることも無い。TS の絞り込みのためだけの分岐。 */
-      setDraft(typeof sent === "string" ? sent : "");
+      const text = typeof sent === "string" ? sent : "";
+      setShown(text);
+      setDraft(text);
       action(formData);
     },
-    [action],
+    [action, setShown],
   );
   const send = useSingleSubmission(sendAsShown, pending);
   const {
@@ -145,7 +149,7 @@ export function InquiryComposer({
         placeholder={PLACEHOLDER}
         readOnly={pending || outcomeOpen}
         rows={3}
-        value={draft}
+        value={shown}
       />
 
       {outcomeOpen ? (

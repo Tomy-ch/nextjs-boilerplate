@@ -185,7 +185,9 @@ the two confirming forms (the side summary and the bottom band), so the chosen c
 input written from the shared submission state. A `form` attribute cannot tie one radio group to two forms. Until
 hydration the choices are disabled, so a choice that would not be sent never looks made. React holds a confirmation
 pressed in that time and sends it once after hydration, however many times it was pressed, with the key in the served HTML
-([docs/design/forms.md](../../../docs/design/forms.md)). An order cannot be placed without JavaScript.
+([docs/design/forms.md](../../../docs/design/forms.md)). This holds for the two confirming forms only: when a price has
+changed, the control in their place opens a dialog, whose form appears after hydration and shares the same submission
+state and guard. An order cannot be placed without JavaScript.
 
 **While the outcome of a confirmation is open, the coupon cannot be chosen again.** A resend under the same key
 must carry the same content: the backend replays the first result for a repeated key, so a different coupon

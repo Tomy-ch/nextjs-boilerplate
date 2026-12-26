@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 
 /**
  * 送信中に来た次の送信を捨て、応答が返るまで 1 回だけ送る。
@@ -11,8 +11,9 @@ import { useCallback, useEffect, useRef } from "react";
  * hydration の前に続けて押した送信は、ボタンを押せなくする前に順に届きます。まとめて送ると画面は
  * 最後の結果だけを受け取り、先の結果が定まらなかったことを知れません。
  *
- * @param send - 送信を始める関数。`useActionState` が返す dispatch か、それを呼ぶ関数
- * @param pending - 送信中か。`useActionState` の 3 つめの値
+ * @param send - 送信を始める関数。`useActionState` が返す dispatch か、呼ばれたその場でそれを呼ぶ関数。
+ *   dispatch を呼ばないと `pending` が変わらず、次の送信からすべて捨てられます
+ * @param pending - 送信中か。`send` が呼ぶ dispatch と同じ `useActionState` の 3 つめの値
  * @returns `<form action>` に渡す関数
  *
  * @example
@@ -42,7 +43,7 @@ export function useSingleSubmission(
 ): (formData: FormData) => void {
   const inFlight = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!pending) {
       inFlight.current = false;
     }

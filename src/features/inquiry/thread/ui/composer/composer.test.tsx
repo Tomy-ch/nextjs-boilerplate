@@ -2,7 +2,8 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { useActionState } from "react";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import { failedActionState, idleActionState, succeededActionState } from "@/model/action-state";
@@ -24,6 +25,27 @@ function renderComposer(overrides: Partial<Parameters<typeof InquiryComposer>[0]
   };
 
   return { ...render(<InquiryComposer {...props} />), props };
+}
+
+const ignoreKeyRef = () => undefined;
+
+/** 送信を `useActionState` につないだ InquiryComposer を描く。 */
+function Connected({ send }: { send: (formData: FormData) => Promise<null> }) {
+  const [, dispatch, pending] = useActionState<null, FormData>(
+    (_previous, formData) => send(formData),
+    null,
+  );
+
+  return (
+    <InquiryComposer
+      action={dispatch}
+      idempotencyKey={KEY}
+      keyRef={ignoreKeyRef}
+      outcomeOpen={false}
+      pending={pending}
+      state={idleActionState<void, typeof INQUIRY_BODY_FIELD>()}
+    />
+  );
 }
 
 describe("InquiryComposer", () => {
@@ -210,18 +232,43 @@ describe("InquiryComposer", () => {
     expect(props.action).toHaveBeenCalledOnce();
   });
 
-  it("押した後に書き換えていても、本文を送ったものに戻す", async () => {
-    const action = vi.fn<(formData: FormData) => void>();
-    renderComposer({ action });
+  it("押した後に書き換えていても、応答を待つあいだも応答の後も、送った本文を欄に出す", async () => {
+    let answer: () => void = () => undefined;
+    const send = vi.fn(
+      (_formData: FormData) =>
+        new Promise<null>((resolve) => {
+          answer = () => resolve(null);
+        }),
+    );
+    render(<Connected send={send} />);
     const textarea = screen.getByLabelText<HTMLTextAreaElement>("お問い合わせ内容");
     await userEvent.setup().type(textarea, "書き換えた本文");
+    const PlainFormData = FormData;
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    vi.stubGlobal(
+      "FormData",
+      class extends PlainFormData {
+        constructor(form?: HTMLFormElement, submitter?: HTMLElement | null) {
+          super(form, submitter);
+          textarea.value = "書き換えた本文";
+        }
+      },
+    );
 
     await act(async () => {
       textarea.value = "送った本文";
       textarea.form?.requestSubmit();
     });
 
-    expect(action.mock.calls[0]?.[0].get(INQUIRY_BODY_FIELD)).toBe("送った本文");
+    expect(send.mock.calls[0]?.[0].get(INQUIRY_BODY_FIELD)).toBe("送った本文");
+    expect(textarea).toHaveAttribute("readOnly");
+    expect(textarea).toHaveValue("送った本文");
+
+    await act(async () => answer());
+
+    expect(textarea).not.toHaveAttribute("readOnly");
     expect(textarea).toHaveValue("送った本文");
   });
 

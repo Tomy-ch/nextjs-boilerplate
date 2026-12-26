@@ -79,7 +79,7 @@ sequenceDiagram
 
 **rhf は送信機構を置き換えない。** `handleSubmit` を呼ばず、`register` で欄を配線し、`FormData` はそのまま `<form action>` へ流す。rhf が持つのは入力中の検証だけである。action を `<form action>` へ直接渡していれば、JavaScript が動かない環境でも form は送られ、Server Action 側の同じスキーマが検証する。
 
-**配られた HTML に載る form のうち、冪等キーを送るものは例外で、JavaScript 無しでは送れない。** ダイアログの中のように、操作の後に初めて現れる form は、hydration の前に押せないので、デフォルトの形のままでよい。 [ADR 0033](../adr/0033-form-mutation-ux.md) のデフォルトの形は action の dispatch をそのまま `<form action>` に渡し、JavaScript 無しでも送れることをその根拠の 1 つにする。デフォルトはその形のままである。キーを持つ form では、それに代償がある。hydration の前の押下を、ブラウザーがページごとの `POST` として送ることがあり、action が redirect しなければ、それに答える画面は新しいキーを持つ新しい mount なので、結果が定まらなかった後の再送が、同じ操作を二度成立させ得る。[ADR 0053](../adr/0053-browser-support.md) が JavaScript 無しで支えるのは閲覧と移動だけなので、キーを持つ form はその根拠を手放し、dispatch を呼ぶクライアントの関数を渡す。React は hydration の前の押下を預かり、アイランドの hydration の後に、配られた HTML のキーが載った `FormData` を送る。それまで画面は押下に反応しない。
+**配られた HTML に載る form のうち、冪等キーを送るものは例外で、JavaScript 無しでは送れない。** ダイアログの中のように、操作の後に初めて現れる form は、hydration の前に押せないので、デフォルトの形のままでよい。ただし、送信の状態をそうした form と共有するなら、包んだ同じ関数を渡し、1 つのガードで両方を守る。[ADR 0033](../adr/0033-form-mutation-ux.md) のデフォルトの形は action の dispatch をそのまま `<form action>` に渡し、JavaScript 無しでも送れることをその根拠の 1 つにする。デフォルトはその形のままである。キーを持つ form では、それに代償がある。hydration の前の押下を、ブラウザーがページごとの `POST` として送ることがあり、action が redirect しなければ、それに答える画面は新しいキーを持つ新しい mount なので、結果が定まらなかった後の再送が、同じ操作を二度成立させ得る。[ADR 0053](../adr/0053-browser-support.md) が JavaScript 無しで支えるのは閲覧と移動だけなので、キーを持つ form はその根拠を手放し、dispatch を呼ぶクライアントの関数を渡す。React は hydration の前の押下を預かり、アイランドの hydration の後に、配られた HTML のキーが載った `FormData` を送る。それまで画面は押下に反応しない。
 
 rhf を使うときの配線は次のとおり。
 

@@ -1,6 +1,13 @@
 "use client";
 
-import { type ChangeEvent, useActionState, useCallback, useEffect, useState } from "react";
+import {
+  type ChangeEvent,
+  useActionState,
+  useCallback,
+  useEffect,
+  useOptimistic,
+  useState,
+} from "react";
 
 import { FormFeedback } from "@/components/app-starter/form-feedback/form-feedback";
 import { Field, FieldError, FieldLabel } from "@/components/design-system/form/field/field";
@@ -46,15 +53,18 @@ const CLAIM_CONFLICT = "in-progress" satisfies ConflictMeaning;
 export function ClaimForm() {
   const [state, dispatch, pending] = useActionState(claimCouponAction, idleActionState());
   const [code, setCode] = useState("");
+  const [shown, setShown] = useOptimistic(code);
   const sendAsShown = useCallback(
     (formData: FormData) => {
       const sent = formData.get(CLAIM_CODE_FIELD);
 
       /* istanbul ignore next -- 入力欄を持つ form が送るため、欠けることも File になることも無い。TS の絞り込みのためだけの分岐。 */
-      setCode(typeof sent === "string" ? sent : "");
+      const text = typeof sent === "string" ? sent : "";
+      setShown(text);
+      setCode(text);
       dispatch(formData);
     },
-    [dispatch],
+    [dispatch, setShown],
   );
   const formAction = useSingleSubmission(sendAsShown, pending);
   const {
@@ -118,7 +128,7 @@ export function ClaimForm() {
             name={CLAIM_CODE_FIELD}
             onChange={keepCode}
             readOnly={pending || outcomeOpen}
-            value={code}
+            value={shown}
           />
           <ClaimSubmitButton />
         </div>

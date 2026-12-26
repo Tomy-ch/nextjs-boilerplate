@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import { act, renderHook } from "@testing-library/react";
+import { useLayoutEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { useSingleSubmission } from "./use-single-submission";
@@ -52,5 +53,27 @@ describe("useSingleSubmission", () => {
 
     expect(send).toHaveBeenCalledTimes(2);
     expect(send.mock.calls[1]?.[0]).toBe(resent);
+  });
+
+  it("応答が画面に出たその時点の送信も送る", () => {
+    const send = vi.fn<(formData: FormData) => void>();
+    const { rerender } = renderHook(
+      ({ pending }) => {
+        const submit = useSingleSubmission(send, pending);
+
+        useLayoutEffect(() => {
+          submit(new FormData());
+        });
+      },
+      { initialProps: { pending: false } },
+    );
+
+    rerender({ pending: true });
+
+    expect(send).toHaveBeenCalledOnce();
+
+    rerender({ pending: false });
+
+    expect(send).toHaveBeenCalledTimes(2);
   });
 });
