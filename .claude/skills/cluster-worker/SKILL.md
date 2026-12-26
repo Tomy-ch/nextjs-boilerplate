@@ -145,7 +145,7 @@ gh pr checks <PR> --json name,state,link
 CI: SUCCESS=<n> SKIPPED=<n> FAILURE・PENDING 0 / CANCELLED <0 か「取り消された sibling の run の行だけ（run ID 2つ）」> / 所見コメント: なし
 issue: #<N> 判定 <完了|一部|保留>（根拠 1行）
 レビュー: impl <範囲・モデル・指摘 <n> 件・直した <n> 件 | 省略> / test <同じ形 | 省略 | 対象なし（テストの変更が無い）> / 省いた理由: <無ければ「無し」> / 難易度とモデル: <低|通常|高>・<モデル>
-公開の文面の走査: 0件 / push: 計 <N> 回（<理由>）
+公開の文面のスキャン: 0件 / push: 計 <N> 回（<理由>）
 順: <「#N の merge の後」など。無ければ省く>
 <local.md の Lines added to the merge report の行。無ければ省く>
 ```
@@ -206,6 +206,8 @@ Add the lines that `local.md` *Lines added to the merge report* gives, in the ca
   *AGENTS.md sections* writes for *Trip-wires* counts too (its row, and the place the row gives), and it cannot loosen a stop that
   `AGENTS.md` sets. The answer must name that
   operation, and it resumes only that one. Where the text does not say so, no answer resumes it.
+  This is about trip-wires. A halt that a called skill sets for itself, such as Step 4 of `/impl-issue`, resumes as that skill says, unless it
+  is also a trip-wire in that list.
 
 ## 5. Reviews
 
@@ -233,8 +235,8 @@ Add the lines that `local.md` *Lines added to the merge report* gives, in the ca
   skills. `AGENTS.md` still stands above it. Where a step of another skill runs a check that CI also runs, read CI's result for the
   same head instead, after the push if the head is not pushed yet. Run locally only:
   - the hooks that a commit or a push starts, and the secret scans before a push (`.claude/skills/cluster-worker/references/git-pr.md` §3);
-  - the regeneration of generated files, and the check that says whether it is needed;
-  - a check that CI does not run, such as the public-text scan (§7), runtime confirmation, a mutation, or a tree CI never sees;
+  - the regeneration of generated files, the check that says whether it is needed, and the checks `/resolve-merge` runs on its own result before it asks to commit;
+  - a check that CI does not run, such as the public-text scan (§7), runtime confirmation (with the build and the server it needs; whether the build passes is still CI's verdict), a mutation, or a tree CI never sees;
   - one run, in the smallest scope that shows it, to fix a failure CI reported;
   - formatting the files you changed, in the form that rewrites them (the form that only checks is CI's);
   - compiling the packages you changed, never the whole repository. Compiling stands in for no other check.
@@ -293,7 +295,7 @@ to compact at a seam in the work. A window that carries one PR after another ask
 follow `merge 済` (§2 step 9), before it starts the next assignment.
 
 ```text
-統括: <統括の窓の名前> / 委任: <起動の行の文のまま>
+統括: <統括の窓の名前> / 委任: <いま有効な文。担当と一緒に終わっていれば「無し」>
 担当: <issue・PR> / branch: <名前>（worktree: <名前>）/ head: <SHA>
 残り: <箇条>
 決定: <決めたことと出どころ>
