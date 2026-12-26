@@ -58,7 +58,6 @@ const SECRET_PATTERNS: readonly RegExp[] = [
   /AKIA[0-9A-Z]{16}/,
   /ASIA[0-9A-Z]{16}/,
   /xox[abposr]-[A-Za-z0-9-]{10,}/,
-  /(?<=eyJ[A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   /:\/\/(?!\[(?:[0-9A-Fa-f.]*:){2,}[0-9A-Fa-f.]*\])[^\s:/]*:[^\s/]+@/,
   // 単語境界を前に置かないのは、環境変数名の形をした鍵を取り逃さないため —— `\btoken\b` は
@@ -100,6 +99,31 @@ function hasMixedRun(text: string): boolean {
   );
 }
 
+/** JWT の区間とみなす、最も短い文字数。 */
+const JWT_PART_CHARS = 10;
+
+/** JWT の先頭の区間。`eyJ` は、JSON の `{"` を base64url にした形。 */
+const JWT_HEAD = /eyJ[\w-]{10}/;
+
+/**
+ * JWT の形をした、点でつないだ 3 つの区間を含むか。
+ *
+ * @param text - 判定する本文
+ * @returns 該当する並びを 1 つでも含めば true
+ */
+function hasJwt(text: string): boolean {
+  return text.split(/[^\w.-]/).some((run) => {
+    const parts = run.split(".");
+
+    return parts.some(
+      (part, index) =>
+        JWT_HEAD.test(part) &&
+        parts.slice(index + 1, index + 3).filter(({ length }) => length >= JWT_PART_CHARS)
+          .length === 2,
+    );
+  });
+}
+
 /** 既定の上限。1 窓ぶんとして読ませても費用が見合う量。 */
 const DEFAULT_LIMIT = 40;
 
@@ -114,7 +138,8 @@ const DEFAULT_EXCERPT_CHARS = 600;
  */
 export function looksSecret(text: string): boolean {
   return [text, text.replace(MARKDOWN_ESCAPE, "$1")].some(
-    (form) => SECRET_PATTERNS.some((pattern) => pattern.test(form)) || hasMixedRun(form),
+    (form) =>
+      SECRET_PATTERNS.some((pattern) => pattern.test(form)) || hasJwt(form) || hasMixedRun(form),
   );
 }
 
