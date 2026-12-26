@@ -119,9 +119,15 @@ is_takeable() {
   [ "${age}" -gt "${LOCK_STALE_SECONDS}" ] || [ "${age}" -lt "-${LOCK_STALE_SECONDS}" ]
 }
 
+# 下書きは、中身を消す前に名前を変える。引き継がれた持ち主の rename が遅れて届いても、中身の揃った窓が
+# 出るか失敗するかのどちらかになり、中身の無い窓は出ない。
 clear_held() {
-  rm -f "${LOCK_HELD}"/next.* "${LOCK_HELD}"/window.*/* 2>/dev/null || :
-  rmdir "${LOCK_HELD}"/window.* 2>/dev/null || :
+  for left in "${LOCK_HELD}"/window.*; do
+    [ -d "${left}" ] || continue
+    mv "${left}" "${LOCK_HELD}/drop.${left##*/window.}" 2>/dev/null || :
+  done
+  rm -f "${LOCK_HELD}"/next.* "${LOCK_HELD}"/drop.*/* 2>/dev/null || :
+  rmdir "${LOCK_HELD}"/drop.* 2>/dev/null || :
 }
 
 release_lock() {
@@ -188,7 +194,8 @@ random_suffix() {
 }
 
 new_window_id() {
-  printf 'w%s-%s' "$(date +%s)" "$(random_suffix)"
+  opened=$(date +%s) || return 1
+  printf 'w%s-%s' "${opened}" "$(random_suffix)"
 }
 
 # ポインタを先に、窓を後に出す。間で止まると、ポインタは無い窓を指す。次の保持者はそれを窓が無いと読み、
@@ -294,6 +301,7 @@ unattributed() {
     --list|--window) exit 0 ;;
     *) : ;;
   esac
+  printf '打刻していません: %s (%s)\n' "${mark_name}" "${reason}" >&2
   if mkdir -p "${LOOP_DIR}" 2>/dev/null; then
     printf '%s %s %s\n' "$(date +%s)" "${mark_name}" "${reason}" >>"${LOOP_DIR}/unattributed.log" || :
   fi

@@ -296,7 +296,10 @@ describe("collectWindows", () => {
   it("ロックが取れなくても別の窓へ打刻しない", { timeout: 20000 }, async () => {
     const repo = isolatedMarks();
     await repo.hook("session-start", "a");
+    await repo.hook("session-start", "b");
+    await repo.direct("commitAt");
     const before = repo.windows();
+    expect(before).toHaveLength(3);
     const slot = join(repo.loop, ".rotate.codex.a.slot");
     rmSync(slot, { recursive: true });
     mkdirSync(join(slot, `held.${Math.floor(Date.now() / 1000)}.1-other`), { recursive: true });
