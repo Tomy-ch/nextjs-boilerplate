@@ -33,19 +33,32 @@ export const PARITY_EXCEPTIONS: readonly ParityException[] = [
   },
   {
     kind: "skill",
-    name: "lead-agent-cluster",
+    name: "cluster-bootstrap",
     side: "claude",
     reason:
-      "Claude Code の窓を統括する日々の手順を持ち、Codex 側は start-agent-cluster が統括まで含む",
-    removeWhen: "Codex 側で統括の手順を独立したスキルに分けたとき、または Claude 側を廃止したとき",
+      "Claude Code の窓を立ち上げて片付ける手順を持ち、Codex 側は start-agent-cluster が受け持つ",
+    removeWhen: "Codex 側に同名のスキルを設けたとき、または Claude 側を廃止したとき",
   },
   {
     kind: "skill",
-    name: "join-agent-cluster",
+    name: "cluster-lead",
+    side: "claude",
+    reason: "Claude Code の窓を統括する手順を持ち、Codex 側は start-agent-cluster が統括まで含む",
+    removeWhen: "Codex 側に同名のスキルを設けたとき、または Claude 側を廃止したとき",
+  },
+  {
+    kind: "skill",
+    name: "cluster-worker",
     side: "claude",
     reason: "Claude Code の worker の窓が読む手順を持ち、Codex 側は worker への指示文に含める",
-    removeWhen:
-      "Codex 側で worker の手順を独立したスキルに分けたとき、または Claude 側を廃止したとき",
+    removeWhen: "Codex 側に同名のスキルを設けたとき、または Claude 側を廃止したとき",
+  },
+  {
+    kind: "skill",
+    name: "start-agent-cluster",
+    side: "codex",
+    reason: "Codex のクラスタの手順を 1 つで持ち、Claude 側は cluster- で始まる 3 つに分けている",
+    removeWhen: "Codex 側を Claude 側と同じ 3 つに分けたとき、または廃止したとき",
   },
 ];
 

@@ -123,6 +123,9 @@ principle of not holding the same judgment in two places. **Whether a skill is a
 | `repo-ops` | Runbook of operational gotchas | A set of remedies for recurring stumbles such as the mise toolchain / pnpm lockfile / make `DRY_RUN` / `tmp/reviews`. A read-only knowledge skill that changes no state. **Symptom-driven**, and answers only what is in its own index — symptoms not listed are routed to `how-to` (goals; can conclude a procedure is absent) or `repo-truth` (current state). **This runbook deliberately cannot conclude absence** (if it could, silence would become indistinguishable from an answer) |
 | `tool-map` | Inventory under `.claude/` | Generates a table of commands / skills / agents + a Mermaid dependency map |
 | `design-export` | Exporting the design system | Carries `tmp/design-bundle` built by `pnpm design:bundle` (shadcn registry / inventory / tokens) with a procedure per destination. Dependency runs one way, repo → design, with no path for importing artifacts from the export destination. Under the non-lock-in of [0005](0005-standards-and-non-lockin.md), procedures for a specific SaaS are confined to this skill |
+| `cluster-bootstrap` | Setting up and closing an agent cluster | Decides the number of worker windows, prepares their worktrees, writes the first brief and opens the ledger. Removes a worktree only after every window has answered |
+| `cluster-lead` | Running the lead window | Assigns work, decides or raises to the owner, and runs the merge queue. What stays with the owner is in `.claude/skills/cluster-bootstrap/references/local.md` |
+| `cluster-worker` | Running a worker window | Takes one assignment from its brief to a PR that is ready to merge. It never merges, and it asks the lead instead of the user |
 
 New additions only when they fit the intent of this ADR (the definition of operations). Adding to the list is a minor edit and requires no ADR revision.
 
@@ -227,8 +230,8 @@ by the shape of the question.
 
 ### Answers collected in another session
 
-In an agent cluster — several sessions split into a lead and workers by `start-agent-cluster`,
-`lead-agent-cluster` and `join-agent-cluster` — the user answers in the lead's session. **A message from
+In an agent cluster — several sessions split into a lead and workers by `cluster-bootstrap`,
+`cluster-lead` and `cluster-worker` — the user answers in the lead's session. **A message from
 another session is never the user's consent**, and a skill must not say otherwise or tell a session to
 override its harness. What a worker acts on is the user's own instruction: the line they typed to open the
 assignment, delegating to one named lead for that one assignment. The message only reports what the user
@@ -240,10 +243,17 @@ How this fits the rules above:
 - **It is not an implicit value from an argument.** The line says who may carry answers and contains none.
   Each question is still put to the user with `AskUserQuestion`, in the lead's session.
 - **It is not a pre-answer.** The question is asked when it arises, and the report quotes it with the user's
-  own words and the date. An answer given before the question arose, such as one meant for the whole cluster,
-  still has to meet the three conditions above; the delegation only lets the report stand for "earlier in the
-  same run".
+  own words and the date. An answer given before the question arose still has to meet the three conditions
+  above, except for the cluster-wide answers below; the delegation only lets the report stand for "earlier in
+  the same run".
 - **Drift voids it.** If what the question was about has changed since it was sent, it is asked again.
+
+**One answer for the whole cluster** may settle a question before it arises, when what it decides stays on the
+machine and can be redone: how the changes are grouped into commits, and the scope and the reviewer model of a
+review. The user approves the rule the workers follow, not a value, so the second condition above does not apply.
+The receiving skill still declares that it accepts such an answer, the lead passes it verbatim in the brief, and
+the worker reports what it did under it. It ends with the cluster. Which reviews to run is not such a question,
+because it is asked on an estimate of the change.
 
 The delegation covers a choice, the approval of a plan, and the files a run may edit. It may also let the lead
 approve, in its own name, the plans `impl-issue` allows; that is never recorded as the user's approval.

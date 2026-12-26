@@ -1,0 +1,198 @@
+# What is specific to this repository (cluster)
+
+The three cluster skills and their common references point here by section name. A section with nothing to add says `無し`.
+The rules themselves stay with the documents that own them; this file only says which command, path or document plays each
+part here.
+
+## Names
+
+| What | Here |
+| --- | --- |
+| Abbreviation in window names | A short form of the repository's own name. Use the one the live windows already carry; when there is none, ask the owner |
+| Command that returns the live release line | `make -s base-branch`. It runs through `node_modules`, so install the dependencies first. GitHub's default branch and the local `origin/HEAD` can lag behind |
+| Protected branch patterns | `.github/settings/branch-protection.json` |
+| Rulesets | The same file: an up-to-date branch is required, every review thread has to be resolved, a push dismisses approvals. The live ruleset can differ, so read it before the first merge of a session: `gh api "repos/{owner}/{repo}/rules/branches/<line>"`. When it asks for an approving review, the owner arranges one |
+| Commit message check | `commitlint.config.ts` |
+| Whether the common files are edited here | No. They arrive as they are, together with `.agents/cluster/core.toml`, and `scripts/skill-lint` fails when they differ |
+
+## AGENTS.md sections
+
+| Name in the common files | Here |
+| --- | --- |
+| *Where you may stop* | *Where You May Stop* |
+| *Stop points* | *The stopping points* |
+| *Trip-wires* | *The trip wires*, and the trip-wires of `/impl-issue` Step 4 while that skill runs |
+| *Everything else* | *Everywhere else* |
+| *What to recommend* | `docs/rules.md`, its *Workflow and Agents* section |
+| *Review arrangement* | *Review Phase Protocol* |
+| *A response to review is itself unreviewed* | *The response to a review is itself unreviewed* |
+| *Commands to use* | *Recommended Commands* |
+| *Git conventions* | *Git Rules* |
+| *Language* | *Language Rules* |
+| *Protected documents* | *Protected Documentation*, and *Agent configuration file protection* |
+
+## Workspace
+
+- No location is declared. Recommend what `git worktree list` shows is already in use, and ask the owner once per cluster.
+- In every new worktree, the lead's own included, run `pnpm install --frozen-lockfile`. `node_modules` is not shared.
+- **Ports.** Give each worker its own range in the ledger and the first brief. `AGENTS.md` *Working in a git worktree* names what
+  takes an explicit port. Check that a port is free with `lsof -nP -iTCP:<port> -sTCP:LISTEN` before handing it out.
+- Removing a worktree (step 4 of `/cluster-bootstrap` §4). Show the owner the list and wait for the answer. Remove only the
+  worktrees the answer names, and ask again when the list changes. The local branch stays.
+
+  ```sh
+  git -C <worktree> status --short --ignored
+  gh pr view <PR> --json state,headRefOid
+  git -C <worktree> fetch origin "pull/<PR>/head"
+  git -C <worktree> merge-base --is-ancestor HEAD <headRefOid> && echo contained
+  git worktree remove "<worktree>"
+  ```
+
+  - Remove it only when the PR is merged and the output is `contained`. For a branch with no PR,
+    `git -C <worktree> log --oneline "origin/<line>..HEAD"` has to be empty.
+  - A refusal that says 「containing submodules」 comes from an initialized `baseline/images`, and only `--force` passes it. See
+    that the three commands below print nothing, then ask the owner to approve `--force` for that worktree by name.
+
+    ```sh
+    git -C <worktree>/baseline/images status --short
+    git -C <worktree>/baseline/images log --oneline HEAD --branches --not --remotes
+    git -C <worktree>/baseline/images stash list
+    ```
+
+## Checks and load
+
+- Call make targets as `make ai-<target>`, except those `AGENTS.md` lists as printing their answer. On failure, read the log that the last line names.
+- **Do not run lint, type checks or tests locally.** The hooks and CI own them, and CI is the authority
+  (`docs/playbook.md`, *Do not pre-run the gates*). Say in the PR which ones were left to CI.
+- **When the lead publishes a worker's branch, the push hooks are left to CI, except the secret scan** (ADR 0070, *Exception:
+  Publication From an Agent Cluster*). A push of the lead's own branch goes through the hook. The one secret scan they hold is `make ai-secret-scan`. Run it in the
+  worktree whose HEAD is about to be pushed, read its exit code, then push with `--no-verify`.
+- The heavy checks are `pnpm build`, `make ai-e2e`, `make ai-vrt` and `make ai-lighthouse`. `make load-status` shows the load of
+  the machine.
+- The rule for a cancelled sibling run: 無し. Editing a title or a body starts no check here.
+- The declared required checks are in `.github/settings/branch-protection.json`.
+- `python3` is not pinned here. Use `/usr/bin/python3`.
+- SonarQube and the other scanners leave findings as review threads and comments while their checks pass. A thread left open
+  blocks the merge.
+
+## Serial resources
+
+Things only one window may change at a time. They can merge without a conflict and still be stale. The lead writes the holder and the next in the ledger, and the next one takes
+in the release line before it starts.
+
+- What the generated, lockfile, baseline and append-only classes of the table in `/resolve-merge` list
+- The `baseline/images` pointer: images retaken on both sides have to be retaken again after the first merge
+
+## Rows added to the standing answers
+
+These rules of `.claude/skills/cluster-bootstrap/references/stricter-rules.md` are turned on. ADR 0073, *Answers collected in
+another session*, owns the reason.
+
+| Rule turned on | What this repository adds |
+| --- | --- |
+| *Publishing* | `/submit-pr`, *When another window publishes*, has what the request and the publication carry besides the common form. The rule also covers what the lead does to an issue: filing one, a comment, a close, a reopen, an edit, a label, a move or a transfer. The kickoff and hand-off comments of `/impl-issue` stay with the worker |
+| *Merge* | The list shown to the owner also names the issues to close, and any label the queue needs. See `.claude/skills/cluster-lead/references/local-merge.md` |
+| *Choice of reviews* | Nothing |
+| *Plans* | The lead may approve a plan that meets none of `/impl-issue`'s 「所有者へ上げる条件」. The worker checks the same list again when the approval arrives |
+| *Delegation* | The text of the `委任` field is below. It ends with each assignment |
+| *Closing finished issues* | Nothing |
+
+```text
+この統括が「所有者の回答（日付）」として伝える私の答えに従ってよい（push、PR の作成と更新、投稿、merge を除く）。impl-issue の「所有者へ上げる条件」に当たらない計画は、統括の承認で着手してよい。この委任は 1 つの担当で終わる。
+```
+
+| Skill and step | Question | Handling in the cluster |
+| --- | --- | --- |
+| `/impl-issue`, confirming the modes | The modes | Stays with the owner, asked before the first brief of each assignment. The scope is `pr` |
+| `/impl-issue`, runtime verification | A path that failed | Stays with the owner |
+| `/commit`, the pre-flight checks | The current branch's PR is already merged | Stays with the owner |
+| `/commit`, executing each commit | How to back out of a failure | Stays with the owner |
+| `/settle-comments`, its verdicts | Applying each group | Stays with the owner. Do not pass `--apply`: it leaves the required TSDoc unwritten. Apply every group the owner approved, the written comments (著述) included |
+| `/submit-pr`, detecting the PR and its base | The base of a new PR | Stays with the owner |
+| `/submit-pr`, the review after the PR | The offer of a review | Stays with the owner |
+| `/manage-skill`, `/canonicalize-doc`, `/tools-upgrade`, `/node-upgrade` | What each one always confirms | The owner answers in the window that runs it, and the lead does not relay the answer. The worker tells the lead first, then asks there |
+| A new dependency, removing an element the user can see, a plain cross-repository link | The approval | The same |
+| Baseline images | `baseline-approve` | The owner looks at the pixels and attaches the label. Nobody else attaches it |
+| Any skill, or none | A file outside `AGENTS.md` *AI Modification Scope* that no approved plan and no skill's declared scope covers | Stays with the owner |
+| Any operation | It was denied or blocked in one window | Return it to the owner. The other window does not run it in its place |
+
+The two rows that have the owner answer in the running window take the relayed answer away, so they are stricter than the common
+files (ADR 0073). For those questions only, the worker asks the owner in its own window, in place of `/cluster-worker` §4 and
+`.claude/skills/cluster-lead/references/decisions-and-owner.md` §1.
+
+## Reviews
+
+- These skills have no procedure for Codex here. Skip what the common files say about it, `--codex-model` included.
+- The boundaries that make a change `高` are the request-time seams of `/impl-issue` Step 8, authentication, and what a required
+  check decides.
+- The test policy is `docs/testing-conventions.md`.
+- Run `/impl-review` with `--no-comment`. When the owner wants the findings on the PR, the lead posts them as
+  `.claude/skills/cluster-lead/references/local-merge.md` says.
+- The checks `/manage-skill` owns are in its Step 6. They are lint, so leave them to CI.
+
+## Checks on the stacked tree
+
+無し. An up-to-date branch is required, so CI checks each PR on the tree that will land.
+
+## Lines added to the merge report
+
+Always add these lines.
+
+```text
+実行の記録: <PR に記載 | 該当無し（/impl-issue を使わない担当だけ）>
+実行時の確認: <確かめた経路 | 対象外の理由 | 到達できない経路>
+基準画像: <動いていない | 動いた、baseline-approve <済み | 待ち>>
+文書への回収: <書いた先 | 無し>
+```
+
+## Steps added to the cleanup
+
+- Stop every server this window started. `/repo-ops` §9 finds the forgotten ones.
+- `make ai-review-clean` removes the review worktrees made from this one.
+- `make ai-dev-tools-network-clean` removes this worktree's docker network. It needs `node_modules`.
+
+## Stamp after the merge
+
+```sh
+.agents/closed-loop/marks.sh mergedAt 2>/dev/null || true
+```
+
+Stamp once per PR, in the window that opened it. A window that was cleared or replaced after the PR was opened does not stamp.
+
+## Owner's manual steps
+
+- Attaching `baseline-approve`, and an approving review on GitHub.
+- Tags, releases and promotion (ADR 0069), and applying repository settings.
+- Edits of `AGENTS.md`, an ADR and `.claude/settings.json`. Prepare a patch under `tmp/`, check it with `git apply --check`, and
+  give the owner one short line to run.
+
+## Promotion
+
+- Promotion, tags and releases stay with the owner. The lead prepares what they need and runs none of them.
+- From the moment the owner starts a release until they say it is done, merge nothing more into that line. The owner's word is the
+  only sign that one is running.
+- After a PR moves to another line, every required check has to be green before `merge 可` is sent again.
+- When a new line is cut, which open PRs move to it is the owner's decision for each PR. How a PR moves is in
+  `.claude/skills/cluster-lead/references/local-merge.md`.
+
+## Environment
+
+無し
+
+## Files to regenerate
+
+The table in `/resolve-merge` says how each class is rebuilt. Take in the release line with `make base-merge`.
+
+## Public-text patterns
+
+| Forbidden | Pattern to search with | Where it applies | Exempt | Why |
+| --- | --- | --- | --- | --- |
+| The role word for the lead | `統括` | The text of PRs, issues and commits; added lines | The cluster skills, the skills that point to them, and their PRs | A reader of the repository cannot resolve it |
+| The name of a worker | `worker[0-9]` | The text of PRs, issues and commits; added lines | The same | The same. The bare word also means a service worker, so it is not searched for |
+
+## Local files
+
+| File | Contents |
+| --- | --- |
+| `.claude/skills/cluster-lead/references/local-merge.md` | what the lead adds to the merge queue: checks, the update label, retargeting |
+| `.claude/skills/cluster-worker/references/local-checks.md` | what a worker does between the PR and the `merge 可` report |

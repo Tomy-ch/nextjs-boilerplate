@@ -644,15 +644,15 @@ case.
 ## When the launch line delegates to a lead
 
 This applies only in a window the user opened with a line that delegates to a named lead
-(`/join-agent-cluster`; ADR [0073](../../../docs/adr/0073-claude-skills-operations.md), *Answers collected in
+(`/cluster-worker` §1; ADR [0073](../../../docs/adr/0073-claude-skills-operations.md), *Answers collected in
 another session*). Every other session skips it. The stopping points stay the same five; what changes is where
 each is answered.
 
 | Stop | In a cluster window |
 | --- | --- |
 | Step 0 modes | Pre-answered by the user's own answers, quoted with their date in the brief. Ask for any mode the brief leaves out |
-| Step 3 plan | Sent to the lead with the path of the plan, the files outside `src/` and `public/`, and the 3c findings. When it goes to the user, add the commits you intend, so that one answer also settles the grouping `/commit` asks for. The lead approves it, or the user does, as below |
-| Step 4 halts | Sent as a question, unless `/join-agent-cluster` keeps it for this window |
+| Step 3 plan | Sent to the lead with the path of the plan, the files outside `src/` and `public/`, and the 3c findings. When it goes to the user, add the commits you intend, so that one answer also settles the grouping `/commit` asks for, unless the cluster has a standing answer on it. The lead approves it, or the user does, as below |
+| Step 4 halts | Sent as a question, unless `.claude/skills/cluster-bootstrap/references/local.md` keeps it for this window |
 | Step 7 reviews | Sent as a question, with the estimate for each skill |
 | Step 8 | The scope is `pr`, so the merge is the lead's. A failed runtime verification is sent as a question |
 

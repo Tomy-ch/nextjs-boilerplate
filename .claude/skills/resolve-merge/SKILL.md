@@ -219,13 +219,12 @@ branch already has a pull request:
 halves are answered in different windows:
 
 - **The commit** is a local choice. Ask it on its own, 「ベースとの統合が完了しました。コミットしますか？」 with
-  「コミットする」 / 「何もしない（作業ツリーのまま）」, the way `/join-agent-cluster` sends a question.
-- **The push** goes to the lead as that section's handoff. Say that it holds only the merge, so the lead keeps
-  `--no-verify`.
+  「コミットする」 / 「何もしない（作業ツリーのまま）」, the way `/cluster-worker` §4 sends a question.
+- **The push** goes to the lead as that section's request. Say that it holds only the merge.
 
 Both are still asked each time, after the merge is resolved.
 
-Push goes `--no-verify`. Delegate the commit itself to `commit`, which splits and words it by this
+A session outside a cluster pushes through the hook. In a cluster the lead pushes, as that section of `/submit-pr` says. Delegate the commit itself to `commit`, which splits and words it by this
 repository's convention.
 
 ## Do / Do NOT

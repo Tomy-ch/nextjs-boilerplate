@@ -11,6 +11,7 @@ that removing a record touches the configuration along with it.
 | Path | Contents |
 | --- | --- |
 | `closed-loop/` | Marks for development windows. See below |
+| `cluster/` | The hash of each file that the cluster skills share with other repositories. `scripts/skill-lint` checks the files against it. It arrives together with them, so do not edit it here |
 | `doc-router/` | Names the document that governs the path about to be edited. See below |
 | `private/` | Machine-local index (untracked). A regenerable cache; losing it costs nothing. What goes here follows how [0080](../docs/adr/0080-agent-environment-loop.md) allocates where state lives (only a regenerable cache is kept machine-local) |
 
