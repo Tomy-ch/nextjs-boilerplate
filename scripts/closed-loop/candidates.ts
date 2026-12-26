@@ -79,6 +79,24 @@ const SECRET_PATTERNS: readonly RegExp[] = [
   /(?<![A-Za-z0-9])gl(?:pat|oas|dt|rt|rtr|cbt|jsrt|ptt|ft|imt|agent|wt|soat|ffct|hcat)-[\w.-]{20,}/,
 ];
 
+/** 接頭辞の分からない鍵とみなす、英数字の並び。32 文字は、本文に現れるふつうの名前より長い値として置く。 */
+const LONG_RUN = /[A-Za-z0-9]{32,}/g;
+
+/**
+ * 小文字・大文字・数字がそろった長い英数字の並びを含むか。
+ *
+ * @remarks
+ * 3 種類をすべて求めるのは、コミットの SHA やハッシュ値（小文字の 16 進）を落とさないためです。
+ *
+ * @param text - 判定する本文
+ * @returns 該当する並びを 1 つでも含めば true
+ */
+function hasMixedRun(text: string): boolean {
+  return (text.match(LONG_RUN) ?? []).some(
+    (run) => /[a-z]/.test(run) && /[A-Z]/.test(run) && /\d/.test(run),
+  );
+}
+
 /** 既定の上限。1 窓ぶんとして読ませても費用が見合う量。 */
 const DEFAULT_LIMIT = 40;
 
@@ -92,7 +110,7 @@ const DEFAULT_EXCERPT_CHARS = 600;
  * @returns 秘密らしき形を 1 つでも含めば true
  */
 export function looksSecret(text: string): boolean {
-  return SECRET_PATTERNS.some((pattern) => pattern.test(text));
+  return SECRET_PATTERNS.some((pattern) => pattern.test(text)) || hasMixedRun(text);
 }
 
 /**

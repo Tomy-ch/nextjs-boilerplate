@@ -7,6 +7,7 @@ function prompt(at: number, text: string): Event {
   return { at, kind: "prompt", text };
 }
 
+const MIXED = "aB3dE5fG7hJ9kL1mN3pQ5rS7tU9vW1xY3zA5";
 const LOWER = "abcdefghijklmnopqrstuvwxyzabcdefghijklmnop";
 
 const join = (separator: string, ...parts: readonly string[]) => parts.join(separator);
@@ -34,6 +35,10 @@ describe("looksSecret", () => {
     ["語の途中のホスティングの接頭辞", join("-", "xglpat", LOWER.slice(0, 24))],
     ["コミットの SHA", "0123456789abcdef0123456789abcdef01234567"],
     ["窓の ID", "w1000000000-396c8801"],
+    ["31 字の混ざった英数字", MIXED.slice(0, 31)],
+    ["数字の無い長い英字", `${LOWER.slice(0, 20)}${LOWER.slice(0, 20).toUpperCase()}`],
+    ["小文字の無い長い英数字", MIXED.toUpperCase()],
+    ["記号で切れた英数字", `${MIXED.slice(0, 20)}-${MIXED.slice(0, 20)}`],
   ])("%sを秘密と見なさない", (_, text) => {
     expect(looksSecret(`値は ${text} です`)).toBe(false);
   });
@@ -63,6 +68,7 @@ describe("looksSecret", () => {
     ["Webhook の署名の鍵", join("_", "whsec", LOWER.slice(0, 16))],
     ["クラウドの API キー", join("", "AI", "za", LOWER.slice(0, 35))],
     ["npm のトークン", join("_", "npm", LOWER.slice(0, 36))],
+    ["32 字の混ざった英数字", MIXED.slice(0, 32)],
   ])("鍵名を伴わない%sを秘密と見なす", (_, value) => {
     expect(looksSecret(`値は ${value} です`)).toBe(true);
   });
