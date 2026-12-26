@@ -34,6 +34,8 @@ describe("looksSecret", () => {
     ["数字の無い長い英字", `${LOWER.slice(0, 20)}${LOWER.slice(0, 20).toUpperCase()}`],
     ["小文字の無い長い英数字", MIXED.toUpperCase()],
     ["大文字だけが別の語にある英数字", `${"abc123".repeat(6)} A`],
+    ["語の途中のハイフン区切りの接頭辞", join("-", "xsk", LOWER.slice(0, 16))],
+    ["認証情報の無い URL", "://u:p/h"],
     ["記号で切れた英数字", `${MIXED.slice(0, 20)}-${MIXED.slice(0, 20)}`],
   ])("%sを秘密と見なさない", (_, text) => {
     expect(looksSecret(`値は ${text} です`)).toBe(false);
@@ -44,6 +46,8 @@ describe("looksSecret", () => {
     expect(looksSecret("ghp_0123456789abcdefghij")).toBe(true);
     expect(looksSecret("SONAR_TOKEN=abcdefghijklmnop")).toBe(true);
     expect(looksSecret("https://user:pw12345@example.com")).toBe(true);
+    expect(looksSecret("://u:p@h")).toBe(true);
+    expect(looksSecret("://u:p:q@h")).toBe(true);
     expect(looksSecret("-----BEGIN RSA PRIVATE KEY-----")).toBe(true);
   });
 
@@ -73,22 +77,32 @@ describe("looksSecret", () => {
 
   it.each(
     [
-      join("_", "sk", "live", LOWER.slice(0, 10)),
-      join("_", "whsec", LOWER.slice(0, 16)),
-      join("", "AI", "za", LOWER.slice(0, 35)),
-      join("_", "npm", LOWER.slice(0, 36)),
-      join("-", "glpat", LOWER.slice(0, 20)),
-      join("_", "ghp", LOWER.slice(0, 16)),
-      join("_", "github", "pat", LOWER.slice(0, 20)),
-      join("", "AK", "IA", "ABCDEFGHIJKLMNOP"),
-      join("", "AS", "IA", "ABCDEFGHIJKLMNOP"),
-      join("-", "xoxb", LOWER.slice(0, 10)),
-      join(".", `ey${"J"}${LOWER.slice(0, 10)}`, LOWER.slice(0, 10), LOWER.slice(0, 10)),
-    ].flatMap((value, family) =>
-      ["_", "%3D", "\\n", "x", "9"].map((before) => [before, family, value] as const),
+      ["決済", join("_", "sk", "live", LOWER.slice(0, 10))],
+      ["Webhook", join("_", "whsec", LOWER.slice(0, 16))],
+      ["クラウドの API", join("", "AI", "za", "aB3-_".repeat(7))],
+      ["npm", join("_", "npm", LOWER.slice(0, 36))],
+      ["ホスティング", join("-", "glpat", LOWER.slice(0, 20))],
+      ["GitHub", join("_", "ghp", LOWER.slice(0, 16))],
+      ["GitHub の細粒度", join("_", "github", "pat", LOWER.slice(0, 20))],
+      ["クラウドのアクセス", join("", "AK", "IA", "ABCDEFGHIJKLMNOP")],
+      ["クラウドの一時アクセス", join("", "AS", "IA", "ABCDEFGHIJKLMNOP")],
+      ["チャット", join("-", "xoxb", LOWER.slice(0, 10))],
+      [
+        "JWT の",
+        join(".", `ey${"J"}${LOWER.slice(0, 10)}`, LOWER.slice(0, 10), LOWER.slice(0, 10)),
+      ],
+    ].flatMap(([family, value]) =>
+      [
+        ["_", ""],
+        ["_", "_"],
+        ["%3D", ""],
+        ["\\n", ""],
+        ["x", ""],
+        ["9", ""],
+      ].map(([before, after]) => [family, before, after, value] as const),
     ),
-  )("直前に %s が続いていても、系統 %i の鍵を秘密と見なす", (before, _, value) => {
-    expect(looksSecret(`値は ${before}${value} です`)).toBe(true);
+  )("%s鍵を、前に「%s」、後ろに「%s」が続いていても秘密と見なす", (_, before, after, value) => {
+    expect(looksSecret(`値は ${before}${value}${after} です`)).toBe(true);
   });
 
   it("短い名前への代入を秘密と見なす", () => {
@@ -102,6 +116,18 @@ describe("looksSecret", () => {
   it("記号を Markdown でエスケープした鍵も秘密と見なす", () => {
     expect(looksSecret(join("\\_", "sk", "live", LOWER.slice(0, 10)))).toBe(true);
     expect(looksSecret(`glpat\\-${LOWER.slice(0, 20)}`)).toBe(true);
+    expect(
+      looksSecret(
+        join("\\.", `ey${"J"}${LOWER.slice(0, 10)}`, LOWER.slice(0, 10), LOWER.slice(0, 10)),
+      ),
+    ).toBe(true);
+  });
+
+  it.each([
+    ["JWT の先頭", `ey${"J"}`],
+    ["URL のスキームになりうる語", "a."],
+  ])("%sが続く長い本文を、制限時間の内に判定する", (_, unit) => {
+    expect(looksSecret(unit.repeat(200_000 / unit.length))).toBe(false);
   });
 
   it.each("pat oas dt rt rtr cbt jsrt ptt ft imt agent wt soat ffct hcat".split(" "))(
@@ -165,6 +191,12 @@ describe("selectCandidates", () => {
     expect(found).toEqual([{ at: 20, reason: "失敗の直後", text: "なるほど" }]);
   });
 
+  it("混ざった英数字が 31 字なら候補に残す", () => {
+    const text = `違う。${MIXED.slice(0, 31)} を使って`;
+
+    expect(selectCandidates([prompt(10, text)])).toEqual([{ at: 10, reason: "是正", text }]);
+  });
+
   it("同じ発話を 2 つの理由で重ねない", () => {
     const found = selectCandidates([prompt(10, "違うよ"), { at: 20, kind: "interrupt" }]);
 
@@ -183,9 +215,8 @@ describe("selectCandidates", () => {
     expect(selectCandidates([prompt(10, text)])).toEqual([]);
   });
 
-  it("混ざった長い英数字を含む発話を候補にしない", () => {
+  it("混ざった 32 字の英数字を含む発話を候補にしない", () => {
     expect(selectCandidates([prompt(10, `違う。${MIXED.slice(0, 32)} を使って`)])).toEqual([]);
-    expect(selectCandidates([prompt(10, `違う。${MIXED.slice(0, 31)} を使って`)])).toHaveLength(1);
   });
 
   it("切り詰める境目をまたぐ鍵を含む発話を候補にしない", () => {

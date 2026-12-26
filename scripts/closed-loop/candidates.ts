@@ -55,12 +55,12 @@ const SECRET_PATTERNS: readonly RegExp[] = [
   /gh[pousr]_[A-Za-z0-9]{16,}/,
   /github_pat_\w{20,}/,
   /\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}/,
-  /AKIA[0-9A-Z]{16}\b/,
-  /ASIA[0-9A-Z]{16}\b/,
+  /AKIA[0-9A-Z]{16}/,
+  /ASIA[0-9A-Z]{16}/,
   /xox[abposr]-[A-Za-z0-9-]{10,}/,
-  /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
+  /(?<=eyJ[A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-  /:\/\/[^\s:@/]+:[^\s:@/]+@/,
+  /:\/\/[^\s:@/]+:[^\s@/]+@/,
   // 単語境界を前に置かないのは、環境変数名の形をした鍵を取り逃さないため —— `\btoken\b` は
   // `SONAR_TOKEN=` に当たらない。
   /(?:token|secret|credential|password|passwd|api[_-]?key)\s*[:=]\s*["']?[\w\-.+/]{12,}/i,
