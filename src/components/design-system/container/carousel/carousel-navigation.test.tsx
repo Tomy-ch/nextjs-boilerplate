@@ -62,13 +62,19 @@ function layOutSlides(container: HTMLElement, scrolledBy = 0) {
 
 type ObserverEntry = { target: Element; intersectionRatio: number };
 
-const observed: { callback: (entries: ObserverEntry[]) => void; targets: Element[] }[] = [];
+type Observation = {
+  callback: (entries: ObserverEntry[]) => void;
+  options: IntersectionObserverInit | undefined;
+  targets: Element[];
+};
+
+const observed: Observation[] = [];
 
 class IntersectionObserverStub {
-  private readonly entry: { callback: (entries: ObserverEntry[]) => void; targets: Element[] };
+  private readonly entry: Observation;
 
-  constructor(callback: (entries: ObserverEntry[]) => void) {
-    this.entry = { callback, targets: [] };
+  constructor(callback: (entries: ObserverEntry[]) => void, options?: IntersectionObserverInit) {
+    this.entry = { callback, options, targets: [] };
     observed.push(this.entry);
   }
 
@@ -221,6 +227,23 @@ describe("CarouselThumbnails", () => {
     ]);
   });
 
+  it("main の送り領域を基準に観測する", () => {
+    const { container } = render(<ThumbnailFixture />);
+
+    const content = container.querySelector('[data-slot="carousel-content"]');
+
+    expect(content).not.toBeNull();
+    expect(observed.at(-1)?.options?.root).toBe(content);
+  });
+
+  it("slide が一部だけ見えている間も報告を受ける", () => {
+    render(<ThumbnailFixture />);
+
+    const thresholds = [observed.at(-1)?.options?.threshold ?? 0].flat();
+
+    expect(thresholds.filter((ratio) => ratio > 0 && ratio < 1)).not.toHaveLength(0);
+  });
+
   it("もっとも見えている slide へ現在地の印が移る", () => {
     const { container } = render(<ThumbnailFixture />);
 
@@ -236,6 +259,16 @@ describe("CarouselThumbnails", () => {
     reportVisibility(container, (position) => (position === 2 ? 1 : -1));
 
     expect(screen.getByRole("link", { name: "2 枚目" })).toHaveAttribute("aria-current", "true");
+  });
+
+  it("後の報告に含まれない slide は、前の報告の見え方のまま比べる", () => {
+    const { container } = render(<ThumbnailFixture />);
+
+    reportVisibility(container, (position) => (position === 2 ? 0.75 : -1));
+    reportVisibility(container, (position) => (position === 3 ? 0.25 : -1));
+
+    expect(screen.getByRole("link", { name: "2 枚目" })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("link", { name: "3 枚目" })).not.toHaveAttribute("aria-current");
   });
 
   it("現在地の link が一覧に収まっていれば一覧を動かさない", () => {
@@ -330,22 +363,25 @@ describe("CarouselPrevious", () => {
     expect(linkIn("1 / 3", "次へ")).toHaveClass("size-9", "after:absolute", "after:-inset-4.5");
   });
 
-  it("修飾キーを伴う押下は browser の既定動作に任せる", async () => {
-    const { container } = render(<StepFixture />);
-    layOutSlides(container);
+  it.each(["Meta", "Control", "Shift", "Alt"])(
+    "%s を押しながらの押下は browser の既定動作に任せる",
+    async (key) => {
+      const { container } = render(<StepFixture />);
+      layOutSlides(container);
 
-    // 修飾キーの押下状態は同じ instance の中でしか続かない。呼び出しごとに作る既定の入口だと、
-    // 押しっぱなしにしたつもりの Meta が click まで届かない。
-    const user = userEvent.setup();
-    const click = watchPreventDefault();
+      // 修飾キーの押下状態は同じ instance の中でしか続かない。呼び出しごとに作る既定の入口だと、
+      // 押しっぱなしにしたつもりの修飾キーが click まで届かない。
+      const user = userEvent.setup();
+      const click = watchPreventDefault();
 
-    await user.keyboard("{Meta>}");
-    await user.click(linkIn("1 / 3", "次へ"));
-    await user.keyboard("{/Meta}");
+      await user.keyboard(`{${key}>}`);
+      await user.click(linkIn("1 / 3", "次へ"));
+      await user.keyboard(`{/${key}}`);
 
-    expect(click.prevented).toBe(false);
-    expect(scrollBy).not.toHaveBeenCalled();
-  });
+      expect(click.prevented).toBe(false);
+      expect(scrollBy).not.toHaveBeenCalled();
+    },
+  );
 
   it("行き先の slide が無ければ既定動作に任せる", async () => {
     render(
@@ -416,10 +452,13 @@ describe("CarouselNext", () => {
 describe("CarouselLink", () => {
   beforeEach(() => {
     observed.length = 0;
+    scrollBy.mockClear();
+    Element.prototype.scrollBy = scrollBy;
     vi.stubGlobal("IntersectionObserver", IntersectionObserverStub);
   });
 
   afterEach(() => {
+    Element.prototype.scrollBy = originalScrollBy;
     vi.unstubAllGlobals();
   });
 
@@ -430,5 +469,19 @@ describe("CarouselLink", () => {
 
     expect(links).toHaveLength(SLIDES.length);
     expect(links[0]?.tagName).toBe("A");
+  });
+
+  it("押すと送り領域だけを横へ動かし、fragment 遷移は起こさない", async () => {
+    const { container } = render(<ThumbnailFixture />);
+    layOutSlides(container);
+    const click = watchPreventDefault();
+
+    await userEvent.click(screen.getByRole("link", { name: "2 枚目" }));
+
+    expect(click.prevented).toBe(true);
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: SLIDE_WIDTH });
+    expect(scrollBy.mock.contexts[0]).toBe(
+      container.querySelector('[data-slot="carousel-content"]'),
+    );
   });
 });
