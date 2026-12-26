@@ -62,6 +62,7 @@
 | | 参考換算額が読めなかった | `Page/Checkout/Confirm/WithoutReference` |
 | | loading | `Features/Checkout/Confirm/Skeleton/PC` |
 | | 値の変更を確かめる | `Features/Checkout/Confirm/PriceChangeConfirm/Default` |
+| | 拒否、結果が定まらない、再送への衝突 | `Features/Checkout/Confirm/PlaceOrderState/{Failed,OutcomeOpen,ResendConflicted}` |
 | 購入完了 | success | `Page/Checkout/Complete/Default` |
 | | 参考換算額が読めなかった | `Page/Checkout/Complete/WithoutReference` |
 | | クーポンの値引きが掛かった | `Page/Checkout/Complete/WithDiscount` |
@@ -139,6 +140,7 @@ error は route の `error` 境界（`src/app/(shop)/checkout/error.tsx`）が�
 - [ ] 確定時に拒まれたクーポンは候補を取り直し、選び直せる
 - [ ] 確定の結果が定まらないあいだは、クーポンを選び直せない
 - [ ] 同じキーの再送は同じ中身を運び、結果が定まった応答でキーを新しくする
+- [ ] 結果が定まらないあいだの再送への衝突は、キーを保ち、処理中の送信とも読める文言にする
 - [ ] hydration 前はクーポンの選択肢が無効で、その間に送った確定にはクーポンが載らない
 - [ ] クーポンを名指ししない拒否は、選び直しても理由を残す
 - [ ] 冪等キーが画面の mount 1 回につき 1 つになる
@@ -159,7 +161,8 @@ Server Action の側でも止まります（画面を経由しない呼び出し
 
 **冪等キーは画面が mount するときに 1 つだけ作ります。** 二重に押しても、結果が判らない失敗の後に送り直しても
 購入は 1 件のままで、買い直しの意思で画面を開き直したときは別のキーになります。送信を確定させた拒否
-（拒まれたクーポン、衝突）はキーを新しくします。次の送信は中身が違い得るためです。
+（拒まれたクーポン、衝突）はキーを新しくします。次の送信は中身が違い得るためです。結果が定まらないあいだの再送への衝突は
+送信を確定させません。初回の送信がまだ処理中のことがあるため、キーを保ち、どちらの場合とも読める文言を出します。
 
 **hydration 前に送った確定にはクーポンが載りません。** クーポンの選択肢は本文の列にあり、確定の 2 つの form
 （脇の集計と下端のバンド）の外に居るため、選んだクーポンは共有の送信状態から書いた hidden input として form に

@@ -197,6 +197,8 @@ describe("PlaceOrderError", () => {
     await userEvent.click(screen.getByRole("button", { name: "クーポンを使わない" }));
 
     expect(screen.getByText("いまは確定できません。")).toBeVisible();
+    expect(screen.getByText("結果を確認できませんでした")).toBeVisible();
+    expect(screen.queryByText("注文を確定できませんでした")).not.toBeInTheDocument();
   });
 
   it("a11y 自動検査に違反しない", async () => {

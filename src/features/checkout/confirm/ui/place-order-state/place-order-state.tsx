@@ -11,9 +11,12 @@ import {
 import { useSubmissionKey } from "@/components/use-submission-key";
 import { idleActionState } from "@/model/action-state";
 import type { CartCoupon, CouponId } from "@/model/coupon/coupon";
+import type { ConflictMeaning } from "@/model/idempotency-key";
 import { placeOrderAction } from "../../../actions";
 import { COUPON_ID_FIELD } from "../../../form-fields";
-import type { PlaceOrderFormState } from "../../../form-state";
+import { PLACE_ORDER_RESEND_CONFLICT_MESSAGE, type PlaceOrderFormState } from "../../../form-state";
+
+const PLACE_ORDER_CONFLICT = "in-progress-on-resend" satisfies ConflictMeaning;
 
 /** 確定の送信 1 つぶん。この画面のどの姿から送っても同じものを指す。 */
 export type PlaceOrderState = {
@@ -31,11 +34,11 @@ export type PlaceOrderState = {
   readonly couponSelection: CouponId | null | undefined;
   /** 確定に載せるクーポンを選び直す。選び直せないあいだは何もしない。 */
   readonly selectCoupon: (couponId: CouponId | null) => void;
-  /** いまクーポンを選び直せないか。送信中と、直近の送信の結果が定まっていないあいだ。 */
+  /** いまクーポンを選び直せないか。送信中と、結果の定まらない送信が残っているあいだ。 */
   readonly couponLocked: boolean;
-  /** 直近の送信の結果が定まっていないか。 */
+  /** いまの鍵で送った確定に、結果の定まらないものが残っているか。 */
   readonly outcomeOpen: boolean;
-  /** 直近の送信がフォーム全体について返した文言。クーポンを名指しした拒否のものは、選び直した後に消える。 */
+  /** 直近の送信についてフォーム全体に出す文言。結果が定まらないあいだの送り直しが衝突したときは、返った文言の代わりに、どちらとも読める文言を出す。クーポンを名指しした拒否のものは、選び直した後に消える。 */
   readonly formError: string | null;
   /** 直近の送信がクーポンについて返した文言。選び直した後に消える。 */
   readonly couponErrors: readonly string[] | undefined;
@@ -82,7 +85,9 @@ export function PlaceOrderStateProvider({ coupons, children }: PlaceOrderStatePr
     placeOrderAction,
     idleActionState(),
   );
-  const { idempotencyKey, outcomeOpen } = useSubmissionKey(state);
+  const { conflictOpen, idempotencyKey, outcomeOpen } = useSubmissionKey(state, {
+    conflict: PLACE_ORDER_CONFLICT,
+  });
   const [couponSelection, setCouponSelection] = useState<CouponId | null | undefined>(undefined);
   const [answeredState, setAnsweredState] = useState<PlaceOrderFormState | null>(null);
 
@@ -98,7 +103,8 @@ export function PlaceOrderStateProvider({ coupons, children }: PlaceOrderStatePr
   const failed = state.status === "error" ? state : null;
   const couponRejected = failed?.fieldErrors?.[COUPON_ID_FIELD] !== undefined;
   const answered = state === answeredState;
-  const formError = failed === null || (couponRejected && answered) ? null : failed.formError;
+  const returnedError = failed === null || (couponRejected && answered) ? null : failed.formError;
+  const formError = conflictOpen ? PLACE_ORDER_RESEND_CONFLICT_MESSAGE : returnedError;
   const couponErrors = answered ? undefined : failed?.fieldErrors?.[COUPON_ID_FIELD];
 
   const value = useMemo(

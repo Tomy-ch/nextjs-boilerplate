@@ -20,6 +20,8 @@ export type PlaceOrderSubmitProps = {
 };
 
 const PENDING_LABEL = "注文を確定しています";
+const FAILURE_TITLE = "注文を確定できませんでした";
+const OPEN_OUTCOME_TITLE = "結果を確認できませんでした";
 
 /**
  * 購入を確定する送信部。
@@ -56,7 +58,7 @@ export function PlaceOrderSubmit({ label, orderable, fullWidth = false }: PlaceO
  * 成立したときは何も出しません。
  */
 export function PlaceOrderError() {
-  const { formError } = usePlaceOrderState();
+  const { formError, outcomeOpen } = usePlaceOrderState();
 
   if (formError === null) {
     return null;
@@ -65,7 +67,7 @@ export function PlaceOrderError() {
   return (
     <FormFeedback
       description={formError}
-      title="注文を確定できませんでした"
+      title={outcomeOpen ? OPEN_OUTCOME_TITLE : FAILURE_TITLE}
       variant="destructive"
     />
   );

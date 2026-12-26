@@ -16,6 +16,7 @@ import { type CartCoupon, type CouponId, toCouponId } from "@/model/coupon/coupo
 import { IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
 
 import { COUPON_ID_FIELD } from "../../../form-fields";
+import { PLACE_ORDER_RESEND_CONFLICT_MESSAGE } from "../../../form-state";
 
 import { PlaceOrderStateProvider, usePlaceOrderState } from "./place-order-state";
 
@@ -583,6 +584,52 @@ describe("usePlaceOrderState", () => {
   });
 
   // ----- 確定の結果が定まらないとき -----
+  it("結果が定まらない失敗のあとの送り直しが続けて衝突しても、どちらとも読める文言を出し、同じ鍵のままクーポンを選び直させない", async () => {
+    const conflicted = () =>
+      failedActionState({ formError: CONFLICT_FORM_ERROR, kind: ErrorKind.CONFLICT });
+
+    placeOrderAction
+      .mockResolvedValueOnce(unavailable())
+      .mockResolvedValueOnce(conflicted())
+      .mockResolvedValueOnce(conflicted());
+
+    renderCouponFlow();
+    await click("1 枚目を選ぶ");
+    await click("脇 から送る");
+    await screen.findByText(`帯:全体の文言 ${UNAVAILABLE_FORM_ERROR}`);
+    await click("脇 から送る");
+
+    expect(
+      await screen.findByText(`帯:全体の文言 ${PLACE_ORDER_RESEND_CONFLICT_MESSAGE}`),
+    ).toBeVisible();
+    expect(screen.getByText("帯:結果 未定")).toBeVisible();
+
+    await click("2 枚目を選ぶ");
+
+    expect(screen.getByText(`帯:載せる ${COUPON.id}`)).toBeVisible();
+
+    await click("脇 から送る");
+    await click("脇 から送る");
+
+    expect(placeOrderAction).toHaveBeenCalledTimes(4);
+    expect([sentKey(1), sentKey(2), sentKey(3)]).toEqual([sentKey(0), sentKey(0), sentKey(0)]);
+  });
+
+  it("結果が定まらない失敗のあとに分類を持たない失敗が返っても、結果は未定のままで、返った文言をそのまま出す", async () => {
+    placeOrderAction
+      .mockResolvedValueOnce(unavailable())
+      .mockResolvedValueOnce(failedActionState({ formError: "金額が変わりました。" }));
+
+    renderCouponFlow();
+    await click("脇 から送る");
+    await screen.findByText(`帯:全体の文言 ${UNAVAILABLE_FORM_ERROR}`);
+    await click("脇 から送る");
+
+    expect(await screen.findByText("帯:全体の文言 金額が変わりました。")).toBeVisible();
+    expect(screen.getByText("帯:結果 未定")).toBeVisible();
+    expect(screen.getByText("帯:選び直し できない")).toBeVisible();
+  });
+
   it("確定先が応じられなかったら、結果が未定でクーポンを選び直せないと読む", async () => {
     placeOrderAction.mockResolvedValue(unavailable());
 

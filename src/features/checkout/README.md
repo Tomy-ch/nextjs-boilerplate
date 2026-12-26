@@ -67,6 +67,7 @@ operationIds used.
 | | The reference conversion could not be read | `Page/Checkout/Confirm/WithoutReference` |
 | | loading | `Features/Checkout/Confirm/Skeleton/PC` |
 | | Checking a price change | `Features/Checkout/Confirm/PriceChangeConfirm/Default` |
+| | Refused, outcome open, conflict on a resend | `Features/Checkout/Confirm/PlaceOrderState/{Failed,OutcomeOpen,ResendConflicted}` |
 | Purchase completion | success | `Page/Checkout/Complete/Default` |
 | | The reference conversion could not be read | `Page/Checkout/Complete/WithoutReference` |
 | | A coupon discount was applied | `Page/Checkout/Complete/WithDiscount` |
@@ -144,6 +145,7 @@ How idempotency keys and submissions without the acknowledgment signal are handl
 - [ ] A coupon refused at confirmation refetches the candidates so another can be chosen
 - [ ] While the outcome of a confirmation is open, the coupon cannot be chosen again
 - [ ] A resend under the same key carries the same content; a settled response renews the key
+- [ ] A conflict on a resend while the outcome is open keeps the key and is worded for a submission still being processed as well
 - [ ] Before hydration the coupon choices are disabled, and a confirmation sent then carries no coupon
 - [ ] A refusal that does not name the coupon keeps its reason across a re-choice
 - [ ] There is one idempotency key per mount of the screen
@@ -167,7 +169,9 @@ open.
 
 **One idempotency key is made when the screen mounts.** Pressing twice or resending after a failure whose outcome is
 unknown still leaves one purchase, and reopening the screen with the intent to buy again gives a different key. A refusal that
-settles the submission (a refused coupon, a conflict) renews the key, because the next submission may differ.
+settles the submission (a refused coupon, a conflict) renews the key, because the next submission may differ. A conflict
+on a resend while the outcome is open does not settle it: the first submission may still be being processed, so the key
+stays and the message covers both cases.
 
 **A confirmation sent before hydration carries no coupon.** The coupon choices sit in the body column, outside
 the two confirming forms (the side summary and the bottom band), so the chosen coupon reaches a form as a hidden
