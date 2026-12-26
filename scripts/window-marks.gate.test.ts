@@ -7,7 +7,6 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
-  renameSync,
   rmSync,
   utimesSync,
   writeFileSync,
@@ -211,11 +210,20 @@ const CALLERS = {
 
 type Caller = keyof typeof CALLERS;
 
-const nowSec = () => Math.floor(Date.now() / 1000);
+const SHELLS = [["sh"], ["bash", "--posix"]] as const;
 
-function rotateLock(caller: Caller) {
+const NOW = 1_000_000_000;
+const OLD = "w1-a";
+
+function rotateLock(caller: Caller, [shell, ...flags]: readonly [string, ...string[]] = ["sh"]) {
   const root = mkdtempSync(join(tmpdir(), "rotate-lock-"));
-  onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+  const stopped = join(root, "stopped");
+  const running: Promise<unknown>[] = [];
+  onTestFinished(async () => {
+    writeFileSync(stopped, "");
+    await Promise.allSettled(running);
+    rmSync(root, { recursive: true, force: true });
+  });
   const dir = join(root, ".agents/closed-loop");
   const state = join(root, "tmp/closed-loop");
   const marks = join(state, "marks");
@@ -226,98 +234,223 @@ function rotateLock(caller: Caller) {
 
   const { env, key } = CALLERS[caller];
   const slot = join(state, `.rotate${key}.slot`);
-  const legacy = join(state, `.rotate${key}.lock`);
   const pointer = join(state, `current${key}`);
-  const log = join(state, "unattributed.log");
   const base = {
     NODE_ENV: "test" as const,
     PATH: [bin, dirname(process.execPath), process.env["PATH"]].join(":"),
   };
+  const read = (file: string) => (existsSync(file) ? readFileSync(file, "utf8") : null);
+
+  function command(name: string, body: string) {
+    writeFileSync(join(bin, name), `#!/bin/sh\n${body}\n`);
+    chmodSync(join(bin, name), 0o755);
+  }
+
+  function start(args: readonly string[], extra: Record<string, string>) {
+    const result = run(shell, [...flags, script, ...args], {
+      env: { ...base, ...extra },
+      timeout: 30_000,
+    });
+    running.push(result.catch(() => undefined));
+    return result;
+  }
+
+  const setClock = (epochSec: number) => command("date", `echo ${epochSec}`);
+  setClock(NOW);
+
+  async function pauseMove(pattern: string, begin: () => Promise<unknown>[]) {
+    const resumed = join(root, "resumed");
+    command(
+      "mv",
+      `for dest; do :; done
+case "$dest" in
+  ${pattern})
+    : >"${root}/reached.$$"
+    while [ ! -e "${resumed}" ]; do
+      if [ -e "${stopped}" ] || [ ! -d "${root}" ]; then exit 1; fi
+      sleep 0.05
+    done ;;
+esac
+PATH=\${PATH#*:} exec mv "$@"`,
+    );
+    const paused = begin();
+    await vi.waitFor(
+      () => {
+        const reached = readdirSync(root).filter((name) => name.startsWith("reached."));
+        expect(reached).toHaveLength(paused.length);
+      },
+      { timeout: 10_000, interval: 20 },
+    );
+    rmSync(join(bin, "mv"));
+    return {
+      resume: async () => {
+        writeFileSync(resumed, "");
+        await Promise.all(paused);
+      },
+    };
+  }
 
   return {
-    root,
-    bin,
     slot,
-    legacy,
-    direct: (name: string) => run("sh", [script, name], { env: { ...base, ...env } }),
-    hook: async (event: string, payload: object) => {
-      const result = run("sh", [script, "--hook", event, caller], { env: base });
+    legacy: join(state, `.rotate${key}.lock`),
+    setClock,
+    command,
+    direct: (name: string, extra: Record<string, string> = env) => start([name], extra),
+    hook: async (event: string, payload: object, extra: Record<string, string> = {}) => {
+      const result = start(["--hook", event, caller], extra);
       result.child.stdin?.end(JSON.stringify({ session_id: "a", ...payload }));
       await result;
     },
-    openWindow: (id: string, closed = false) => {
-      mkdirSync(join(marks, id));
-      writeFileSync(join(marks, id, "openedAt"), "100\n");
-      if (closed) writeFileSync(join(marks, id, "closedAt"), "200\n");
-      if (caller !== "shared") writeFileSync(join(marks, id, caller), "a\n\n");
-      writeFileSync(pointer, `${id}\n`);
+    openWindow: (closed = false) => {
+      mkdirSync(join(marks, OLD));
+      writeFileSync(join(marks, OLD, "openedAt"), "100\n");
+      if (closed) writeFileSync(join(marks, OLD, "closedAt"), "200\n");
+      if (caller !== "shared") writeFileSync(join(marks, OLD, caller), "a\n\n");
+      writeFileSync(pointer, `${OLD}\n`);
     },
-    hold: (since: number | string) =>
-      mkdirSync(join(slot, `held.${since}.1-other`), { recursive: true }),
-    current: () => (existsSync(pointer) ? readFileSync(pointer, "utf8").trim() : null),
+    hold: (since: number | string) => {
+      const name = `held.${since}.1-other`;
+      mkdirSync(join(slot, name), { recursive: true });
+      writeFileSync(join(slot, name, "next.1-other"), "w1-other\n");
+      return name;
+    },
+    pauseMove,
+    killAtMove: async (pattern: string, begin: () => ReturnType<typeof start>) => {
+      let target: ReturnType<typeof start> | undefined;
+      await pauseMove(pattern, () => {
+        target = begin();
+        return [target];
+      });
+      target?.child.kill("SIGKILL");
+      writeFileSync(stopped, "");
+      await target?.catch(() => undefined);
+    },
+    root,
+    point: (value: string) => writeFileSync(pointer, value),
+    current: () => read(pointer)?.trim() ?? null,
     windowIds: () => readdirSync(marks),
-    lines: (id: string, name: string) => {
-      const file = join(marks, id, name);
-      return existsSync(file) ? readFileSync(file, "utf8").trimEnd().split("\n") : [];
-    },
-    diagnostics: () => (existsSync(log) ? readFileSync(log, "utf8") : ""),
+    mark: (id: string | null, name: string) => read(join(marks, id ?? "", name)),
+    slotEntries: () => readdirSync(slot),
+    held: (name: string) => read(join(slot, name, "next.1-other")),
+    diagnostics: () => read(join(state, "unattributed.log")),
   };
 }
-
-const waitForFile = (file: string) =>
-  vi.waitFor(() => expect(existsSync(file)).toBe(true), { timeout: 10_000, interval: 20 });
 
 const START = { hook_event_name: "SessionStart", source: "clear" };
 const END = { hook_event_name: "SessionEnd", reason: "prompt_input_exit" };
 
-describe.each(["shared", "claude", "codex"] as const)("%s の取り残された rotate lock", (caller) => {
+describe.each(["shared", "claude", "codex"] as const)("%s の rotate lock", (caller) => {
   // ----- 正常系 -----
   it("古い印を引き継ぎ、閉じた窓ではなく次の窓へ打刻する", async () => {
     const repo = rotateLock(caller);
-    repo.openWindow("w1-a", true);
-    repo.hold(nowSec() - 100);
+    repo.openWindow(true);
+    repo.hold(NOW - 61);
     await repo.direct("commitAt");
 
-    const next = repo.current() ?? "";
+    const next = repo.current();
     expect(repo.windowIds()).toHaveLength(2);
-    expect(next).not.toBe("w1-a");
-    expect(repo.lines(next, "commitAt")).toHaveLength(1);
-    expect(repo.lines("w1-a", "commitAt")).toEqual([]);
-    expect(readdirSync(repo.slot)).toEqual(["free"]);
-    expect(repo.diagnostics()).toBe("");
+    expect(next).not.toBe(OLD);
+    expect(repo.mark(next, "openedAt")).toBe(`${NOW}\n`);
+    expect(repo.mark(next, "commitAt")).toBe(`${NOW}\n`);
+    expect(repo.mark(OLD, "commitAt")).toBeNull();
+    expect(repo.mark(OLD, "closedAt")).toBe("200\n");
+    expect(repo.slotEntries()).toEqual(["free"]);
+    expect(readdirSync(join(repo.slot, "free"))).toEqual([]);
+    expect(repo.diagnostics()).toBeNull();
   });
 
-  it("ポインタが無くても古い印を引き継いで窓を開く", async () => {
+  it("繰り返した打刻を、届いた順に足す", async () => {
     const repo = rotateLock(caller);
-    repo.hold(nowSec() - 100);
+    repo.openWindow();
     await repo.direct("commitAt");
-
-    expect(repo.windowIds()).toHaveLength(1);
-    expect(repo.lines(repo.current() ?? "", "commitAt")).toHaveLength(1);
+    repo.setClock(NOW + 5);
+    await repo.direct("commitAt");
+    expect(repo.mark(OLD, "commitAt")).toBe(`${NOW}\n${NOW + 5}\n`);
   });
 
-  // ----- 異常系 -----
   it.each([true, false])(
-    "新しい印の間は、窓が閉じていても（%s）打刻を記録だけに残す",
+    "直接の openedAt は、開いた事実を一度だけ記録する（閉じた窓: %s）",
     async (closed) => {
       const repo = rotateLock(caller);
-      repo.openWindow("w1-a", closed);
-      repo.hold(nowSec());
-      await repo.direct("commitAt");
-
-      expect(repo.windowIds()).toEqual(["w1-a"]);
-      expect(repo.lines("w1-a", "commitAt")).toEqual([]);
-      expect(repo.diagnostics()).toMatch(/^\d+ commitAt lock-timeout\n$/);
+      if (closed) repo.openWindow(true);
+      await repo.direct("openedAt");
+      expect(repo.windowIds()).toHaveLength(closed ? 2 : 1);
+      expect(repo.mark(repo.current(), "openedAt")).toBe(`${NOW}\n`);
     },
   );
 
+  it("新しい印の間も、既に在る窓は照会できる", async () => {
+    const repo = rotateLock(caller);
+    repo.openWindow();
+    const held = repo.hold(NOW);
+    expect((await repo.direct("--window")).stdout).toBe(`${OLD}\n`);
+    expect((await repo.direct("--list")).stdout).toBe("openedAt 100\n");
+    expect(repo.slotEntries()).toEqual([held]);
+  });
+
+  it("閉じた窓も、開き直さずに照会できる", async () => {
+    const repo = rotateLock(caller);
+    repo.openWindow(true);
+    expect((await repo.direct("--window")).stdout).toBe(`${OLD}\n`);
+    expect(repo.windowIds()).toEqual([OLD]);
+  });
+
+  it("窓が無いときの一覧は、何も出さず、窓も開かない", async () => {
+    const repo = rotateLock(caller);
+    expect((await repo.direct("--list")).stdout).toBe("");
+    expect(repo.windowIds()).toEqual([]);
+  });
+
+  it("消えた窓を指すポインタからでも、次の窓を開く", async () => {
+    const repo = rotateLock(caller);
+    repo.point("w1-gone\n");
+    await repo.direct("commitAt");
+    expect(repo.windowIds()).toEqual([repo.current()]);
+    expect(repo.mark(repo.current(), "commitAt")).toBe(`${NOW}\n`);
+  });
+
+  it("古い版が残した古いロックを片付ける", async () => {
+    const repo = rotateLock(caller);
+    repo.openWindow();
+    mkdirSync(repo.legacy);
+    const old = Date.now() / 1000 - 180;
+    utimesSync(repo.legacy, old, old);
+    await repo.direct("commitAt");
+    expect(repo.mark(OLD, "commitAt")).toBe(`${NOW}\n`);
+    expect(existsSync(repo.legacy)).toBe(false);
+  });
+
+  // ----- 異常系 -----
+  it.each([true, false])("新しい印の間は、打刻を記録だけに残す（閉じた窓: %s）", async (closed) => {
+    const repo = rotateLock(caller);
+    repo.openWindow(closed);
+    const held = repo.hold(NOW);
+    await repo.direct("commitAt");
+
+    expect(repo.windowIds()).toEqual([OLD]);
+    expect(repo.current()).toBe(OLD);
+    expect(repo.mark(OLD, "commitAt")).toBeNull();
+    expect(repo.slotEntries()).toEqual([held]);
+    expect(repo.held(held)).toBe("w1-other\n");
+    expect(repo.diagnostics()).toBe(`${NOW} commitAt lock-timeout\n`);
+  });
+
   it("新しい印の間は、窓が無くても開かず、照会は何も出さない", async () => {
     const repo = rotateLock(caller);
-    repo.hold(nowSec());
-
+    repo.hold(NOW);
     expect((await repo.direct("--window")).stdout).toBe("");
+    expect((await repo.direct("--list")).stdout).toBe("");
     expect(repo.windowIds()).toEqual([]);
-    expect(repo.diagnostics()).toBe("");
+  });
+
+  it("古い版が持っている新しいロックを奪わない", async () => {
+    const repo = rotateLock(caller);
+    repo.openWindow();
+    mkdirSync(repo.legacy);
+    await repo.direct("commitAt");
+    expect(repo.mark(OLD, "commitAt")).toBeNull();
+    expect(existsSync(repo.legacy)).toBe(true);
+    expect(repo.diagnostics()).toBe(`${NOW} commitAt lock-timeout\n`);
   });
 });
 
@@ -325,124 +458,252 @@ describe.each(["claude", "codex"] as const)("%s のフックと rotate lock", (c
   // ----- 正常系 -----
   it("古い印を引き継いで窓を回し、終了で閉じる", async () => {
     const repo = rotateLock(caller);
-    repo.openWindow("w1-a");
-    repo.hold(nowSec() - 100);
+    repo.openWindow();
+    repo.hold(NOW - 61);
     await repo.hook("session-start", START);
 
-    const next = repo.current() ?? "";
-    expect(next).not.toBe("w1-a");
-    expect(repo.lines("w1-a", "closedAt")).toHaveLength(1);
+    const next = repo.current();
+    expect(next).not.toBe(OLD);
+    expect(repo.mark(OLD, "closedAt")).toBe(`${NOW}\n`);
     await repo.hook("session-end", END);
-    expect(repo.lines(next, "closedAt")).toHaveLength(1);
-    expect(readdirSync(repo.slot)).toEqual(["free"]);
+    expect(repo.mark(next, "closedAt")).toBe(`${NOW}\n`);
+    expect(repo.slotEntries()).toEqual(["free"]);
+  });
+
+  it("会話の記録の場所が届かないフックは、記録済みの場所を保つ", async () => {
+    const repo = rotateLock(caller);
+    const transcript_path = "/logs/a.jsonl";
+    await repo.hook("session-start", { ...START, transcript_path });
+    await repo.hook("session-start", { ...START, source: "resume" });
+    expect(repo.mark(repo.current(), caller)).toBe(`a\n${transcript_path}\n`);
+  });
+
+  it("閉じた窓の出どころは書き換えない", async () => {
+    const repo = rotateLock(caller);
+    repo.openWindow(true);
+    await repo.hook("session-end", { ...END, transcript_path: "/logs/b.jsonl" });
+    expect(repo.mark(OLD, caller)).toBe("a\n\n");
+    expect(repo.mark(OLD, "closedAt")).toBe("200\n");
   });
 
   // ----- 異常系 -----
+  it("イベント名が合わないペイロードでは何もしない", async () => {
+    const repo = rotateLock(caller);
+    await repo.hook("session-start", END);
+    expect(repo.windowIds()).toEqual([]);
+  });
+
   it("新しい印の間は窓を回さず、閉じもしない", async () => {
     const repo = rotateLock(caller);
-    repo.openWindow("w1-a");
-    repo.hold(nowSec());
+    repo.openWindow();
+    const held = repo.hold(NOW);
     await repo.hook("session-start", START);
     await repo.hook("session-end", END);
 
-    expect(repo.windowIds()).toEqual(["w1-a"]);
-    expect(repo.lines("w1-a", "closedAt")).toEqual([]);
+    expect(repo.windowIds()).toEqual([OLD]);
+    expect(repo.mark(OLD, "closedAt")).toBeNull();
+    expect(repo.slotEntries()).toEqual([held]);
+  });
+
+  it("引き継がれたフックは、再開しても終了時刻を書き換えない", async () => {
+    const repo = rotateLock(caller);
+    repo.openWindow();
+    const { resume } = await repo.pauseMove("*/closedAt", () => [repo.hook("session-end", END)]);
+    repo.setClock(NOW + 61);
+    await repo.hook("session-end", END);
+    await resume();
+
+    expect(repo.mark(OLD, "closedAt")).toBe(`${NOW + 61}\n`);
+    expect(repo.slotEntries()).toEqual(["free"]);
+  });
+});
+
+describe.each(SHELLS.map((shell) => ({ name: shell.join(" "), shell })))(
+  "$name での rotate lock の競合",
+  ({ shell }) => {
+    // ----- 正常系 -----
+    it("同じ古い印を二つが同時に取りに来ても、順に打刻する", async () => {
+      const repo = rotateLock("shared", shell);
+      repo.hold(NOW - 61);
+      const { resume } = await repo.pauseMove("*/held.*", () => [
+        repo.direct("commitAt"),
+        repo.direct("commitAt"),
+      ]);
+      await resume();
+      expect(repo.windowIds()).toEqual([repo.current()]);
+      expect(repo.mark(repo.current(), "commitAt")).toBe(`${NOW}\n${NOW}\n`);
+      expect(repo.slotEntries()).toEqual(["free"]);
+    });
+
+    it.each([
+      ["ポインタを替える", "*/current"],
+      ["窓を置く", "*/marks/*"],
+    ])("%s直前に強制終了しても、次の打刻が回復し、孤児の窓を残さない", async (_, pattern) => {
+      const repo = rotateLock("shared", shell);
+      repo.openWindow(true);
+      await repo.killAtMove(pattern, () => repo.direct("commitAt"));
+      repo.setClock(NOW + 61);
+      await repo.direct("commitAt");
+
+      expect(repo.windowIds()).toHaveLength(2);
+      expect(repo.mark(repo.current(), "commitAt")).toBe(`${NOW + 61}\n`);
+      expect(repo.slotEntries()).toEqual(["free"]);
+    });
+  },
+);
+
+describe("呼び出し元の判別", () => {
+  // ----- 正常系 -----
+  it("Codex の閉じた窓は、自動圧縮の後でも次の窓を開く", async () => {
+    const repo = rotateLock("codex");
+    repo.openWindow(true);
+    await repo.hook("session-start", { ...START, source: "compact" });
+    expect(repo.windowIds()).toHaveLength(2);
+    expect(repo.current()).not.toBe(OLD);
+  });
+
+  it("Claude の開始フックが渡したセッションを、環境のセッションより優先する", async () => {
+    const repo = rotateLock("claude");
+    const envFile = join(repo.root, "env");
+    await repo.hook("session-start", START, { CLAUDE_ENV_FILE: envFile });
+    expect(readFileSync(envFile, "utf8")).toBe("export NJBP_CLAUDE_SESSION_ID=a\n");
+
+    await repo.direct("commitAt", { NJBP_CLAUDE_SESSION_ID: "a", CLAUDE_CODE_SESSION_ID: "b" });
+    expect(repo.windowIds()).toEqual([repo.current()]);
+    expect(repo.mark(repo.current(), "commitAt")).toBe(`${NOW}\n`);
+  });
+
+  // ----- 異常系 -----
+  it("形の合わない Claude のセッションは、共有の窓へ入れず理由を残す", async () => {
+    const repo = rotateLock("shared");
+    await repo.direct("commitAt", { CLAUDE_CODE_SESSION_ID: "../bad" });
+    expect(repo.windowIds()).toEqual([]);
+    expect(repo.diagnostics()).toBe(`${NOW} commitAt invalid-id\n`);
+  });
+
+  it("出どころの無い窓を指す Codex のポインタは辿らない", async () => {
+    const repo = rotateLock("codex");
+    repo.openWindow();
+    rmSync(join(repo.root, "tmp/closed-loop/marks", OLD, "codex"));
+    await repo.direct("commitAt");
+    expect(repo.mark(OLD, "commitAt")).toBeNull();
+    expect(repo.diagnostics()).toBe(`${NOW} commitAt invalid-pointer\n`);
+  });
+
+  it("空のポインタは、窓が無いものとして扱う", async () => {
+    const repo = rotateLock("shared");
+    repo.point("");
+    await repo.direct("commitAt");
+    expect(repo.windowIds()).toEqual([repo.current()]);
+  });
+
+  it("知らない名前は終了コード 2 で拒み、何も作らない", async () => {
+    const repo = rotateLock("shared");
+    await expect(repo.direct("comitAt")).rejects.toMatchObject({ code: 2 });
+    expect(repo.windowIds()).toEqual([]);
   });
 });
 
 describe("rotate lock の受け渡し", () => {
   // ----- 正常系 -----
-  it.each(["abc", "0123", "99999999999999999999", String(nowSec() + 1000)])(
-    "時刻として信じられない印 %s を引き継ぐ",
-    async (since) => {
-      const repo = rotateLock("shared");
-      repo.openWindow("w1-a");
-      repo.hold(since);
-      await repo.direct("commitAt");
-      expect(repo.lines("w1-a", "commitAt")).toHaveLength(1);
-    },
-  );
-
   it.each([
-    [60, 0],
-    [61, 1],
-  ])("%s 秒前の印の下では打刻が %s 件入る", async (age, stamped) => {
+    ["61 秒前", NOW - 61, NOW],
+    ["61 秒先", NOW + 61, NOW],
+    ["数字でない", "abc", NOW],
+    ["先頭がゼロ", "0123", 123],
+    ["桁が多すぎる", "99999999999999999999", NOW],
+    ["空", "", NOW],
+  ])("時刻が%sの印を引き継ぐ", async (_, since, clock) => {
     const repo = rotateLock("shared");
-    repo.openWindow("w1-a");
-    repo.hold(1_000_000_000 - age);
-    writeFileSync(join(repo.bin, "date"), "#!/bin/sh\necho 1000000000\n");
-    chmodSync(join(repo.bin, "date"), 0o755);
+    repo.openWindow();
+    repo.setClock(clock);
+    repo.hold(since);
     await repo.direct("commitAt");
-    expect(repo.lines("w1-a", "commitAt")).toHaveLength(stamped);
+    expect(repo.mark(OLD, "commitAt")).toBe(`${clock}\n`);
   });
 
   it("印を失った空の置き場から回復する", async () => {
     const repo = rotateLock("shared");
     mkdirSync(repo.slot);
     await repo.direct("commitAt");
-    expect(repo.lines(repo.current() ?? "", "commitAt")).toHaveLength(1);
+    expect(repo.mark(repo.current(), "commitAt")).toBe(`${NOW}\n`);
   });
 
-  it("古い版が残した古いロックを片付ける", async () => {
+  it("終了のシグナルで止めた保持者は、印を返す", async () => {
     const repo = rotateLock("shared");
-    repo.openWindow("w1-a");
+    repo.openWindow();
+    let holder: ReturnType<typeof repo.direct> | undefined;
+    const { resume } = await repo.pauseMove("*/commitAt", () => {
+      holder = repo.direct("commitAt");
+      return [holder];
+    });
+    holder?.child.kill("SIGTERM");
+    await resume();
+    expect(repo.slotEntries()).toEqual(["free"]);
+  });
+
+  it("古い版のロックの古さを確かめられなくても、最後の試行で片付ける", async () => {
+    const repo = rotateLock("codex");
+    repo.openWindow();
+    repo.command("find", "exit 1");
     mkdirSync(repo.legacy);
-    utimesSync(repo.legacy, 1, 1);
     await repo.direct("commitAt");
-    expect(repo.lines("w1-a", "commitAt")).toHaveLength(1);
+    expect(repo.mark(OLD, "commitAt")).toBe(`${NOW}\n`);
     expect(existsSync(repo.legacy)).toBe(false);
   });
 
-  it.each([true, false])(
-    "同時に打刻しても窓は一つで、打刻を失わない（古い印: %s）",
-    async (stale) => {
-      const repo = rotateLock("shared");
-      if (stale) repo.hold(nowSec() - 100);
-      await Promise.all(Array.from({ length: 8 }, () => repo.direct("commitAt")));
-      expect(repo.windowIds()).toEqual([repo.current()]);
-      expect(repo.lines(repo.current() ?? "", "commitAt")).toHaveLength(8);
-      expect(readdirSync(repo.slot)).toEqual(["free"]);
-    },
-  );
-
   // ----- 異常系 -----
-  it("古い版が持っている新しいロックを奪わない", async () => {
-    const repo = rotateLock("shared");
-    repo.openWindow("w1-a");
+  it("確かめる途中で古い版のロックが入れ替わっても、新しいほうを奪わない", async () => {
+    const repo = rotateLock("codex");
+    repo.openWindow();
+    repo.command("find", `rm -- "$0"; exit 1`);
     mkdirSync(repo.legacy);
     await repo.direct("commitAt");
-    expect(repo.lines("w1-a", "commitAt")).toEqual([]);
+    expect(repo.mark(OLD, "commitAt")).toBeNull();
     expect(existsSync(repo.legacy)).toBe(true);
+    expect(repo.diagnostics()).toBe(`${NOW} commitAt lock-timeout\n`);
   });
 
-  it("引き継がれた保持者は、再開してもポインタも他者の印も動かさない", async () => {
+  it.each([NOW - 60, NOW + 60])("ちょうど 60 秒ずれた印 %s は奪わない", async (since) => {
     const repo = rotateLock("shared");
-    repo.openWindow("w1-a", true);
-    const reached = join(repo.root, "reached");
-    const resume = join(repo.root, "resume");
-    const fake = join(repo.bin, "mv");
-    writeFileSync(
-      fake,
-      `#!/bin/sh
-for dest; do :; done
-case "$dest" in
-  */current) : >"${reached}"; while [ ! -e "${resume}" ]; do sleep 0.05; done ;;
-esac
-PATH=\${PATH#*:} exec mv "$@"
-`,
-    );
-    chmodSync(fake, 0o755);
-    const stalled = repo.direct("commitAt");
-    await waitForFile(reached);
-    rmSync(fake);
-    const [held = ""] = readdirSync(repo.slot);
-    renameSync(join(repo.slot, held), join(repo.slot, `held.${nowSec()}.1-other`));
-    writeFileSync(resume, "");
-    await stalled;
+    repo.openWindow();
+    const held = repo.hold(since);
+    await repo.direct("commitAt");
+    expect(repo.mark(OLD, "commitAt")).toBeNull();
+    expect(repo.slotEntries()).toEqual([held]);
+    expect(repo.diagnostics()).toBe(`${NOW} commitAt lock-timeout\n`);
+  });
 
-    expect(repo.current()).toBe("w1-a");
-    expect(repo.windowIds()).toEqual(["w1-a"]);
-    expect(readdirSync(repo.slot)).toEqual([expect.stringMatching(/\.1-other$/)]);
-    expect(repo.diagnostics()).toMatch(/^\d+ commitAt open-failed\n$/);
+  it.each([
+    ["打刻", "commitAt", "*/commitAt"],
+    ["終了", "closedAt", "*/closedAt"],
+  ])("引き継がれた保持者は、再開しても閉じた窓へ%sを書けない", async (_, name, pattern) => {
+    const repo = rotateLock("shared");
+    repo.openWindow();
+    const { resume } = await repo.pauseMove(pattern, () => [repo.direct(name)]);
+    repo.setClock(NOW + 61);
+    await repo.direct("closedAt");
+    await resume();
+
+    expect(repo.mark(OLD, "closedAt")).toBe(`${NOW + 61}\n`);
+    expect(repo.mark(OLD, "commitAt")).toBeNull();
+    expect(repo.slotEntries()).toEqual(["free"]);
+    expect(repo.diagnostics()).toBe(`${NOW + 61} ${name} stamp-failed\n`);
+  });
+
+  it("引き継がれた保持者は、再開しても新しい窓からポインタを戻せない", async () => {
+    const repo = rotateLock("shared");
+    repo.openWindow(true);
+    const { resume } = await repo.pauseMove("*/current", () => [repo.direct("commitAt")]);
+    expect(repo.slotEntries()).toEqual([expect.stringMatching(`^held\\.${NOW}\\.`)]);
+    repo.setClock(NOW + 61);
+    await repo.direct("commitAt");
+    const next = repo.current();
+    await resume();
+
+    expect(repo.current()).toBe(next);
+    expect(repo.windowIds()).toHaveLength(2);
+    expect(repo.mark(next, "commitAt")).toBe(`${NOW + 61}\n`);
+    expect(repo.diagnostics()).toBe(`${NOW + 61} commitAt open-failed\n`);
   });
 });

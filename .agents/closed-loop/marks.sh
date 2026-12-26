@@ -6,15 +6,12 @@
 # 単位はセッションではなく**窓**なので、打刻は checkout ごとではなく窓ごとに綴じる。何が窓を開き
 # 何が閉じるかは下の ROTATING_SOURCES が持つ。なぜ打刻なのか、なぜ窓なのかは [README](../README.md)。
 #
-# 打刻はすべて**イベントの列**である。1 つの名前に 1 ファイル、1 行 1 epoch、常に追記
-# （読む側がどう取るかは [README](../README.md)）。この形を選んだ理由は 2 つ。
+# 打刻はすべて**イベントの列**である。1 つの名前に 1 ファイル、1 行 1 epoch で、届いた順に増える
+# （読む側がどう取るかは [README](../README.md)）。1 行 1 epoch なら、解析せずに比較でき、
+# どの言語からも読め、取り違える timezone が無い。
 #
-#   ファイルを分ける    打刻は複数のプロセスから追記される。git の hook はセッションの途中で
-#                       発火し、2 つのセッションが 1 つの checkout を共有することもある。
-#                       1 つのファイルへ追記すると書き込みが交錯する。分ければ衝突しない。
-#                       守られるのは**打刻だけ**で、現在の窓を指すポインタは共有の 1 ファイルなので
-#                       下のロックが要る。
-#   1 行 1 epoch        解析せずに比較でき、どの言語からも読め、取り違える timezone が無い。
+# 打刻は複数のプロセスから届く。git の hook はセッションの途中で発火し、2 つのセッションが 1 つの
+# checkout を共有することもある。書き込みは、ポインタも打刻も下のロックの中で行う。
 #
 # 打刻は checkout の追跡外 `tmp/` に住む（[README](../README.md)）。
 #
@@ -74,11 +71,17 @@ acquire_lock() {
 
 try_lock() {
   if [ -d "${LEGACY_LOCK_DIR}" ]; then
-    [ -n "$(find "${LEGACY_LOCK_DIR}" -prune -mmin +1 2>/dev/null)" ] || return 1
+    # find は、ロックが直前に解放されたときも失敗する。すぐに古いとみなすと、入れ替わりに取られた
+    # ロックを消してしまうので、-mmin の無い find のための引き継ぎは最後の試行だけにする。
+    old=$(find "${LEGACY_LOCK_DIR}" -prune -mmin +1 2>/dev/null) || {
+      [ "$((attempt + 1))" -ge "${LOCK_ATTEMPTS}" ] || return 1
+      old=unknown
+    }
+    [ -n "${old}" ] || return 1
     rmdir "${LEGACY_LOCK_DIR}" 2>/dev/null || return 1
   fi
   [ -d "${LOCK_DIR}" ] || init_lock
-  now=$(date +%s)
+  now=$(date +%s) || return 1
   seen=0
   for slot in "${LOCK_DIR}/free" "${LOCK_DIR}"/held.*; do
     [ -d "${slot}" ] || continue
@@ -86,6 +89,7 @@ try_lock() {
     is_takeable "${slot##*/}" "${now}" || continue
     LOCK_HELD="${LOCK_DIR}/held.${now}.${lock_owner}"
     if mv "${slot}" "${LOCK_HELD}" 2>/dev/null; then
+      clear_held
       return 0
     fi
     LOCK_HELD=""
@@ -115,18 +119,39 @@ is_takeable() {
   [ "${age}" -gt "${LOCK_STALE_SECONDS}" ] || [ "${age}" -lt "-${LOCK_STALE_SECONDS}" ]
 }
 
+clear_held() {
+  rm -f "${LOCK_HELD}"/next.* "${LOCK_HELD}"/window.*/* 2>/dev/null || :
+  rmdir "${LOCK_HELD}"/window.* 2>/dev/null || :
+}
+
 release_lock() {
   [ -n "${LOCK_HELD}" ] || return 0
+  clear_held
   mv "${LOCK_HELD}" "${LOCK_DIR}/free" 2>/dev/null || :
   LOCK_HELD=""
 }
 
 # 共有の状態を差し替えるのはここだけにする。引き継がれた保持者は印の名前を失っているので rename が
 # 失敗し、止まっていた後に再開しても、新しい保持者の値を上書きできない。
+# 書きかけのファイル名に持ち主を入れるのは、印と一緒に前の持ち主のファイルも引き継ぐため。同じ名前を
+# 開くと、前の持ち主が開いたままの記述子から、公開した後の値を書き換えられる。
 publish_held() {
   [ -n "${LOCK_HELD}" ] || return 1
-  { printf '%s\n' "$1" >"${LOCK_HELD}/next"; } 2>/dev/null || return 1
-  mv "${LOCK_HELD}/next" "$2" 2>/dev/null
+  destination=$1
+  shift
+  next="${LOCK_HELD}/next.${lock_owner}"
+  { printf '%s\n' "$@" >"${next}"; } 2>/dev/null || return 1
+  mv "${next}" "${destination}" 2>/dev/null
+}
+
+stamp_held() {
+  stamped=$(date +%s) || return 1
+  if [ -s "$1" ]; then
+    earlier=$(cat "$1") || return 1
+    publish_held "$1" "${earlier}" "${stamped}"
+  else
+    publish_held "$1" "${stamped}"
+  fi
 }
 
 trap release_lock EXIT
@@ -166,19 +191,17 @@ new_window_id() {
   printf 'w%s-%s' "$(date +%s)" "$(random_suffix)"
 }
 
+# ポインタを先に、窓を後に出す。間で止まると、ポインタは無い窓を指す。次の保持者はそれを窓が無いと読み、
+# 開き直す。逆の順では、どこからも指されない窓がレポートに残り続ける。
 open_window_locked() {
   close_window || return 1
-  id=$(new_window_id)
-  dir="${LOOP_DIR}/marks/${id}"
-  mkdir -p "${dir}" || return 1
-  record_session_source "${id}" || return 1
-  date +%s >>"${dir}/openedAt" || return 1
-  # ポインタは最後に差し替える。窓の中身が揃う前にポインタだけが新窓を指す瞬間を作らないため。
-  if ! publish_held "${id}" "${CURRENT_FILE}"; then
-    rm -f "${dir}/openedAt" "${dir}/${session_client:-claude}"
-    rmdir "${dir}" 2>/dev/null || :
-    return 1
-  fi
+  id=$(new_window_id) || return 1
+  draft="${LOCK_HELD}/window.${lock_owner}"
+  mkdir -p "${LOOP_DIR}/marks" && mkdir "${draft}" 2>/dev/null || return 1
+  stamp_held "${draft}/openedAt" || return 1
+  record_session_source "${draft}" || return 1
+  publish_held "${CURRENT_FILE}" "${id}" || return 1
+  mv "${draft}" "${LOOP_DIR}/marks/${id}" 2>/dev/null || return 1
   printf '%s' "${id}"
 }
 
@@ -188,7 +211,7 @@ close_window() {
   id=$(current_window_unsafe) || return 0
   dir="${LOOP_DIR}/marks/${id}"
   [ -d "${dir}" ] || return 0
-  [ -f "${dir}/closedAt" ] || publish_held "$(date +%s)" "${dir}/closedAt"
+  [ -f "${dir}/closedAt" ] || stamp_held "${dir}/closedAt"
 }
 
 # 現在の窓を読むだけで、無ければ開かない。診断や一覧のように「見るだけ」の経路が窓を作ってしまうと、
@@ -196,7 +219,7 @@ close_window() {
 current_window_unsafe() {
   [ -f "${CURRENT_FILE}" ] || return 1
   id=$(cat "${CURRENT_FILE}")
-  [ -n "${id}" ] || return 1
+  [ -n "${id}" ] && [ -d "${LOOP_DIR}/marks/${id}" ] || return 1
   printf '%s' "${id}"
 }
 
@@ -218,10 +241,9 @@ select_session() {
 
 record_session_source() {
   [ -n "${session_id}" ] || return 0
-  source_file="${LOOP_DIR}/marks/$1/${session_client}"
+  source_file="$1/${session_client}"
   [ -n "${transcript_path}" ] || [ ! -f "${source_file}" ] || return 0
-  printf '%s\n%s\n' "${session_id}" "${transcript_path}" >"${source_file}.tmp.$$"
-  mv "${source_file}.tmp.$$" "${source_file}"
+  publish_held "${source_file}" "${session_id}" "${transcript_path}"
 }
 
 read_session_hook() {
@@ -251,12 +273,16 @@ read_session_hook() {
 read_codex_window() {
   current=""
   [ -e "${CURRENT_FILE}" ] || return 0
-  current=$(current_window_unsafe) || return 1
+  current=$(cat "${CURRENT_FILE}") || return 1
   case "${current}" in
     *[!a-zA-Z0-9_-]*) return 1 ;;
     w[0-9]*-*) ;;
     *) return 1 ;;
   esac
+  if [ ! -d "${LOOP_DIR}/marks/${current}" ]; then
+    current=""
+    return 0
+  fi
   source_file="${LOOP_DIR}/marks/${current}/codex"
   [ -f "${source_file}" ] && IFS= read -r owner <"${source_file}" && [ "${owner}" = "${session_id}" ]
 }
@@ -290,7 +316,6 @@ select_direct_session() {
     unattributed "$1" conflicting-ids
   fi
   select_session "${thread:-${session}}" codex || unattributed "$1" invalid-id
-  LOCK_ATTEMPTS=8
 }
 
 read_window() {
@@ -307,6 +332,11 @@ prepare_direct() {
   operation=$1
   current=""
   select_direct_session "${operation}"
+  if [ "${operation}" = --window ]; then
+    read_window || exit 0
+    [ -z "${current}" ] || return 0
+  fi
+  [ "${session_client}" != codex ] || LOCK_ATTEMPTS=8
   mkdir -p "${LOOP_DIR}" || exit 0
   acquire_lock || unattributed "${operation}" lock-timeout
   read_window || unattributed "${operation}" invalid-pointer
@@ -339,7 +369,7 @@ EOF
   acquire_lock || return 0
   read_window || return 0
   if [ -n "${current}" ] && ! is_window_closed "${current}"; then
-    record_session_source "${current}"
+    record_session_source "${LOOP_DIR}/marks/${current}" || return 0
   fi
 
   case "${hook_event}:${action}" in
@@ -399,8 +429,7 @@ case "${1:-}" in
   *)
     if is_known "$1"; then
       prepare_direct "$1"
-      mkdir -p "${LOOP_DIR}/marks/${current}"
-      date +%s >>"${LOOP_DIR}/marks/${current}/$1"
+      stamp_held "${LOOP_DIR}/marks/${current}/$1" || unattributed "$1" stamp-failed
     else
       printf '知らない打刻です: %s\n' "$1" >&2
       printf '書ける名前: %s\n' "${KNOWN_MARKS}" >&2
