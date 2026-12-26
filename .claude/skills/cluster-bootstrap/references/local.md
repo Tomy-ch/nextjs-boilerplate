@@ -112,13 +112,13 @@ another session*, owns the reason.
 | `/submit-pr`, the review after the PR | The offer of a review | Stays with the owner |
 | `/manage-skill`, `/canonicalize-doc`, `/tools-upgrade`, `/node-upgrade` | What each one always confirms | The owner answers in the window that runs it, and the lead does not relay the answer. The worker tells the lead first, then asks there |
 | A new dependency, removing an element the user can see, a plain cross-repository link | The approval | The same |
+| Baseline images | `baseline-approve` | The owner looks at the pixels and attaches the label. Nobody else attaches it |
 | Any skill, or none | A file outside `AGENTS.md` *AI Modification Scope* that no approved plan and no skill's declared scope covers | Stays with the owner |
 | Any operation | It was denied or blocked in one window | Return it to the owner. The other window does not run it in its place |
 
 The two rows that have the owner answer in the running window take the relayed answer away, so they are stricter than the common
 files (ADR 0073). For those questions only, the worker asks the owner in its own window, in place of `/cluster-worker` §4 and
 `.claude/skills/cluster-lead/references/decisions-and-owner.md` §1.
-| Baseline images | `baseline-approve` | The owner looks at the pixels and attaches the label. Nobody else attaches it |
 
 ## Reviews
 
