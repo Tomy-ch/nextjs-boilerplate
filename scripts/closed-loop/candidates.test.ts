@@ -41,6 +41,8 @@ describe("looksSecret", () => {
     ["認証情報らしい形に @ が無い URL", "://u:p/h"],
     ["ポートの後ろのパスに @ がある URL", "https://example.com:8080/a@b"],
     ["クエリに @ がある IPv6 の URL", "https://[::1]?email=dev@example.org"],
+    ["ポートとクエリの @ がある IPv6 の URL", "https://[2001:db8::a]:8080?email=dev@example.org"],
+    ["IPv4 を埋め込んだ IPv6 の URL", "https://[::ffff:192.0.2.1]?email=dev@example.org"],
     ["1 字足りないアクセスキー", join("", "AK", "IA", "ABCDEFGHIJKLMN1")],
     ["1 字足りない一時アクセスキー", join("", "AS", "IA", "ABCDEFGHIJKLMN1")],
     ["先頭が 1 字足りない JWT", jwt(9, 10, 10)],
@@ -76,7 +78,13 @@ describe("looksSecret", () => {
     ["パスワードがコロンで終わる", "://u:p:@h"],
     ["パスワードに ? がある", "://u:p?q@h"],
     ["パスワードに # がある", "://u:p#q@h"],
+    ["パスワードにコロンと ? がある", "://u:p?q:r@h"],
+    ["パスワードにコロンと # がある", "://u:p#q:r@h"],
     ["ユーザー名の無い", "://:p@h"],
+    ["ユーザー名に @ がある", "://u@m:p@h"],
+    ["パスワードが @ で始まる", "://u:@p@h"],
+    ["ホストが IPv6 の", "://u:p@[::1]"],
+    ["ユーザー名が角括弧で始まる", "://[u:p@h"],
   ])("%s URL の認証情報を秘密と見なす", (_, url) => {
     expect(looksSecret(url)).toBe(true);
   });
