@@ -10,8 +10,8 @@ part here.
 | --- | --- |
 | Abbreviation in window names | A short form of the repository's own name. Use the one the live windows already carry; when there is none, ask the owner |
 | Command that returns the live release line | `make -s base-branch`. It runs through `node_modules`, so install the dependencies first. GitHub's default branch and the local `origin/HEAD` can lag behind |
-| Protected branch patterns | `.github/settings/branch-protection.json` |
-| Rulesets | The same file: an up-to-date branch is required, every review thread has to be resolved, a push dismisses approvals. The live ruleset can differ, so read it before the first merge of a session: `gh api "repos/{owner}/{repo}/rules/branches/<line>"`. When it asks for an approving review, the owner arranges one |
+| Protected branch patterns | `.github/settings/rulesets/` |
+| Rulesets | The declaration of each protected branch in that directory: an up-to-date branch is required, every review thread has to be resolved, a push dismisses approvals. The live ruleset can differ, so read it before the first merge of a session: `gh api "repos/{owner}/{repo}/rules/branches/<line>"`. When it asks for an approving review, the owner arranges one |
 | Commit message check | `commitlint.config.ts` |
 | Whether the common files are edited here | No. They arrive as they are, together with `.agents/cluster/core.toml`, and `scripts/skill-lint` fails when they differ |
 
@@ -73,7 +73,7 @@ part here.
 - The heavy checks are `pnpm build`, `make ai-e2e`, `make ai-vrt` and `make ai-lighthouse`. `make load-status` shows the load of
   the machine.
 - The rule for a cancelled sibling run: 無し. Editing a title or a body starts no check here.
-- The declared required checks are in `.github/settings/branch-protection.json`.
+- The declared required checks are in `.github/settings/rulesets/`.
 - `python3` is not pinned here. Use `/usr/bin/python3`.
 - SonarQube and the other scanners leave findings as review threads and comments while their checks pass. A thread left open
   blocks the merge.
@@ -97,11 +97,12 @@ another session*, owns the reason.
 | *Merge* | The list shown to the owner also names the issues to close, and any label the queue needs. See `.claude/skills/cluster-lead/references/local-merge.md` |
 | *Choice of reviews* | Nothing |
 | *Plans* | The lead may approve a plan that meets none of `/impl-issue`'s 「所有者へ上げる条件」. The worker checks the same list again when the approval arrives |
-| *Delegation* | The text of the `委任` field is below. It ends with each assignment |
+| *Delegation* | The text of the `委任` field is below. It ends with each assignment. The permission for the one hand-off comment is separate: it lasts until that comment is posted or the assignment is taken back. A /compact block written between `merge 済` and the comment says `委任: #<issue> への引き継ぎのコメント 1 回だけ` |
+| *Unanswered questions* | Nothing |
 | *Closing finished issues* | Nothing |
 
 ```text
-この統括が「所有者の回答（日付）」として伝える私の答えに従ってよい（push、PR の作成と更新、投稿、merge を除く）。impl-issue の「所有者へ上げる条件」に当たらない計画は、統括の承認で着手してよい。この委任は 1 つの担当で終わる。
+この統括が「所有者の回答（日付）」として伝える私の答えに従ってよい（push、PR の作成と更新、merge、次に書くもの以外の投稿を除く）。担当する issue への着手と引き継ぎのコメントは、この窓が 1 回ずつ投稿してよい。引き継ぎは merge の後でよい。impl-issue の「所有者へ上げる条件」に当たらない計画は、統括の承認で着手してよい。この委任は 1 つの担当で終わる。
 ```
 
 | Skill and step | Question | Handling in the cluster |
@@ -113,19 +114,23 @@ another session*, owns the reason.
 | `/settle-comments`, its verdicts | Applying each group | Stays with the owner. Do not pass `--apply`: it leaves the required TSDoc unwritten. Apply every group the owner approved, the written comments (著述) included |
 | `/submit-pr`, detecting the PR and its base | The base of a new PR | Stays with the owner |
 | `/submit-pr`, the review after the PR | The offer of a review | Stays with the owner |
-| `/manage-skill`, `/canonicalize-doc`, `/tools-upgrade`, `/node-upgrade` | What each one always confirms | The owner answers in the window that runs it, and the lead does not relay the answer. The worker tells the lead first, then asks there |
-| A new dependency, removing an element the user can see, a plain cross-repository link | The approval | The same |
+| Any skill whose steps call `AskUserQuestion`, `/manage-skill`, `/canonicalize-doc`, `/tools-upgrade` and `/node-upgrade` included | Every question it asks | Stays with the owner, who answers in the lead's window, unless a row of this table answers it. A row of `/cluster-bootstrap` §2 answers it only when no row here is stricter, the skill itself accepts such an answer, and, for a standing answer, the first brief quotes the owner's words. The worker does not open the question. It sends the lead the question, every option with its description, the recommendation and its reason, and the work that waits, and goes on with the rest. The lead shows the owner all of it, leaving out no option: when there are more than four, the message lists them all first, and the owner still picks one, or, where the question allows several, any number. A free value is asked for as text. The worker starts only when the whole question has one answer |
+| A new dependency, removing an element the user can see, a plain cross-repository link | The approval | The same, asked case by case when it comes up |
+| A change that affects what a screen shows: layout, style, wording, a shared part | Whether it looks right | The owner looks at it and says it is right before the tests are written, or before the commit when there are none to write. Until then neither starts. When the look or the wording changes after that, the answer no longer holds for the changed part: it is shown again, and the tests and the commit that touch it wait for a new answer. The worker starts Storybook from its own worktree on a port no other window uses (`pnpm exec storybook dev -p <port>` with `APP_ENV=local`, in place of the fixed port of `pnpm storybook`, in Step 4 of `/new-feature` too), opens every affected story itself, then sends the lead one URL per story, what changed on each, and what should look the same. A change no story shows gets a story first, or the URL of the running screen when it cannot have one. The lead checks that the URLs answer before showing them. The server stays up until the owner has answered. A diff, a test or a baseline comparison does not stand in for this |
 | Baseline images | `baseline-approve` | The owner looks at the pixels and attaches the label. Nobody else attaches it |
 | Any skill, or none | A file outside `AGENTS.md` *AI Modification Scope* that no approved plan and no skill's declared scope covers | Stays with the owner |
 | Any operation | It was denied or blocked in one window | Return it to the owner. The other window does not run it in its place |
 
-The two rows that have the owner answer in the running window take the relayed answer away, so they are stricter than the common
-files (ADR 0073). For those questions only, the worker asks the owner in its own window, in place of `/cluster-worker` §4 and
-`.claude/skills/cluster-lead/references/decisions-and-owner.md` §1.
+Only the window's own permission confirmation is answered in the worker's window (`/cluster-worker` §4).
 
 ## Reviews
 
-- These skills have no procedure for Codex here. Skip what the common files say about it, `--codex-model` included.
+- The review skills take no `--codex-model` here, so do not pass it. The model and the effort come from the owner's answer, which the lead relays. The rest of what the
+  common files say about Codex applies.
+- The worker that owns the change runs Codex on it, one run at a time, after the owner has chosen the reviews. Commit first, and unpack that SHA with `git archive`
+  into an empty directory outside the worktree. Give Codex that tree, the diff, and the lens definitions of the review skill in full. Scan the input for secrets
+  before sending it. Then run `codex exec` from the worktree with the model and the effort stated, `--sandbox read-only`, `--skip-git-repo-check`, `-C <the tree>` and
+  `-o tmp/codex/<name>.md`. Record the SHA, the model and the effort with the result. When Codex cannot run, tell the lead; never record another model's review as its.
 - The boundaries that make a change `高` are the request-time seams of `/impl-issue` Step 8, authentication, and what a required
   check decides.
 - The test policy is `docs/testing-conventions.md`.
@@ -144,7 +149,7 @@ Always add these lines.
 ```text
 実行の記録: <PR に記載 | 該当無し（/impl-issue を使わない担当だけ）>
 実行時の確認: <確かめた経路 | 対象外の理由 | 到達できない経路>
-基準画像: <動いていない | 動いた、baseline-approve <済み | 待ち>>
+ベースライン画像: <動いていない | 動いた、baseline-approve <済み | 待ち>>
 文書への回収: <書いた先 | 無し>
 ```
 
@@ -153,6 +158,7 @@ Always add these lines.
 - Stop every server this window started. `/repo-ops` §9 finds the forgotten ones.
 - `make ai-review-clean` removes the review worktrees made from this one.
 - `make ai-dev-tools-network-clean` removes this worktree's docker network. It needs `node_modules`.
+- Leave the docker images: they are pulled by digest and every worktree shares them. `docker-compose.dev-tools.yml` makes no named volume.
 
 ## Stamp after the merge
 

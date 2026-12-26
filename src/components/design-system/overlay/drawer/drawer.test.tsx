@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
 import {
@@ -32,15 +32,23 @@ function DrawerFixture({
   defaultOpen = false,
   direction,
   dismissible,
+  onOpenChange,
   open,
 }: {
   defaultOpen?: boolean;
   direction?: DrawerDirection;
   dismissible?: boolean;
+  onOpenChange?: (open: boolean) => void;
   open?: boolean;
 }) {
   return (
-    <Drawer defaultOpen={defaultOpen} direction={direction} dismissible={dismissible} open={open}>
+    <Drawer
+      defaultOpen={defaultOpen}
+      direction={direction}
+      dismissible={dismissible}
+      onOpenChange={onOpenChange}
+      open={open}
+    >
       <DrawerTrigger>補足を開く</DrawerTrigger>
       <DrawerContent>
         <DrawerHeader>
@@ -54,6 +62,10 @@ function DrawerFixture({
     </Drawer>
   );
 }
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("Drawer", () => {
   it("開くまで内容を表示しない", () => {
@@ -131,6 +143,36 @@ describe("Drawer", () => {
     await userEvent.click(screen.getByRole("button", { name: "戻る" }));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("開いている間は履歴を 1 件だけ持ち、戻る操作で閉じる", () => {
+    const pushState = vi.spyOn(window.history, "pushState");
+
+    render(<DrawerFixture defaultOpen />);
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(pushState).toHaveBeenCalledOnce();
+
+    act(() => {
+      window.history.replaceState(null, "");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("制御されている場合、戻る操作は閉じる求めを持ち主へ渡すだけにする", () => {
+    const onOpenChange = vi.fn();
+
+    render(<DrawerFixture onOpenChange={onOpenChange} open />);
+
+    act(() => {
+      window.history.replaceState(null, "");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
   it("Escape で閉じる", async () => {

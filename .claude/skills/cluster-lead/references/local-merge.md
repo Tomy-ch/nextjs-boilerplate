@@ -6,7 +6,7 @@ What `.claude/skills/cluster-lead/references/merge-queue.md` needs added here. A
 
 | Look at | Do |
 | --- | --- |
-| Whose PR it is | A PR that is not in the assignments, such as one from Dependabot, is left out of the queue. Tell the owner |
+| Whose PR it is | A PR that is not in the assignments, such as one from Dependabot, is left out of the queue, even when the lead has written the record that `merge-queue.md` §1 accepts in place of a report. Tell the owner, and queue it only on an answer that names it |
 | Files | Return it when `gh pr diff <PR> --name-only` lists a path outside the assigned area that the PR does not explain |
 | The run record | Return it when neither the body nor a comment carries the trip-wires, the derived decisions and the gates left to CI |
 | Runtime verification | Return it when a request-time seam moved and the report names neither the path nor the reason it could not be reached |

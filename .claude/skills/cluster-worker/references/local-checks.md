@@ -11,6 +11,8 @@ what its Step 8 places before the merge.
 3. **Baseline images.** When they moved, put the link to the comparison in the report.
 4. **The record.** `/submit-pr` does not rewrite the body of an open PR. Put what happened after it opened in one PR comment: the reviews and what became of their
    findings, later decisions, the harvest, and what `/impl-issue` Step 9 takes from the run record. Leave an unfixed security finding out of it.
+   The queue reads the review records in the body, so also ask the lead to add the scope, the model and the outcome of each later review there.
+5. **The docker network.** When a local run made one, remove it with `make ai-dev-tools-network-clean`.
 
 Each commit made here is unreviewed. Run `/settle-comments` when it touched code, then send the estimate for the reviews again.
 Every push, edit and comment goes through the lead.
