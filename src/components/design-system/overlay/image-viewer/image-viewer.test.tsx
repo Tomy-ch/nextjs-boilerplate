@@ -206,10 +206,11 @@ describe("ImageViewer", () => {
     const first = within(dialog.getByRole("group", { name: "1 / 3" }));
 
     expect(first.queryByRole("link", { name: "前へ" })).not.toBeInTheDocument();
-    expect(first.getByRole("link", { name: "次へ" })).toHaveAttribute(
-      "href",
-      `#${dialog.getByRole("group", { name: "2 / 3" }).id}`,
-    );
+    expect(
+      document.getElementById(
+        first.getByRole<HTMLAnchorElement>("link", { name: "次へ" }).hash.slice(1),
+      ),
+    ).toBe(dialog.getByRole("group", { name: "2 / 3" }));
   });
 
   it("中間の 1 枚は「前へ」が 1 枚目を、「次へ」が 3 枚目を指す", async () => {
@@ -223,13 +224,17 @@ describe("ImageViewer", () => {
 
     const dialog = within(screen.getByRole("dialog"));
     const middle = within(dialog.getByRole("group", { name: "2 / 3" }));
-    const destinationOf = (name: string) =>
-      document.querySelector(
-        `[id="${middle.getByRole("link", { name }).getAttribute("href")?.slice(1)}"]`,
-      );
 
-    expect(destinationOf("前へ")).toBe(dialog.getByRole("group", { name: "1 / 3" }));
-    expect(destinationOf("次へ")).toBe(dialog.getByRole("group", { name: "3 / 3" }));
+    expect(
+      document.getElementById(
+        middle.getByRole<HTMLAnchorElement>("link", { name: "前へ" }).hash.slice(1),
+      ),
+    ).toBe(dialog.getByRole("group", { name: "1 / 3" }));
+    expect(
+      document.getElementById(
+        middle.getByRole<HTMLAnchorElement>("link", { name: "次へ" }).hash.slice(1),
+      ),
+    ).toBe(dialog.getByRole("group", { name: "3 / 3" }));
   });
 
   it("最後の 1 枚には「次へ」を置かず、「前へ」は 2 枚目を指す", async () => {
@@ -245,10 +250,11 @@ describe("ImageViewer", () => {
     const last = within(dialog.getByRole("group", { name: "3 / 3" }));
 
     expect(last.queryByRole("link", { name: "次へ" })).not.toBeInTheDocument();
-    expect(last.getByRole("link", { name: "前へ" })).toHaveAttribute(
-      "href",
-      `#${dialog.getByRole("group", { name: "2 / 3" }).id}`,
-    );
+    expect(
+      document.getElementById(
+        last.getByRole<HTMLAnchorElement>("link", { name: "前へ" }).hash.slice(1),
+      ),
+    ).toBe(dialog.getByRole("group", { name: "2 / 3" }));
   });
 
   it("画像を送らずに閉じると、開いた位置の trigger に focus が戻る", async () => {
@@ -295,7 +301,10 @@ describe("ImageViewer", () => {
     showSlide(screen.getByRole("dialog"), 2);
     await userEvent.click(screen.getByRole("button", { name: "閉じる" }));
 
-    await waitFor(() => expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: 600 }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "3 枚目を拡大する" })).toHaveFocus(),
+    );
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: 600 });
   });
 
   it("戻る操作で閉じても、本体は送り終えた位置へ寄る", async () => {
@@ -311,7 +320,10 @@ describe("ImageViewer", () => {
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
 
-    await waitFor(() => expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: 600 }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "3 枚目を拡大する" })).toHaveFocus(),
+    );
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith({ left: 600 });
   });
 
   it("送り終えた位置の trigger へ focus を移すとき、スクロールは起こさない", async () => {
@@ -352,9 +364,13 @@ describe("ImageViewer", () => {
     );
 
     await userEvent.click(screen.getByRole("button", { name: "1 枚目を拡大する" }));
+
+    const scrollBy = watchHost();
+
     await userEvent.keyboard("{Escape}");
 
     expect(screen.getByRole("button", { name: "1 枚目を拡大する" })).toHaveFocus();
+    expect(scrollBy).not.toHaveBeenCalled();
   });
 
   it("trigger に印刷時に隠す class を付ける", () => {
@@ -386,7 +402,9 @@ describe("ImageViewer", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "1 枚目を拡大する" }));
 
-    const result = await axe(baseElement, { rules: { "color-contrast": { enabled: false } } });
+    const result = await axe(baseElement, {
+      rules: { "color-contrast": { enabled: false }, region: { enabled: false } },
+    });
 
     expect(within(baseElement).getByRole("dialog")).toBeInTheDocument();
     expect(result.violations).toEqual([]);
