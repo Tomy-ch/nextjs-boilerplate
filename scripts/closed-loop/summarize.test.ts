@@ -180,6 +180,14 @@ describe("parseSummary", () => {
     expect(summary?.dropped).toEqual(["根拠"]);
   });
 
+  it("鍵名を伴わない鍵を含む節を落とす", () => {
+    const value = ["sk", "live", "abcdefghijklmnopqrstuvwx"].join("_");
+    const summary = parseSummary(`## 結果\n${value} を使った\n\n## 摩擦\nx`);
+
+    expect(summary?.sections).toEqual({ 摩擦: "x" });
+    expect(summary?.dropped).toEqual(["結果"]);
+  });
+
   it("接頭辞の無い分類の行も、分類として読む", () => {
     const summary = parseSummary("## 摩擦\nx\n\nskill, ci");
 

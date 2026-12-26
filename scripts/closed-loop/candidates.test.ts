@@ -7,11 +7,35 @@ function prompt(at: number, text: string): Event {
   return { at, kind: "prompt", text };
 }
 
+const LOWER = "abcdefghijklmnopqrstuvwxyzabcdefghijklmnop";
+
+const join = (separator: string, ...parts: readonly string[]) => parts.join(separator);
+
 describe("looksSecret", () => {
   // ----- 正常系 -----
   it("ふつうの本文を秘密と見なさない", () => {
     expect(looksSecret("token の扱いを直したい")).toBe(false);
     expect(looksSecret("cwd を確認する")).toBe(false);
+  });
+
+  it.each([
+    ["鍵の種類が無い識別子", "pk_users_organization_id_fkey"],
+    ["下限に 1 字足りない決済の鍵", join("_", "sk", "live", LOWER.slice(0, 9))],
+    ["語の途中の決済の接頭辞", join("_", "mask", "live", LOWER.slice(0, 24))],
+    ["下限に 1 字足りない署名の鍵", join("_", "whsec", LOWER.slice(0, 15))],
+    ["語の途中の署名の接頭辞", join("_", "xwhsec", LOWER.slice(0, 24))],
+    ["1 字足りないクラウドの鍵", join("", "AI", "za", LOWER.slice(0, 34))],
+    ["語の途中のクラウドの接頭辞", join("", "xAI", "za", LOWER.slice(0, 35))],
+    ["npm の設定名", "npm_config_user_agent_and_other_long_names"],
+    ["1 字足りない npm のトークン", join("_", "npm", LOWER.slice(0, 35))],
+    ["語の途中の npm の接頭辞", join("_", "pnpm", LOWER.slice(0, 36))],
+    ["接頭辞で始まる語", "glossary-of-terms-used-in-this-repository"],
+    ["1 字足りないホスティングのトークン", join("-", "glpat", LOWER.slice(0, 19))],
+    ["語の途中のホスティングの接頭辞", join("-", "xglpat", LOWER.slice(0, 24))],
+    ["コミットの SHA", "0123456789abcdef0123456789abcdef01234567"],
+    ["窓の ID", "w1000000000-396c8801"],
+  ])("%sを秘密と見なさない", (_, text) => {
+    expect(looksSecret(`値は ${text} です`)).toBe(false);
   });
 
   // ----- 異常系 -----
@@ -21,6 +45,44 @@ describe("looksSecret", () => {
     expect(looksSecret("https://user:pw12345@example.com")).toBe(true);
     expect(looksSecret("-----BEGIN RSA PRIVATE KEY-----")).toBe(true);
   });
+
+  it.each([
+    ["GitHub の細粒度トークン", join("_", "github", "pat", LOWER.slice(0, 20))],
+    ["ハイフン区切りの API キー", join("-", "sk", LOWER.slice(0, 16))],
+    ["クラウドのアクセスキー", join("", "AK", "IA", "ABCDEFGHIJKLMNOP")],
+    ["クラウドの一時アクセスキー", join("", "AS", "IA", "ABCDEFGHIJKLMNOP")],
+    ["チャットのトークン", join("-", "xoxb", LOWER.slice(0, 10))],
+    ["JWT", join(".", `ey${"J"}${LOWER.slice(0, 10)}`, LOWER.slice(0, 10), LOWER.slice(0, 10))],
+    ["短い名前の代入", join("=", "DB_PASS", LOWER.slice(0, 8))],
+    ["curl の認証", join(" ", "curl", "-u", `user:${LOWER.slice(0, 6)}`)],
+    ["Bearer", join(" ", "Bearer", LOWER.slice(0, 20))],
+    ["決済の API キー", join("_", "sk", "live", LOWER.slice(0, 10))],
+    ["決済の公開キー", join("_", "pk", "test", LOWER.slice(0, 10))],
+    ["決済の制限付きキー", join("_", "rk", "prod", LOWER.slice(0, 10))],
+    ["決済の組織キー", join("_", "sk", "org", "live", LOWER.slice(0, 10))],
+    ["Webhook の署名の鍵", join("_", "whsec", LOWER.slice(0, 16))],
+    ["クラウドの API キー", join("", "AI", "za", LOWER.slice(0, 35))],
+    ["npm のトークン", join("_", "npm", LOWER.slice(0, 36))],
+  ])("鍵名を伴わない%sを秘密と見なす", (_, value) => {
+    expect(looksSecret(`値は ${value} です`)).toBe(true);
+  });
+
+  it.each([
+    join("_", "sk", "live", LOWER.slice(0, 10)),
+    join("_", "whsec", LOWER.slice(0, 16)),
+    join("", "AI", "za", LOWER.slice(0, 35)),
+    join("_", "npm", LOWER.slice(0, 36)),
+    join("-", "glpat", LOWER.slice(0, 20)),
+  ])("下線で強調した鍵も秘密と見なす（%#）", (value) => {
+    expect(looksSecret(`値は _${value}_ です`)).toBe(true);
+  });
+
+  it.each("pat oas dt rt rtr cbt jsrt ptt ft imt agent wt soat ffct hcat".split(" "))(
+    "ホスティングのトークン gl%s を秘密と見なす",
+    (kind) => {
+      expect(looksSecret(`値は ${join("-", `gl${kind}`, LOWER.slice(0, 20))} です`)).toBe(true);
+    },
+  );
 });
 
 describe("isCorrective", () => {
@@ -85,6 +147,16 @@ describe("selectCandidates", () => {
   // ----- 異常系 -----
   it("秘密らしき発話を候補にしない", () => {
     expect(selectCandidates([prompt(10, "違う。ghp_0123456789abcdefghij を使え")])).toEqual([]);
+  });
+
+  it("鍵名を伴わない鍵を含む長い発話を候補にしない", () => {
+    const value = join("_", "sk", "live", LOWER.slice(0, 24));
+    const text = `違う。前の設定ではなく、この決済の鍵 ${value} を使って、もう一度最初から試してほしい`;
+
+    expect(selectCandidates([prompt(10, text)])).toEqual([]);
+    expect(selectMaterial([prompt(10, text), prompt(20, "次へ")])).toEqual([
+      { at: 20, reason: "通常の発話", text: "次へ" },
+    ]);
   });
 
   it("上限を超えたぶんを落とす", () => {

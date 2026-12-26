@@ -70,6 +70,13 @@ const SECRET_PATTERNS: readonly RegExp[] = [
   // `curl -u user:secret` の形。URL の userinfo とは別の経路で、こちらは `://` を持たない。
   /\s-u\s+[^\s:@/]+:[^\s]{6,}/,
   /\bBearer\s+[\w\-.=]{20,}/i,
+  // ここから下は、鍵名が無くても接頭辞で分かる鍵。前を `\b` で区切らないのは、`_` で強調した鍵の前に
+  // 単語境界が無いため。
+  /(?<![A-Za-z0-9])(?:sk|pk|rk)_(?:org_)?(?:test|live|prod)_[A-Za-z0-9]{10,}/,
+  /(?<![A-Za-z0-9])whsec_[A-Za-z0-9+/=_-]{16,}/,
+  /(?<![A-Za-z0-9])AIza[\w-]{35}/,
+  /(?<![A-Za-z0-9])npm_[A-Za-z0-9]{36}/,
+  /(?<![A-Za-z0-9])gl(?:pat|oas|dt|rt|rtr|cbt|jsrt|ptt|ft|imt|agent|wt|soat|ffct|hcat)-[\w.-]{20,}/,
 ];
 
 /** 既定の上限。1 窓ぶんとして読ませても費用が見合う量。 */
