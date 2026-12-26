@@ -104,6 +104,13 @@ describe("AdminInquiryReplyForm", () => {
     expect(screen.getByRole("button", { name: "送信中" })).toBeDisabled();
   });
 
+  it("送信中は本文を書き換えさせず、値は送信に載せ続ける", () => {
+    renderForm({ pending: true });
+
+    expect(screen.getByLabelText("回答")).toHaveAttribute("readonly");
+    expect(screen.getByLabelText("回答")).toBeEnabled();
+  });
+
   it("修飾キーつきの Enter では送らない", async () => {
     renderForm();
 

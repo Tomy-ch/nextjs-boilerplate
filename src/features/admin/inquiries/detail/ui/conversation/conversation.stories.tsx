@@ -43,6 +43,18 @@ type Story = StoryObj<typeof meta>;
 /** 利用者と運営のやり取りが並ぶ。 */
 export const Default: Story = {};
 
+/** 回答を送り、応答を待っている状態。送った本文は、応答が返るまで書き換えられない。 */
+export const Replying: Story = {
+  args: { replyAction: () => new Promise(() => {}) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.type(canvas.getByLabelText("回答"), "承知しました。");
+    await userEvent.click(canvas.getByRole("button", { name: "回答する" }));
+    await canvas.findByRole("button", { name: "送信中" });
+  },
+};
+
 /** 応答が返らず、回答が届いたか分からない状態。見出しは失敗と言い切らず、本文は書き換えられない。 */
 export const OutcomeOpen: Story = {
   args: {

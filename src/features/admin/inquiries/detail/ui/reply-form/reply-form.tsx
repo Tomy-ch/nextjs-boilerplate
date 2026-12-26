@@ -24,7 +24,7 @@ export type AdminInquiryReplyFormProps = {
   state: AdminInquiryReplyState;
   /** この送信に載せる冪等キー。結果が定まるまで同じ値を使う。 */
   idempotencyKey: string;
-  /** 送信中か。 */
+  /** 送信中か。true のあいだ本文を書き換えさせない。 */
   pending: boolean;
   /** 直前の送信の結果が定まっていないか。true のあいだ本文を書き換えさせない。 */
   outcomeOpen: boolean;
@@ -50,9 +50,11 @@ const LOCKED_MESSAGE =
  * **`⌘Enter` での送信を持ちません。** 運営の回答は書き上げてから送るもので、打ち終わりが
  * そのまま送信になると、書きかけが利用者へ届きます。
  *
- * **結果が定まらないあいだは本文を書き換えさせません。** 受け取る側は同じ鍵の再送に初回の結果を
- * 返すため、書き換えた本文には書き換える前の本文の結果が黙って返ります（`model/idempotency-key.ts`）。
- * 値を送信に載せ続けるよう、`disabled` ではなく `readOnly` で止め、理由を欄に結びます。
+ * **送信中と、結果が定まらないあいだは本文を書き換えさせません。** 受け取る側は同じ鍵の再送に初回の
+ * 結果を返すため、書き換えた本文には書き換える前の本文の結果が黙って返ります
+ * （`model/idempotency-key.ts`）。送信中に書き換えると、結果が定まらなかったときに、送ったものと違う
+ * 本文のまま止まります。値を送信に載せ続けるよう、`disabled` ではなく `readOnly` で止めます。理由は、
+ * 結果が定まらないあいだだけ欄に結びます。
  *
  * @param props - 回答先・送信の受け口・直前の結果・冪等キー・送信中かどうか・結果が定まっていないか。
  */
@@ -118,7 +120,7 @@ export function AdminInquiryReplyForm({
         name={REPLY_BODY_FIELD}
         onChange={keepDraft}
         placeholder={PLACEHOLDER}
-        readOnly={outcomeOpen}
+        readOnly={pending || outcomeOpen}
         rows={4}
         value={draft}
       />
