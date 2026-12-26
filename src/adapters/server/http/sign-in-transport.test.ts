@@ -12,8 +12,10 @@ const ca = Buffer.from("test-ca");
 class Incoming extends EventEmitter {
   statusCode: number | undefined = 200;
   headers = { "retry-after": "2", "set-cookie": ["a=b"] };
+  destroyed = false;
   destroy(error: Error) {
-    this.emit("error", error);
+    this.destroyed = true;
+    process.nextTick(() => this.emit("error", error));
   }
 }
 
@@ -38,32 +40,47 @@ vi.mock("node:https", () => ({ request }));
 vi.mock("node:fs/promises", () => ({ readFile }));
 vi.mock("../auth/service-credential", () => ({ createServiceCredential }));
 
-function respond(status: number | undefined, ...chunks: Buffer[]) {
+function respond(status: number | undefined, ...events: (Buffer | Error)[]) {
   const incoming = new Incoming();
   incoming.statusCode = status;
-  const end = vi.fn();
-  request.mockImplementationOnce((_url, _options, receive) => {
-    const outgoing = new EventEmitter();
-    return Object.assign(outgoing, {
-      end: end.mockImplementation(() => {
-        receive(incoming);
-        for (const chunk of chunks) incoming.emit("data", chunk);
-        incoming.emit("end");
-      }),
+  incoming.on("error", () => undefined);
+  const delivered: string[] = [];
+  const end = vi.fn(() => {
+    process.nextTick(() => {
+      request.mock.lastCall?.[2](incoming);
+      for (const event of [...events, "end"]) {
+        if (incoming.destroyed) return;
+        if (event instanceof Error) {
+          incoming.destroy(event);
+          return;
+        }
+        delivered.push(event === "end" ? "end" : "data");
+        incoming.emit(event === "end" ? "end" : "data", event);
+      }
     });
   });
-  return end;
+  request.mockImplementationOnce(() => Object.assign(new EventEmitter(), { end }));
+  return { end, incoming, delivered };
+}
+
+async function expectRejection(sent: Promise<Response>, error: Error) {
+  const onRejected = vi.fn();
+  sent.catch(onRejected);
+  await vi.waitFor(() => {
+    expect(onRejected).toHaveBeenCalledExactlyOnceWith(error);
+  });
 }
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   readFile.mockResolvedValue(ca);
   credential.mockResolvedValue("test-credential");
 });
 
 describe("createSignInTransport", () => {
+  // ----- 正常系 -----
   it("専用CAと資格情報を指定し本文のバイト長と中断信号を渡す", async () => {
-    const end = respond(200, Buffer.from("ab"), Buffer.from("cd"));
+    const { end } = respond(200, Buffer.from("ab"), Buffer.from("cd"));
     const signal = new AbortController().signal;
     const response = await createSignInTransport(config)(url, {
       ...init,
@@ -119,6 +136,7 @@ describe("createSignInTransport", () => {
     expect((await response.arrayBuffer()).byteLength).toBe(65536);
   });
 
+  // ----- 異常系 -----
   it.each([
     { name: "URLオブジェクト", input: new URL(url), options: init },
     { name: "設定なし", input: url, options: undefined },
@@ -150,24 +168,49 @@ describe("createSignInTransport", () => {
     expect(credential).not.toHaveBeenCalled();
   });
 
+  it("上流の429と再試行までの時間を、そのまま返す", async () => {
+    respond(429, Buffer.from('{"code":"wait"}'));
+    const response = await createSignInTransport(config)(url, init);
+    expect(response.status).toBe(429);
+    expect(response.headers.get("retry-after")).toBe("2");
+    await expect(response.text()).resolves.toBe('{"code":"wait"}');
+  });
+
   it("ステータスがない応答は502にする", async () => {
     respond(undefined);
     expect((await createSignInTransport(config)(url, init)).status).toBe(502);
   });
 
   it("合計65537バイトに達した時点で受信を中止する", async () => {
-    respond(200, Buffer.alloc(65536), Buffer.from("a"));
-    await expect(createSignInTransport(config)(url, init)).rejects.toThrow(
-      "認証の応答が上限を超えました",
+    const { incoming, delivered } = respond(
+      200,
+      Buffer.alloc(65536),
+      Buffer.from("a"),
+      Buffer.from("b"),
     );
+    await expectRejection(
+      createSignInTransport(config)(url, init),
+      new Error("認証の応答が上限を超えました"),
+    );
+    expect(incoming.destroyed).toBe(true);
+    expect(delivered).toEqual(["data", "data"]);
   });
 
   it("送信エラーを呼び出し元に返す", async () => {
     const error = new Error("送信失敗");
     const outgoing = new EventEmitter();
+    outgoing.on("error", () => undefined);
     request.mockReturnValueOnce(
-      Object.assign(outgoing, { end: () => outgoing.emit("error", error) }),
+      Object.assign(outgoing, {
+        end: () => process.nextTick(() => outgoing.emit("error", error)),
+      }),
     );
-    await expect(createSignInTransport(config)(url, init)).rejects.toBe(error);
+    await expectRejection(createSignInTransport(config)(url, init), error);
+  });
+
+  it("応答の途中のエラーを呼び出し元に返す", async () => {
+    const error = new Error("受信失敗");
+    respond(200, Buffer.from("ab"), error);
+    await expectRejection(createSignInTransport(config)(url, init), error);
   });
 });

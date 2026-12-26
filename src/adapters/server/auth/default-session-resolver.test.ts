@@ -1,5 +1,6 @@
-import { exportJWK, generateKeyPair, type JWK, SignJWT } from "jose";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { createHash } from "node:crypto";
+import { EncryptJWT, exportJWK, generateKeyPair, type JWK, SignJWT } from "jose";
+import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createAppError, findAppError } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
 import { SESSION_ROLE, type SessionRole } from "@/model/session";
@@ -7,6 +8,7 @@ import {
   createDefaultSessionResolver,
   type DefaultSessionResolverDeps,
 } from "./default-session-resolver";
+import { deriveSealKey, SEAL_HEADER } from "./seal-key";
 import type { AuthorizationRecord } from "./session-resolver";
 
 const issuer = "https://idp.example.test";
@@ -36,6 +38,28 @@ beforeAll(async () => {
   publicJwk = await exportJWK(pair.publicKey);
 });
 
+const ownedPayload = {
+  role: SESSION_ROLE.user,
+  accessToken: "access-token",
+  source: "owned",
+  issuer,
+  binding: { browser: "browser-reference", generation: "current-generation" },
+};
+const federatedPayload = {
+  role: SESSION_ROLE.user,
+  accessToken: "access-token",
+  source: "federation",
+  idToken: "id-token",
+};
+
+async function sealPayload(payload: Readonly<Record<string, unknown>>): Promise<string> {
+  return new EncryptJWT(payload)
+    .setProtectedHeader(SEAL_HEADER)
+    .setSubject("user-1")
+    .setExpirationTime(Math.floor(nowMs / 1000) + 60)
+    .encrypt(await deriveSealKey(sessionSecret));
+}
+
 /** 失敗の分類を取り出す。分類の付かない失敗は undefined になる。 */
 async function kindOf(run: () => Promise<unknown>): Promise<string | undefined> {
   try {
@@ -61,20 +85,36 @@ async function issueIdToken(
 ): Promise<string> {
   const signed = new SignJWT(claims)
     .setProtectedHeader({ alg: "RS256", kid: "test-key" })
-    .setIssuer(issuer)
     .setIssuedAt(Math.floor(nowMs / 1000));
-  // 宛先を claims で渡された場合はそちらを使う。多値の宛先を扱う経路を確かめるため。
-  const token = "aud" in claims ? signed : signed.setAudience(clientId);
+  // 発行元・宛先・失効時刻を claims で渡された場合はそちらを使う。検証で落ちる経路と、多値の宛先を
+  // 扱う経路を確かめるため。
+  const issued = "iss" in claims ? signed : signed.setIssuer(issuer);
+  const token = "aud" in claims ? issued : issued.setAudience(clientId);
 
-  return (withExpiry ? token.setExpirationTime(Math.floor(nowMs / 1000) + 3600) : token).sign(key);
+  return (
+    withExpiry && !("exp" in claims)
+      ? token.setExpirationTime(Math.floor(nowMs / 1000) + 3600)
+      : token
+  ).sign(key);
 }
 
-/** token endpoint が返す ID Token。認可要求の後に確定するため、参照を差し替えられる形で渡す。 */
-type IssuedToken = { value: string };
+/**
+ * token endpoint が返す ID Token と、認可要求で受け取った challenge。
+ * どちらも認可要求の後に確定するため、参照を差し替えられる形で渡す。
+ */
+type IssuedToken = { value: string; challenge: string };
+
+function s256(verifier: string): string {
+  return createHash("sha256").update(verifier).digest("base64url");
+}
+
+function challengeOf(authorizationUrl: string): string {
+  return new URL(authorizationUrl).searchParams.get("code_challenge") ?? "";
+}
 
 /** IdP の 4 つの口に応答する実装を組み立てる。 */
 function createIdp(issued: IssuedToken, expiresIn: number | undefined): typeof fetch {
-  return vi.fn<typeof fetch>(async (input) => {
+  return vi.fn<typeof fetch>(async (input, init) => {
     const url = String(input);
 
     if (url.endsWith("/.well-known/openid-configuration")) {
@@ -84,6 +124,11 @@ function createIdp(issued: IssuedToken, expiresIn: number | undefined): typeof f
       return json({ keys: [{ ...publicJwk, kid: "test-key", alg: "RS256", use: "sig" }] });
     }
     if (url.endsWith("/oidc/token")) {
+      const verifier = new URLSearchParams(String(init?.body)).get("code_verifier");
+      if (verifier === null || s256(verifier) !== issued.challenge) {
+        return json({ error: "invalid_grant" }, 400);
+      }
+
       return json({ access_token: "access-token", id_token: issued.value, expires_in: expiresIn });
     }
     if (url.endsWith("/oidc/logout")) {
@@ -132,7 +177,7 @@ async function startSignIn(
     resolveRegistration?: DefaultSessionResolverDeps["resolveRegistration"];
   } = {},
 ) {
-  const issued: IssuedToken = { value: "" };
+  const issued: IssuedToken = { value: "", challenge: "" };
   const fetchImpl = createIdp(issued, "expiresIn" in options ? options.expiresIn : 3600);
   const resolver = createResolver(
     fetchImpl,
@@ -142,6 +187,7 @@ async function startSignIn(
   );
   const started = await resolver.startAuthorization(options.returnUrl ?? "/");
 
+  issued.challenge = challengeOf(started.authorizationUrl);
   issued.value = await issueIdToken(
     { sub: "user-1", nonce: started.transaction.nonce, ...options.claims },
     options.key,
@@ -165,14 +211,70 @@ describe("createDefaultSessionResolver", () => {
   // ----- 正常系 -----
   it("認可 URL に PKCE と一時状態を載せる", async () => {
     const { authorizationUrl, transaction } = await startSignIn();
-    const params = new URL(authorizationUrl).searchParams;
+    const destination = new URL(authorizationUrl);
+    const params = destination.searchParams;
 
+    expect(`${destination.origin}${destination.pathname}`).toBe(discovery.authorization_endpoint);
     expect(params.get("response_type")).toBe("code");
     expect(params.get("client_id")).toBe(clientId);
     expect(params.get("redirect_uri")).toBe(redirectUri);
+    expect(params.get("scope")).toBe("openid profile email");
+    expect(params.get("code_challenge")).toBe(s256(transaction.codeVerifier));
     expect(params.get("code_challenge_method")).toBe("S256");
     expect(params.get("state")).toBe(transaction.state);
     expect(params.get("nonce")).toBe(transaction.nonce);
+  });
+
+  it("認可要求ごとに、用途の違う一時値を新しく作る", async () => {
+    const { resolver, transaction: first } = await startSignIn();
+    const { transaction: second } = await resolver.startAuthorization("/");
+
+    const values = [first, second].flatMap(({ state, nonce, codeVerifier }) => [
+      state,
+      nonce,
+      codeVerifier,
+    ]);
+
+    expect(new Set(values).size).toBe(6);
+  });
+
+  it("設定された scope を認可要求に載せる", async () => {
+    const resolver = createDefaultSessionResolver({
+      issuer,
+      clientId,
+      redirectUri,
+      scopes: "openid offline_access",
+      sessionSecret,
+      maxUrlBytes: 8_000,
+      fetchImpl: createIdp({ value: "", challenge: "" }, 3600),
+    });
+
+    const { authorizationUrl } = await resolver.startAuthorization("/");
+
+    expect(new URL(authorizationUrl).searchParams.get("scope")).toBe("openid offline_access");
+  });
+
+  it("認可コードの交換を、所定の項目のフォームで送る", async () => {
+    const { fetchImpl, transaction, complete } = await startSignIn();
+
+    await complete();
+
+    const sent = vi
+      .mocked(fetchImpl)
+      .mock.calls.filter(([, options]) => options?.method === "POST");
+    expect(sent).toHaveLength(1);
+    const [input, init] = sent[0] ?? [];
+    expect(String(input)).toBe(discovery.token_endpoint);
+    expect(new Headers(init?.headers).get("content-type")).toContain(
+      "application/x-www-form-urlencoded",
+    );
+    expect([...new URLSearchParams(String(init?.body))].sort()).toEqual([
+      ["client_id", clientId],
+      ["code", "authorization-code"],
+      ["code_verifier", transaction.codeVerifier],
+      ["grant_type", "authorization_code"],
+      ["redirect_uri", redirectUri],
+    ]);
   });
 
   it("認可 URL に検証子そのものを載せない", async () => {
@@ -246,14 +348,6 @@ describe("createDefaultSessionResolver", () => {
     expect(seen).toEqual([record.accessToken]);
   });
 
-  it("宛先が多値のとき、azp が client と一致しなければ受け入れない", async () => {
-    const { complete } = await startSignIn({
-      claims: { aud: [clientId, "another-client"], azp: "another-client" },
-    });
-
-    expect(await kindOf(complete)).toBe(ErrorKind.UNAUTHENTICATED);
-  });
-
   it("役割の取得口を渡さなければ、権限を持たない側に倒す", async () => {
     const { complete } = await startSignIn();
 
@@ -312,17 +406,6 @@ describe("createDefaultSessionResolver", () => {
   });
 
   // sample:end
-
-  it("登録照会で利用不可の主体にはロールも登録継続も付与しない", async () => {
-    const resolveRole = vi.fn(async () => SESSION_ROLE.admin);
-    const { complete } = await startSignIn({
-      resolveRole,
-      resolveRegistration: async () => "unavailable",
-    });
-
-    await expect(kindOf(complete)).resolves.toBe(ErrorKind.PERMISSION_DENIED);
-    expect(resolveRole).not.toHaveBeenCalled();
-  });
 
   it("既定の連携ログインの記録と登録継続用の参照を一緒に復元する", async () => {
     const { resolver, complete } = await startSignIn();
@@ -466,8 +549,11 @@ describe("createDefaultSessionResolver", () => {
   });
 
   it("実装を渡さなければ環境の fetch で鍵を取りに行く", async () => {
-    const issued: IssuedToken = { value: "" };
+    const issued: IssuedToken = { value: "", challenge: "" };
     const environmentFetch = createIdp(issued, 3600);
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
     vi.stubGlobal("fetch", environmentFetch);
 
     const resolver = createDefaultSessionResolver({
@@ -481,6 +567,7 @@ describe("createDefaultSessionResolver", () => {
       now: () => nowMs,
     });
     const started = await resolver.startAuthorization("/");
+    issued.challenge = challengeOf(started.authorizationUrl);
     issued.value = await issueIdToken({ sub: "user-1", nonce: started.transaction.nonce });
 
     await resolver.completeAuthorization({
@@ -494,11 +581,10 @@ describe("createDefaultSessionResolver", () => {
         .mocked(environmentFetch)
         .mock.calls.some(([input]) => String(input).endsWith("/oidc/jwks")),
     ).toBe(true);
-    vi.unstubAllGlobals();
   });
 
   it("時計を渡さなければ実時計で封緘する", async () => {
-    const issued: IssuedToken = { value: "" };
+    const issued: IssuedToken = { value: "", challenge: "" };
     const resolver = createDefaultSessionResolver({
       issuer,
       clientId,
@@ -518,8 +604,25 @@ describe("createDefaultSessionResolver", () => {
     expect(restored).toEqual(started.transaction);
   });
 
+  it.each([
+    { name: "開発用と明示した", source: "development" as const, idToken: "id-token" },
+    { name: "出どころを持たない以前の", source: undefined, idToken: "test-id-token:user-1" },
+  ])("$name 開発ログインの記録では、IdP へ要求を出さない", async ({ source, idToken }) => {
+    const fetchImpl = vi.fn<typeof fetch>();
+
+    const destination = await createResolver(fetchImpl).endSession({
+      ...(source === undefined ? {} : { source }),
+      session: { userId: "user-1", role: SESSION_ROLE.user, expiresAt: new Date(nowMs + 60_000) },
+      accessToken: "access-token",
+      idToken,
+    });
+
+    expect(destination).toBeNull();
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it("ログアウトの口を持たない IdP なら送り先を返さない", async () => {
-    const issued: IssuedToken = { value: "" };
+    const issued: IssuedToken = { value: "", challenge: "" };
     const fetchImpl = vi.fn<typeof fetch>(async (input, init) => {
       if (String(input).endsWith("/.well-known/openid-configuration")) {
         return json({ ...discovery, end_session_endpoint: undefined });
@@ -529,6 +632,7 @@ describe("createDefaultSessionResolver", () => {
     });
     const resolver = createResolver(fetchImpl);
     const started = await resolver.startAuthorization("/");
+    issued.challenge = challengeOf(started.authorizationUrl);
     issued.value = await issueIdToken({ sub: "user-1", nonce: started.transaction.nonce });
     const record = await resolver.completeAuthorization({
       code: "authorization-code",
@@ -564,10 +668,44 @@ describe("createDefaultSessionResolver", () => {
     ).toBe(false);
   });
 
+  it("宛先が多値のとき、azp が client と一致しなければ受け入れない", async () => {
+    const { complete } = await startSignIn({
+      claims: { aud: [clientId, "another-client"], azp: "another-client" },
+    });
+
+    expect(await kindOf(complete)).toBe(ErrorKind.UNAUTHENTICATED);
+  });
+
+  it("登録照会で利用不可の主体にはロールも登録継続も付与しない", async () => {
+    const resolveRole = vi.fn(async () => SESSION_ROLE.admin);
+    const { complete } = await startSignIn({
+      resolveRole,
+      resolveRegistration: async () => "unavailable",
+    });
+
+    await expect(kindOf(complete)).resolves.toBe(ErrorKind.PERMISSION_DENIED);
+    expect(resolveRole).not.toHaveBeenCalled();
+  });
+
   it("nonce が一致しなければ落とす", async () => {
     const { complete } = await startSignIn({ claims: { nonce: "forged-nonce" } });
 
     expect(await kindOf(complete)).toBe(ErrorKind.UNAUTHENTICATED);
+  });
+
+  it.each([
+    { claim: "iss", value: "https://other-idp.example.test" },
+    { claim: "aud", value: "another-client" },
+    { claim: "exp", value: Math.floor(nowMs / 1000) - 60 },
+  ])("署名が正しくても $claim が合わない ID Token を落とす", async ({ claim, value }) => {
+    const resolveRole = vi.fn(async () => SESSION_ROLE.admin);
+    const { complete } = await startSignIn({ claims: { [claim]: value }, resolveRole });
+
+    await expect(complete()).rejects.toMatchObject({
+      kind: ErrorKind.UNAUTHENTICATED,
+      cause: { claim },
+    });
+    expect(resolveRole).not.toHaveBeenCalled();
   });
 
   it("JWKS に無い鍵で署名された ID Token を落とす", async () => {
@@ -601,7 +739,7 @@ describe("createDefaultSessionResolver", () => {
   });
 
   it("Discovery に失敗しても次の呼び出しで取り直す", async () => {
-    const issued: IssuedToken = { value: "" };
+    const issued: IssuedToken = { value: "", challenge: "" };
     let idpIsDown = true;
     const flaky = vi.fn<typeof fetch>(async (input, init) => {
       if (idpIsDown && String(input).endsWith("/.well-known/openid-configuration")) {
@@ -638,6 +776,19 @@ describe("createDefaultSessionResolver", () => {
     });
 
     expect(await other.restore(sealed)).toBeNull();
+  });
+
+  it.each([
+    { name: "発行元の無い所有ログイン", base: ownedPayload, change: { issuer: undefined } },
+    { name: "ID Token を持つ所有ログイン", base: ownedPayload, change: { idToken: "id-token" } },
+    { name: "世代の無い所有ログイン", base: ownedPayload, change: { binding: undefined } },
+    { name: "ID Token の無い連携ログイン", base: federatedPayload, change: { idToken: undefined } },
+    { name: "発行元を持つ連携ログイン", base: federatedPayload, change: { issuer } },
+  ])("$name の封緘を復元しない", async ({ base, change }) => {
+    const resolver = createResolver(vi.fn<typeof fetch>());
+
+    await expect(resolver.restore(await sealPayload(base))).resolves.not.toBeNull();
+    await expect(resolver.restore(await sealPayload({ ...base, ...change }))).resolves.toBeNull();
   });
 
   it("失効した cookie を復元しない", async () => {
