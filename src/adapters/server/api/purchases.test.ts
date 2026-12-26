@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PARSED_ENVIRONMENT } from "@/config/environment.fixture";
 import { findAppError } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
@@ -57,6 +57,10 @@ async function kindOf(run: () => Promise<unknown>): Promise<string | undefined> 
 
 /** 履歴の取得条件。件数と母集団だけを固定し、各ケースはそこから派生させる。 */
 const HISTORY_QUERY = { first: 10, includeOtherUsers: false } as const;
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("getMyPurchases", () => {
   // ----- 正常系 -----
@@ -375,6 +379,21 @@ describe("createPurchase", () => {
     expect(await kindOf(() => createPurchase(orderLines, "idempotency-key", null))).toBe(
       ErrorKind.INTERNAL,
     );
+  });
+
+  it("応答の無い試行のあとの自動の再送が 409 を受けても、競合ではなく結果の定まらない失敗として返す", async () => {
+    vi.resetModules();
+    const [{ createPurchase: createWithFreshClient }, { findAppError: findFreshAppError }] =
+      await Promise.all([import("./purchases"), import("@/errors/app-error")]);
+    const conflicts = serveStatus("post", PURCHASES_URL, 409);
+    vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new TypeError("応答なし"));
+
+    const error = await createWithFreshClient(orderLines, "idempotency-key", null).catch(
+      (cause: unknown) => cause,
+    );
+
+    expect(findFreshAppError(error)?.kind).toBe(ErrorKind.UNAVAILABLE);
+    expect(conflicts).toHaveLength(1);
   });
 });
 

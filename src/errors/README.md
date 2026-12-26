@@ -121,7 +121,7 @@ const meta = resolveErrorMeta(error);
 
 | Layer | Entry point used | Form |
 | --- | --- | --- |
-| `adapters` (the classifying side) | `createAppError()` / `withErrorDetails()` | Classify the raw failure exactly once, put the detail identifiers the contract returned on the cause side, and throw. An attempt that got no response does not inherit the previous attempt's details (the classification and the details would come from different attempts) |
+| `adapters` (the classifying side) | `createAppError()` / `withErrorDetails()` | Classify the raw failure exactly once, put the detail identifiers the contract returned on the cause side, and throw. An attempt that got no response does not inherit the previous attempt's details (the classification and the details would come from different attempts). Where the request declares `keepsOpenOutcome`, a resend's `409` or `501` takes over neither the classification nor the details of an earlier attempt that left the outcome open |
 | `features` / `model` (the branching side) | `findAppError(error)?.kind === ErrorKind.X` | **The signal for branching is the classification, not the text** (`docs/rules.md#wording`). Branches such as tipping not-found to `null`, reloading on expired authentication, or mapping `details` to fields on validation failure happen here |
 | Display / response boundary | `resolveErrorMeta()` / `getDefaultErrorMeta()` | Text comes from the catalog and is not written per screen or endpoint. Unclassified errors tip to `INTERNAL` |
 

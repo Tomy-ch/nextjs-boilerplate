@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PARSED_ENVIRONMENT } from "@/config/environment.fixture";
 import { findAppError } from "@/errors/app-error";
 import { ErrorKind } from "@/errors/error-kind";
@@ -101,6 +101,10 @@ async function kindOf(run: () => Promise<unknown>): Promise<string | undefined> 
 
   return undefined;
 }
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("CAMPAIGN_PAGE_MAX", () => {
   it("契約が宣言するページ番号の上限をそのまま公開する", () => {
@@ -330,5 +334,18 @@ describe("createCampaign", () => {
     serveStatus("post", CAMPAIGNS_URL, 422);
 
     await expect(kindOf(() => createCampaign(draft, "key"))).resolves.toBe(ErrorKind.VALIDATION);
+  });
+
+  it("応答の無い試行のあとの自動の再送が 409 を受けても、競合ではなく結果の定まらない失敗として返す", async () => {
+    vi.resetModules();
+    const [{ createCampaign: createWithFreshClient }, { findAppError: findFreshAppError }] =
+      await Promise.all([import("./campaigns"), import("@/errors/app-error")]);
+    const conflicts = serveStatus("post", CAMPAIGNS_URL, 409);
+    vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new TypeError("応答なし"));
+
+    const error = await createWithFreshClient(draft, "key").catch((cause: unknown) => cause);
+
+    expect(findFreshAppError(error)?.kind).toBe(ErrorKind.UNAVAILABLE);
+    expect(conflicts).toHaveLength(1);
   });
 });

@@ -15,8 +15,10 @@ import {
   backoffDelayMs,
   isRetryableMethod,
   isRetryableOutcome,
+  leavesAttemptOutcomeOpen,
   retryAfterDelayMs,
   toErrorKind,
+  yieldsToOpenAttempt,
 } from "./retry-policy";
 
 /** 本文の符号化。JSON・form・multipart のうちどれか 1 つだけを指定できる。 */
@@ -94,6 +96,18 @@ type BaseRequestSpec<T> = RequestPayload & {
    * 呼び出し側が保証したときだけ（Idempotency-Key の付与など）。
    */
   idempotent?: boolean;
+  /**
+   * 自動の再送が受けた `409` と `501` で、結果の定まらない前の試行の分類を上書きしないことの宣言。
+   *
+   * @remarks
+   * 立てるのは、`409` を業務上の拒否と「同じ鍵の要求が処理中」の両方に充てるエンドポイントで、
+   * 呼び出し側が初回の `409` を拒否と読む場合です。立てないと、処理中の `409` が拒否に見え、
+   * 呼び出し側が新しい鍵で 2 つ目の操作を始め得ます。`409` を受けて取り直しや確かめ直しをする
+   * 呼び出し側では立てません。その合図が届かなくなります。
+   *
+   * @defaultValue false
+   */
+  keepsOpenOutcome?: boolean;
 };
 
 /**
@@ -614,6 +628,7 @@ export function createHttpClient({
       let lastError: Error = new Error(`応答がありません: ${spec.path}`);
       let lastKind: ErrorKind = ErrorKind.UNAVAILABLE;
       let lastDetails: readonly string[] = [];
+      let openFailure: { error: Error; kind: ErrorKind; details: readonly string[] } | null = null;
 
       for (let count = 1; count <= profile.maxAttempts; count += 1) {
         const result = await sendAttempt(url, spec, overall, authorization);
@@ -625,10 +640,25 @@ export function createHttpClient({
         lastKind = result.kind;
         lastDetails = result.details;
 
+        const outcome = { status: response?.status };
+
+        if (spec.keepsOpenOutcome === true) {
+          if (leavesAttemptOutcomeOpen(outcome)) {
+            openFailure = { error: lastError, kind: lastKind, details: lastDetails };
+          } else if (openFailure !== null && yieldsToOpenAttempt(outcome)) {
+            lastError = new Error(
+              `${spec.path} の再送が ${outcome.status} を受けましたが、前の試行の結果が定まっていません`,
+              { cause: openFailure.error },
+            );
+            lastKind = openFailure.kind;
+            lastDetails = openFailure.details;
+          }
+        }
+
         const canRetry =
           retryable &&
           count < profile.maxAttempts &&
-          isRetryableOutcome({ status: response?.status }) &&
+          isRetryableOutcome(outcome) &&
           budget.canRetry() &&
           !overall.aborted;
 

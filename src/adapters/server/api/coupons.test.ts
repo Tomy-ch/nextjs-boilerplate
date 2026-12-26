@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PARSED_ENVIRONMENT } from "@/config/environment.fixture";
 import { findAppError } from "@/errors/app-error";
@@ -88,6 +88,10 @@ async function kindOf(run: () => Promise<unknown>): Promise<string | undefined> 
 beforeEach(() => {
   vi.clearAllMocks();
   getAccessToken.mockResolvedValue("test-access-token");
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe("getMyCoupons", () => {
@@ -369,5 +373,16 @@ describe("bulkIssueCoupons", () => {
     serveStatus("post", bulkUrl, status);
     const { bulkIssueCoupons, kindOfIssue } = await loadIssueCoupon();
     await expect(kindOfIssue(() => bulkIssueCoupons(draft, "bulk-key"))).resolves.toBe(kind);
+  });
+
+  it("応答の無い試行のあとの自動の再送が 409 を受けても、競合ではなく結果の定まらない失敗として返す", async () => {
+    const conflicts = serveStatus("post", bulkUrl, 409);
+    const { bulkIssueCoupons, kindOfIssue } = await loadIssueCoupon();
+    vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new TypeError("応答なし"));
+
+    await expect(kindOfIssue(() => bulkIssueCoupons(draft, "bulk-key"))).resolves.toBe(
+      ErrorKind.UNAVAILABLE,
+    );
+    expect(conflicts).toHaveLength(1);
   });
 });
