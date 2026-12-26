@@ -7,7 +7,11 @@ import { axe } from "vitest-axe";
 import { ErrorKind } from "@/errors/error-kind";
 import { failedActionState, idleActionState, succeededActionState } from "@/model/action-state";
 import { IDEMPOTENCY_KEY_FIELD } from "@/model/idempotency-key";
-import type { BulkIssueAction, BulkIssueState } from "./form-state";
+import {
+  BULK_ISSUE_RESEND_CONFLICT_MESSAGE,
+  type BulkIssueAction,
+  type BulkIssueState,
+} from "./form-state";
 
 import { BulkIssueView } from "./view";
 
@@ -187,6 +191,44 @@ describe("BulkIssueView", () => {
     await send(dialog);
     await waitFor(() => expect(action).toHaveBeenCalledTimes(2));
     expect([...sent(action, 1).entries()]).toEqual([...sent(action, 0).entries()]);
+  });
+
+  it("結果不明のあとの送り直しが続けて 409 でも、どちらとも読める文言を出し、欄を止めたまま同じ内容とキーで再送する", async () => {
+    const limitExceeded = () =>
+      failedActionState({
+        formError: "受給対象の利用者が一括発行の上限を超えています。発行は行われていません。",
+        kind: ErrorKind.CONFLICT,
+      });
+    const action = sending(
+      failedActionState({ formError: "接続できません", kind: ErrorKind.UNAVAILABLE }),
+      limitExceeded(),
+      limitExceeded(),
+    );
+    render(<BulkIssueView categoryOptions={[]} issueAction={action} />);
+    await fill();
+    const dialog = await confirm();
+    await send(dialog);
+    await within(dialog).findByText("接続できません");
+    await send(dialog);
+
+    expect(await within(dialog).findByText(BULK_ISSUE_RESEND_CONFLICT_MESSAGE)).toBeInTheDocument();
+    expect(within(dialog).queryByText(/発行は行われていません/)).not.toBeInTheDocument();
+    expect(within(dialog).getByText("結果を確認できませんでした")).toBeInTheDocument();
+    expect(screen.getByLabelText("有効期限")).toBeDisabled();
+
+    await send(dialog);
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(3));
+    await within(dialog).findByRole("button", { name: "全員へ発行する" });
+    await send(dialog);
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(4));
+
+    const first = [...sent(action, 0).entries()];
+
+    expect([1, 2, 3].map((index) => [...sent(action, index).entries()])).toEqual([
+      first,
+      first,
+      first,
+    ]);
   });
 
   it("期限欄の拒否では確認を閉じ、期限を入力し直せる", async () => {

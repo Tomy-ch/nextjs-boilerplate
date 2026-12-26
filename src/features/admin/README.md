@@ -300,6 +300,7 @@ defines or issues a coupon asks for.
 | `users/coupon-new/ui/skeleton/` | The screen loading UI |
 | `coupons/bulk-issue/issue-rules.ts` `coupons/bulk-issue/parse-issue-form.ts` | Reads discount, scope and required expiry for the same validation before sending and in the Server Action; requires confirmation and an idempotency key |
 | `coupons/bulk-issue/issue-rejection.ts` | Maps backend validation and missing scope targets to input fields |
+| `coupons/bulk-issue/issue-feedback.ts` | How a resend's conflict is read |
 | `coupons/bulk-issue/issue-summary.ts` | The submitted fields and the terms repeated in confirmation and the result |
 | `coupons/bulk-issue/page-content.tsx` | Fetches categories for the scope choices |
 | `coupons/bulk-issue/view.tsx` | Holds the form, confirmation, idempotency key and result; locks terms while an outcome is uncertain |
@@ -375,7 +376,7 @@ drawn: the user-facing screen for viewing one product comes from `products`' `fa
 | `discontinueProductAction` | Same as above | `DiscontinueProductState` | **Stays, has the screen refetched with `refresh()`, and returns what the execution reported** | A conflict (in-progress purchases) is told apart and also has the screen refetched. Fields the connection target named go to their input fields |
 | `withdrawUserAction` | `src/app/admin/users/actions.ts` | `WithdrawUserState` | **Does not make the list refetch** | A conflict is told apart, and shown in a place that remains after the confirmation closes |
 | `issueUserCouponAction` | `src/app/admin/users/actions.ts` | `IssueCouponState` | **Stays on the screen** and refetches nothing; the screen shows what was issued | A lost recipient replaces the form; a lost scope target goes to its field; fields the connection target named go to their input fields; a `409` is read as a request under the same key still in progress and keeps the inputs held; anything else is shown in the confirmation |
-| `bulkIssueCouponsAction` | `src/app/admin/coupons/actions.ts` | `BulkIssueState` | **Stays on the screen** and reports the backend's recipient and coupon counts | A `409` is a settled recipient-limit refusal; a missing scope target goes to its field; an uncertain outcome holds the inputs and key for an identical retry |
+| `bulkIssueCouponsAction` | `src/app/admin/coupons/actions.ts` | `BulkIssueState` | **Stays on the screen** and reports the backend's recipient and coupon counts | A `409` is a settled recipient-limit refusal — except on a resend while the outcome is open, where it is worded for a submission still being processed as well and the inputs stay held; a missing scope target goes to its field; an uncertain outcome holds the inputs and key for an identical retry |
 | `createCampaignAction` | `src/app/admin/campaigns/actions.ts` | `CreateCampaignState` | Has the list refetched, then `redirect` to it | A code already used (conflict) goes to the code field — except a conflict on a resend while the outcome is open, which is shown in the confirmation with the inputs still held; fields the connection target named go to their input fields; anything else is shown in the confirmation. While the outcome is open the inputs are held |
 | `suspendCampaignAction` | `src/app/admin/campaigns/actions.ts` | `SuspendCampaignState` | Stays on the list and has it refetched with `refresh()` | An already suspended campaign (conflict) is told apart and also has the list refetched; shown in a place that remains after the confirmation closes |
 
@@ -416,6 +417,7 @@ route hands the Action down.
 - [ ] A 409 on a resend while the outcome is open is shown in the confirmation as either case, not on the code field, and the inputs stay held
 - [ ] The order of the period and the limits is shown before sending; the connection target still judges it
 - [ ] A resend while the outcome is open carries the same idempotency key and the inputs stay held; the next screen opened carries a new key
+- [ ] A bulk issue's 409 on a resend while the outcome is open keeps the key and the inputs held; on a key's first submission it unlocks them
 - [ ] A failure whose outcome is open is not headed as a failed operation
 - [ ] The coupon issue's recipient is fixed by the URL: the screen offers no way to choose it, and the submission carries the recipient the route named
 - [ ] The two `404`s of a coupon issue are told apart: a closed or absent recipient replaces the form, a missing scope target goes to its field, and when the recipient cannot be reread neither is claimed
