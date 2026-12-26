@@ -22,6 +22,12 @@ function start(id: string) {
   return attempt;
 }
 
+function replaceRunning(id: string) {
+  const attempt = beginBrowserAttempt(id, "running");
+  if (attempt === null) throw new Error("テスト用の試行を置き換えられませんでした");
+  return attempt;
+}
+
 describe("createBrowserAttempt", () => {
   it("千件を上限に発行し、期限切れの参照を回収して再び発行できる", () => {
     vi.useFakeTimers();
@@ -78,6 +84,15 @@ describe("beginBrowserAttempt", () => {
     expect(beginBrowserAttempt(second, "running", key)).toBeNull();
     expect(beginBrowserAttempt(first, "running", key)).not.toBeNull();
     expect(beginBrowserAttempt(first, "running", key)).toBeNull();
+  });
+
+  it("今のフォームからでも、入力前の段階でなければ始めない", () => {
+    const id = browser();
+    const binding = start(id);
+    const key = readBrowserAttempt(id)?.formKey;
+    if (key === undefined) throw new Error("フォームを組み立てられませんでした");
+    expect(beginBrowserAttempt(id, "running", key)).toBeNull();
+    expect(currentSessionBinding(binding, "running")).toBe(true);
   });
 
   it("待機中は新しい試行を始めず、期限後に別の識別子で再開する", () => {
@@ -161,6 +176,14 @@ describe("setChallenge", () => {
     expect(setChallenge(next, "unexpected", Date.now() + 10_000)).toBe(false);
     expect(readBrowserAttempt(id)?.stage).toBe("pending");
   });
+
+  it("段階が同じでも、前の世代の継続値を保管しない", () => {
+    const id = browser();
+    const previous = replaceRunning(id);
+    const current = replaceRunning(id);
+    expect(setChallenge(previous, "previous", Date.now() + 10_000)).toBe(false);
+    expect(currentSessionBinding(current, "running")).toBe(true);
+  });
 });
 describe("advanceSessionBinding", () => {
   it("登録用から通常への昇格を一度に制限し、ログアウト後に旧世代を拒否する", () => {
@@ -173,6 +196,14 @@ describe("advanceSessionBinding", () => {
     expect(resetBrowserAttempt(id, binding.generation)).toBe(true);
     expect(currentSessionBinding(binding, "active")).toBe(false);
     expect(advanceSessionBinding(binding, "running", "active")).toBe(false);
+  });
+
+  it("段階が同じでも、前の世代からは進めない", () => {
+    const id = browser();
+    const previous = replaceRunning(id);
+    const current = replaceRunning(id);
+    expect(advanceSessionBinding(previous, "running", "active")).toBe(false);
+    expect(currentSessionBinding(current, "running")).toBe(true);
   });
 
   it("失効済みの資格情報では遷移せず、有効な場合は資格情報の期限まで認可する", () => {
