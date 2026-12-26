@@ -133,9 +133,9 @@ Git passes that flag to post-commit. A direct call can also identify Codex by th
 or a nonempty `CODEX_TOOL_CALL_ID`. Explicit Codex marking takes precedence, followed by a Claude session ID and then implicit Codex signals. With no caller information,
 Git keeps the shared window for human commits. A tool call ID cannot identify a session.
 
-The nonempty session IDs must agree. Hooks use the payload's `session_id`. Both paths check that the selected window belongs to that session
-under the same lock as rotation. If a direct Codex mark lacks a usable ID or encounters a broken pointer, or any direct mark
-times out on the lock or loses it before the mark is written, it writes no mark and appends a local diagnostic to `tmp/closed-loop/unattributed.log`. Neither `--list` nor `--window` falls back
+The nonempty session IDs must agree. Hooks use the payload's `session_id`. Before writing, both paths check that the selected window belongs to that session
+under the same lock as rotation. `--list`, and `--window` when a window already exists, make the same check without the lock. If a direct Codex mark lacks a usable ID or encounters a broken pointer, or any direct mark
+times out on the lock, loses it before the mark is written or fails to write, it writes no mark, says so on stderr and appends a local diagnostic to `tmp/closed-loop/unattributed.log`. Neither `--list` nor `--window` falls back
 to the shared window when attribution fails.
 
 Findings are **not kept in the repository; the issue tracker holds them** ([0080](../docs/adr/0080-agent-environment-loop.md)'s decision not to keep the authority for findings in the repository). When the
