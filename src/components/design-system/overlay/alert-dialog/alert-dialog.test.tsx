@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useCallback, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -73,6 +73,19 @@ describe("AlertDialog", () => {
     await userEvent.click(screen.getByRole("button", { name: "戻る" }));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
+  it("戻る操作で閉じる", () => {
+    render(<Example defaultOpen />);
+
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+
+    act(() => {
+      window.history.replaceState(null, "");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
   it("Escape で閉じる", async () => {
     render(<Example defaultOpen />);
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type SyntheticEvent, useCallback, useId, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -175,6 +175,19 @@ describe("Sheet", () => {
     render(<SheetFixture defaultOpen />);
 
     await userEvent.click(screen.getByRole("button", { name: "戻る" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("戻る操作で閉じる", () => {
+    render(<SheetFixture defaultOpen />);
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    act(() => {
+      window.history.replaceState(null, "");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });

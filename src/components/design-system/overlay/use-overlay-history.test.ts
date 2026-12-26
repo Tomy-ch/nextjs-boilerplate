@@ -17,7 +17,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** 戻る操作を模す。jsdom は `history.back()` で popstate を出さないため、印だけ外して出す。 */
+/** 戻る操作を模す。jsdom の `history.back()` は popstate を後から出すため、印を外してその場で出す。 */
 function goBack() {
   window.history.replaceState(null, "", "/base");
   window.dispatchEvent(new PopStateEvent("popstate"));
@@ -65,6 +65,28 @@ describe("useOverlayHistory", () => {
     rerender({ open: false });
 
     expect(back).toHaveBeenCalledOnce();
+  });
+
+  it("開いたまま onOpenChange が変わっても積み直さず、戻る操作は最新のものへ伝える", () => {
+    const pushState = vi.spyOn(window.history, "pushState");
+    const first = vi.fn();
+    const latest = vi.fn();
+    const { rerender } = renderHook(
+      (props: { onOpenChange: (open: boolean) => void }) =>
+        useOverlayHistory({ ...props, open: true }),
+      { initialProps: { onOpenChange: first } },
+    );
+
+    rerender({ onOpenChange: vi.fn() });
+    rerender({ onOpenChange: latest });
+
+    expect(pushState).toHaveBeenCalledOnce();
+    expect(back).not.toHaveBeenCalled();
+
+    act(goBack);
+
+    expect(latest).toHaveBeenCalledWith(false);
+    expect(first).not.toHaveBeenCalled();
   });
 
   it("制御しない場合は、自分で開閉を持つ", () => {
@@ -122,6 +144,17 @@ describe("useOverlayHistory", () => {
     });
 
     window.history.pushState(null, "", "/moved");
+    rerender({ open: false });
+
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it("履歴の状態を引き継いで画面を移したあとも、積んだぶんを戻さない", () => {
+    const { rerender } = renderHook((props: { open: boolean }) => useOverlayHistory(props), {
+      initialProps: { open: true },
+    });
+
+    window.history.pushState(window.history.state, "", "/moved");
     rerender({ open: false });
 
     expect(back).not.toHaveBeenCalled();
