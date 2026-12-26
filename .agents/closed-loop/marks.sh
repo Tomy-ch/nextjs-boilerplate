@@ -301,10 +301,10 @@ unattributed() {
     --list|--window) exit 0 ;;
     *) : ;;
   esac
-  printf '打刻していません: %s (%s)\n' "${mark_name}" "${reason}" >&2
   if mkdir -p "${LOOP_DIR}" 2>/dev/null; then
     printf '%s %s %s\n' "$(date +%s)" "${mark_name}" "${reason}" >>"${LOOP_DIR}/unattributed.log" || :
   fi
+  (printf '打刻していません: %s (%s)\n' "${mark_name}" "${reason}" >&2) || :
   exit 0
 }
 
