@@ -876,6 +876,36 @@ describe("AdminCampaignCreateView", () => {
     expect(sent(action, 2).get("idempotencyKey")).not.toBe(sent(action, 0).get("idempotencyKey"));
   });
 
+  it("送り直しが欄の拒否で定まったあとの送信が 409 なら、確認を閉じてコードの欄に重複の文言を出し、欄を止めない", async () => {
+    const action = sending(
+      UNAVAILABLE,
+      failedActionState<never, "couponExpiresAt">({
+        formError: null,
+        fieldErrors: { couponExpiresAt: [EXPIRY_REJECTED] },
+        kind: ErrorKind.VALIDATION,
+      }),
+      CONFLICTED,
+    );
+
+    renderView(action);
+    const dialog = await fillAndSend();
+
+    await within(dialog).findByText(FORM_ERROR);
+    await send(dialog);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    await send(await openConfirmation());
+
+    await waitFor(() =>
+      expect(codeField()).toHaveAccessibleDescription(
+        expect.stringContaining(CAMPAIGN_CODE_CONFLICT_MESSAGE),
+      ),
+    );
+    expect(action).toHaveBeenCalledTimes(3);
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(screen.queryByText(LOCKED_MESSAGE)).not.toBeInTheDocument();
+    expect(codeField()).toBeEnabled();
+  });
+
   it.each([
     ErrorKind.TOO_MANY_REQUESTS,
     ErrorKind.CANCELED,
